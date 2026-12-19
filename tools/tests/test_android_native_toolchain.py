@@ -29,6 +29,20 @@ class AndroidNativeToolchainTests(unittest.TestCase):
         )
         self.assertIn('environment("CMAKE_GENERATOR_$ccEnvTarget", "Ninja")', cargo)
 
+    def test_android_ci_installs_sdk_cmake_before_building(self):
+        workflow = (REPO_ROOT / ".github/workflows/android-flutter-build.yml").read_text()
+        java = workflow.index("- name: Install Java\n")
+        setup = workflow.index("- name: Install Android SDK CMake and Ninja\n")
+        app = workflow.index("- name: Build and package Android app\n")
+        module = workflow.index("- name: Build and package Android module\n")
+        self.assertTrue(java < setup < app < module)
+        step = workflow[setup:app].split("\n      - name:", 1)[0]
+        self.assertIn('$sdkRoot = $env:ANDROID_HOME', step)
+        self.assertIn('& $sdkManager --install "cmake;3.22.1" "--sdk_root=$sdkRoot"', step)
+        self.assertIn('Join-Path $sdkRoot "cmake/3.22.1/bin"', step)
+        for tool in ("cmake.exe", "ninja.exe"):
+            self.assertIn(f'& (Join-Path $cmakeBin "{tool}") --version', step)
+
     def test_native_cmake_work_directory_is_short_and_cargo_isolated(self):
         """Shorten native builds without relocating Cargo's packaged shared libraries."""
         build = (REPO_ROOT / "hosts/common/operit-host-local-inference/build.rs").read_text()
