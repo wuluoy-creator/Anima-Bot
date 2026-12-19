@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import '../../src/renderer/liquid_glass_renderer.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/scheduler.dart';
 import '../../widgets/interactive/liquid_glass_scope.dart';
 import 'inherited_liquid_glass.dart';
@@ -105,11 +105,7 @@ class GlassEffect extends StatefulWidget {
       }
       _cachedProgram = program;
 
-      if (!kIsWeb) {
-        debugPrint('[GlassEffect] ✓ Shader precached (native)');
-      } else {
-        debugPrint('[GlassEffect] ✓ Shader program loaded (web)');
-      }
+      debugPrint('[GlassEffect] ✓ Shader precached (native)');
 
       // Create a 1x1 transparent dummy image to satisfy sampler index 0
       final recorder = ui.PictureRecorder();
@@ -139,8 +135,6 @@ class _GlassEffectState extends State<GlassEffect>
   bool _passiveCheckPending = false;
   Size? _lastCaptureSize;
   Offset? _lastCapturePosition;
-  // Web only: guards against overlapping async captures.
-  bool _isCapturingAsync = false;
 
   @override
   void initState() {
@@ -266,18 +260,6 @@ class _GlassEffectState extends State<GlassEffect>
     }
   }
 
-  /// Background capture — platform-adaptive.
-  ///
-  /// **Native (Impeller / Skia):** [RenderRepaintBoundary.toImageSync] —
-  /// fully synchronous, stays in GPU memory, zero CPU←GPU readback.
-  /// Runs every frame during active interaction at negligible cost.
-  ///
-  /// **Web (CanvasKit):** async [RenderRepaintBoundary.toImage] at
-  /// `pixelRatio: 1.0`. [toImageSync] is unreliable across CanvasKit versions
-  /// and unavailable in the legacy HTML renderer. The async path is still a
-  /// significant improvement over the previous `pixelRatio: dpr` approach —
-  /// same 1/DPR² memory reduction, with a 1-frame delivery lag during a drag.
-  /// An `_isCapturingAsync` guard prevents overlapping futures.
   void _captureBackground(
       RenderRepaintBoundary boundary, Size size, Offset? pos) {
     assert(() {
@@ -298,11 +280,7 @@ class _GlassEffectState extends State<GlassEffect>
     }());
     if (needsPaint) return;
 
-    if (kIsWeb) {
-      _captureBackgroundAsync(boundary, size, pos);
-    } else {
-      _captureBackgroundSync(boundary, size, pos);
-    }
+    _captureBackgroundSync(boundary, size, pos);
   }
 
   /// Synchronous capture path for native (non-web) platforms.
@@ -332,41 +310,6 @@ class _GlassEffectState extends State<GlassEffect>
         debugPrint('[GlassEffect] toImageSync failed: $e');
         return true;
       }());
-    }
-  }
-
-  /// Async capture path for web (CanvasKit / HTML renderer).
-  ///
-  /// [toImageSync] is not reliably available across all CanvasKit builds and
-  /// is absent in the legacy HTML renderer. Using async at `pixelRatio: 1.0`
-  /// still achieves the same memory reduction with an acceptable 1-frame lag.
-  Future<void> _captureBackgroundAsync(
-      RenderRepaintBoundary boundary, Size size, Offset? pos) async {
-    if (_isCapturingAsync) return; // prevent overlapping futures
-    _isCapturingAsync = true;
-    final revision = boundary is GlassCaptureRenderBoundary
-        ? boundary.paintRevision : null;
-    try {
-      final image = await boundary.toImage(pixelRatio: 1.0);
-      if (mounted) {
-        setState(() {
-          _backgroundImage?.dispose();
-          _backgroundImage = image;
-          _lastCaptureSize = size;
-          _lastCapturePosition = pos;
-          _lastBoundary = boundary;
-          _lastPaintRevision = revision;
-        });
-      } else {
-        image.dispose();
-      }
-    } catch (e) {
-      assert(() {
-        debugPrint('[GlassEffect] toImage (web) failed: $e');
-        return true;
-      }());
-    } finally {
-      _isCapturingAsync = false;
     }
   }
 
@@ -422,7 +365,7 @@ class _GlassEffectState extends State<GlassEffect>
   @override
   Widget build(BuildContext context) {
     // 1. Detect Environment & Constraints
-    final bool isImpeller = !kIsWeb && GlassEffect._canUseImpeller;
+    final bool isImpeller = GlassEffect._canUseImpeller;
 
     final bool avoidsRefraction = context
             .dependOnInheritedWidgetOfExactType<InheritedLiquidGlass>()

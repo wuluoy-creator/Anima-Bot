@@ -116,9 +116,8 @@ pub enum FileCopyPermissions {
 }
 
 impl PosixFileSystemHost {
-    /// Creates the shared POSIX file host with the Linux descriptor.
     pub fn new() -> Self {
-        Self::newForEnvironment("posix", HostEnvironmentDescriptor::linux())
+        Self::newForEnvironment("posix", HostEnvironmentDescriptor::posix())
     }
 
     /// Creates the shared POSIX file host with an owner-specific descriptor.

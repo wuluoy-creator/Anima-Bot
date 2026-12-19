@@ -160,7 +160,7 @@ impl FileSystemHost for ExampleFileSystemHost {
 
     /// Returns a neutral host environment descriptor for the example process.
     fn environmentDescriptor(&self) -> HostEnvironmentDescriptor {
-        HostEnvironmentDescriptor::linux()
+        HostEnvironmentDescriptor::posix()
     }
 
     /// Rejects path validation because the example does not expose files.

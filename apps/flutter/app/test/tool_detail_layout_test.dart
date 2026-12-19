@@ -356,17 +356,13 @@ void main() {
       );
     }
 
-    await tester.pumpWidget(surfaceFor(TargetPlatform.macOS));
+    await tester.pumpWidget(surfaceFor(TargetPlatform.windows));
     final desktopSize = tester.getSize(find.byType(ToolInlineDetailSurface));
 
     await tester.pumpWidget(surfaceFor(TargetPlatform.android));
     final androidSize = tester.getSize(find.byType(ToolInlineDetailSurface));
 
-    await tester.pumpWidget(surfaceFor(TargetPlatform.iOS));
-    final iosSize = tester.getSize(find.byType(ToolInlineDetailSurface));
-
     expect(androidSize.height, desktopSize.height);
-    expect(iosSize.height, desktopSize.height);
     expect(androidSize.height, lessThan(36));
   });
 }

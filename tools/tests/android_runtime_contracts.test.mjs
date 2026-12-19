@@ -56,7 +56,7 @@ test('Android device information is implemented by the Flutter owner', () => {
   assert.match(adapters, /fn ownerDeviceInfo\(\)[\s\S]*?ownerSystemOperation\("get_device_info"/);
   assert.match(adapters, /OwnerViewHosts::ownerSystemOperation\("", operation, params\)/);
   const sharedOwner = source('core/crates/runtime/application/src/services/OwnerViewHosts.rs');
-  assert.match(sharedOwner, /requestOwnerSystemOperation\(scope,/);
+  assert.match(sharedOwner, /requestOwnerSystemOperationAsync\(scope,/);
   assert.match(sharedOwner, /serde_json::from_str\(&response.resultJson\)/);
   assert.doesNotMatch(adapters, /target_os|target_arch|target_env|jni::/);
   const dart = source('apps/flutter/app/lib/core/host/RuntimeHostInteractionSubscriber.dart');
@@ -87,7 +87,9 @@ test('Android system settings have required owner bindings at host assembly', ()
   assert.match(factory, /systemOperationHost: Arc<dyn operit_host_api::SystemOperationHost>/);
   assert.match(factory, /Arc::new\(AndroidHttpHost::new\(\)\),\s*systemOperationHost,/);
   const platform = source('apps/flutter/native/operit-flutter-bridge/src/platform_runtime/android.rs');
-  assert.match(platform, /createRuntimeHostManager\([\s\S]*?AndroidSystemOperationHost::new\(\s*Arc::new\(ownerGetSystemSetting\),\s*Arc::new\(ownerModifySystemSetting\)/);
+  const assembly = section(platform, 'Arc::new(AndroidSystemOperationHost::new(', '.withTerminalHost(');
+  assert.match(assembly, /Box::pin\(ownerGetSystemSetting\(namespace, setting\)\)/);
+  assert.match(assembly, /Box::pin\(ownerModifySystemSetting\(namespace, setting, value\)\)/);
   assert.doesNotMatch(host, /jni::|serde_json::from_str/);
 });
 
@@ -103,7 +105,7 @@ test('shared owner settings adapters use the existing platform-independent syste
     assert.match(settings, new RegExp('\\b' + field + ': String'));
     assert.match(settings, new RegExp('\\b' + field + ': response\\.' + field));
   }
-  assert.match(settings, /let response: SettingResponse = ownerSystemOperation\(operation, params\)\?/);
+  assert.match(settings, /let response: SettingResponse = ownerSystemOperation\(operation, params\)\.await\?/);
   assert.doesNotMatch(settings, /target_os|target_arch|wasm|jni::|serde\(default|Option<|unwrap_or|or_else|\.contains\(/);
 });
 
@@ -207,7 +209,7 @@ test('Android cannot bypass its host-owned creation boundary', () => {
     const declaration = exports.indexOf(`fn ${name}(`);
     assert.notEqual(declaration, -1);
     const annotation = exports.slice(exports.lastIndexOf('#[cfg(', declaration), declaration);
-    assert.match(annotation, /not\(any\(target_env = "ohos", target_os = "android"\)\)/);
+    assert.match(annotation, /#\[cfg\(windows\)\]/);
   }
 });
 
@@ -320,7 +322,7 @@ test('Android in-flight startup preserves storage roots and pending lifecycle ev
   const events = states.find(({ body }) => /pendingRuntimeEvents\.addLast\(eventJson\)/.test(body));
   assert.ok(events);
   assert.match(events.body, /if \(handle == 0L\)\s*\{\s*pendingRuntimeEvents\.addLast\(eventJson\)\s*return/);
-  assert.match(host, /catch \(error: Throwable\)\s*\{\s*synchronized\(runtimeLock\)\s*\{\s*runtimeStarting = false\s*\}\s*updateRuntimeStartupStatus\("failed", "本地运行时启动失败"\)\s*throw error/);
+  assert.match(host, /catch \(error: Throwable\)\s*\{\s*synchronized\(runtimeLock\)\s*\{\s*runtimeStarting = false\s*\}\s*updateRuntimeStartupStatus\("failed", applicationContext\.getString\(app\.operit\.R\.string\.operit_runtime_failed\)\)\s*throw error/);
 });
 
 /** Preserves the method names Rust resolves in minified release builds. */
@@ -419,6 +421,17 @@ test('Android JNI sources isolate Rust build variants and selected ABIs', () => 
   assert.match(gradle, /jniLibraries\.addGeneratedSourceDirectory\(stagedJniLibraries\) \{ it\.outputDirectory \}/);
   const preBuild = gradle.slice(gradle.indexOf('tasks.named("preBuild")'));
   assert.doesNotMatch(preBuild, /cargoBuildOperitFlutterBridge/);
+});
+
+test('Android rootfs uses the pinned Alpine release for its supported ABIs', () => {
+  const metadata = JSON.parse(source('tools/runtime/alpine-rootfs.json'));
+  assert.equal(metadata.version, '3.23.8');
+  assert.equal(metadata.branch, 'v3.23');
+  for (const arch of ['aarch64', 'armv7', 'x86_64']) {
+    const rootfs = metadata.architectures[arch];
+    assert.ok(rootfs.url.includes(`/v3.23/releases/${arch}/alpine-minirootfs-3.23.8-${arch}.tar.gz`));
+    assert.match(rootfs.sha256, /^[0-9a-f]{64}$/);
+  }
 });
 
 /** Preserves Linux NDK tools alongside variant-specific Rust profile selection. */

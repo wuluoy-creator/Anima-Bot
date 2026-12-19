@@ -567,7 +567,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },
-      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
     );
     testWidgets(
       'long press selection drag remains usable (effects: $enableNavigationAnimation)',
@@ -607,7 +607,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },
-      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
     );
     testWidgets(
       'composer padding and cancelled drags do not steal child gestures (effects: $enableNavigationAnimation)',

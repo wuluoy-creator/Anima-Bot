@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:operit_ui/operit_ui.dart'
     show OperitFontWeight, ThemePreferenceSnapshot;
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -18,27 +17,6 @@ import 'ThemeAppearancePreview.dart';
 
 export '../components/SettingsSatinControls.dart'
     show SettingsSatinPalette, ThemeSatinPalette;
-
-/// Public web authoring studio URL for building `.toolpkg` theme packs.
-final Uri operitThemeStudioUri = Uri.https('web.operit.app', '/theme/');
-
-/// Launches the online theme studio and falls back to copying/showing the URL if blocked.
-Future<void> openWebThemeStudio(BuildContext context) async {
-  try {
-    if (await launchUrl(
-      operitThemeStudioUri,
-      mode: LaunchMode.externalApplication,
-    )) {
-      return;
-    }
-  } catch (_) {
-    // Surface the URL directly below when no browser handler is available.
-  }
-  if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: SelectableText(operitThemeStudioUri.toString())),
-  );
-}
 
 /// Showcases the active theme on a prominent 16:10 stage with visual day/night chips.
 class ThemeActiveHeroStage extends StatelessWidget {
@@ -1208,7 +1186,6 @@ class ThemePluginShelfSection extends StatelessWidget {
     required this.thumbnails,
     required this.busy,
     required this.onImportToolPkg,
-    this.onOpenStudio,
     required this.onApplyTemplate,
     required this.onPreviewTemplate,
   });
@@ -1217,7 +1194,6 @@ class ThemePluginShelfSection extends StatelessWidget {
   final Map<String, ThemeTemplateThumbnail> thumbnails;
   final bool busy;
   final VoidCallback onImportToolPkg;
-  final VoidCallback? onOpenStudio;
   final ValueChanged<ThemeTemplateSource> onApplyTemplate;
   final ValueChanged<ThemeTemplateSource> onPreviewTemplate;
 
@@ -1230,7 +1206,6 @@ class ThemePluginShelfSection extends StatelessWidget {
 
     final sectionTitle = context.l10n.uiThemeGalleryComponentsBuild3;
     final importLabel = context.l10n.uiThemeGalleryComponentsBuild4;
-    final studioLabel = context.l10n.uiThemeGalleryComponentsBuild6;
     final satin = ThemeSatinPalette.of(theme);
 
     return Column(
@@ -1300,20 +1275,6 @@ class ThemePluginShelfSection extends StatelessWidget {
                       radius: 8.5,
                       onTap: busy ? null : onImportToolPkg,
                     ),
-                    if (onOpenStudio != null)
-                      _UnifiedSecondaryAction(
-                        key: const ValueKey('theme-open-web-studio'),
-                        icon: Icons.auto_awesome_outlined,
-                        label: studioLabel,
-                        tooltip: operitThemeStudioUri.toString(),
-                        fillColor: satin.secondaryFill,
-                        borderColor: scheme.primary.withValues(alpha: 0.28),
-                        iconColor: scheme.primary,
-                        labelColor: scheme.onSurface,
-                        height: 31,
-                        radius: 8.5,
-                        onTap: busy ? null : onOpenStudio,
-                      ),
                   ],
                 ),
               ),

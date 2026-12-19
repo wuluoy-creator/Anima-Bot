@@ -165,8 +165,6 @@ impl RuntimeTaskQueue {
             .thread_name("operit-io-b");
         if enableIo {
             builder.enable_io();
-            #[cfg(feature = "esp32-compat")]
-            builder.max_io_events_per_tick(16);
         }
         let runtime = builder
             .build()
@@ -186,11 +184,7 @@ impl RuntimeTaskQueue {
         let driver = shared.clone();
         std::thread::Builder::new()
             .name("operit-io".into())
-            .stack_size(if cfg!(target_os = "espidf") {
-                32 * 1024
-            } else {
-                2 * 1024 * 1024
-            })
+            .stack_size(2 * 1024 * 1024)
             .spawn(move || runtime.block_on(driver.supervise()))
             .map_err(|error| HostError::new(error.to_string()))?;
         Ok(Self {
@@ -524,11 +518,7 @@ impl Executor {
         let stackSize = self.stackFor(class);
         let thread = std::thread::Builder::new()
             .name(format!("operit-w-{index}"))
-            .stack_size(if cfg!(feature = "esp32-compat") {
-                2 * 1024 * 1024
-            } else {
-                stackSize
-            })
+            .stack_size(stackSize)
             .spawn(move || shared.runWorker(index, receiver))?;
         let worker = Worker {
             thread: Some(thread),
@@ -555,7 +545,7 @@ impl Executor {
             let state = self.state.lock().expect("Host executor state");
             state.workers[index].stackSize
         };
-        let execute = || {
+        {
             super::runtime_task_scheduler::setManagedWorkerStack(stack >= 16 * 1024 * 1024);
             let mut local = tokio::task::LocalSet::new();
             self.runtime
@@ -567,11 +557,7 @@ impl Executor {
                     tokio::select! { biased; _ = stopping.changed() => {}, _ = &mut local => {} }
                 });
             }
-        };
-        #[cfg(feature = "esp32-compat")]
-        crate::withStackBudget(stack, execute).expect("Host worker stack allocation failed");
-        #[cfg(not(feature = "esp32-compat"))]
-        execute();
+        }
         let mut state = self.state.lock().expect("Host executor state");
         let worker = &mut state.workers[index];
         worker.retiring = true;

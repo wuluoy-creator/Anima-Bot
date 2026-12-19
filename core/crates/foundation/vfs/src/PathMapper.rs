@@ -513,15 +513,6 @@ impl PathMapper {
                     physicalPath: physicalPathString(joinUnixPhysical("/", rest)),
                 })
             }
-            [root @ (ROOT_MNT | ROOT_VIRTUAL), platform, rest @ ..] if HostFileSystemRoots::isPosixMountName(platform) => {
-                if self.hostRoots.posixMountName() != Some(*platform) {
-                    return Err(format!("/virtual/{platform} is not mounted"));
-                }
-                Ok(ResolvedVfsPath {
-                    vfsPath: joinNormalizedSegments(&[root, platform], rest),
-                    physicalPath: physicalPathString(joinUnixPhysical("/", rest)),
-                })
-            }
             [ROOT_DATA, rest @ ..] => {
                 if !self.hostRoots.androidPathExists("/data") {
                     return Err("/data is not mounted".to_string());
@@ -676,9 +667,6 @@ fn normalizeWorkspaceBindingVfsPath(path: &str, hostRoots: HostFileSystemRoots) 
         [root @ (ROOT_MNT | ROOT_VIRTUAL), MNT_ANDROID, MNT_ANDROID_ROOT, rest @ ..] => Ok(Some(joinNormalizedSegments(
             &[root, MNT_ANDROID, MNT_ANDROID_ROOT], rest,
         ))),
-        [root @ (ROOT_MNT | ROOT_VIRTUAL), platform, rest @ ..] if HostFileSystemRoots::isPosixMountName(platform) => {
-            Ok(Some(joinNormalizedSegments(&[root, platform], rest)))
-        }
         [ROOT_SDCARD, rest @ ..] | ["storage", "emulated", "0", rest @ ..] if hostRoots == HostFileSystemRoots::Android => {
             Ok(Some(joinNormalizedSegments(
                 &[ROOT_VIRTUAL, MNT_ANDROID, MNT_ANDROID_SDCARD],
@@ -818,9 +806,6 @@ fn mntMountEntries(hostRoots: HostFileSystemRoots) -> Vec<FileEntry> {
     if hostRoots.androidPathExists("/") {
         entries.push(directoryEntry(MNT_ANDROID));
     }
-    if let Some(name) = hostRoots.posixMountName() {
-        entries.push(directoryEntry(name));
-    }
     entries
 }
 
@@ -904,8 +889,8 @@ mod tests {
         );
         assert!(PathMapper::resolveWorkspaceResourcePath("", "src/a.ts").is_err());
         assert_eq!(
-            PathMapper::resolveWorkspaceResourcePath(base, "/virtual/linux/home/repo/a.ts").unwrap(),
-            "/virtual/linux/home/repo/a.ts"
+            PathMapper::resolveWorkspaceResourcePath(base, "/virtual/windows/c/repo/a.ts").unwrap(),
+            "/virtual/windows/c/repo/a.ts"
         );
         assert!(PathMapper::resolveWorkspaceResourcePath(base, "../other/a.ts").is_err());
     }
@@ -954,7 +939,7 @@ mod tests {
     fn both_roots_preserve_addresses_and_share_storage() {
         for (first, second) in [
             ("/app/workspaces/chat-a", "/operitapp/workspaces/chat-a"),
-            ("/mnt/linux/home", "/virtual/linux/home"),
+            ("/mnt/windows/c/home", "/virtual/windows/c/home"),
         ] {
             for path in [first, second] {
                 assert_eq!(PathMapper::normalizeVfsPath(path).unwrap(), path);
@@ -974,9 +959,9 @@ mod tests {
         }
         assert_eq!(PathMapper::relativePath("/app/workspaces/chat-a", "/operitapp/workspaces/chat-ab/file.txt").unwrap(), None);
         assert!(mapper().resolve("/application/data").is_err());
-        assert!(mapper().resolve("/mnt-other/linux/home").is_err());
+        assert!(mapper().resolve("/mnt-other/windows/home").is_err());
         assert!(mapper().resolve("/operitapp-other/data").is_err());
-        assert!(mapper().resolve("/virtual-other/linux/home").is_err());
+        assert!(mapper().resolve("/virtual-other/windows/home").is_err());
     }
 
 
@@ -1028,26 +1013,6 @@ mod tests {
                 "/sdcard/Download/Operit"
             );
         }
-        #[cfg(all(target_os = "linux", not(target_env = "ohos")))]
-        {
-            assert_eq!(
-                mapper()
-                    .resolve("/virtual/linux/home/user")
-                    .unwrap()
-                    .physicalPath,
-                "/home/user"
-            );
-        }
-        #[cfg(target_os = "macos")]
-        {
-            assert_eq!(
-                mapper()
-                    .resolve("/virtual/macos/Users/user/project")
-                    .unwrap()
-                    .physicalPath,
-                "/Users/user/project"
-            );
-        }
     }
 
     #[test]
@@ -1059,14 +1024,6 @@ mod tests {
         #[cfg(not(target_os = "android"))]
         {
             assert!(mapper().resolve("/virtual/android/sdcard/Download").is_err());
-        }
-        #[cfg(not(all(target_os = "linux", not(target_env = "ohos"))))]
-        {
-            assert!(mapper().resolve("/virtual/linux/home/user").is_err());
-        }
-        #[cfg(not(target_os = "macos"))]
-        {
-            assert!(mapper().resolve("/virtual/macos/Users/user").is_err());
         }
     }
 
@@ -1115,34 +1072,6 @@ mod tests {
         }
     }
 
-    /// Keeps native directories distinct from every reserved virtual namespace on each host.
-    #[test]
-    fn explicitNativeIngressPreservesReservedDirectoryNames() {
-        for (roots, mount) in [
-            (HostFileSystemRoots::Linux, "/virtual/linux"),
-            (HostFileSystemRoots::Macos, "/virtual/macos"),
-            (HostFileSystemRoots::Ios, "/virtual/ios"),
-            (HostFileSystemRoots::Ohos, "/virtual/ohos"),
-            (HostFileSystemRoots::Android, "/virtual/android/root"),
-        ] {
-            for native in ["/", "/app", "/app/project", "/operitapp", "/mnt", "/virtual", "/workspace", "/data", "/中文 project"] {
-                let expected = format!("{mount}{}", if native == "/" { "" } else { native });
-                let actual = PathMapper::nativePathToVfsForHost(native, roots).unwrap();
-                assert_eq!(actual, expected, "{roots:?}: {native}");
-                let mut mapper = mapper();
-                mapper.hostRoots = roots;
-                assert_eq!(mapper.resolve(&actual).unwrap().nativePath().unwrap(), native);
-            }
-        }
-        assert_eq!(PathMapper::nativePathToVfsForHost("D:\\项目 folder", HostFileSystemRoots::Windows).unwrap(), "/virtual/windows/d/项目 folder");
-        assert_eq!(PathMapper::nativePathToVfsForHost("/sdcard/Projects", HostFileSystemRoots::Android).unwrap(), "/virtual/android/sdcard/Projects");
-        for path in ["relative", "./app", "D:relative", "", "/app\0secret"] {
-            assert!(PathMapper::nativePathToVfsForHost(path, HostFileSystemRoots::Linux).is_err());
-        }
-        assert!(PathMapper::nativePathToVfsForHost("/app", HostFileSystemRoots::Windows).is_err());
-        assert!(PathMapper::nativePathToVfsForHost("/app", HostFileSystemRoots::Browser).is_err());
-    }
-
     /// Explicit virtual ingress must not guess a native interpretation for an unknown root.
     #[test]
     fn unknownRootSuggestsDiscoverableVfsDirectories() {
@@ -1158,7 +1087,7 @@ mod tests {
         for path in ["/app", "/operitapp", "/mnt", "/workspace", "/home/user/project", "D:/project"] {
             assert!(PathMapper::normalizeWorkspaceVfsPath(path).is_err(), "{path}");
         }
-        for path in ["/operitapp/workspaces/demo", "/virtual/linux/app", "/virtual/windows/c/project"] {
+        for path in ["/operitapp/workspaces/demo", "/virtual/windows/c/app", "/virtual/windows/c/project"] {
             assert_eq!(PathMapper::normalizeWorkspaceVfsPath(path).unwrap(), path);
         }
     }
@@ -1191,85 +1120,20 @@ mod tests {
         assert!(PathMapper::normalizeWorkspaceBindingPath("relative/path").is_err());
     }
 
-    /// Exercises native picker ingress, both mount aliases, discovery and foreign-root rejection.
-    #[test]
-    fn everyNativePlatformRoundTripsSelectedStorageLocations() {
-        use operit_host_contract::HostPlatform;
-        for (platform, native, expected) in [
-            (HostPlatform::Android, "/data/user/0/app.operit/files/runtime", "/virtual/android/root/data/user/0/app.operit/files/runtime"),
-            (HostPlatform::Linux, "/home/user/Operit data/runtime", "/virtual/linux/home/user/Operit data/runtime"),
-            (HostPlatform::Macos, "/Users/user/Library/Application Support/Operit2/runtime", "/virtual/macos/Users/user/Library/Application Support/Operit2/runtime"),
-            (HostPlatform::Ios, "/var/mobile/Containers/Data/Application/UUID/Library/Application Support/Operit2/runtime", "/virtual/ios/var/mobile/Containers/Data/Application/UUID/Library/Application Support/Operit2/runtime"),
-            (HostPlatform::Ios, "/private/var/mobile/Containers/Shared/AppGroup/UUID/运行时", "/virtual/ios/private/var/mobile/Containers/Shared/AppGroup/UUID/运行时"),
-            (HostPlatform::Ohos, "/data/storage/el2/base/files/Operit2/runtime", "/virtual/ohos/data/storage/el2/base/files/Operit2/runtime"),
-            (HostPlatform::Esp32, "/sdcard/operit/runtime", "/virtual/esp32/sdcard/operit/runtime"),
-            (HostPlatform::Linux, "/sdcard/Operit/runtime", "/virtual/linux/sdcard/Operit/runtime"),
-        ] {
-            let roots = HostFileSystemRoots::forPlatform(&platform);
-            let mut mapper = mapper();
-            mapper.hostRoots = roots;
-            let selected = PathMapper::storageLocationPathForHost(native, roots).unwrap();
-            assert_eq!(selected, expected, "{platform:?}");
-            let binding = PathMapper::normalizeWorkspaceBindingPathForHost(native, roots).unwrap();
-            assert_eq!(mapper.resolve(&binding).unwrap().nativePath().unwrap(), native, "{platform:?}");
-            for path in [selected.clone(), selected.replacen("/virtual/", "/mnt/", 1)] {
-                assert_eq!(mapper.resolve(&path).unwrap().nativePath().unwrap(), native, "{platform:?}");
-                assert_eq!(PathMapper::storageLocationPathForHost(&path, roots).unwrap(), path);
-                assert_eq!(PathMapper::normalizeWorkspaceBindingPath(&path).unwrap(), path);
-            }
-            let entries = mapper.virtualDirectoryEntries("/virtual").unwrap().unwrap();
-            let name = expected.split('/').nth(2).unwrap();
-            assert_eq!(entries.iter().map(|entry| entry.name.as_str()).collect::<Vec<_>>(), vec![name]);
-            for foreign in ["linux", "macos", "ios", "ohos", "esp32"] {
-                if foreign != name {
-                    assert!(mapper.resolve(&format!("/virtual/{foreign}/data")).is_err(), "{platform:?}: {foreign}");
-                }
-            }
-        }
-    }
-
-    /// Resolves application aliases and native platform addresses to the same selected directories.
-    #[test]
-    fn customStorageAliasesResolveToNativePlatformDirectories() {
-        use operit_host_contract::HostPlatform;
-        for (platform, selectedRoot, platformRoot) in [
-            (HostPlatform::Android, "/storage/emulated/0/Download/Operit data", "/virtual/android/root"),
-            (HostPlatform::Linux, "/home/user/Operit data", "/virtual/linux"),
-            (HostPlatform::Macos, "/Users/user/Operit data", "/virtual/macos"),
-            (HostPlatform::Ios, "/private/var/mobile/Containers/Shared/AppGroup/UUID/Operit data", "/virtual/ios"),
-            (HostPlatform::Ohos, "/data/storage/el2/base/files/Operit data", "/virtual/ohos"),
-        ] {
-            let runtimeRoot = format!("{selectedRoot}/runtime");
-            let workspaceRoot = format!("{selectedRoot}/workspaces");
-            let mut mapper = PathMapper::builtinOnly(runtimeRoot.clone().into(), workspaceRoot.clone().into());
-            mapper.hostRoots = HostFileSystemRoots::forPlatform(&platform);
-            for (applicationPath, nativePath) in [
-                ("/operitapp/data/config", format!("{runtimeRoot}/config")),
-                ("/operitapp/outputs/chat", format!("{runtimeRoot}/data/chat_outputs/chat")),
-                ("/operitapp/workspaces/project", format!("{workspaceRoot}/project")),
-            ] {
-                let directory = mapper.resolve(applicationPath).unwrap().nativePath().unwrap();
-                assert_eq!(directory, nativePath, "{platform:?}: {applicationPath}");
-                let platformPath = format!("{platformRoot}{nativePath}");
-                assert_eq!(mapper.resolve(&platformPath).unwrap().nativePath().unwrap(), directory);
-            }
-        }
-    }
-
     /// Requires drive-absolute Windows inputs and preserves explicit VFS addresses on private hosts.
     #[test]
     fn nativeStorageIngressRejectsUnsupportedPathModels() {
         use operit_host_contract::HostPlatform;
         let windows = HostFileSystemRoots::forPlatform(&HostPlatform::Windows);
         assert_eq!(PathMapper::storageLocationPathForHost("D:\\用户目录\\Operit data", windows).unwrap(), "/virtual/windows/d/用户目录/Operit data");
-        for roots in [windows, HostFileSystemRoots::forPlatform(&HostPlatform::Web), HostFileSystemRoots::forPlatform(&HostPlatform::Other)] {
+        for roots in [windows, HostFileSystemRoots::forPlatform(&HostPlatform::Other)] {
             for path in ["/var/mobile/runtime", "/data/storage/runtime", "relative", "D:relative", "D:"] {
                 assert!(PathMapper::storageLocationPathForHost(path, roots).is_err(), "{roots:?}: {path}");
             }
             let mut mapper = mapper();
             mapper.hostRoots = roots;
-            assert!(mapper.resolve("/virtual/linux/var/mobile/runtime").is_err());
-            for path in ["/operitapp/data", "/operitapp/workspaces", "/virtual/web/resources/id"] {
+            assert!(mapper.resolve("/virtual/retired/var/mobile/runtime").is_err());
+            for path in ["/operitapp/data", "/operitapp/workspaces", "/virtual/unsupported/resources/id"] {
                 assert_eq!(PathMapper::storageLocationPathForHost(path, roots).unwrap(), path);
             }
             assert!(mapper.resolve("/operitapp/data").is_ok());
@@ -1289,7 +1153,6 @@ mod tests {
         ] {
             assert_eq!(PathMapper::physicalPathWithin(root, child), expected, "{root}: {child}");
         }
-        assert_eq!(normalizePhysicalText("/Runtime/File", HostFileSystemRoots::Ios), "/Runtime/File");
         assert_eq!(normalizePhysicalText("D:\\Runtime\\File", HostFileSystemRoots::Windows), "d:/runtime/file");
     }
 
@@ -1425,7 +1288,7 @@ mod tests {
         let mount = registry.register("/virtual/local/folders", "native", root.to_str().unwrap(), "Local").unwrap();
         let mapper = PathMapper::new(root.clone(), root.join("workspaces"), storage.clone());
         assert_eq!(mapper.resolve(&format!("{}/a.txt", mount.vfsPath())).unwrap().nativePath().unwrap(), root.join("a.txt").to_string_lossy().replace('\\', "/"));
-        for platform in ["android", "windows", "macos", "linux"] {
+        for platform in ["android", "windows"] {
             let path = format!("/virtual/{platform}/folders/mount-a/project");
             assert_eq!(PathMapper::normalizeWorkspaceBindingPath(&path).unwrap(), path);
         }

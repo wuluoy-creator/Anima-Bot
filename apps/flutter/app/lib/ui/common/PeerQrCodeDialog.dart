@@ -60,9 +60,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
   bool _busy = false, _copied = false;
   int _generation = 0;
 
-  bool get _cameraSupported =>
-      kIsWeb ||
-      const ['android', 'iOS', 'macOS'].contains(defaultTargetPlatform.name);
+  bool get _cameraSupported => defaultTargetPlatform == TargetPlatform.android;
 
   @override
   void initState() {

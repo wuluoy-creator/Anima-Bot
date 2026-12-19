@@ -6,7 +6,6 @@
 ///
 ///   **Phase 1 — Static probe** (~0 ms, at scope construction):
 ///   - `ImageFilter.isShaderFilterSupported == false` → force `minimal`
-///   - `kIsWeb` → cap at `standard`
 ///   - Otherwise → proceed to Phase 2
 ///
 ///   **Phase 2 — Warm-up benchmark** (first 180 measured frames ≈ 3 s at 60 fps):
@@ -463,12 +462,6 @@ class GlassQualityAdapter {
     // drivers) — force minimal: BackdropFilter only, zero shader cost.
     if (!ui.ImageFilter.isShaderFilterSupported) {
       return GlassQuality.minimal;
-    }
-
-    // On web, the Impeller/premium path is unavailable. Cap at standard.
-    if (kIsWeb) {
-      final capped = _capQuality(maxQuality, GlassQuality.standard);
-      return capped == maxQuality ? null : capped;
     }
 
     return null; // No forced quality — proceed to warm-up.

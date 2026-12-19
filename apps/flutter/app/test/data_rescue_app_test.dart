@@ -17,7 +17,6 @@ void main() {
       isDataRescueLaunch(
         arguments: const [],
         route: '/',
-        uri: Uri.parse('https://operit.test/'),
       ),
       isFalse,
     );
@@ -25,7 +24,6 @@ void main() {
       isDataRescueLaunch(
         arguments: const ['--data-rescue'],
         route: '/',
-        uri: Uri(),
       ),
       isTrue,
     );
@@ -33,7 +31,6 @@ void main() {
       isDataRescueLaunch(
         arguments: const [],
         route: '/data-rescue',
-        uri: Uri(),
       ),
       isTrue,
     );
@@ -41,15 +38,6 @@ void main() {
       isDataRescueLaunch(
         arguments: const [],
         route: '/',
-        uri: Uri.parse('https://operit.test/?mode=data-rescue'),
-      ),
-      isTrue,
-    );
-    expect(
-      isDataRescueLaunch(
-        arguments: const [],
-        route: '/',
-        uri: Uri(),
         hostRequested: true,
       ),
       isTrue,

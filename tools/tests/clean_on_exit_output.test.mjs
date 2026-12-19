@@ -49,8 +49,8 @@ async function fixture(t, packagePath, output, injectedPath = cleanOnExit) {
       Net: { browserSnapshot: async () => output },
       System: {
         terminal: {
-          /** Describes the fixture's native macOS Bash terminal. */
-          info: async () => ({ platform: 'macos', terminal: 'native', terminalType: 'bash', types: [],
+          /** Describes the fixture's Windows Bash terminal. */
+          info: async () => ({ platform: 'windows', terminal: 'native', terminalType: 'bash', types: [],
             defaultProfileId: 'native', profiles: [{id:'native', available:true}] }),
           /** Emits the profile session identity and completed command through the production stream shape. */
           async *runStream(request) {
@@ -62,10 +62,10 @@ async function fixture(t, packagePath, output, injectedPath = cleanOnExit) {
           /** Creates a fixture session with the explicitly requested interpreter. */
           async create(name, type) {
             if (!sessions.has(name)) sessions.set(name, `session-${sessions.size + 1}`);
-            return { sessionId: sessions.get(name), platform: 'macos', terminal: 'native', terminalType: type };
+            return { sessionId: sessions.get(name), platform: 'windows', terminal: 'native', terminalType: type };
           },
           /** Returns complete terminal command metadata for the mocked Bash session. */
-          exec: async (sessionId) => ({ output, sessionId, platform: 'macos', terminal: 'native', terminalType: 'bash', exitCode: 0, timedOut: false }),
+          exec: async (sessionId) => ({ output, sessionId, platform: 'windows', terminal: 'native', terminalType: 'bash', exitCode: 0, timedOut: false }),
         },
       },
     },

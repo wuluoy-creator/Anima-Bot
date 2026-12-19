@@ -103,25 +103,17 @@ impl LocalModelDriver {
     /// Returns whether this driver has an inference implementation on one platform.
     pub fn supportsPlatform(&self, platform: &LocalPlatform) -> bool {
         match self {
-            Self::LlamaCpp { .. } | Self::Mnn { .. } => {
-                *platform != LocalPlatform::Web
-            }
-            Self::SherpaOnnxStreamingTransducer { .. }
+            Self::LlamaCpp { .. }
+            | Self::Mnn { .. }
+            | Self::SherpaOnnxStreamingTransducer { .. }
             | Self::SherpaOnnxVits { .. }
             | Self::SherpaOnnxMatcha { .. }
-            | Self::SherpaOnnxKitten { .. } => matches!(
-                platform,
-                LocalPlatform::Windows
-                    | LocalPlatform::Linux
-                    | LocalPlatform::Macos
-                    | LocalPlatform::Android
-                    | LocalPlatform::Ohos
-                    | LocalPlatform::Ios
-            ),
-            Self::SherpaOnnxWebAsrBundle { .. } | Self::SherpaOnnxWebTtsBundle { .. } => {
-                *platform == LocalPlatform::Web
+            | Self::SherpaOnnxKitten { .. } => {
+                matches!(platform, LocalPlatform::Windows | LocalPlatform::Android)
             }
-            Self::SherpaNcnnStreamingTransducer { .. } => false,
+            Self::SherpaOnnxWebAsrBundle { .. }
+            | Self::SherpaOnnxWebTtsBundle { .. }
+            | Self::SherpaNcnnStreamingTransducer { .. } => false,
         }
     }
 }

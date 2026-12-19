@@ -22,7 +22,7 @@ void main() {
       final sync = await Directory(
         '${root.path}/runtime/sync/operations',
       ).create(recursive: true);
-      const origin = 'ios-journal-probe';
+      const origin = 'journal-probe';
       const domain = 'journal_probe';
       const count = 4096;
       const queued = 16;

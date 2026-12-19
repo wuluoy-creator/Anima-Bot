@@ -2,23 +2,20 @@
 import argparse
 import sys
 
-from cli_common import build_cli_platform, parse_cli_arch_mode
+from cli_common import CLI_ARCH_CHOICES, build_cli_platform
 
 
 # Parses command-line options for the Windows CLI build.
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build Operit2 CLI for Windows.")
-    parser.add_argument("--arches", default="host", choices=["host", "all", "x86_64", "aarch64"])
+    parser.add_argument("--arches", default="host", choices=CLI_ARCH_CHOICES)
     return parser.parse_args()
 
 
 # Builds the Windows CLI package with the selected asset mode.
 def main() -> int:
     args = parse_args()
-    build_cli_platform(
-        "windows",
-        parse_cli_arch_mode(args.arches),
-    )
+    build_cli_platform("windows", args.arches)
     return 0
 
 

@@ -451,10 +451,10 @@ test('window failures reach callers and later events retain serialized ownership
 test('diagnostics explain normalized lifecycle changes and repeated state', async () => {
   const f = fixture();
   await f.service.lifecycle('application_on_background', {
-    source: 'application-hook', topic: 'app.visibility.changed', platform: 'macos', occurredAtMillis: 123,
+    source: 'application-hook', topic: 'app.visibility.changed', platform: 'windows', occurredAtMillis: 123,
   });
   await f.service.lifecycle('application_on_background', {
-    source: 'application-hook', topic: 'app.visibility.changed', platform: 'macos', occurredAtMillis: 123,
+    source: 'application-hook', topic: 'app.visibility.changed', platform: 'windows', occurredAtMillis: 123,
   });
   const events = f.logs.filter(log => log.event === 'lifecycle');
   assert.deepEqual(events.map(log => log.source), ['application-hook', 'application-hook']);

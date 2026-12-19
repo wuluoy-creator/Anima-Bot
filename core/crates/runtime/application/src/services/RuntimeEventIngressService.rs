@@ -96,19 +96,6 @@ impl RuntimeEventIngressService {
         // Raw platform/Flutter lifecycle is diagnostic data. Only the owner's
         // product visibility changes foreground/background, never blur or detach.
         let lifecycleEvent = appLifecycleEventName(&event.topic, &event.payload);
-        match lifecycleEvent {
-            Some(TOOLPKG_EVENT_APPLICATION_ON_FOREGROUND) => self
-                .toolpkg_runtime
-                .tool_handler()
-                .runtimeSupport()
-                .setScheduledChatForeground(true),
-            Some(TOOLPKG_EVENT_APPLICATION_ON_BACKGROUND) => self
-                .toolpkg_runtime
-                .tool_handler()
-                .runtimeSupport()
-                .setScheduledChatForeground(false),
-            _ => {}
-        }
         if let Some(eventName) = lifecycleEvent {
             ToolPkgAppLifecycleHookBridge::dispatchEvent(
                 &self.toolpkg_runtime,

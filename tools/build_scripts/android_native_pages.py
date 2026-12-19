@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from pathlib import Path
 import struct
 import sys
@@ -12,6 +13,9 @@ import zipfile
 PAGE_SIZE = 16384
 ABI_MACHINES = {"arm64-v8a": 183, "x86_64": 62}
 PROOT_LIBRARY = "liboperit_proot.so"
+RUNTIME_LIBRARIES = ("libbash.so", "liboperit_busybox.so", "liboperit_loader.so", PROOT_LIBRARY)
+RUNTIME_ROOTFS = "assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin"
+RUNTIME_MANIFEST = "android-runtime.sha256"
 
 
 def verify_proot(binary: bytes) -> None:
@@ -110,12 +114,47 @@ def verify_directory(directory: Path) -> int:
     return count
 
 
+def verify_runtime_assets(directory: Path, *, record: bool = False) -> None:
+    libraries = (f"jniLibs/arm64-v8a/{name}" for name in RUNTIME_LIBRARIES)
+    sidecar = RUNTIME_ROOTFS + ".sha256"
+    files = (*libraries, RUNTIME_ROOTFS, sidecar)
+    digests = {}
+    for relative in files:
+        path = directory / relative
+        size = path.stat().st_size
+        if size == 0:
+            raise ValueError(f"Empty Android runtime file: {relative}")
+        with path.open("rb") as source:
+            if relative.endswith(".so"):
+                verify_elf(source, size, ABI_MACHINES["arm64-v8a"])
+                source.seek(0)
+                if path.name == PROOT_LIBRARY:
+                    verify_proot(source.read())
+                    source.seek(0)
+            digests[relative] = hashlib.file_digest(source, "sha256").hexdigest()
+    checksum = (directory / sidecar).read_text(encoding="utf-8").split()
+    if not checksum or checksum[0] != digests[RUNTIME_ROOTFS]:
+        raise ValueError("Android runtime rootfs does not match its checksum")
+    inventory = "".join(f"{digest}  {relative}\n" for relative, digest in digests.items())
+    manifest = directory / RUNTIME_MANIFEST
+    if record:
+        manifest.write_text(inventory, encoding="utf-8", newline="\n")
+    elif manifest.read_text(encoding="utf-8") != inventory:
+        raise ValueError("Android runtime artifact does not match its recorded files")
+
+
 def main() -> int:
-    """Check APKs or Gradle merged JNI directories with no external tool dependencies."""
     parser = argparse.ArgumentParser(description=__doc__)
+    runtime = parser.add_mutually_exclusive_group()
+    runtime.add_argument("--record-runtime", action="store_true", help="verify and record the runtime artifact")
+    runtime.add_argument("--verify-runtime", action="store_true", help="verify a transferred runtime artifact")
     parser.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
     for path in args.paths:
+        if args.record_runtime or args.verify_runtime:
+            verify_runtime_assets(path, record=args.record_runtime)
+            print(f"Android runtime artifact verified: {path}", flush=True)
+            continue
         if path.is_dir():
             count = verify_directory(path)
         elif path.is_file():

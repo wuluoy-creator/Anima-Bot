@@ -119,7 +119,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--build-number")
     parser.add_argument("--enforce-lockfile", action="store_true")
     parser.add_argument("--skip-proxy-generation", action="store_true")
-    parser.add_argument("--skip-signing", action="store_true")
+    signing = parser.add_mutually_exclusive_group()
+    signing.add_argument("--skip-signing", action="store_true")
+    signing.add_argument("--check-signing", action="store_true", help="Validate release credentials and exit")
     parser.add_argument(
         "--impeller-backend",
         choices=["vulkan", "opengles"],
@@ -199,6 +201,9 @@ def publish_android_apk(apk_path: Path, dist_dir: Path) -> Path:
 # Builds and verifies the ABI-specific Android release before publishing it.
 def main() -> int:
     args = parse_args()
+    if args.check_signing:
+        ensure_android_signing()
+        return 0
     apply_app_build_options(args)
     expected_signer = None if args.skip_signing else ensure_android_signing()
     prepare_plugin_assets(flutter_assets=True)

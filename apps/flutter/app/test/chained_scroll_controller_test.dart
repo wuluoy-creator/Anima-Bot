@@ -38,7 +38,7 @@ Future<void> _mount(
   }
   await tester.pumpWidget(
     MaterialApp(
-      theme: scoped ? ThemeData(platform: TargetPlatform.macOS) : null,
+      theme: scoped ? ThemeData(platform: TargetPlatform.windows) : null,
       home: Scaffold(
         body: Builder(
           builder: (context) {

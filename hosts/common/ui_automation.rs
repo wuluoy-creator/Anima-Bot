@@ -17,33 +17,7 @@ struct NativeWindowPreview {
     child: Child,
     window_id: String,
     ready: bool,
-    starting_stream: bool,
-    responses: Option<std::sync::mpsc::Receiver<std::io::Result<String>>>,
-    frames: Option<Arc<std::sync::Mutex<Option<PreviewFrames>>>>,
-}
-
-struct PreviewFrames {
-    input: std::process::ChildStdin,
-    replies: std::sync::mpsc::Receiver<std::io::Result<String>>,
-}
-
-impl PreviewFrames {
-    fn read(port: &std::sync::Mutex<Option<Self>>, operation: &str, parameters: serde_json::Value) -> HostResult<serde_json::Value> {
-        let mut guard = port.lock().map_err(|_| HostError::new("Preview pipe poisoned"))?;
-        // Discard both ends on transport failure. A late frame must never
-        // become the next request's response, even after cancellation.
-        let mut pipe = guard.take().ok_or_else(|| HostError::new("Preview pipe closed"))?;
-        let request = serde_json::json!({"operation":operation,"parameters":parameters});
-        writeln!(pipe.input, "{request}").map_err(|e| HostError::new(e.to_string()))?;
-        let line = pipe.replies.recv_timeout(Duration::from_secs(2)).map_err(|e| match e {
-            std::sync::mpsc::RecvTimeoutError::Timeout => HostError::timeout("Preview frame timed out"),
-            _ => HostError::new("Preview stream ended"),
-        })?.map_err(|e| HostError::new(e.to_string()))?;
-        let mut response: serde_json::Value = operit_host_api::UiAutomation::decode_ui_json(line.as_bytes())?;
-        *guard = Some(pipe);
-        if let Some(error) = response["error"].as_str() { return Err(HostError::new(error)); }
-        response.get_mut("result").map(serde_json::Value::take).ok_or_else(|| HostError::new("Missing preview frame"))
-    }
+    responses: std::sync::mpsc::Receiver<std::io::Result<String>>,
 }
 
 /// Reads bounded line replies on a dedicated thread so the owner can time out.
@@ -102,7 +76,7 @@ impl Drop for SurfaceWorker {
 /// Owns the selected window, preview and accessibility process as a single ordered channel.
 struct Automation {
     provider_command: ProviderCommand,
-    preview_command: Option<(ProviderCommand, bool)>,
+    preview_command: Option<ProviderCommand>,
     selection: Option<String>,
     preview: Option<NativeWindowPreview>,
     worker: Option<SurfaceWorker>,
@@ -165,15 +139,7 @@ impl ScriptUiAutomationHost {
 
     /// Enables a native preview process whose stdin lifetime owns its capture resources.
     pub fn with_window_previews(mut self, command: ProviderCommand) -> Self {
-        Arc::get_mut(&mut self.automation).expect("unshared host builder").get_mut().preview_command = Some((command, false));
-        self
-    }
-
-    /// The bundled renderer is the capture provider from spawn. Waiting for
-    /// its first stdout line to discover this races macOS executable validation.
-    #[cfg(target_os = "macos")]
-    pub fn with_shared_window_previews(mut self, command: ProviderCommand) -> Self {
-        Arc::get_mut(&mut self.automation).expect("unshared host builder").get_mut().preview_command = Some((command, true));
+        Arc::get_mut(&mut self.automation).expect("unshared host builder").get_mut().preview_command = Some(command);
         self
     }
 
@@ -192,7 +158,6 @@ impl Automation {
     /// Release ownership immediately. Never wait for a renderer on the input channel.
     fn stop_preview(&mut self) {
         if let Some(mut state) = self.preview.take() {
-            drop(state.frames.take());
             drop(state.child.stdin.take());
             std::thread::spawn(move || {
                 for _ in 0..50 {
@@ -218,7 +183,7 @@ impl Automation {
     }
 
     fn start_preview(&mut self, window_id: &str) -> HostResult<()> {
-        let Some((make_command, owns_frames)) = self.preview_command.clone() else { return Ok(()); };
+        let Some(make_command) = self.preview_command.clone() else { return Ok(()); };
         let mut command = make_command()?;
         command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
         #[cfg(target_os = "windows")]
@@ -227,13 +192,12 @@ impl Automation {
             command.creation_flags(0x08000000);
         }
         let mut child = command.spawn().map_err(|error| HostError::new(format!("Could not start native window preview: {error}")))?;
-        let mut input = serde_json::json!({"operation": "preview_window", "parameters": {"window_id": window_id}});
-        if cfg!(target_os = "macos") { input["parameters"]["share_frames"] = true.into(); }
+        let input = serde_json::json!({"operation": "preview_window", "parameters": {"window_id": window_id}});
         let written = writeln!(child.stdin.as_mut().expect("piped preview input"), "{input}");
         let stdout = child.stdout.take().expect("piped preview output");
         let replies = provider_lines(stdout);
         self.preview = Some(NativeWindowPreview {
-            child, window_id: window_id.to_owned(), ready: false, starting_stream: owns_frames, responses: Some(replies), frames: None,
+            child, window_id: window_id.to_owned(), ready: false, responses: replies,
         });
         written.map_err(|e| HostError::new(e.to_string()))
     }
@@ -243,24 +207,13 @@ impl Automation {
         let Some(state) = self.preview.as_mut() else { return Ok(()); };
         let status = state.child.try_wait().map_err(|e| HostError::new(e.to_string()))?;
         if !state.ready {
-            if let Some(line) = state.responses.as_ref().and_then(|rx| rx.try_recv().ok()) {
+            if let Ok(line) = state.responses.try_recv() {
                 let response = line.ok().and_then(|line| serde_json::from_str::<serde_json::Value>(&line).ok());
-                if response.as_ref().is_some_and(|v| v["startingStream"] == true) {
-                    state.starting_stream = true;
-                    return Ok(());
-                }
                 if !response.as_ref().is_some_and(|v| v["ready"] == true) {
                     let reason = response.as_ref().and_then(|v| v["error"].as_str()).unwrap_or("missing ready response");
                     eprintln!("Window preview failed to initialize: {reason}");
                     self.stop_preview();
                     return Ok(());
-                }
-                if response.is_some_and(|v| v["frames"] == true) {
-                    let pipe = PreviewFrames {
-                        input: state.child.stdin.take().expect("piped preview input"),
-                        replies: state.responses.take().expect("preview replies"),
-                    };
-                    state.frames = Some(Arc::new(std::sync::Mutex::new(Some(pipe))));
                 }
                 state.ready = true;
             }
@@ -283,7 +236,7 @@ impl Automation {
             parameters["preview_process_id"] = state.child.id().into();
             parameters["preview_window_id"] = state.window_id.clone().into();
         }
-        SurfaceWorker::request(&mut self.worker, &self.provider_command, operation, parameters, 75, cfg!(target_os = "macos"))
+        SurfaceWorker::request(&mut self.worker, &self.provider_command, operation, parameters, 75)
     }
 }
 
@@ -324,14 +277,6 @@ impl UiAutomationHost for ScriptUiAutomationHost {
     /// Drops the exact helper lifetime pipe, including when output is blocked by backpressure.
     async fn close_surface_video(&self, session_id: &str) -> HostResult<()> {
         let worker = self.videos.lock().map_err(|_| HostError::new("Video registry is poisoned"))?.remove(session_id);
-        #[cfg(target_os = "macos")]
-        if let Some(worker) = worker {
-            return operit_host_native_common::runNativeBlockingOperation("video-shutdown", move || {
-                worker.lock().map_err(|_| HostError::new("Video worker lock is poisoned"))?.shutdown();
-                Ok(())
-            }).await;
-        }
-        #[cfg(not(target_os = "macos"))]
         drop(worker);
         Ok(())
     }
@@ -377,12 +322,6 @@ impl UiAutomationHost for ScriptUiAutomationHost {
     async fn list_displays(&self) -> HostResult<Vec<operit_host_api::UiAutomation::UiDisplay>> {
         serde_json::from_value(self.capture_request("list_displays", serde_json::json!({})).await?["displays"].clone())
             .map_err(|e| HostError::new(format!("Invalid display list: {e}")))
-    }
-    /// macOS discovers viewable windows natively without sending Apple Events.
-    #[cfg(target_os = "macos")]
-    async fn list_surface_windows(&self) -> HostResult<Vec<UiWindow>> {
-        serde_json::from_value(self.capture_request("list_surface_windows", serde_json::json!({})).await?)
-            .map_err(|error| HostError::new(format!("Invalid native surface window list: {error}")))
     }
     /// Lists native windows without changing foreground focus.
     async fn list_windows(&self) -> HostResult<Vec<UiWindow>> {
@@ -491,57 +430,9 @@ impl ScriptUiAutomationHost {
     /// Never occupy a runtime thread or the selection lock waiting for pixels.
     async fn capture_request(&self, operation: &'static str, parameters: serde_json::Value) -> HostResult<serde_json::Value> {
         let mut slot = self.surface_capture.clone().lock_owned().await;
-        // Never run a second macOS capture service against the same live
-        // preview. Only the initial frame waits for startup, outside the input lock.
-        #[cfg(target_os = "macos")]
-        if let Some(id) = parameters["target_window_id"].as_str().or(parameters["window_id"].as_str()) {
-            let start = Instant::now();
-            loop {
-                let mut channel = self.automation.lock().await;
-                channel.check_preview()?;
-                let Some(state) = channel.preview.as_ref().filter(|p| p.window_id == id) else { break };
-                if let Some(port) = state.frames.clone() {
-                    drop(channel);
-                    return operit_host_native_common::runNativeBlockingOperation("ui-preview-capture", move || {
-                        PreviewFrames::read(&port, operation, parameters)
-                    }).await;
-                }
-                if state.ready { break; }
-                // A renderer that is opening ScreenCaptureKit already owns the
-                // source. Do not race it with a separate still-image provider.
-                let budget = if state.starting_stream { 2400 } else { 700 };
-                if start.elapsed() >= Duration::from_millis(budget) {
-                    let streaming = state.starting_stream;
-                    channel.stop_preview();
-                    if streaming { return Err(HostError::timeout("Window stream did not deliver its first frame")); }
-                    break;
-                }
-                drop(channel);
-                tokio::time::sleep(Duration::from_millis(10)).await;
-            }
-        }
         let command = self.capture_command.clone();
         operit_host_native_common::runNativeBlockingOperation("ui-capture", move || {
-            // An explicit window read is idempotent. On a hung transport the
-            // old worker is killed, so its late reply cannot satisfy a new read.
-            // Keep the original total time budget. Never replay inputs, permission
-            // errors, or a capture whose destination depends on current focus.
-            let window_read = cfg!(target_os = "macos") && match operation {
-                "capture_surface" => parameters["target_window_id"].as_str(),
-                "capture_screenshot" => parameters["window_id"].as_str(),
-                _ => None,
-            }.is_some_and(|id| !id.is_empty() && !id.starts_with("display:"));
-            if window_read {
-                match SurfaceWorker::request(&mut slot, &command, operation, parameters.clone(), 1, false) {
-                    Err(error) if matches!(error.kind, operit_host_api::HostErrorKind::Timeout) => {
-                        eprintln!("Restarting unresponsive window capture worker during {operation}");
-                        return SurfaceWorker::request(&mut slot, &command, operation, parameters, 2, false);
-                    }
-                    result => return result,
-                }
-            }
-            let timeout = if cfg!(target_os = "macos") { 3 } else { 20 };
-            SurfaceWorker::request(&mut slot, &command, operation, parameters, timeout, false)
+            SurfaceWorker::request(&mut slot, &command, operation, parameters, 20)
         }).await
     }
 
@@ -549,13 +440,13 @@ impl ScriptUiAutomationHost {
     fn invoke_surface(&self, slot: &std::sync::Mutex<Option<SurfaceWorker>>, command: &ProviderCommand, operation: &str, parameters: serde_json::Value) -> HostResult<serde_json::Value> {
         let mut slot = slot.lock().map_err(|_| HostError::new("Surface worker lock is poisoned"))?;
         let timeout = if operation == "interact_surface" { 75 } else { 20 };
-        SurfaceWorker::request(&mut slot, command, operation, parameters, timeout, false)
+        SurfaceWorker::request(&mut slot, command, operation, parameters, timeout)
     }
 }
 
 impl SurfaceWorker {
     /// Creates a provider lazily and consumes exactly one complete response per request.
-    fn request(slot: &mut Option<Self>, command: &ProviderCommand, operation: &str, parameters: serde_json::Value, timeout: u64, keep_on_rejection: bool) -> HostResult<serde_json::Value> {
+    fn request(slot: &mut Option<Self>, command: &ProviderCommand, operation: &str, parameters: serde_json::Value, timeout: u64) -> HostResult<serde_json::Value> {
         if slot.is_none() {
             let mut command = command()?;
             command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -580,10 +471,6 @@ impl SurfaceWorker {
             let responses = provider_lines(output);
             *slot = Some(SurfaceWorker { child, input: Some(input), responses, errors: Some(errors) });
         }
-        // macOS may disconnect a live preview when its sibling automation process exits.
-        // A structured rejection leaves the pipe synchronized. Transport failures still
-        // invalidate it and the failed action is never replayed.
-        let mut rejected = false;
         let result = (|| {
             let worker = slot.as_mut().expect("initialized surface worker");
             let input = worker.input.as_mut().expect("active surface input");
@@ -606,13 +493,12 @@ impl SurfaceWorker {
                 .map_err(|e| HostError::new(e.to_string()))?;
             let mut response: serde_json::Value = operit_host_api::UiAutomation::decode_ui_json(line.as_bytes())?;
             if let Some(error) = response["error"].as_str() {
-                rejected = true;
                 return Err(HostError::new(error));
             }
             response.get_mut("result").map(serde_json::Value::take)
                 .ok_or_else(|| HostError::new("Missing native UI result"))
         })();
-        if result.is_err() && !(keep_on_rejection && rejected) { *slot = None; }
+        if result.is_err() { *slot = None; }
         result
     }
 }

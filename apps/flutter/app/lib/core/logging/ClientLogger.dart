@@ -1,8 +1,6 @@
 // ignore_for_file: file_names
 
-import 'ClientLogger_io.dart'
-    if (dart.library.html) 'ClientLogger_web.dart'
-    as platform;
+import 'ClientLogger_io.dart' as platform;
 import 'ClientLogLevel.dart';
 
 export 'ClientLogLevel.dart';

@@ -1,15 +1,9 @@
-# Operit Figma 界面桥接工具（当前为静态图层）
+# Operit Figma 静态设计工具
 
-**目标是让设计同学在 Figma 中使用和编辑完整应用，包括页面导航、弹窗、工具结果以及插件内部 UI。当前实现尚未达到这个目标。**
+本地 Figma Design 桌面插件可导入可编辑的界面图层并导出设计修改。单个场景用 `.operit-design.json` 交接，批量 ZIP 是多个静态场景的集合；图层不会恢复原应用的交互。
 
-本目录现有插件只能导入可编辑的界面图层，批量 ZIP 也是多个静态场景的集合。它没有应用运行时，没有恢复原来的点击、输入、状态更新或插件事件；不能作为完整可交互软件交付。主题参数的回传也不能代表任意软件界面修改已经应用。
-
-交互应用的验收标准、现有 Web 实现和需要解决的架构问题见 [INTERACTIVE_APP.md](INTERACTIVE_APP.md)。以下说明只描述已有静态工具。
-
-这里有两个入口，使用同一份 `.operit-design.json` 文件：
-
-- **主题组件稿**：Theme Studio →「导出 Figma」。生成手机／桌面、浅色／深色的可编辑组件，绑定仓库的真实主题字段；它是组件起点，布局为示意，精确页面请走运行时采集。
-- **运行时页面**：采集运行中的 Flutter 渲染树，以及插件 WebView 的 DOM。可以覆盖深层工具结果、Compose DSL 插件、工作区嵌入面板和弹窗，无需给每个页面另写一套 Figma 模板。
+- **主题组件稿**：静态插件包附带手机／桌面、浅色／深色的可编辑组件示例，使用仓库的主题字段。示例用于设计起稿，精确页面请走运行时采集。
+- **运行时页面**：采集运行中的 Android 或 Windows 应用的 Flutter 渲染树以及插件 WebView 的 DOM，可覆盖已显示的深层工具结果、Compose DSL 插件、工作区嵌入面板和弹窗。
 
 ## 安装 Figma 插件
 
@@ -23,7 +17,7 @@ npm run build
 
 在 Figma 的 **Plugins → Development → Import plugin from manifest** 中选择本目录的 `manifest.json`，运行 **Operit · UI Design Bridge**。插件完全使用文件交接，不需要 Figma token、HTTP 服务器或额外上传服务。`dist/` 为可重建产物，不提交到版本库。
 
-### 现有静态图层插件包
+### 静态图层插件包
 
 开发侧运行：
 
@@ -32,23 +26,18 @@ cd tools/apps/external/figma
 npm run package
 ```
 
-会生成 `dist/operit-figma-designer.zip`，包含已编译的静态图层插件、范围说明，以及用于验证插件的主题组件示例。它不包含可运行的整个应用。设计同学解压后直接在 Figma 导入包内的 `manifest.json`，无需安装 Node.js 或运行构建。不要只移动 manifest，需保留同目录的 `dist/`。本地也可直接导入 `dist/designer/manifest.json`。
+会生成 `dist/operit-figma-designer.zip`，包含已编译的静态图层插件、范围说明，以及用于验证插件的主题组件示例。设计同学解压后直接在 Figma Design 桌面端导入包内的 `manifest.json`，无需安装 Node.js 或运行构建。不要只移动 manifest，需保留同目录的 `dist/`。本地也可直接导入 `dist/designer/manifest.json`。
 
-`manifest.json` 中的开发 ID 用于本地导入。若需要发布／团队分发，先在 Figma 的 Development → New plugin 创建自己的插件，把 Figma 分配的 ID 填入 manifest；该工具不会替用户发布插件。
+`manifest.json` 中的开发 ID 用于在 Figma Design 桌面端本地导入。
 
 ## 设计同学的主题工作流
 
-1. 打开 Theme Studio，选择默认主题或导入已有 `.toolpkg`。
-2. 点击 **导出 Figma**，得到 `operit-theme.operit-design.json`。
-3. 在 Figma 插件中点击 **导入设计文件**。文字、容器、气泡和输入框均为原生图层；主题组件生成 Component；颜色和显式标量参数生成 Variables。
-4. 在画板中编辑颜色、文字、尺寸、图片或布局。`Light`／`Dark` 使用两个单模式集合，不依赖多模式付费功能。
-5. 修改完整主题字段可在插件的 **主题完整参数** 中编辑 JSON，然后点击 **更新主题参数**。此处保留主题支持的全部字段，包括字体路径、气泡九宫格切片和样式枚举。
-6. 选中导入的画板或其内部图层，点击 **导出修改与交接**。
-7. 回 Theme Studio 点击 **导入 / Figma 回传**，选择导出的文件。Studio 恢复主题、素材及包元数据，用真实 Flutter 组件预览，再按原有流程导出 `.toolpkg`。
+1. 在 Figma 插件中点击 **导入静态图层包 / 场景**，选择包内的 `examples/theme-starter.operit-design.json` 或已有的主题设计文件。文字、容器、气泡和输入框均为原生图层；主题组件生成 Component，颜色和显式标量参数生成 Variables。
+2. 在画板中编辑颜色、文字、尺寸、图片或布局。`Light`／`Dark` 使用两个单模式集合，不依赖多模式付费功能。
+3. 在 **附加：主题参数（仅主题稿）** 中编辑完整主题 JSON，再点击 **更新主题参数**。主题字段可保留字体路径、气泡九宫格切片和样式枚举。
+4. 选中画板或其内部图层，点击 **导出当前画板**，将 `.operit-design.json` 交给开发人员，在 Android 或 Windows 应用中核对实际效果。
 
-从现有 ToolPkg 开始时，设计文件同时携带原始包与所选模板 ID。回传后继续使用现有的包合并逻辑，保留脚本、其他主题、共享资源、完整本地化元数据和协议文本。
-
-### 自动回传的范围
+### 主题稿导出内容
 
 | 修改                                                   | 结果                                                                |
 | ------------------------------------------------------ | ------------------------------------------------------------------- |
@@ -56,7 +45,7 @@ npm run package
 | 气泡、输入框填充及气泡文字色                           | 映射回已有主题路径；原值为 null 时未修改会保留 null                 |
 | 气泡左右 padding、输入动作图标尺寸                     | 回传已有数值参数，仍受主题 schema 范围限制                          |
 | 圆角开关                                               | 映射回现有 `roundedCorners` 布尔值；当前契约没有任意圆角数值        |
-| 替换已绑定 PNG/JPEG/SVG 素材                           | 将实际素材和路径一起回传；Rust 继续校验媒体                         |
+| 替换已绑定 PNG/JPEG/SVG 素材                           | 在设计文件中导出实际素材与路径                                      |
 | 任意主题字段                                           | 通过完整参数编辑保留；样式枚举、九宫格、字体文件以 Flutter 预览为准 |
 | 文字内容、自由布局、新增／删除组件、工具／插件视觉修改 | 导出 `changes`、完整图层和 `source`，供开发实施                     |
 
@@ -64,32 +53,31 @@ npm run package
 
 ## 采集深层工具与插件 UI
 
-以 debug 模式启动应用，并显式启用桥接。使用项目自己的 Flutter SDK／设备启动参数：
+在 `apps/flutter/app` 目录按[构建说明](../../../../BUILDING.md)安装项目所用 Flutter SDK、获取依赖，然后以 debug 模式启动所选设备并启用采集桥接：
 
-```sh
-cd apps/flutter/app
-.fvm/flutter_sdk/bin/flutter run -d macos \
-  --dart-define=OPERIT_DESIGN_BRIDGE=true \
-  --vmservice-out-file=/tmp/operit-design-vm.txt
+```powershell
+# Windows
+fvm flutter run -d windows --dart-define=OPERIT_DESIGN_BRIDGE=true --vmservice-out-file=.dart_tool/operit-design-vm.txt
+
+# Android：用 fvm flutter devices 列出的设备 ID 替换 ANDROID_DEVICE_ID
+fvm flutter run -d ANDROID_DEVICE_ID --dart-define=OPERIT_DESIGN_BRIDGE=true --vmservice-out-file=.dart_tool/operit-design-vm.txt
 ```
 
-Windows 上可使用 `fvm flutter run -d windows`，移动设备使用对应设备 ID。也可以从 Flutter 输出中复制 **Dart VM Service** 地址。手机的服务地址需要沿用 Flutter 建立的端口转发。
+在 VS Code 中也可先选择 Android 或 Windows 设备，再使用 **Anima-Bot: Figma capture (Android/Windows)** 启动配置。也可以从 Flutter 输出中复制 **Dart VM Service** 地址；连接 Android 时使用 Flutter 已转发到本机的地址。
 
 在应用中打开需要设计的页面，展开工具结果或进入插件子页面。然后从仓库根目录执行：
 
-```sh
-node tools/apps/external/figma/capture.mjs \
-  --vm-service-file /tmp/operit-design-vm.txt \
-  --name '插件设置 · 工具结果展开' \
-  --out /tmp/plugin-settings.operit-design.json
+```powershell
+node tools/apps/external/figma/capture.mjs `
+  --vm-service-file apps/flutter/app/.dart_tool/operit-design-vm.txt `
+  --name '插件设置 · 工具结果展开' `
+  --out apps/flutter/app/.dart_tool/plugin-settings.operit-design.json
 ```
 
 也支持直接传地址：
 
-```sh
-node tools/apps/external/figma/capture.mjs \
-  --vm-url 'http://127.0.0.1:12345/your-auth-code=/' \
-  --list
+```powershell
+node tools/apps/external/figma/capture.mjs --vm-url 'http://127.0.0.1:12345/your-auth-code=/' --list
 ```
 
 `--list` 列出已挂载的采集根；`--scope` 选择根。主应用、独立聊天窗口、桌面小组件及救援／启动错误窗口均已接入；独立窗口可能属于另一个 VM Service，需使用对应进程地址。
@@ -113,7 +101,7 @@ node tools/apps/external/figma/capture.mjs \
 - `src/theme_scene.ts`：主题组件起点。
 - `capture.mjs`：VM Service 只读采集命令。
 - `../../../../apps/flutter/packages/operit_ui/lib/src/design/`：Flutter 渲染树和 WebView DOM 采集。
-- `../theme-studio/studio/src/figma_bridge.ts`：Studio 双向文件交接及原包保留。
+- `software.mjs`：将多个采集场景打包为 ZIP，运行 `node tools/apps/external/figma/software.mjs --help` 查看选项。
 
 ## 验证
 
@@ -124,21 +112,16 @@ npm test
 npm run build
 ```
 
-```sh
-cd tools/apps/external/theme-studio/studio
-npm run typecheck
-npm test
+在 Windows 上，从仓库根目录分别运行两项 Flutter 采集测试：
+
+```powershell
+Set-Location apps/flutter/packages/operit_ui
+& ..\..\app\.fvm\flutter_sdk\bin\flutter.bat test test/design_capture_test.dart
 ```
 
-```sh
-cd apps/flutter/packages/operit_ui
-../../app/.fvm/flutter_sdk/bin/flutter test test/design_capture_test.dart
-```
-
-```sh
-cd apps/flutter/app
-.fvm/flutter_sdk/bin/flutter test test/figma_deep_capture_test.dart \
-  --dart-define=OPERIT_DESIGN_BRIDGE=true
+```powershell
+Set-Location apps/flutter/app
+fvm flutter test test/figma_deep_capture_test.dart --dart-define=OPERIT_DESIGN_BRIDGE=true
 ```
 
 最后一项使用真实工具结果组件和真实 Compose DSL 渲染器，验证深层文字导出及所属包／工具标识，并生成 `.dart_tool/figma-deep-capture.operit-design.json` 供检查。
@@ -161,8 +144,4 @@ cd tools/apps/external/figma
 npm run test:package
 ```
 
-该命令解压实际 ZIP，检查 manifest 引用，执行编译后的插件，在 API 模拟宿主里验证示例组件可编辑、主题颜色可回传和文字差异可导出；仍不替代实际 Figma 的视觉验收。
-
-## 实时运行客户端初版
-
-真实运行与编辑连接的启动方法、候选 Code layer 项目及未完成项见 [LIVE.md](LIVE.md)。它与上文的静态导入插件是不同入口；整软件的 Figma 验收尚未完成。
+该命令解压实际 ZIP，检查 manifest 引用，执行编译后的插件，在 API 模拟宿主里验证示例组件可编辑、主题颜色和文字差异可导出；仍不替代实际 Figma 的视觉验收。

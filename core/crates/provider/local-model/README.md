@@ -94,36 +94,20 @@ model uses tied embeddings in the weight file.
 The speech catalog includes Sherpa ONNX models:
 
 - `sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20`: bilingual
-  streaming STT on Windows, Linux, macOS, Android, OpenHarmony, and iOS.
+  streaming STT on Windows and Android.
 - `vits-zh-aishell3-int8`: Chinese multi-speaker TTS.
 - `sherpa-onnx-vits-zh-ll`: Chinese five-speaker TTS with Sherpa rule FSTs.
 - `matcha-icefall-zh-baker`: Chinese single-speaker Matcha TTS with Sherpa
   rule FSTs and the k2-fsa Vocos vocoder.
 - `kitten-nano-en-v0_8-int8`: English Kitten TTS.
-- `sherpa-onnx-web-paraformer-small-zh-en`: browser Paraformer STT bundle.
-- `sherpa-onnx-web-vits-piper-en-us-libritts-r-medium`: browser VITS TTS
-  bundle with 904 speakers.
 - Engine: `SherpaOnnx` version `1.13.2`.
 - Licenses: model-specific; entries carry their own license field.
 - Sources: pinned Hugging Face and ModelScope repositories (plus HF-Mirror
   resolution) with declared size and SHA-256 for every file.
 
-Native Sherpa drivers and browser bundle drivers are separate enum variants.
-Catalog status and installation both validate the current platform against the
-driver variant, so a Web bundle cannot be selected by a desktop or mobile
-runtime and a native model cannot be selected by the browser runtime.
-
-Windows, Linux, macOS, Android, and OpenHarmony install a checksum-verified
-engine archive for the exact platform and architecture. iOS links the official
-Sherpa ONNX and ONNX Runtime XCFrameworks into the signed application, and Web
-uses the browser runtime carried by its installed model bundle. Embedded engine
-targets still receive an installed engine registry record, but do not download
-a second runtime archive during model installation.
-
-On Unix desktops, `operit-host-local-inference` ensures the selected STT or TTS
-executable has its owner execute bit before launching it. Runtime storage writes
-preserve file contents without archive permission metadata, so this also repairs
-engines installed by earlier versions while preserving their other permission bits.
+The Sherpa ONNX catalog selects a checksum-verified engine archive matching the
+Windows x86_64 target or Android ABI. Embedded chat engines receive a local
+registry record without downloading a runtime archive.
 
 Additional STT, TTS, chat, and embedding manifests can be added as catalog
 entries or loaded by the runtime through the same manifest structure.
@@ -146,7 +130,7 @@ directory together with its registry record.
 ## Boundary
 
 `operit-local-models` depends on the contracts in `operit-host-api`, but not on
-any concrete Android, Apple, Linux, OpenHarmony, Windows, or web host.
+a concrete Android or Windows host.
 It does not depend on `operit-runtime`, `operit-store`, `operit-tools`,
 `operit-providers`, or UI code. Runtime-owned behavior is requested through
 `LocalModelRuntimeSupport`.
@@ -209,19 +193,14 @@ GPU backends, multimodal inputs, and split GGUF files are not supported.
 ## Building and testing the embedded engines
 
 The platform Host's default `native-llm` feature builds CPU backends with CMake 3.22+,
-a C++17 compiler, and Ninja for Android/OpenHarmony cross builds. The first native build downloads SHA-256 checked source archives
+a C++17 compiler, and Ninja for Android cross builds. The first native build downloads SHA-256 checked source archives
 for llama.cpp `v1.0.0` and MNN `3.6.1`. Existing GGUF installations keep their
 model files and use the updated embedded engine when the app reads the registry.
 Set `OPERIT_LLAMA_SOURCE` and
 `OPERIT_MNN_SOURCE` to pre-extracted source directories for offline builds.
-Android builds require `ANDROID_NDK_HOME` (or `ANDROID_NDK_ROOT`/`ANDROID_NDK`);
-OpenHarmony builds require `OHOS_NATIVE_HOME`. Their SDK CMake toolchains are
-selected by build.rs. Actual native inference has been verified on Windows x64;
-mobile and Apple targets still require device build/runtime validation.
-
-Contract-only consumers can use `default-features = false`. WebAssembly does
-not build or expose either native engine, but can call a native model device
-through the same routed provider reference.
+Android builds require `ANDROID_NDK_HOME` (or `ANDROID_NDK_ROOT`/`ANDROID_NDK`).
+The Host build script selects the Android SDK CMake toolchain. Native inference
+has been verified on Windows x64; Android still requires device validation.
 
 ```powershell
 cargo test --manifest-path core/Cargo.toml -p operit-local-models --lib

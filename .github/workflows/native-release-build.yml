@@ -1,0 +1,39 @@
+name: Android and Windows Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platforms to build from the selected source revision
+        type: choice
+        default: all
+        options: [all, android, windows]
+      windows_products:
+        description: Windows products to build
+        type: choice
+        default: all
+        options: [all, app, cli]
+      windows_cli_arches:
+        description: Windows CLI architectures
+        type: choice
+        default: all
+        options: [all, host, x86_64, aarch64]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    if: inputs.platform != 'windows'
+    uses: ./.github/workflows/android-flutter-build.yml
+    secrets:
+      ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+      ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+      ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+      ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+  windows:
+    if: inputs.platform != 'android'
+    uses: ./.github/workflows/windows-release-build.yml
+    with:
+      products: ${{ inputs.windows_products }}
+      cli_arches: ${{ inputs.windows_cli_arches }}

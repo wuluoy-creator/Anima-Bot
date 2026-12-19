@@ -136,41 +136,14 @@ void main() {
       OperitFolderAccessPlatform.instance = _OtherPlatform();
       expect(
         (await OperitFolderAccess.pickWorkspaceDirectory(
-          initialDirectory: '/Volumes',
+          initialDirectory: r'C:\Work',
         ))!.root,
-        '/Volumes/Project',
+        r'C:\Work/Project',
       );
     },
   );
 
-  test(
-    'macOS workspace selection retains security-scoped native picking',
-    () async {
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'pickDirectory');
-        return '/Users/test/Project';
-      });
-      OperitFolderAccessMacOS.registerWith();
-      expect(
-        (await OperitFolderAccess.pickWorkspaceDirectory())!.root,
-        '/Users/test/Project',
-      );
-    },
-  );
 
-  test(
-    'local selection on macOS preserves its security-scoped picker',
-    () async {
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'pickDirectory');
-        return '/Users/test/Backups';
-      });
-      OperitFolderAccessMacOS.registerWith();
-      final source = await OperitFolderAccess.pickLocalDirectory();
-      expect(source!.backend, 'native');
-      expect(source.root, '/Users/test/Backups');
-    },
-  );
 }
 
 class _NativePathPicker extends FileSelectorPlatform {

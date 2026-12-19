@@ -29,18 +29,12 @@ test('manual PTY creation resolves the selected terminal namespace first', () =>
   assert.match(api, /fn resolveWorkingDirectory\([\s\S]*?\) -> HostResult<String>;/);
 });
 
-/** Keeps Linux guest locators out of native Linux mount validation on mobile hosts. */
-test('Linux guest hosts own guest working directory resolution', () => {
-  for (const path of [
-    'hosts/android/src/terminal.rs',
-    'hosts/ios/src/terminal.rs',
-    'hosts/ohos/src/terminal.rs',
-  ]) {
-    const host = source(path);
-    const resolve = section(host, 'fn resolveWorkingDirectory(', 'fn terminalInfo(');
-    assert.match(resolve, /resolveLinuxGuestDirectory\(/);
-    assert.match(resolve, /resolveHostDirectory\(workingDir\)/);
-  }
+/** Keeps Android guest locators out of native storage validation. */
+test('Android owns guest working directory resolution', () => {
+  const host = source('hosts/android/src/terminal.rs');
+  const resolveHost = section(host, 'fn resolveWorkingDirectory(', 'fn terminalInfo(');
+  assert.match(resolveHost, /resolveLinuxGuestDirectory\(/);
+  assert.match(resolveHost, /resolveHostDirectory\(workingDir\)/);
   const guest = source('core/crates/foundation/host-contract/src/TerminalWorkingDirectory.rs');
   const resolve = section(guest, 'pub fn resolveLinuxGuestDirectory(', 'pub fn resolveSessionDirectory(');
   assert.match(resolve, /strip_prefix\("\/virtual\/linux"\)/);
@@ -55,25 +49,13 @@ test('shared terminal publisher delegates directory resolution to its exact host
   assert.match(resolve, /self\.inner\s*\.resolveWorkingDirectory\(/);
 });
 
-test('macOS ARM64 uses the real workspace resolver instead of guest home', () => {
-  const macos = source('hosts/apple/src/tools/terminal/terminal_macos.rs');
-  const resolve = section(macos, 'fn resolveWorkingDirectory(', 'fn terminalInfo(');
-  assert.match(resolve, /self\.arm64\.resolveWorkingDirectory\([\s\S]*?workingDir,\s*resolveHostDirectory,/);
-  assert.doesNotMatch(resolve, /\|_\|\s*Ok\("\/root"/);
-});
-
-/** Declares browser terminal isolation in the host instead of platform branches in Dart. */
+/** Leaves terminal path resolution to the selected host instead of branching in Dart. */
 test('manual Flutter terminals use uniform VFS locators', () => {
   const panel = source('apps/flutter/app/lib/ui/features/chat/components/workspace/WorkspacePanel.dart');
   const directory = section(panel, 'String _manualTerminalWorkingDirectory(', 'String _nextManualTerminalSessionName(');
   assert.match(directory, /widget\.fileDirectory\?\.trim\(\) \?\? widget\.workspacePath\?\.trim\(\)/);
   assert.match(directory, /return directory;/);
   assert.doesNotMatch(directory, /v86|Platform|kIsWeb|operitRootPath/);
-  const web = source('hosts/web/src/tools/terminal/mod.rs');
-  const resolve = section(web, 'fn resolveWorkingDirectory(', 'fn terminalInfo(');
-  assert.match(resolve, /requireLinuxVmTerminalType\(terminal, terminalType\)\?/);
-  assert.match(resolve, /resolveHostDirectory\(path\)/);
-  assert.match(resolve, /\/mnt\/operit-host\//);
 });
 
 /** Presents launch failures locally and keeps tools on their structured error path. */

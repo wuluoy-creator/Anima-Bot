@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -60,14 +59,6 @@ mixin SelectionOverlayManagerMixin<T extends StatefulWidget>
   /// Returns `false` if a toolbar couldn't be shown, such as when the toolbar
   /// is already shown, or when no text selection currently exists.
   bool showToolbar() {
-    // Web is using native dom elements to enable clipboard functionality of the
-    // toolbar: copy, paste, select, cut. It might also provide additional
-    // functionality depending on the browser (such as translate). Due to this
-    // we should not show a Flutter toolbar for the editable text elements.
-    if (kIsWeb) {
-      return false;
-    }
-
     if (_selectionOverlay == null || _selectionOverlay!.toolbarIsVisible) {
       return false;
     }
@@ -120,7 +111,7 @@ mixin SelectionOverlayManagerMixin<T extends StatefulWidget>
 
       // if (textSelectionControls != null) {
       _selectionOverlay = MathSelectionOverlay(
-        clipboardStatus: kIsWeb ? null : ClipboardStatusNotifier(),
+        clipboardStatus: ClipboardStatusNotifier(),
         manager: this,
         toolbarLayerLink: toolbarLayerLink,
         startHandleLayerLink: startHandleLayerLink,

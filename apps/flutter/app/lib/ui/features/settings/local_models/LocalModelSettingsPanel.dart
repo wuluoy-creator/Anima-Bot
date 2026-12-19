@@ -1319,10 +1319,6 @@ String _localModelDescription(
       l10n.localModelDescriptionSherpaOnnxMatchaBaker,
     'kitten-nano-en-v0_8-int8' =>
       l10n.localModelDescriptionSherpaOnnxKittenNano,
-    'sherpa-onnx-web-paraformer-small-zh-en' =>
-      l10n.localModelDescriptionSherpaOnnxWebParaformer,
-    'sherpa-onnx-web-vits-piper-en-us-libritts-r-medium' =>
-      l10n.localModelDescriptionSherpaOnnxWebVitsPiper,
     _ =>
       manifest.description.isNotEmpty
           ? manifest.description

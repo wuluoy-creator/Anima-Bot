@@ -510,9 +510,7 @@ class _ConversationDrawerItemState extends State<ConversationDrawerItem>
     final history = widget.history;
     final active = _hovered || _menuOpen;
     final windowSize = MediaQuery.sizeOf(context);
-    final platform = Theme.of(context).platform;
-    final touchPlatform =
-        platform == TargetPlatform.android || platform == TargetPlatform.iOS;
+    final touchPlatform = Theme.of(context).platform == TargetPlatform.android;
     final showActions = active || selected || touchPlatform;
 
     return DragTarget<core_proxy.ChatHistoryListItem>(

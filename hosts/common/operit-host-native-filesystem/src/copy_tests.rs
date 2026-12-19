@@ -1,6 +1,5 @@
 use super::*;
 
-/// Creates the same copy policy selected by the OpenHarmony file host.
 fn content_host() -> PosixFileSystemHost {
     PosixFileSystemHost::new().withCopyPermissions(FileCopyPermissions::OnCreate)
 }

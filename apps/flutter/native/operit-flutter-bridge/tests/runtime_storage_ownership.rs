@@ -1,4 +1,5 @@
 //! Checks preference ownership when the device catalog uses another runtime's storage.
+#![cfg(any(windows, target_os = "android"))]
 
 use operit_host_api::RuntimeStorageHost;
 use operit_host_native_storage::NativeRuntimeStorageHost;

@@ -34,14 +34,10 @@ use operit_util::GithubReleaseUtil::{
     FullUpdateProgressEvent, FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil,
 };
 
-#[cfg(unix)]
-use std::os::unix::fs::PermissionsExt;
-
 pub(crate) mod host_ops;
 pub(crate) mod link;
 pub(crate) mod network_control_ui;
 mod transfer;
-mod web;
 
 use crate::bootstrap::{
     cli_identities, create_cli_identity, persist_cli_storage_config,
@@ -59,7 +55,6 @@ use host_ops::extract_cli_binary_from_zip;
 use operit_vfs::VisualFileSystem::VisualFileSystem;
 use link::run_link_command;
 use transfer::{run_backup_command, run_export_command, run_import_command};
-use web::run_web_command;
 
 static CLI_JSON_MODE: AtomicBool = AtomicBool::new(false);
 
@@ -136,10 +131,6 @@ async fn run_cli_root_inner(args: &[String]) -> Result<(), String> {
 async fn run_cli_local_command(args: &[String]) -> Result<(), String> {
     if args[0].as_str() == "identity" {
         return run_identity_command(&args[1..]);
-    }
-
-    if args[0].as_str() == "web" {
-        return run_web_command(&args[1..]);
     }
 
     if args[0].as_str() == "install" {
@@ -893,26 +884,12 @@ fn cli_command_file_name(name: &str) -> String {
 }
 
 fn cli_install_dir() -> Result<PathBuf, String> {
-    #[cfg(windows)]
-    {
-        let local_app_data =
-            env::var_os("LOCALAPPDATA").ok_or_else(|| "LOCALAPPDATA is required".to_string())?;
-        return Ok(PathBuf::from(local_app_data)
-            .join("Programs")
-            .join("Operit2")
-            .join("bin"));
-    }
-
-    #[cfg(not(windows))]
-    {
-        let home = env::var_os("HOME").ok_or_else(|| "HOME is required".to_string())?;
-        return Ok(PathBuf::from(home).join(".local").join("bin"));
-    }
-}
-
-fn cli_profile_file() -> Result<PathBuf, String> {
-    let home = env::var_os("HOME").ok_or_else(|| "HOME is required".to_string())?;
-    Ok(PathBuf::from(home).join(".profile"))
+    let local_app_data =
+        env::var_os("LOCALAPPDATA").ok_or_else(|| "LOCALAPPDATA is required".to_string())?;
+    Ok(PathBuf::from(local_app_data)
+        .join("Programs")
+        .join("Operit2")
+        .join("bin"))
 }
 
 /// Copies a complete runtime tree without following links and preserves an identical source.
@@ -957,70 +934,15 @@ fn copy_cli_runtime_directory(source: &Path, destination: &Path) -> Result<(), S
 
 fn copy_cli_binary(source: &Path, destination: &Path) -> Result<(), String> {
     if existing_paths_equal(source, destination)? {
-        set_cli_binary_permissions(destination)?;
         return Ok(());
     }
-
-    #[cfg(not(windows))]
-    {
-        return copy_cli_binary_atomic(source, destination);
-    }
-
-    #[cfg(windows)]
-    {
-        fs::copy(source, destination).map_err(|error| {
-            format!(
-                "Failed to copy {} to {}: {error}",
-                source.display(),
-                destination.display()
-            )
-        })?;
-        set_cli_binary_permissions(destination)?;
-        Ok(())
-    }
-}
-
-#[cfg(not(windows))]
-fn copy_cli_binary_atomic(source: &Path, destination: &Path) -> Result<(), String> {
-    let parent = destination
-        .parent()
-        .ok_or_else(|| format!("invalid destination: {}", destination.display()))?;
-    let file_name = destination
-        .file_name()
-        .and_then(|value| value.to_str())
-        .ok_or_else(|| format!("invalid destination file name: {}", destination.display()))?;
-    let temp = parent.join(format!(".{file_name}.tmp-{}", unique_suffix()));
-
-    fs::copy(source, &temp).map_err(|error| {
+    fs::copy(source, destination).map_err(|error| {
         format!(
             "Failed to copy {} to {}: {error}",
             source.display(),
-            temp.display()
+            destination.display()
         )
     })?;
-    set_cli_binary_permissions(&temp)?;
-    match fs::rename(&temp, destination) {
-        Ok(()) => Ok(()),
-        Err(error) => {
-            let _ = fs::remove_file(&temp);
-            Err(format!(
-                "Failed to replace {} with {}: {error}",
-                destination.display(),
-                source.display()
-            ))
-        }
-    }
-}
-
-fn set_cli_binary_permissions(path: &Path) -> Result<(), String> {
-    #[cfg(unix)]
-    {
-        let mut permissions = fs::metadata(path)
-            .map_err(|error| error.to_string())?
-            .permissions();
-        permissions.set_mode(0o755);
-        fs::set_permissions(path, permissions).map_err(|error| error.to_string())?;
-    }
     Ok(())
 }
 
@@ -1051,123 +973,46 @@ fn existing_paths_equal(left: &Path, right: &Path) -> Result<bool, String> {
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(false),
         Err(error) => return Err(format!("Failed to resolve {}: {error}", right.display())),
     };
-    if cfg!(windows) {
-        Ok(left
-            .to_string_lossy()
-            .eq_ignore_ascii_case(right.to_string_lossy().as_ref()))
-    } else {
-        Ok(left == right)
-    }
+    Ok(left
+        .to_string_lossy()
+        .eq_ignore_ascii_case(right.to_string_lossy().as_ref()))
 }
 
 fn add_cli_install_dir_to_path(install_dir: &Path) -> Result<(), String> {
-    #[cfg(windows)]
-    {
-        let current_path = read_windows_user_path()?;
-        let mut parts = split_windows_path(&current_path);
-        if !windows_path_parts_contain(&parts, install_dir) {
-            parts.push(install_dir.display().to_string());
-            write_windows_user_path(&parts.join(";"))?;
-        }
-        return Ok(());
+    let current_path = read_windows_user_path()?;
+    let mut parts = split_windows_path(&current_path);
+    if !windows_path_parts_contain(&parts, install_dir) {
+        parts.push(install_dir.display().to_string());
+        write_windows_user_path(&parts.join(";"))?;
     }
-
-    #[cfg(not(windows))]
-    {
-        let profile_file = cli_profile_file()?;
-        let path_line = cli_unix_path_line();
-        let current = read_text_file_when_present(&profile_file)?;
-        let exists = current.lines().any(|line| line == path_line);
-        if !exists {
-            let mut next = current;
-            if !next.is_empty() && !next.ends_with('\n') {
-                next.push('\n');
-            }
-            next.push_str(path_line);
-            next.push('\n');
-            fs::write(&profile_file, next).map_err(|error| error.to_string())?;
-        }
-        return Ok(());
-    }
+    Ok(())
 }
 
 fn cli_install_dir_is_on_path(install_dir: &Path) -> Result<bool, String> {
-    #[cfg(windows)]
-    {
-        let current_path = read_windows_user_path()?;
-        let parts = split_windows_path(&current_path);
-        return Ok(windows_path_parts_contain(&parts, install_dir));
-    }
-
-    #[cfg(not(windows))]
-    {
-        let profile_file = cli_profile_file()?;
-        let current = read_text_file_when_present(&profile_file)?;
-        return Ok(current.lines().any(|line| line == cli_unix_path_line()));
-    }
+    let current_path = read_windows_user_path()?;
+    let parts = split_windows_path(&current_path);
+    Ok(windows_path_parts_contain(&parts, install_dir))
 }
 
 fn remove_cli_install_dir_from_path(install_dir: &Path) -> Result<(), String> {
-    #[cfg(windows)]
-    {
-        let current_path = read_windows_user_path()?;
-        let parts = split_windows_path(&current_path)
-            .into_iter()
-            .filter(|part| !windows_path_part_matches(part, install_dir))
-            .collect::<Vec<_>>();
-        write_windows_user_path(&parts.join(";"))?;
-        return Ok(());
-    }
-
-    #[cfg(not(windows))]
-    {
-        let profile_file = cli_profile_file()?;
-        let current = match fs::read_to_string(&profile_file) {
-            Ok(content) => content,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-            Err(error) => return Err(error.to_string()),
-        };
-        let path_line = cli_unix_path_line();
-        let next = current
-            .lines()
-            .filter(|line| *line != path_line)
-            .collect::<Vec<_>>()
-            .join("\n");
-        let content = if next.is_empty() {
-            String::new()
-        } else {
-            format!("{next}\n")
-        };
-        fs::write(&profile_file, content).map_err(|error| error.to_string())?;
-        return Ok(());
-    }
+    let current_path = read_windows_user_path()?;
+    let parts = split_windows_path(&current_path)
+        .into_iter()
+        .filter(|part| !windows_path_part_matches(part, install_dir))
+        .collect::<Vec<_>>();
+    write_windows_user_path(&parts.join(";"))
 }
 
-fn read_text_file_when_present(path: &Path) -> Result<String, String> {
-    match fs::read_to_string(path) {
-        Ok(content) => Ok(content),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
-        Err(error) => Err(error.to_string()),
-    }
-}
-
-fn cli_unix_path_line() -> &'static str {
-    r#"export PATH="$HOME/.local/bin:$PATH""#
-}
-
-#[cfg(windows)]
 fn read_windows_user_path() -> Result<String, String> {
     read_windows_user_environment_value("Path")
 }
 
-#[cfg(windows)]
 fn write_windows_user_path(value: &str) -> Result<(), String> {
     let escaped = value.replace('\'', "''");
     let script = format!("[Environment]::SetEnvironmentVariable('Path', '{escaped}', 'User')");
     run_powershell_script(&script)
 }
 
-#[cfg(windows)]
 fn read_windows_user_environment_value(name: &str) -> Result<String, String> {
     let escaped = name.replace('\'', "''");
     let output = Command::new("powershell.exe")
@@ -1188,7 +1033,6 @@ fn read_windows_user_environment_value(name: &str) -> Result<String, String> {
         .to_string())
 }
 
-#[cfg(windows)]
 fn split_windows_path(value: &str) -> Vec<String> {
     value
         .split(';')
@@ -1198,14 +1042,12 @@ fn split_windows_path(value: &str) -> Vec<String> {
         .collect()
 }
 
-#[cfg(windows)]
 fn windows_path_parts_contain(parts: &[String], target: &Path) -> bool {
     parts
         .iter()
         .any(|part| windows_path_part_matches(part, target))
 }
 
-#[cfg(windows)]
 fn windows_path_part_matches(part: &str, target: &Path) -> bool {
     let part = part.trim_end_matches(['\\', '/']);
     let target = target.display().to_string();
@@ -1221,7 +1063,6 @@ fn unique_suffix() -> String {
     format!("{}-{millis}", std::process::id())
 }
 
-#[cfg(windows)]
 fn run_powershell_script(script: &str) -> Result<(), String> {
     let output = Command::new("powershell.exe")
         .args([
@@ -1441,13 +1282,7 @@ fn wait_for_codex_callback(
 
 /// Opens a local authorization URL when the platform browser command is available.
 fn open_local_url(url: &str) {
-    let result = if cfg!(windows) {
-        Command::new("cmd").args(["/C", "start", "", url]).spawn()
-    } else if cfg!(target_os = "macos") {
-        Command::new("open").arg(url).spawn()
-    } else {
-        Command::new("xdg-open").arg(url).spawn()
-    };
+    let result = Command::new("cmd").args(["/C", "start", "", url]).spawn();
     if result.is_err() {
         println!("Could not open a browser. Open the URL manually.");
     }
@@ -1595,7 +1430,6 @@ const CLI_COMMANDS: &[(&str, &str)] = &[
     ("usage", "Show token usage summary and records"),
     ("update", "Check or run self-update"),
     ("link", "Pair peers and manage link sessions and spaces"),
-    ("web", "Open the Web Access UI"),
     ("install", "Install CLI integration"),
     ("uninstall", "Uninstall CLI integration"),
 ];
@@ -1681,14 +1515,6 @@ async fn print_cli_help(command: Option<&str>) -> Result<(), String> {
         }
         "link" => {
             link::print_link_usage();
-            Ok(())
-        }
-        "web" => {
-            if cli_json_mode() {
-                emit_cli_json(serde_json::json!({ "usage": "operit2 cli web open" }));
-            } else {
-                println!("operit2 cli web open");
-            }
             Ok(())
         }
         family if CLI_COMMANDS.iter().any(|(name, _)| *name == family) => {

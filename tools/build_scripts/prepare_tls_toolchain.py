@@ -1,13 +1,10 @@
 """Installs the toolchain pieces BoringSSL needs under .ci-tools.
 
-The desktop hosts build BoringSSL through ``boring-sys`` (the ``tls-profiles`` feature of
-``operit-host-native-http``). Its build script runs bindgen, which loads libclang at build
-time, and BoringSSL's assembly needs NASM on x86_64. Linux and macOS distributions ship both
-(``nasm``, ``libclang-dev``); Windows ships neither, so this keeps them beside the other
-managed toolchains under ``.ci-tools``:
+Windows and Android build native dependencies through CMake and use libclang for
+bindgen. Windows x64 also needs NASM. This script keeps those tools under
+``.ci-tools``:
 
-- ``.ci-tools/libclang``: a venv holding the PyPI ``libclang`` wheel (libclang.dll, .so or
-  .dylib under ``Lib/site-packages/clang/native``)
+- ``.ci-tools/libclang``: a venv holding the PyPI ``libclang`` wheel
 - ``.ci-tools/nasm``: NASM 2.16.03 (Windows only), pinned by SHA-256
 
 On Windows, ``tools/build_scripts/cargo_build.py`` (which every cargo build goes through)
@@ -16,7 +13,7 @@ when installed, while preserving a caller-provided LIBCLANG_PATH. Run from the
 repository root with the project interpreter::
 
     .venv/Scripts/python.exe tools/build_scripts/prepare_tls_toolchain.py     (Windows)
-    .venv/bin/python tools/build_scripts/prepare_tls_toolchain.py             (Linux, macOS)
+    .venv/bin/python tools/build_scripts/prepare_tls_toolchain.py             (Linux Android build host)
 """
 
 from __future__ import annotations
@@ -45,6 +42,7 @@ NASM_FILES = ("nasm.exe", "ndisasm.exe", "LICENSE")
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--check", action="store_true", help="only report what is installed; never install")
+    parser.add_argument("--nasm-only", action="store_true", help="prepare NASM when libclang is supplied separately")
     return parser.parse_args()
 
 
@@ -53,7 +51,7 @@ def libclang_directory() -> Path | None:
     if site_packages is None:
         return None
     native = site_packages / "clang" / "native"
-    suffix = {"win32": "libclang.dll", "darwin": "libclang.dylib"}.get(sys.platform, "libclang.so")
+    suffix = "libclang.dll" if sys.platform == "win32" else "libclang.so"
     return native if (native / suffix).is_file() else None
 
 
@@ -82,6 +80,8 @@ def install_nasm() -> None:
 
 def main() -> int:
     args = parse_args()
+    if sys.platform not in ("win32", "linux"):
+        raise SystemExit("Use Windows or a Linux Android build host")
     windows = sys.platform == "win32"
     nasm = NASM_HOME / "nasm.exe"
     if windows and not nasm.is_file():
@@ -89,6 +89,11 @@ def main() -> int:
             print(f"NASM missing: {nasm}", file=sys.stderr)
             return 1
         install_nasm()
+    if args.nasm_only:
+        if not windows:
+            raise ValueError("The managed NASM tool is for Windows hosts")
+        print(f"NASM: {NASM_HOME}")
+        return 0
     libclang = libclang_directory()
     if libclang is None:
         if args.check:

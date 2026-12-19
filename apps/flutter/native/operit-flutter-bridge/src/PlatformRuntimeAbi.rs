@@ -1,7 +1,6 @@
 //! ABI module selection is kept outside the platform construction pipeline.
-//! Native Core transport uses ABI v6; lifecycle and browser exports have separate owners.
+//! Native Core transport uses ABI v6.
 
-#[cfg(not(target_arch = "wasm32"))]
 #[path = "NativeDataRescue.rs"]
 pub(crate) mod NativeDataRescue;
 
@@ -11,9 +10,7 @@ pub(crate) mod AndroidJni;
 #[cfg(all(target_os = "android", feature = "android-module-app"))]
 #[path = "../../../../android-module/src/Runtime.rs"]
 pub(crate) mod AndroidModuleRuntime;
-#[cfg(not(target_arch = "wasm32"))]
 #[path = "FfiTransport.rs"]
 pub(crate) mod FfiTransport;
-#[cfg(not(target_arch = "wasm32"))]
 #[path = "RuntimeBootstrapStore.rs"]
 pub(crate) mod RuntimeBootstrapStore;

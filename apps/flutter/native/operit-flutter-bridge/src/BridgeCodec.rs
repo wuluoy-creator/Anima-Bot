@@ -1,5 +1,5 @@
 use operit_link::{
-    CoreEvent, CoreEventKind, CoreLinkError, CoreLinkWatchResponse, CoreWatchRequest,
+    CoreEvent, CoreLinkError, CoreLinkWatchResponse, CoreWatchRequest,
 };
 use serde::Serialize;
 
@@ -30,36 +30,6 @@ pub(crate) fn decode_native_watch_stream_request(
         subscription_id,
         CoreWatchRequest::new(request_id, object_id, property_name, args),
     ))
-}
-
-/// Encodes the standard Link Result representation for the final consumer.
-pub(crate) fn native_result_vec<T>(result: Result<T, CoreLinkError>) -> Vec<u8>
-where
-    T: Serialize,
-{
-    operit_link::encodeLink(result).expect("standard Link result must encode")
-}
-
-/// Encodes one compact CoreProxy watch channel event.
-pub(crate) fn native_watch_event_vec(subscription_id: &str, event: CoreEvent) -> Vec<u8> {
-    let mut bytes = Vec::new();
-    let profile = std::env::var_os("OPERIT_PROFILE_COMPOSE_STAGES").is_some();
-    let started = profile.then(std::time::Instant::now);
-    operit_link::codec::appendLink(
-        (
-            subscription_id,
-            Ok::<_, CoreLinkError>(CoreLinkWatchResponse::Event(event)),
-        ),
-        &mut bytes,
-    )
-    .expect("compact native watch event must encode");
-    if let Some(started) = started {
-        let line = format!("event=compose_pipeline_stage stage=rust-messagepack durationMs={:.3} wallMicros={} bytes={}\n",
-            started.elapsed().as_secs_f64() * 1000.0,
-            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_micros(), bytes.len());
-        let _ = std::io::Write::write_all(&mut std::io::stderr().lock(), line.as_bytes());
-    }
-    bytes
 }
 
 /// Owns native control metadata and retained shared binary allocations.
@@ -162,6 +132,7 @@ pub(crate) fn decode_snapshot<T: serde::de::DeserializeOwned>(
 #[cfg(test)]
 mod frame_tests {
     use super::*;
+    use operit_link::CoreEventKind;
 
     /// Verifies direct frame encoding preserves every ABI header and result byte.
     #[test]
@@ -295,45 +266,5 @@ mod compact_protocol_tests {
         assert_eq!(subscription_id, "subscription-1");
         assert_eq!(stream_request.requestId.0, "watch-1");
         assert_eq!(stream_request.propertyName, "cards");
-    }
-
-    /// Native successes and errors use the same Result encoding as Link carriers.
-    #[test]
-    fn results_match_standard_link_encoding() {
-        let value = operit_link::CoreValue::String("ready".into());
-        let success: Result<operit_link::CoreValue, CoreLinkError> =
-            operit_link::decodeLink(&native_result_vec(Ok(value.clone()))).unwrap();
-        assert_eq!(success, Ok(value));
-        let error = CoreLinkError {
-            code: "MISSING".into(),
-            message: "Missing card".into(),
-            details: Some(operit_link::CoreValue::String("card-1".into())),
-            location: Some(operit_link::protocol::CoreLinkErrorLocation {
-                file: "core.rs".into(),
-                line: 28,
-                column: 7,
-            }),
-            backtrace: Some("trace".into()),
-        };
-        let result: Result<(), CoreLinkError> =
-            operit_link::decodeLink(&native_result_vec(Err::<(), _>(error.clone()))).unwrap();
-        assert_eq!(result.unwrap_err(), error);
-    }
-
-    /// Watch deliveries retain their standard enum and event schema.
-    #[test]
-    fn watches_match_standard_link_encoding() {
-        let event = CoreEvent {
-            requestId: Some(operit_link::CoreRequestId::new("watch-1")),
-            target: "core/test8".into(),
-            propertyName: "cards".into(),
-            kind: CoreEventKind::Snapshot,
-            value: operit_link::CoreValue::String("card-1".into()),
-        };
-        let (id, result): (String, Result<CoreLinkWatchResponse, CoreLinkError>) =
-            operit_link::decodeLink(&native_watch_event_vec("subscription-1", event.clone()))
-                .unwrap();
-        assert_eq!(id, "subscription-1");
-        assert_eq!(result.unwrap(), CoreLinkWatchResponse::Event(event));
     }
 }

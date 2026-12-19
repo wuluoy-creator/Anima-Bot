@@ -2,9 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import 'src/video_player_mdk.dart'
-    if (dart.library.js_interop) 'src/video_player_dummy.dart'
-    if (dart.library.html) 'src/video_player_dummy.dart';
+import 'src/video_player_mdk.dart';
 
 export 'src/controller.dart';
 export 'src/live_video.dart';
@@ -16,7 +14,7 @@ export 'src/create_cancellation.dart'
 /// If registerWith is not called, the previous(usually official) implementation will be used when available.
 
 /// [options] can be
-/// 'platforms': a list of [Platform.operatingSystem], only these platforms will use this plugin implementation. You can still use official implementation for android and ios if they are not in the list.
+/// 'platforms': a list of [Platform.operatingSystem] values that should use this implementation.
 /// If 'platforms' not set, this implementation will be used for all platforms.
 ///
 /// 'fastSeek': bool. default is false, faster but not accurate, i.e. result position can be a few seconds different from requested position
@@ -39,7 +37,7 @@ export 'src/create_cancellation.dart'
 /// Example:
 /// ```dart
 /// registerWith(options: {
-///     'platforms': ['windows', 'linux', 'macos'], # or other Platform.operatingSystem
+///     'platforms': ['windows', 'android'],
 ///     'video.decoders': ['BRAW:scale=1/4', 'auto'],
 ///     'maxWidth': screenWidth,
 ///     'maxHeight': screenHeight,

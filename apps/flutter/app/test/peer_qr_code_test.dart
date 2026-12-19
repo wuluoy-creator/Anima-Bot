@@ -141,7 +141,7 @@ void main() {
     double scale = 1,
     ThemeMode theme = ThemeMode.light,
     void Function(String?)? onResult,
-    TargetPlatform platform = TargetPlatform.linux,
+    TargetPlatform platform = TargetPlatform.windows,
   }) async {
     debugDefaultTargetPlatformOverride = platform;
     await tester.pumpWidget(
@@ -217,7 +217,7 @@ void main() {
       await mount(
         tester,
         bridge,
-        platform: TargetPlatform.iOS,
+        platform: TargetPlatform.android,
         onResult: (code) => result = code,
       );
       camera.captures.add(
@@ -255,7 +255,7 @@ void main() {
     await close(tester, bridge);
   });
 
-  testWidgets('iOS camera scans a QR code and requires confirmation', (
+  testWidgets('Android camera scans a QR code and requires confirmation', (
     tester,
   ) async {
     final camera = installCamera();
@@ -264,7 +264,7 @@ void main() {
     await mount(
       tester,
       bridge,
-      platform: TargetPlatform.iOS,
+      platform: TargetPlatform.android,
       onResult: (code) => result = code,
     );
     expect(find.byType(MobileScanner), findsOneWidget);
@@ -306,12 +306,12 @@ void main() {
     await close(tester, bridge);
   });
 
-  testWidgets('iOS camera stops in background and restarts on resume', (
+  testWidgets('Android camera stops in background and restarts on resume', (
     tester,
   ) async {
     final camera = installCamera();
     final bridge = QrBridge();
-    await mount(tester, bridge, platform: TargetPlatform.iOS);
+    await mount(tester, bridge, platform: TargetPlatform.android);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pumpAndSettle();
     expect(camera.stops, 1);
@@ -322,12 +322,12 @@ void main() {
     expect(camera.disposals, 1);
   });
 
-  testWidgets('iOS camera permission denial keeps import and paste usable', (
+  testWidgets('Android camera permission denial keeps import and paste usable', (
     tester,
   ) async {
     final camera = installCamera()..permissionDenied = true;
     final bridge = QrBridge();
-    await mount(tester, bridge, platform: TargetPlatform.iOS);
+    await mount(tester, bridge, platform: TargetPlatform.android);
     expect(find.textContaining('需要相机权限才能扫码'), findsOneWidget);
     expect(
       tester
@@ -431,7 +431,7 @@ void main() {
     }
   }
   Future<void> mountDevicePicker(WidgetTester tester, QrBridge bridge) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('zh'),

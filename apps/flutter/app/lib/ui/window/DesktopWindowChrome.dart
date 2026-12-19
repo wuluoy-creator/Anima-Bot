@@ -13,10 +13,7 @@ import 'package:operit2/l10n/AppLocalization.dart';
 
 /// Desktop windows share one navigation surface around their content panel.
 bool get usesDesktopWindowChrome =>
-    !kIsWeb &&
-    (defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.windows ||
-        defaultTargetPlatform == TargetPlatform.linux);
+    defaultTargetPlatform == TargetPlatform.windows;
 
 /// Owns the native caption appearance and its unscaled content inset per engine.
 class DesktopWindowChrome extends StatefulWidget {
@@ -189,10 +186,7 @@ class _DesktopWindowFrameState extends State<DesktopWindowFrame> {
                 children: [
                   SizedBox(
                     height: captionHeight,
-                    child:
-                        !kIsWeb &&
-                            defaultTargetPlatform == TargetPlatform.windows &&
-                            captionHeight > 0
+                    child: captionHeight > 0
                         ? ClipRect(
                             child: OverflowBox(
                               alignment: Alignment.topCenter,
@@ -390,9 +384,6 @@ class DesktopContentPanel extends StatelessWidget {
             ).colorScheme.outlineVariant.withValues(alpha: 0.45),
           ),
         ),
-        // AppKit excludes Flutter foreground paint bounds from native hit
-        // testing, including the empty interior of a stroked border. Paint the
-        // frame below the platform view and expose it through a one-pixel inset.
         child: Padding(
           padding: const EdgeInsets.all(borderWidth),
           child: ClipRRect(

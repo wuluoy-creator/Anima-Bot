@@ -1205,7 +1205,7 @@ const images = await ctx.openFilePicker({
 - `document`：接受任意文件，支持 `allowMultiple`。
 - `photo`、`video`、`media`：分别限制为图片、视频、图片与视频，支持 `allowMultiple`。
 
-该 API 通过 Flutter `file_selector` 在 Android、iOS、Linux、macOS、Windows、Web 和 OpenHarmony 使用各平台的文件选择器。不适用于该 `picker` 的选项会直接报错。结果提供平台文件路径或浏览器对象 URL。
+该 API 在 Android 和 Windows 使用宿主提供的文件选择器。不适用于该 `picker` 的选项会直接报错。
 
 #### 文件保存
 

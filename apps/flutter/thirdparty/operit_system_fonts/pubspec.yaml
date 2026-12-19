@@ -8,28 +8,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_web_plugins:
-    sdk: flutter
-  web: ^1.1.1
 flutter:
   plugin:
     platforms:
       android:
         package: app.operit.system_fonts
         pluginClass: OperitSystemFontsPlugin
-      ios:
-        pluginClass: OperitSystemFontsPlugin
-        sharedDarwinSource: true
-      macos:
-        pluginClass: OperitSystemFontsPlugin
-        sharedDarwinSource: true
       windows:
         pluginClass: OperitSystemFontsPlugin
-      linux:
-        pluginClass: OperitSystemFontsPlugin
-      ohos:
-        package: app.operit.system_fonts
-        pluginClass: OperitSystemFontsPlugin
-      web:
-        pluginClass: BrowserSystemFonts
-        fileName: browser_fonts.dart

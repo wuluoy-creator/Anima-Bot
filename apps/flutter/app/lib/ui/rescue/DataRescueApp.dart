@@ -18,13 +18,11 @@ typedef DataRescueRequest =
 bool isDataRescueLaunch({
   required List<String> arguments,
   required String route,
-  required Uri uri,
   bool hostRequested = false,
 }) {
   return hostRequested ||
-      arguments.any((argument) => argument == '--data-rescue') ||
-      route == '/data-rescue' ||
-      uri.queryParameters['mode'] == 'data-rescue';
+      arguments.contains('--data-rescue') ||
+      route == '/data-rescue';
 }
 
 /// Runs a fixed, standalone Flutter interface with no application services or plugin UI.
@@ -143,22 +141,6 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
       'publish': AppLocalizationContext.current.uiDataRescueAppShowProgress9,
       'retain': AppLocalizationContext.current.uiDataRescueAppShowProgress10,
       'save': AppLocalizationContext.current.uiDataRescueAppShowProgress11,
-      'readSource':
-          AppLocalizationContext.current.uiDataRescueAppShowProgress12,
-      'decodeRecord':
-          AppLocalizationContext.current.uiDataRescueAppShowProgress13,
-      'snapshotBytes':
-          AppLocalizationContext.current.uiDataRescueAppShowProgress14,
-      'snapshotRuntime':
-          AppLocalizationContext.current.uiDataRescueAppShowProgress15,
-      'snapshotDatabase':
-          AppLocalizationContext.current.uiDataRescueAppShowProgress16,
-      'validateBrowser':
-          AppLocalizationContext.current.uiDataRescueAppShowProgress17,
-      'publishDatabase':
-          AppLocalizationContext.current.uiDataRescueAppShowProgress18,
-      'publishSettings':
-          AppLocalizationContext.current.uiDataRescueAppShowProgress19,
     };
     final phase = progress['phase']! as String;
     final label = phases[phase];

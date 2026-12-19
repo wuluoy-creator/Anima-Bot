@@ -744,7 +744,7 @@ class _DecentralizedFiberTopologyPanelState
     final canSelect = widget.canSelectDevice(local);
     final connection = _connectionLabel(local, online);
     final status = <String>[
-      context.l10n.settingsWebAccessLocalUrl,
+      context.l10n.workspaceThisDevice,
       if (isExecuting)
         context.l10n.uiDecentralizedFiberTopologyPanelBuildLocalOrb,
       if (isSwitching)
@@ -852,7 +852,7 @@ class _DecentralizedFiberTopologyPanelState
     final canSelect = widget.canSelectDevice(device);
     final connection = _connectionLabel(device, online);
     final status = <String>[
-      if (isLocal) context.l10n.settingsWebAccessLocalUrl,
+      if (isLocal) context.l10n.workspaceThisDevice,
       if (isExecuting)
         context.l10n.uiDecentralizedFiberTopologyPanelBuildLocalOrb,
       if (isSwitching)

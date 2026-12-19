@@ -25,8 +25,6 @@ class ChoiceKey(ValueEnum):
     CHECK = "check"
     HOST = "host"
     ALL = "all"
-    WSL = "wsl"
-    NO_WSL = "no_wsl"
     RUN = "run"
     CANCEL = "cancel"
 
@@ -60,9 +58,9 @@ def build_command() -> list[str]:
         "这次要处理什么？",
         [
             Choice(ChoiceKey.CLI, "CLI/TUI", ("--scope", "cli")),
-            Choice(ChoiceKey.APP, "App（Android APK + Android 模块 + OpenHarmony + 当前桌面平台）", ("--scope", "app")),
-            Choice(ChoiceKey.FULL, "全量：App（含 Android 模块）+ CLI/TUI", ("--scope", "full")),
-            Choice(ChoiceKey.CHECK, "只检查版本和脚本入口", ("--scope", "none", "--no-wsl")),
+            Choice(ChoiceKey.APP, "App（Android APK、Android 模块和 Windows MSI）", ("--scope", "app")),
+            Choice(ChoiceKey.FULL, "全量：App（含 Android 模块）+ Windows CLI/TUI", ("--scope", "full")),
+            Choice(ChoiceKey.CHECK, "只检查版本", ("--scope", "none")),
         ],
     )
 
@@ -73,20 +71,10 @@ def build_command() -> list[str]:
             "CLI 构建架构？",
             [
                 Choice(ChoiceKey.HOST, "当前主机架构 (x86_64/aarch64)", ("--cli-arches", "host")),
-                Choice(ChoiceKey.ALL, "全量桌面架构 (x86_64 + aarch64 for Windows/Linux/macOS)", ("--cli-arches", "all")),
+                Choice(ChoiceKey.ALL, "Windows x86_64 和 ARM64", ("--cli-arches", "all")),
             ],
         )
         command.extend(arches.args)
-
-    if target.key != ChoiceKey.CHECK:
-        linux = choose(
-            "Linux WSL 构建？",
-            [
-                Choice(ChoiceKey.WSL, "启用 WSL Linux 构建", ()),
-                Choice(ChoiceKey.NO_WSL, "关闭 WSL Linux 构建", ("--no-wsl",)),
-            ],
-        )
-        command.extend(linux.args)
 
     return command
 

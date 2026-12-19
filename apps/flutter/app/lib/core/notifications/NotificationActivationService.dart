@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../bridge/RuntimeChannelInboundDispatch.dart';
@@ -35,13 +34,7 @@ class NotificationActivationService {
     installRuntimeChannelInboundDispatch();
     RuntimeChannelInboundGateway.installNotificationActivationHandler(receive);
     _receiveStartupArguments(arguments);
-    if (kIsWeb) {
-      _receiveWebStartupActivation();
-      return;
-    }
-    if (_hasNativeActivationChannel) {
-      unawaited(_receiveNativeStartupActivation());
-    }
+    unawaited(_receiveNativeStartupActivation());
   }
 
   /// Sets the main-screen callback that opens the chat selected by an activation.
@@ -76,15 +69,6 @@ class NotificationActivationService {
     }
   }
 
-  /// Returns whether this platform exposes native notification activation state.
-  bool get _hasNativeActivationChannel {
-    final platform = defaultTargetPlatform;
-    return platform == TargetPlatform.android ||
-        platform == TargetPlatform.iOS ||
-        platform == TargetPlatform.windows ||
-        platform.name == 'ohos';
-  }
-
   /// Queues an activation encoded in the process startup command line.
   void _receiveStartupArguments(List<String> arguments) {
     for (final argument in arguments) {
@@ -104,16 +88,6 @@ class NotificationActivationService {
       };
       unawaited(receive(activation));
     }
-  }
-
-  /// Queues a Web activation encoded in the current browser URL.
-  void _receiveWebStartupActivation() {
-    final encodedActivation =
-        Uri.base.queryParameters['operitNotificationActivation'];
-    if (encodedActivation == null) {
-      return;
-    }
-    unawaited(receive(encodedActivation));
   }
 
   /// Reads the queued native activation supplied during application startup.

@@ -2102,7 +2102,6 @@ dependencies = [
  "futures-channel",
  "http",
  "http-body-util",
- "js-sys",
  "serde",
  "serde_json",
 ]

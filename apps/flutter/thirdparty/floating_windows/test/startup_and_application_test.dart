@@ -18,7 +18,7 @@ void main() {
   setUp(() {
     probes = 0;
     destroyed = false;
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     messenger.setMockMethodCallHandler(
       FloatingWindows.channel,
       (call) async => {
@@ -179,7 +179,14 @@ void main() {
   testWidgets(
     'application scope keeps hidden state and recovers from a failed per-window close hook',
     (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      messenger.setMockMethodCallHandler(FloatingWindows.channel, (call) async {
+        return switch (call.method) {
+          'capabilities' => {'supported': false},
+          'list' => <String>[],
+          _ => throw StateError('Unexpected native operation ${call.method}'),
+        };
+      });
       final hooks = <String>[];
       await tester.pumpWidget(
         FloatingWindowsHost(

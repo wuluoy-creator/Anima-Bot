@@ -46,12 +46,6 @@ ThemeData buildOperitThemeData(
         TargetPlatform.windows: const ZoomPageTransitionsBuilder(
           backgroundColor: Colors.transparent,
         ),
-        TargetPlatform.linux: const ZoomPageTransitionsBuilder(
-          backgroundColor: Colors.transparent,
-        ),
-        TargetPlatform.fuchsia: const ZoomPageTransitionsBuilder(
-          backgroundColor: Colors.transparent,
-        ),
       },
     ),
     canvasColor: colorScheme.surface,

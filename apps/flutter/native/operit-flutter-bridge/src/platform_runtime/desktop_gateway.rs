@@ -181,7 +181,6 @@ mod tests {
         let request = |id: String, method, args| CoreCallRequest::new(id,
             operit_proxy_local::LocalCoreProxy::generatedTargetForSchema("permissions.toolPermissionSystem").unwrap(), method, operit_link::toCoreValue(args).unwrap());
         let first = bridge.dispatchClient();
-        #[cfg(windows)]
         for (method, args) in [
             ("deviceSurfaceCapabilities", serde_json::json!({"targetNodeId":null})),
             ("listDeviceSurfaces", serde_json::json!({"targetNodeId":null})),
@@ -193,7 +192,6 @@ mod tests {
             assert!(result.is_ok(), "{method}: {result:?}");
             println!("gateway device capability verified: {method}");
         }
-        #[cfg(windows)]
         {
             let mut input = first.openPush(operit_link::CorePushRequest::new("device-input",
                 operit_proxy_local::LocalCoreProxy::generatedTargetForSchema("services.runtimeDeviceSurfaceService").unwrap(),

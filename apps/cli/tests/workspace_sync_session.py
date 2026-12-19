@@ -2,13 +2,9 @@
 """Real two-process workspace replication, using the existing network fixture."""
 import argparse
 import json
-import os
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import time
-import uuid
 
 from network_control_session import Terminal
 
@@ -112,7 +108,7 @@ def exercise(a, b, transport):
     (outside / 'secret.txt').write_bytes(b'local only')
     for name, target in [('external-link', outside), ('loop', project),
                          ('file-link', outside / 'secret.txt'), ('broken', outside / 'missing')]:
-        (project / name).symlink_to(target)
+        (project / name).symlink_to(target, target_is_directory=target.is_dir())
     (project / 'after-links.txt').write_bytes(b'scanner still works')
     wait_file(wb / 'portable/after-links.txt', b'scanner still works')
     for name in ['external-link', 'loop', 'file-link', 'broken']:
@@ -137,28 +133,18 @@ def exercise(a, b, transport):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--transport', choices=['tcp', 'http', 'ws'], default='tcp')
-    parser.add_argument('--binary', type=Path, default=Path(__file__).resolve().parents[1] / 'target/debug/operit2')
+    parser.add_argument('--binary', type=Path, default=Path(__file__).resolve().parents[1] / 'target/debug/operit2.exe')
     args = parser.parse_args()
     root = Path(tempfile.mkdtemp(prefix=f'operit-workspace-{args.transport}-'))
-    home = root / 'home'; home.mkdir()
     print(f'Test artifacts: {root}', flush=True)
-    if sys.platform == 'darwin':
-        env = dict(os.environ, HOME=str(home))
-        keychain = home / 'Library/Keychains/login.keychain-db'
-        keychain.parent.mkdir(parents=True)
-        original = subprocess.check_output(['security', 'default-keychain', '-d', 'user'])
-        subprocess.run(['security', 'create-keychain', '-p', str(uuid.uuid4()), str(keychain)], env=env, check=True)
-        assert subprocess.check_output(['security', 'default-keychain', '-d', 'user']) == original
     terminals = []
     try:
         for name in ('A', 'B'):
-            terminals.append(Terminal(args.binary.resolve(), root, name, args.transport, home))
+            terminals.append(Terminal(args.binary.resolve(), root, name, args.transport))
         exercise(*terminals, args.transport)
     finally:
         for terminal in terminals:
             terminal.close()
-    if sys.platform == 'darwin':
-        assert subprocess.check_output(['security', 'default-keychain', '-d', 'user']) == original
 
 
 if __name__ == '__main__':

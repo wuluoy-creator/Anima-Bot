@@ -55,8 +55,7 @@ mod tests {
             let roots = HostFileSystemRoots::current();
             match roots {
                 HostFileSystemRoots::Android => assert_eq!(selected.unwrap(), "/virtual/android/sdcard/Download/Operit"),
-                HostFileSystemRoots::Windows | HostFileSystemRoots::Browser | HostFileSystemRoots::Unsupported => assert!(selected.is_err()),
-                _ => assert_eq!(selected.unwrap(), format!("{}{path}", roots.posixVfsRoot().unwrap())),
+                HostFileSystemRoots::Windows | HostFileSystemRoots::Unsupported => assert!(selected.is_err()),
             }
         }
         assert_eq!(

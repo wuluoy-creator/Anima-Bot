@@ -1,10 +1,10 @@
 """Measure real CLI sync latency with isolated profiles and TCP/HTTP/WS traffic.
 
 Usage: python apps/cli/tests/sync_timing_session.py --binary PATH
-Artifacts include phase timings, process CPU/RSS snapshots, and application logs.
+Artifacts include phase timings and application logs.
 File visibility uses 20 ms polling; chat/preferences use the shared 250 ms poll.
 """
-import argparse, asyncio, hashlib, json, os, subprocess, time, types
+import argparse, asyncio, hashlib, json, os, time, types
 from pathlib import Path
 from space_stress_session import Run
 from storage_sync_session import identity_root, inspect_nodes
@@ -34,11 +34,6 @@ async def main():
             if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==digest: return
             await asyncio.sleep(.02)
         raise AssertionError(f'File convergence timeout: {path}')
-    async def idle(seconds):
-        before = subprocess.check_output(['ps','-o','pid=,time=,rss=','-p',','.join(str(s.process.pid) for s in run.sessions)]).decode()
-        await asyncio.sleep(seconds)
-        after = subprocess.check_output(['ps','-o','pid=,time=,rss=','-p',','.join(str(s.process.pid) for s in run.sessions)]).decode()
-        run.event('idle-resources', seconds=seconds, before=before, after=after)
     try:
         a=await measure('startup_A',lambda:run.node('A'))
         b=await measure('startup_B',lambda:run.node('B'))
@@ -84,7 +79,7 @@ async def main():
             await b.start()
             await converge(wb/'offline.bin',hashlib.sha256(payload).hexdigest())
         await measure('offline_reconnect_256KiB',offline)
-        await measure(f'idle_{args.idle_seconds:g}s',lambda:idle(args.idle_seconds))
+        await measure(f'idle_{args.idle_seconds:g}s',lambda:asyncio.sleep(args.idle_seconds))
         await measure('file_1KiB_auto_after_idle',lambda:file_case('idle',1,1024,False),bytes=1024)
         await measure('final_drain',lambda:asyncio.gather(a.command('space','sync',timeout=120),b.command('space','sync',timeout=120)))
         for s in (a,b):

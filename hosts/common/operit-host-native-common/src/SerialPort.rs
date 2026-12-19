@@ -22,9 +22,7 @@ impl SerialPortHost for NativeSerialPortHost {
                 "Serial port and a nonzero baud rate are required",
             ));
         }
-        // Do not assert DTR on open: on ESP32 USB-UART boards the modem
-        // control lines are wired to EN/BOOT. Opening a pairing connection
-        // must not intentionally reset its receiving device.
+        // Do not assert DTR: opening a pairing connection must not reset devices that wire it to reset.
         let stream = open_stream(port, baud_rate).await?;
         Ok(Arc::new(NativeSerialConnection::from_stream(stream)))
     }

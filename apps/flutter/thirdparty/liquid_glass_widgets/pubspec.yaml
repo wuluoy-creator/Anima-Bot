@@ -17,10 +17,6 @@ topics:
 # Platform support declaration for pub.dev
 platforms:
   android:
-  ios:
-  linux:
-  macos:
-  web:
   windows:
 
 environment:

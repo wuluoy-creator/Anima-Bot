@@ -8,23 +8,15 @@ void main() {
   final zh = AppLocalizationsZh();
   final en = AppLocalizationsEn();
 
-  test('all host keys translate independently of Core description text', () {
+  test('supported host keys translate independently of Core description text', () {
     const labels = {
-      'terminalBuiltinMacNative': 'macOS 本机 Bash 终端',
-      'terminalBuiltinMacSandbox': 'macOS 沙箱 Bash 终端',
       'terminalBuiltinAndroidLinux': 'Android PRoot Linux Bash 终端',
       'terminalBuiltinAndroidSystem': 'Android 系统 Shell 终端',
-      'terminalBuiltinLinux': 'Linux 本机 Bash 终端',
       'terminalBuiltinPosix': 'POSIX 本机 Bash 终端',
       'terminalBuiltinPrivileged': '系统特权 sh 终端',
       'terminalBuiltinPowerShellDownload': 'PowerShell 7 终端',
       'terminalBuiltinPowerShell': 'Windows 内置 PowerShell 7 终端',
       'terminalBuiltinWindowsBash': 'Windows 内置 Bash 终端',
-      'terminalBuiltinArm64': 'Linux ARM64 模拟终端',
-      'terminalBuiltinIosSystem': 'iOS 系统 sh 终端',
-      'terminalBuiltinOhosLinux': 'OpenHarmony QEMU Linux 模拟终端',
-      'terminalBuiltinOhosSystem': 'OpenHarmony 系统 sh 终端',
-      'terminalBuiltinBrowser': '浏览器 Linux 虚拟机终端',
     };
     for (final entry in labels.entries) {
       final profile = TerminalProfile(
@@ -52,7 +44,7 @@ void main() {
     for (final key in [null, 'newer.host.label']) {
       final profile = TerminalProfile(
         id: 'builtin_0',
-        name: 'macOS native bash login PTY with job control',
+        name: 'A custom terminal profile',
         nameKey: key,
         terminal: 'native',
         terminalType: 'bash',

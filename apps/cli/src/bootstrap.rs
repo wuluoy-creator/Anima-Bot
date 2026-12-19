@@ -7,29 +7,7 @@ use operit_link::protocol::LinkDeviceInfo;
 use operit_core_application::{CoreApplication, CoreApplicationConfig};
 use operit_host_api::HostManager::HostManager;
 use operit_host_api::{ClipboardHost, HostError, HostResult, ToastHost};
-#[cfg(target_os = "linux")]
-use operit_host_linux_native::{
-    createRuntimeHostManager,
-    LinuxBrowserAutomationHost as NativeBrowserAutomationHost,
-    LinuxFileSystemHost as NativeFileSystemHost,
-    LinuxHostRuntimeEventHost as NativeHostRuntimeEventHost,
-    LinuxHostRuntimeTaskSchedulerHost as NativeHostRuntimeTaskSchedulerHost,
-    LinuxPluginSdkIpcHost as NativePluginSdkIpcHost,
-    LinuxRuntimeStorageHost as NativeRuntimeStorageHost,
-    LinuxTerminalHost as NativeTerminalHost,
-};
-#[cfg(target_os = "macos")]
-use operit_host_macos_native::{
-    createRuntimeHostManager,
-    MacosBrowserAutomationHost as NativeBrowserAutomationHost,
-    MacosFileSystemHost as NativeFileSystemHost,
-    MacosHostRuntimeTaskSchedulerHost as NativeHostRuntimeTaskSchedulerHost,
-    MacosPluginSdkIpcHost as NativePluginSdkIpcHost,
-    MacosRuntimeStorageHost as NativeRuntimeStorageHost,
-    MacosTerminalHost as NativeTerminalHost,
-};
 use operit_host_native_common::NativeHttpWebVisitHost;
-#[cfg(windows)]
 use operit_host_windows_native::{
     createRuntimeHostManager,
     WindowsBrowserAutomationHost as NativeBrowserAutomationHost,
@@ -43,9 +21,6 @@ use operit_proxy_local::LocalCoreProxy;
 use operit_runtime::core::application::OperitApplication::OperitApplication;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-
-#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
-compile_error!("operit2 CLI host is implemented for Windows, Linux, and macOS.");
 
 /// Creates the CLI host manager with the configured runtime and workspace roots.
 pub(crate) fn create_cli_host_manager() -> HostManager {
@@ -100,9 +75,8 @@ fn console_clipboard(text: &str) -> HostResult<String> {
     Ok(text.to_string())
 }
 
-/// Isolates explicit CLI profiles across all native IPC carriers, and gives
-/// short-lived Cores their own instance so they can run next to the gateway/TUI
-/// without fighting over the same D-Bus service name.
+/// Isolates CLI profiles and gives short-lived Cores their own named pipe so
+/// they can run next to the gateway or TUI.
 fn create_cli_plugin_sdk_ipc_host(
     runtimeRoot: &std::path::Path,
 ) -> Arc<dyn operit_host_api::PluginSdkIpcHost> {
@@ -157,21 +131,12 @@ fn create_cli_host_manager_for_roots_with_toast_host(
             operit_host_native_common::NativeFileSecretStore(runtimeRoot.join("secrets")),
         ));
     }
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
-    {
-        context = context.withTerminalHost(Arc::new(NativeTerminalHost::new()));
-    }
-    #[cfg(windows)]
-    {
-        let terminal = if crate::desktop_app_root().is_some() {
-            NativeTerminalHost::with_on_demand_powershell(&runtimeRoot)
-        } else {
-            NativeTerminalHost::new()
-        };
-        context = context.withTerminalHost(Arc::new(terminal));
-    }
-    #[cfg(target_os = "linux")]
-    { context = context.withHostRuntimeEventHost(Arc::new(NativeHostRuntimeEventHost::headless())); }
+    let terminal = if crate::desktop_app_root().is_some() {
+        NativeTerminalHost::with_on_demand_powershell(&runtimeRoot)
+    } else {
+        NativeTerminalHost::new()
+    };
+    context = context.withTerminalHost(Arc::new(terminal));
     context.ownerInteractionScope = runtimeRoot.display().to_string();
     if crate::desktop_app_root().is_some() {
         context = operit_runtime::services::OwnerViewHosts::installOwnerViewHosts(context)
@@ -660,33 +625,11 @@ fn cli_storage_config_path() -> PathBuf {
 
 /// Returns the CLI configuration directory.
 fn cli_config_dir() -> PathBuf {
-    // Isolate CLI profiles without changing HOME (which also selects the
-    // macOS login Keychain and unrelated platform credentials).
     if let Some(path) = env::var_os("OPERIT_CLI_CONFIG_DIR").filter(|path| !path.is_empty()) {
         return PathBuf::from(path);
     }
-    #[cfg(windows)]
-    {
-        let appdata = env::var_os("APPDATA").expect("APPDATA is required for Operit2 CLI config");
-        return PathBuf::from(appdata).join("Operit2").join("cli");
-    }
-    #[cfg(target_os = "linux")]
-    {
-        if let Some(xdg_config_home) = env::var_os("XDG_CONFIG_HOME") {
-            return PathBuf::from(xdg_config_home).join("operit2");
-        }
-        let home = env::var_os("HOME").expect("HOME is required for Operit2 CLI config");
-        return PathBuf::from(home).join(".config").join("operit2");
-    }
-    #[cfg(target_os = "macos")]
-    {
-        let home = env::var_os("HOME").expect("HOME is required for Operit2 CLI config");
-        return PathBuf::from(home)
-            .join("Library")
-            .join("Application Support")
-            .join("Operit2")
-            .join("cli");
-    }
+    let appdata = env::var_os("APPDATA").expect("APPDATA is required for Operit2 CLI config");
+    PathBuf::from(appdata).join("Operit2").join("cli")
 }
 
 #[cfg(test)]
@@ -720,17 +663,10 @@ mod tests {
         let mut handler = application.toolHandler.clone();
         handler.registerDefaultTools();
 
-        #[cfg(windows)]
         let (sessionName, command, expectedOutput) = (
             "direct-tool-visible-powershell",
             "Write-Output direct-tool-ok",
             "direct-tool-ok",
-        );
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        let (sessionName, command, expectedOutput) = (
-            "direct-tool-visible-linux",
-            "printf 'direct-tool-ok\\n'; [ -t 0 ] && echo tty=yes || echo tty=no",
-            "direct-tool-ok\ntty=yes",
         );
 
         let createResult = handler

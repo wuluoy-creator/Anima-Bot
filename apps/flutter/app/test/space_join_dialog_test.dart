@@ -217,13 +217,13 @@ void main() {
         ..failSubmit = true
         ..submissionError = const CoreLinkError(
           code: 'COMMAND_ERROR',
-          message: 'INTERNAL_ERROR: ESP32 NVS capacity exhausted',
+          message: 'INTERNAL_ERROR: storage capacity exhausted',
         );
       await mount(tester, bridge);
       await tester.tap(find.text('申请'));
       await tester.pumpAndSettle();
       expect(find.text('申请暂时未能提交，请检查连接后重试。'), findsOneWidget);
-      expect(find.textContaining('ESP32 NVS capacity exhausted'), findsNothing);
+      expect(find.textContaining('storage capacity exhausted'), findsNothing);
       expect(find.textContaining('INTERNAL_ERROR'), findsNothing);
       bridge.failSubmit = false;
       await tester.tap(find.text('提交申请'));

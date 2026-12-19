@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
+import { installNativeHostBindings } from './native_host_bindings.mjs';
 
-/** Installs production host ownership/snapshot semantics and the shared SDK Promise helper. */
+/** Installs the shared SDK Promise helper with a test-owned native binding. */
 export function installScopedHostRuntime(sandbox) {
   /** Receives context changes without introducing execution deadlines in this fixture. */
   sandbox.__operitNativeActivateCall = () => {};
@@ -17,11 +18,9 @@ export function installScopedHostRuntime(sandbox) {
     globalThis.__operitActivateCall = function(id) { __operitCurrentCallId = id; };
     globalThis.__operitExpose = function(name, value) { globalThis[name] = value; };
   `, sandbox);
-  for (const path of [
-    '../../../hosts/web/src/javascript_promises.js',
-    '../../../core/crates/plugin/sdk/src/JsExecutionRuntimeBridge.script.js',
-  ]) vm.runInContext(readFileSync(new URL(path, import.meta.url), 'utf8'), sandbox);
-  return sandbox.__operitHostPromiseRegistry;
+  const bindings = installNativeHostBindings(sandbox);
+  vm.runInContext(readFileSync(new URL('../../../core/crates/plugin/sdk/src/JsExecutionRuntimeBridge.script.js', import.meta.url), 'utf8'), sandbox);
+  return bindings;
 }
 
 let generatedTools;

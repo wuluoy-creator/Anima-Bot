@@ -35,7 +35,7 @@ async function scene(nodeId, method, fields = {}) {
 
 当前实现请求最多 1024 字节、响应最多 4096 字节，默认单包 4096 字节、缓存 8192 字节，最多 2 包、每包 4 素材、4 图层、256 字节上传块。
 产品可在装配时通过 `SceneLimits` 选择容量（单包最多 8192 字节、总缓存最多 16384 字节）；
-插件必须以 `capabilities.limits` 的实际值为准。ESP32 的较大预算由板卡配置选择。设备的可用持久化空间可能进一步限制保存，失败返回 SCENE_STORAGE。
+插件必须以 `capabilities.limits` 的实际值为准。设备应用按资源约束配置预算。设备的可用持久化空间可能进一步限制保存，失败返回 SCENE_STORAGE。
 
 ## 坐标、锚点、叠加与动画
 
@@ -108,6 +108,4 @@ magic 改为 `ESR1`，调色板上限为 64；调色板后为 `frameCount * heig
 
 有 target 的图层按从前到后进行命中测试，透明像素不响应。`SceneService.touch` 返回本地 target；固件调用对应动作，示例中的 pet/treat 在本地推进动画帧。系统退出拥有本地优先级。
 
-设备应用使用 `SceneService::new(width, height, reserved_top, touch).with_storage(storage)`，把原生 `edge.scene` Call 接到 `SceneService.call`，把显示条带接到 `paint_strip`。当前 ESP32 和模拟器使用 320×240 屏幕与 24 像素系统栏。其他设备可以采用自己的显示协议。
-
-`com.operit.edge_pixel_pet` 提供 inspect、apply_configuration、clear_configuration，用于配置这个原生服务。
+设备应用使用 `SceneService::new(width, height, reserved_top, touch).with_storage(storage)`，把原生 `edge.scene` Call 接到 `SceneService.call`，把显示条带接到 `paint_strip`。设备应用根据实际显示区域设置尺寸和系统栏。

@@ -32,7 +32,7 @@ operit-host-native-scheduler = { path = "../operit-host-native-scheduler", defau
 operit-host-api = { path = "../../../core/crates/foundation/host-api" }
 # HTTP/2 must be explicit because reqwest's default features are disabled.
 reqwest = { version = "0.12", default-features = false, features = ["http2", "multipart", "rustls-tls", "stream"] }
-# Match reqwest's bundled trust roots; iOS has no Unix CA certificate store.
+# Match reqwest's bundled trust roots.
 tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
 

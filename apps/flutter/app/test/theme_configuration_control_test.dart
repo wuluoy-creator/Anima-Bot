@@ -1339,7 +1339,6 @@ void main() {
     );
     expect(find.byKey(const ValueKey('theme-import-toolpkg')), findsOneWidget,
       );
-    expect(find.byKey(const ValueKey('theme-open-web-studio')), findsOneWidget);
     expect(tester.takeException(), isNull);
   },
   );

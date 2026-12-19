@@ -23,10 +23,10 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"],
 bytes = { version = "1", optional = true }
 http = { version = "1", optional = true }
 http-body-util = { version = "0.1", optional = true }
-ring = { version = "0.17", features = ["wasm32_unknown_unknown_js", "less-safe-getrandom-espidf"], optional = true }
+ring = { version = "0.17", optional = true }
 # SPAKE2 turns the six-digit pairing code into a password-authenticated
 # exchange: an active man in the middle can no longer verify a guessed code
-# offline. getrandom stays off because the Host owns entropy on ESP32/WASM.
+# offline. The Host owns entropy for this exchange.
 spake2 = { version = "0.4", default-features = false, optional = true }
 rand_core = { version = "0.6", default-features = false, optional = true }
 uuid = { workspace = true, optional = true }

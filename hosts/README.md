@@ -11,18 +11,10 @@ implementation area:
 
 ```text
 hosts/android   Android native host implementations
-hosts/ohos      OpenHarmony native host implementations
-hosts/apple     Apple native host implementations
-hosts/linux     Linux native host implementations
 hosts/windows   Windows native host implementations
-hosts/web       WebAssembly/browser-platform host implementations
-hosts/boards    Board-specific host implementations and board app profiles
-hosts/server    Server-target host implementations
-hosts/common    Native/server host code shared by multiple platform or app hosts
+hosts/common    Shared native host capabilities
+hosts/tests     Host contract fixtures
 ```
-
-`hosts/web` means the WebAssembly/browser platform host. It does not mean an
-in-app browser, a WebView surface, Web Access, or a workspace browser tab.
 
 `hosts/common` is for host capability implementations reused by multiple
 runtime owners. A crate in `hosts/common` must still be a host implementation
@@ -47,7 +39,6 @@ Access pairing, session, signing, or device trust
 Remote product state
 operit-link envelope semantics
 Flutter UI state or WebView widgets
-Web Access UX and static asset serving
 Core business state owned by operit-runtime
 ```
 
@@ -69,7 +60,7 @@ interaction.
 The command path is:
 
 ```text
-controller app (local workspace, remote Web, CLI, or VS Code)
+controller app (local workspace, paired app, or CLI)
   -> CoreProxy and operit-link
   -> RuntimeBrowserService
   -> BrowserSessionHost

@@ -1,11 +1,6 @@
 const v1RuntimeStates = {
     android: { type: "bash", programType: "bash", packages: "apk", python: "python3", paths: "posix" },
-    ios: { type: "shell", programType: "shell", packages: "apk", python: "python3", paths: "posix" },
-    web: { type: "shell", programType: "shell", packages: "native", python: "python3", paths: "posix" },
     windows: { type: "bash", programType: "powershell", packages: "native", python: "python", paths: "msys" },
-    linux: { type: "bash", programType: "bash", packages: "native", python: "python3", paths: "posix" },
-    macos: { type: "bash", programType: "bash", packages: "native", python: "python3", paths: "posix" },
-    ohos: { type: "shell", programType: "shell", packages: "apk", python: "python3", paths: "posix" },
 };
 /** Reads the active native call rather than module-local prelude functions unavailable to SDK closures.
  * @param {string} key

@@ -193,7 +193,7 @@ async fn super_admin_sdk_keeps_chat_directory_across_javascript_scheduling() {
         let mut hosts = HostManager {
             hostEnvironment: operit_host_api::HostEnvironmentDescriptor {
                 id: "macos".into(), displayName: "macOS".into(), platform: operit_host_api::HostPlatform::Macos,
-                ..operit_host_api::HostEnvironmentDescriptor::linux()
+                ..operit_host_api::HostEnvironmentDescriptor::posix()
             },
             fileSystemHost: Some(Arc::new(PosixFileSystemHost::new())),
             runtimeStorageHost: Some(storage.clone()), runtimeSqliteHost: Some(storage.clone()),

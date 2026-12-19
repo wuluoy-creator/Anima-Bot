@@ -4985,14 +4985,8 @@ fn buildConditionCapabilitiesSnapshot(
 ) -> BTreeMap<String, ConditionValue> {
     let platformName = match &hostEnvironment.platform {
         HostPlatform::Android => "android",
-        HostPlatform::Ohos => "ohos",
         HostPlatform::Windows => "windows",
-        HostPlatform::Linux => "linux",
-        HostPlatform::Macos => "macos",
-        HostPlatform::Ios => "ios",
-        HostPlatform::Web => "web",
-        HostPlatform::Esp32 => "esp32",
-        HostPlatform::Other => "other",
+        _ => "other",
     };
     BTreeMap::from([
         (
@@ -5005,7 +4999,7 @@ fn buildConditionCapabilitiesSnapshot(
         ),
         (
             "platform.linux".to_string(),
-            ConditionValue::Bool(platformName == "linux"),
+            ConditionValue::Bool(false),
         ),
         (
             "platform.android".to_string(),
@@ -5013,19 +5007,19 @@ fn buildConditionCapabilitiesSnapshot(
         ),
         (
             "platform.macos".to_string(),
-            ConditionValue::Bool(platformName == "macos"),
+            ConditionValue::Bool(false),
         ),
         (
             "platform.ios".to_string(),
-            ConditionValue::Bool(platformName == "ios"),
+            ConditionValue::Bool(false),
         ),
         (
             "platform.web".to_string(),
-            ConditionValue::Bool(platformName == "web"),
+            ConditionValue::Bool(false),
         ),
         (
             "platform.ohos".to_string(),
-            ConditionValue::Bool(platformName == "ohos"),
+            ConditionValue::Bool(false),
         ),
         (
             "ui.virtual_display".to_string(),
@@ -5087,24 +5081,23 @@ fn hasToolPkgExtension(sourcePath: &str) -> bool {
 mod condition_platform_tests {
     use super::*;
 
-    /// Exposes each supported platform flag through the shared condition capability snapshot.
     #[test]
-    fn platform_flags_include_ohos_without_matching_other_platforms() {
-        let platforms = [
+    fn only_product_platforms_match_conditions() {
+        for (platform, name) in [
             (HostPlatform::Windows, "windows"),
-            (HostPlatform::Linux, "linux"),
             (HostPlatform::Android, "android"),
-            (HostPlatform::Macos, "macos"),
-            (HostPlatform::Ios, "ios"),
-            (HostPlatform::Web, "web"),
-            (HostPlatform::Ohos, "ohos"),
-        ];
-        for (platform, name) in &platforms {
+            (HostPlatform::Linux, "other"),
+            (HostPlatform::Macos, "other"),
+            (HostPlatform::Ios, "other"),
+            (HostPlatform::Web, "other"),
+            (HostPlatform::Ohos, "other"),
+            (HostPlatform::Esp32, "other"),
+        ] {
             let mut environment = HostEnvironmentDescriptor::android();
-            environment.platform = platform.clone();
+            environment.platform = platform;
             let capabilities = buildConditionCapabilitiesSnapshot(&environment);
-            assert_eq!(capabilities.get("platform.name"), Some(&ConditionValue::Str((*name).into())));
-            for (_, flag) in &platforms {
+            assert_eq!(capabilities.get("platform.name"), Some(&ConditionValue::Str(name.into())));
+            for flag in ["windows", "android", "linux", "macos", "ios", "web", "ohos"] {
                 assert_eq!(capabilities.get(&format!("platform.{flag}")), Some(&ConditionValue::Bool(name == flag)));
             }
         }

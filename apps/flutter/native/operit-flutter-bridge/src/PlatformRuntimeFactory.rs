@@ -15,8 +15,6 @@ mod execution;
 #[path = "platform_runtime/mod.rs"]
 mod platform;
 
-pub(crate) use execution::PlatformBridgeState;
-
 /// Carries the startup information required by one selected platform module.
 pub(crate) enum StartupMetadata {
     HostProvided,
@@ -29,12 +27,6 @@ pub(crate) enum StartupMetadata {
         language: String,
         secretRoot: PathBuf,
         applicationPackage: PathBuf,
-    },
-    OpenHarmonyDevice {
-        model: String,
-        systemLanguageCode: String,
-        bundleName: String,
-        filesDir: PathBuf,
     },
 }
 
@@ -58,21 +50,10 @@ pub(crate) fn release_host() {
     platform::release_host();
 }
 
-/// Applies an identity change through the selected platform Host contract.
-pub(crate) fn switch_gateway_identity(
-    bridge: &OperitFlutterBridge,
-    runtime: &std::path::Path,
-    workspace: &std::path::Path,
-) -> Result<String, String> {
-    platform::switch_gateway_identity(bridge, runtime, workspace)
-}
+#[cfg(windows)]
+pub(crate) use platform::{stop_gateway, switch_gateway_identity};
 
-/// Asks the selected platform's gateway to shut down (explicit full stop).
-pub(crate) fn stop_gateway(bridge: &OperitFlutterBridge) -> Result<(), String> {
-    platform::stop_gateway(bridge)
-}
-
-/// Builds one event request shared by blocking and Promise ABI adapters.
+/// Builds one event request shared by the C and JNI adapters.
 pub(crate) fn runtimeEventRequest(
     encoded: &str,
 ) -> Result<operit_link::CoreCallRequest, operit_link::CoreLinkError> {

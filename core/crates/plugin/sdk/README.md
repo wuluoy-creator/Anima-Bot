@@ -130,8 +130,8 @@ and publish the verified declarations together. `JsExecutionHost::import_package
 for the same reason; JavaScript continues to await the existing package-import Promise.
 
 The Host executes arbitrary module code, lifecycle calls, Promise jobs, and registration bridge
-updates through `executeHostJavaScriptCommand`. Web awaits the independent JavaScript worker while
-Core timers and other tasks keep running; synchronous guest-to-host callbacks retain their original
+updates through `executeHostJavaScriptCommand`. Core timers and other tasks keep running while the
+JavaScript worker executes; synchronous guest-to-host callbacks retain their original
 return-value semantics. A foreground package observation timeout leaves an unlimited background
 execution running. Promise waits release the realm's current step so other asynchronous calls can
 start before the first call completes.

@@ -296,7 +296,7 @@ class _OperitThemeState extends State<OperitTheme> {
 
   /// Starts reading Android native runtime stages while Core-backed UI is starting.
   void _startRuntimeStartupStatusPolling(int generation) {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    if (defaultTargetPlatform != TargetPlatform.android) {
       return;
     }
     _stopRuntimeStartupStatusPolling();

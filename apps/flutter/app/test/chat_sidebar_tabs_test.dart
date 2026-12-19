@@ -222,7 +222,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: TargetPlatformVariant({TargetPlatform.windows}),
   );
 
   for (final initialRoute in [
@@ -272,7 +272,7 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
       },
-      variant: TargetPlatformVariant({TargetPlatform.macOS}),
+      variant: TargetPlatformVariant({TargetPlatform.windows}),
     );
   }
 
@@ -358,9 +358,7 @@ void main() {
         },
         variant: TargetPlatformVariant({
           TargetPlatform.android,
-          TargetPlatform.macOS,
           TargetPlatform.windows,
-          TargetPlatform.linux,
         }),
       );
     }

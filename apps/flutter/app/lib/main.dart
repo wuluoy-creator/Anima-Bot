@@ -19,7 +19,6 @@ import 'core/errors/UnhandledErrorReporter.dart';
 import 'core/logging/ClientLogger.dart';
 import 'core/notifications/NotificationActivationService.dart';
 import 'core/host/IncomingAttachmentService.dart';
-import 'core/host/HostInteractionProfile.dart';
 import 'core/runtime/RuntimeBootstrapManager.dart';
 import 'ui/main/OperitApp.dart';
 import 'ui/window/DetachedChatWindowApp.dart';
@@ -40,7 +39,6 @@ void main(List<String> arguments) async {
       final startupStopwatch = Stopwatch()..start();
       final bindingStopwatch = Stopwatch()..start();
       WidgetsFlutterBinding.ensureInitialized();
-      await HostInteraction.initialize();
       final launch =
           await platformCoreProxy.dataRescue({'operation': 'launchMode'})
               as Map;
@@ -48,7 +46,6 @@ void main(List<String> arguments) async {
       if (isDataRescueLaunch(
         arguments: arguments,
         route: PlatformDispatcher.instance.defaultRouteName,
-        uri: Uri.base,
         hostRequested: launch['rescue'] == true,
       )) {
         runApp(

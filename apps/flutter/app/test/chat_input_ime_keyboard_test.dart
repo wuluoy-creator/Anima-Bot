@@ -24,7 +24,10 @@ void main() {
     HostInteraction.debugProfile = HostInteractionProfile.desktop;
   });
   tearDown(() => HostInteraction.debugProfile = null);
-  final platforms = TargetPlatformVariant(TargetPlatform.values.toSet());
+  final platforms = TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.windows,
+  });
   for (final classic in <bool>[false, true]) {
     final style = classic ? 'Classic' : 'Agent';
     for (final expanded in <bool>[false, true]) {

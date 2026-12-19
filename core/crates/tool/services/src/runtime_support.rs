@@ -573,7 +573,6 @@ pub trait ToolRuntimeSupport: Send + Sync {
     /// Lists only the authenticated plugin's durable scheduled message receipts.
     fn listScheduledChatMessages<'a>(&'a self, owner: &'a str)
         -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>>;
-    fn setScheduledChatForeground(&self, foreground: bool);
     fn deliverPreparedChatMessage<'a>(&'a self, request: operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
         -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>>;
     fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: operit_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)

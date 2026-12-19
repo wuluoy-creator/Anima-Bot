@@ -15,8 +15,6 @@ use operit_runtime::services::RuntimeHostInteractionService::{
 use operit_tools::tools::ToolPermissionSystem::PermissionRequestResult;
 use operit_tools::ToolExecutionManager::AITool;
 
-use crate::PlatformRuntimeFactory::PlatformBridgeState;
-
 /// Owns one Core tree independently of the frontend's transport or operating system.
 pub struct OperitFlutterBridge {
     /// The Core client every frontend transport dispatches against: the
@@ -27,11 +25,10 @@ pub struct OperitFlutterBridge {
     pub(crate) localCoreProxy: Option<Arc<LocalCoreProxy>>,
     pub(crate) gatewayRoots: Option<(std::path::PathBuf, std::path::PathBuf)>,
     pub(crate) coreApplication: Mutex<Option<CoreApplication>>,
-    pub(crate) platform: PlatformBridgeState,
     pub(crate) taskScheduler: Arc<dyn HostRuntimeTaskSchedulerHost>,
     /// The same client as `localCore` when the bridge attaches to a device
     /// gateway; identity switches swap the client behind this handle. The
-    /// in-process and wasm runtimes never attach, so it stays empty there.
+    /// in-process runtime does not attach to an external gateway.
     pub(crate) gatewayClient: Option<Arc<SwitchingGatewayClient>>,
 }
 
@@ -81,7 +78,6 @@ impl OperitFlutterBridge {
             localCore,
             gatewayRoots: None,
             coreApplication: Mutex::new(Some(coreApplication)),
-            platform: PlatformBridgeState::new(),
             taskScheduler,
             gatewayClient: None,
         })
@@ -89,8 +85,7 @@ impl OperitFlutterBridge {
 
     /// Starts the bridge as a client of the identity's gateway process; the
     /// Core tree, its storage and its listeners live in the gateway only.
-    /// Web builds have no host gateway to attach to, so this exists natively.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(windows)]
     pub(crate) fn start_gateway_client(
         client: operit_host_native_common::GatewayLinkClient::GatewayCoreLinkClient,
         roots: (std::path::PathBuf, std::path::PathBuf),
@@ -106,15 +101,9 @@ impl OperitFlutterBridge {
             localCoreProxy: None,
             gatewayRoots: Some(roots),
             coreApplication: Mutex::new(None),
-            platform: PlatformBridgeState::new(),
             taskScheduler,
             gatewayClient: Some(gatewayClient),
         })
-    }
-
-    /// Executes the same local Core request on every frontend transport.
-    pub(crate) async fn callShared(&self, request: CoreCallRequest) -> CoreCallResponse {
-        self.prepareCall(request).execute().await
     }
 
     /// Prepares an owned call without retaining a borrowed ABI handle.
@@ -139,13 +128,13 @@ impl OperitFlutterBridge {
 impl Drop for OperitFlutterBridge {
     /// Releases the platform transport before destroying the shared Core tree.
     fn drop(&mut self) {
-        self.platform.beforeShutdown(self);
+        self.stopPeerServices();
         if let Ok(application) = self.coreApplication.get_mut() {
             if let Some(application) = application.take() {
                 application.shutdownNow();
             }
         }
-        self.platform.releaseHost();
+        crate::PlatformRuntimeFactory::release_host();
     }
 }
 
@@ -307,7 +296,7 @@ impl CoreLinkSharedClient for SwitchingGatewayClient {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(test)]
 mod switching_gateway_client_bench {
     use super::SwitchingGatewayClient;
     use operit_link::{

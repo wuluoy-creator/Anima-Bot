@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢你为 Operit2 提交改进。Operit2 是一个面向终端的 AI 工作台，仓库同时包含 Rust 核心、各平台 host、CLI、Flutter 应用和构建工具。提交改动前，请先确认改动属于本仓库的维护范围，并保留与现有架构一致的实现方式。
+感谢你为 Anima-Bot 提交改进。Anima-Bot 基于 Operit2，维护和发行 Android、Windows 应用，以及 Windows CLI/TUI 和 Relay。Linux 可以作为 Android SDK/NDK 构建宿主，不是产品目标。提交改动前，请先确认改动属于本仓库的维护范围，并保留与现有架构一致的实现方式。
 
 ## 开始之前
 
@@ -31,11 +31,12 @@
 python plugins/tools/sync_plugin_packages.py --source runtime --no-hot-reload
 ```
 
-Rust CLI：
+Windows CLI/TUI 和 Relay：
 
 ```powershell
 cargo check --manifest-path apps/cli/Cargo.toml
 cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli version
+cargo test --locked --manifest-path tools/apps/external/relay/Cargo.toml
 ```
 
 Flutter 应用：
@@ -47,7 +48,7 @@ fvm flutter analyze
 fvm flutter test
 ```
 
-Rust 或 Flutter bridge 改动也应按照 [BUILDING.md](BUILDING.md) 中对应平台章节执行检查。涉及构建脚本、发布工具或 Web runtime 的改动，请运行对应目录已有的 smoke test 或验证脚本。
+Rust 或 Flutter bridge 改动也应按照 [BUILDING.md](BUILDING.md) 中 Android 或 Windows 章节执行检查。涉及构建脚本或发布工具的改动，请运行对应目录已有的 smoke test 或验证脚本。
 
 ## 分支和提交
 

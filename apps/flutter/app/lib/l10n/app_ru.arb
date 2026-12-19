@@ -11,44 +11,19 @@
   "terminalProfileDirectoryHome": "Домашний каталог Termux",
   "terminalProfileDirectoryWorkspace": "Рабочая область (общее хранилище)",
   "terminalProfileTermuxSetup": "Откройте Termux и выполните pkg install --no-install-recommends python. Установите allow-external-apps = true в файле ~/.termux/termux.properties, затем выполните termux-reload-settings. В настройках Android разрешите Operit выполнять команды в Termux.",
-  "terminalImplementationQemu": "Терминал Linux в эмуляторе QEMU",
-  "terminalImplementationArm64": "Эмулируемый терминал Linux ARM64",
   "terminalImplementationSystem": "Системный терминал",
-  "terminalImplementationBrowser": "Виртуальная машина Linux в браузере",
   "terminalInterpreterShell": "Командная оболочка",
-  "terminalBuiltinMacNative": "Терминал macOS ({interpreter})",
-  "@terminalBuiltinMacNative": {
-    "placeholders": {
-      "interpreter": {
-        "type": "String"
-      }
-    }
-  },
   "settingsModelProviderAccounts": "Аккаунты",
   "settingsModelProviderAccountsHint": "По одному ключу на аккаунт. Запросы по очереди распределяются между включёнными аккаунтами.",
   "settingsModelPoolStopUsing": "Не использовать этот ключ",
   "settingsModelPoolUseToo": "Использовать и этот ключ",
-  "terminalBuiltinMacSandbox": "Терминал macOS в изолированной среде ({interpreter})",
-  "@terminalBuiltinMacSandbox": {
-    "placeholders": {
-      "interpreter": {
-        "type": "String"
-      }
-    }
-  },
   "terminalBuiltinAndroidLinux": "Терминал Bash в PRoot Linux для Android",
   "terminalBuiltinAndroidSystem": "Системная оболочка Android",
-  "terminalBuiltinLinux": "Системный терминал Bash для Linux",
   "terminalBuiltinPosix": "Системный терминал Bash для POSIX",
   "terminalBuiltinPrivileged": "Системный терминал sh с повышенными правами",
   "terminalBuiltinPowerShellDownload": "Терминал PowerShell 7",
   "terminalBuiltinPowerShell": "Встроенный терминал PowerShell 7 для Windows",
   "terminalBuiltinWindowsBash": "Встроенный терминал Bash для Windows",
-  "terminalBuiltinArm64": "Эмулируемый терминал Linux ARM64",
-  "terminalBuiltinIosSystem": "Системный терминал sh для iOS",
-  "terminalBuiltinOhosLinux": "Эмулируемый терминал QEMU Linux для OpenHarmony",
-  "terminalBuiltinOhosSystem": "Системный терминал sh для OpenHarmony",
-  "terminalBuiltinBrowser": "Терминал виртуальной машины Linux в браузере",
   "terminalProfilesTitle": "Профили терминала",
   "terminalProfilesDescription": "Добавьте профили терминала для этого устройства и выберите профиль по умолчанию. Он используется для новых сеансов в рабочих областях и сеансов ИИ. Уже открытые сеансы сохранят свою среду.",
   "terminalProfileAdd": "Добавить профиль терминала",
@@ -85,7 +60,7 @@
   "terminalProfileMountSource": "Каталог устройства",
   "terminalProfileMountTarget": "Каталог гостевой системы",
   "terminalProfileMountPathRequired": "Введите путь каталога.",
-  "terminalProfileRootfsHelp": "Введите доступный абсолютный путь к извлеченной корневой файловой системе Linux, соответствующей архитектуре этого устройства, такой как Ubuntu. Android требует /bin/bash; OpenHarmony требует /bin/sh.",
+  "terminalProfileRootfsHelp": "Введите доступный абсолютный путь к извлеченной корневой файловой системе Linux, соответствующей архитектуре этого устройства, такой как Ubuntu. Android требует /bin/bash.",
   "terminalProfileExecutable": "Путь к исполняемому файлу интерпретатора",
   "terminalProfileArguments": "Аргументы запуска (JSON массив)",
   "terminalProfileArgumentsHelp": "Например [\"--login\"]. Аргументы предшествуют управляемым аргументам интерактивной оболочки. Введите исполняемый путь при указании вариантов запуска. PowerShell 5 и 7 могут быть добавлены в виде отдельных профилей.",
@@ -1052,8 +1027,6 @@
   "localModelDescriptionSherpaOnnxVitsZhLl": "Китайский пятиязычный синтез речи.",
   "localModelDescriptionSherpaOnnxMatchaBaker": "Китайский одноязычный синтез речи Matcha.",
   "localModelDescriptionSherpaOnnxKittenNano": "Местный английский восьмиязычный синтез речи KittenTTS.",
-  "localModelDescriptionSherpaOnnxWebParaformer": "Браузер упакован с китайским и английским Paraformer для распознавания речи.",
-  "localModelDescriptionSherpaOnnxWebVitsPiper": "Браузер упакован в английский многоязычный синтез речи VITS.",
   "settingsModelProviderTypeMnn": "MNN",
   "settingsModelProviderTypeLlamaCpp": "llama.cpp",
   "settingsModelProviderTypePpinfra": "PPInfra",
@@ -1588,8 +1561,6 @@
   "settingsRuntimeRemoteTitle": "Подключенные устройства",
   "settingsRuntimeRemoteDescription": "Парирование устанавливает соединение; присоединение к пространству устройства позволяет совместно использовать данные и маршрутизацию.",
   "settingsRuntimePairRemote": "Подключить другое устройство",
-  "settingsRuntimeDiscoveredEdges": "Устройство ESP32",
-  "settingsRuntimeEdgeEndpointRequired": "Требуется конечная точка Edge",
   "settingsRuntimePairingCodeRequired": "Требуется парный код",
   "settingsRuntimeNoPairedRemote": "Пока нет подключенных устройств.",
   "settingsRuntimeConnectionInitiatedByOtherDevice": "Подключение, инициированное другим устройством",
@@ -1635,7 +1606,6 @@
   "settingsRuntimeDeviceInCurrentSpace": "В текущем пространстве устройства",
   "settingsRuntimeDiscoverSpaces": "Откройте для себя пространство устройств",
   "settingsRuntimeDiscoverSpacesDescription": "Ближайшие устройства группируются по пространству устройства. Расширить пространство устройства, чтобы подключиться непосредственно к одному из его устройств.",
-  "settingsRuntimeWebPairDescription": "Введите адрес другого устройства и подтвердите код сопряжения, чтобы подключить этот браузер в качестве активного клиента сопряжения.",
   "settingsRuntimeDiscoveredSpaceSummary": "{memberCount} устройства в целом · {nearbyCount} поблизости",
   "@settingsRuntimeDiscoveredSpaceSummary": {
     "placeholders": {
@@ -1679,62 +1649,7 @@
     }
   },
   "settingsRuntimeRemoteInUseDescription": "Чаты и инструменты работают на этом подключенном устройстве.",
-  "settingsWebAccessService": "Разрешить доступ",
-  "settingsWebAccessServiceDescription": "При включении браузеры могут получить доступ к этому устройству с адресом и токеном.",
-  "settingsWebAccessEnable": "Разрешить внешний доступ",
-  "settingsWebAccessPortMode": "Портовый режим",
-  "settingsWebAccessPortAutomatic": "автоматический",
-  "settingsWebAccessPortFixed": "фиксированный",
-  "settingsWebAccessPortAutomaticDescription": "Приложение автоматически выбирает порт. Настройка вручную не требуется.",
-  "settingsWebAccessPortFixedDescription": "Используется только порт в адресе прослушивания.",
-  "settingsWebAccessBindAddress": "Слушайте, пожалуйста",
-  "settingsWebAccessToken": "Доступ к токену",
-  "settingsWebAccessRotateToken": "Сменить токен",
-  "settingsWebAccessCopyToken": "Копировать токен",
-  "settingsWebAccessAccessUrl": "Адрес доступа",
-  "settingsWebAccessLocalUrl": "Это устройство",
-  "settingsWebAccessPairingUrl": "Парный адрес",
-  "settingsWebAccessPairingUrlLocalOnly": "Это устройство только",
-  "settingsWebAccessPairingUrlUnavailable": "Адрес LAN не найден",
-  "settingsWebAccessCopyUrl": "Копия URL",
-  "settingsWebAccessOpenUrl": "Открытый адрес",
-  "settingsWebAccessRunning": "Включено",
-  "settingsWebAccessStopped": "Выключено",
-  "settingsWebAccessSaved": "Сохранены настройки доступа.",
-  "settingsWebAccessTokenCopied": "Токен доступа скопирован.",
-  "settingsWebAccessUrlCopied": "Копирование URL.",
-  "settingsWebAccessPairedClients": "Авторизованные устройства",
-  "settingsWebAccessNoPairedClients": "Устройство пока не авторизовано.",
-  "settingsWebAccessPairedDeleted": "Авторизованное устройство удалено.",
-  "settingsWebAccessPairingRequest": "Совместная просьба",
-  "settingsWebAccessPairingRequestMessage": "Парный код: {code}\nУстройство: {client}",
-  "@settingsWebAccessPairingRequestMessage": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      },
-      "client": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsWebAccessInvalidBindAddress": "Связанный адрес должен быть хостом:порт.",
-  "settingsWebAccessStartFailed": "Невозможность доступа: {error}",
-  "@settingsWebAccessStartFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsWebAccessStopFailed": "Не удалось отключить доступ: {error}",
-  "@settingsWebAccessStopFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "runtimeStartupFailed": "Не удалось запустить среду выполнения",
   "settingsAppearanceThemeSection": "Тема",
   "settingsAppearanceThemeMode": "Текущий режим",
   "settingsAppearanceThemeSystem": "Система",
@@ -4081,8 +3996,6 @@
   "settingsToolsReadWriteCompact": "Запись",
   "settingsToolsFullAccessCompact": "Полный",
   "settingsToolsDisabledCompact": "Нет",
-  "settingsToolsSandboxed": "Sandboxed (с поддержкой MacOS App Sandbox)",
-  "settingsToolsUnsandboxed": "Не песочница (отключение MacOS App Sandbox)",
   "settingsToolsIsolation": "Изоляция приложений",
   "settingsToolsRestrictions": "Ограничения возможностей ИИ",
   "settingsToolsConfirmCalls": "Инструмент для подтверждения звонка",
@@ -5243,7 +5156,6 @@
   "uiThemeGalleryComponentsBuild2": "Курсор",
   "uiThemeGalleryComponentsBuild3": "Наборы тем плагинов",
   "uiThemeGalleryComponentsBuild4": "Импорт .toolpkg",
-  "uiThemeGalleryComponentsBuild6": "Мастерская тем ↗",
   "uiThemeGalleryComponentsChildren": "Наборы тем плагинов не установлены",
   "uiThemeLivePreviewDialogBuild": "Компьютер",
   "uiThemeLivePreviewDialogBuild2": "Телефон",
@@ -5295,14 +5207,6 @@
   "uiDataRescueAppShowProgress9": "Применение восстановленных данных",
   "uiDataRescueAppShowProgress10": "Сохранение исходных данных",
   "uiDataRescueAppShowProgress11": "Сохранение резервной копии",
-  "uiDataRescueAppShowProgress12": "Чтение выбранной копии",
-  "uiDataRescueAppShowProgress13": "Восстановление двоичных записей базы",
-  "uiDataRescueAppShowProgress14": "Чтение данных браузера",
-  "uiDataRescueAppShowProgress15": "Подготовка данных среды",
-  "uiDataRescueAppShowProgress16": "Чтение записей базы",
-  "uiDataRescueAppShowProgress17": "Проверка данных браузера",
-  "uiDataRescueAppShowProgress18": "Восстановление записей базы",
-  "uiDataRescueAppShowProgress19": "Восстановление настроек",
   "uiDataRescueAppShowProgress20": "байт",
   "uiDataRescueAppShowProgress21": "файл(ов)",
   "uiDataRescueAppShowProgress22": "элемент(ов)",
@@ -5387,8 +5291,6 @@
   "uiAppearanceSettingsPanelLabel8": "Показаны временные характеристики",
   "uiAppearanceSettingsPanelLabel9": "Время передачи сообщений",
   "uiAppearanceSettingsPanelLabel10": "Auto-saved",
-  "uiAppearanceSettingsPanelLabel11": "Web Studio",
-  "uiAppearanceSettingsPanelChild4": "Full palette & .toolpkg studio",
   "uiAppearanceSettingsPanelLabel12": "Click stage regions to jump",
   "uiAppearanceSettingsPanelLabel13": "Auto",
   "uiAppearanceSettingsPanelChild5": "Sidebar",
@@ -5563,19 +5465,5 @@
   "drawerDragConversation": "Перетащить чат",
   "workspaceUserscriptUnnamed": "Скрипт без названия",
   "hostPermissionWindowsAdminTitle": "Права администратора",
-  "hostPermissionWindowsAdminDescription": "При выдаче разрешения Operit закроется и запустится с правами администратора. При отмене приложение останется открытым.",
-  "hostPermissionAppleNotificationsTitle": "Уведомления",
-  "hostPermissionAppleNotificationsDescription": "Разрешите Operit уведомлять вас о готовых ответах ИИ и запросах на одобрение инструментов.",
-  "hostPermissionMacScreenRecordingTitle": "Запись экрана",
-  "hostPermissionMacScreenRecordingDescription": "Разрешает просматривать и показывать экран этого Mac. Если система попросит, закройте и снова откройте Operit после выдачи разрешения.",
-  "hostPermissionMacAccessibilityTitle": "Универсальный доступ и удалённое управление",
-  "hostPermissionMacAccessibilityDescription": "Разрешает удалённо управлять мышью и клавиатурой и получать сведения об окнах. Требуется настольная версия без песочницы.",
-  "hostPermissionMacAutomationTitle": "Автоматизация интерфейса приложений",
-  "hostPermissionMacAutomationDescription": "Разрешает ИИ читать интерфейс приложений и взаимодействовать с ним через System Events. Для удалённого управления экраном это разрешение не требуется. Нужна настольная версия без песочницы.",
-  "hostPermissionLinuxRootTitle": "Root или служебная учётная запись",
-  "hostPermissionLinuxRootDescription": "Показывает права системной учётной записи хоста. Повышением прав управляет система или администратор развёртывания.",
-  "hostPermissionOhosLocationTitle": "Доступ к местоположению",
-  "hostPermissionOhosLocationDescription": "Разрешает хосту получать местоположение устройства и находить устройства поблизости, для обнаружения которых нужен этот доступ.",
-  "hostPermissionOhosBluetoothTitle": "Доступ к Bluetooth",
-  "hostPermissionOhosBluetoothDescription": "Разрешает хосту обнаруживать устройства Bluetooth Classic и BLE, подключаться к ним и обмениваться данными."
+  "hostPermissionWindowsAdminDescription": "При выдаче разрешения Operit закроется и запустится с правами администратора. При отмене приложение останется открытым."
 }

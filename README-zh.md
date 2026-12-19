@@ -12,7 +12,7 @@ Anima-Bot 是基于 [Operit2](https://github.com/AAswordman/Operit2) 开发的�
 
 上游由 AAswordman 及 Operit2 贡献者开发，原有版权、署名、许可证及无担保声明予以保留。本分支基于上游提交 `47bbc9c5be94d4f203f6c562247774c9fc2db366`，于 **2026-12-19** 更新了项目品牌、上游与许可声明、Android 安装包名、发布源、用户协议、公告和扩展管理。
 
-上游源于 Operit 的 Android Agent 实践。下方能力与架构说明沿用这一工程基础；概念图和 [Operit2 技术白皮书](docs/Operit2技术白皮书.pdf) 为上游资料。
+Anima-Bot 构建和发行 Android、Windows 版本。上游源于 Operit 的 Android Agent 实践。概念图和 [Operit2 技术白皮书](docs/Operit2技术白皮书.pdf) 为上游资料，不代表本分支的发行范围。
 
 > 预览阶段，底层结构、数据格式、插件契约和跨设备流程仍可能发生破坏性更新。
 
@@ -20,7 +20,7 @@ Anima-Bot 是基于 [Operit2](https://github.com/AAswordman/Operit2) 开发的�
 
 每个运行 Core 的实例称为 `CoreNode`，通过本机 `Host` 使用文件、终端、浏览器等能力。`Space` 组织节点之间的协作与持久化同步，`Binding` 记录任务下一步由哪个节点继续。
 
-Space 中的节点地位对等。Linux 云端设备可以因长期在线或具备合适能力而承担更多任务，但不会因此成为固定的主节点。加入 Space 也不会自动继承其他设备的系统权限。
+Space 中的节点地位对等。长期在线的 Windows 设备可以因具备合适能力而承担更多任务，但不会因此成为固定的主节点。加入 Space 也不会自动继承其他设备的系统权限。
 
 任务交接以工具结果已持久化、下一轮模型请求尚未开始为边界。目标节点取得必要的同步记录后，再继续后续工作。这种接续依赖保存的上下文和任务事实，不搬迁正在运行的模型请求、终端进程或浏览器会话。
 
@@ -36,7 +36,7 @@ Space 中的节点地位对等。Linux 云端设备可以因长期在线或具�
 - Provider 配置、模型参数、工具调用、请求队列和本地模型目录；
 - 工作区、文件操作、项目模板、命令和备份/导入导出；
 - 终端会话、PTY 输入和输出流；
-- 网页访问、浏览器自动化、工作区浏览器和运行时 WebView 会话投影；
+- 浏览器自动化、工作区浏览器和运行时 WebView 会话投影；
 - 记忆、摘要、语音识别、语音合成以及其他内置工具。
 
 这些能力并不在所有平台完全相同。真正能否执行某项操作，要看目标节点的 Host 描述、系统权限、已安装服务和当前用户批准。
@@ -70,14 +70,6 @@ Anima-Bot 的扩展面已经从“内置工具集合”逐步抽象为可管理�
 
 插件作者入口见 [`plugins/docs/README.md`](plugins/docs/README.md)，公共 SDK 说明见 [`core/crates/plugin/sdk/README.md`](core/crates/plugin/sdk/README.md)。
 
-### Web Access
-
-Web Access 让浏览器访问一个已运行的 CoreNode；打开页面不会自动让浏览器成为 Space 中的独立节点。浏览器 Host 与 WebAssembly 运行时是另一条工程路径，两者的能力和部署方式需要分别看待。
-
-本地开发方式见下方“Web Access 开发”。GitHub Actions 中保留独立的
-`Deploy Web Experience` 工作流，用标准 Flutter Web 构建并发布到
-`gh-pages`；访问与部署说明见 [`apps/flutter/app/web/README.md`](apps/flutter/app/web/README.md)。
-
 ### 数据备份与迁移
 
 Anima-Bot 把迁移视为个人设备连续性的一部分。CLI 已提供身份、存储路径、快照导出/恢复、备份检查以及 Operit 一代快照检查入口：
@@ -96,16 +88,11 @@ operit2 cli backup restore <snapshot.zip>
 
 | 入口或平台 | 在当前架构中的位置 | 当前边界 |
 | --- | --- | --- |
-| Flutter App | 移动端和桌面端的主要图形访问面，也可以承载一个 CoreNode | Android、Windows、Linux、macOS、iOS、OpenHarmony 和 Web 的 Host/构建条件不同 |
-| Rust CLI/TUI | 本地 CoreNode 和运维/开发入口 | 当前 CLI Host 主要覆盖 Windows、Linux 和 macOS |
-| PB_SBC01_H3 | 运行完整 Core 的 Linux 硬件主控入口 | 使用 Linux Host 加板卡 Host 能力，应用入口位于 `edge/boards/pb_sbc01_h3` |
-| Web Access | 访问某个已运行 CoreNode 的浏览器入口 | 不是自动加入 Space 的浏览器节点，也不是中心化 Agent Server |
-| WebAssembly/browser Host | 浏览器运行时的本地能力边界 | 与 Web Access 访问面分开，具体能力取决于浏览器和当前 Web 构建模式 |
-| Linux 云端设备 | Space 中的普通 CoreNode | 长期在线可以承担更多任务，但不因此拥有中心身份 |
-| [ESP32 Edge Node](edge/docs/architecture.md) | 设备原生业务与 Edge Service 能力节点 | 保存身份、配对、空间控制及自身配置；支持有界独立运行和按需使用 Core，不保存完整业务副本 |
-| Server | 未来的部署形态和 Host 方向 | 当前仓库还没有可以直接发布的完整 Server 产品 |
+| Flutter App | 图形应用，可承载一个 CoreNode | Android、Windows |
+| Rust CLI/TUI | 本地 CoreNode 和运维/开发入口 | Windows |
+| Windows Relay | 为设备提供可选的会合、STUN 和字节转发 | Windows 独立程序，不具备 CoreNode 身份或 Space 成员资格 |
 
-仓库包含多平台 Host 适配路径，但“能够构建”不等于“已经完成跨设备互操作验证”。平台构建、签名和发布条件请以 [`BUILDING.md`](BUILDING.md) 与对应 workflow 为准。
+构建、签名和发布条件请以 [`BUILDING.md`](BUILDING.md) 与对应工作流为准。Linux 构建宿主和 `aarch64-linux-android` 等目标三元组属于 Android SDK/NDK 工具链，不代表发行 Linux 产品。
 
 ## 用户控制与安全边界
 
@@ -131,7 +118,7 @@ Anima-Bot 采用从外到内逐层收紧的能力模型：
 - API key、设备私钥、配对密钥、session 和本地平台权限默认属于节点本地，不会因为加入 Space 自动复制；
 - `Full` 只表示 AI 能力限制放宽，不表示 Host 提权，也不能创造操作系统没有的能力；
 - 应用内部的 sandbox 字段和 UI 不能冒充真实的操作系统级隔离边界；
-- 对外监听 Link 或 Web Access 前，应使用强 token、受限监听地址、TLS/防火墙和脱敏日志；
+- 对外开放 Link 或 Relay 前，应使用强 token、受限监听地址、TLS/防火墙和脱敏日志；
 - 用户始终拥有是否同步敏感数据、是否批准具体动作以及是否让节点参与协作的决定权。
 
 完整边界说明见 [`docs/permission-access-architecture.md`](docs/permission-access-architecture.md) 和 [`hosts/README.md`](hosts/README.md)。
@@ -158,13 +145,13 @@ Rust Core、平台 Host、节点连接、持久化同步和插件运行时已经
 
 - Rust stable 和 rustup；
 - Flutter SDK 与 FVM，用于 Flutter App；
-- Node.js，用于 Web Access 开发代理；
+- Node.js，用于插件开发和本地 Figma 设计工具；
 - Python 3，用于构建、发布和辅助脚本；
 - 对应平台的原生构建工具。
 
 完整环境、签名、发布和平台差异见 [`BUILDING.md`](BUILDING.md)。不要把签名文件、API key 或发布 token 提交到仓库。
 
-### CLI/TUI
+### Windows CLI/TUI
 
 从仓库根目录执行：
 
@@ -180,7 +167,6 @@ cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- tui
 ```powershell
 cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli
 cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli link
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli web open
 ```
 
 ### Flutter App
@@ -194,42 +180,26 @@ fvm flutter analyze
 fvm flutter run -d windows
 ```
 
-`windows` 只是示例设备名。Android、Linux、macOS、iOS、OpenHarmony 和浏览器模式需要各自的平台工具链，且 Host 能力并不相同。
+运行 Android 版本时，先用 `fvm flutter devices` 列出设备，再在 `fvm flutter run -d` 中以模拟器或已连接的 Android 设备 ID 替换 `windows`。
 
 Android 正式包名为 `com.animabot`，调试版为 `com.animabot.debug`，[模块版](apps/android-module/README.md)为 `com.animabot.module`。内置无障碍辅助应用使用 `com.animabot.accessibility` 或 `com.animabot.accessibility.debug`。这些包与 Operit2 各自安装，应用私有数据和系统授权不会自动迁移。如需转移数据，请先导出备份，并在新应用中按需重新授权。
-
-### Web Access 开发
-
-本地 Flutter Web 开发需要两个终端：
-
-```powershell
-# 终端一：apps/flutter/app
-fvm flutter run -d web-server --web-hostname 127.0.0.1 --web-port 4835
-
-# 终端二：仓库根目录
-node tools/dev_web_access_proxy.mjs --upstream-port 4835 --listen-port 4836
-```
-
-然后打开 `http://127.0.0.1:4836`。如果端口被占用，可以同时修改 Flutter 上游端口和代理的 `--upstream-port`，但要保持两者一致。
 
 ## 仓库结构
 
 ```text
 apps/
-├── cli/                 Rust CLI/TUI 入口
-├── pb_sbc01_h3/         PB_SBC01_H3 硬件主控入口
-├── flutter/app/         Flutter App 入口
-├── flutter/app/web/     标准 Flutter Web 前端
-└── server/              Server 形态预留目录
+├── cli/                 Windows Rust CLI/TUI 入口
+├── android-module/      Android 模块打包
+└── flutter/app/         Android 和 Windows 的 Flutter 应用
 
 core/
 ├── crates/              Rust Core 各领域 crate
 ├── CRATE_BOUNDARIES.md  crate 依赖方向和职责边界
 └── examples/            Provider 和插件 SDK 示例
 
-hosts/                   Android、Windows、Linux、Apple、Web 与 boards Host 实现
+hosts/                   Android、Windows Host 实现与共享代码
 plugins/                 ToolPkg、Skill、SDK 类型和插件开发工具
-tools/                   构建、发布、Web 和开发辅助脚本
+tools/                   构建与发布工具、Windows Relay、本地 Figma 工具
 docs/                    架构设计与理论模型
 ```
 
@@ -245,7 +215,8 @@ docs/                    架构设计与理论模型
 - [Link、Access 与 Space 边界](docs/link-access-architecture.md)
 - [权限、AI 能力与 sandbox 边界](docs/permission-access-architecture.md)
 - [平台 Host 实现边界](hosts/README.md)
-- [Web Access 前端与部署要求](apps/flutter/app/web/README.md)
+- [Windows Relay 配置与部署](tools/apps/external/relay/README.md)
+- [Figma 桌面设计插件与 Android/Windows 运行时采集](tools/apps/external/figma/README.md)
 - [插件作者文档](plugins/docs/README.md)
 - [版本、tag、渠道与发布资产](tools/release/RELEASE_SPEC.md)
 - [完整文档目录](docs/README.md)
@@ -264,7 +235,7 @@ Anima-Bot 欢迎代码、文档、测试、平台 Host、插件、Skill、MCP �
 
 涉及协议、持久化、Binding、Host capability 或插件契约的改动，请同步更新对应架构文档和测试。
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) 和 [`CLA.md`](CLA.md) 保留上游原文。其中 CLA 的授权对象及签署流程属于 Operit2 上游；向上游提交贡献时请遵循其要求。Anima-Bot 对上游代码的使用和修改遵循随代码提供的许可证。
+本分支的开发范围见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。[`CLA.md`](CLA.md) 保留上游 Operit2 的贡献者许可协议、授权对象及签署流程；向上游提交贡献时请遵循其要求。Anima-Bot 对上游代码的使用和修改遵循随代码提供的许可证。
 
 ## 许可证
 
@@ -272,4 +243,4 @@ Anima-Bot 的整体衍生作品遵循仓库根目录 [`LICENSE`](LICENSE) 中的
 
 分发修改版时，应显著说明修改及日期，并遵循 AGPL-3.0 第 4、5 条。分发 APK、安装包或其他二进制时，应按第 6 条提供与该版本对应的完整源码，包括构建和安装所需的脚本；通过网络提供下载时，应在下载处说明如何获取对应源码，且不得另收源码费用。部署修改版供用户通过网络远程交互时，应按第 13 条显著向这些用户提供免费获取对应源码的入口。仅链接上游源码或变动中的默认分支不能替代修改版的对应源码。
 
-具体 crate、插件、ToolPkg、Web bundle、vendored 代码和第三方依赖可能附带自己的许可证或元数据；使用、分发或修改具体组件前，请同时核对该组件目录中的声明。
+具体 crate、插件、ToolPkg、vendored 代码和第三方依赖可能附带自己的许可证或元数据；使用、分发或修改具体组件前，请同时核对该组件目录中的声明。

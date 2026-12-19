@@ -128,13 +128,8 @@ impl PtyCommandSpec {
         Self {
             outputLimit: P::OUTPUT_LIMIT,
             openPty: Arc::new(openNativePty),
-            program: if cfg!(target_os = "macos") {
-                "/bin/bash"
-            } else {
-                "bash"
-            }
-            .to_string(),
-            controllingTty: !cfg!(target_os = "macos"),
+            program: "bash".to_string(),
+            controllingTty: true,
             args: vec![
                 "--noprofile".to_string(),
                 "--norc".to_string(),
@@ -157,7 +152,7 @@ impl PtyCommandSpec {
             outputLimit: P::OUTPUT_LIMIT,
             openPty: Arc::new(openNativePty),
             program: "/bin/sh".to_string(),
-            controllingTty: !cfg!(target_os = "macos"),
+            controllingTty: true,
             args: vec!["-i".to_string()],
             terminalType: "shell".to_string(),
             description: "Privileged system /bin/sh terminal".to_string(),
@@ -195,7 +190,7 @@ impl PtyCommandSpec {
             outputLimit: P::OUTPUT_LIMIT,
             openPty: Arc::new(openNativePty),
             program,
-            controllingTty: !cfg!(target_os = "macos"),
+            controllingTty: true,
             args: command.arguments,
             terminalType: "shell".to_string(),
             description,
@@ -1217,8 +1212,6 @@ fn posixPtyCommand(workingDir: &str, commandSpec: &PtyCommandSpec) -> CommandBui
         PtySessionWorkingDirectoryEnvironment::None => {}
         PtySessionWorkingDirectoryEnvironment::Name(key) => command.env(key, workingDir),
     }
-    // Isolation is selected by the owning Host from its actual signature.
-    // Unrestricted macOS shells retain controlling-terminal signals and job control.
     command.set_controlling_tty(commandSpec.controllingTty);
 
     command.env(

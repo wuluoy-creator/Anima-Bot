@@ -457,72 +457,19 @@ class RenderEditableLine extends RenderLine {
     return;
   }
 
-  // static const _kCaretHeightOffset = 2.0;
-
-  /// Paints the text caret using platform-specific dimensions.
+  /// Paints the text caret at the selected position.
   void _paintCaret(Canvas canvas, Offset baselineOffset) {
     final paint = Paint()
       ..color = _cursorColor.withValues(
           alpha: _cursorBlinkOpacityController?.value ?? 0);
 
-    Rect _caretPrototype;
-
-    final useAppleCaret = defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.macOS;
-    if (useAppleCaret) {
-      _caretPrototype = Rect.fromLTWH(
-        0.0,
-        0.0,
-        _cursorWidth,
-        cursorHeight + 2,
-      );
-    } else {
-      _caretPrototype = Rect.fromLTWH(
-        0.0,
-        0.0, // _kCaretHeightOffset,
-        _cursorWidth,
-        cursorHeight, // - 2.0 * _kCaretHeightOffset,
-      );
-    }
-
-    var caretRect = _caretPrototype
+    var caretRect = Rect.fromLTWH(0.0, 0.0, _cursorWidth, cursorHeight)
         .shift(baselineOffset)
         .shift(Offset(0, -0.9 * cursorHeight)); // 0.9 is eyeballed
 
     if (_cursorOffset != null) {
       caretRect = caretRect.shift(_cursorOffset!);
     }
-
-    // final double caretHeight =
-    //     _textPainter.getFullHeightForCaret(textPosition, _caretPrototype);
-    // if (caretHeight != null) {
-    //   switch (defaultTargetPlatform) {
-    //     case TargetPlatform.iOS:
-    //     case TargetPlatform.macOS:
-    //       final heightDiff = caretHeight - caretRect.height;
-    //       // Center the caret vertically along the text.
-    //       caretRect = Rect.fromLTWH(
-    //         caretRect.left,
-    //         caretRect.top + heightDiff / 2,
-    //         caretRect.width,
-    //         caretRect.height,
-    //       );
-    //       break;
-    //     case TargetPlatform.android:
-    //     case TargetPlatform.fuchsia:
-    //     case TargetPlatform.linux:
-    //     case TargetPlatform.windows:
-    //       // Override the height to take the full height of the glyph at the TextPosition
-    //       // when not on iOS. iOS has special handling that creates a taller caret.
-    //       caretRect = Rect.fromLTWH(
-    //         caretRect.left,
-    //         caretRect.top - _kCaretHeightOffset,
-    //         caretRect.width,
-    //         caretHeight,
-    //       );
-    //       break;
-    //   }
-    // }
 
     caretRect = caretRect.shift(_getPixelPerfectCursorOffset(caretRect));
 

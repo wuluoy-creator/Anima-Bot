@@ -42,8 +42,6 @@ void main() {
   for (final platform in [
     TargetPlatform.android,
     TargetPlatform.windows,
-    TargetPlatform.macOS,
-    TargetPlatform.linux,
   ]) {
     test(
       'current native surface changes presentation without another engine on $platform',
@@ -241,13 +239,9 @@ void main() {
     },
   );
 
-  test(
-    'unsupported hosts report capabilities without invoking native methods',
-    () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      expect((await FloatingWindows.capabilities())['supported'], false);
-      expect(await FloatingWindows.requestPermission(), false);
-      expect(calls, isEmpty);
-    },
-  );
+  test('application-only capabilities do not invoke native methods', () async {
+    final capabilities = await FloatingWindows.capabilities(applicationOnly: true);
+    expect(capabilities['supported'], false);
+    expect(calls, isEmpty);
+  });
 }

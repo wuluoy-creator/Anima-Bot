@@ -1238,12 +1238,8 @@ class RuntimeBrowserOwner extends ChangeNotifier {
     }
   }
 
-  bool get _usesMobileUserAgentByDefault {
-    return !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.windows ||
-            defaultTargetPlatform == TargetPlatform.linux ||
-            defaultTargetPlatform == TargetPlatform.macOS);
-  }
+  bool get _usesMobileUserAgentByDefault =>
+      defaultTargetPlatform == TargetPlatform.windows;
 
   String? _defaultUserAgentForTab(WorkspaceBrowserTabState tab) {
     if (_usesMobileUserAgentByDefault) {
@@ -1258,9 +1254,6 @@ class RuntimeBrowserOwner extends ChangeNotifier {
       desktopMode: tab.desktopMode,
       defaultUserAgent: _defaultUserAgentForTab(tab),
     );
-    if (kIsWeb) {
-      return;
-    }
     if (userAgent == null || userAgent.trim().isEmpty) {
       return;
     }
@@ -1294,7 +1287,7 @@ class RuntimeBrowserOwner extends ChangeNotifier {
     return WorkspaceBrowserSessionCapabilities(
       pageJavaScript: pageJavaScript,
       pageHooks: pageJavaScript,
-      permissionRequests: !kIsWeb,
+      permissionRequests: true,
       javaScriptDialogs: pageJavaScript,
     );
   }

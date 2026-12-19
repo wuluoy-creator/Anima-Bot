@@ -8,7 +8,6 @@ const LLAMA_CPP_ENGINE_ID: &str = "llama-cpp";
 const LLAMA_CPP_ENGINE_VERSION: &str = "v1.0.0";
 const SHERPA_ONNX_ENGINE_ID: &str = "sherpa-onnx";
 const SHERPA_ONNX_ENGINE_VERSION: &str = "1.13.2";
-const SHERPA_ONNX_WEB_ASSET_BASE_URL: &str = "https://models.operit.app/sherpa-onnx/v1.13.2";
 
 pub struct LocalEngineCatalog;
 
@@ -35,7 +34,7 @@ impl LocalEngineCatalog {
         vec![Self::sherpaOnnx(), Self::llamaCpp(), Self::mnn()]
     }
 
-    /// Returns the Sherpa ONNX engine package for desktop, Android, and OHOS targets.
+    /// Returns the Sherpa ONNX engine package for Windows and Android targets.
     pub fn sherpaOnnx() -> LocalEngineManifest {
         LocalEngineManifest {
             id: SHERPA_ONNX_ENGINE_ID.to_string(),
@@ -55,77 +54,16 @@ impl LocalEngineCatalog {
                     "bin/sherpa-onnx.exe",
                     "bin/sherpa-onnx-offline-tts.exe",
                 ),
-                desktopArtifact(
-                    LocalPlatform::Linux,
-                    LocalArchitecture::X86_64,
-                    "sherpa-onnx-v1.13.2-linux-x64-shared.tar.bz2",
-                    "1ef6741535f7af4d69e394fd440a807108036d26ed4f542660191019da5c0daa",
-                    26_825_365,
-                    "sherpa-onnx-v1.13.2-linux-x64-shared",
-                    "bin/sherpa-onnx",
-                    "bin/sherpa-onnx-offline-tts",
-                ),
-                desktopArtifact(
-                    LocalPlatform::Linux,
-                    LocalArchitecture::Aarch64,
-                    "sherpa-onnx-v1.13.2-linux-aarch64-shared-cpu.tar.bz2",
-                    "b54178420e9e6ff6c7f308b5f1cde827215b38393356ee0bd2b7595c648b330b",
-                    26_674_802,
-                    "sherpa-onnx-v1.13.2-linux-aarch64-shared-cpu",
-                    "bin/sherpa-onnx",
-                    "bin/sherpa-onnx-offline-tts",
-                ),
-                desktopArtifact(
-                    LocalPlatform::Macos,
-                    LocalArchitecture::X86_64,
-                    "sherpa-onnx-v1.13.2-osx-x64-shared.tar.bz2",
-                    "5accc61eca4a69fc8860f2078c55f61ca96f67b4c311badffa0d6924ca6e1911",
-                    28_956_076,
-                    "sherpa-onnx-v1.13.2-osx-x64-shared",
-                    "bin/sherpa-onnx",
-                    "bin/sherpa-onnx-offline-tts",
-                ),
-                desktopArtifact(
-                    LocalPlatform::Macos,
-                    LocalArchitecture::Aarch64,
-                    "sherpa-onnx-v1.13.2-osx-arm64-shared.tar.bz2",
-                    "50c5c04d93113602432a13454d6bf8e5d2624206b985fbd0dd4698454ae6c509",
-                    25_914_829,
-                    "sherpa-onnx-v1.13.2-osx-arm64-shared",
-                    "bin/sherpa-onnx",
-                    "bin/sherpa-onnx-offline-tts",
-                ),
-                iosArtifact(LocalArchitecture::Aarch64),
-                iosArtifact(LocalArchitecture::X86_64),
-                webArtifact(),
                 androidArtifact(LocalArchitecture::Aarch64, "arm64-v8a"),
                 androidArtifact(LocalArchitecture::X86_64, "x86_64"),
                 androidArtifact(LocalArchitecture::Armv7, "armeabi-v7a"),
                 androidArtifact(LocalArchitecture::X86, "x86"),
-                ohosArtifact(
-                    LocalArchitecture::Aarch64,
-                    "arm64-v8a",
-                    "21ab8ad0b8918f2e05ed691b35cb573e87771adcb0db9c194f26d40be37df247",
-                    5_600_834,
-                ),
-                ohosArtifact(
-                    LocalArchitecture::Armv7,
-                    "armeabi-v7a",
-                    "b22f49b44b7173b24be7b906ea09a0c0813c0ee8e1cdd607bced2b1fdc449246",
-                    6_498_309,
-                ),
-                ohosArtifact(
-                    LocalArchitecture::X86_64,
-                    "x86_64",
-                    "08912ff3de6b6d37b6c82793c5bf69c09eaa1b8c78674ecfbb968debbfdb0353",
-                    6_293_399,
-                ),
             ],
         }
     }
 }
 
-/// Builds one desktop Sherpa ONNX archive artifact.
+/// Builds one Windows Sherpa ONNX archive artifact.
 fn desktopArtifact(
     platform: LocalPlatform,
     architecture: LocalArchitecture,
@@ -137,10 +75,7 @@ fn desktopArtifact(
     ttsExecutable: &str,
 ) -> LocalEngineArtifact {
     LocalEngineArtifact {
-        target: LocalPlatformTarget {
-            platform,
-            architecture,
-        },
+        target: LocalPlatformTarget { platform, architecture },
         delivery: LocalEngineDelivery::DownloadArchive,
         url: format!(
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/v{SHERPA_ONNX_ENGINE_VERSION}/{archiveName}"
@@ -155,56 +90,6 @@ fn desktopArtifact(
         ohosLibraryDir: None,
         iosFrameworkDir: None,
         webRuntimeDir: None,
-    }
-}
-
-/// Builds one iOS Sherpa ONNX xcframework archive artifact.
-fn iosArtifact(architecture: LocalArchitecture) -> LocalEngineArtifact {
-    LocalEngineArtifact {
-        target: LocalPlatformTarget {
-            platform: LocalPlatform::Ios,
-            architecture,
-        },
-        delivery: LocalEngineDelivery::Embedded,
-        url: format!(
-            "https://github.com/k2-fsa/sherpa-onnx/releases/download/v{SHERPA_ONNX_ENGINE_VERSION}/sherpa-onnx-v{SHERPA_ONNX_ENGINE_VERSION}-ios.tar.bz2"
-        ),
-        sha256: "2886a04df4f8d5066c6c8b6e712278d65d7b60fc9e45990223df50262861d38b"
-            .to_string(),
-        byteSize: 77_611_169,
-        archiveFormat: LocalEngineArchiveFormat::TarBz2,
-        archiveRoot: "build-ios".to_string(),
-        sttExecutable: None,
-        ttsExecutable: None,
-        androidLibraryDir: None,
-        ohosLibraryDir: None,
-        iosFrameworkDir: Some("sherpa-onnx.xcframework".to_string()),
-        webRuntimeDir: None,
-    }
-}
-
-/// Builds one browser Sherpa ONNX wasm runtime artifact.
-fn webArtifact() -> LocalEngineArtifact {
-    LocalEngineArtifact {
-        target: LocalPlatformTarget {
-            platform: LocalPlatform::Web,
-            architecture: LocalArchitecture::Wasm32,
-        },
-        delivery: LocalEngineDelivery::Embedded,
-        url: format!(
-            "{SHERPA_ONNX_WEB_ASSET_BASE_URL}/sherpa-onnx-wasm-simd-v{SHERPA_ONNX_ENGINE_VERSION}-vad.tar.bz2"
-        ),
-        sha256: "7c4f2260a98f5d3e00275eb6bd012f15b29f687d22e9f33329b3a333e6843974"
-            .to_string(),
-        byteSize: 3_259_459,
-        archiveFormat: LocalEngineArchiveFormat::TarBz2,
-        archiveRoot: format!("sherpa-onnx-wasm-simd-v{SHERPA_ONNX_ENGINE_VERSION}-vad"),
-        sttExecutable: None,
-        ttsExecutable: None,
-        androidLibraryDir: None,
-        ohosLibraryDir: None,
-        iosFrameworkDir: None,
-        webRuntimeDir: Some(".".to_string()),
     }
 }
 
@@ -233,40 +118,6 @@ fn androidArtifact(architecture: LocalArchitecture, androidAbi: &str) -> LocalEn
     }
 }
 
-/// Builds one OHOS Sherpa ONNX C API archive artifact.
-fn ohosArtifact(
-    architecture: LocalArchitecture,
-    ohosAbi: &str,
-    sha256: &str,
-    byteSize: u64,
-) -> LocalEngineArtifact {
-    let archiveRoot = format!("sherpa-onnx-v{SHERPA_ONNX_ENGINE_VERSION}-ohos-{ohosAbi}");
-    let delivery = match &architecture {
-        LocalArchitecture::Aarch64 | LocalArchitecture::X86_64 => LocalEngineDelivery::Embedded,
-        _ => LocalEngineDelivery::DownloadArchive,
-    };
-    LocalEngineArtifact {
-        target: LocalPlatformTarget {
-            platform: LocalPlatform::Ohos,
-            architecture,
-        },
-        delivery,
-        url: format!(
-            "https://github.com/k2-fsa/sherpa-onnx/releases/download/v{SHERPA_ONNX_ENGINE_VERSION}/{archiveRoot}.tar.bz2"
-        ),
-        sha256: sha256.to_string(),
-        byteSize,
-        archiveFormat: LocalEngineArchiveFormat::TarBz2,
-        archiveRoot,
-        sttExecutable: None,
-        ttsExecutable: None,
-        androidLibraryDir: None,
-        ohosLibraryDir: Some("lib".to_string()),
-        iosFrameworkDir: None,
-        webRuntimeDir: None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -275,23 +126,14 @@ mod tests {
     #[test]
     fn sherpaOnnxArtifactsAreTargetedAndVerified() {
         let manifest = LocalEngineCatalog::sherpaOnnx();
-        assert_eq!(manifest.artifacts.len(), 15);
+        assert_eq!(manifest.artifacts.len(), 5);
         for artifact in manifest.artifacts {
+            assert!(matches!(
+                artifact.target.platform,
+                LocalPlatform::Windows | LocalPlatform::Android
+            ));
             assert_eq!(artifact.sha256.len(), 64);
             assert!(artifact.byteSize > 0);
-        }
-    }
-
-    /// Verifies application-hosted engines are not downloaded during model installation.
-    #[test]
-    fn applicationHostedTargetsDeclareEmbeddedDelivery() {
-        let manifest = LocalEngineCatalog::sherpaOnnx();
-        for platform in [LocalPlatform::Ios, LocalPlatform::Web] {
-            assert!(manifest
-                .artifacts
-                .iter()
-                .filter(|artifact| artifact.target.platform == platform)
-                .all(|artifact| artifact.delivery == LocalEngineDelivery::Embedded));
         }
     }
 
@@ -299,37 +141,56 @@ mod tests {
     #[test]
     fn embedded_chat_engines_are_declared_without_core_build_features() {
         for engine in [LocalEngineCatalog::llamaCpp(), LocalEngineCatalog::mnn()] {
-            for platform in [LocalPlatform::Windows, LocalPlatform::Linux, LocalPlatform::Macos,
-                LocalPlatform::Android, LocalPlatform::Ohos, LocalPlatform::Ios] {
+            for platform in [LocalPlatform::Windows, LocalPlatform::Android] {
                 assert!(engine.artifacts.iter().any(|artifact|
-                    artifact.target.platform == platform && artifact.delivery == LocalEngineDelivery::Embedded));
+                    artifact.target.platform == platform
+                        && artifact.delivery == LocalEngineDelivery::Embedded));
             }
-            assert!(engine.artifacts.iter().all(|artifact| artifact.target.platform != LocalPlatform::Web));
         }
     }
 }
 
 /// Native LLM engines are linked into the application; only weights are downloaded.
 fn embeddedLlmEngine(id: &str, version: &str, name: &str, license: &str) -> LocalEngineManifest {
-    let artifacts = {
-        [LocalPlatform::Windows, LocalPlatform::Linux, LocalPlatform::Macos,
-         LocalPlatform::Android, LocalPlatform::Ohos, LocalPlatform::Ios].into_iter()
-        .flat_map(|platform| [LocalArchitecture::X86_64, LocalArchitecture::Aarch64,
-            LocalArchitecture::Armv7, LocalArchitecture::X86].into_iter().map(move |architecture| {
-            LocalEngineArtifact {
+    let artifacts = [LocalPlatform::Windows, LocalPlatform::Android]
+        .into_iter()
+        .flat_map(|platform| {
+            [
+                LocalArchitecture::X86_64,
+                LocalArchitecture::Aarch64,
+                LocalArchitecture::Armv7,
+                LocalArchitecture::X86,
+            ]
+            .into_iter()
+            .map(move |architecture| LocalEngineArtifact {
                 target: LocalPlatformTarget { platform: platform.clone(), architecture },
                 delivery: LocalEngineDelivery::Embedded,
-                url: String::new(), sha256: String::new(), byteSize: 0,
+                url: String::new(),
+                sha256: String::new(),
+                byteSize: 0,
                 archiveFormat: LocalEngineArchiveFormat::TarBz2,
-                archiveRoot: ".".to_string(), sttExecutable: None, ttsExecutable: None,
-                androidLibraryDir: None, ohosLibraryDir: None, iosFrameworkDir: None, webRuntimeDir: None,
-            }
-        })).collect()
-    };
+                archiveRoot: ".".to_string(),
+                sttExecutable: None,
+                ttsExecutable: None,
+                androidLibraryDir: None,
+                ohosLibraryDir: None,
+                iosFrameworkDir: None,
+                webRuntimeDir: None,
+            })
+        })
+        .collect();
     LocalEngineManifest {
-        id: id.to_string(), version: version.to_string(), displayName: name.to_string(),
-        description: format!("Embedded {name} local chat inference"), license: license.to_string(),
-        homepage: if id == "mnn" { "https://github.com/alibaba/MNN" } else { "https://github.com/ggml-org/llama.cpp" }.to_string(),
+        id: id.to_string(),
+        version: version.to_string(),
+        displayName: name.to_string(),
+        description: format!("Embedded {name} local chat inference"),
+        license: license.to_string(),
+        homepage: if id == "mnn" {
+            "https://github.com/alibaba/MNN"
+        } else {
+            "https://github.com/ggml-org/llama.cpp"
+        }
+        .to_string(),
         artifacts,
     }
 }

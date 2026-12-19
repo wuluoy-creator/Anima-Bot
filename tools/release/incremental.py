@@ -13,7 +13,7 @@ from build_release import parse_semver
 from release_artifacts import RELEASE_VERSION_PATTERN, file_sha256, release_asset_names, release_version
 
 
-BASE_WORK = ROOT / "tools/release/work/animabot-bases"
+BASE_WORK = ROOT / "tools/release/work/animabot-native-bases"
 
 
 # Produces SemVer precedence keys with numeric prerelease identifiers ordered numerically.

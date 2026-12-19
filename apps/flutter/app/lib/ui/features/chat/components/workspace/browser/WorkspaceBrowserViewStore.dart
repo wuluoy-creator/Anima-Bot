@@ -115,7 +115,7 @@ class WorkspaceBrowserViewStore extends ChangeNotifier {
 
   /// Returns whether workspace can mount the owner WebView directly.
   bool get usesNativeSurface {
-    return (owner == null || owner!.isLocal) && !kIsWeb;
+    return owner == null || owner!.isLocal;
   }
 
   int get activeDownloadCount => stores.downloads.items
@@ -142,7 +142,7 @@ class WorkspaceBrowserViewStore extends ChangeNotifier {
 
   /// Loads local browser chrome stores and existing Core sessions.
   Future<void> ensureLoaded() {
-    if (!kIsWeb && !RuntimeHostInteractionSubscriber.isInstalled) {
+    if (!RuntimeHostInteractionSubscriber.isInstalled) {
       RuntimeHostInteractionSubscriber.install();
     }
     if (_loaded) {

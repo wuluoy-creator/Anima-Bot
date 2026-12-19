@@ -41,8 +41,7 @@ this feature keep the original typed visitor and encoding implementation.
 
 ## Carriers
 
-The local Flutter and WASM bridges carry MessagePack values to generated local
-dispatch. This crate does not implement an HTTP or WebSocket application server.
+The local Flutter bridge carries MessagePack values to generated local dispatch. This crate does not implement an HTTP or WebSocket application server.
 
 Node transport belongs to `node/peer-link` (`operit-peer-link`). HTTP,
 WebSocket, TCP, serial and Bluetooth carry `PeerMessage::Request(CoreLinkRequest)`

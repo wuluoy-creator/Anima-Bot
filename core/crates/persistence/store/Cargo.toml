@@ -44,10 +44,6 @@ image.workspace = true
 operit-host-native-storage = { path = "../../../../hosts/common/operit-host-native-storage" }
 rusqlite.workspace = true
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-getrandom = { version = "0.2", features = ["js"] }
-js-sys = "0.3"
-
 # sha2-asm's ARM assembly supports ELF and Mach-O, while Windows requires COFF.
 [target.'cfg(all(target_arch = "aarch64", not(target_os = "windows")))'.dependencies]
 sha2 = { workspace = true, features = ["asm"] }

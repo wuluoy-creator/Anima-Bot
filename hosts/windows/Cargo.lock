@@ -2107,7 +2107,6 @@ dependencies = [
  "futures-channel",
  "http",
  "http-body-util",
- "js-sys",
  "serde",
  "serde_json",
 ]
@@ -2129,7 +2128,6 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "bytes",
- "flate2",
  "flume",
  "if-addrs",
  "libc",
@@ -2141,7 +2139,6 @@ dependencies = [
  "operit-host-native-scheduler",
  "operit-host-native-storage",
  "serial2",
- "tar",
  "tokio",
  "uuid",
  "windows-sys 0.61.2",

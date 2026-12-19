@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run production Rust/Dart Markdown transport + node benchmarks on macOS."""
+"""Run the Rust/Dart Markdown transport and node benchmark on Windows."""
 import argparse
 import json
 import os
@@ -17,8 +17,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=APP / 'build/markdown_benchmark')
     args = parser.parse_args()
-    if sys.platform != 'darwin':
-        parser.error('This runner currently targets the macOS native Flutter app.')
+    if sys.platform != 'win32':
+        parser.error('This runner requires the Windows application build environment.')
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     print('Building the release fixture with production FFI/stream/codec modules...', flush=True)
@@ -34,22 +34,15 @@ def main():
     libraries = [Path(name) for item in artifacts
                  if item.get('reason') == 'compiler-artifact'
                  and item.get('target', {}).get('name') == 'operit_markdown_pipeline_bench'
-                 for name in item.get('filenames', []) if name.endswith('.dylib')]
+                 for name in item.get('filenames', []) if name.endswith('.dll')]
     if len(libraries) != 1:
-        raise SystemExit('Expected exactly one native benchmark dylib')
+        raise SystemExit('Expected exactly one native benchmark DLL')
     env = dict(os.environ, CI='true', OPERIT_MARKDOWN_BENCH_OUTPUT=str(output))
-    # Keep host architecture selection local to this benchmark. No project or
-    # SDK configuration is edited, and the fixture matches the executing host.
-    xcconfig = output / 'host_arch.xcconfig'
-    arch = 'arm64' if platform.machine() == 'arm64' else 'x86_64'
-    excluded = 'x86_64' if arch == 'arm64' else 'arm64'
-    xcconfig.write_text(f'ARCHS = {arch}\nONLY_ACTIVE_ARCH = YES\nEXCLUDED_ARCHS = {excluded}\n')
-    env['XCODE_XCCONFIG_FILE'] = str(xcconfig)
     log = output / 'flutter_profile.log'
     print(f'Running Flutter profile benchmark; build/run log: {log}', flush=True)
     with log.open('w') as stream:
         run = subprocess.run([
-            'flutter', 'drive', '--profile', '--ci', '--no-pub', '-d', 'macos',
+            'fvm', 'flutter', 'drive', '--profile', '--ci', '--no-pub', '-d', 'windows',
             '--driver=test_driver/markdown_pipeline_driver.dart',
             '--target=integration_test/markdown_pipeline_performance_test.dart',
             f'--dart-define=OPERIT_MARKDOWN_BENCH_LIBRARY={libraries[0]}',
@@ -62,8 +55,7 @@ def main():
         raise SystemExit(f'Unexpected build modes in {report}')
     data['host'] = {
         'os': platform.platform(), 'arch': platform.machine(),
-        'cpu': subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True).strip(),
-        'memoryBytes': int(subprocess.check_output(['sysctl', '-n', 'hw.memsize'], text=True)),
+        'cpu': platform.processor(),
         'rustc': subprocess.check_output(['rustc', '--version'], text=True).strip(),
     }
     report.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')

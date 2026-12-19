@@ -13,8 +13,8 @@ import zipfile
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools/build_scripts"))
-from common import FLUTTER_APP_DIR, flutter_command, flutter_pub_get, generate_dart_proxy_artifacts, require_command, run
-from build_flutter_android import configure_android_flutter_sdk, ensure_android_signing
+from common import FLUTTER_APP_DIR, flutter_command, flutter_pub_get, generate_dart_proxy_artifacts, prepare_plugin_assets, require_command, run
+from build_flutter_android import configure_android_flutter_sdk, ensure_android_signing, verify_android_release_signatures
 from android_native_pages import verify_apk
 from release_artifacts import RELEASE_VERSION_PATTERN
 
@@ -50,7 +50,8 @@ def elf_arm64(data: bytes, label: str) -> None:
 def build_apk(build_name: str | None = None, build_number: str | None = None,
               enforce_lockfile: bool = False) -> Path:
     """Build the shared Dart UI and JNI library with the module application's Android entry point."""
-    ensure_android_signing()
+    expected_signer = ensure_android_signing()
+    prepare_plugin_assets(flutter_assets=True)
     flutter = flutter_command()
     configure_android_flutter_sdk(flutter)
     require_command("cargo")
@@ -66,6 +67,7 @@ def build_apk(build_name: str | None = None, build_number: str | None = None,
     result = FLUTTER_APP_DIR / "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
     if not result.is_file():
         raise FileNotFoundError(result)
+    verify_android_release_signatures(result, expected_signer)
     return result
 
 

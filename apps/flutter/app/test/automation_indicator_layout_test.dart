@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,35 +103,6 @@ void main() {
       },
     );
   }
-
-  testWidgets('macOS uses AppKit points and excludes the cropped title bar', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    try {
-      viewport(tester, const Size(1280, 720), 2);
-      await tester.pumpWidget(screen(reduced: true));
-      expect(ink(await pixels(tester)).left, closeTo(120, 2));
-      await tester.pumpWidget(
-        screen(
-          reduced: true,
-          props: {
-            'sequence': 2,
-            'x': 640,
-            'y': 400,
-            'sourceWidth': 1280,
-            'sourceHeight': 760,
-          },
-        ),
-      );
-      final projected = ink(await pixels(tester));
-      expect(projected.left, closeTo(320, 2));
-      expect(projected.top, closeTo(180, 2));
-      await tester.pumpWidget(const SizedBox());
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
-  });
 
   testWidgets(
     'curved motion retargets from the painted tip and rests until completion',

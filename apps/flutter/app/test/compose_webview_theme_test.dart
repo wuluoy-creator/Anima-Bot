@@ -9,7 +9,6 @@ import 'package:operit2/core/logging/ClientLogger.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:webview_all/webview_all.dart';
-import 'package:webview_all_linux/webview_all_linux.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
 import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebViewBridgeRuntime.dart'
@@ -23,11 +22,6 @@ import 'support/compose_program_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(ClientLogger.initialize);
-
-  test('Linux registers into the shared browser interface', () {
-    LinuxWebViewPlatform.registerWith();
-    expect(WebViewPlatform.instance, isA<LinuxWebViewPlatform>());
-  });
 
   testWidgets(
     'document identity survives callback, sizing and header order updates',

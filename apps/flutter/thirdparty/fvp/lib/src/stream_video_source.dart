@@ -2,8 +2,7 @@ import 'dart:typed_data';
 
 import 'package:video_player/video_player.dart';
 
-import 'video_player_mdk.dart'
-    if (dart.library.js_interop) 'video_player_dummy.dart';
+import 'video_player_mdk.dart';
 
 /// Owns a controller and the seekable platform file backing its input stream.
 class FvpStreamVideoSource {

@@ -260,8 +260,6 @@ pub(super) struct OperitTui {
     /// Content rect of the topmost modal popup, recorded during render.
     pub(super) popup_selection_rect: Option<Rect>,
     pub(super) popup_copy_rows: Vec<Vec<String>>,
-    /// Long-lived clipboard owner. On Linux the clipboard is served by this
-    /// process, so a short-lived instance loses the contents when dropped.
     clipboard: Option<arboard::Clipboard>,
     /// Rendered status row; a click there copies the full status message.
     pub(super) footer_area: Rect,

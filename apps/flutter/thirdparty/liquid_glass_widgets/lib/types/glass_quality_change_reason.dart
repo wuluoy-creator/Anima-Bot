@@ -12,7 +12,7 @@ enum GlassQualityChangeReason {
   /// Phase 1 — the device failed the static capability probe.
   ///
   /// Either `ImageFilter.isShaderFilterSupported` is `false` (software
-  /// renderer / broken driver) or the app is running on web (`kIsWeb`).
+  /// renderer or unsupported driver).
   /// The adapter forced a lower quality tier immediately at startup, without
   /// collecting any frame timings.
   staticProbe,

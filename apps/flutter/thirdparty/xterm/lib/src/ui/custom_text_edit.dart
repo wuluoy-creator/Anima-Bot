@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -149,7 +148,7 @@ class CustomTextEditState extends State<CustomTextEdit> with TextInputClient {
     }
   }
 
-  bool get _shouldCreateInputConnection => kIsWeb || !widget.readOnly;
+  bool get _shouldCreateInputConnection => !widget.readOnly;
 
   void _openInputConnection() {
     if (!_shouldCreateInputConnection) {

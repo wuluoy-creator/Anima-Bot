@@ -736,7 +736,7 @@ mod tests {
 
         /// Returns the test environment descriptor.
         fn environmentDescriptor(&self) -> HostEnvironmentDescriptor {
-            HostEnvironmentDescriptor::linux()
+            HostEnvironmentDescriptor::posix()
         }
 
         /// Rejects path validation.
@@ -867,7 +867,7 @@ mod tests {
 
         /// Returns the test environment descriptor.
         fn environmentDescriptor(&self) -> HostEnvironmentDescriptor {
-            HostEnvironmentDescriptor::linux()
+            HostEnvironmentDescriptor::posix()
         }
 
         /// Accepts the exact downloaded ToolPkg path.
@@ -1006,7 +1006,7 @@ mod tests {
 
         /// Returns the test environment descriptor.
         fn environmentDescriptor(&self) -> HostEnvironmentDescriptor {
-            HostEnvironmentDescriptor::linux()
+            HostEnvironmentDescriptor::posix()
         }
 
         /// Accepts the exact downloaded standalone JavaScript path.

@@ -10,11 +10,7 @@ Operit, Rust, a particular DSL, or an application state-management library.
 | Host | Status |
 | --- | --- |
 | Windows | Native transparent composition, no frame/title/taskbar item, move, resize, close |
-| macOS | Native transparent desktop-window adapter added; device validation pending |
-| Linux | GTK transparent-window adapter added; compositor/RGBA required, device validation pending |
 | Android | Launcher AppWidget snapshot publication, pin confirmation, persisted instances and click delivery; device validation pending |
-| iOS / OpenHarmony | System-widget adapters pending |
-| Web | Browser presentation adapter pending |
 
 An unavailable host does not silently open an ordinary application window.
 Native transparency has not yet been visually verified on a built Windows runner.
@@ -34,8 +30,6 @@ The package follows Flutter's federated plugin structure, like `webview_all`:
 desktop_widgets                     public API and widget-engine bootstrap
 desktop_widgets_platform_interface  launch, messaging, and presentation contract
 desktop_widgets_windows             automatically registered Windows host
-desktop_widgets_macos               automatically registered macOS host
-desktop_widgets_linux               automatically registered GTK host
 desktop_widgets_android             automatically registered launcher AppWidget host
 ```
 
@@ -63,10 +57,7 @@ await DesktopWidgetWindow.open(
 
 The method-channel host uses `desktop_multi_window` internally for engine creation.
 Launch decoding, surface creation, and owner messaging are overridable platform
-operations, not assumptions in the public facade or the application. Additional
-hosts must implement their actual presentation semantics; mobile system widgets
-and browser surfaces are not interchangeable with desktop engine windows.
-The bootstrap
+operations, not assumptions in the public facade or the application. The bootstrap
 recognizes the explicit widget launch envelope, configures the hidden surface,
 invokes your builder, and shows the window after the first frame. Applications do
 not read widget engine arguments, create widget engines, or configure host windows.
@@ -86,16 +77,6 @@ application windows. They are not Explorer `WorkerW` children, do not patch the
 desktop shell, and are not Windows Widgets-board cards. Their lifetime follows
 the embedding application. Auto-start, persistent placement, and restarting after
 Explorer/application termination are not implemented yet.
-
-Linux requires an active compositor and an RGBA visual on the engine window.
-The adapter clears both GTK and Flutter backgrounds, hides decorations, and
-supports pointer-driven movement, resize, and close. A window created with an
-opaque visual is rejected; changing that visual after engine startup is unsafe.
-`desktop_multi_window` currently controls engine-window creation, so Linux
-desktop environments that create its windows without RGBA are not yet supported.
-GTK's below/taskbar/pager hints are compositor requests: Wayland does not provide
-the same desktop-layer guarantees as X11. This is not a Wayland layer-shell host.
-Native GTK behavior has not been tested on a Linux machine in this change.
 
 ## Android launcher widgets
 

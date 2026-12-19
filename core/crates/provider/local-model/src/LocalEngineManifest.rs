@@ -67,20 +67,10 @@ impl LocalPlatformTarget {
 
     /// Resolves the platform target compiled into the current process.
     pub fn current() -> Result<Self, String> {
-        let platform = if cfg!(target_env = "ohos") {
-            LocalPlatform::Ohos
-        } else if cfg!(target_arch = "wasm32") {
-            LocalPlatform::Web
-        } else if cfg!(target_os = "android") {
+        let platform = if cfg!(target_os = "android") {
             LocalPlatform::Android
-        } else if cfg!(target_os = "ios") {
-            LocalPlatform::Ios
         } else if cfg!(target_os = "windows") {
             LocalPlatform::Windows
-        } else if cfg!(all(target_os = "linux", not(target_env = "ohos"))) {
-            LocalPlatform::Linux
-        } else if cfg!(target_os = "macos") {
-            LocalPlatform::Macos
         } else {
             return Err("local model engines are unsupported on this platform".to_string());
         };
@@ -92,8 +82,6 @@ impl LocalPlatformTarget {
             LocalArchitecture::Armv7
         } else if cfg!(target_arch = "x86") {
             LocalArchitecture::X86
-        } else if cfg!(target_arch = "wasm32") {
-            LocalArchitecture::Wasm32
         } else {
             return Err("local model engines are unsupported on this architecture".to_string());
         };
@@ -131,11 +119,11 @@ pub struct LocalEngineArtifact {
     pub sttExecutable: Option<String>,
     pub ttsExecutable: Option<String>,
     pub androidLibraryDir: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ohosLibraryDir: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub iosFrameworkDir: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webRuntimeDir: Option<String>,
 }
 

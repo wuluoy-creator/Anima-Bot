@@ -299,14 +299,15 @@ class PluginPackageSyncTests(unittest.TestCase):
     def test_app_build_entry_points_require_package_parsing(self):
         sys.path.insert(0, str(REPO_ROOT / "tools/build_scripts"))
         try:
-            for platform in ("android", "windows", "linux", "ios", "macos"):
+            for platform in ("android", "windows"):
                 with self.subTest(platform=platform):
                     name = f"build_flutter_{platform}"
                     spec = importlib.util.spec_from_file_location(name, REPO_ROOT / f"tools/build_scripts/{name}.py")
                     module = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(module)
-                    with patch.object(module, "parse_args"), \
-                            patch.object(module, "prepare_apple_sherpa", create=True), \
+                    options = ["--skip-signing"] if platform == "android" else []
+                    with patch.object(sys, "argv", [f"{name}.py", *options]), \
+                            patch.object(module, "flutter_command", return_value="flutter-test"), \
                             patch.object(module, "prepare_plugin_assets", side_effect=RuntimeError("package parse failed")), \
                             patch.object(module, "run") as run:
                         with self.assertRaisesRegex(RuntimeError, "package parse failed"):

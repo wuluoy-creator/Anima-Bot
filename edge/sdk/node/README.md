@@ -24,7 +24,6 @@ An Edge can persist its own configuration and resources without
 control channel with membership and revocation checks. Full business replicas
 require storage capability and actual Core storage services at both endpoints.
 
-The current [ESP32 application](../../boards/esp32/README.md) supports native
-device services, bounded independent HTTP chat and optional remote Core chat.
-Configuration ToolPkg runs on a capable host and need not remain installed or
-running after the device configuration has been saved.
+The [Android Edge application](../../boards/android_phone/README.md) uses this crate
+for native device services and Space admission. The [Windows sensor example](../../boards/headless_sensor/README.md)
+illustrates custom Call endpoints and the shared pairing flow.

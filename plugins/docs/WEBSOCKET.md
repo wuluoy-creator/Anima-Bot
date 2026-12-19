@@ -55,6 +55,6 @@ await Tools.Net.webSocket({ op: "close", handle });
 
 ## 宿主实现
 
-`WebSocketHost` 在既有二进制发送方法之外提供 `sendWebSocketText`。共享原生 HTTP 宿主通过同一异步网络执行器发送 WebSocket 文本帧，Android、iOS/macOS、Windows、Linux 和 OpenHarmony 的分发器转交这一能力；浏览器宿主使用浏览器 WebSocket 的文本发送与接收。
+`WebSocketHost` 在既有二进制发送方法之外提供 `sendWebSocketText`。共享原生 HTTP 宿主通过同一异步网络执行器发送 WebSocket 文本帧，Android 和 Windows 的分发器使用这一能力。
 
 插件侧调用沿 `Tools` → 普通工具管线 → 引擎会话 → `WebSocketHost` 执行，复用工具准入、错误交付和插件身份，不建立额外网络执行通道。

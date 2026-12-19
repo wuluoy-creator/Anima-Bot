@@ -143,7 +143,7 @@ impl BridgeStreams {
         )
     }
 
-    /// Orders native ingress before scheduling, waiting for capacity rather than failing a session.
+    #[cfg(test)]
     pub(crate) fn enqueue(&self, action: StreamAction) -> StreamSubmission {
         self.enqueueForClient(action, self.core.clone())
     }
@@ -184,7 +184,7 @@ impl BridgeStreams {
         .boxed()
     }
 
-    /// Immediately submits browser cancellation where the synchronous API cannot wait.
+    #[cfg(test)]
     pub(crate) fn submit(&self, action: StreamAction) -> Result<StreamReply, CoreLinkError> {
         if *self.shutdown.borrow() {
             return Err(closed());

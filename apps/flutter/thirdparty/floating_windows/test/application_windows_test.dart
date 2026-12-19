@@ -1,10 +1,22 @@
 import 'package:floating_windows/floating_windows.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// This suite also runs in a real browser: flutter test --platform chrome
-// test/application_windows_test.dart. It needs no native method-channel mocks.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  setUp(() {
+    messenger.setMockMethodCallHandler(FloatingWindows.channel, (call) async {
+      expect(call.method, 'list');
+      return <String>[];
+    });
+  });
+  tearDown(() {
+    messenger.setMockMethodCallHandler(FloatingWindows.channel, null);
+  });
+
   testWidgets('content can restore and fill the same application surface', (
     tester,
   ) async {
@@ -92,6 +104,7 @@ void main() {
       );
       await expectLater(
         FloatingWindows.open(
+          applicationOnly: true,
           payload: {},
           fill: true,
           options: const FloatingWindowOptions(width: 100),
@@ -99,6 +112,7 @@ void main() {
         throwsArgumentError,
       );
       final window = await FloatingWindows.open(
+        applicationOnly: true,
         payload: {},
         fill: true,
         options: const FloatingWindowOptions(clickThrough: true),
@@ -125,7 +139,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
       await tester.pumpWidget(const SizedBox());
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
   testWidgets(
@@ -144,6 +158,7 @@ void main() {
         ),
       );
       final window = await FloatingWindows.open(
+        applicationOnly: true,
         payload: {},
         options: const FloatingWindowOptions(
           x: 40,
@@ -180,7 +195,7 @@ void main() {
       expect((await window.getBounds()).x, 240);
       await tester.pumpWidget(const SizedBox());
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
   testWidgets(
@@ -198,6 +213,7 @@ void main() {
         ),
       );
       final window = await FloatingWindows.open(
+        applicationOnly: true,
         payload: {'text': 'animated', 'keep': 42},
         options: const FloatingWindowOptions(
           x: 120,
@@ -222,7 +238,7 @@ void main() {
       expect(await FloatingWindows.liveIds(), {window.id});
       await tester.pumpWidget(const SizedBox());
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
   testWidgets(
@@ -233,12 +249,12 @@ void main() {
         child: const SizedBox.expand(),
       );
       await tester.pumpWidget(host('old'));
-      final stale = await FloatingWindows.open(payload: {});
+      final stale = await FloatingWindows.open(applicationOnly: true, payload: {});
       await tester.pump();
       expect(find.text('old'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(host('new'));
-      final current = await FloatingWindows.open(payload: {});
+      final current = await FloatingWindows.open(applicationOnly: true, payload: {});
       await tester.pump();
       expect(current.id, isNot(stale.id));
       await expectLater(stale.hide(), throwsStateError);
@@ -247,7 +263,7 @@ void main() {
       expect(await FloatingWindows.liveIds(), {current.id});
       await tester.pumpWidget(const SizedBox());
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
   testWidgets(
@@ -269,8 +285,9 @@ void main() {
           ),
         ),
       );
-      expect((await FloatingWindows.capabilities())['scope'], 'application');
+      expect((await FloatingWindows.capabilities(applicationOnly: true))['scope'], 'application');
       final window = await FloatingWindows.open(
+        applicationOnly: true,
         payload: {},
         options: const FloatingWindowOptions(
           x: 20,
@@ -304,6 +321,6 @@ void main() {
       expect(await FloatingWindows.liveIds(), isEmpty);
       await tester.pumpWidget(const SizedBox());
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 }

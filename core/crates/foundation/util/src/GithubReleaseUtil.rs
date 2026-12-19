@@ -51,7 +51,6 @@ pub struct FullUpdateTarget {
     pub product: String,
     pub platform: String,
     pub arch: String,
-    macosInstallerType: Option<String>,
     windowsMsi: bool,
 }
 
@@ -450,7 +449,6 @@ impl FullUpdateTarget {
             product: product.to_string(),
             platform: platform.to_string(),
             arch: arch.to_string(),
-            macosInstallerType: None,
             windowsMsi: false,
         })
     }
@@ -470,35 +468,23 @@ impl FullUpdateTarget {
         match target.package {
             ApplicationUpdatePackage::AndroidApk => Self::app("android", &target.arch),
             ApplicationUpdatePackage::WindowsZip => Self::app("windows", &target.arch),
-            ApplicationUpdatePackage::WindowsMsi => {
-                let mut result = Self::app("windows", &target.arch)?;
-                if result.arch != "x86_64" {
-                    return Err("Windows MSI releases are only available for x86_64".into());
-                }
-                result.windowsMsi = true;
-                Ok(result)
-            }
-            ApplicationUpdatePackage::LinuxTarGz => Self::app("linux", &target.arch),
-            ApplicationUpdatePackage::MacosPkg { buildType } => {
-                Self::app("macos", &target.arch)?.withMacosInstaller(&buildType)
-            }
+            ApplicationUpdatePackage::WindowsMsi => Self::windowsMsi(&target.arch),
         }
     }
+
+    /// Selects the published Windows desktop installer.
+    pub fn windowsMsi(arch: &str) -> Result<Self, String> {
+        if arch != "x86_64" {
+            return Err("Windows MSI releases are only available for x86_64".into());
+        }
+        let mut target = Self::app("windows", arch)?;
+        target.windowsMsi = true;
+        Ok(target)
+    }
+
     /// Creates an app update target for a platform and architecture.
     pub fn app(platform: &str, arch: &str) -> Result<Self, String> {
         Self::new("app", platform, arch)
-    }
-
-    /// Selects the matching signed macOS installer instead of the legacy ZIP.
-    pub fn withMacosInstaller(mut self, buildType: &str) -> Result<Self, String> {
-        if self.product != "app"
-            || self.platform != "macos"
-            || !matches!(buildType, "sandbox" | "unsandbox")
-        {
-            return Err(format!("Invalid macOS App installer type: {buildType}"));
-        }
-        self.macosInstallerType = Some(buildType.to_string());
-        Ok(self)
     }
 
     /// Builds the release asset name for the installed package version.
@@ -510,16 +496,7 @@ impl FullUpdateTarget {
     pub fn assetNameForVersion(&self, releaseVersion: &str) -> Result<String, String> {
         validateTarget(&self.product, &self.platform, &self.arch)?;
         parseVersion(releaseVersion)?;
-        let arch = match (self.product.as_str(), self.platform.as_str()) {
-            ("app", "macos") => "universal",
-            _ => self.arch.as_str(),
-        };
-        if let Some(buildType) = &self.macosInstallerType {
-            return Ok(format!(
-                "operit2-app-macos-universal-{buildType}-{}.pkg",
-                releaseVersion.trim().trim_start_matches('v'),
-            ));
-        }
+        let arch = self.arch.as_str();
         Ok(format!(
             "operit2-{}-{}-{}-{}.{}",
             self.product,
@@ -543,27 +520,22 @@ fn validateTarget(product: &str, platform: &str, arch: &str) -> Result<(), Strin
         _ => return Err(format!("Unsupported update product: {product}")),
     }
     match platform {
-        "windows" | "linux" | "macos" | "android" | "ios" | "ohos" => {}
+        "windows" | "android" => {}
         _ => return Err(format!("Unsupported update platform: {platform}")),
     }
-    if product == "cli" && matches!(platform, "android" | "ios" | "ohos") {
+    if product == "cli" && platform == "android" {
         return Err(format!(
             "Operit2 CLI update assets are not published for {platform}"
         ));
     }
     match platform {
-        "ios" | "ohos" => match arch {
-            "arm64" => Ok(()),
-            _ => Err(format!("Unsupported {platform} update arch: {arch}")),
-        },
-        "macos" if product == "app" && arch == "universal" => Ok(()),
         "android" => match arch {
             "arm64-v8a" | "armeabi-v7a" | "x86_64" => Ok(()),
             _ => Err(format!("Unsupported Android update arch: {arch}")),
         },
-        "windows" | "linux" | "macos" => match arch {
+        "windows" => match arch {
             "x86_64" | "aarch64" => Ok(()),
-            _ => Err(format!("Unsupported desktop update arch: {arch}")),
+            _ => Err(format!("Unsupported Windows update arch: {arch}")),
         },
         _ => Err(format!("Unsupported update platform: {platform}")),
     }
@@ -574,9 +546,7 @@ fn validateTarget(product: &str, platform: &str, arch: &str) -> Result<(), Strin
 fn packageExtension(product: &str, platform: &str) -> Result<&'static str, String> {
     match (product, platform) {
         ("app", "android") => Ok("apk"),
-        ("app", "ohos") => Ok("hap"),
-        ("app", "windows" | "macos" | "ios") | ("cli", "windows") => Ok("zip"),
-        ("app", "linux") | ("cli", "linux" | "macos") => Ok("tar.gz"),
+        ("app" | "cli", "windows") => Ok("zip"),
         _ => Err(format!("Unsupported update target: {product}/{platform}")),
     }
 }
@@ -984,16 +954,11 @@ pub(crate) fn validateDownloadedUpdatePackage(prefix: &[u8], name: &str) -> Resu
     if prefix.len() < length {
         return Err("Downloaded update package is too short".into());
     }
-    let valid = if name.ends_with(".pkg") {
-        prefix[..4] == *b"xar!"
-    } else if name.ends_with(".msi") {
+    let valid = if name.ends_with(".msi") {
         prefix[..8] == [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
-    } else if name.ends_with(".tar.gz") || name.ends_with(".patch.gz") {
+    } else if name.ends_with(".patch.gz") {
         prefix[..2] == [0x1f, 0x8b]
-    } else if [".zip", ".apk", ".hap", ".ipa"]
-        .iter()
-        .any(|ext| name.ends_with(ext))
-    {
+    } else if name.ends_with(".zip") || name.ends_with(".apk") {
         prefix[..4] == *b"PK\x03\x04"
     } else {
         false
@@ -1032,7 +997,7 @@ struct StagedUpdate {
     hash: Sha256,
 }
 impl Drop for StagedUpdate {
-    /// Explicitly discards uncommitted data on every Host, including browser storage.
+    /// Discards uncommitted staged data.
     fn drop(&mut self) {
         if let Some(writer) = self.writer.take() {
             let _ = writer.discard();
@@ -1327,7 +1292,7 @@ mod tests {
 
     #[test]
     fn shared_update_source_validation_accepts_only_anima_bot_assets() {
-        let name = "operit2-app-linux-x86_64-2.0.0.tar.gz";
+        let name = "operit2-app-windows-x86_64-2.0.0.msi";
         let prefix = "https://github.com/wuluoy-creator/Anima-Bot/releases/download/v2.0.0";
         for asset in [name.to_owned(), format!("{name}.update.json")] {
             assert!(super::validateUpdatePackageSource(&format!("{prefix}/{asset}"), &asset).is_ok());
@@ -1343,8 +1308,8 @@ mod tests {
     #[test]
     fn shared_package_validation_rejects_html_and_accepts_native_headers() {
         for (name, header) in [
-            ("app.pkg", &b"xar!"[..]),
-            ("cli.tar.gz", &b"\x1f\x8bxx"[..]),
+            ("update.patch.gz", &b"\x1f\x8bxx"[..]),
+            ("cli.zip", &b"PK\x03\x04"[..]),
             ("app.apk", &b"PK\x03\x04"[..]),
             ("app.msi", &b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"[..]),
         ] {
@@ -1352,50 +1317,6 @@ mod tests {
             assert!(super::validateDownloadedUpdatePackage(b"", name).is_err());
             super::validateDownloadedUpdatePackage(header, name).unwrap();
         }
-    }
-
-    #[test]
-    fn macos_installer_matches_distribution_and_channel() {
-        for buildType in ["sandbox", "unsandbox"] {
-            let target = FullUpdateTarget::app("macos", "aarch64")
-                .unwrap()
-                .withMacosInstaller(buildType)
-                .unwrap();
-            assert_eq!(
-                target.assetNameForVersion("v2.0.0-preview.35").unwrap(),
-                format!("operit2-app-macos-universal-{buildType}-2.0.0-preview.35.pkg")
-            );
-            let other = FullUpdateTarget::app("macos", "aarch64")
-                .unwrap()
-                .withMacosInstaller(if buildType == "sandbox" {
-                    "unsandbox"
-                } else {
-                    "sandbox"
-                })
-                .unwrap();
-            let releases = vec![
-                release_for_target("2.0.0-preview.36", &other),
-                release_for_target("2.0.0-preview.35", &target),
-            ];
-            let selected =
-                selectLatestReleaseInfo(releases.clone(), &target, FullUpdateChannel::Preview)
-                    .unwrap()
-                    .unwrap();
-            assert_eq!(selected.version, "2.0.0-preview.35");
-            assert!(
-                selectLatestReleaseInfo(releases, &target, FullUpdateChannel::Stable)
-                    .unwrap()
-                    .is_none()
-            );
-        }
-        assert!(FullUpdateTarget::new("cli", "linux", "x86_64")
-            .unwrap()
-            .withMacosInstaller("sandbox")
-            .is_err());
-        assert!(FullUpdateTarget::app("macos", "aarch64")
-            .unwrap()
-            .withMacosInstaller("other")
-            .is_err());
     }
 
     /// Builds a release containing one exact platform package for discovery tests.
@@ -1509,7 +1430,7 @@ mod tests {
     /// Stops after the first matching page even when that page is full.
     #[tokio::test]
     async fn stops_loading_pages_when_target_package_is_found() {
-        let target = FullUpdateTarget::new("cli", "linux", "aarch64").unwrap();
+        let target = FullUpdateTarget::new("cli", "windows", "aarch64").unwrap();
         let selected =
             selectLatestReleaseInfoFromPages(&target, FullUpdateChannel::Preview, |page| {
                 std::future::ready({
@@ -1531,7 +1452,7 @@ mod tests {
     /// Loads older pages only when the installed channel rejects the current page.
     #[tokio::test]
     async fn loads_older_pages_only_for_compatible_channel() {
-        let target = FullUpdateTarget::new("cli", "linux", "aarch64").unwrap();
+        let target = FullUpdateTarget::new("cli", "windows", "aarch64").unwrap();
         for (channel, expected, expected_pages) in [
             (FullUpdateChannel::Preview, "2.1.0-preview.1", vec![1]),
             (FullUpdateChannel::Stable, "2.0.1", vec![1, 2]),
@@ -1616,11 +1537,11 @@ mod tests {
             )
         );
 
-        let linux = FullUpdateTarget::new("cli", "linux", "aarch64").unwrap();
+        let arm64 = FullUpdateTarget::new("cli", "windows", "aarch64").unwrap();
         assert_eq!(
-            linux.assetName().unwrap(),
+            arm64.assetName().unwrap(),
             format!(
-                "operit2-cli-linux-aarch64-{}.tar.gz",
+                "operit2-cli-windows-aarch64-{}.zip",
                 env!("CARGO_PKG_VERSION")
             )
         );
@@ -1638,11 +1559,11 @@ mod tests {
             )
         );
 
-        let macos = FullUpdateTarget::new("app", "macos", "x86_64").unwrap();
+        let windows = FullUpdateTarget::windowsMsi("x86_64").unwrap();
         assert_eq!(
-            macos.assetName().unwrap(),
+            windows.assetName().unwrap(),
             format!(
-                "operit2-app-macos-universal-{}.zip",
+                "operit2-app-windows-x86_64-{}.msi",
                 env!("CARGO_PKG_VERSION")
             )
         );
@@ -1652,6 +1573,14 @@ mod tests {
     fn rejects_unsupported_targets() {
         assert!(FullUpdateTarget::new("cli", "android", "arm64-v8a").is_err());
         assert!(FullUpdateTarget::new("app", "windows", "x86").is_err());
+        for (platform, arch) in [("linux", "x86_64"), ("macos", "aarch64"), ("ios", "arm64"),
+                                 ("ohos", "arm64"), ("web", "wasm32"), ("esp32", "2432s028")] {
+            assert!(FullUpdateTarget::app(platform, arch).is_err());
+        }
+        for (name, header) in [("update.pkg", &b"xar!"[..]), ("update.hap", &b"PK\x03\x04"[..]),
+                               ("update.tar.gz", &b"\x1f\x8bxx"[..])] {
+            assert!(super::validateDownloadedUpdatePackage(header, name).is_err());
+        }
     }
 
     /// Selects a release by its own version and exact product target.
@@ -1696,22 +1625,11 @@ mod tests {
         let targets = [
             ("app", "windows", "x86_64", "x86_64", "zip"),
             ("app", "windows", "aarch64", "aarch64", "zip"),
-            ("app", "linux", "x86_64", "x86_64", "tar.gz"),
-            ("app", "linux", "aarch64", "aarch64", "tar.gz"),
-            ("app", "macos", "x86_64", "universal", "zip"),
-            ("app", "macos", "aarch64", "universal", "zip"),
-            ("app", "macos", "universal", "universal", "zip"),
             ("app", "android", "arm64-v8a", "arm64-v8a", "apk"),
             ("app", "android", "armeabi-v7a", "armeabi-v7a", "apk"),
             ("app", "android", "x86_64", "x86_64", "apk"),
-            ("app", "ios", "arm64", "arm64", "zip"),
-            ("app", "ohos", "arm64", "arm64", "hap"),
             ("cli", "windows", "x86_64", "x86_64", "zip"),
             ("cli", "windows", "aarch64", "aarch64", "zip"),
-            ("cli", "linux", "x86_64", "x86_64", "tar.gz"),
-            ("cli", "linux", "aarch64", "aarch64", "tar.gz"),
-            ("cli", "macos", "x86_64", "x86_64", "tar.gz"),
-            ("cli", "macos", "aarch64", "aarch64", "tar.gz"),
         ];
         for (product, platform, arch, packagedArch, extension) in targets {
             let target = FullUpdateTarget::new(product, platform, arch).unwrap();
@@ -1757,7 +1675,7 @@ mod tests {
     /// Orders matching packages by release SemVer rather than lexical filenames.
     #[test]
     fn selects_newest_versioned_package_for_channel() {
-        let target = FullUpdateTarget::new("cli", "linux", "aarch64").unwrap();
+        let target = FullUpdateTarget::new("cli", "windows", "aarch64").unwrap();
         let releases = ["2.0.0-preview.9", "2.0.0-preview.16", "2.0.0"]
             .into_iter()
             .map(|version| GitHubRelease {

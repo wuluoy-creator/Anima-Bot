@@ -9,9 +9,7 @@ import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
 import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
 import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
 
-import '../html_preview/WorkspaceHtmlPreviewServer_io.dart'
-    if (dart.library.html) '../html_preview/WorkspaceHtmlPreviewServer_web.dart'
-    as host;
+import '../html_preview/WorkspaceHtmlPreviewServer_io.dart' as host;
 
 /// A player URL and the lifetime of its file capability.
 class WorkspaceMediaSource {

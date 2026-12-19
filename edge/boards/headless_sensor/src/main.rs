@@ -1,8 +1,9 @@
-//! A headless product using the manufacturer SDK, independent of the ESP32 UI.
+//! A Windows example of a headless device using the Edge SDK.
+#[cfg(windows)]
 use operit_edge_sdk::{
     agent::*,
     device::EdgeNode,
-    host::HostManager::HostManager,
+    host::{HostEnvironmentDescriptor, HostManager::HostManager},
     link::{protocol::LinkDeviceInfo, toCoreValue, CoreCallResponse},
     runtime::{
         NodeServices::{PeerEndpoint, PeerTransport},
@@ -10,12 +11,24 @@ use operit_edge_sdk::{
     },
     space::{NodeSpaceContext, PeerRuntimeLimits, SpaceDevice},
 };
+#[cfg(windows)]
 use operit_host_native_common::{NativeRuntimeStorageHost, NativeTcpHost};
+#[cfg(windows)]
 use operit_host_native_scheduler::LocalHostRuntimeTaskSchedulerHost;
+#[cfg(windows)]
 use std::{path::PathBuf, sync::Arc};
+#[cfg(windows)]
 use tokio::io::{AsyncBufReadExt, BufReader};
 
+#[cfg(not(windows))]
+fn main() -> std::process::ExitCode {
+    eprintln!("The headless sensor example runs on Windows");
+    std::process::ExitCode::FAILURE
+}
+
+#[cfg(windows)]
 struct Temperature;
+#[cfg(windows)]
 impl Tool for Temperature {
     fn spec(&self) -> ToolSpec {
         ToolSpec {
@@ -32,7 +45,9 @@ impl Tool for Temperature {
         Ok(r#"{"celsius":23.5,"source":"desktop-demo"}"#.into())
     }
 }
+#[cfg(windows)]
 struct OfflineBackend;
+#[cfg(windows)]
 impl Backend for OfflineBackend {
     fn next<'a>(&'a self, request: Request<'a>) -> AgentFuture<'a> {
         Box::pin(async move {
@@ -47,12 +62,14 @@ impl Backend for OfflineBackend {
         })
     }
 }
+#[cfg(windows)]
 fn agent() -> Result<Agent<OfflineBackend>, AgentError> {
     let mut agent = Agent::new(OfflineBackend, Limits::default())?;
     agent.register(Temperature)?;
     Ok(agent)
 }
 
+#[cfg(windows)]
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::args().any(|arg| arg == "--once") {
@@ -63,6 +80,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(".sensor-state"));
     let host = HostManager::default()
+        .withHostEnvironment(HostEnvironmentDescriptor::windows())
         .withRuntimeStorageHost(Arc::new(NativeRuntimeStorageHost::new(
             state.join("runtime"),
             state.join("workspace"),
@@ -96,7 +114,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let device = SpaceDevice::assemble(
         host,
         LinkDeviceInfo {
-            platform: "headless".into(),
+            platform: "windows".into(),
             model: "Temperature sensor".into(),
             pairingIncarnation: None,
         },

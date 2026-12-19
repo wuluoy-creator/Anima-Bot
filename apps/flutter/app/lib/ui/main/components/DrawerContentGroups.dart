@@ -325,9 +325,7 @@ class _GroupSectionHeaderState extends State<_GroupSectionHeader> {
   @override
   Widget build(BuildContext context) {
     final appearance = widget.appearance;
-    final platform = Theme.of(context).platform;
-    final touchPlatform =
-        platform == TargetPlatform.android || platform == TargetPlatform.iOS;
+    final touchPlatform = Theme.of(context).platform == TargetPlatform.android;
     final showActions = _hovered || _menuOpen || touchPlatform;
     return DragTarget<core_proxy.ChatHistoryListItem>(
       onWillAcceptWithDetails: (details) => widget.canAcceptDrop(details.data),

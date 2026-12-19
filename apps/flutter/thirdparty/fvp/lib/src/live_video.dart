@@ -1,8 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
-import 'video_player_mdk.dart'
-    if (dart.library.js_interop) 'video_player_dummy.dart'
-    if (dart.library.html) 'video_player_dummy.dart';
+import 'video_player_mdk.dart';
 
 /// Presents externally supplied H.264 access units through the platform video backend.
 abstract class FvpLiveVideo extends ChangeNotifier {

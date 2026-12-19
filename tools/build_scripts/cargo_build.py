@@ -36,8 +36,7 @@ def managed_toolchain_environment(env: dict[str, str], repo_root: Path) -> dict[
             flags = env.get(variable, "")
             if "/EHsc" not in flags.split():
                 env[variable] = (flags + " /EHsc").strip()
-            # bindgen omits --target for host builds, but a caller's libclang
-            # can have an embedded target default (for example ESP32).
+            # bindgen omits --target for host builds, but libclang may default to a cross target.
             variable = f"BINDGEN_EXTRA_CLANG_ARGS_{target}"
             names = (variable, variable.replace("-", "_"), "BINDGEN_EXTRA_CLANG_ARGS")
             flags = next((env[name] for name in names if name in env), "")

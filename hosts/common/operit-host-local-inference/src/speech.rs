@@ -257,12 +257,9 @@ fn configureEngineLibraryPath(
         LocalPlatform::Linux => {
             command.env("LD_LIBRARY_PATH", libraryDirectory);
         }
-        LocalPlatform::Macos => {
-            command.env("DYLD_LIBRARY_PATH", libraryDirectory);
-        }
-        LocalPlatform::Android | LocalPlatform::Ohos | LocalPlatform::Ios | LocalPlatform::Web => {
+        _ => {
             return Err(LocalModelProviderError::UnsupportedDriver(
-                "platform engines are host-driven".to_string(),
+                "unsupported desktop speech engine platform".to_string(),
             ));
         }
     }
@@ -476,7 +473,7 @@ fn appendRuleFileArgument(
     Ok(())
 }
 
-#[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;
     use operit_local_models::LocalEngineCatalog::LocalEngineCatalog;

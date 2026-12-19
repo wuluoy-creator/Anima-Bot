@@ -155,13 +155,14 @@ function fixture({ platform = 'android', defaultType = 'bash', implementations =
 
 
 /** Exercises the shared profile tools independently of platform-specific names. */
-test('all platforms use the selected profile mapping without static path guesses', () => {
+test('Android and Windows use the selected profile mapping without static path guesses', () => {
   const metadata = JSON.parse(source('plugins/packages/buildin/super_admin/src/tools.ts').match(/\/\* METADATA\s*([\s\S]*?)\*\//)[1]);
   const advice = metadata.tools.find(tool => tool.name === 'usage_advice');
   assert.equal(advice.advice, true);
-  assert.deepEqual(metadata.states.map(state => state.id), ['windows', 'linux', 'macos', 'android', 'ios', 'ohos', 'web']);
-  for (const state of metadata.states) {
-    assert.equal(state.condition, `platform.${state.id}`);
+  for (const id of ['android', 'windows']) {
+    const state = metadata.states.find(state => state.id === id);
+    assert.ok(state, id);
+    assert.equal(state.condition, `platform.${id}`);
     assert.equal(state.inheritTools, true);
     const paths = state.tools.find(tool => tool.name === 'platform_paths');
     assert.equal(paths.advice, true);

@@ -5,21 +5,6 @@ if(MSVC)
 endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-if(OHOS)
-    # In-process inference does not use llama-server subprocess tools on OHOS.
-    set(LLAMA_SUBPROCESS OFF CACHE BOOL "" FORCE)
-    # Expose musl's CPU affinity declarations used by the native inference engines.
-    add_compile_definitions(_GNU_SOURCE)
-    # Match the __n1 namespace exported by the OHOS SDK's libc++ archives.
-    set(operit_ohos_cxx_config_dir "${CMAKE_CURRENT_BINARY_DIR}/ohos-libcpp")
-    file(READ "${OHOS_SDK_NATIVE}/llvm/include/c++/v1/__config_site" operit_ohos_cxx_config)
-    string(REGEX REPLACE "#define _LIBCPP_ABI_NAMESPACE [^\r\n]+"
-        "#define _LIBCPP_ABI_NAMESPACE __n1" operit_ohos_cxx_config "${operit_ohos_cxx_config}")
-    file(MAKE_DIRECTORY "${operit_ohos_cxx_config_dir}")
-    file(CONFIGURE OUTPUT "${operit_ohos_cxx_config_dir}/__config_site"
-        CONTENT "${operit_ohos_cxx_config}" @ONLY)
-    list(PREPEND CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES "${operit_ohos_cxx_config_dir}")
-endif()
 # Export the C++ runtime selected by the toolchain for Rust's final link.
 set(operit_cxx_runtime "")
 foreach(library IN LISTS CMAKE_CXX_IMPLICIT_LINK_LIBRARIES)
@@ -57,23 +42,6 @@ set(GGML_F16C OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(llama URL https://codeload.github.com/ggml-org/llama.cpp/zip/refs/tags/v1.0.0
     URL_HASH SHA256=b8d90ec2be080e8834d05e4449793160d68d62518f614be4248d380f3b7c118b)
 FetchContent_MakeAvailable(llama)
-if(OHOS)
-    # OHOS exposes current-thread affinity through sched_setaffinity.
-    set(operit_llama_cpu_source "${llama_SOURCE_DIR}/ggml/src/ggml-cpu/ggml-cpu.c")
-    file(READ "${operit_llama_cpu_source}" operit_llama_cpu)
-    string(REPLACE "#ifdef __ANDROID__\n    err = sched_setaffinity("
-        "#if defined(__ANDROID__) || defined(__OHOS__)\n    err = sched_setaffinity("
-        operit_llama_cpu "${operit_llama_cpu}")
-    file(CONFIGURE OUTPUT "${operit_llama_cpu_source}" CONTENT "${operit_llama_cpu}" @ONLY)
-    # The common x86 CPU detector also pins and restores the current thread.
-    set(operit_llama_common_source "${llama_SOURCE_DIR}/common/common.cpp")
-    file(READ "${operit_llama_common_source}" operit_llama_common)
-    string(REPLACE "pthread_setaffinity_np(pthread_self()," "sched_setaffinity(0,"
-        operit_llama_common "${operit_llama_common}")
-    string(REPLACE "pthread_getaffinity_np(pthread_self()," "sched_getaffinity(0,"
-        operit_llama_common "${operit_llama_common}")
-    file(CONFIGURE OUTPUT "${operit_llama_common_source}" CONTENT "${operit_llama_common}" @ONLY)
-endif()
 endif()
 if(OPERIT_ENABLE_MNN)
 set(MNN_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
@@ -106,7 +74,7 @@ execute_process(COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_LIST_DIR}/PatchMnnBu
     WORKING_DIRECTORY ${mnn_SOURCE_DIR} COMMAND_ERROR_IS_FATAL ANY)
 endif()
 # Isolate the platform C++ runtime from V8 behind the exported C interface.
-if(WIN32 OR ANDROID OR OHOS)
+if(WIN32 OR ANDROID)
     add_library(operit_local_llm SHARED ${operit_inference_source})
     set_target_properties(operit_local_llm PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "$<1:${OPERIT_LOCAL_LLM_RUNTIME_DIR}>"

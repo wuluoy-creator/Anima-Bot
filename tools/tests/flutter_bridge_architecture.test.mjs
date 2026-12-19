@@ -53,17 +53,14 @@ test('platform construction has one explicit selection boundary', () => {
   const factory = source(bridge + 'PlatformRuntimeFactory.rs');
   const selector = source(bridge + 'platform_runtime/mod.rs');
   assert.doesNotMatch(factory, /target_arch|target_os|target_env/);
-  for (const name of ['android', 'ios', 'linux', 'macos', 'ohos', 'web', 'windows']) {
-    const platform = source(`${bridge}platform_runtime/${name}.rs`);
-    if (['linux', 'macos', 'windows'].includes(name)) assert.match(platform, /fn gateway_executable\(/, name);
-    else assert.match(platform, /fn create_host_context\(/, name);
-    assert.match(platform, /fn default_native_storage_roots\(/, name);
+  const android = source(bridge + 'platform_runtime/android.rs');
+  const windows = source(bridge + 'platform_runtime/windows.rs');
+  assert.match(android, /fn create_host_context\(/);
+  assert.match(windows, /fn gateway_executable\(/);
+  for (const platform of [android, windows]) {
+    assert.match(platform, /fn default_native_storage_roots\(/);
   }
-  assert.match(selector, /use android as selected/);
-  assert.match(selector, /use ios as selected/);
-  assert.match(selector, /use ohos as selected/);
-  assert.match(selector, /use web as selected/);
-  assert.match(source(bridge + 'PlatformRuntimeExecution.rs'), /only place where the ABI execution style is selected/);
+  assert.deepEqual([...selector.matchAll(/use (\w+) as selected;/g)].map(([, host]) => host), ['android', 'windows']);
 });
 
 /** Keeps transient hardware inventory failures out of the Windows Core startup path. */
@@ -89,16 +86,13 @@ test('connection streams use bounded Host pool tasks', () => {
   assert.match(transport, /cancelled while opening/);
   assert.doesNotMatch(transport, /spawn_local|thread::|WatchLease|PushItemTask/);
   assert.doesNotMatch(source(bridge + 'BridgeRuntime.rs'), /watchSubscriptions|pushStreams/);
-  const execution = source(bridge + 'PlatformRuntimeExecution.rs');
-  assert.equal((execution.match(/spawn_local\(/g) ?? []).length, 1);
-  assert.match(execution, /BridgeStreams::start/);
   const ffi = source(bridge + 'FfiTransport.rs');
   assert.match(ffi, /recv_many/);
   assert.match(ffi, /sendBatch/);
   assert.match(ffi, /BridgeStreams::start/);
 });
 
-/** Requires ABI v6 for native Core transport and preserves lifecycle and browser entry points. */
+/** Requires ABI v6 for native Core transport and preserves lifecycle entry points. */
 test('native Core transport exclusively exposes ABI v6', () => {
   const exports = source(bridge + 'BridgeExports.rs');
   for (const name of ['create', 'create_with_storage_roots', 'destroy', 'emit_runtime_event', 'free_string']) {
@@ -130,15 +124,15 @@ test('native Core transport exclusively exposes ABI v6', () => {
 test('native watches are delivered through FFI sessions without a polling queue', () => {
   const execution = source(bridge + 'PlatformRuntimeExecution.rs');
   assert.doesNotMatch(execution, /NativeWatchChannel|watchChannel|nextWatchChannelEvent|nextEvent/);
-  const native = section(execution.replaceAll('\r\n', '\n'), '#[cfg(not(target_arch = "wasm32"))]\nimpl OperitFlutterBridge {', '#[cfg(target_arch = "wasm32")]\nimpl OperitFlutterBridge {');
-  assert.doesNotMatch(native, /fn (?:call|pushItem|pushClose|watchSnapshot|watchStream)\(/);
-  assert.match(native, /fn runHostRuntimeAsyncTask</);
-  assert.match(native, /fn emitRuntimeEvent\(/);
+  assert.doesNotMatch(execution, /fn (?:call|pushItem|pushClose|watchSnapshot|watchStream)\(/);
+});
 
+test('native owner events use the shared ingress and the owning Host scheduler', () => {
+  const factory = source(bridge + 'PlatformRuntimeFactory.rs');
+  assert.match(factory, /"ingestRuntimeEvent"/);
+  const execution = source(bridge + 'PlatformRuntimeExecution.rs');
+  assert.match(execution, /fn runHostRuntimeAsyncTask</);
+  assert.match(execution, /fn emitRuntimeEvent\([\s\S]*?runtimeEventRequest\(encoded\)[\s\S]*?self\.runHostRuntimeAsyncTask\(/);
   const exports = source(bridge + 'BridgeExports.rs');
-  assert.match(exports, /pub struct OperitFlutterBridgeWasm/);
-  const browser = exports.slice(exports.indexOf('impl OperitFlutterBridgeWasm {'));
-  for (const name of ['call', 'pushOpen', 'pushItem', 'pushClose', 'watchSnapshot', 'watchStream', 'closeWatchStream']) {
-    assert.match(browser, new RegExp(`pub (?:async )?fn ${name}\\(`));
-  }
+  assert.match(exports, /fn operit_flutter_bridge_emit_runtime_event\([\s\S]*?\.emitRuntimeEvent\(eventJson\)/);
 });

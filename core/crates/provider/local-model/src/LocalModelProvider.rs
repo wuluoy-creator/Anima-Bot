@@ -87,6 +87,16 @@ impl LocalModelProvider {
         selection: &LocalModelSelection,
         expectedKind: LocalModelKind,
     ) -> Result<ResolvedLocalModelRuntime, LocalModelProviderError> {
+        let target = LocalPlatformTarget::current().map_err(LocalModelProviderError::Process)?;
+        self.resolveForTarget(selection, expectedKind, &target)
+    }
+
+    fn resolveForTarget(
+        &self,
+        selection: &LocalModelSelection,
+        expectedKind: LocalModelKind,
+        target: &LocalPlatformTarget,
+    ) -> Result<ResolvedLocalModelRuntime, LocalModelProviderError> {
         let registry = self
             .registryStore
             .read()
@@ -112,7 +122,6 @@ impl LocalModelProvider {
                 model.manifest.version.clone(),
             )
         })?;
-        let target = LocalPlatformTarget::current().map_err(LocalModelProviderError::Process)?;
         if !model.manifest.supportsPlatform(&target.platform) {
             return Err(LocalModelProviderError::UnsupportedDriver(format!(
                 "{}#{}",
@@ -121,7 +130,7 @@ impl LocalModelProvider {
             )));
         }
         let engine = registry
-            .getInstalledEngine(&requirement.engineId, &requirement.version, &target)
+            .getInstalledEngine(&requirement.engineId, &requirement.version, target)
             .cloned()
             .ok_or_else(|| {
                 LocalModelProviderError::EngineNotInstalled(
@@ -190,11 +199,17 @@ pub fn localDriverOptions(
 mod tests {
     use super::*;
     use crate::LocalEngineCatalog::LocalEngineCatalog;
+    use crate::LocalEngineManifest::LocalArchitecture;
     use crate::LocalModelCatalog::LocalModelCatalog;
     use crate::LocalModelManifest::LocalModelManifest;
     use crate::LocalModelRegistry::LocalModelRegistrySnapshot;
     use crate::LocalModelRegistryStore::testRuntimeStorageHost;
     use crate::LocalModelStorage::{buildLocalEngineStoragePath, buildLocalModelStoragePath};
+
+    const TARGET: LocalPlatformTarget = LocalPlatformTarget {
+        platform: LocalPlatform::Windows,
+        architecture: LocalArchitecture::X86_64,
+    };
 
     /// Resolves an installed model through a persisted registry without loading model weights.
     fn resolveInstalledRuntime(
@@ -211,8 +226,7 @@ mod tests {
                 .as_nanos()
         ));
         let storage = testRuntimeStorageHost(root.clone());
-        let target = LocalPlatformTarget::current().unwrap();
-        let mut artifact = engineManifest.artifactForTarget(&target).unwrap().clone();
+        let mut artifact = engineManifest.artifactForTarget(&TARGET).unwrap().clone();
         artifact.archiveRoot = archiveRoot.to_string();
         let selection = LocalModelSelection {
             modelId: manifest.id.clone(),
@@ -236,7 +250,7 @@ mod tests {
             storagePath: buildLocalEngineStoragePath(
                 &engineManifest.id,
                 &engineManifest.version,
-                &target,
+                &TARGET,
             )
             .unwrap(),
             manifest: engineManifest,
@@ -249,7 +263,7 @@ mod tests {
             .unwrap();
         let result = LocalModelProvider::forRuntimeStorage(storage)
             .unwrap()
-            .resolve(&selection, kind);
+            .resolveForTarget(&selection, kind, &TARGET);
         std::fs::remove_dir_all(root).unwrap();
         result
     }
@@ -265,9 +279,8 @@ mod tests {
             (qwen, LocalEngineCatalog::llamaCpp()),
             (LocalModelCatalog::qwen3Mnn(), LocalEngineCatalog::mnn()),
         ] {
-            let target = LocalPlatformTarget::current().unwrap();
             let archiveRoot = engine
-                .artifactForTarget(&target)
+                .artifactForTarget(&TARGET)
                 .unwrap()
                 .archiveRoot
                 .clone();

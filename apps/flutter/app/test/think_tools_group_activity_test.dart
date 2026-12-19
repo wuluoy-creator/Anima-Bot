@@ -313,7 +313,7 @@ void main() {
           await tester.pumpWidget(
             _renderGroup(
               [_tool],
-              platform: TargetPlatform.macOS,
+              platform: TargetPlatform.windows,
               body: [
                 const SizedBox(height: 800),
                 SizedBox(

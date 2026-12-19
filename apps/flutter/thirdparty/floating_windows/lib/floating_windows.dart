@@ -197,15 +197,8 @@ class FloatingWindowLaunch {
 class FloatingWindows {
   static const channel = MethodChannel('floating_windows/window');
   static const _kind = 'floating_windows.window';
-  static bool get _android =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-  static bool get _desktop =>
-      !kIsWeb &&
-      [
-        TargetPlatform.macOS,
-        TargetPlatform.windows,
-        TargetPlatform.linux,
-      ].contains(defaultTargetPlatform);
+  static bool get _android => defaultTargetPlatform == TargetPlatform.android;
+  static bool get _desktop => defaultTargetPlatform == TargetPlatform.windows;
   static Future<void> Function()? beforeClose;
 
   /// Receives an app command in a dedicated native window engine.

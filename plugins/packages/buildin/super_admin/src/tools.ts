@@ -47,62 +47,12 @@ type PersistedTerminalOutput = {
             }]
         },
         {
-            "id": "linux", "condition": "platform.linux", "inheritTools": true,
-            "tools": [{
-                "name": "platform_paths", "advice": true, "parameters": [],
-                "description": {
-                    "zh": "当前为 Linux。文件工具中 /virtual/linux/... 对应本机 /...，例如 /virtual/linux/app/run.py 对应终端 /app/run.py。终端的 /app 是本机目录；文件工具的 /app 是应用 VFS 别名，两者不能按名字视为同一目录。终端使用所选 Shell 的 POSIX 路径和语法。",
-                    "en": "Current platform: Linux. File-tool path /virtual/linux/... maps to native /..., e.g. /virtual/linux/app/run.py maps to terminal path /app/run.py. Terminal /app is a native directory; file-tool /app is an application VFS alias, so matching names do not imply the same directory. Use POSIX paths and the selected shell syntax."
-                }
-            }]
-        },
-        {
-            "id": "macos", "condition": "platform.macos", "inheritTools": true,
-            "tools": [{
-                "name": "platform_paths", "advice": true, "parameters": [],
-                "description": {
-                    "zh": "当前为 macOS。文件工具中 /virtual/macos/... 对应本机 /...，例如 /virtual/macos/Users/alice/project 对应终端 /Users/alice/project。终端使用所选 Shell 的语法；文件访问受应用已有授权限制。",
-                    "en": "Current platform: macOS. File-tool path /virtual/macos/... maps to native /..., e.g. /virtual/macos/Users/alice/project maps to terminal /Users/alice/project. Use the selected shell syntax. File access remains subject to existing application grants."
-                }
-            }]
-        },
-        {
             "id": "android", "condition": "platform.android", "inheritTools": true,
             "tools": [{
                 "name": "platform_paths", "advice": true, "parameters": [],
                 "description": {
                     "zh": "当前为 Android。文件工具中 /virtual/android/root/... 对应系统 /...，/virtual/android/sdcard/... 对应共享存储 /sdcard/...。/virtual/android/documents/<id>/... 是已授权的 SAF 文档树，可用文件工具访问，不能作为终端物理路径。系统 Shell、PRoot/chroot 发行版和 Termux 各有自己的根目录与权限；所选配置由环境信息给出，Host 负责工作目录映射，不要混用各自的 /root、/home、/data 路径。",
                     "en": "Current platform: Android. File-tool /virtual/android/root/... maps to system /...; /virtual/android/sdcard/... maps to shared storage /sdcard/.... /virtual/android/documents/<id>/... is an authorized SAF document tree for file tools, not a physical terminal path. System shell, PRoot/chroot distributions and Termux have distinct roots and permissions. Environment context identifies the selected profile; the Host maps its working directory. Do not mix their /root, /home or /data paths."
-                }
-            }]
-        },
-        {
-            "id": "ios", "condition": "platform.ios", "inheritTools": true,
-            "tools": [{
-                "name": "platform_paths", "advice": true, "parameters": [],
-                "description": {
-                    "zh": "当前为 iOS。文件工具中 /virtual/ios/... 表示宿主 /...，访问受应用沙箱及已有授权限制。终端配置可能有独立文件系统；使用 Host 已映射的工作目录和相对路径，不要把宿主 VFS 地址当作终端内部路径。",
-                    "en": "Current platform: iOS. File-tool /virtual/ios/... denotes host /..., subject to the application sandbox and existing grants. Terminal profiles can have a separate filesystem. Use the Host-mapped working directory and relative paths; host VFS addresses are not terminal-internal paths."
-                }
-            }]
-        },
-        {
-            "id": "ohos", "condition": "platform.ohos", "inheritTools": true,
-            "tools": [{
-                "name": "platform_paths", "advice": true, "parameters": [],
-                "description": {
-                    "zh": "当前为 OpenHarmony。文件工具中 /virtual/ohos/... 对应宿主 /...，访问受应用沙箱和授权限制。终端中的宿主目录由 Host 映射到 /mnt/host-root 下；直接使用当前工作目录的相对路径，不要套用 Android 的共享存储路径。",
-                    "en": "Current platform: OpenHarmony. File-tool /virtual/ohos/... maps to host /..., subject to sandbox permissions and grants. The Host maps host directories beneath /mnt/host-root in the terminal. Use paths relative to the current working directory; Android shared-storage paths do not apply."
-                }
-            }]
-        },
-        {
-            "id": "web", "condition": "platform.web", "inheritTools": true,
-            "tools": [{
-                "name": "platform_paths", "advice": true, "parameters": [],
-                "description": {
-                    "zh": "当前为 Web。文件工具访问浏览器私有存储和已授权资源挂载，没有本机盘符或本机 POSIX 根目录。终端运行于虚拟环境，Host 通过 /mnt/operit-host 暴露浏览器文件系统并映射工作目录；使用当前目录的相对路径，不要推测用户电脑上的物理路径。",
-                    "en": "Current platform: Web. File tools access browser-private storage and authorized resource mounts, with no native drive letters or native POSIX root. The terminal runs in a virtual environment; the Host exposes browser storage through /mnt/operit-host and maps the working directory. Use relative paths from that directory rather than guessing physical paths on the user's computer."
                 }
             }]
         }

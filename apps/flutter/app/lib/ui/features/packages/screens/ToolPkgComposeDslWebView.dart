@@ -691,18 +691,14 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
             child: webView,
           )
         : webView;
-    final supportsPageHooks = _supportsComposeDslPageHooks;
     _hostCallbackRegistration = Future.wait<void>([
       _controller.platform.enableFileChooser(),
-      if (supportsPageHooks)
-        _controller.addJavaScriptChannel(
-          composeDslWebViewBridgeChannelName,
-          onMessageReceived: _handleBridgeMessage,
-        ),
+      _controller.addJavaScriptChannel(
+        composeDslWebViewBridgeChannelName,
+        onMessageReceived: _handleBridgeMessage,
+      ),
     ]);
-    if (supportsPageHooks) {
-      _controller.setOnConsoleMessage(_handleConsoleMessage);
-    }
+    _controller.setOnConsoleMessage(_handleConsoleMessage);
     if (_supportsJavaScriptDialogCallbacks) {
       _controller
         ..setOnJavaScriptAlertDialog((request) async {})
@@ -743,24 +739,11 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
 
   /// Creates a WebView controller with platform-supported host callbacks.
   WebViewController _createWebViewController() {
-    if (!kIsWeb) {
-      return WebViewController(
-        onPermissionRequest: (request) {
-          request.grant();
-        },
-      );
-    }
-    return WebViewController();
-  }
-
-  /// Returns whether this WebView owns a controllable Compose page.
-  bool get _supportsComposeDslPageHooks {
-    if (!kIsWeb) {
-      return true;
-    }
-    return widget.hostContext != null ||
-        _request.html != null ||
-        _usesResourceLoader;
+    return WebViewController(
+      onPermissionRequest: (request) {
+        request.grant();
+      },
+    );
   }
 
   /// Updates callbacks and settings while retaining the page for unchanged content.
@@ -780,10 +763,8 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
     }
   }
 
-  bool get _supportsJavaScriptDialogCallbacks {
-    return _supportsComposeDslPageHooks &&
-        (kIsWeb || defaultTargetPlatform != TargetPlatform.windows);
-  }
+  bool get _supportsJavaScriptDialogCallbacks =>
+      defaultTargetPlatform != TargetPlatform.windows;
 
   /// Unbinds this page before its browser surface unmounts.
   @override
@@ -918,12 +899,10 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
         _loading = false;
         _progress = 100;
         await _refreshStateFromController();
-        if (_supportsComposeDslPageHooks) {
-          await _refreshComposeDslJavascriptInterfaces(
-            _controller,
-            javascriptInterfaces: _javascriptInterfaces,
-          );
-        }
+        await _refreshComposeDslJavascriptInterfaces(
+          _controller,
+          javascriptInterfaces: _javascriptInterfaces,
+        );
         _emit(_callbackIds.onPageFinished, <String, Object?>{
           'url': _currentUrl,
           'title': _title,
@@ -1059,7 +1038,7 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
   Future<void> _prepareDocumentStartBridge() {
     _bridgeScriptUpdate = _bridgeScriptUpdate.then((_) async {
       await _hostCallbackRegistration;
-      if (!mounted || !_supportsComposeDslPageHooks) return;
+      if (!mounted) return;
       final source = buildComposeDslWebViewBridgeRuntimeScript(
         javascriptInterfaces: _javascriptInterfaces,
         scrollChaining: _scrollChaining,
@@ -1236,12 +1215,10 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
           _loading = true;
         });
       }
-      if (_supportsComposeDslPageHooks) {
-        await _refreshComposeDslJavascriptInterfaces(
-          _controller,
-          javascriptInterfaces: _javascriptInterfaces,
-        );
-      }
+      await _refreshComposeDslJavascriptInterfaces(
+        _controller,
+        javascriptInterfaces: _javascriptInterfaces,
+      );
       if (!mounted) return;
       if (_request.url != null) {
         final uri = await _webViewUriFor(_request.url!, isMainFrame: true);

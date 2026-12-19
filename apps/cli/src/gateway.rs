@@ -69,12 +69,8 @@ pub(crate) fn owner_is_running() -> bool {
     owner_lock_held(&paths)
 }
 
-/// Identity-scoped gateway paths. The control socket lives outside the
-/// identity directory (Unix socket paths have a short length limit) but is
-/// namespaced per identity, so parallel identities on one device never share
-/// an endpoint. On-disk names keep the historical `daemon` prefix for
-/// compatibility with a still-running pre-rename owner during the
-/// deprecation window.
+/// Gateway control paths are namespaced per identity so parallel identities
+/// on one device never share an endpoint.
 #[derive(Clone, Debug)]
 pub(crate) struct GatewayPaths {
     pub identity_id: String,
@@ -1505,9 +1501,9 @@ fn route_supported(args: &[String]) -> bool {
         "model" => args.get(1).map(String::as_str) != Some("codex-login"),
         "chat" => args.get(1).map(String::as_str) != Some("shell"),
         // An existing older gateway may still accept the retired command.
-        "market" => false,
+        "market" | "web" => false,
         "version" | "storage" | "stt" | "export" | "import" | "backup" | "update"
-        | "shell" | "web" | "link" | "identity" | "install" | "uninstall" | "rescue" | "host" => {
+        | "shell" | "link" | "identity" | "install" | "uninstall" | "rescue" | "host" => {
             false
         }
         _ => true,
@@ -1784,7 +1780,7 @@ fn print_usage() {
     println!("operit2 gateway managed-version");
     println!("operit2 gateway stop [--json]");
     println!();
-    println!("run      Run in the foreground (use this under systemd).");
+    println!("run      Run in the foreground.");
     println!("start    Spawn a detached gateway and wait until it is ready.");
     println!("restart  Stop the running gateway (if any) and start a new one.");
     println!("status   Show the device gateway and its assembled identities.");
@@ -2463,6 +2459,7 @@ mod tests {
         ]));
         assert!(!route_supported(&["version".into()]));
         assert!(!route_supported(&["market".into(), "list".into()]));
+        assert!(!route_supported(&["web".into(), "open".into()]));
         assert!(!route_supported(&[]));
     }
 

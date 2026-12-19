@@ -291,7 +291,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
             .list(&application.hostManager, "plugin-a")
             .await
             .unwrap();
-        // Extremely stale non-iOS plans are skipped by the host to avoid delivering a burst on startup.
+        // Extremely stale plans are skipped by the host to avoid delivering a burst on startup.
         assert_eq!(
             receipts
                 .messages

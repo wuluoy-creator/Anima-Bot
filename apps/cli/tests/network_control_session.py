@@ -9,18 +9,16 @@ import argparse
 import json
 import os
 from pathlib import Path
-import pty
-import select
+from queue import Empty, Queue
 import socket
 import subprocess
-import sys
 import tempfile
-import termios
+from threading import Thread
 import time
 
 
 class Terminal:
-    def __init__(self, binary, root, name, transport, home):
+    def __init__(self, binary, root, name, transport):
         self.name = name
         self.transport = transport
         self.root = root / name
@@ -35,7 +33,8 @@ class Terminal:
         with socket.socket() as reservation:
             reservation.bind(('0.0.0.0', 0))
             port = reservation.getsockname()[1]
-        env = dict(os.environ, HOME=str(home), OPERIT_CLI_CONFIG_DIR=str(config))
+        env = dict(os.environ, OPERIT_CLI_CONFIG_DIR=str(config), OPERIT_CLI_SECRET_STORE='file')
+        env.pop('OPERIT_PLUGIN_SDK_INSTANCE', None)
         self.argv = [
             str(binary), 'cli', '--json', 'link', 'session', transport,
             '--bind', f'0.0.0.0:{port}', '--fixed-port', '--no-discovery',
@@ -45,23 +44,19 @@ class Terminal:
         self.start()
 
     def start(self):
-        self.fd, slave = pty.openpty()
-        attributes = termios.tcgetattr(slave)
-        attributes[3] &= ~termios.ECHO
-        termios.tcsetattr(slave, termios.TCSANOW, attributes)
         self.process = subprocess.Popen(self.argv, env=self.env,
-                                        stdin=slave, stdout=slave, stderr=slave)
-        os.close(slave)
-        self.buffer = b''
-        self.log = self.log_path.open('a')
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        stderr=subprocess.STDOUT)
+        self.log = self.log_path.open('a', encoding='utf-8')
+        self.lines = Queue()
+        self.reader = Thread(target=self.read_output, daemon=True)
+        self.reader.start()
         try:
             self.ready = self.read_json()
         except Exception:
-            self.process.terminate()
+            self.process.kill()
             self.process.wait(timeout=10)
-            os.close(self.fd)
-            self.fd = None
-            self.log.close()
+            self.close_pipes()
             raise
         self.node = self.ready['nodeId']
         self.address = self.ready['bindAddress']
@@ -69,31 +64,35 @@ class Terminal:
             self.address = f'{self.transport}://{self.address}/link'
         print(f'{self.name}: pid={self.process.pid} node={self.node} address={self.address}', flush=True)
 
+    def read_output(self):
+        try:
+            for line in self.process.stdout:
+                self.lines.put(line)
+        finally:
+            self.lines.put(None)
+
     def read_json(self, timeout=90):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            while b'\n' in self.buffer:
-                line, self.buffer = self.buffer.split(b'\n', 1)
-                text = line.decode(errors='replace').strip()
-                self.log.write(text + '\n')
-                self.log.flush()
-                try:
-                    return json.loads(text)
-                except json.JSONDecodeError:
-                    pass
-            if select.select([self.fd], [], [], 0.1)[0]:
-                try:
-                    data = os.read(self.fd, 65536)
-                except OSError:
-                    data = b''
-                if not data:
-                    raise AssertionError(f'CLI exited: {self.process.poll()}; see {self.log.name}')
-                self.buffer += data
+            try:
+                line = self.lines.get(timeout=max(0, deadline - time.monotonic()))
+            except Empty:
+                break
+            if line is None:
+                raise AssertionError(f'CLI exited: {self.process.poll()}; see {self.log.name}')
+            text = line.decode(errors='replace').strip()
+            self.log.write(text + '\n')
+            self.log.flush()
+            try:
+                return json.loads(text)
+            except json.JSONDecodeError:
+                pass
         raise AssertionError(f'CLI timeout; see {self.log.name}')
 
     def command(self, *args, error=False):
         self.log.write('> ' + json.dumps(args) + '\n')
-        os.write(self.fd, (json.dumps(args) + '\n').encode())
+        self.process.stdin.write((json.dumps(args) + '\n').encode())
+        self.process.stdin.flush()
         value = self.read_json()
         has_error = isinstance(value, dict) and 'error' in value
         assert has_error == error, (args, value)
@@ -108,8 +107,14 @@ class Terminal:
             time.sleep(0.1)
         raise AssertionError(f'Automatic sync did not converge: {args}')
 
+    def close_pipes(self):
+        self.reader.join(timeout=5)
+        self.process.stdin.close()
+        self.process.stdout.close()
+        self.log.close()
+
     def close(self):
-        if self.fd is None:
+        if self.log.closed:
             return
         try:
             self.command('quit')
@@ -123,9 +128,7 @@ class Terminal:
                 except subprocess.TimeoutExpired:
                     self.process.kill()
                     self.process.wait()
-            os.close(self.fd)
-            self.fd = None
-            self.log.close()
+            self.close_pipes()
 
 
 def pair(source, target, transport):
@@ -277,31 +280,18 @@ def exercise(a, b, transport):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--transport', choices=['tcp', 'http', 'ws'], default='tcp')
-    parser.add_argument('--binary', type=Path, default=Path(__file__).resolve().parents[1] / 'target/release/operit2')
+    parser.add_argument('--binary', type=Path, default=Path(__file__).resolve().parents[1] / 'target/release/operit2.exe')
     args = parser.parse_args()
     root = Path(tempfile.mkdtemp(prefix=f'operit-cli-{args.transport}-'))
-    home = root / 'home'
-    home.mkdir()
     print(f'Test artifacts: {root}', flush=True)
-    if sys.platform == 'darwin':
-        # Test-only login Keychain selected through the isolated HOME; never
-        # unlock, authorize, read, or change the user's real login Keychain.
-        env = dict(os.environ, HOME=str(home))
-        keychain = home / 'Library/Keychains/login.keychain-db'
-        keychain.parent.mkdir(parents=True)
-        original = subprocess.check_output(['security', 'default-keychain', '-d', 'user'])
-        subprocess.run(['security', 'create-keychain', '-p', str(uuid.uuid4()), str(keychain)], env=env, check=True)
-        assert subprocess.check_output(['security', 'default-keychain', '-d', 'user']) == original
     terminals = []
     try:
         for name in ('A', 'B'):
-            terminals.append(Terminal(args.binary.resolve(), root, name, args.transport, home))
+            terminals.append(Terminal(args.binary.resolve(), root, name, args.transport))
         exercise(*terminals, args.transport)
     finally:
         for terminal in terminals:
             terminal.close()
-    if sys.platform == 'darwin':
-        assert subprocess.check_output(['security', 'default-keychain', '-d', 'user']) == original
 
 
 if __name__ == '__main__':

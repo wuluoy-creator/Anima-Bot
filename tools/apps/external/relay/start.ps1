@@ -66,7 +66,6 @@ try {
         [Environment]::SetEnvironmentVariable($relayName, $relayValues[$relayName], 'Process')
     }
     Write-Host "Relay registration settings: $Config"
-    if ($relayValues.ContainsKey('OPERIT_RELAY_ADMIN_TOKEN')) { Write-Host 'Web console: /admin (use HTTPS or localhost)' }
     Write-Host 'Keep this window running. Press Ctrl+C to stop.'
     & $relayBinary
     if ($LASTEXITCODE -ne 0) { throw "Relay exited with code $LASTEXITCODE" }

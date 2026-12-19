@@ -10,7 +10,7 @@ Docker is not used.
 - talloc 2.4.3
 - Bash 5.2.37
 - Android NDK r29-beta4
-- Alpine 3.23.8 minirootfs shared with the other product runtimes
+- Alpine 3.23.8 minirootfs for the Android terminal
 
 The Operit PRoot changes are stored in:
 
@@ -43,7 +43,7 @@ records the upstream URL and SHA-256 for each fixed source archive:
 | Fedora WSL | 43 | FedoraLinux-43 distribution | commands in this document |
 
 `fetch_sources.ps1` is the source of truth for the fixed source checksums.
-All platform rootfs builders use the pinned Alpine version, architecture URLs,
+The Android rootfs builder uses the pinned Alpine version, architecture URLs,
 and SHA-256 values in `tools/runtime/alpine-rootfs.json`. Package repositories
 use the matching Alpine branch.
 

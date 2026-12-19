@@ -82,9 +82,6 @@ class _DetachedChatWindowAppState extends State<DetachedChatWindowApp> {
       hostInteractionHostsEnabled: false,
       unconfiguredChildEnabled: true,
       child: Scaffold(
-        // Desktop windows do not need to reserve space for an on-screen
-        // keyboard; large macOS view insets would otherwise collapse chat to
-        // the app-bar height while the editor owns focus.
         resizeToAvoidBottomInset: false,
         appBar: AppBar(
           leading: const SizedBox.shrink(),

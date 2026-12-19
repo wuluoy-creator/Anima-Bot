@@ -89,27 +89,20 @@ There is no separately maintained Edge route or permission table.
 logical Space projection budget. Defaults retain the existing full-node limit;
 the shared constrained preset retains 8 KiB for both. Product composition roots
 may inject smaller physical frames without changing pairing credentials or the
-session format. ESP32 selects its own limits in its board runtime profile.
+session format.
 
 ## Edge integration
 
 `PeerRouter` is the shared authenticated execution boundary. Full Core adapts
 `CoreNodeRouter`; Edge uses `operit-node-edge::PeerRouter::EdgePeerRouter`, which
-forwards local Target call/watch requests to the existing `EdgeNode` services.
-Edge does not copy pairing, authorization, credential formats or wire sessions.
-Standalone Edge rejects Space routes and Push instead of pretending to support
-them. A paired session may provide an explicitly negotiated, same-Space return
+forwards local Target Call, Watch and Push requests to the registered `EdgeNode`
+services. Edge does not copy pairing, authorization, credential formats or wire
+sessions. A paired session may provide an explicitly negotiated, same-Space return
 route to a full Core; this does not install Core business services on Edge.
 
-ESP32 installs the shared `HostRuntimePeerService` after Wi-Fi readiness, using
-board-specific RuntimeStorageHost (NVS) and ServiceDiscoveryHost (mDNS)
-adapters. Identity and paired credentials persist in NVS; the listener uses the
-same versioned PeerStateStore and standard `_operit-link._tcp` advertisement.
-The current ESP32 adapter advertises but does not implement active discovery
-or discovery subscriptions. NVS runtime records have a 7000-byte budget.
-
-Build and software tests do not replace flashing, hardware resource checks,
-actual discovery or confirmation-code pairing on the connected device.
+The Android Edge app and Windows sensor example use the versioned PeerStateStore
+with their own runtime storage. Software tests do not replace checking production
+transport and confirmation-code pairing on the actual target device.
 
 ## Verification
 
@@ -140,7 +133,7 @@ cargo check --manifest-path core/Cargo.toml -p operit-proxy-local
   six-digit confirmation, encrypted sessions and Space authorization are shared.
   This policy never comes from the connecting device's metadata.
 - `newWithLimits` accepts `PeerRuntimeLimits`; the existing `new` keeps normal
-  defaults. Firmware and simulator select `constrained()` explicitly. Shared
+  defaults. Edge apps can select `constrained()` explicitly. Shared
   session limits and probe concurrency do not depend on an OS name.
 - `nodeHasCapability` reports policy, not installed services. Business replication
   requires both `storage.provide` authorization and an available Core persistence
@@ -169,8 +162,7 @@ cancellation survives restart and is retried by normal refresh; cancellation
 racing a completed approval reconciles to Joined instead of fabricating Cancelled.
 Both paths preserve pairing and keep the non-storage Edge out of business replicas.
 
-Targeted software regressions (real TCP/pairing and the ESP32 snapshot codec,
-without touching hardware):
+Targeted software regressions for admission and node-local storage:
 
 ```powershell
 cargo test --manifest-path core/Cargo.toml -p operit-node-edge --lib rejoin

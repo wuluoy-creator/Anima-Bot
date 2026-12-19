@@ -17,7 +17,7 @@ use sha2::{Digest, Sha256};
 use thiserror::Error;
 
 use crate::LocalEngineManifest::{
-    LocalEngineArchiveFormat, LocalEngineDelivery, LocalEngineManifest, LocalPlatformTarget,
+    LocalEngineArchiveFormat, LocalEngineDelivery, LocalEngineManifest, LocalPlatform, LocalPlatformTarget,
 };
 use crate::LocalModelRegistry::{InstalledLocalEngine, LocalModelRegistrySnapshot};
 #[cfg(test)]
@@ -128,6 +128,9 @@ impl LocalEngineInstaller {
         control: HttpDownloadControl,
         onProgress: LocalEngineDownloadProgressCallback,
     ) -> Result<LocalEngineInstallResult, LocalEngineDownloadError> {
+        if !matches!(request.target.platform, LocalPlatform::Windows | LocalPlatform::Android) {
+            return Err(LocalEngineDownloadError::ArtifactUnavailable(request.target.storageSegment()));
+        }
         validatedStorageSegment("engineId", &request.manifest.id)
             .map_err(|error| LocalEngineDownloadError::Storage(error.to_string()))?;
         validatedStorageSegment("version", &request.manifest.version)
@@ -671,48 +674,7 @@ fn requiredEngineRuntimeFiles(
         }
         None => {}
     }
-    match &artifact.ohosLibraryDir {
-        Some(path) => {
-            let libraryDir = runtimeRoot.join(path);
-            requiredPaths.push(libraryDir.join("libonnxruntime.so"));
-            requiredPaths.push(libraryDir.join("libsherpa-onnx-c-api.so"));
-        }
-        None => {}
-    }
-    match &artifact.iosFrameworkDir {
-        Some(path) => {
-            let frameworkDir = runtimeRoot.join(path);
-            requiredPaths.push(frameworkDir.join("Info.plist"));
-            requiredPaths.push(frameworkDir.join("ios-arm64").join("libsherpa-onnx.a"));
-            requiredPaths.push(
-                frameworkDir
-                    .join("ios-arm64")
-                    .join("Headers")
-                    .join("sherpa-onnx")
-                    .join("c-api")
-                    .join("c-api.h"),
-            );
-        }
-        None => {}
-    }
-    match &artifact.webRuntimeDir {
-        Some(path) => {
-            let runtimeDir = joinDeclaredRuntimePath(&runtimeRoot, path);
-            requiredPaths.push(runtimeDir.join("sherpa-onnx-vad.js"));
-            requiredPaths.push(runtimeDir.join("sherpa-onnx-wasm-main-vad.js"));
-            requiredPaths.push(runtimeDir.join("sherpa-onnx-wasm-main-vad.wasm"));
-        }
-        None => {}
-    }
     requiredPaths
-}
-
-/// Joins a declared runtime path while preserving current-directory semantics.
-fn joinDeclaredRuntimePath(root: &Path, relativePath: &str) -> PathBuf {
-    if relativePath.trim() == "." {
-        return root.to_path_buf();
-    }
-    root.join(relativePath)
 }
 
 /// Maps a runtime-layout key into a portable path under the owning VFS root.
@@ -865,10 +827,10 @@ mod tests {
             LocalEngineInstaller::forRuntimeRoot(runtimeRoot.clone(), Arc::new(RejectingHttpHost))
                 .unwrap();
         let target = LocalPlatformTarget {
-            platform: LocalPlatform::Ios,
+            platform: LocalPlatform::Android,
             architecture: LocalArchitecture::Aarch64,
         };
-        let manifest = LocalEngineCatalog::sherpaOnnx();
+        let manifest = LocalEngineCatalog::llamaCpp();
         let result = installer
             .install(
                 LocalEngineInstallRequest {

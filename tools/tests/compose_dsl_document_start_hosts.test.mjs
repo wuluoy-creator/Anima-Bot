@@ -26,22 +26,10 @@ test('application awaits document-start registration and never rewrites URL reso
   assert.doesNotMatch(app, /isUserScriptInjectionSupported|_installComposeDslWebViewBridgeRuntime/);
 });
 
-test('Apple and Windows use native lifecycle scripts rather than resource body rewriting', () => {
-  const apple = source('apps/flutter/thirdparty/webview_flutter_wkwebview/lib/src/webkit_webview_controller.dart');
+test('Windows uses native lifecycle scripts rather than resource body rewriting', () => {
   const windows = source('apps/flutter/thirdparty/webview_all_windows/lib/src/windows_webview_controller.dart');
-  assert.match(apple, /injectionTime: UserScriptInjectionTime\.atDocumentStart/);
-  assert.match(apple, /for \(final script in _applicationUserScripts\.values\)/);
   assert.match(windows, /addScriptToExecuteOnDocumentCreated/);
   assert.match(windows, /removeScriptToExecuteOnDocumentCreated\(identifier\)/);
-});
-
-test('ArkWeb commits its native document-start list before acknowledging registration', () => {
-  const component = source('apps/flutter/thirdparty/webview_all_ohos/ohos/src/main/ets/com.abandoft.webview_all_ohos/OhosWebView.ets');
-  const view = source('apps/flutter/thirdparty/webview_all_ohos/ohos/src/main/ets/com.abandoft.webview_all_ohos/WebViewPlatformView.ets');
-  assert.match(component, /\.runJavaScriptOnDocumentStart\(this\.documentStartScripts\)/);
-  assert.match(component, /postFrameCallback\(commit\)/);
-  assert.match(component, /onIdle\(_timeLeftInNano: number\)/);
-  assert.match(view, /await host\(this\.getDocumentStartScripts\(\)\)/);
 });
 
 test('the common interface has no default false capability or late-execution substitution', () => {

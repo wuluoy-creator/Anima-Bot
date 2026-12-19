@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { installHostSnapshot } from './fixtures/native_host_bindings.mjs';
 
 const source = readFileSync(new URL(
   '../../core/crates/plugin/sdk/src/JsExecutionRuntimeBridge.script.js', import.meta.url,
@@ -26,7 +27,7 @@ function runtime(native = {}) {
       context.__operitCurrentCallId = id;
     },
   });
-  vm.runInContext(readFileSync(new URL('../../hosts/web/src/javascript_promises.js', import.meta.url), 'utf8'), context);
+  installHostSnapshot(context);
   vm.runInContext(source, context);
   return { context, references, activations };
 }

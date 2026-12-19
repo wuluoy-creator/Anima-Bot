@@ -7,8 +7,7 @@ remain external dependencies managed by the plugin's build configuration.
 
 Operit's native data URL handling decodes each input into a private temporary
 file before MDK opens it. The file remains available for probing, seeking and
-looping until native player teardown finishes. This applies at the existing
-native player boundary; the browser player keeps its normal URL handling.
+looping until native player teardown finishes.
 
 Failed creations use distinct player IDs and deliver their errors when the
 controller subscribes, without adding an error to an unsubscribed player stream.

@@ -9,7 +9,6 @@ import { stripTypeScriptTypes, createRequire } from 'node:module';
 import test from 'node:test';
 import vm from 'node:vm';
 import { readSdkScript } from '../../plugins/tools/compose_scripts.mjs';
-import { productionBootstrap } from './fixtures/production_bootstrap.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sdk = 'core/crates/plugin/sdk/src/';
@@ -53,7 +52,7 @@ function provider(state, execute) {
 function adapter(version = '1.0.0', respond) {
   const calls = [];
   const canonicalCalls = [];
-  const context = vm.createContext({ version, state: 'linux', __operitCurrentCallId: 'test-call', __calls: calls, __respond: respond,
+  const context = vm.createContext({ version, state: 'windows', __operitCurrentCallId: 'test-call', __calls: calls, __respond: respond,
     /** Provides the active ToolPkg contract on every invocation. */
     __operitGetCallState() { return { params: { __operit_toolpkg_api_version: context.version, containerPackageName: context.owner,
       __operit_package_state: context.state, __operit_package_caller_name: 'legacy.package', __operit_package_chat_id: 'chat-a' } }; },
@@ -115,19 +114,19 @@ test('v1 raw intent search preserves overloads and leaves v2 calls unchanged', a
   for (const version of ['1.0.0', '1.0.1']) {
     runtime.context.version = version;
     for (const expression of [
-      "toolCall('grep_context',{path:'/virtual/linux/app',intent:'text',max_results:3})",
-      "toolCall('default','grep_context',{path:'/virtual/linux/app',intent:'text',max_results:3})",
-      "toolCall({name:'grep_context',params:{path:'/virtual/linux/app',intent:'text',max_results:3}})",
+      "toolCall('grep_context',{path:'/operitapp/workspaces/app',intent:'text',max_results:3})",
+      "toolCall('default','grep_context',{path:'/operitapp/workspaces/app',intent:'text',max_results:3})",
+      "toolCall({name:'grep_context',params:{path:'/operitapp/workspaces/app',intent:'text',max_results:3}})",
     ]) {
       await vm.runInContext(expression, runtime.context);
       assert.equal(runtime.calls.at(-1).name, 'grep_code');
       assert.deepEqual(runtime.calls.at(-1).params, {
-        path: '/virtual/linux/app', pattern: 'text', case_insensitive: true, context_lines: 8, max_results: 3,
+        path: '/operitapp/workspaces/app', pattern: 'text', case_insensitive: true, context_lines: 8, max_results: 3,
       });
     }
   }
   runtime.context.version = '2.0.0';
-  await vm.runInContext("toolCall('grep_context',{path:'/virtual/linux/app',intent:'text'})", runtime.context);
+  await vm.runInContext("toolCall('grep_context',{path:'/operitapp/workspaces/app',intent:'text'})", runtime.context);
   assert.equal(runtime.calls.at(-1).name, 'grep_context');
 });
 
@@ -161,10 +160,10 @@ test('browser dialog v1 errors propagate and invalid booleans never reach the ho
 });
 
 /** Verifies internal state selection has explicit native and managed interpreter policies. */
-test('internal v1 compatibility selects Windows, Linux and OHOS policies and APK shims', async () => {
+test('internal v1 compatibility selects Windows and Android policies and APK shims', async () => {
   assert.equal(existsSync(join(root, 'plugins/packages/buildin/v1_runtime.ts')), false);
   assert.equal(existsSync(join(root, 'core/crates/runtime/application/assets/plugins/buildin/v1_runtime.js')), false);
-  for (const [state, type, alpine] of [['windows','bash',false],['linux','bash',false],['macos','bash',false],['android','bash',true],['ios','shell',true],['web','shell',false],['ohos','shell',true]]) {
+  for (const [state, type, alpine] of [['windows','bash',false],['android','bash',true]]) {
     const runtime = provider(state);
     await runtime.tools.create_session({ sessionName: 'phone' });
     assert.equal(runtime.calls[0].type, type);
@@ -175,17 +174,21 @@ test('internal v1 compatibility selects Windows, Linux and OHOS policies and APK
 });
 
 /** Verifies the runtime source is embedded and the installer runs after toolCall is created. */
-test('Rust bootstrap includes the adapter and host capabilities expose OHOS', () => {
+test('Rust bootstrap includes the adapter and exposes the Android and Windows state flags', () => {
   assert.match(source('core/crates/plugin/codegen/src/runtime_bindings.rs'), /"compat\/v1\/runtime\.js"/);
   assert.match(source('core/crates/plugin/codegen/src/runtime_bindings.rs'), /"compat\/v1\/internal_runtime\.js"/);
   assert.doesNotMatch(source('core/crates/plugin/javascript-bridge/src/javascript/JsLibraries.rs'), /compat\/v1\/internal_runtime\.js/);
   assert.doesNotMatch(source('core/crates/plugin/sdk/src/compat/v1/runtime.js'), /v1_runtime:/);
   assert.equal(existsSync(join(root, 'plugins/packages/buildin/v1_runtime.ts')), false);
-  assert.match(source('core/crates/tool/services/src/tools/packTool/RuntimePackageManager.rs'), /"platform\.ohos"\.to_string\(\),\s*ConditionValue::Bool\(platformName == "ohos"\)/);
+  const packageManager = source('core/crates/tool/services/src/tools/packTool/RuntimePackageManager.rs');
+  for (const platform of ['android', 'windows']) {
+    assert.match(packageManager, new RegExp(`"platform\\.${platform}"\\.to_string\\(\\),\\s*ConditionValue::Bool\\(platformName == "${platform}"\\)`));
+  }
 });
 
 /** Guards the complete generated-plus-host bootstrap against duplicate lexical declarations. */
-test('production bootstrap compiles with one internal v1 runtime declaration', () => {
+test('production bootstrap compiles with one internal v1 runtime declaration', async () => {
+  const { productionBootstrap } = await import('./fixtures/production_bootstrap.mjs');
   const bootstrap = productionBootstrap();
   assert.equal((bootstrap.match(/const v1RuntimeStates\b/g) ?? []).length, 1);
   assert.doesNotThrow(() => new vm.Script(bootstrap, { filename: 'production-bootstrap.js' }));
@@ -304,8 +307,8 @@ test('terminal dispatch changes with the active invocation without recursion', a
   assert.deepEqual(Array.from(runtime.canonicalCalls.at(-1)), ['create','native','powershell']);
 });
 
-/** Keeps legacy Linux file operations and terminal commands in the same managed filesystem. */
-test('legacy Files routes exact Linux addresses and transfers resource bytes across environments', async () => {
+/** Keeps guest file operations and terminal commands in the same managed filesystem. */
+test('legacy Files routes exact guest addresses and transfers resource bytes across environments', async () => {
   const runtime = adapter();
   const written = await vm.runInContext("Tools.Files.write('/root/phone.json','{}',false,'linux')", runtime.context);
   assert.equal(written.path, '/root/phone.json');
@@ -327,7 +330,7 @@ test('legacy Files routes exact Linux addresses and transfers resource bytes acr
 
 /** Preserves native command exit status and timeout receipts while program helpers reject failed execution. */
 test('execution retains host diagnostics and program tools reject nonzero exits and timeouts', async () => {
-  const runtime = provider('linux', async () => ({ output:'actual diagnostic',exitCode:17,timedOut:false }));
+  const runtime = provider('windows', async () => ({ output:'actual diagnostic',exitCode:17,timedOut:false }));
   const session = await runtime.tools.create_session({sessionName:'phone'});
   const result = await runtime.tools.execute({ sessionId:session.sessionId,command:'fail',timeoutMs:'9000' });
   assert.equal(result.exitCode,17);
@@ -377,10 +380,10 @@ test('apt grammar maps exact APK package names and preserves actual installer fa
 /** Supplies the executable search-path delimiter used by the actual test host. */
 function requirePathDelimiter() { return process.platform === 'win32' ? ';' : ':'; }
 
-/** Executes quoted Node source through the real PowerShell host on Windows and Bash host on Linux. */
+/** Exercises PowerShell on Windows and the Android guest's Bash command on POSIX. */
 test('Node helpers preserve quotes, dollar expressions and backticks in native interpreters', async () => {
   const bash = bashExecutable();
-  const state = process.platform === 'win32' ? 'windows' : 'linux';
+  const state = process.platform === 'win32' ? 'windows' : 'android';
   const runtime = provider(state, async (command, session) => {
     const child = session.terminalType === 'powershell'
       ? run('powershell.exe',['-NoProfile','-NonInteractive','-Command','[Console]::OutputEncoding = [Text.Encoding]::UTF8; '+command])
@@ -395,7 +398,7 @@ test('Node helpers preserve quotes, dollar expressions and backticks in native i
 
 /** Exercises actual binary, text, copy and ZIP operations in the terminal runtime's Python filesystem. */
 test('runtime file helper reads terminal-written data and rejects malformed paths and ZIP traversal', () => {
-  const runtime = provider(process.platform === 'win32' ? 'windows' : 'linux');
+  const runtime = provider(process.platform === 'win32' ? 'windows' : 'android');
   const program = vm.runInContext('v1FileProgram',runtime.context);
   const temporary = mkdtempSync(join(tmpdir(),'operit-v1-files-'));
   try {
@@ -431,7 +434,8 @@ test('large resource and Unicode text writes use bounded commands and retain exa
     const prefix = process.platform === 'win32' ? execFileSync(bash,['-c','cygpath -u "$1"','path',temporary],{encoding:'utf8'}).trim() : temporary;
     const env = {...process.env};
     if (process.platform === 'win32') env.PATH = join(root,'.venv/Scripts') + ';' + env.PATH;
-    const runtime = provider(process.platform === 'win32' ? 'windows' : 'linux', async command => {
+    const runtime = provider(process.platform === 'win32' ? 'windows' : 'android', async command => {
+      if (command.startsWith('mkdir -p "$HOME/.operit-v1/bin"')) return {output:'',exitCode:0,timedOut:false};
       assert.ok(command.length < 30000, 'Every request must remain below the Windows command-line limit');
       const child = run(bash,['--noprofile','--norc','-s'],{env,input:command});
       return {output:child.stdout+child.stderr,exitCode:child.status,timedOut:false};
@@ -488,12 +492,14 @@ test('Alpine shims remain available in nested Bash without accumulating PATH ent
 
 /** Connects the production SDK and runtime provider through their real structured transport. */
 function cacheFixture(directory, owner = 'v1.cache.test.' + process.pid) {
-  const native = provider('linux', command => {
+  const native = provider('android', command => {
+    if (command.startsWith('mkdir -p "$HOME/.operit-v1/bin"')) return { output: '', exitCode: 0, timedOut: false };
     const result = spawnSync('/bin/bash', ['-c', command], { encoding: 'utf8', timeout: 15000 });
     assert.ifError(result.error);
     return { output: result.stdout, exitCode: result.status, timedOut: false };
   });
   const runtime = adapter('1.0.0', async (name, params) => native.tools[name === 'create' ? 'create_session' : 'execute'](name === 'create' ? { sessionName: params.sessionName } : params));
+  runtime.context.state = 'android';
   runtime.context.owner = owner;
   let hash = 0;
   for (const unit of owner) hash = (Math.imul(hash, 31) + unit.charCodeAt(0)) | 0;
@@ -782,7 +788,8 @@ test('v1 FFmpeg prepares Alpine codecs once and retries failed preparation', asy
 /** Runs the real compatibility bridge and runtime subprocesses over an isolated host VFS. */
 function voiceFixture(directory) {
   const ffmpeg = process.env.OPERIT_TEST_FFMPEG;
-  const native = provider('linux', command => {
+  const native = provider('android', command => {
+    if (command.startsWith('mkdir -p "$HOME/.operit-v1/bin"')) return { output: '', exitCode: 0, timedOut: false };
     const result = spawnSync('/bin/sh', ['-c', command], {
       encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
       env: { ...process.env, PATH: dirname(ffmpeg) + ':' + process.env.PATH },
@@ -791,6 +798,7 @@ function voiceFixture(directory) {
     return { output: result.stdout + result.stderr, exitCode: result.status, timedOut: false };
   });
   const runtime = adapter('1.0.0', async (name, params) => native.tools[name === 'create' ? 'create_session' : 'execute'](name === 'create' ? { sessionName: params.sessionName } : params));
+  runtime.context.state = 'android';
   const canonical = runtime.context.__operitCanonicalTools.Files;
   function local(path) {
     assert.match(path, /^\/(?:sdcard|operitapp|app)\//);

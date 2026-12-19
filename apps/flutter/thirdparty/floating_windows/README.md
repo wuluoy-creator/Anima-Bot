@@ -71,10 +71,9 @@ Android overlays are always above applications; switching alwaysOnTop off reject
 On Android 12+, pass-through opacity is bounded by the system maximum; overlapping
 overlays remain subject to the OS combined-opacity rule.
 
-macOS, Windows, Android and GTK/X11 have native system surfaces. X11 requires
-RGBA and a compositor. iOS, OpenHarmony, browsers and unsupported Linux
-compositors use `FloatingWindowsHost` application surfaces. These remain inside
-the application view; they have independent content lifecycles, hide/show state,
+Android and Windows provide native system surfaces. An application can also
+explicitly use `FloatingWindowsHost` for surfaces within its own view. Those
+surfaces have independent content lifecycles, hide/show state,
 input pass-through and focus policy. Positions are clamped into the current view. Application window IDs stay unique across host disposal and remounting in the
 same Dart context; handles from a previous host cannot affect its replacement.
 Existing desktop engines remain tracked even if compositor capabilities change
@@ -86,10 +85,8 @@ Mount the application host before issuing commands. It does not prompt for OS
 permissions. Android permission denial still requires an explicit user request;
 it does not silently switch the plugin to a different scope.
 
-macOS has passed a native lifecycle smoke check and the app's complete Dafeiyu plugin check (settings, resource decoding, feeding action,
-hide/show and engine release). Windows, Android and GTK/X11 still need device
-validation. Application-scope lifecycle and pointer pass-through are covered by Flutter
-widget tests, including a real Chrome run. This
+Application-scope lifecycle and pointer pass-through are covered by Flutter
+widget tests. Native behavior requires Android or Windows device testing. This
 is an experimental local package, not a published release.
 
 The local desktop_multi_window 0.3.1 fork preserves its upstream Apache-2.0 license;

@@ -77,9 +77,6 @@ mixin SelectionManagerMixin<T extends StatefulWidget> on State<T>
     }
   }
 
-  void onSelectionChanged(
-      TextSelection selection, SelectionChangedCause? cause);
-
   @mustCallSuper
   void handleSelectionChanged(
       TextSelection selection, SelectionChangedCause? cause,
@@ -92,7 +89,6 @@ mixin SelectionManagerMixin<T extends StatefulWidget> on State<T>
     _oldAst = controller.ast;
     _oldSelection = selection;
     controller.selection = selection;
-    onSelectionChanged(selection, cause);
   }
 
   void selectPositionAt({

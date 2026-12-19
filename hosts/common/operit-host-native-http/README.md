@@ -4,7 +4,7 @@
 `reqwest` declaration explicitly enables `http2` because default features are
 disabled. HTTPS requests use TLS ALPN to negotiate the HTTP version. Provider
 code continues to use the shared HTTP Host; it does not select transport versions
-or own network clients. Browser requests use the browser's Fetch transport.
+or own network clients.
 
 `NativeHttpServerHost` uses one connection driver for both directly bound sockets
 and accepted Host TCP streams. The driver uses Hyper's automatic HTTP/1 and

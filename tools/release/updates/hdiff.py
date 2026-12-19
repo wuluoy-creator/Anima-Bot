@@ -14,8 +14,6 @@ BINARIES = {
     ("Windows", "ARM64"): ("windows_arm64", "92a627a55ac1b9d54ca258a4e99919c09b9ee3c3674c494196a09a28f308eed7"),
     ("Linux", "x86_64"): ("linux64", "628963bf2ee9108a97260fa5eef44acd9ec94369b76090a957c9182b3abbb558"),
     ("Linux", "aarch64"): ("linux_arm64", "03e404e16d06479deaba645a09ed5c06636778b083b82bc7fc932ba34425430b"),
-    ("Darwin", "x86_64"): ("macos", "9e9d7318db1ea5607dbdde41e6614cfe5b73c589034b38ee91a79f4ca80a940c"),
-    ("Darwin", "arm64"): ("macos", "9e9d7318db1ea5607dbdde41e6614cfe5b73c589034b38ee91a79f4ca80a940c"),
 }
 
 

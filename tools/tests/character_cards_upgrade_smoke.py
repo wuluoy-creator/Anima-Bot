@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Upgrade a released +15/v27 fixture using an already built macOS Core, without compiling.
+"""Upgrade a released +15/v27 fixture using an already built Windows CLI.
 
 The schema comes from the production v27 migration fixture; preference keys and
 string encodings match the released cf7c7739 CharacterCardManager writer. No
 unreleased plugin database or compatibility metadata is seeded into the fixture.
 """
 import argparse
-import ctypes
 import json
 import os
 from pathlib import Path
@@ -17,6 +16,7 @@ import sys
 import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
+IDENTITY = "release15-upgrade"
 V27_SCHEMA = REPO / "core/crates/persistence/store/src/db/fixtures/version27-chat-records.sql"
 EXPECTED_BINDINGS = {
     "v27-chat": "group:legacy-role-group",
@@ -29,10 +29,18 @@ HISTORY_TABLES = ("chats", "messages", "message_variants", "message_parts")
 
 def write_fixture(root):
     """Seed only released Core files, with all values encoded by the old writers."""
-    runtime = root / "runtime"
+    runtime = root / "runtime/identities" / IDENTITY
     database = runtime / "data/database/operit2.sqlite"
     database.parent.mkdir(parents=True)
-    (root / "workspaces").mkdir()
+    (root / "workspaces/identities" / IDENTITY).mkdir(parents=True)
+    (root / "appdata").mkdir()
+    config = root / "config"
+    config.mkdir()
+    (config / "storage.json").write_text(json.dumps({
+        "runtimeRoot": str(root / "runtime"), "workspaceRoot": str(root / "workspaces"),
+        "activeIdentityId": IDENTITY,
+        "identities": [{"id": IDENTITY, "name": "Released profile fixture", "createdAt": 1}],
+    }), encoding="utf-8")
     with sqlite3.connect(database) as db:
         db.executescript(V27_SCHEMA.read_text(encoding="utf-8"))
         for identity, name in [("release15-card-chat", "legacy-card"),
@@ -78,36 +86,9 @@ def history_rows(db):
     return result
 
 
-def start_core(app, root):
-    """Load the built app's ABI in a separate process with explicit temporary roots."""
-    frameworks = app / "Contents/Frameworks"
-    libraries = [ctypes.CDLL(str(frameworks / "FlutterMacOS.framework/Versions/A/FlutterMacOS"),
-                             mode=ctypes.RTLD_GLOBAL)]
-    for framework in sorted(frameworks.glob("*.framework")):
-        binary = framework / "Versions/A" / framework.stem
-        if framework.stem != "FlutterMacOS" and binary.is_file():
-            libraries.append(ctypes.CDLL(str(binary), mode=ctypes.RTLD_GLOBAL))
-    library = ctypes.CDLL(str(app / "Contents/MacOS/Operit2.debug.dylib"), mode=ctypes.RTLD_GLOBAL)
-    create = library.operit_flutter_bridge_create_with_storage_roots
-    create.argtypes, create.restype = [ctypes.c_char_p, ctypes.c_char_p], ctypes.c_void_p
-    error = library.operit_flutter_bridge_create_error
-    error.restype = ctypes.c_void_p
-    free = library.operit_flutter_bridge_free_string
-    free.argtypes = [ctypes.c_void_p]
-    destroy = library.operit_flutter_bridge_destroy
-    destroy.argtypes = [ctypes.c_void_p]
-    handle = create(os.fsencode(root / "runtime"), os.fsencode(root / "workspaces"))
-    if not handle:
-        pointer = error()
-        message = ctypes.string_at(pointer).decode("utf-8")
-        free(pointer)
-        raise AssertionError("Core startup failed: " + message)
-    destroy(handle)
-
-
 def verify(root, before):
     """Require current bindings and preserved history after startup and restart."""
-    runtime = root / "runtime"
+    runtime = root / "runtime/identities" / IDENTITY
     candidates = list(runtime.rglob("characters-relational-v2.sqlite"))
     assert len(candidates) == 1, candidates
     with sqlite3.connect(candidates[0]) as db:
@@ -135,25 +116,26 @@ def verify(root, before):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--app-bundle", type=Path, default=REPO / "apps/flutter/app/build/macos/Build/Products/Debug/Operit2.app")
-    parser.add_argument("--start-core", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--binary", type=Path, default=REPO / "apps/cli/target/debug/operit2.exe")
     args = parser.parse_args()
-    if sys.platform != "darwin":
-        parser.error("This smoke test uses the already built macOS Debug app")
-    app = args.app_bundle.resolve()
-    if args.start_core is not None:
-        start_core(app, args.start_core.resolve())
-        return
+    if sys.platform != "win32":
+        parser.error("This smoke test requires a Windows CLI build")
+    binary = args.binary.resolve()
+    if not binary.is_file():
+        parser.error(f"CLI executable does not exist: {binary}")
     root = Path(tempfile.mkdtemp(prefix="operit-release15-upgrade-"))
     print("Isolated upgrade fixture:", root, flush=True)
     passed = False
     try:
         before = write_fixture(root)
+        environment = dict(os.environ, APPDATA=str(root / "appdata"),
+                           OPERIT_CLI_CONFIG_DIR=str(root / "config"), OPERIT_CLI_SECRET_STORE="file")
         for step in ("upgrade", "restart"):
-            result = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--app-bundle", str(app),
-                                     "--start-core", str(root)], capture_output=True, text=True, timeout=45)
+            result = subprocess.run([str(binary), "cli", "character", "list", "--json"],
+                                    env=environment, cwd=root, capture_output=True, encoding="utf-8", timeout=180)
             if result.returncode:
                 raise AssertionError(f"{step}: exit={result.returncode}\n{result.stdout}\n{result.stderr}")
+            assert isinstance(json.loads(result.stdout), list), result.stdout
             verify(root, before)
             print("PASS", step, "bindings, role records, history, USER files and cleanup", flush=True)
         passed = True

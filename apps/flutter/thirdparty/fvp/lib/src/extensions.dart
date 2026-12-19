@@ -20,21 +20,6 @@ extension PlatformEx on Platform {
     return Libfvp.isEmulator();
   }
 
-  // TODO: check content /proc/device-tree/model?
-  static bool isRockchip() {
-    if (!Platform.isLinux) {
-      return false;
-    }
-    return File('/dev/mpp_service').existsSync();
-  }
-
-  static bool isRaspberryPi() {
-    if (!Platform.isLinux) {
-      return false;
-    }
-    return File('/dev/vchiq').existsSync();
-  }
-
   static String assetUri(String asset, {String? package}) {
     final key = asset;
     switch (Platform.operatingSystem) {
@@ -45,35 +30,8 @@ extension PlatformEx on Platform {
           'flutter_assets',
           key,
         );
-      case 'linux':
-        return path.join(
-          path.dirname(Platform.resolvedExecutable),
-          'data',
-          'flutter_assets',
-          key,
-        );
-      case 'macos':
-        return path.join(
-          path.dirname(Platform.resolvedExecutable),
-          '..',
-          'Frameworks',
-          'App.framework',
-          'Resources',
-          'flutter_assets',
-          key,
-        );
-      case 'ios':
-        return path.join(
-          path.dirname(Platform.resolvedExecutable),
-          'Frameworks',
-          'App.framework',
-          'flutter_assets',
-          key,
-        );
       case 'android':
         return 'assets://flutter_assets/$key';
-      case 'ohos':
-        return 'rawfile://flutter_assets/$key';
     }
     return asset;
   }

@@ -14,10 +14,6 @@ impl Drop for Mount {
     /// Revoke the endpoint and release the kernel mount on startup failure or session close.
     fn drop(&mut self) {
         self.server.abort();
-        #[cfg(target_os = "linux")]
-        let _ = Command::new("fusermount3").arg("-uz").arg(&self.path).status();
-        #[cfg(target_os = "macos")]
-        let _ = Command::new("/sbin/umount").arg(&self.path).status();
         let _ = self.process.kill();
         let _ = self.process.wait();
         let _ = std::fs::remove_dir(&self.path);
@@ -69,10 +65,7 @@ pub fn attach(directory: Arc<dyn TerminalDirectory>, key: String) -> HostResult<
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
         let url = format!("http://{}/", listener.local_addr()?);
         let mut command = Command::new("rclone");
-        #[cfg(windows)]
         std::os::windows::process::CommandExt::creation_flags(&mut command, 0x08000000);
-        #[cfg(unix)]
-        std::fs::create_dir(&path)?;
         let process = command.args(["mount", ":http:"]).arg(&path)
             .args(["--http-url", &url, "--read-only", "--dir-cache-time", "0s", "--attr-timeout", "0s"])
             .env("RCLONE_HTTP_HEADERS", format!("X-Operit-Mount,{key}")).env("NO_PROXY", "127.0.0.1")
@@ -85,16 +78,9 @@ pub fn attach(directory: Arc<dyn TerminalDirectory>, key: String) -> HostResult<
         let mut mount = Mount { path, process, server };
         for _ in 0..200 {
             if let Some(status) = mount.process.try_wait()? {
-                return Err(HostError::new(format!("Remote mount failed ({status}). Check FUSE or WinFsp")));
+                return Err(HostError::new(format!("Remote mount failed ({status}). Check WinFsp")));
             }
-            #[cfg(unix)]
-            let ready = {
-                use std::os::unix::fs::MetadataExt;
-                mount.path.metadata()?.dev() != std::env::temp_dir().metadata()?.dev()
-            };
-            #[cfg(windows)]
-            let ready = mount.path.is_dir();
-            if ready { return Ok(TerminalDirectoryMount { path: mount.path.to_string_lossy().into_owned(), lease: Box::new(mount) }); }
+            if mount.path.is_dir() { return Ok(TerminalDirectoryMount { path: mount.path.to_string_lossy().into_owned(), lease: Box::new(mount) }); }
             tokio::time::sleep(Duration::from_millis(50)).await;
         }
         Err(HostError::new("Remote filesystem mount timed out"))

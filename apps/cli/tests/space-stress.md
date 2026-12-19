@@ -1,15 +1,15 @@
 # Space CLI 多进程压力测试
 
-运行器：`space_stress_session.py`。启动六个真实 CLI 进程，审批测试临时增加第七个；使用真实 TCP、HTTP、WebSocket 连接，不替换路由器或直接修改业务数据库。每个进程隔离身份、配置和存储，密钥使用测试目录中的文件存储。CLI 在三个桌面平台均按显式配置与当前身份隔离 IPC 实例；运行器不再修改每个进程的 `TMPDIR`。
+运行器：`space_stress_session.py`。启动六个真实 Windows CLI 进程，审批测试临时增加第七个；使用真实 TCP、HTTP、WebSocket 连接，不替换路由器或直接修改业务数据库。每个进程隔离身份、配置、存储和 IPC 实例，密钥使用测试目录中的文件存储。
 
 ## 复现
 
-在仓库根目录执行：
+在 Windows 上从仓库根目录执行：
 
-```sh
+```powershell
 cargo build --locked --manifest-path apps/cli/Cargo.toml --bin operit2 --target-dir apps/cli/target
-python3 apps/cli/tests/space_stress_session.py --transport tcp --rounds 3 --operations 30 --stall-seconds 25
-python3 apps/cli/tests/space_stress_session.py --transport mixed --replicas --rounds 3 --operations 30 --stall-seconds 25
+python apps/cli/tests/space_stress_session.py --transport tcp --rounds 3 --operations 30
+python apps/cli/tests/space_stress_session.py --transport mixed --replicas --rounds 3 --operations 30
 ```
 
 运行器首行输出结果目录；目录包含 `report.json`、`events.jsonl`、运行器快照和每个节点的完整命令、响应、stderr 与持久化数据。任何场景失败都会保留失败结果并以非零状态退出，即便后续恢复成功。
@@ -19,7 +19,7 @@ python3 apps/cli/tests/space_stress_session.py --transport mixed --replicas --ro
 - 分别建立 A—B—C、D—E—F 两个空间，再经 C—D 合并；检查成员、管理员归属及两端真实五跳路由。
 - 六端并发写偏好、读取空间和设备列表；检查没有自动增加捷径配对。
 - 使用每次全新的标记验证 A、F 双向偏好同步。
-- 三轮暂停中继 C 25 秒、强杀、分区离线检测、离线写入、同身份同端口重启与补传。
+- 三轮终止中继 C、分区离线检测、离线写入、同身份同端口重启与补传。
 - 第七端 G 经 F 提交六跳审批、撤回，并验证过期审批不能生效。
 - F 退出本机空间后经原配对重新审批加入。按既有语义，`space leave` 不自动清除其他节点上的成员记录，也不删除配对。
 - C 重启更换端口、IPv4 切到 IPv6、再切回；每次恢复后验证全新数据双向传递。
@@ -29,9 +29,11 @@ python3 apps/cli/tests/space_stress_session.py --transport mixed --replicas --ro
 
 ## 边界
 
-此测试在同一宿主机回环接口上运行。进程暂停/强杀模拟中继无响应/离线；换端口和 IPv4/IPv6 覆盖监听地址变化，未测试真实 Wi-Fi 切换、跨物理网段、NAT、公网丢包或 ESP32 资源限制。延迟统计是 CLI 命令响应时间，不是纯网络吞吐或消息投递延迟。聊天场景验证同步与路由，不调用模型。
+此测试在同一宿主机回环接口上运行。进程终止模拟中继离线；换端口和 IPv4/IPv6 覆盖监听地址变化，未测试真实 Wi-Fi 切换、跨物理网段、NAT、公网丢包或 ESP32 资源限制。延迟统计是 CLI 命令响应时间，不是纯网络吞吐或消息投递延迟。聊天场景验证同步与路由，不调用模型。
 
-## 压测发现及修复
+## 历史压测发现及结果
+
+以下是此前 CLI 版本的实验记录，保留原始场景和命令，不代表当前 Windows 版本的验证结果。
 
 1. 空间合并后，存活连接只按配对 ID 缓存回连授权发送状态，导致旧空间授权不再更新。改为按配对 ID 与空间 ID 缓存，空间变化后重新发布当前范围的授权。
 2. SQLite 变更记录触发器使用 `INSERT OR REPLACE`，会被外层 UPSERT 的冲突策略覆盖，重复更新时报 `_operit_dirty` 主键冲突并阻断业务同步。改为显式 UPSERT；打开旧库时升级已有触发器。真实 SQLite 回归测试覆盖同事务重复更新、旧库升级与同步重放。
@@ -83,7 +85,7 @@ python3 apps/cli/tests/space_stress_session.py --transport mixed --focus migrati
 
 ## 修复后的 IPC 使用方式
 
-CLI 使用非空 `OPERIT_CLI_CONFIG_DIR` 时，以当前身份 runtime 根路径的 SHA-256 前 16 个十六进制字符作为 IPC 实例标识。同一配置及身份重启后标识保持一致。Windows、Linux、macOS 共用这一选择规则，宿主将实例标识编码为命名管道地址、D-Bus 服务名或临时 socket 目录。不指定 CLI 配置时使用标准 SDK 端点。
+CLI 使用非空 `OPERIT_CLI_CONFIG_DIR` 时，以当前身份 runtime 根路径的 SHA-256 前 16 个十六进制字符作为 IPC 实例标识。同一配置及身份重启后标识保持一致。Windows 宿主将实例标识编码为命名管道地址。不指定 CLI 配置时使用标准 SDK 端点。
 
 第三方 SDK 需要连接指定实例时，为 CLI 和 SDK 客户端同时指定相同的 `OPERIT_PLUGIN_SDK_INSTANCE`，它优先于自动实例选择：
 
@@ -94,7 +96,7 @@ OPERIT_CLI_CONFIG_DIR=/path/to/profile OPERIT_PLUGIN_SDK_INSTANCE=test-a operit2
 
 显式实例需先启动 CLI。Apple 宿主保留 `OPERIT_PLUGIN_SDK_SOCKET_DIR` 作为底层目录覆盖选项；端点文件锁一直持有到监听和连接清理完成，进程崩溃后操作系统释放锁，下次启动可清理残留 socket。
 
-运行器会清除继承的两种 IPC 覆盖变量，验证 CLI 自身的自动实例隔离。本运行器使用 Unix 进程信号；下文多进程压力结果来自 macOS，不能视为 Linux D-Bus 或 Windows named pipe 的运行验证。
+运行器会清除继承的 IPC 实例覆盖变量，验证 CLI 自身的自动实例隔离。进程通过标准输入输出交换 JSON 命令，进程终止模拟中继离线。
 
 
 ## 2026-10-15 最终修复后的实测结果

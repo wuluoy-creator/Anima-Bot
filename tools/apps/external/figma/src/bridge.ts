@@ -1,4 +1,4 @@
-/** Versioned, offline interchange shared by Studio, the capture CLI and Figma. */
+/** Versioned, offline interchange between runtime captures and Figma. */
 import schema from "../../../../../core/crates/plugin/theme/schema/theme-v1.schema.json" with { type: "json" };
 
 export type Json =

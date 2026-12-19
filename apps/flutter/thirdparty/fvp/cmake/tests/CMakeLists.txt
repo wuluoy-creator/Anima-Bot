@@ -46,11 +46,6 @@ set(INTEGRATION_BAD_ROOT "${CMAKE_CURRENT_BINARY_DIR}/integration bad root")
 file(MAKE_DIRECTORY "${INTEGRATION_RELEASE_DIR}" "${INTEGRATION_ROOT}" "${INTEGRATION_BAD_ROOT}")
 configure_file(
   "${FIXTURE_V1_ARCHIVE}"
-  "${INTEGRATION_RELEASE_DIR}/mdk-sdk-linux-x64.tar.xz"
-  COPYONLY
-)
-configure_file(
-  "${FIXTURE_V1_ARCHIVE}"
   "${INTEGRATION_RELEASE_DIR}/mdk-sdk-windows.7z"
   COPYONLY
 )

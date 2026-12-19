@@ -198,7 +198,6 @@ impl ValueSequence {
 }
 impl<'de> de::SeqAccess<'de> for ValueSequence {
     type Error = Error;
-    #[cfg_attr(target_os = "espidf", inline(never))]
     fn next_element_seed<T: de::DeserializeSeed<'de>>(
         &mut self, seed: T,
     ) -> Result<Option<T::Value>, Error> {
@@ -213,7 +212,6 @@ impl<'de> de::SeqAccess<'de> for ValueSequence {
     }
     fn size_hint(&self) -> Option<usize> { Some(self.remaining()) }
 }
-#[cfg_attr(target_os = "espidf", inline(never))]
 fn visit_value_sequence<'de, V: Visitor<'de>>(
     mut sequence: ValueSequence, visitor: V,
 ) -> Result<V::Value, Error> {
@@ -224,7 +222,6 @@ fn visit_value_sequence<'de, V: Visitor<'de>>(
     Ok(result)
 }
 
-#[cfg_attr(target_os = "espidf", inline(never))]
 fn visit_value_map<'de, V: Visitor<'de>>(
     values: BTreeMap<String, CoreValue>, visitor: V,
 ) -> Result<V::Value, Error> {
@@ -241,13 +238,11 @@ struct ValueMap<'de>(de::value::MapDeserializer<
 >);
 impl<'de> de::MapAccess<'de> for ValueMap<'de> {
     type Error = Error;
-    #[cfg_attr(target_os = "espidf", inline(never))]
     fn next_key_seed<K: de::DeserializeSeed<'de>>(
         &mut self, seed: K,
     ) -> Result<Option<K::Value>, Error> {
         de::MapAccess::next_key_seed(&mut self.0, seed)
     }
-    #[cfg_attr(target_os = "espidf", inline(never))]
     fn next_value_seed<V: de::DeserializeSeed<'de>>(
         &mut self, seed: V,
     ) -> Result<V::Value, Error> {

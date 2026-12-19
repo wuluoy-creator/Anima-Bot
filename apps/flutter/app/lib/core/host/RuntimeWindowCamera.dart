@@ -10,14 +10,9 @@ const windowCameraStopCommand = 'window.camera.stop';
 const windowCameraFrameLimit = 2 * 1024 * 1024;
 
 bool get windowCameraSupported =>
-    !kIsWeb &&
-    (Platform.isAndroid ||
-        Platform.isIOS ||
-        Platform.isMacOS ||
-        Platform.isWindows ||
-        Platform.isLinux);
+    Platform.isAndroid || Platform.isWindows;
 
-bool get windowCameraNeedsActivity => !kIsWeb && Platform.isAndroid;
+bool get windowCameraNeedsActivity => Platform.isAndroid;
 
 /// Owns the camera in the same engine that displays its native texture.
 class RuntimeWindowCamera extends ChangeNotifier {

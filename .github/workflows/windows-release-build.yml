@@ -4,102 +4,156 @@ on:
   workflow_dispatch:
     inputs:
       products:
-        description: "Release products to build"
-        required: false
-        default: "all"
+        description: Windows products to build
         type: choice
-        options:
-          - "app"
-          - "cli"
-          - "all"
+        default: all
+        options: [all, app, cli]
       cli_arches:
-        description: "Windows CLI architectures"
-        required: false
-        default: "all"
+        description: Windows CLI architectures
         type: choice
-        options:
-          - "host"
-          - "all"
-          - "x86_64"
-          - "aarch64"
+        default: all
+        options: [all, host, x86_64, aarch64]
+  workflow_call:
+    inputs:
+      products:
+        type: string
+        default: all
+      cli_arches:
+        type: string
+        default: all
 
 permissions:
   contents: read
 
 jobs:
-  build-windows:
+  validate-windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      cli_arches: ${{ steps.targets.outputs.cli_arches }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate release version and Windows targets
+        id: targets
+        env:
+          PRODUCTS: ${{ inputs.products }}
+          CLI_ARCHES: ${{ inputs.cli_arches }}
+        run: |
+          python tools/release/build_release.py --scope none
+          python - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, 'tools/build_scripts')
+          from build_windows_msi import msi_version, release_version
+          products = os.environ['PRODUCTS']
+          arches = {'host': ['x86_64'], 'x86_64': ['x86_64'], 'aarch64': ['aarch64'],
+                    'all': ['x86_64', 'aarch64']}.get(os.environ['CLI_ARCHES'])
+          if products not in {'all', 'app', 'cli'} or arches is None:
+              raise SystemExit('Unsupported Windows build selection')
+          if products != 'cli':
+              msi_version(release_version())
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print('cli_arches=' + json.dumps(arches, separators=(',', ':')), file=output)
+          PY
+
+  build-windows-app:
+    if: inputs.products != 'cli'
+    needs: validate-windows
     runs-on: windows-2025
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       RUSTFLAGS: -Awarnings
-      RUST_TOOLCHAIN_VERSION: 1.95.0
-      FVM_VERSION: 4.3.0
-
+      RUSTUP_TOOLCHAIN: '1.95.0'
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install bootstrap Dart
-        uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@v4
         with:
-          sdk: 3.11.5
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
-          node-version: 24
-
-      - name: Install FVM
-        shell: pwsh
-        run: |
-          dart pub global activate fvm $env:FVM_VERSION
-          "$env:APPDATA\Pub\Cache\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-
-      - name: Install project Flutter SDK
-        working-directory: apps/flutter/app
-        shell: pwsh
-        run: fvm install --skip-pub-get
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ env.RUST_TOOLCHAIN_VERSION }}
-          targets: x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
-
-      - name: Install LLVM
-        shell: pwsh
-        run: choco install llvm --no-progress --limit-output --yes
-
-      - name: Install .NET SDK for MSI packaging
-        if: inputs.products != 'cli'
-        uses: actions/setup-dotnet@v4
+          python-version: '3.12'
+      - uses: ./.github/actions/setup-windows-native-tools
+      - uses: ./.github/actions/setup-flutter-windows
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          targets: x86_64-pc-windows-msvc
+      - name: Prepare NASM for native dependencies
+        run: python tools/build_scripts/prepare_tls_toolchain.py --nasm-only
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: windows-2025
+          key: windows-app-x86_64
+          workspaces: apps/flutter/native/operit-flutter-bridge
+          cache-targets: false
       - name: Build and package Windows app
-        if: inputs.products != 'cli'
-        shell: pwsh
         run: python tools/build_scripts/build_flutter_windows.py --enforce-lockfile
-
-      - name: Build and package Windows CLI
-        if: inputs.products != 'app'
-        shell: pwsh
-        run: python tools/build_scripts/build_cli_windows.py --arches "${{ inputs.cli_arches }}"
-
-      - name: Upload Windows app artifact
-        if: inputs.products != 'cli'
+      - name: Upload Windows MSI
         uses: actions/upload-artifact@v4
         with:
           name: operit2-windows-app-${{ github.sha }}
           path: tools/release/dist/operit2-app-windows-x86_64-*.msi
           if-no-files-found: error
+          overwrite: true
+          compression-level: 0
           retention-days: 14
 
-      - name: Upload Windows CLI artifacts
-        if: inputs.products != 'app'
+  build-windows-cli:
+    name: Windows CLI (${{ matrix.arch }})
+    if: inputs.products != 'app'
+    needs: validate-windows
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(needs.validate-windows.outputs.cli_arches) }}
+    runs-on: windows-2025
+    timeout-minutes: 90
+    env:
+      RUSTFLAGS: -Awarnings
+      RUSTUP_TOOLCHAIN: '1.95.0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/setup-windows-native-tools
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          targets: ${{ matrix.arch }}-pc-windows-msvc
+      - name: Prepare NASM for native dependencies
+        if: matrix.arch == 'x86_64'
+        run: python tools/build_scripts/prepare_tls_toolchain.py --nasm-only
+      - name: Verify LLVM for the ARM64 cross-build
+        if: matrix.arch == 'aarch64'
+        shell: pwsh
+        run: '& "C:/Program Files/LLVM/bin/clang.exe" --version'
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: windows-2025
+          key: windows-cli-${{ matrix.arch }}
+          workspaces: apps/cli
+          cache-targets: false
+      - name: Build and package Windows CLI
+        env:
+          CLI_ARCH: ${{ matrix.arch }}
+        run: python tools/build_scripts/build_cli_windows.py --arches "$env:CLI_ARCH"
+      - name: Upload Windows CLI ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: operit2-windows-cli-${{ github.sha }}
-          path: tools/release/dist/operit2-cli-windows-*.zip
+          name: operit2-windows-cli-${{ matrix.arch }}-${{ github.sha }}
+          path: tools/release/dist/operit2-cli-windows-${{ matrix.arch }}-*.zip
           if-no-files-found: error
+          overwrite: true
+          compression-level: 0
           retention-days: 14

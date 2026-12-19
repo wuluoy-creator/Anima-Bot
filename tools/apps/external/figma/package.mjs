@@ -7,7 +7,7 @@ import "./build.mjs";
 
 const quickstart = `# Operit · Figma 静态图层插件
 
-这个包只提供静态图层的导入和修改导出，尚未实现完整应用在 Figma 中运行和编辑。导入多个页面不会恢复导航、输入、工具执行和插件内部交互。详见随包的 INTERACTIVE_APP.md。
+这个包用于在 Figma Design 桌面端导入静态图层和导出设计修改。多页面场景可分别编辑，不会恢复原应用的交互。
 
 ## 使用现有图层插件
 
@@ -17,7 +17,7 @@ const quickstart = `# Operit · Figma 静态图层插件
 4. 选择已有的 .operit-design.json 或静态场景 ZIP；本包不包含完整软件界面。
 5. 修改导入的原生图层，选中画板或其内部图层，点击「导出当前画板」或「导出整包修改」。
 
-examples/theme-starter.operit-design.json 仅用于验证插件导入，不是整个应用，也不是本次完整应用设计需求的交付物。
+examples/theme-starter.operit-design.json 是用于验证插件导入的主题组件示例。
 
 ## 修改的实际效果
 
@@ -55,12 +55,6 @@ const files = new Map([
   ],
   ["README.md", strToU8(quickstart)],
   [
-    "INTERACTIVE_APP.md",
-    new Uint8Array(
-      await readFile(new URL("./INTERACTIVE_APP.md", import.meta.url)),
-    ),
-  ],
-  [
     "LICENSE",
     new Uint8Array(await readFile(new URL("../../../../LICENSE", import.meta.url))),
   ],
@@ -78,6 +72,4 @@ await writeFile(
   zipSync(archive),
 );
 console.log("静态图层插件包：tools/apps/external/figma/dist/operit-figma-designer.zip");
-console.log(
-  "解压后导入 operit-figma/manifest.json；此包尚未提供完整应用交互。",
-);
+console.log("解压后在 Figma Design 桌面端导入 operit-figma/manifest.json。");

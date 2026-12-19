@@ -298,7 +298,6 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
           _AppearanceHeaderBar(
             themeName: widget.themeName,
             onBack: () => Navigator.of(context).maybePop(),
-            onOpenStudio: () => openWebThemeStudio(context),
             onReset: () => _confirmAndReset(context, themeController),
           ),
           Expanded(
@@ -392,9 +391,6 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                               ),
                             ),
                             Expanded(child: tabViews),
-                            _StudioBridgeFooter(
-                              onTap: () => openWebThemeStudio(context),
-                            ),
                           ],
                         ),
                       ),
@@ -1587,13 +1583,11 @@ class _AppearanceHeaderBar extends StatelessWidget {
   const _AppearanceHeaderBar({
     required this.themeName,
     required this.onBack,
-    required this.onOpenStudio,
     required this.onReset,
   });
 
   final String themeName;
   final VoidCallback onBack;
-  final VoidCallback onOpenStudio;
   final VoidCallback onReset;
 
   @override
@@ -1652,17 +1646,6 @@ class _AppearanceHeaderBar extends StatelessWidget {
                 ],
               ),
               actions: <Widget>[
-                if (wide) ...<Widget>[
-                  _EditorHeaderActionButton(
-                    key: const ValueKey('appearance-open-web-studio'),
-                    icon: Icons.open_in_new_rounded,
-                    label: context.l10n.uiAppearanceSettingsPanelLabel11,
-                    tooltip: 'https://web.operit.app/theme/',
-                    accent: true,
-                    onTap: onOpenStudio,
-                  ),
-                  const SizedBox(width: 8),
-                ],
                 _EditorHeaderActionButton(
                   key: const ValueKey('appearance-reset-theme'),
                   icon: Icons.restart_alt_rounded,
@@ -1912,14 +1895,12 @@ class _EditorHeaderActionButton extends StatelessWidget {
     required this.label,
     required this.tooltip,
     required this.onTap,
-    this.accent = false,
   });
 
   final IconData icon;
   final String? label;
   final String tooltip;
   final VoidCallback onTap;
-  final bool accent;
 
   @override
   Widget build(BuildContext context) {
@@ -1930,13 +1911,10 @@ class _EditorHeaderActionButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: accent ? satin.primaryFill : satin.secondaryFill,
+        color: satin.secondaryFill,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(9),
-          side: BorderSide(
-            color: accent ? satin.primaryBorder : satin.secondaryBorder,
-            width: 0.9,
-          ),
+          side: BorderSide(color: satin.secondaryBorder, width: 0.9),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -1951,141 +1929,19 @@ class _EditorHeaderActionButton extends StatelessWidget {
                   Icon(
                     icon,
                     size: 14.5,
-                    color: accent ? scheme.primary : scheme.onSurfaceVariant,
+                    color: scheme.onSurfaceVariant,
                   ),
                   if (label != null) ...<Widget>[
                     const SizedBox(width: 5),
                     Text(
                       label!,
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: accent
-                            ? satin.primaryLabelColor
-                            : scheme.onSurface,
+                        color: scheme.onSurface,
                         fontWeight: OperitFontWeight.medium,
                         fontSize: 12,
                       ),
                     ),
                   ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StudioBridgeFooter extends StatefulWidget {
-  const _StudioBridgeFooter({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  State<_StudioBridgeFooter> createState() => _StudioBridgeFooterState();
-}
-
-class _StudioBridgeFooterState extends State<_StudioBridgeFooter> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final satin = ThemeSatinPalette.of(theme);
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLowest.withValues(
-          alpha: isDark ? 0.55 : 0.72,
-        ),
-        border: Border(
-          top: BorderSide(
-            color: scheme.outlineVariant.withValues(
-              alpha: isDark ? 0.16 : 0.24,
-            ),
-          ),
-        ),
-      ),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: Material(
-          color: _hovered
-              ? satin.primaryFill.withValues(alpha: 0.72)
-              : satin.trackFill.withValues(alpha: 0.75),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(
-              color: _hovered
-                  ? satin.primaryBorder
-                  : scheme.onSurface.withValues(alpha: 0.07),
-              width: 0.85,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              child: Row(
-                children: <Widget>[
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Icon(
-                      Icons.auto_awesome_outlined,
-                      size: 12,
-                      color: scheme.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      context.l10n.uiAppearanceSettingsPanelChild4,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontSize: 11.5,
-                        color: scheme.onSurface.withValues(alpha: 0.84),
-                        fontWeight: OperitFontWeight.medium,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        'web.operit.app/theme',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontSize: 11,
-                          color: scheme.primary,
-                          fontWeight: OperitFontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      AnimatedSlide(
-                        duration: const Duration(milliseconds: 160),
-                        curve: Curves.easeOutCubic,
-                        offset: _hovered
-                            ? const Offset(0.15, -0.15)
-                            : Offset.zero,
-                        child: Icon(
-                          Icons.north_east_rounded,
-                          size: 12.5,
-                          color: scheme.primary,
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),

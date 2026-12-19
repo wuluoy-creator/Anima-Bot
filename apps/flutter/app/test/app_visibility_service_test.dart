@@ -29,11 +29,7 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  for (final platform in [
-    TargetPlatform.macOS,
-    TargetPlatform.windows,
-    TargetPlatform.linux,
-  ]) {
+  for (final platform in [TargetPlatform.windows]) {
     test(
       '$platform uses main window state and ignores Flutter focus/occlusion',
       () async {
@@ -74,7 +70,7 @@ void main() {
   test(
     'a delayed native snapshot cannot overwrite a newer window event',
     () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       final snapshot = Completer<bool>();
       messenger.setMockMethodCallHandler(channel, (_) => snapshot.future);
       final service = AppVisibilityService();
@@ -90,7 +86,7 @@ void main() {
   test(
     'missing desktop adapters retain unknown instead of guessing from focus',
     () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       final service = AppVisibilityService();
       addTearDown(service.dispose);
       await service.initialize();
@@ -99,7 +95,7 @@ void main() {
     },
   );
 
-  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+  for (final platform in [TargetPlatform.android]) {
     test(
       '$platform maps scene visibility without treating inactive as background',
       () async {

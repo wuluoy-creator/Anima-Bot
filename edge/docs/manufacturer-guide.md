@@ -12,7 +12,7 @@
 
 ## 接到设备空间
 
-参考 [完整无屏产品](../boards/headless_sensor/src/main.rs)。装配前先确认产品提供的运行环境：
+参考 [Windows 无屏示例](../boards/headless_sensor/src/main.rs)。装配前先确认产品提供的运行环境：
 
 | 能力 | 产品需要准备的内容 |
 | --- | --- |
@@ -37,18 +37,14 @@
 结束服务时调用 `device.stop().await` 停止共享 Peer 服务。重新启动时继续使用同一份
 持久化存储，保留设备身份和配对关系。
 
-## 两种产品
+## Android 应用与 Windows 示例
 
-[ESP32](../boards/esp32/README.md) 包含原生 UI、独立聊天、空间聊天、语音、板卡适配与调试工具。模拟器编译产品共用的 Rust 模块，并通过真实 TCP 连到桌面 Core。
+[Android Edge](../boards/android_phone/README.md) 使用原生 Android 界面，通过共享 SDK 完成配对、加入空间及任务猫展示。
 
-[无屏传感器](../boards/headless_sensor/README.md) 只暴露传感器和 agent 服务，控制台完成配对与加入。它复用同一 SDK，不带 ESP32 UI、表情或 scene。桌面演示传感器返回固定读数，厂商替换 `Tool::call` 即可接入真实 HAL；配对和空间加入使用生产协议。
-
-Linux 机器人 [PB_SBC01_H3](../boards/pb_sbc01_h3/README.md) 选择运行完整 Core。只有需要本机执行完整 Core 的产品才承担对应依赖。
+[Windows 无屏传感器](../boards/headless_sensor/README.md) 是一个非生产 SDK 示例，返回固定传感器读数。它通过控制台演示传感器服务、本地 agent、配对和空间加入。
 
 ## 资源与构建边界
 
 SDK 默认无外部依赖；`space` 的正常依赖中不允许出现完整 Core、SQL、JavaScript、本地模型引擎或通用桌面 HTTP 客户端。`edge/tools/check-sdk-dependencies.py` 会检查默认、各可选功能及所有功能组合的依赖图。
-
-ESP32 模拟器固定 256 KiB Rust 堆，主线程、异步任务、阻塞任务分别使用 16/24/20 KiB 逻辑栈和保护页。超过预算会真实失败。桌面操作系统、C/Wasm UI 和网络系统库拥有各自内存，这些数值不能代表整板 RAM 或闪存；修改固件后仍需 ESP-IDF 构建与硬件验收。
 
 厂商扩展能力时应明确网络响应、历史记录、工具输出、并发和消息帧上限。优先通过 Host 和本产品服务提供能力，保持 SDK 与板卡、UI 和模型引擎解耦。

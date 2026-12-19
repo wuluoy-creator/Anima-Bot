@@ -27,6 +27,7 @@ class WindowsRuntimePackagingTests(unittest.TestCase):
         self.addCleanup(self.patches.close)
         for name, value in (
             ("REPO_ROOT", self.root),
+            ("CLI_MANIFEST", self.root / "apps/cli/Cargo.toml"),
             ("CLI_WORK_DIR", self.root / "work"),
             ("DIST_DIR", self.root / "dist"),
         ):
@@ -56,7 +57,7 @@ class WindowsRuntimePackagingTests(unittest.TestCase):
         for arch, default_target in (("x86_64", True), ("x86_64", False), ("aarch64", False)):
             with self.subTest(arch=arch, default_target=default_target):
                 target = cli_common.cli_target("windows", arch)
-                binary_name = cli_common.cli_binary_name("windows")
+                binary_name = cli_common.CLI_BINARY_NAME
                 binary = (self.root / "apps/cli/target/release" / binary_name
                           if default_target else cli_common.cli_target_binary_path(target))
                 binary.parent.mkdir(parents=True, exist_ok=True)

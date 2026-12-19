@@ -896,7 +896,6 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>> {
         Box::pin(self.preparedChatDelivery.list(&self.hostManager, owner))
     }
-    fn setScheduledChatForeground(&self, foreground: bool) { self.preparedChatDelivery.setForeground(foreground); }
     fn deliverPreparedChatMessage<'a>(&'a self, request: operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
         -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>> {
         Box::pin(crate::services::PreparedChatDeliveryService::PreparedChatDeliveryService::deliver(

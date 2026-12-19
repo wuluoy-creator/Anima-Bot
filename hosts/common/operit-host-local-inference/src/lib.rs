@@ -42,14 +42,7 @@ fn speechLibraryDirectory(options: &str, directory: &str) -> HostResult<String> 
     let artifact = runtime.engine.artifact;
     let relative = match artifact.target.platform {
         LocalPlatform::Android => artifact.androidLibraryDir,
-        LocalPlatform::Ohos => artifact.ohosLibraryDir,
-        LocalPlatform::Ios => artifact.iosFrameworkDir,
-        LocalPlatform::Web => artifact.webRuntimeDir,
-        LocalPlatform::Windows | LocalPlatform::Linux | LocalPlatform::Macos => {
-            return Err(HostError::new(
-                "Desktop engines execute in their platform host",
-            ))
-        }
+        _ => return Err(HostError::new("Owner speech requires an Android engine")),
     }
     .ok_or_else(|| HostError::new("Platform engine library directory is not declared"))?;
     let path = std::path::Path::new(&relative);

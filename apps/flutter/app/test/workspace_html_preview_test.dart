@@ -141,7 +141,7 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
-  for (final target in [TargetPlatform.android, TargetPlatform.iOS]) {
+  for (final target in [TargetPlatform.android]) {
     for (final animate in [false, true]) {
       testWidgets(
         'phone preview owns touch gestures and retains its view (effects: $animate)',

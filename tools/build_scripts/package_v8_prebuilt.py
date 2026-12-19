@@ -5,29 +5,16 @@ import json
 from pathlib import Path
 import tarfile
 
+from prepare_android_v8 import cache_valid
 from v8_prebuilt import ARTIFACTS, configuration_key
 
 
 def package(directory, notices, destination):
     """Reject incomplete caches and emit the archive plus its pinned index entry."""
-    if (directory / "operit-build.json").is_file():
-        from prepare_ohos_v8 import ARTIFACTS as artifacts, valid_build
-        manifest = json.loads((directory / "operit-build.json").read_text())
-        configuration = manifest["configuration"]
-        valid = valid_build(directory, manifest["target"])
-        prefix, platform = "chromium-v8", "ohos"
-    else:
-        from prepare_android_v8 import cache_valid
-        manifest = json.loads((directory / "manifest.json").read_text())
-        configuration = manifest["configuration"]
-        if configuration["gn"]["target_os"] != "android":
-            raise RuntimeError("Unsupported V8 prebuilt platform")
-        artifacts = ARTIFACTS
-        valid = cache_valid(directory, configuration)
-        prefix, platform = "rusty-v8", "android"
-    if not valid:
-        raise RuntimeError("V8 cache failed configuration and content verification")
-    for name in artifacts:
+    configuration = json.loads((directory / "manifest.json").read_text())["configuration"]
+    if configuration["gn"]["target_os"] != "android" or not cache_valid(directory, configuration):
+        raise RuntimeError("Android V8 cache failed configuration and content verification")
+    for name in ARTIFACTS:
         if name.endswith(".a"):
             with (directory / name).open("rb") as source:
                 if source.read(8) != b"!<arch>\n":
@@ -36,19 +23,17 @@ def package(directory, notices, destination):
     if not licenses:
         raise RuntimeError("Third-party license notices are required")
     key = configuration_key(configuration)
-    name = f"{prefix}-{configuration['version']}-{configuration['target']}-{key[:16]}.tar.gz"
+    name = f"rusty-v8-{configuration['version']}-{configuration['target']}-{key[:16]}.tar.gz"
     destination.mkdir(parents=True, exist_ok=True)
     archive = destination / name
     with tarfile.open(archive, "w:gz", compresslevel=6) as bundle:
-        for artifact in artifacts:
+        for artifact in ARTIFACTS:
             bundle.add(directory / artifact, arcname=artifact, recursive=False)
         for license_file in licenses:
             bundle.add(license_file, arcname="licenses/" + license_file.relative_to(notices).as_posix(), recursive=False)
     with archive.open("rb") as stream:
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
-    tag = f"{prefix}-{configuration['version']}-{platform}-r{configuration['recipe']}"
-    if platform == "ohos":
-        tag += "-" + key[:12]
+    tag = f"rusty-v8-{configuration['version']}-android-r{configuration['recipe']}"
     entry = {
         "configuration": configuration,
         "url": f"https://github.com/AAswordman/OperitNativePrebuilts/releases/download/{tag}/{name}",

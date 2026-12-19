@@ -325,6 +325,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "futures-channel"
+version = "0.3.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4"
+dependencies = [
+ "futures-core",
+]
+
+[[package]]
 name = "futures-core"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -377,10 +386,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
 dependencies = [
  "cfg-if",
- "js-sys",
  "libc",
  "wasi",
- "wasm-bindgen",
 ]
 
 [[package]]
@@ -791,9 +798,9 @@ dependencies = [
  "base64",
  "bytes",
  "chrono",
+ "futures-channel",
  "http",
  "http-body-util",
- "js-sys",
  "serde",
  "serde_json",
 ]
@@ -832,9 +839,9 @@ name = "operit-node-runtime"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "flate2",
  "base64",
  "bytes",
+ "flate2",
  "futures-util",
  "http",
  "http-body-util",
@@ -909,9 +916,9 @@ dependencies = [
  "chrono",
  "getrandom 0.2.17",
  "ignore",
- "js-sys",
  "operit-host-api",
  "operit-util",
+ "operit-vfs",
  "serde",
  "serde_bytes",
  "serde_json",

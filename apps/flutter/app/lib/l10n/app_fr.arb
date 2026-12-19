@@ -11,44 +11,19 @@
   "terminalProfileDirectoryHome": "Répertoire personnel de Termux",
   "terminalProfileDirectoryWorkspace": "Espace de travail (stockage partagé)",
   "terminalProfileTermuxSetup": "Ouvrez Termux et exécutez pkg install --no-install-recommends python. Ajoutez allow-external-apps = true dans ~/.termux/termux.properties, puis exécutez termux-reload-settings. Dans les paramètres Android, autorisez Operit à exécuter des commandes dans Termux.",
-  "terminalImplementationQemu": "Terminal Linux émulé QEMU",
-  "terminalImplementationArm64": "Terminal Linux ARM64 émulé",
   "terminalImplementationSystem": "Terminal système",
-  "terminalImplementationBrowser": "VM Linux navigateur",
   "terminalInterpreterShell": "Shell",
-  "terminalBuiltinMacNative": "Terminal {interpreter} natif macOS",
-  "@terminalBuiltinMacNative": {
-    "placeholders": {
-      "interpreter": {
-        "type": "String"
-      }
-    }
-  },
   "settingsModelProviderAccounts": "Comptes",
   "settingsModelProviderAccountsHint": "Une clé par compte. Les requêtes alternent entre les comptes activés.",
   "settingsModelPoolStopUsing": "Ne plus utiliser cette clé",
   "settingsModelPoolUseToo": "Utiliser aussi cette clé",
-  "terminalBuiltinMacSandbox": "Terminal {interpreter} macOS en bac à sable",
-  "@terminalBuiltinMacSandbox": {
-    "placeholders": {
-      "interpreter": {
-        "type": "String"
-      }
-    }
-  },
   "terminalBuiltinAndroidLinux": "Terminal Bash Linux PRoot Android",
   "terminalBuiltinAndroidSystem": "Terminal Shell système Android",
-  "terminalBuiltinLinux": "Terminal Bash natif Linux",
   "terminalBuiltinPosix": "Terminal Bash natif POSIX",
   "terminalBuiltinPrivileged": "Terminal sh système privilégié",
   "terminalBuiltinPowerShellDownload": "Terminal PowerShell 7",
   "terminalBuiltinPowerShell": "Terminal PowerShell 7 intégré à Windows",
   "terminalBuiltinWindowsBash": "Terminal Bash intégré à Windows",
-  "terminalBuiltinArm64": "Terminal Linux ARM64 émulé",
-  "terminalBuiltinIosSystem": "Terminal sh système iOS",
-  "terminalBuiltinOhosLinux": "Terminal Linux émulé QEMU OpenHarmony",
-  "terminalBuiltinOhosSystem": "Terminal sh système OpenHarmony",
-  "terminalBuiltinBrowser": "Terminal VM Linux navigateur",
   "terminalProfilesTitle": "Profils de terminal",
   "terminalProfilesDescription": "Ajoutez des profils de terminal pour cet appareil et choisissez un profil par défaut. Les nouvelles sessions de terminal de l'espace de travail et de l'IA partagent ce paramètre ; les sessions existantes conservent leur environnement d'origine.",
   "terminalProfileAdd": "Ajouter un profil de terminal",
@@ -78,7 +53,7 @@
   "terminalProfileMountSource": "Répertoire hôte",
   "terminalProfileMountTarget": "Répertoire invité",
   "terminalProfileMountPathRequired": "Saisissez un chemin de répertoire.",
-  "terminalProfileRootfsHelp": "Saisissez un chemin absolu accessible vers un système de fichiers racine Linux extrait correspondant à l'architecture de cet appareil, comme Ubuntu. Android nécessite /bin/bash ; OpenHarmony nécessite /bin/sh. Laissez vide pour utiliser l'environnement intégré.",
+  "terminalProfileRootfsHelp": "Saisissez un chemin absolu accessible vers un système de fichiers racine Linux extrait correspondant à l'architecture de cet appareil, comme Ubuntu. Android nécessite /bin/bash. Laissez vide pour utiliser l'environnement intégré.",
   "terminalProfileExecutable": "Chemin de l'exécutable de l'interpréteur",
   "terminalProfileArguments": "Arguments de lancement (tableau JSON)",
   "terminalProfileArgumentsHelp": "Par exemple [\"--login\"]. Les arguments précèdent ceux du shell interactif géré. Indiquez un chemin d'exécutable lorsque vous spécifiez des options de lancement. PowerShell 5 et 7 peuvent être ajoutés comme profils distincts.",
@@ -1045,8 +1020,6 @@
   "localModelDescriptionSherpaOnnxVitsZhLl": "Synthèse vocale chinoise locale à cinq locuteurs.",
   "localModelDescriptionSherpaOnnxMatchaBaker": "Synthèse vocale chinoise locale mono-locuteur Matcha.",
   "localModelDescriptionSherpaOnnxKittenNano": "Synthèse vocale anglaise locale à huit locuteurs KittenTTS.",
-  "localModelDescriptionSherpaOnnxWebParaformer": "Reconnaissance vocale Paraformer chinois et anglais intégrée au navigateur.",
-  "localModelDescriptionSherpaOnnxWebVitsPiper": "Synthèse vocale VITS anglaise multi-locuteurs intégrée au navigateur.",
   "settingsModelProviderTypeMnn": "MNN",
   "settingsModelProviderTypeLlamaCpp": "llama.cpp",
   "settingsModelProviderTypePpinfra": "PPInfra",
@@ -1581,8 +1554,6 @@
   "settingsRuntimeRemoteTitle": "Appareils connectés",
   "settingsRuntimeRemoteDescription": "Appareils associés directement. L'association établit une connexion ; rejoindre un Space d'appareils active le partage de données et le routage.",
   "settingsRuntimePairRemote": "Connecter un autre appareil",
-  "settingsRuntimeDiscoveredEdges": "Appareils ESP32",
-  "settingsRuntimeEdgeEndpointRequired": "Le point de terminaison Edge est requis",
   "settingsRuntimePairingCodeRequired": "Le code d'association est requis",
   "settingsRuntimeNoPairedRemote": "Aucun appareil connecté pour le moment.",
   "settingsRuntimeConnectionInitiatedByOtherDevice": "Connexion initiée par l'autre appareil",
@@ -1628,7 +1599,6 @@
   "settingsRuntimeDeviceInCurrentSpace": "Dans le Space d'appareils actuel",
   "settingsRuntimeDiscoverSpaces": "Découvrir des Spaces d'appareils",
   "settingsRuntimeDiscoverSpacesDescription": "Les appareils à proximité sont regroupés par Space d'appareils. Développez un Space pour vous connecter directement à l'un de ses appareils.",
-  "settingsRuntimeWebPairDescription": "Saisissez l'adresse d'un autre appareil et confirmez le code d'association pour connecter ce navigateur en tant que client associé actif.",
   "settingsRuntimeDiscoveredSpaceSummary": "{memberCount} appareils au total · {nearbyCount} à proximité",
   "@settingsRuntimeDiscoveredSpaceSummary": {
     "placeholders": {
@@ -1672,62 +1642,7 @@
     }
   },
   "settingsRuntimeRemoteInUseDescription": "Les discussions et les outils s'exécutent sur cet appareil connecté.",
-  "settingsWebAccessService": "Autoriser l'accès",
-  "settingsWebAccessServiceDescription": "Une fois activé, les navigateurs peuvent accéder à cet appareil avec une adresse et un token.",
-  "settingsWebAccessEnable": "Autoriser l'accès externe",
-  "settingsWebAccessPortMode": "Mode de port",
-  "settingsWebAccessPortAutomatic": "Automatique",
-  "settingsWebAccessPortFixed": "Fixe",
-  "settingsWebAccessPortAutomaticDescription": "L'application choisit un port automatiquement. Aucune configuration manuelle n'est requise.",
-  "settingsWebAccessPortFixedDescription": "Seul le port de l'adresse d'écoute est utilisé.",
-  "settingsWebAccessBindAddress": "Adresse d'écoute",
-  "settingsWebAccessToken": "Token d'accès",
-  "settingsWebAccessRotateToken": "Changer le token",
-  "settingsWebAccessCopyToken": "Copier le token",
-  "settingsWebAccessAccessUrl": "Adresse d'accès",
-  "settingsWebAccessLocalUrl": "Cet appareil",
-  "settingsWebAccessPairingUrl": "Adresse d'association",
-  "settingsWebAccessPairingUrlLocalOnly": "Cet appareil uniquement",
-  "settingsWebAccessPairingUrlUnavailable": "Aucune adresse LAN trouvée",
-  "settingsWebAccessCopyUrl": "Copier l'URL",
-  "settingsWebAccessOpenUrl": "Ouvrir l'adresse",
-  "settingsWebAccessRunning": "Activé",
-  "settingsWebAccessStopped": "Désactivé",
-  "settingsWebAccessSaved": "Paramètres d'accès enregistrés.",
-  "settingsWebAccessTokenCopied": "Token d'accès copié.",
-  "settingsWebAccessUrlCopied": "URL d'accès copiée.",
-  "settingsWebAccessPairedClients": "Appareils autorisés",
-  "settingsWebAccessNoPairedClients": "Aucun appareil autorisé pour le moment.",
-  "settingsWebAccessPairedDeleted": "Appareil autorisé supprimé.",
-  "settingsWebAccessPairingRequest": "Demande d'association",
-  "settingsWebAccessPairingRequestMessage": "Code d'association : {code}\nAppareil : {client}",
-  "@settingsWebAccessPairingRequestMessage": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      },
-      "client": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsWebAccessInvalidBindAddress": "L'adresse d'écoute doit être au format hôte:port.",
-  "settingsWebAccessStartFailed": "Impossible d'activer l'accès : {error}",
-  "@settingsWebAccessStartFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsWebAccessStopFailed": "Impossible de désactiver l'accès : {error}",
-  "@settingsWebAccessStopFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "runtimeStartupFailed": "Le démarrage de l’environnement d’exécution a échoué",
   "settingsAppearanceThemeSection": "Thème",
   "settingsAppearanceThemeMode": "Mode actuel",
   "settingsAppearanceThemeSystem": "Système",
@@ -3751,8 +3666,6 @@
   "settingsToolsReadWriteCompact": "Écrire",
   "settingsToolsFullAccessCompact": "Total",
   "settingsToolsDisabledCompact": "Non",
-  "settingsToolsSandboxed": "Isolé (bac à sable macOS activé)",
-  "settingsToolsUnsandboxed": "Non isolé (bac à sable macOS désactivé)",
   "settingsToolsIsolation": "Isolation de l’application",
   "settingsToolsRestrictions": "Restrictions des capacités de l’IA",
   "settingsToolsConfirmCalls": "Confirmation des appels d’outils",
@@ -4573,7 +4486,6 @@
   "uiThemeGalleryComponentsBuild2": "Curseur minimal",
   "uiThemeGalleryComponentsBuild3": "Packs de thèmes plugin",
   "uiThemeGalleryComponentsBuild4": "Importer un .toolpkg",
-  "uiThemeGalleryComponentsBuild6": "Atelier de thèmes ↗",
   "uiThemeGalleryComponentsChildren": "Aucun pack de thèmes plugin installé",
   "uiThemeLivePreviewDialogBuild": "Bureau",
   "uiThemeLivePreviewDialogBuild2": "Mobile",
@@ -4625,14 +4537,6 @@
   "uiDataRescueAppShowProgress9": "Application des données restaurées",
   "uiDataRescueAppShowProgress10": "Conservation des données d'origine",
   "uiDataRescueAppShowProgress11": "Enregistrement du fichier de sauvegarde",
-  "uiDataRescueAppShowProgress12": "Lecture de la sauvegarde sélectionnée",
-  "uiDataRescueAppShowProgress13": "Restauration des enregistrements binaires de la base de données",
-  "uiDataRescueAppShowProgress14": "Lecture des données du navigateur",
-  "uiDataRescueAppShowProgress15": "Organisation des données d'exécution",
-  "uiDataRescueAppShowProgress16": "Lecture des enregistrements de la base de données",
-  "uiDataRescueAppShowProgress17": "Vérification des données restaurées du navigateur",
-  "uiDataRescueAppShowProgress18": "Restauration des enregistrements de la base de données",
-  "uiDataRescueAppShowProgress19": "Restauration des paramètres de l'application",
   "uiDataRescueAppShowProgress20": "octets",
   "uiDataRescueAppShowProgress21": "fichiers",
   "uiDataRescueAppShowProgress22": "éléments",
@@ -4717,8 +4621,6 @@
   "uiAppearanceSettingsPanelLabel8": "Afficher les statistiques de durée",
   "uiAppearanceSettingsPanelLabel9": "Afficher l'heure des messages",
   "uiAppearanceSettingsPanelLabel10": "Auto-saved",
-  "uiAppearanceSettingsPanelLabel11": "Web Studio",
-  "uiAppearanceSettingsPanelChild4": "Full palette & .toolpkg studio",
   "uiAppearanceSettingsPanelLabel12": "Click stage regions to jump",
   "uiAppearanceSettingsPanelLabel13": "Auto",
   "uiAppearanceSettingsPanelChild5": "Sidebar",
@@ -4893,19 +4795,5 @@
   "drawerDragConversation": "Déplacer la conversation",
   "workspaceUserscriptUnnamed": "Script sans titre",
   "hostPermissionWindowsAdminTitle": "Droits administrateur",
-  "hostPermissionWindowsAdminDescription": "L’autorisation ferme Operit et le redémarre avec les droits administrateur. Si vous annulez, l’application reste ouverte.",
-  "hostPermissionAppleNotificationsTitle": "Notifications",
-  "hostPermissionAppleNotificationsDescription": "Autorise Operit à vous avertir lorsqu’une réponse de l’IA est prête ou qu’un outil demande votre accord.",
-  "hostPermissionMacScreenRecordingTitle": "Enregistrement de l’écran",
-  "hostPermissionMacScreenRecordingDescription": "Permet de voir et de partager l’écran de ce Mac. Si le système le demande après l’autorisation, quittez puis relancez Operit.",
-  "hostPermissionMacAccessibilityTitle": "Accessibilité et contrôle à distance",
-  "hostPermissionMacAccessibilityDescription": "Autorise le contrôle à distance de la souris et du clavier et l’accès aux informations sur les fenêtres. Requiert la version de bureau sans bac à sable.",
-  "hostPermissionMacAutomationTitle": "Automatisation des interfaces",
-  "hostPermissionMacAutomationDescription": "Autorise l’IA à lire et à manipuler les interfaces via System Events. Le contrôle à distance de l’écran fonctionne sans cette autorisation. Requiert la version de bureau sans bac à sable.",
-  "hostPermissionLinuxRootTitle": "Compte root ou compte de service",
-  "hostPermissionLinuxRootDescription": "Affiche les droits du compte système de l’hôte. L’élévation des droits est gérée par le système ou l’administrateur du déploiement.",
-  "hostPermissionOhosLocationTitle": "Accès à la position",
-  "hostPermissionOhosLocationDescription": "Permet à l’hôte de lire la position de l’appareil et de détecter les appareils à proximité nécessitant cet accès.",
-  "hostPermissionOhosBluetoothTitle": "Accès au Bluetooth",
-  "hostPermissionOhosBluetoothDescription": "Permet à l’hôte de détecter les appareils Bluetooth classiques et BLE, de s’y connecter et d’échanger des données."
+  "hostPermissionWindowsAdminDescription": "L’autorisation ferme Operit et le redémarre avec les droits administrateur. Si vous annulez, l’application reste ouverte."
 }

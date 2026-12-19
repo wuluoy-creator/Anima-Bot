@@ -1,9 +1,8 @@
 # Edge 在设备空间中的职责
 
-本文定义设备侧 Edge 的职责和与 Core、Host、ToolPkg 的边界。板卡运行与构建见
-[ESP32 固件](../boards/esp32/README.md)，调试命令见
-[ESP32 编辑器](../boards/esp32/editor/README.md)，插件接口见
-[硬件 ToolPkg 接入](../../plugins/docs/edge-plugin-guide.md)。
+本文定义设备侧 Edge 的职责和与 Core、Host、ToolPkg 的边界。运行与构建见
+[Android Edge](../boards/android_phone/README.md)和 [Windows 无屏示例](../boards/headless_sensor/README.md)，
+插件接口见 [硬件 ToolPkg 接入](../../plugins/docs/edge-plugin-guide.md)。
 
 ## 节点形态与权限角色
 
@@ -17,12 +16,12 @@ Edge 是拥有自身原生业务的设备能力节点。固件负责硬件运行
 | --- | --- | --- |
 | 应用组成 | 原生设备应用、Edge Services、共享节点服务与 Host | OperitApplication、Core 路由、业务服务与 Host |
 | 设备配置和自身状态 | 设备应用负责，按需持久保存 | 对应业务 owner 负责 |
-| Agent / ToolPkg 执行 | 当前 ESP32 不提供 | 取决于实际服务和当前授权 |
-| 共享业务副本 | 当前 ESP32 不提供 | 双方具备存储授权且实际提供 Core 存储服务时交换 |
+| Agent / ToolPkg 执行 | 可实现自身 agent；不承担完整 Core 的 ToolPkg 执行 | 取决于实际服务和当前授权 |
+| 共享业务副本 | 不提供 Core 存储服务 | 双方具备存储授权且实际提供 Core 存储服务时交换 |
 
 内置 `edge` 角色具有设备查看和 `runtime.execute`，没有默认 `network.relay` 或
 `storage.provide`。权限本身不会安装 Core。执行目标同时要求 profile 声明 Core
-且具有 `runtime.execute`；当前 ESP32 的 `coreVersion` 为 `None`，不能作为
+且具有 `runtime.execute`；`coreVersion` 为 `None` 的设备不能作为
 `switch_core` 或聊天 Binding 的执行目标。完整 Core 也可以被授予 `edge` 角色。
 
 ## 发现、配对与成员资格
@@ -53,7 +52,7 @@ Edge 和 Core 共享 Peer、Space、路由和权限语义。每个节点根据�
 校验请求；Core 不接管设备的授权，本机审批也由共享 Space 服务执行。
 
 [受限设备的空间与展示链路](core-entry-protocol.md)说明控制状态发布、报文边界、
-聊天展示契约和模拟器限制。设备只保留运行所需的节点状态、原生资源与有界展示窗口。
+聊天展示契约和执行边界。设备只保留运行所需的节点状态、原生资源与有界展示窗口。
 完整聊天、工具参数、工具结果和执行状态留在 Core；投影通过中立契约交换普通展示文字。
 
 ## 代码归属与产品预算
@@ -70,9 +69,7 @@ Edge 和 Core 共享 Peer、Space、路由和权限语义。每个节点根据�
 | 板卡的资源预算、Host、显示与存储载体 | `edge/boards/<product>` |
 | 宿主任务订阅、状态选择、动画素材与抽帧 | `plugins/packages` 中对应 ToolPkg |
 
-共享服务提供可注入的限制，产品装配选择实际预算。ESP32 的物理帧和场景缓存预算
-集中在 `edge/boards/esp32/src/runtime_profile.rs`，真机与模拟器使用同一份配置。
-这些预算不改变其他 Edge 产品使用的共享默认值，也不引入独立的配对或权限规则。
+共享服务提供可注入的限制，产品装配选择物理帧、场景缓存等实际预算，不引入独立的配对或权限规则。
 
 ## 本地数据与配置交换
 
@@ -98,9 +95,8 @@ Edge 可以保存身份、密钥、配对、必要的成员/权限/审批状态�
 - Host 实现平台 I/O、存储、HTTP、显示和调度；共享 Peer runtime 管理认证与连接。
 - 产品装配可向共享 Peer runtime 注入 `PeerLink`，选择本机实际提供的承载。
   默认 `HostPeerLink` 保留全部承载；`StreamHostPeerLink` 复用同一 TCP／串口
-  framing，TCP 使用独立监听端口。ESP32 与模拟器通过板卡 `runtime_profile.rs`
-  选择后者，从二进制中省去未安装的 HTTP／WebSocket／蓝牙 Link 实现。能力声明
-  使用所选 Link 和实际 Host 的交集，产品负责让物理帧上限与 runtime 配置一致。
+  framing，TCP 使用独立监听端口。能力声明使用所选 Link 和实际 Host 的交集，
+  产品负责让物理帧上限与 runtime 配置一致。
 - Edge Services 和固件拥有设备行为；`EdgePeerRouter` 接入共享 runtime，处理本机
   Target 请求及规定的空间控制入口，不承担完整 Core 的 Binding 分派。
 - `operit-edge-contract` 只共享地址和 DTO；`operit-proxy-edge` 封装类型化调用。
@@ -110,19 +106,6 @@ Edge 可以保存身份、密钥、配对、必要的成员/权限/审批状态�
 通道保留标准 Link 的顺序、完成、取消和错误语义。取消等待不代表撤销已提交的硬件
 动作；超时或断线后不得自动重放非幂等动作。不要增加按传输类型分叉的业务协议。
 
-## ESP32 文本与语音职责
-
-ESP32 通过已准入的入口 Core 使用 Binding 路由。Edge 采集并转发文本或 PCM，
-显示 Core 下发的文字，播放 Core 下发的 PCM16 WAV。识别、合成、模型调用、
-上下文、完整历史和插件执行均由 Core 负责。固件不保存模型地址、API Key 或本地对话上下文。
-
-设备只保留当前聊天 ID、有界显示窗口和本次交互状态。新建会话由 Core 确认后切换；
-订阅和发送需等待显式创建确认，不靠读写隐式创建 Binding。设备不提供对话目录、
-历史翻页或插件诊断页面，完整管理留在 Core。
-
-同空间短暂断线保留聊天 ID，入口或认证会话变化后恢复订阅；换空间或显式退出、
-解除配对时清理旧查看状态。恢复显示不自动重放发送、新建聊天或硬件动作。
-
 ## 检查与文档分工
 
 修改空间生命周期时重点验证：审批前后、取消和重启恢复、旧空间退出、隔离/撤销、
@@ -131,10 +114,8 @@ Core 使用路径时验证订阅恢复、迟到结果隔离和非幂等动作不
 
 - 本文维护职责和状态边界。
 - [空间架构](../../docs/core-node-space-binding-architecture.md)维护 CoreNode、Binding 和业务复制。
-- [固件说明](../boards/esp32/README.md)维护板卡限制、构建和设备实现。
-- [编辑器说明](../boards/esp32/editor/README.md)维护本机工具、模拟器和验证入口。
+- [Edge 验收](acceptance.md)维护共享回归和设备验证入口。
 - [插件指南](../../plugins/docs/edge-plugin-guide.md)维护设备协议接入；
   [scene 协议](../../plugins/docs/edge-scene.md)单独维护资源格式与限制。
 
-模拟器和协议测试不证明 ESP32 的无线、驱动、实际堆、NVS 或长期稳定性。硬件验收
-应记录板型、固件、配对与空间状态以及实际覆盖的操作，不把构建或预览成功写成真机通过。
+协议测试不能替代设备实测。验收应记录板型、构建版本、配对与空间状态，以及实际覆盖的操作。

@@ -11,26 +11,15 @@
   "terminalProfileDirectoryHome": "Termux 主目录",
   "terminalProfileDirectoryWorkspace": "工作区（共享存储）",
   "terminalProfileTermuxSetup": "打开 Termux，运行 pkg install --no-install-recommends python。在 ~/.termux/termux.properties 中设置 allow-external-apps = true，运行 termux-reload-settings，再到 Android 设置里允许 Operit 在 Termux 中运行命令。",
-  "terminalImplementationQemu": "QEMU Linux 模拟终端",
-  "terminalImplementationArm64": "Linux ARM64 模拟终端",
   "terminalImplementationSystem": "系统终端",
-  "terminalImplementationBrowser": "浏览器 Linux 虚拟机",
   "terminalInterpreterShell": "Shell 命令行",
-  "terminalBuiltinMacNative": "macOS 本机 {interpreter} 终端",
-  "terminalBuiltinMacSandbox": "macOS 沙箱 {interpreter} 终端",
   "terminalBuiltinAndroidLinux": "Android PRoot Linux Bash 终端",
   "terminalBuiltinAndroidSystem": "Android 系统 Shell 终端",
-  "terminalBuiltinLinux": "Linux 本机 Bash 终端",
   "terminalBuiltinPosix": "POSIX 本机 Bash 终端",
   "terminalBuiltinPrivileged": "系统特权 sh 终端",
   "terminalBuiltinPowerShellDownload": "PowerShell 7 终端",
   "terminalBuiltinPowerShell": "Windows 内置 PowerShell 7 终端",
   "terminalBuiltinWindowsBash": "Windows 内置 Bash 终端",
-  "terminalBuiltinArm64": "Linux ARM64 模拟终端",
-  "terminalBuiltinIosSystem": "iOS 系统 sh 终端",
-  "terminalBuiltinOhosLinux": "OpenHarmony QEMU Linux 模拟终端",
-  "terminalBuiltinOhosSystem": "OpenHarmony 系统 sh 终端",
-  "terminalBuiltinBrowser": "浏览器 Linux 虚拟机终端",
   "terminalProfilesTitle": "终端配置",
   "terminalProfilesDescription": "为当前设备添加终端配置并选择默认项。工作区和 AI 新建的终端会话共用此设置；已有会话继续使用原来的环境。",
   "terminalProfileAdd": "添加终端配置",
@@ -60,7 +49,7 @@
   "terminalProfileMountSource": "宿主目录",
   "terminalProfileMountTarget": "终端内目录",
   "terminalProfileMountPathRequired": "请输入目录路径。",
-  "terminalProfileRootfsHelp": "填写当前设备可访问的、已解压的同架构 Linux 根文件系统绝对路径，例如 Ubuntu。Android 需要包含 /bin/bash，OpenHarmony 需要包含 /bin/sh。留空使用内置环境。",
+  "terminalProfileRootfsHelp": "填写当前设备可访问的、已解压的同架构 Linux 根文件系统绝对路径，例如 Ubuntu。Android 需要包含 /bin/bash。留空使用内置环境。",
   "terminalProfileExecutable": "解释器可执行文件路径",
   "terminalProfileArguments": "启动器参数（JSON 数组）",
   "terminalProfileArgumentsHelp": "例如 [\"--login\"]。启动参数放在应用管理的交互参数之前；设置启动参数时需要填写程序路径。PowerShell 5 和 7 可以分别添加为独立配置。",
@@ -1024,8 +1013,6 @@
   "localModelDescriptionSherpaOnnxVitsZhLl": "本地中文五说话人语音合成。",
   "localModelDescriptionSherpaOnnxMatchaBaker": "本地中文单说话人 Matcha 语音合成。",
   "localModelDescriptionSherpaOnnxKittenNano": "本地英文八说话人 KittenTTS 语音合成。",
-  "localModelDescriptionSherpaOnnxWebParaformer": "浏览器内置的中英 Paraformer 语音识别。",
-  "localModelDescriptionSherpaOnnxWebVitsPiper": "浏览器内置的英文多说话人 VITS 语音合成。",
   "settingsModelProviderTypeMnn": "MNN",
   "settingsModelProviderTypeLlamaCpp": "llama.cpp",
   "settingsModelProviderTypePpinfra": "PPInfra",
@@ -1475,8 +1462,6 @@
   "settingsRuntimeRemoteTitle": "已连接的设备",
   "settingsRuntimeRemoteDescription": "已直接配对的设备。配对负责建立连接，加入设备空间后才会共享数据和路由。",
   "settingsRuntimePairRemote": "连接另一台设备",
-  "settingsRuntimeDiscoveredEdges": "ESP32 设备",
-  "settingsRuntimeEdgeEndpointRequired": "Edge 地址不能为空",
   "settingsRuntimePairingCodeRequired": "请输入配对码",
   "settingsRuntimeNoPairedRemote": "还没有已连接的设备。",
   "settingsRuntimeConnectionInitiatedByOtherDevice": "连接由对方设备发起",
@@ -1522,7 +1507,6 @@
   "settingsRuntimeDeviceInCurrentSpace": "已在当前设备空间",
   "settingsRuntimeDiscoverSpaces": "发现设备空间",
   "settingsRuntimeDiscoverSpacesDescription": "附近设备会按设备空间归并；展开设备空间后，可以选择其中一台设备直接连接。",
-  "settingsRuntimeWebPairDescription": "输入其他设备的地址并确认配对码，让此浏览器作为主动配对方连接。",
   "settingsRuntimeDiscoveredSpaceSummary": "共 {memberCount} 台设备 · 附近可连接 {nearbyCount} 台",
   "@settingsRuntimeDiscoveredSpaceSummary": {
     "placeholders": {
@@ -1566,62 +1550,7 @@
     }
   },
   "settingsRuntimeRemoteInUseDescription": "聊天和工具会在这台已连接设备上运行。",
-  "settingsWebAccessService": "允许访问",
-  "settingsWebAccessServiceDescription": "开启后，浏览器可以通过地址和口令访问这台设备。",
-  "settingsWebAccessEnable": "允许外部访问",
-  "settingsWebAccessPortMode": "端口模式",
-  "settingsWebAccessPortAutomatic": "自动",
-  "settingsWebAccessPortFixed": "固定",
-  "settingsWebAccessPortAutomaticDescription": "端口由系统自动选择，不需要手动配置。",
-  "settingsWebAccessPortFixedDescription": "只使用监听地址中填写的端口。",
-  "settingsWebAccessBindAddress": "监听地址",
-  "settingsWebAccessToken": "访问口令",
-  "settingsWebAccessRotateToken": "更换口令",
-  "settingsWebAccessCopyToken": "复制口令",
-  "settingsWebAccessAccessUrl": "访问地址",
-  "settingsWebAccessLocalUrl": "本机",
-  "settingsWebAccessPairingUrl": "配对地址",
-  "settingsWebAccessPairingUrlLocalOnly": "仅本机可用",
-  "settingsWebAccessPairingUrlUnavailable": "未找到局域网地址",
-  "settingsWebAccessCopyUrl": "复制地址",
-  "settingsWebAccessOpenUrl": "打开地址",
-  "settingsWebAccessRunning": "已开启",
-  "settingsWebAccessStopped": "已关闭",
-  "settingsWebAccessSaved": "访问设置已保存。",
-  "settingsWebAccessTokenCopied": "访问口令已复制。",
-  "settingsWebAccessUrlCopied": "访问地址已复制。",
-  "settingsWebAccessPairedClients": "已授权设备",
-  "settingsWebAccessNoPairedClients": "还没有设备被授权。",
-  "settingsWebAccessPairedDeleted": "已删除授权设备。",
-  "settingsWebAccessPairingRequest": "配对请求",
-  "settingsWebAccessPairingRequestMessage": "配对码：{code}\n设备：{client}",
-  "@settingsWebAccessPairingRequestMessage": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      },
-      "client": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsWebAccessInvalidBindAddress": "绑定地址格式应为 host:port。",
-  "settingsWebAccessStartFailed": "开启访问失败：{error}",
-  "@settingsWebAccessStartFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsWebAccessStopFailed": "关闭访问失败：{error}",
-  "@settingsWebAccessStopFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "runtimeStartupFailed": "运行时启动失败",
   "settingsAppearanceThemeSection": "主题",
   "settingsAppearanceThemeMode": "当前模式",
   "settingsAppearanceThemeSystem": "跟随系统",
@@ -3645,8 +3574,6 @@
   "settingsToolsReadWriteCompact": "读写",
   "settingsToolsFullAccessCompact": "完整",
   "settingsToolsDisabledCompact": "禁用",
-  "settingsToolsSandboxed": "sandbox（已启用 macOS App Sandbox）",
-  "settingsToolsUnsandboxed": "unsandbox（未启用 macOS App Sandbox）",
   "settingsToolsIsolation": "应用运行隔离",
   "settingsToolsRestrictions": "AI 能力限制",
   "settingsToolsConfirmCalls": "工具调用确认",
@@ -4467,7 +4394,6 @@
   "uiThemeGalleryComponentsBuild2": "极简光标",
   "uiThemeGalleryComponentsBuild3": "插件主题包",
   "uiThemeGalleryComponentsBuild4": "导入 .toolpkg",
-  "uiThemeGalleryComponentsBuild6": "主题工坊 ↗",
   "uiThemeGalleryComponentsChildren": "暂未安装插件主题包",
   "uiThemeLivePreviewDialogBuild": "桌面",
   "uiThemeLivePreviewDialogBuild2": "手机",
@@ -4519,14 +4445,6 @@
   "uiDataRescueAppShowProgress9": "正在应用恢复数据",
   "uiDataRescueAppShowProgress10": "正在保留原有数据",
   "uiDataRescueAppShowProgress11": "正在保存备份文件",
-  "uiDataRescueAppShowProgress12": "正在读取所选备份",
-  "uiDataRescueAppShowProgress13": "正在恢复数据库二进制记录",
-  "uiDataRescueAppShowProgress14": "正在读取浏览器数据",
-  "uiDataRescueAppShowProgress15": "正在整理运行数据",
-  "uiDataRescueAppShowProgress16": "正在读取数据库记录",
-  "uiDataRescueAppShowProgress17": "正在检查浏览器恢复数据",
-  "uiDataRescueAppShowProgress18": "正在恢复数据库记录",
-  "uiDataRescueAppShowProgress19": "正在恢复应用设置",
   "uiDataRescueAppShowProgress20": "字节",
   "uiDataRescueAppShowProgress21": "个文件",
   "uiDataRescueAppShowProgress22": "项",
@@ -4611,8 +4529,6 @@
   "uiAppearanceSettingsPanelLabel8": "耗时",
   "uiAppearanceSettingsPanelLabel9": "时间戳",
   "uiAppearanceSettingsPanelLabel10": "自动保存",
-  "uiAppearanceSettingsPanelLabel11": "Theme Studio",
-  "uiAppearanceSettingsPanelChild4": "全色阶与 .toolpkg 主题包工坊",
   "uiAppearanceSettingsPanelLabel12": "点击舞台元素定位调校",
   "uiAppearanceSettingsPanelLabel13": "跟随",
   "uiAppearanceSettingsPanelChild5": "侧栏",
@@ -4787,19 +4703,5 @@
   "drawerDragConversation": "拖动对话",
   "workspaceUserscriptUnnamed": "未命名脚本",
   "hostPermissionWindowsAdminTitle": "管理员权限",
-  "hostPermissionWindowsAdminDescription": "授予后将关闭当前应用，并以管理员身份重新启动；取消授权会保留当前应用。",
-  "hostPermissionAppleNotificationsTitle": "通知",
-  "hostPermissionAppleNotificationsDescription": "允许 Operit 在 AI 回复完成或工具等待批准时发送系统通知。",
-  "hostPermissionMacScreenRecordingTitle": "屏幕录制",
-  "hostPermissionMacScreenRecordingDescription": "允许查看和共享这台 Mac 的屏幕。授权后如系统提示，请退出并重新打开 Operit。",
-  "hostPermissionMacAccessibilityTitle": "辅助功能 / 远程控制",
-  "hostPermissionMacAccessibilityDescription": "允许远端控制这台 Mac 的鼠标和键盘，并读取窗口信息。需要非沙盒桌面版。",
-  "hostPermissionMacAutomationTitle": "应用界面自动化",
-  "hostPermissionMacAutomationDescription": "允许 AI 通过 System Events 读取和操作应用界面。屏幕远控无需此项。需要非沙盒桌面版。",
-  "hostPermissionLinuxRootTitle": "Root / 服务账号",
-  "hostPermissionLinuxRootDescription": "显示 Host 的系统账号权限。提权由系统或部署管理员管理。",
-  "hostPermissionOhosLocationTitle": "定位授权",
-  "hostPermissionOhosLocationDescription": "允许 Host 读取设备位置，并支持依赖位置权限的附近设备发现。",
-  "hostPermissionOhosBluetoothTitle": "蓝牙授权",
-  "hostPermissionOhosBluetoothDescription": "允许 Host 扫描、连接和读写经典蓝牙或 BLE 设备。"
+  "hostPermissionWindowsAdminDescription": "授予后将关闭当前应用，并以管理员身份重新启动；取消授权会保留当前应用。"
 }

@@ -2,13 +2,7 @@
 
 [![Pub](https://img.shields.io/pub/v/desktop_multi_window.svg)](https://pub.dev/packages/desktop_multi_window)
 
-A Flutter plugin to create and manage multiple windows on desktop platforms.
-
-|         |     | 
-|---------|-----|
-| Windows | ✅   | 
-| Linux   | ✅   |  
-| macOS   | ✅   | 
+A Flutter plugin to create and manage multiple windows on Windows.
 
 ## Installation
 
@@ -191,66 +185,6 @@ Edit `windows/runner/flutter_window.cpp`:
 ```
 
 The `RegisterPlugins` function will automatically register all plugins for each new window.
-
-#### macOS
-
-Edit `macos/Runner/MainFlutterWindow.swift`:
-
-1. Add the import at the top of the file:
-
-```diff
- import Cocoa
- import FlutterMacOS
-+import desktop_multi_window
-```
-
-2. Register the callback in the `awakeFromNib()` method:
-
-```diff
-     RegisterGeneratedPlugins(registry: flutterViewController)
-     
-+    FlutterMultiWindowPlugin.setOnWindowCreatedCallback { controller in
-+      // Register the plugin which you want access from other isolate.
-+      RegisterGeneratedPlugins(registry: controller)
-+    }
-+
-     super.awakeFromNib()
-```
-
-The `RegisterGeneratedPlugins` function will automatically register all plugins for each new window.
-
-#### Linux
-
-Edit `linux/my_application.cc`:
-
-1. Add the include at the top of the file:
-
-```diff
- #include "my_application.h"
- 
- #include <flutter_linux/flutter_linux.h>
- #ifdef GDK_WINDOWING_X11
- #include <gdk/gdkx.h>
- #endif
- 
- #include "flutter/generated_plugin_registrant.h"
- 
-+#include "desktop_multi_window/desktop_multi_window_plugin.h"
-```
-
-2. Register the callback in the `my_application_activate()` function:
-
-```diff
-   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
- 
-+  desktop_multi_window_plugin_set_window_created_callback([](FlPluginRegistry* registry){
-+    fl_register_plugins(registry);
-+  });
-+
-   gtk_widget_grab_focus(GTK_WIDGET(view));
-```
-
-The `fl_register_plugins` function will automatically register all plugins for each new window.
 
 ## Integration with window_manager
 

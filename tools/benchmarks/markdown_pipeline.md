@@ -1,9 +1,9 @@
 # Markdown native pipeline benchmark
 
-Run from the repository root on macOS, with the project's Flutter dependencies installed:
+Run from the repository root on Windows, with FVM and the native build dependencies from [BUILDING.md](../../BUILDING.md):
 
 ```sh
-python3 tools/benchmarks/markdown_pipeline.py
+python tools/benchmarks/markdown_pipeline.py
 ```
 
 The runner builds the native fixture in **Rust release** mode and launches the

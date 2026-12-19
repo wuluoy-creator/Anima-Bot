@@ -26,12 +26,12 @@ test('terminal context follows the current Host and selected profiles without ex
   assert.doesNotMatch(first.systemPrompt, /PRIVATE PATH|PowerShell|operitapp|终端目录映射/);
   assert.equal(first.preparedHistory, undefined);
   assert.equal(calls, 1);
-  info = { platform: 'linux', terminal: 'native', terminalType: 'bash', defaultProfileId: 'linux-bash',
-    profiles: [{ id: 'linux-bash', name: 'Linux Bash', terminal: 'native', terminalType: 'bash', available: true }] };
+  info = { platform: 'android', terminal: 'termux', terminalType: 'bash', defaultProfileId: 'termux-bash',
+    profiles: [{ id: 'termux-bash', name: 'Termux Bash', terminal: 'termux', terminalType: 'bash', available: true }] };
   event.eventPayload.useEnglish = true;
   event.eventPayload.metadata = { outputPath: '/operitapp/outputs/family' };
   const second = await main.onEnvironmentPrompt(event);
-  assert.match(second.systemPrompt, /^Coding instructions\n\nHost\n\nTerminal: linux · Linux Bash .*profileId=linux-bash/);
+  assert.match(second.systemPrompt, /^Coding instructions\n\nHost\n\nTerminal: android · Termux Bash .*profileId=termux-bash/);
   assert.match(second.systemPrompt, /`cwd`.*before launch.*Never copy VFS paths into commands or scripts.*`\.\/file.txt`.*`pwd`.*`pathlib\.Path\.cwd\(\)`/);
   assert.doesNotMatch(second.systemPrompt, /PowerShell|Other:|\/operitapp\/workspaces/);
   assert.doesNotMatch(second.systemPrompt, /windows/);

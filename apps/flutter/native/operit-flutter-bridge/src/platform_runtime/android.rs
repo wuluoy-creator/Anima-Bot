@@ -10,13 +10,14 @@ use operit_host_api::HostManager::HostManager;
 use operit_host_api::{HostRuntimeTaskSchedulerHost, SystemOperationHost};
 use operit_link::LinkDeviceInfo;
 
-use super::{install_owner_media, BridgeStartup, StartupMetadata};
+use super::{BridgeStartup, StartupMetadata};
 use operit_runtime::services::OwnerViewHosts::OwnerWebVisitHost as FlutterWebVisitBridge;
 use crate::FlutterOwnerCapabilities::{
     ownerBluetooth, ownerDeviceInfo, ownerFileOpen, ownerFileShare, ownerGetSystemSetting, ownerLocation,
     ownerModifySystemSetting, ownerNotifications, ownerRecognizeText, ownerScreenshot,
     ownerSendNotification, ownerSystemOperation, ownerSystemVideoRead, FlutterSystemBindings,
-    FlutterLocalInferenceHost, FlutterSystemOperationBridge, FlutterTtsSynthesisHost,
+    FlutterAudioPlaybackHost, FlutterLocalInferenceHost, FlutterSystemOperationBridge,
+    FlutterTtsPlaybackHost, FlutterTtsSynthesisHost,
 };
 
 /// Creates Android hosts and binds operations owned by the Flutter application.
@@ -109,7 +110,9 @@ pub(crate) fn create_host_context(startup: &BridgeStartup) -> Result<HostManager
             recognition: Arc::new(|file, language, quality| Box::pin(ownerRecognizeText(file, language, quality))),
         },
     )));
-    Ok(install_owner_media(context, true)
+    Ok(context
+        .withAudioPlaybackHost(Arc::new(FlutterAudioPlaybackHost))
+        .withTtsPlaybackHost(Arc::new(FlutterTtsPlaybackHost))
         .withBluetoothHost(Arc::new(AndroidBluetoothHost::fromController(Arc::new(
             |command, params| Box::pin(ownerBluetooth(command, params)),
         ))))

@@ -18,13 +18,7 @@ class AppVisibilityService extends ValueNotifier<AppVisibility>
   bool _disposed = false;
   int _revision = 0;
 
-  bool get _nativeDesktop =>
-      !kIsWeb &&
-      const [
-        TargetPlatform.macOS,
-        TargetPlatform.windows,
-        TargetPlatform.linux,
-      ].contains(defaultTargetPlatform);
+  bool get _nativeDesktop => defaultTargetPlatform == TargetPlatform.windows;
 
   /// Installs listeners before reading the initial snapshot to avoid a startup gap.
   Future<void> initialize() async {
@@ -61,7 +55,6 @@ class AppVisibilityService extends ValueNotifier<AppVisibility>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (_nativeDesktop) return;
-    // Mobile / OHOS use scene/ability visibility; Web uses document visibility.
     // inactive retains a visible UI while focus moves to a dialog or another view.
     _accept(switch (state) {
       AppLifecycleState.resumed || AppLifecycleState.inactive => true,

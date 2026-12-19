@@ -20,9 +20,5 @@ dev_dependencies:
 flutter:
   plugin:
     platforms:
-      macos:
-        pluginClass: FlutterMultiWindowPlugin
       windows:
-        pluginClass: DesktopMultiWindowPlugin
-      linux:
         pluginClass: DesktopMultiWindowPlugin

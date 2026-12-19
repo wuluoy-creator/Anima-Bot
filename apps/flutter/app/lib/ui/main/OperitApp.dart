@@ -32,7 +32,7 @@ class _OperitAppState extends State<OperitApp> {
       RuntimeBootstrapManager.instance;
   StreamSubscription<Object>? _startupErrorSubscription;
   void Function()? _unregisterComposeWebViewController;
-  String? _startupWebAccessError;
+  String? _startupError;
   bool _lastRuntimeConfigured = false;
   String? _lastActiveIdentityId;
   int _startupRouteEpoch = 0;
@@ -50,7 +50,7 @@ class _OperitAppState extends State<OperitApp> {
     final pendingStartupError = CoreApplicationService.instance
         .consumeStartupError();
     if (pendingStartupError != null) {
-      _startupWebAccessError = pendingStartupError.toString();
+      _startupError = pendingStartupError.toString();
     }
     _unregisterComposeWebViewController = const ComposeWebViewControllerBridge()
         .registerHandler(ComposeDslWebViewHostRegistry.handleControllerCommand);
@@ -91,7 +91,7 @@ class _OperitAppState extends State<OperitApp> {
       return;
     }
     setState(() {
-      _startupWebAccessError = error.toString();
+      _startupError = error.toString();
     });
   }
 
@@ -107,7 +107,7 @@ class _OperitAppState extends State<OperitApp> {
       child: LocalDirectoryPickerHost(
         stringsFor: localDirectoryPickerCopy,
         child: _AppDialogHost(
-          startupWebAccessError: _startupWebAccessError,
+          startupError: _startupError,
           child: AppStartupRouteHost(key: ValueKey<int>(_startupRouteEpoch)),
         ),
       ),
@@ -117,11 +117,11 @@ class _OperitAppState extends State<OperitApp> {
 
 class _AppDialogHost extends StatefulWidget {
   const _AppDialogHost({
-    required this.startupWebAccessError,
+    required this.startupError,
     required this.child,
   });
 
-  final String? startupWebAccessError;
+  final String? startupError;
   final Widget child;
 
   @override
@@ -132,7 +132,7 @@ class _AppDialogHostState extends State<_AppDialogHost> {
   static const GeneratedCoreProxyClients _coreClients =
       GeneratedCoreProxyClients(ProxyCoreRuntimeBridge());
 
-  bool _shownStartupWebAccessError = false;
+  bool _shownStartupError = false;
   final RuntimeBootstrapManager _runtimeManager =
       RuntimeBootstrapManager.instance;
 
@@ -159,24 +159,24 @@ class _AppDialogHostState extends State<_AppDialogHost> {
   @override
   void didUpdateWidget(covariant _AppDialogHost oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.startupWebAccessError != widget.startupWebAccessError) {
-      _shownStartupWebAccessError = false;
-      _showStartupWebAccessError();
+    if (oldWidget.startupError != widget.startupError) {
+      _shownStartupError = false;
+      _showStartupError();
     }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _showStartupWebAccessError();
+    _showStartupError();
   }
 
-  void _showStartupWebAccessError() {
-    final error = widget.startupWebAccessError;
-    if (_shownStartupWebAccessError || error == null) {
+  void _showStartupError() {
+    final error = widget.startupError;
+    if (_shownStartupError || error == null) {
       return;
     }
-    _shownStartupWebAccessError = true;
+    _shownStartupError = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -186,10 +186,8 @@ class _AppDialogHostState extends State<_AppDialogHost> {
         context: context,
         builder: (context) {
           return AlertDialog(
-            title: Text(l10n.settingsWebAccessService),
-            content: SingleChildScrollView(
-              child: SelectableText(l10n.settingsWebAccessStartFailed(error)),
-            ),
+            title: Text(l10n.runtimeStartupFailed),
+            content: SingleChildScrollView(child: SelectableText(error)),
             actions: <Widget>[
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),

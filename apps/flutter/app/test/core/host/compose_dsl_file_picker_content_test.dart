@@ -32,7 +32,7 @@ void main() {
           as Map<String, dynamic>;
 
   test(
-    'iOS selection returns a readable VFS file and bounded content',
+    'File selection returns a readable VFS file and bounded content',
     () async {
       final file = _SelectedImage(selectedFileChunkBytes + 7);
       FileSelectorPlatform.instance = _Selector(file);
@@ -159,7 +159,7 @@ class _SelectedImage extends XFile {
   final bool failRead;
   final ranges = <(int, int)>[];
 
-  /// Supplies iOS display metadata independently of the test runner's path separators.
+  /// Supplies display metadata independently of the test runner's path separators.
   @override
   String get name => 'avatar.png';
 

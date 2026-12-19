@@ -163,7 +163,7 @@ impl FileSystemHost for TestFileSystemHost {
 
     /// Describes the in-memory test host.
     fn environmentDescriptor(&self) -> HostEnvironmentDescriptor {
-        HostEnvironmentDescriptor::linux()
+        HostEnvironmentDescriptor::posix()
     }
 
     /// Inspects the in-memory files and directories.

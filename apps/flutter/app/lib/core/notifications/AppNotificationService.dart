@@ -155,23 +155,6 @@ class AppNotificationService with WidgetsBindingObserver {
       );
       return;
     }
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
-      final snapshot = await _runtimeChannel.invokeMapMethod<String, Object?>(
-        'hostOnboardingPermissionSnapshot',
-        <String, Object?>{'hostId': 'macos'},
-      );
-      final permission = snapshot?['macos.notifications'];
-      if (permission is! Map || permission['status'] is! String) {
-        throw StateError('macOS notification permission snapshot is missing');
-      }
-      if (permission['status'] != 'Satisfied') {
-        ClientLogger.i(
-          'notification suppressed permission=${permission['status']}',
-          tag: _logTag,
-        );
-        return;
-      }
-    }
     await _clients.servicesRuntimeHostInteractionService.sendSystemNotification(
       title: title,
       message: message,
@@ -181,7 +164,7 @@ class AppNotificationService with WidgetsBindingObserver {
 
   /// Returns whether the application currently owns the user's foreground window.
   Future<bool> _isApplicationForeground() async {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+    if (defaultTargetPlatform == TargetPlatform.windows) {
       final isForeground = await _runtimeChannel.invokeMethod<bool>(
         'applicationIsForeground',
       );

@@ -19,9 +19,5 @@ flutter:
       android:
         package: dev.floating_windows
         pluginClass: FloatingWindowsPlugin
-      macos:
-        pluginClass: FloatingWindowsPlugin
       windows:
-        pluginClass: FloatingWindowsPlugin
-      linux:
         pluginClass: FloatingWindowsPlugin

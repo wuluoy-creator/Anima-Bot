@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
 $runtimeDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $downloadsDir = Join-Path $runtimeDir "downloads"
@@ -54,4 +55,7 @@ foreach ($item in $items) {
     }
 
     tar -xf $archivePath -C $sourcesDir
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to extract $($item.Archive)"
+    }
 }

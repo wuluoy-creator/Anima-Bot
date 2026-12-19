@@ -1,7 +1,6 @@
 part of '../floating_windows.dart';
 
-/// Application-scoped surfaces for iOS, Web, OHOS, and compositors that do not
-/// permit global positioning. The capability scope explicitly reports this.
+/// Hosts floating surfaces within the current application's layout.
 class FloatingWindowsHost extends StatefulWidget {
   const FloatingWindowsHost({
     super.key,

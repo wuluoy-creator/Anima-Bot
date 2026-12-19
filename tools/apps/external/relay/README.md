@@ -1,113 +1,78 @@
-# Operit self-hosted relay
+# Operit self-hosted relay for Windows
 
 This is an independent rendezvous, STUN and WebSocket byte relay. It has no CoreNode identity, Space
 membership, business dispatcher, or device pairing credentials. Both devices make
 outbound connections; the receiving device needs no public listening port.
 
-## Native deployment
+## Windows deployment
 
-The relay runs as a standalone executable. It needs no container runtime,
-database, discovery service, or Operit application. Deploy it on a machine that
-both devices can reach: an existing computer, NAS, or server. Purchasing a server
-is optional. A machine behind NAT needs reachable mappings for TCP and UDP port 37197.
-TCP provides rendezvous and relay data; UDP provides STUN address discovery.
+The relay runs as a standalone Windows executable and does not require the Operit application.
+Run it on a Windows machine both devices can reach. A machine behind NAT needs reachable
+mappings for TCP and UDP port 37197. TCP provides rendezvous and relay data; UDP provides STUN
+address discovery.
 
-Build the native executable on a development machine for the deployment OS and
-CPU architecture:
+Build the native executable from the repository root on Windows:
 
 ```text
 cargo build --release --locked --manifest-path tools/apps/external/relay/Cargo.toml
 ```
 
-The output is `tools/apps/external/relay/target/release/operit-relay` on Linux/macOS and
-`tools/apps/external/relay/target/release/operit-relay.exe` on Windows. Copy the executable and
-the relevant files from `tools/apps/external/relay` to the deployment machine. Rust and the
-repository sources are needed for building; running an already built executable
-does not require Rust. A binary must match the target system's architecture and
-runtime libraries.
+The output is `tools/apps/external/relay/target/release/operit-relay.exe`. Copy it and `start.ps1`
+to the deployment machine. Rust and the repository sources are needed for building, not for
+running an already built executable.
 
-Versioned deployment archives are created with the project Python environment:
+To create the versioned Windows x86_64 archive, run this on Windows with the project Python environment:
 
 ```text
 python tools/build_scripts/build_relay.py
 ```
 
-Run this on Windows x86_64 or Linux x86_64. Linux requires the Rust target
-`x86_64-unknown-linux-musl` and produces a static binary. Archives are staged as
-`tools/release/dist/operit2-relay-<platform>-x86_64-<release-version>.zip` (Windows)
-or `.tar.gz` (Linux), using the shared App/CLI release version. Extract the archive
-and follow `START-HERE.txt`; deployment requires no Rust installation. Each archive
-includes the executable, platform deployment scripts, documentation and a build
-manifest. Private server credentials are generated at deployment and are never packaged.
+The archive is staged at `tools/release/dist/operit2-relay-windows-x86_64-<release-version>.zip`
+using the shared App/CLI release version. It contains the executable, launcher, documentation,
+and build manifest. Private server credentials are generated on first launch and are not packaged.
 
-### Linux: install as a systemd service
-
-```sh
-sudo sh tools/apps/external/relay/install.sh ./operit-relay
-```
-
-Keep `install.sh` and `operit-relay.service` in the same directory. The installer
-copies the binary to `/usr/local/bin/operit-relay`, creates a private random
-server access token in `/etc/operit-relay.env`, and starts/enables the systemd
-service. Reinstalling preserves that configuration and key. This mode requires a
-Linux distribution running systemd. Open TCP 37197 in the host firewall and the
-provider's security group, and open UDP 37197 for direct connection discovery.
-
-```sh
-sudo cat /etc/operit-relay.env       # read the address and server access token
-systemctl status operit-relay       # inspect service status
-journalctl -u operit-relay -f        # follow logs
-sudo systemctl restart operit-relay # apply edited environment settings
-sudo systemctl disable --now operit-relay # stop and disable autostart
-```
-
-### Windows: run directly
+### Launch from PowerShell
 
 ```powershell
-.\tools\apps\external\relay\start.ps1 -Binary .\operit-relay.exe
+.\start.ps1 -Binary .\operit-relay.exe
 ```
 
-The launcher creates `tools/apps/external/relay/relay.env` with a private random server access
-token on the first run and reuses it on later starts. Read `OPERIT_RELAY_TOKEN`
+Run this from the extracted archive or the directory containing both files. The launcher creates
+`relay.env` next to `start.ps1` with a private random server access token on the first run and
+reuses it on later starts. Read `OPERIT_RELAY_TOKEN`
 from that file when configuring each device. Keep the launcher window
 open; Ctrl+C stops it. Allow the chosen inbound TCP and UDP ports in Windows Firewall.
 Edit `relay.env` to change its binding, or pass `-BindAddress '127.0.0.1:37197'`
 when first creating it. `-Config` accepts another configuration file location.
 This launcher is a foreground process, not a Windows Service.
 
-### Linux/macOS: run in the foreground
-
-```sh
-export OPERIT_RELAY_BIND=0.0.0.0:37197
-export OPERIT_RELAY_TOKEN="$(openssl rand -hex 32)"
-./operit-relay
-```
-
-Keep the key in your private process/service configuration for later runs.
-`OPERIT_RELAY_TOKEN` is the server access credential and must contain 24–256 bytes.
-No key is hard-coded. Users choose their discovery tokens on devices, not in this file. The default
-binding is `0.0.0.0:37197`. The executable also accepts `OPERIT_RELAY_STUN_BIND`
-(UDP binding, defaults to the TCP binding) and `OPERIT_RELAY_STUN_URLS`
-(comma-separated public `stun:`/`stuns:` URLs, at most four). With no URL override,
-devices use the entered rendezvous hostname and port for UDP STUN. The executable consumes these environment
-variables; the Windows launcher and systemd service load their environment files.
+The launcher loads `OPERIT_RELAY_BIND` (default `0.0.0.0:37197`) and `OPERIT_RELAY_TOKEN`
+(server access, 24–256 bytes) from `relay.env`. It also reads `OPERIT_RELAY_STUN_BIND`
+(UDP binding, defaults to the TCP binding) and `OPERIT_RELAY_STUN_URLS` (up to four comma-separated
+`stun:`/`stuns:` URLs). With no URL override, devices use the rendezvous hostname and port for UDP STUN.
+The executable also accepts these settings directly via its process environment.
 
 `GET /healthz` returns `ok`. The versioned WebSocket endpoint is `/operit/relay/v3`.
 
-### Standalone web console
+### Management API
 
-1. Generate an independent 32-byte random key as 64 lowercase hex digits (`openssl rand -hex 32`). Do **not** reuse or distribute the device token.
-2. Set `OPERIT_RELAY_ADMIN_TOKEN` in `/etc/operit-relay.env`, Windows `relay.env`, or the foreground process environment. Restart the relay. Without this setting the console is disabled. Do not combine it with enterprise `OPERIT_RELAY_GRANTS`.
-3. Set `OPERIT_RELAY_ADMIN_BIND=127.0.0.1:37199` to serve the console on a private loopback-only listener. Restart the service after making both changes. Use `ssh -N -L 127.0.0.1:37199:127.0.0.1:37199 user@server` and open `http://127.0.0.1:37199/admin`. For existing installations that omit the admin bind, admin routes still share the relay listener. In that mode restrict both `/admin` and `/admin/*` to operators behind HTTPS and keep the upstream private.
+Setting `OPERIT_RELAY_ADMIN_TOKEN` in `relay.env` enables the authenticated HTTP API for
+standalone relay mode. Use an independent random token of 64 lowercase hex digits. Keep it
+separate from the server access token and do not distribute it to devices. Requests require
+`Authorization: Bearer <operator-token>`. This API cannot be combined with `OPERIT_RELAY_GRANTS`.
 
-The binary embeds all assets. Authentication stays in page memory until logout or reload.
-Pause rejects new registrations and dials. Discovery, outstanding tickets and existing pipes continue to work. Restarting reopens admission.
+To keep management on a private listener, set `$env:OPERIT_RELAY_ADMIN_BIND = '127.0.0.1:37199'`
+in PowerShell before launching or restarting the relay. The address must be loopback. If unset,
+management shares the relay listener; restrict `/admin/*` to operators and keep it off public ingress.
 
-The dashboard polls authenticated `GET /admin/details` every ten seconds. The original
-`/admin/status` aggregate response is unchanged. Operators see discovery hashes, advertised
-device names and node IDs, TCP peers, session timestamps, modes, typed errors and traffic.
-Behind a proxy the address is the immediate peer. No forwarded headers are trusted.
-The relay has no plaintext discovery names. ICE indicates negotiation, not a confirmed direct connection.
+- `GET /admin/status`: aggregate counts and admission state.
+- `GET /admin/details`: counts, discovery hashes, advertised device names and node IDs, TCP peers,
+  session timestamps, modes, errors, and traffic. Behind a proxy the address is the immediate peer.
+- `PUT /admin/paused/true` and `PUT /admin/paused/false`: pause and resume admission. Pausing rejects
+  new registrations and dials; discovery, outstanding tickets, and existing connections continue.
+  Restarting reopens admission.
+
+ICE indicates negotiation, not a confirmed direct connection.
 
 Only successfully forwarded WebSocket binary payloads count, once per delivery, including
 negotiation bytes. Counters exclude transport overhead, heartbeat, STUN and direct traffic.
@@ -115,7 +80,7 @@ History is process-local: ten minutes of samples, 500 events and completed total
 the 256 most recently closed groups. Global totals survive group eviction. Restart clears all history.
 Events exclude access keys, receiver secrets, tickets and message bodies. When embedding
 the router, serve with `into_make_service_with_connect_info::<std::net::SocketAddr>()`
-for peer addresses and run `sample_traffic()` once for the traffic chart.
+for peer addresses and run `sample_traffic()` once for traffic samples.
 
 ### Server access and user-selected discovery groups
 
@@ -147,10 +112,10 @@ relay.example.com {
 
 Bind the native service to `127.0.0.1:37197` in that setup. Caddy must run on the same host for that upstream. The
 proxy must preserve the WebSocket path and upgrades and permit long connections.
-An HTTPS browser client requires WSS. A bare `IP:port` explicitly selects WS;
-registration credentials sent over WS have no TLS protection.
+Use WSS outside trusted networks. A bare `IP:port` selects WS, which does not provide TLS
+protection for registration credentials.
 
-For the proxy example, add these settings to the service environment file and
+For the proxy example, add these settings to `relay.env` and
 open/forward UDP 37197 directly to the service:
 
 ```text
@@ -177,7 +142,7 @@ Clearing the saved relay address disables discovery and reception. Switching bot
 
 Upgrade service and clients together to v3 and configure a discovery group. Every control request requires both server authorization and an explicit group. Direct v2 QR behavior is unchanged.
 
-Both pairing methods negotiate the same paths on desktop, Android, iOS, OpenHarmony and browser Hosts:
+Both pairing methods negotiate the same paths on Android and Windows:
 
 - With ICE on both ends, the service forwards bounded offers and answers. Devices test local IPv4/IPv6 and STUN candidates concurrently. A reliable ordered SCTP/DTLS DataChannel carries the encrypted Link directly; the relay only handles rendezvous.
 - Without ICE or when direct setup fails (including blocked UDP or restrictive NAT), v3 peers use the WebSocket relay without extra pairing steps. Keep TCP reachable. The service does not install router mappings or predict symmetric NAT ports. Actual direct connection rates depend on the network.
@@ -219,5 +184,8 @@ Both pairing methods negotiate the same paths on desktop, Android, iOS, OpenHarm
   SCTP output to drain before releasing DTLS/ICE sockets, so the final reply is
   not lost by an immediate close.
 
-Local real-socket tests verify direct transport and relay
-selection; deployment-specific Internet success rates require real network testing.
+## Windows verification
+
+From the repository root, run `cargo test --locked --manifest-path tools/apps/external/relay/Cargo.toml`.
+The tests use local sockets to cover relay forwarding, discovery, admission control, telemetry,
+and STUN. Internet connectivity and direct connection rates require testing in the deployment network.

@@ -1,4 +1,4 @@
-// Run: flutter run -d macos -t tool/floating_windows_smoke.dart
+// Run: fvm flutter run -d windows -t tool/floating_windows_smoke.dart
 // Optionally pass --dart-define=OPERIT_DAFEIYU_SPRITE=/absolute/path/idle.webp.
 // Full display geometry: --dart-define=OPERIT_FLOATING_SMOKE_FILL=true.
 // Native target geometry: --dart-define=OPERIT_FLOATING_SMOKE_REGION=true.

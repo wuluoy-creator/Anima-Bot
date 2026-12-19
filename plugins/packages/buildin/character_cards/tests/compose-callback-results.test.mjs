@@ -3,6 +3,7 @@ import { compileComposeModule } from "../../../../../plugins/tools/compile_compo
 import { readSdkScript, wrapComposeScript } from "../../../../tools/compose_scripts.mjs";
 import { productionBootstrap, bootstrapLibrarySource, installTestJavaScriptCompiler } from '../../../../../tools/tests/fixtures/production_bootstrap.mjs';
 import { composeStreamFixture } from '../../../../../tools/tests/support/compose_stream_fixture.mjs';
+import { installNativeHostBindings } from '../../../../../tools/tests/fixtures/native_host_bindings.mjs';
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -53,8 +54,7 @@ function nativeTransport(callbackBody) {
   const terminal = [], intermediate = [], traces = [], pending = new Map();
   const finalResponses = new Map();
   const context=vm.createContext({});
-  vm.runInContext(source('hosts/web/src/javascript_promises.js'),context);
-  const registry=context.__operitHostPromiseRegistry;
+  const registry=installNativeHostBindings(context);
   /** Tracks the native execution owner selected by the production continuation runtime. */
   context.__operitNativeActivateCall = (callId, interrupt) => {
     assert.equal(typeof callId, "string");

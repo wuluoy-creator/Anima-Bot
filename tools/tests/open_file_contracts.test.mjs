@@ -31,45 +31,12 @@ test('Android presents original files or granted SAF documents through read-only
   assert.match(manifest, /OperitOpenFileProvider"[\s\S]*?android:exported="false"[\s\S]*?grantUriPermissions="true"/);
 });
 
-test('iOS uses retained UIKit presentation through the owner bridge rather than spawning open', () => {
-  const assembly = source('apps/flutter/native/operit-flutter-bridge/src/platform_runtime/ios.rs');
-  assert.match(assembly, /IosFileSystemHost::fromFileOpener[\s\S]*?ownerFileOpen/);
-  const swift = source('apps/flutter/app/ios/Runner/AppleRuntimeChannel.swift');
-  for (const api of ['case "ownerFileOpen"', 'UIDocumentInteractionControllerDelegate', 'fileController = controller', 'presentPreview(animated: true)', 'presentOpenInMenu(', 'isReadableFile', 'foregroundActive'])
-    assert.ok(swift.includes(api), api);
-  const rust = source('hosts/apple/src/tools/fs/mod.rs');
-  const open = rust.slice(rust.indexOf('fn openFile'), rust.indexOf('fn shareFile'));
-  assert.match(open, /return opener\(path\)/);
-  assert.match(open, /#\[cfg\(target_os = "macos"\)\][\s\S]*?Command::new\("open"\)/);
-});
-
-test('Web reads bytes in its worker, then routes presentation through the UI module', () => {
-  const bridge = source('apps/flutter/app/web/runtime/src/operit_runtime_bridge.ts');
-  assert.match(bridge, /filePresentation: registerMainHostModule\([\s\S]*?openFile: openBrowserFile/);
-  assert.match(bridge, /openFile\(path: string\): void[\s\S]*?storageHasFile[\s\S]*?storageReadRange\(filePrefix, path, offset, length\)[\s\S]*?host\.filePresentation\.openFile\(path, new Blob\(parts\)\)/);
-  assert.doesNotMatch(bridge, /openFile\(\) \{\}/);
-  assert.ok(source('apps/flutter/app/hook/build.dart').includes("'browser_file_open.js'"));
-});
-
-test('desktop openers use literal paths and OpenHarmony retains its ability owner', () => {
+test('Windows opens files through ShellExecute with literal paths', () => {
   const windows = source('hosts/windows/src/tools/fs/mod.rs');
   const open = windows.slice(windows.indexOf('fn openFile'), windows.indexOf('fn shareFile'));
   assert.match(open, /ShellExecuteW/);
   assert.doesNotMatch(open, /Command::new\("cmd"\)/);
-  assert.match(source('hosts/linux/src/tools/fs/mod.rs'), /Command::new\("xdg-open"\)\.arg\(path\)/);
-  assert.match(
-    source('apps/flutter/native/operit-flutter-bridge/src/platform_runtime/ohos.rs'),
-    /Arc::new\(\|path\| Box::pin\(ownerFileOpen\(path\)\)\)/,
-  );
-  const ohos = source('apps/flutter/app/ohos/entry/src/main/ets/entryability/OperitRuntimeChannel.ets');
-  assert.match(ohos, /private async ownerFileOpen[\s\S]*?ohos\.want\.action\.viewData[\s\S]*?FLAG_AUTH_READ_URI_PERMISSION/);
-  assert.match(ohos, /uniformTypeDescriptor\.getUniformDataTypeByFilenameExtension/);
-  assert.doesNotMatch(ohos, /type:\s*'\*\/\*'/);
-  assert.match(ohos, /new systemShare\.ShareController\(new systemShare\.SharedData\(record\)\)/);
-  assert.doesNotMatch(ohos, /ohos\.want\.action\.sendData|PARAMS_STREAM/);
-  assert.doesNotMatch(ohos, /wantConstant\.Action/);
 });
-
 
 test('opening a file is a presentation side effect, not a write to its read-only mount', () => {
   const executor = source('core/crates/tool/services/src/tools/defaultTool/standard/StandardFileSystemTools.rs');

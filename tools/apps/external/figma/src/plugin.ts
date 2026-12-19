@@ -883,7 +883,7 @@ async function applyTheme(text: string): Promise<void> {
     name: source.name,
     theme,
     warnings: [
-      "主题参数已保存。样式枚举、字体文件和九宫格切片请回 Theme Studio 用 Flutter 检查真实效果。",
+      "主题参数已保存。样式枚举、字体文件和九宫格切片请在 Flutter 应用中核对实际效果。",
     ],
   });
 }

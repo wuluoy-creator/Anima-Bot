@@ -77,8 +77,7 @@ class _ComposeHoverOnly extends StatelessWidget {
     final visible =
         alwaysVisible ||
         _ComposeHoverScope.of(context) ||
-        platform == TargetPlatform.android ||
-        platform == TargetPlatform.iOS;
+        platform == TargetPlatform.android;
     return IgnorePointer(
       ignoring: !visible,
       child: ExcludeSemantics(

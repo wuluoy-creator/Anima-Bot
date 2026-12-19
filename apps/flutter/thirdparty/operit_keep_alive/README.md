@@ -9,12 +9,7 @@
 | 平台 | 行为 | 系统边界 |
 | --- | --- | --- |
 | Windows | 主窗口关闭进入托盘；打开操作恢复原窗口；Explorer 重启后重新注册图标 | 强制结束、注销、关机和睡眠仍由系统控制 |
-| macOS | 主窗口关闭进入菜单栏；保留原 Flutter 引擎；持有 lease 时通过 ProcessInfo activity 防止 App Nap | 系统睡眠、强制退出仍结束或暂停执行 |
-| Linux | GTK 主窗口关闭进入 StatusNotifier 托盘；保留窗口和 application hold；托盘图标使用随应用打包的启动图标 | 需要 libayatana-appindicator3 和提供 StatusNotifier host 的桌面会话；不满足条件时初始化明确失败 |
 | Android | 复用应用声明的 Core 前台服务；服务持有持久通知和 PARTIAL_WAKE_LOCK，AI 工作期间额外挂载 1×1 像素保活悬浮窗 | 通知和悬浮窗需要各自的系统授权；Doze、用户停止前台服务、强行停止和厂商进程策略仍由系统控制 |
-| iOS | 为持有的 lease 请求 UIApplication 有限后台执行预算；到期发送 protectionChanged | 普通应用不能无限运行通用 Core；到期明确报告 unavailable |
-| OHOS | 2-in-1 设备通过 TASK_KEEPING 计算类连续任务和系统通知持有执行保护；接收系统取消事件 | 项目使用 API 18；普通手机/平板的通用计算驻留报告 unavailable，不申请无关任务类型 |
-| Web | 保留统一协议和 lease 计数，明确报告 unavailable | 浏览器可冻结或回收页面；关闭标签页结束本地 Runtime |
 
 `continuous` 表示宿主已提供持续驻留机制，不代表操作系统无法停止进程。
 
@@ -25,7 +20,7 @@
 1. 主窗口入口初始化 `OperitKeepAlive.instance`。
 2. Core 存储配置完成后，`CoreApplicationService` 获取一个 Core 生命周期 lease，覆盖聊天、工作流、事件处理和节点监听。
 3. 主窗口关闭时桌面引擎继续驻留。聊天子窗口和桌面组件不初始化独立托盘。
-4. 桌面端托盘或菜单栏提供“打开”和“退出”；点击“退出”直接结束应用及后台工作，不再二次确认。正常关闭主窗口仍按原有策略驻留后台。
+4. Windows 托盘提供“打开”和“退出”；点击“退出”直接结束应用及后台工作，不再二次确认。正常关闭主窗口仍按原有策略驻留后台。
 5. 宿主保护变化通过 `report` 通知，应用将变化写入 CoreApplication 日志。
 
 当前策略是 **Core 整段运行期间保留保护**，包括没有可见聊天窗口的时段。Android 服务自身也持有原生 Core lease，Flutter Activity/引擎销毁不会释放服务的 CPU 锁；服务销毁会释放锁。此策略会增加电量消耗。
@@ -35,12 +30,6 @@ Android 已有 `OperitCoreService`，其 `onCreate` 调用本包的 `KeepAliveSe
 Android 的 `WorkKeepAliveOverlay` 直接消费 Core 工作快照，在存在未结束工作（含等待确认）时挂载一个 1×1 像素、极低透明度、不接收触摸和焦点的系统悬浮窗。窗口由服务持有，与 Flutter Activity、通知的划除和结果展示计时独立；最后一项工作结束或服务销毁时立即移除。授权使用应用已有的悬浮窗权限引导，从系统设置返回时重新检查权限并同步当前工作，不在任务执行中弹出授权页。缺少权限会记录日志，窗口操作失败通过现有工作错误通道报告。这项保护受 Android 和厂商策略约束，需要真机验证驻留效果。
 
 主应用的空闲驻留通知和通知渠道名称通过 Android `values` / `values-zh` 资源提供英文与中文，服务启动时按系统语言选择。
-
-OHOS EntryAbility 声明 `backgroundModes: ["taskKeeping"]` 和 `ohos.permission.KEEP_BACKGROUND_RUNNING`。通知返回当前实际 Ability。系统取消后台任务时发送 unavailable 事件，保留真实的工作 lease 计数。
-
-iOS 预算到期后保留真实 lease 计数并报告 unavailable，不在后台反复申请预算。用户实际回到前台后才能重新申请。
-
-Linux 构建依赖 Debian/Ubuntu 的 `libayatana-appindicator3-dev`；桌面会话必须实际运行 StatusNotifier host。初始化或关闭检查失败时会报告原始错误，窗口保持可见。Linux 主窗口的关闭策略由本包接管：Flutter 引擎自带的 delete-event 处理器会直接退出整个进程，而 `desktop_multi_window` 只在子窗口上移除它，因此本包在初始化时移除主窗口上的该处理器，再安装托盘策略。
 
 ## 有限任务 API
 
@@ -95,10 +84,7 @@ fvm dart analyze ../thirdparty/operit_keep_alive/lib ../thirdparty/operit_keep_a
 | 宿主 | 工作展示 | 更新所有者 |
 | --- | --- | --- |
 | Android | 使用系统标准通知模板展示 Core 前台任务的阶段、计时、实际步骤进度、多任务计数以及查看和停止操作。Android 16 支持 promoted ongoing 请求 | Rust 直接订阅进程工作流，通过 JNI 发给服务。服务独立于 Flutter 引擎订阅运行 |
-| Windows / macOS / Linux | 托盘或菜单栏中的工作汇总、逐项状态与耗时、查看和停止操作 | 保留的主 Flutter 引擎 |
-| iOS | 已授权的本地工作通知及操作按钮；ActivityKit / Live Activities 未接入 | 受系统执行预算约束的 Flutter 引擎 |
-| OHOS | 已授权的服务信息通知及查看/停止操作；终态通知具有系统删除时间 | Flutter 引擎 |
-| Web | `surface` 为 `none`，不提供系统工作展示 | 页面中的 Flutter 引擎 |
+| Windows | 托盘中的工作汇总、逐项状态与耗时、查看和停止操作 | 保留的主 Flutter 引擎 |
 
 Android 使用 `POST_PROMOTED_NOTIFICATIONS` 和 `android.requestPromotedOngoing` 请求系统展示，实际提升权限通过 `canPostPromotedNotifications()` 查询。系统和厂商决定具体的岛/状态芯片样式。用户关闭某次工作的通知后，该次工作不会反复请求展示。结束后移除停止按钮，结束计时固定，结果展示 60 秒后恢复服务驻留信息。点击通知正文或“打开”按钮进入已结束的工作时，立即消费该条结果，刷新通知也不会重新展示；其他未读结果或仍在进行的工作继续按原有规则展示，没有可展示工作时恢复服务驻留信息。打开仍在运行或等待确认的工作不会隐藏其状态通知。
 

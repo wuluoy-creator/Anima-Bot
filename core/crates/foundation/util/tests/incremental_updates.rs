@@ -49,6 +49,20 @@ fn removeRetainedBase(fixture: &Fixture, release: &ReleaseInfo, current: &str) {
         .unwrap();
 }
 
+#[test]
+fn update_targets_accept_only_native_release_platforms() {
+    use operit_util::GithubReleaseUtil::FullUpdateTarget;
+    for (platform, arch) in [
+        ("linux", "x86_64"), ("macos", "aarch64"), ("ios", "arm64"),
+        ("ohos", "arm64"), ("web", "wasm32"), ("esp32", "2432s028"),
+    ] {
+        assert!(FullUpdateTarget::app(platform, arch).is_err());
+        assert!(FullUpdateTarget::new("cli", platform, arch).is_err());
+    }
+    assert_eq!(FullUpdateTarget::windowsMsi("x86_64").unwrap().assetNameForVersion("2.0.0").unwrap(),
+               "operit2-app-windows-x86_64-2.0.0.msi");
+}
+
 #[tokio::test]
 async fn discovery_selects_full_and_optional_incremental_assets_from_one_release() {
     use operit_util::GithubReleaseUtil::{FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil};
@@ -59,7 +73,7 @@ async fn discovery_selects_full_and_optional_incremental_assets_from_one_release
     let manifest = release.updateManifest.as_ref().unwrap();
     let patch = &release.patchAssetNames[0];
     let (base_url, _) = release.downloadUrl.rsplit_once('/').unwrap();
-    let cli_target = FullUpdateTarget::new("cli", "linux", "x86_64").unwrap();
+    let cli_target = FullUpdateTarget::new("cli", "windows", "x86_64").unwrap();
     let cli_asset = cli_target.assetNameForVersion(&release.version).unwrap();
     let mut bodies = original_http.bodies.clone();
     bodies.insert(
@@ -1027,7 +1041,7 @@ fn local_newer_package_prepares_an_offline_update() {
     );
 }
 
-/// MSI, macOS distributions and compound Linux archives retain their own exact package identities.
+/// Android APK and Windows installers retain their exact package identities.
 #[test]
 fn local_import_supports_native_package_families() {
     use operit_host_api::{AppInstallTiming, ApplicationUpdatePackage, ApplicationUpdateTarget};
@@ -1039,23 +1053,14 @@ fn local_import_supports_native_package_families() {
             &b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"[..],
         ),
         (
-            ApplicationUpdatePackage::MacosPkg {
-                buildType: "unsandbox".into(),
-            },
-            "aarch64",
-            &b"xar!"[..],
+            ApplicationUpdatePackage::AndroidApk,
+            "arm64-v8a",
+            &b"PK\x03\x04"[..],
         ),
         (
-            ApplicationUpdatePackage::MacosPkg {
-                buildType: "sandbox".into(),
-            },
-            "x86_64",
-            &b"xar!"[..],
-        ),
-        (
-            ApplicationUpdatePackage::LinuxTarGz,
+            ApplicationUpdatePackage::WindowsZip,
             "aarch64",
-            &b"\x1f\x8bxx"[..],
+            &b"PK\x03\x04"[..],
         ),
     ] {
         let fixture = Fixture::new();

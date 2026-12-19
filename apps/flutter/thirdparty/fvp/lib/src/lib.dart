@@ -12,14 +12,7 @@ abstract class Libmdk {
     switch (Platform.operatingSystem) {
       case 'windows':
         name = 'mdk.dll';
-      case 'macos':
-        name = 'mdk.framework/mdk';
-      case 'ios':
-        name = 'mdk.framework/mdk';
-      case 'linux':
-        name = 'libmdk.so.0';
       case 'android':
-      case 'ohos':
         name = 'libmdk.so';
       default:
         throw Exception(
@@ -41,11 +34,7 @@ abstract class Libfvp {
     String name;
     if (Platform.isWindows) {
       name = 'fvp.dll';
-    } else if (Platform.isIOS || Platform.isMacOS) {
-      name = 'fvp.framework/fvp';
-    } else if (Platform.isAndroid ||
-        Platform.isLinux ||
-        Platform.operatingSystem == 'ohos') {
+    } else if (Platform.isAndroid) {
       name = 'libfvp.so';
     } else {
       throw Exception(

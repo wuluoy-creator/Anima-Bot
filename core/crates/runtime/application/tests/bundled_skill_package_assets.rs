@@ -107,7 +107,7 @@ fn lightweight_skill_install_and_update_preserve_settings_and_installed_plugins(
     let manager = SkillManager::new(paths, filesystem.clone(), storage);
     assert_eq!(
         support.builtinSkillNames(),
-        &["PackageBuilder", "multi-node-collaboration", "server-connect"]
+        &["PackageBuilder", "multi-node-collaboration"]
     );
     assert!(!manager
         .getBundledExternalSkillCandidates(support.as_ref())
@@ -120,14 +120,11 @@ fn lightweight_skill_install_and_update_preserve_settings_and_installed_plugins(
         );
     let (mut skills, errors) = repository.getAvailableSkillPackagesSnapshot();
     assert!(errors.is_empty(), "{errors:?}");
-    let setup = skills.remove("server-connect").unwrap();
-    assert_eq!(repository.readSkillDisplayName(&setup).unwrap(), "服务器部署与连接");
-    assert!(support.isSkillVisibleToAi(&setup.name));
-    assert!(filesystem.fileExists(&setup.directory.join("scripts/download_cli.py").to_string_lossy()).unwrap().exists);
-    support.setSkillVisibleToAi(&setup.name, false).unwrap();
+    let collaboration = skills.remove("multi-node-collaboration").unwrap();
+    assert!(!support.isSkillVisibleToAi(&collaboration.name));
+    support.setSkillVisibleToAi(&collaboration.name, true).unwrap();
     assert!(manager.ensureBuiltinSkills(support.as_ref()).is_empty());
-    repository.importBundledExternalSkill(&setup.name).unwrap();
-    assert!(!support.isSkillVisibleToAi(&setup.name));
+    assert!(support.isSkillVisibleToAi(&collaboration.name));
     let skill = skills.remove("PackageBuilder").unwrap();
     assert_eq!(skill.name, "PackageBuilder");
     assert_eq!(skill.directory.file_name().unwrap(), "PackageBuilder");

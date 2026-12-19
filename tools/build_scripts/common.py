@@ -5,7 +5,6 @@ import platform
 import shutil
 import subprocess
 import sys
-import tarfile
 from pathlib import Path
 
 from release_artifacts import release_asset_name
@@ -110,26 +109,8 @@ def compress_zip(source_dir: Path, destination: Path) -> None:
             Path(created).unlink(missing_ok=True)
 
 
-def compress_tar_gz(source_dir: Path, destination: Path) -> None:
-    if not source_dir.exists():
-        raise RuntimeError(f"Expected build directory not found: {source_dir}")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    # Stage the archive beside its destination and rename it into place so a
-    # concurrent extraction never reads a half-written file.
-    staging = destination.with_name(f"{destination.name}.{os.getpid()}.partial")
-    try:
-        with tarfile.open(staging, "w:gz") as archive:
-            for child in sorted(source_dir.iterdir(), key=lambda path: path.name):
-                archive.add(child, arcname=child.name)
-        os.replace(staging, destination)
-    finally:
-        staging.unlink(missing_ok=True)
-
-
 def host_platform() -> str:
     name = platform.system().lower()
-    if name == "darwin":
-        return "macos"
     if name == "windows":
         return "windows"
     if name == "linux":
@@ -157,7 +138,6 @@ def prepare_fvm_flutter_sdk() -> None:
     executable = FLUTTER_APP_DIR / ".fvm" / "flutter_sdk" / "bin" / executable_name
     if not executable.is_file():
         raise RuntimeError(f"FVM SDK command not found: {executable}")
-    run([fvm, "flutter", "precache", "--web", "--ohos"], cwd=FLUTTER_APP_DIR)
     _fvm_sdk_prepared = True
 
 
@@ -275,20 +255,9 @@ def prepare_python_command() -> None:
     python = Path(sys.executable)
     if not python.is_file():
         raise RuntimeError(f"Current Python executable is not available: {python}")
-    if host_platform() == "windows":
-        target = REPO_ROOT / ".venv" / "Scripts" / "python.exe"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if python.resolve() != target.resolve():
-            shutil.copy2(python, target)
-    else:
-        target = REPO_ROOT / ".venv" / "bin" / "python"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if python.absolute() == target.absolute():
-            run([str(python), "--version"])
-            return
-        if target.exists() or target.is_symlink():
-            target.unlink()
-        target.symlink_to(python)
+    target = prepared_python_path()
+    if not target.is_file():
+        run([str(python), "-m", "venv", "--without-pip", str(REPO_ROOT / ".venv")])
     run([str(target), "--version"])
 
 
@@ -361,7 +330,7 @@ def verify_cli_plugin_assets(binary_path: Path) -> None:
 
 def generate_dart_proxy_artifacts() -> None:
     manifest = REPO_ROOT / "core" / "crates" / "proxy" / "local" / "Cargo.toml"
-    run(["cargo", "check", "--manifest-path", str(manifest), "--quiet"])
+    run(["cargo", "check", "--locked", "--manifest-path", str(manifest), "--quiet"])
     for path in [
         FLUTTER_APP_DIR / "lib" / "core" / "proxy" / "generated" / "CoreProxyClients.g.dart",
         FLUTTER_APP_DIR / "lib" / "core" / "proxy" / "generated" / "CoreProxyModels.g.dart",

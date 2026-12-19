@@ -3839,19 +3839,9 @@ fn resolveAttachmentPath(filePath: &str) -> Result<PathBuf, String> {
     Ok(PathBuf::from(filePath))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 #[allow(non_snake_case)]
 fn fileUrlToPathBuf(url: &Url) -> Result<PathBuf, ()> {
     url.to_file_path().map_err(|_| ())
-}
-
-#[cfg(target_arch = "wasm32")]
-#[allow(non_snake_case)]
-fn fileUrlToPathBuf(url: &Url) -> Result<PathBuf, ()> {
-    if url.scheme() != "file" {
-        return Err(());
-    }
-    Ok(PathBuf::from(url.path()))
 }
 
 #[allow(non_snake_case)]

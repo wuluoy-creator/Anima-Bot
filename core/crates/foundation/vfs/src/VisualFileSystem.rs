@@ -709,11 +709,16 @@ mod tests {
         files.makeDirectory(workspace, true).unwrap();
         let source = format!("{workspace}/source.txt");
         tools.writeFile(&source, "workspace", false).unwrap();
-        let nativeRoot = files.storageLocations().unwrap().into_iter()
-            .find(|location| location.vfsPath == "/operitapp/data").unwrap().locationVfsPath;
+        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+        let nativeRoot = (HostFileSystemRoots::current() != HostFileSystemRoots::Unsupported).then(|| {
+            files.storageLocations().unwrap().into_iter()
+                .find(|location| location.vfsPath == "/operitapp/data").unwrap().locationVfsPath
+        });
         let storage = Arc::new(NativeRuntimeStorageHost::new(root.clone(), root.join("workspaces")));
         let mount = crate::MountRegistry::MountRegistry::withStorage(storage)
             .register("/virtual/test/folders", "native", root.to_str().unwrap(), "runtime").unwrap();
+        let mountedRoot = mount.vfsPath();
+        let roots = ["/operitapp/data", "/app/data", mountedRoot.as_str()];
         for storagePath in FILE_TOOL_PROTECTED_DIR_PATHS {
             let directory = VisualFileSystem::runtimePath(storagePath).unwrap();
             let relative = crate::VfsPath::relativePath(
@@ -722,7 +727,7 @@ mod tests {
             let protected = format!("{directory}/state");
             files.makeDirectory(&directory, true).unwrap();
             files.writeFile(&protected, "internal", false).unwrap();
-            for base in ["/operitapp/data", "/app/data", nativeRoot.as_str(), &mount.vfsPath()] {
+            for base in roots.into_iter().chain(nativeRoot.as_deref()) {
                 let path = format!("{base}/{relative}/state");
                 assert_eq!(tools.readFile(&path).unwrap(), "internal");
                 assert!(tools.writeFile(&path, "corrupt", false).unwrap_err().contains("protected application data"));
@@ -746,7 +751,7 @@ mod tests {
             files.writeFile(&protected, "app update", false).unwrap();
             assert_eq!(tools.readFile(&protected).unwrap(), "app update");
         }
-        for base in ["/operitapp/data", "/app/data", nativeRoot.as_str(), &mount.vfsPath()] {
+        for base in roots.into_iter().chain(nativeRoot.as_deref()) {
             assert!(tools.deleteFile(base, true).is_err());
             assert!(tools.moveFile(base, &format!("{workspace}/runtime")).is_err());
         }
@@ -859,8 +864,13 @@ mod tests {
             .join("uploads/input.txt")
             .to_string_lossy()
             .into_owned();
-        let path = PathMapper::resolveFileResourcePath(None, &native).unwrap();
-        assert_eq!(vfs.readFile(&path).unwrap(), "through VFS");
+        let path = PathMapper::resolveFileResourcePath(None, &native);
+        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+        if HostFileSystemRoots::current() == HostFileSystemRoots::Unsupported {
+            assert!(path.is_err());
+        } else {
+            assert_eq!(vfs.readFile(&path.unwrap()).unwrap(), "through VFS");
+        }
         assert_eq!(PathMapper::resolveFileResourcePath(None, "/").unwrap(), "/");
         assert!(!vfs.listFiles("/").unwrap().is_empty());
         std::fs::remove_dir_all(root).unwrap();
@@ -953,10 +963,14 @@ mod tests {
             );
             registry.remove(&format!("/virtual/{relative}")).unwrap();
         }
-        assert_eq!(
-            vfs.listFiles("/mnt").unwrap(),
-            vfs.listFiles("/virtual").unwrap()
-        );
+        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+        let legacy = vfs.listFiles("/mnt");
+        let current = vfs.listFiles("/virtual");
+        if HostFileSystemRoots::current() == HostFileSystemRoots::Unsupported {
+            assert!(legacy.is_err() && current.is_err());
+        } else {
+            assert_eq!(legacy.unwrap(), current.unwrap());
+        }
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -1013,6 +1027,7 @@ mod tests {
     }
 
     /// Mounted platform roots resolve through the same VFS surface on their host.
+    #[cfg(any(windows, target_os = "android"))]
     #[test]
     fn fileInfoResolvesThroughTheActiveHostMountRoot() {
         let (vfs, root) = vfs();

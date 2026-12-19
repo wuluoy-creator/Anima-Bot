@@ -27,7 +27,7 @@ the latest published snapshot synchronously. In `2.0.1` those commands return pr
 
 `packages/external/ai_chat_presentation/` provides optional AI Segmented Chat. Users install it from the bundled extensions list, enable the package, and turn it on for individual chats. AI chooses message content and segments while the complete conversation remains in a child chat. It is not installed automatically.
 
-`packages/external/proactive_messages/` provides optional AI proactive messages with per-chat intervals, random delays and trigger probability. It uses the uniform typed `Tools.Chat.scheduleMessage`, `cancelScheduledMessage` and `listScheduledMessages` APIs; persistence, delivery, notifications and iOS resume reconciliation are owned by the host.
+`packages/external/proactive_messages/` provides optional AI proactive messages with per-chat intervals, random delays and trigger probability. It uses the uniform typed `Tools.Chat.scheduleMessage`, `cancelScheduledMessage` and `listScheduledMessages` APIs; persistence, delivery and notifications are owned by the host.
 
 `packages/external/image_workbench/` provides the optional official Image Workbench, available from "more plugins" and disabled by default. It owns the unified image-generation tools and six internal provider adapters.
 
@@ -41,7 +41,6 @@ Bundled Skill sources may include `skill.include.json`. The runtime build script
 
 `skills/buildin/PackageBuilder/` contains the built-in plugin development suite, displayed as “Operit 插件开发套件”. `PackageBuilder` remains its stable skill identity and directory name. It starts hidden from AI; quick plugin creation explicitly enables it. `packages/external/12306.ts` is an optional bundled external plugin, while the built-in `operit_editor` package is enabled by default.
 
-`skills/buildin/server-connect/` provides “服务器部署与连接”. It is installed with the application and starts visible to AI through its `default_visible: true` metadata. It guides SSH installation, verified downloads of the matching official CLI, persistent gateway startup, pairing and admission of the server into the current device space. Updates preserve the user's visibility switch. Its Python downloader only stages a verified binary; the Skill uses existing terminal tools and shared `link` Core commands for installation and network management.
 # Plugin development hot reload
 
 Plugin builds use Corepack 0.34.7 pinned in `tools/package.json`, which supports

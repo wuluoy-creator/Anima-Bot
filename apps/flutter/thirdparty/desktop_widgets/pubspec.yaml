@@ -14,10 +14,6 @@ dependencies:
     path: ../desktop_widgets_platform_interface
   desktop_widgets_windows:
     path: ../desktop_widgets_windows
-  desktop_widgets_macos:
-    path: ../desktop_widgets_macos
-  desktop_widgets_linux:
-    path: ../desktop_widgets_linux
   desktop_widgets_android:
     path: ../desktop_widgets_android
 
@@ -32,7 +28,3 @@ flutter:
         default_package: desktop_widgets_android
       windows:
         default_package: desktop_widgets_windows
-      macos:
-        default_package: desktop_widgets_macos
-      linux:
-        default_package: desktop_widgets_linux

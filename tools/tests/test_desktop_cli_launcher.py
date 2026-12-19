@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 CMAKE = shutil.which("cmake")
 
 
-@unittest.skipUnless(CMAKE, "CMake is required for the native launcher ABI check")
+@unittest.skipUnless(os.name == "nt" and CMAKE, "Windows and CMake are required for the native launcher ABI check")
 class DesktopCliLauncherTests(unittest.TestCase):
     """Check loading, console I/O, arguments, exit codes, aliases, and explicit failures."""
 
@@ -22,18 +22,16 @@ class DesktopCliLauncherTests(unittest.TestCase):
         cls.addClassCleanup(cls.temporary.cleanup)
         cls.root = Path(cls.temporary.name)
         artifacts = cls.root / "artifacts"
-        cls.launcher = artifacts / ("operit2-cli.exe" if os.name == "nt" else "operit2-cli")
-        cls.core = artifacts / ("operit-core.exe" if os.name == "nt" else "operit-core")
-        cls.library = artifacts / ("abi_fixture.dll" if os.name == "nt" else "libabi_fixture.so")
+        cls.launcher = artifacts / "operit2-cli.exe"
+        cls.core = artifacts / "operit-core.exe"
+        cls.library = artifacts / "abi_fixture.dll"
         (cls.root / "CMakeLists.txt").write_text(f'''
 cmake_minimum_required(VERSION 3.14)
 project(desktop_cli_abi_test LANGUAGES CXX)
 add_subdirectory("{REPO_ROOT.as_posix()}/hosts/desktop-cli-launcher" launcher)
 add_library(abi_fixture SHARED "{REPO_ROOT.as_posix()}/tools/tests/fixtures/desktop_cli_runtime.cpp")
 target_compile_features(abi_fixture PRIVATE cxx_std_17)
-if(WIN32)
-  target_link_libraries(abi_fixture PRIVATE shell32)
-endif()
+target_link_libraries(abi_fixture PRIVATE shell32)
 set_target_properties(operit2-cli operit-core abi_fixture PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "{artifacts.as_posix()}/$<0:>"
   LIBRARY_OUTPUT_DIRECTORY "{artifacts.as_posix()}/$<0:>")
@@ -51,11 +49,10 @@ set_target_properties(operit2-cli operit-core abi_fixture PROPERTIES
         self.directory = Path(self.case.name)
         self.app = self.directory / "App with spaces 中文"
         self.app.mkdir()
-        self.executable = self.app / ("operit2-cli.exe" if os.name == "nt" else "operit2-cli")
+        self.executable = self.app / "operit2-cli.exe"
         shutil.copy2(self.launcher, self.executable)
         self.executable.with_suffix(".runtime").write_text(".\n", encoding="utf-8")
-        self.runtime = self.app / ("operit_flutter_bridge.dll" if os.name == "nt" else "lib/liboperit_flutter_bridge.so")
-        self.runtime.parent.mkdir(parents=True, exist_ok=True)
+        self.runtime = self.app / "operit_flutter_bridge.dll"
         shutil.copy2(self.library, self.runtime)
         self.core_executable = self.app / self.core.name
         shutil.copy2(self.core, self.core_executable)
@@ -80,7 +77,7 @@ set_target_properties(operit2-cli operit-core abi_fixture PROPERTIES
     # Installed operit2 and operit commands bind the original App without copying its Core.
     def test_installed_aliases_use_original_app(self):
         for name in ("operit2", "operit"):
-            executable = self.directory / (name + (".exe" if os.name == "nt" else ""))
+            executable = self.directory / (name + ".exe")
             shutil.copy2(self.launcher, executable)
             executable.with_suffix(".runtime").write_text(str(self.app), encoding="utf-8")
             result = self.invoke(executable)

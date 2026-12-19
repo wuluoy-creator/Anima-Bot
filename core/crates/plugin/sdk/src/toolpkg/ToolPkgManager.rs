@@ -1381,7 +1381,7 @@ mod tests {
 
         /// Returns the test environment descriptor.
         fn environmentDescriptor(&self) -> HostEnvironmentDescriptor {
-            HostEnvironmentDescriptor::linux()
+            HostEnvironmentDescriptor::posix()
         }
 
         /// Rejects path validation.

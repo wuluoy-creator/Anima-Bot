@@ -386,7 +386,7 @@ class TopBarCapsuleResolver {
       );
     }
     if (snapshot.routeStatus?.ownerIsLocal == true) {
-      return l10n.settingsWebAccessLocalUrl;
+      return l10n.workspaceThisDevice;
     }
     return null;
   }
@@ -465,7 +465,7 @@ String shortDeviceLabel(
   required bool isLocal,
   required AppLocalizations l10n,
 }) {
-  if (isLocal) return l10n.settingsWebAccessLocalUrl;
+  if (isLocal) return l10n.workspaceThisDevice;
   final trimmed = device.deviceName.trim();
   if (trimmed.isEmpty) return device.platform;
   final firstWord = trimmed.split(RegExp(r'\s+')).first;

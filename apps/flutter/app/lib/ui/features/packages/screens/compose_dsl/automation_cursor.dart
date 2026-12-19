@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// A single native gesture. Only targets cross the plugin boundary, never frames.
@@ -21,8 +20,7 @@ class ComposeAutomationCursor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mac = defaultTargetPlatform == TargetPlatform.macOS;
-    final density = mac ? 1.0 : View.of(context).devicePixelRatio;
+    final density = View.of(context).devicePixelRatio;
     final reduced = MediaQuery.disableAnimationsOf(context);
     return IgnorePointer(
       child: LayoutBuilder(
@@ -32,13 +30,7 @@ class ComposeAutomationCursor extends StatelessWidget {
           Offset project(Offset p) {
             if (input == null) return p / density;
             final scale = size.width / input.width;
-            // AppKit's preview crops the title bar, keeping the bottom aligned.
-            return Offset(
-              p.dx * scale,
-              mac
-                  ? size.height - (input.height - p.dy) * scale
-                  : p.dy * size.height / input.height,
-            );
+            return Offset(p.dx * scale, p.dy * size.height / input.height);
           }
 
           if (target == null || size.isEmpty || !size.isFinite) {

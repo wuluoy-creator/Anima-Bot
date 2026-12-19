@@ -10,8 +10,8 @@ use operit_tools::tools::AIToolHandler::AIToolHandler;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-#[path = "../../../../../edge/boards/esp32/src/device_speech.rs"]
-mod device_speech;
+mod fixture;
+use fixture::SpeechDevice;
 
 #[derive(Default)]
 pub(super) struct SpeechHttp {
@@ -80,7 +80,7 @@ fn profile(nodeId: String) -> operit_store::CoreSpaceStore::CoreSpaceDeviceProfi
         nodeId,
         displayName: "Speech device".into(),
         userName: String::new(),
-        platform: "esp32".into(),
+        platform: "android".into(),
         model: "test".into(),
         coreVersion: None,
         pairingIncarnation: None,
@@ -150,7 +150,7 @@ pub(super) async fn verify(
     .unwrap();
     space.initialize(profile(id.clone())).unwrap();
     edge_router.installSpace(space.clone()).unwrap();
-    let speech = device_speech::DeviceSpeech::default();
+    let speech = SpeechDevice::default();
     let (output, input) = speech.handlers();
     edge_router
         .install(Arc::new(
@@ -210,9 +210,10 @@ pub(super) async fn verify(
         .js_execution_provider()
         .create_execution_engine(Arc::new(handler.clone()))
         .unwrap();
-    let processor = include_str!(
-        "../../../../../plugins/packages/examples/device_speech_processor/dist/processor.js"
-    );
+    let packageSource = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../plugins/packages/examples/device_speech_processor");
+    let processor = std::fs::read_to_string(packageSource.join("dist/processor.js"))
+        .expect("Build device_speech_processor with tsc -p plugins/packages/examples/device_speech_processor/tsconfig.json");
     let script = format!(
         r#"{processor}
 exports.run=async function(params) {{
@@ -252,9 +253,7 @@ exports.run=async function(params) {{
         .await
         .unwrap();
         tokio::time::sleep(std::time::Duration::from_millis(1250)).await;
-        speech.beginRecognition().unwrap();
-        speech.appendPcm(vec![0, 128, 255, 127]).await.unwrap();
-        speech.finishRecognition().await.unwrap();
+        speech.recognize(vec![0, 128, 255, 127]).await;
         tokio::time::timeout(std::time::Duration::from_secs(10), async {
             while speech.snapshot()["phase"] != 0 {
                 tokio::time::sleep(std::time::Duration::from_millis(10)).await;
@@ -268,7 +267,7 @@ exports.run=async function(params) {{
             "{:?}",
             speech.snapshot()
         );
-        speech.synthesize("read the device reply".into()).unwrap();
+        speech.synthesize("read the device reply").await;
         let mut bytes = Vec::new();
         tokio::time::timeout(std::time::Duration::from_secs(10), async {
             loop {
@@ -308,24 +307,27 @@ exports.run=async function(params) {{
         .any(|b| b == b"read the device reply"));
     drop(requests);
     drop(engine);
-    verify_package(handler, root, &speech, &id, http).await;
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        while speech.snapshot()["ready"] == true {
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+    }).await.unwrap();
+    verify_package(handler, &packageSource, &speech, &id, http).await;
     edge_peer.stop().await.unwrap();
     peer.stop().await.unwrap();
 }
 
 async fn verify_package(
     handler: &AIToolHandler,
-    root: &Path,
-    speech: &device_speech::DeviceSpeech,
+    packageSource: &Path,
+    speech: &SpeechDevice,
     node: &str,
     http: Arc<SpeechHttp>,
 ) {
     use operit_tools::ToolExecutionManager::{AITool, ToolParameter};
     use std::io::Write;
-    let package = root.join("speech-processor.toolpkg");
-    let mut archive = zip::ZipWriter::new(std::fs::File::create(&package).unwrap());
-    let source = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../plugins/packages/examples/device_speech_processor");
+    let package = "/operitapp/data/speech-processor.toolpkg";
+    let mut archive = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     for file in [
         "manifest.json",
         "dist/main.js",
@@ -336,14 +338,15 @@ async fn verify_package(
             .start_file(file, zip::write::SimpleFileOptions::default())
             .unwrap();
         archive
-            .write_all(&std::fs::read(source.join(file)).unwrap())
+            .write_all(&std::fs::read(packageSource.join(file)).unwrap())
             .unwrap();
     }
-    archive.finish().unwrap();
+    let bytes = archive.finish().unwrap().into_inner();
+    handler.getContext().vfs().unwrap().writeFileBytes(package, &bytes).unwrap();
     let manager = handler.getOrCreatePackageManager();
     operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager::reloadRegistry(manager.clone()).await.unwrap();
     let imported = manager.lock().unwrap()
-        .addPackageFileFromExternalStorageResult(&package.to_string_lossy());
+        .addPackageFileFromExternalStorageResult(package);
     imported.await.unwrap();
     let enabled = manager.lock().unwrap().enableToolPkgContainer("com.operit.device_speech_processor");
     let enabled = enabled.await;
@@ -366,9 +369,7 @@ async fn verify_package(
     })
     .await
     .unwrap();
-    speech.beginRecognition().unwrap();
-    speech.appendPcm(vec![0, 128, 255, 127]).await.unwrap();
-    speech.finishRecognition().await.unwrap();
+    speech.recognize(vec![0, 128, 255, 127]).await;
     tokio::time::timeout(std::time::Duration::from_secs(5), async {
         while speech.snapshot()["phase"] != 0 {
             tokio::time::sleep(std::time::Duration::from_millis(10)).await;
@@ -382,9 +383,7 @@ async fn verify_package(
         "{:?}",
         speech.snapshot()
     );
-    speech
-        .synthesize("packaged processor playback".into())
-        .unwrap();
+    speech.synthesize("packaged processor playback").await;
     let mut audio = Vec::new();
     tokio::time::timeout(std::time::Duration::from_secs(5), async {
         loop {
@@ -407,9 +406,7 @@ async fn verify_package(
         (0..9000).map(|i| (i % 256) as u8).collect::<Vec<_>>()
     );
     http.failStt.store(true, Ordering::Relaxed);
-    speech.beginRecognition().unwrap();
-    speech.appendPcm(vec![0, 128, 255, 127]).await.unwrap();
-    speech.finishRecognition().await.unwrap();
+    speech.recognize(vec![0, 128, 255, 127]).await;
     tokio::time::timeout(std::time::Duration::from_secs(5), async {
         while speech.snapshot()["phase"] != 0 {
             tokio::time::sleep(std::time::Duration::from_millis(10)).await;
@@ -419,7 +416,7 @@ async fn verify_package(
     .unwrap();
     assert!(speech.snapshot()["error"].as_str().unwrap().contains("503"));
     http.failTts.store(true, Ordering::Relaxed);
-    speech.synthesize("failed synthesis".into()).unwrap();
+    speech.synthesize("failed synthesis").await;
     tokio::time::timeout(std::time::Duration::from_secs(5), async {
         while speech.snapshot()["phase"] != 0 {
             tokio::time::sleep(std::time::Duration::from_millis(10)).await;

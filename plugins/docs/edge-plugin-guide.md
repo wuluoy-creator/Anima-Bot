@@ -60,11 +60,9 @@ Call 和通道打开沿用插件拦截、共享路由、当前成员资格和 Ne
 需要送到其他端点的数据才使用现有 Stream / ReverseStream；厂商协议决定事件内容。
 配置和资源保存到设备后，关闭、禁用或卸载配置器不会停止设备行为。
 
-## 硬件配置示例
+## 场景配置
 
-`com.operit.edge_pixel_pet` 是设备配置器。它查询 `edge.scene` 能力，校验并上传素材，然后保存设备显示配置。公开工具是 `inspect`、`apply_configuration`、`clear_configuration`。点击和动画由设备本地处理。
-
-原生配置操作也可通过 `Tools.device(nodeId).Edge.execute({target:'edge.scene', method:'config.read'}, {v:1})` 调用。协议和资源格式见 [edge-scene.md](edge-scene.md)。
+提供 `edge.scene` 的设备可通过 `Tools.device(nodeId).Edge.execute({target:'edge.scene', method:'config.read'}, {v:1})` 调用。协议和资源格式见 [edge-scene.md](edge-scene.md)。
 
 ## 宿主语音处理
 

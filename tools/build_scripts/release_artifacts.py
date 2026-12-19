@@ -14,26 +14,13 @@ RELEASE_MANIFESTS = (
 )
 RELEASE_TARGETS = (
     ("app", "windows", "x86_64", "msi"),
-    ("app", "linux", "x86_64", "tar.gz"),
-    ("app", "linux", "aarch64", "tar.gz"),
-    ("app", "macos", "universal", "zip"),
-    ("app", "macos", "universal", "dmg"),
-    ("app", "ios", "arm64", "zip"),
     ("app", "android", "arm64-v8a", "apk"),
     ("app", "android", "armeabi-v7a", "apk"),
     ("app", "android", "x86_64", "apk"),
     ("module", "android", "arm64-v8a", "zip"),
-    ("app", "ohos", "arm64", "hap"),
     ("cli", "windows", "x86_64", "zip"),
     ("cli", "windows", "aarch64", "zip"),
-    ("cli", "linux", "x86_64", "tar.gz"),
-    ("cli", "linux", "aarch64", "tar.gz"),
-    ("cli", "macos", "x86_64", "tar.gz"),
-    ("cli", "macos", "aarch64", "tar.gz"),
-    ("app", "macos", "universal", "pkg"),
-    ("firmware", "esp32", "2432s028", "zip"),
     ("relay", "windows", "x86_64", "zip"),
-    ("relay", "linux", "x86_64", "tar.gz"),
 )
 RELEASE_VERSION_PATTERN = re.compile(
     r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
@@ -60,30 +47,16 @@ def release_version() -> str:
     return versions[0]
 
 
-# Builds a versioned release filename without changing compound extensions.
-def release_asset_name(product: str, platform: str, arch: str, extension: str, build_type: str | None = None) -> str:
-    for value in (product, platform, arch):
-        if re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", value) is None:
-            raise ValueError(f"Invalid release target component: {value!r}")
-    if extension not in ("apk", "hap", "zip", "tar.gz", "pkg", "ipa", "msi", "dmg"):
-        raise ValueError(f"Unsupported release extension: {extension}")
-    if product == "app" and platform == "macos":
-        build_type = build_type or "sandbox"
-        if build_type not in ("sandbox", "unsandbox"):
-            raise ValueError(f"Unsupported macOS build type: {build_type}")
-    elif build_type is not None:
-        raise ValueError("Build types apply only to macOS App packages")
-    suffix = f"-{build_type}" if build_type else ""
-    return f"operit2-{product}-{platform}-{arch}{suffix}-{release_version()}.{extension}"
+# Only x64 Windows MSI files are published; the packager can also create a local ARM64 installer.
+def release_asset_name(product: str, platform: str, arch: str, extension: str) -> str:
+    target = (product, platform, arch, extension)
+    if target not in RELEASE_TARGETS and target != ("app", "windows", "aarch64", "msi"):
+        raise ValueError(f"Unsupported release target: {target}")
+    return f"operit2-{product}-{platform}-{arch}-{release_version()}.{extension}"
 
 
-# Returns the exact filenames accepted for the current release across all targets.
 def release_asset_names() -> frozenset[str]:
-    return frozenset(
-        release_asset_name(product, platform, arch, extension, build_type)
-        for product, platform, arch, extension in RELEASE_TARGETS
-        for build_type in (("sandbox", "unsandbox") if (product, platform) == ("app", "macos") else (None,))
-    )
+    return frozenset(release_asset_name(*target) for target in RELEASE_TARGETS)
 
 
 # Rejects outdated filenames and unrelated files before publishing release assets.

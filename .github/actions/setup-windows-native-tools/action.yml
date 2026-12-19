@@ -1,0 +1,68 @@
+name: Set up Windows native build tools
+description: Install plugin build tools and the pinned native bindgen toolchain.
+
+runs:
+  using: composite
+  steps:
+    - name: Install Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: plugins/tools/package-lock.json
+
+    - name: Install TypeScript for plugins
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        npm.cmd install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
+        & ./.ci-tools/typescript/node_modules/.bin/tsc.cmd --version
+
+    - name: Check native build prerequisites
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        cmake --version
+        if (-not (Get-Command perl -ErrorAction SilentlyContinue)) {
+          $gitTools = 'C:/Program Files/Git/usr/bin'
+          & (Join-Path $gitTools 'perl.exe') --version
+          $gitTools >> $env:GITHUB_PATH
+        }
+
+    - name: Cache Emscripten and libclang
+      uses: actions/cache@v4
+      with:
+        path: |
+          .ci-tools/emsdk
+          target/operit-build-tools/libclang.runtime.win-x64.21.1.8
+        key: windows-2025-${{ runner.arch }}-native-tools-emsdk4.0.10-clang21.1.8
+
+    - name: Install Emscripten for USearch
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        $version = '4.0.10'
+        if (-not (Test-Path -LiteralPath '.ci-tools/emsdk/emsdk.py')) {
+          git clone --quiet --depth 1 --branch $version https://github.com/emscripten-core/emsdk.git .ci-tools/emsdk
+          python .ci-tools/emsdk/emsdk.py install $version
+        }
+        python .ci-tools/emsdk/emsdk.py activate $version
+        python .ci-tools/emsdk/upstream/emscripten/em++.py --version
+
+    - name: Install native bindgen libclang
+      shell: pwsh
+      run: |
+        $version = '21.1.8'
+        $tools = Join-Path $env:GITHUB_WORKSPACE 'target/operit-build-tools'
+        $package = Join-Path $tools "libclang.runtime.win-x64.$version"
+        $native = Join-Path $package 'runtimes/win-x64/native'
+        if (-not (Test-Path -LiteralPath (Join-Path $native 'libclang.dll'))) {
+          $archive = Join-Path $env:RUNNER_TEMP "libclang.runtime.win-x64.$version.zip"
+          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/libclang.runtime.win-x64/$version" -OutFile $archive
+          Expand-Archive -LiteralPath $archive -DestinationPath $package
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $native 'libclang.dll'))) {
+          throw 'Pinned libclang package did not contain libclang.dll'
+        }
+        "LIBCLANG_PATH=$native" >> $env:GITHUB_ENV
+        "OPERIT_LIBCLANG_DIR=$native" >> $env:GITHUB_ENV

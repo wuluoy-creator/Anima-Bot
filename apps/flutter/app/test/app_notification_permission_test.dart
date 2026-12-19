@@ -17,27 +17,17 @@ void main() {
   const channel = MethodChannel('operit/runtime');
   late _NotificationBridge bridge;
   late AppNotificationService service;
-  late List<MethodCall> platformCalls;
-  var status = 'Missing';
+  var isForeground = false;
 
   setUpAll(ClientLogger.initialize);
 
-  setUp(() async {
-    await ClientLogger.clear();
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    status = 'Missing';
-    platformCalls = [];
+  setUp(() {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    isForeground = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-          platformCalls.add(call);
-          expectSync(call.method, 'hostOnboardingPermissionSnapshot');
-          expectSync(call.arguments, {'hostId': 'macos'});
-          return {
-            'macos.notifications': {
-              'id': 'macos.notifications',
-              'status': status,
-            },
-          };
+          expectSync(call.method, 'applicationIsForeground');
+          return isForeground;
         });
     bridge = _NotificationBridge();
     service = AppNotificationService(clients: GeneratedCoreProxyClients(bridge))
@@ -53,33 +43,16 @@ void main() {
         .setMockMethodCallHandler(channel, null);
   });
 
-  test('missing permission skips delivery and consumes the event', () async {
-    await bridge.notify('denied');
-
-    expect(platformCalls, hasLength(1));
-    expect(bridge.sent, isEmpty);
-    expect(bridge.acknowledged, ['denied']);
-    expect(await ClientLogger.readText(), isNot(contains('delivery failed')));
+  test('background notifications preserve content and chat activation', () async {
+    await bridge.notify('background');
+    expect(bridge.sent, [
+      {'title': 'Operit', 'message': 'Reply ready', 'chatId': 'chat-1'},
+    ]);
+    expect(bridge.acknowledged, ['background']);
   });
 
-  test(
-    'authorized notification preserves content and chat activation',
-    () async {
-      status = 'Satisfied';
-      await bridge.notify('granted');
-
-      expect(platformCalls, hasLength(1));
-      expect(bridge.sent, [
-        {'title': 'Operit', 'message': 'Reply ready', 'chatId': 'chat-1'},
-      ]);
-      expect(bridge.acknowledged, ['granted']);
-    },
-  );
-
   test('completed replies get a localized title suffix', () async {
-    status = 'Satisfied';
     await bridge.notify('completed', notificationType: 'ai_message_completed');
-
     expect(bridge.sent, [
       {
         'title': 'Operit · Completed',
@@ -89,60 +62,33 @@ void main() {
     ]);
   });
 
-  test(
-    'permission changes take effect without restarting the service',
-    () async {
-      await bridge.notify('before-grant');
-      status = 'Satisfied';
-      await bridge.notify('after-grant');
-      status = 'Missing';
-      await bridge.notify('after-revoke');
-
-      expect(platformCalls, hasLength(3));
-      expect(bridge.sent, hasLength(1));
-      expect(bridge.acknowledged, [
-        'before-grant',
-        'after-grant',
-        'after-revoke',
-      ]);
-    },
-  );
-
-  test(
-    'foreground events need neither permission checks nor delivery',
-    () async {
-      service.didChangeAppLifecycleState(AppLifecycleState.resumed);
-      await bridge.notify('foreground');
-
-      expect(platformCalls, isEmpty);
-      expect(bridge.sent, isEmpty);
-      expect(bridge.acknowledged, ['foreground']);
-    },
-  );
-
-  test('other hosts keep their existing notification delivery', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    await bridge.notify('linux');
-
-    expect(platformCalls, isEmpty);
-    expect(bridge.sent, hasLength(1));
-    expect(bridge.acknowledged, ['linux']);
+  test('Android does not deliver events in the foreground', () async {
+    service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await bridge.notify('foreground');
+    expect(bridge.sent, isEmpty);
+    expect(bridge.acknowledged, ['foreground']);
   });
 
-  test(
-    'replayed pending events share one notification and acknowledgement',
-    () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-      bridge.sendGate = Completer<void>();
-      final done = bridge.notify('replayed');
-      bridge.events.add(bridge.lastEvent!);
-      await Future<void>.delayed(Duration.zero);
-      expect(bridge.sent, hasLength(1));
-      bridge.sendGate!.complete();
-      await done;
-      expect(bridge.acknowledged, ['replayed']);
-    },
-  );
+  test('Windows uses the native foreground state', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    isForeground = true;
+    await bridge.notify('foreground');
+    isForeground = false;
+    await bridge.notify('background');
+    expect(bridge.sent, hasLength(1));
+    expect(bridge.acknowledged, ['foreground', 'background']);
+  });
+
+  test('replayed pending events share one notification and acknowledgement', () async {
+    bridge.sendGate = Completer<void>();
+    final done = bridge.notify('replayed');
+    bridge.events.add(bridge.lastEvent!);
+    await Future<void>.delayed(Duration.zero);
+    expect(bridge.sent, hasLength(1));
+    bridge.sendGate!.complete();
+    await done;
+    expect(bridge.acknowledged, ['replayed']);
+  });
 }
 
 class _NotificationBridge extends OperitRuntimeBridge {

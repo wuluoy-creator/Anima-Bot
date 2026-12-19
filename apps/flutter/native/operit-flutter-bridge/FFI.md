@@ -7,7 +7,7 @@ not `6` before binding session pointers or function addresses.
 
 ## Connection and platform ownership
 
-Each Flutter isolate lazily calls `connectCoreFfi` on the `operit/runtime`
+The native bridge supports Android and Windows. Each Flutter isolate lazily calls `connectCoreFfi` on the `operit/runtime`
 platform channel. The host initializes its existing runtime and returns the JSON
 descriptor from `operit_flutter_bridge_ffi_connect`:
 
@@ -36,7 +36,7 @@ are separate checks.
 The platform channel owns connection bootstrap, storage configuration,
 application lifecycle, notifications, and system capabilities. Android JNI owns
 Java host APIs and connection bootstrap. Ordinary Core calls and streams use the
-FFI session. Browser Core calls use the JS/WASM transport described below.
+FFI session.
 
 ## Request allocation and submission
 
@@ -186,7 +186,7 @@ panics reach the stream listener. Cancellation releases the connection-owned
 watch. Push items carry increasing sequence numbers; duplicate push IDs and
 invalid sequences are rejected.
 
-## Lifecycle and browser boundary
+## Lifecycle
 
 Runtime handles use `Arc` ownership. Each session retains the host-owned runtime,
 owns its watch and push registrations, and has a dedicated Dart receive port.
@@ -194,25 +194,20 @@ owns its watch and push registrations, and has a dedicated Dart receive port.
 retain their own references. Dart registers a `NativeFinalizer` and supports
 explicit closure. Closing one connection does not cancel another's watches.
 
-Web uses `WebWasmCoreProxy`, JS interop, the Runtime Worker, and Rust WASM. It
-shares the Core request/result/watch protocol, while `CoreLinkMessage.toBytes()`
-materializes portable inline MessagePack binary values. Native shared pointers
-and ABI-v6 port envelopes remain within the native host boundary.
-
 ## Host and bridge ownership
 
 | Module | Responsibility |
 | --- | --- |
 | `BridgeRuntime` | One local Core lifecycle, permission requester, and runtime-owned scheduler |
-| `BridgeTransport` | Shared push registration, sequence validation, browser watch opening, cancellation, and registration generations |
+| `BridgeTransport` | Push registration, sequence validation, watch opening, cancellation, and registration generations |
 | `BridgeCodec` | Compact requests, standard Link results, shared binary capture, and event frames |
 | `OwnerBrowserHosts` / `OwnerViewHosts` | Browser automation, browser sessions, web visits, and Compose owner boundaries |
 | `FlutterOwnerCapabilities` | Typed media, inference, system, and terminal host adapters |
 | `PlatformRuntimeFactory` | Common startup pipeline without target selection |
 | `platform_runtime/*` | Platform host assembly selected at the host boundary |
-| `PlatformRuntimeExecution` | Native lifecycle/owner-event scheduling and browser Promise execution |
+| `PlatformRuntimeExecution` | Native lifecycle and owner-event scheduling |
 | `PlatformRuntimeAbi` | ABI module selection |
-| `BridgeExports` | Runtime lifecycle, host exports, and browser ABI |
+| `BridgeExports` | Runtime lifecycle and host exports |
 | `FfiTransport` | Exclusive native Core ABI-v6 session, dispatch, and port delivery |
 | `AndroidJni` | Android host integration and connection bootstrap |
 
@@ -225,7 +220,7 @@ Each connection uses the scheduler installed on its Core host manager.
 Architecture contracts can be checked without building the application:
 
 ```powershell
-node --test tools/tests/flutter_bridge_architecture.test.mjs tools/tests/android_runtime_contracts.test.mjs tools/tests/web_runtime_events.test.mjs
+node --test tools/tests/flutter_bridge_architecture.test.mjs tools/tests/android_runtime_contracts.test.mjs
 ```
 
 From `apps/flutter/app`, use FVM for Dart and Flutter checks:
@@ -242,7 +237,7 @@ integration testing of the production library with each platform host.
 
 ## Stream ownership and scheduling
 
-Each native or browser connection owns one stream coordinator. Multiple push and
+Each native connection owns one stream coordinator. Multiple push and
 watch IDs share its command channel (capacity 64). Each push preserves FIFO with
 a bounded queue (capacity 16), and watches share an outbox (capacity 64). Source
 opening, delivery, cancellation and ID reuse are owned by this coordinator.
@@ -252,8 +247,7 @@ A close identifies both the subscription ID and its opening request generation.
 It cancels pending source creation and blocked delivery immediately. A stale close
 cannot remove a newer registration with the same ID. Native delivery batches
 multiple subscriptions in one VM message; binary attachment tables belong to
-individual frames. Browser delivery carries the same nine-byte kind/correlation
-header, with explicit watch value, error and close frames.
+individual frames.
 
 The Host owns process-wide worker allocation. Cooperative I/O and timers remain
 separate from synchronous blocking work. Native HTTP and WebSocket futures share

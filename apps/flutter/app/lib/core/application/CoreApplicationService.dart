@@ -201,33 +201,14 @@ class CoreApplicationService with WidgetsBindingObserver {
   }
 
   /// Returns the stable runtime platform identifier for this Flutter process.
-  RuntimeEventPlatform get _runtimeEventPlatform {
-    if (kIsWeb) {
-      return RuntimeEventPlatform.web;
-    }
-    final platform = defaultTargetPlatform;
-    if (platform.name == 'ohos') {
-      return RuntimeEventPlatform.ohos;
-    }
-    if (platform == TargetPlatform.android) {
-      return RuntimeEventPlatform.android;
-    }
-    if (platform == TargetPlatform.iOS) {
-      return RuntimeEventPlatform.ios;
-    }
-    if (platform == TargetPlatform.linux) {
-      return RuntimeEventPlatform.linux;
-    }
-    if (platform == TargetPlatform.macOS) {
-      return RuntimeEventPlatform.macos;
-    }
-    if (platform == TargetPlatform.windows) {
-      return RuntimeEventPlatform.windows;
-    }
-    throw UnsupportedError(
-      'Runtime events are not supported on ${platform.name}',
-    );
-  }
+  RuntimeEventPlatform get _runtimeEventPlatform =>
+      switch (defaultTargetPlatform) {
+        TargetPlatform.android => RuntimeEventPlatform.android,
+        TargetPlatform.windows => RuntimeEventPlatform.windows,
+        final platform => throw UnsupportedError(
+          'Runtime events are not supported on ${platform.name}',
+        ),
+      };
 
   /// Starts Core services when runtime configuration becomes usable.
   void _handleRuntimeBootstrapChanged() {

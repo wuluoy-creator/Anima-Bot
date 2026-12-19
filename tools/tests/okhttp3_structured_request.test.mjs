@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { installHostSnapshot } from './fixtures/native_host_bindings.mjs';
 
-/** Runs the real bridge, web snapshot wiring and OkHttp3 wrapper in one sandbox. */
+/** Runs the real SDK bridge and OkHttp3 wrapper in one sandbox. */
 function runtime(native = {}) {
   const requests = [];
   const context = vm.createContext({
@@ -21,7 +22,7 @@ function runtime(native = {}) {
       });
     },
   });
-  vm.runInContext(readFileSync(new URL('../../hosts/web/src/javascript_promises.js', import.meta.url), 'utf8'), context);
+  installHostSnapshot(context);
   vm.runInContext(readFileSync(new URL('../../core/crates/plugin/sdk/src/JsExecutionRuntimeBridge.script.js', import.meta.url), 'utf8'), context);
   vm.runInContext(readFileSync(new URL('../../core/crates/plugin/javascript-bridge/src/javascript/OkHttp3.script.js', import.meta.url), 'utf8'), context);
   return { context, requests };

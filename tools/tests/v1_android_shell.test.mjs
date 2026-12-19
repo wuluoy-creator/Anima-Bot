@@ -99,7 +99,7 @@ test('invalid arguments and non-Android calls fail before admission; v2 cannot r
   for (const value of ['null', '42', '""', '"  "', '"a\\0b"']) {
     await assert.rejects(h.run(`Tools.System.shell(${value})`), /nonblank command/);
   }
-  h.context.state = 'linux';
+  h.context.state = 'windows';
   await assert.rejects(h.run('Tools.System.shell("echo ok")'), /requires Android/);
   h.run('var retainedShell = Tools.System.shell');
   h.context.version = '2.0.0';

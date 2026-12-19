@@ -4,22 +4,20 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 publish = false
+autotests = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[patch.crates-io]
-# Restrict WebRTC interface discovery to Unix APIs supported by OpenHarmony.
-webrtc-util = { path = "../../../../core/thirdparty/webrtc-util" }
+[[test]]
+name = "runtime_storage_ownership"
+path = "tests/runtime_storage_ownership.rs"
 
 [features]
 android-module-app = []
 desktop-cli = ["dep:operit-cli"]
 
-[target.'cfg(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))'.dependencies]
-operit-cli = { path = "../../../cli", default-features = false, optional = true }
-
-[dependencies]
+[target.'cfg(any(windows, target_os = "android"))'.dependencies]
 operit-vfs = { version = "0.1.0", path = "../../../../core/crates/foundation/vfs" }
 operit-data-rescue = { path = "../../../../core/crates/persistence/rescue" }
 operit-core-application = { path = "../../../../core/crates/application/core" }
@@ -37,14 +35,12 @@ serde = { version = "1", features = ["derive"] }
 serde_bytes = "0.11"
 serde_json = "1"
 base64 = "0.22"
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 operit-host-local-inference = { path = "../../../../hosts/common/operit-host-local-inference" }
 operit-host-data-rescue = { path = "../../../../hosts/common/operit-host-data-rescue" }
-operit-host-native-common = { path = "../../../../hosts/common/operit-host-native-common", features = ["gateway-client"] }
+# Android and Windows support package TLS profiles.
+operit-host-native-common = { path = "../../../../hosts/common/operit-host-native-common", features = ["gateway-client", "tls-profiles"] }
 operit-host-native-filesystem = { path = "../../../../hosts/common/operit-host-native-filesystem" }
 axum = { version = "0.7", features = ["ws"] }
-futures-util = "0.3"
 operit-node-runtime = { path = "../../../../core/crates/node/runtime" }
 operit-host-native-storage = { path = "../../../../hosts/common/operit-host-native-storage" }
 hmac = "0.12"
@@ -56,40 +52,15 @@ mdns-sd = "0.12"
 uuid = { version = "1", features = ["v4"] }
 x25519-dalek = { version = "2", features = ["static_secrets"] }
 
-# Desktop and Android runtimes present TLS profiles for packages that declare them (BoringSSL:
-# cmake, libclang and Perl; on x86_64 Windows NASM, on Android the NDK toolchain Gradle passes).
-[target.'cfg(any(windows, all(target_os = "linux", not(target_env = "ohos")), target_os = "macos"))'.dependencies]
-operit-host-native-common = { path = "../../../../hosts/common/operit-host-native-common", features = ["tls-profiles"] }
-
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"
 libc = "0.2"
 fs2 = "0.4"
 operit-host-android-native = { path = "../../../../hosts/android" }
-operit-host-native-common = { path = "../../../../hosts/common/operit-host-native-common", features = ["tls-profiles"] }
 
 [target.'cfg(windows)'.dependencies]
+operit-cli = { path = "../../../cli", default-features = false, optional = true }
 operit-host-windows-native = { path = "../../../../hosts/windows", features = ["daemon"] }
-
-[target.'cfg(all(target_os = "linux", not(target_env = "ohos")))'.dependencies]
-operit-host-linux-native = { path = "../../../../hosts/linux", features = ["daemon"] }
-
-[target.'cfg(target_env = "ohos")'.dependencies]
-operit-host-ohos-native = { path = "../../../../hosts/ohos" }
-
-[target.'cfg(target_os = "ios")'.dependencies]
-operit-host-ios-native = { path = "../../../../hosts/ios" }
-
-[target.'cfg(target_os = "macos")'.dependencies]
-operit-host-macos-native = { path = "../../../../hosts/macos", features = ["arm64-runtime", "daemon"] }
-
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-console_error_panic_hook = "0.1"
-js-sys = "0.3"
-operit-host-web = { path = "../../../../hosts/web" }
-wasm-bindgen = "0.2"
-wasm-bindgen-futures = "0.4"
-tokio = { version = "1", default-features = false, features = ["macros", "sync"] }
 
 [profile.dev]
 debug = 1

@@ -331,9 +331,7 @@ impl AudioPlaybackHost for FlutterAudioPlaybackHost {
 }
 
 /// Implements speech playback without parsing a second command protocol inside Rust.
-pub(crate) struct FlutterTtsPlaybackHost {
-    pub systemSpeech: bool,
-}
+pub(crate) struct FlutterTtsPlaybackHost;
 
 impl FlutterTtsPlaybackHost {
     /// Sends one speech operation with its exact typed payload.
@@ -364,9 +362,8 @@ impl FlutterTtsPlaybackHost {
 
 #[operit_host_api::async_trait]
 impl TtsPlaybackHost for FlutterTtsPlaybackHost {
-    /// Reports the system speech capability selected during host assembly.
     fn supportsSystemSpeech(&self) -> bool {
-        self.systemSpeech
+        true
     }
     /// Plays an explicit speech audio file.
     async fn playAudio(&self, path: &str) -> HostResult<TtsPlaybackStatus> {
@@ -376,11 +373,7 @@ impl TtsPlaybackHost for FlutterTtsPlaybackHost {
             ..Self::control("play")
         }).await
     }
-    /// Speaks an explicit request only when the selected owner supports system speech.
     async fn speakText(&self, request: TtsPlaybackRequest) -> HostResult<TtsPlaybackStatus> {
-        if !self.systemSpeech {
-            return Err(HostError::new("This owner does not expose system speech"));
-        }
         Self::send(RuntimeHostInteractionTtsPlaybackPayload {
             command: "speak".to_string(),
             audioPath: None,

@@ -1,18 +1,14 @@
 import { compileComposeModule } from "../../../../../plugins/tools/compile_compose_module.mjs";
+import { installNativeHostBindings } from '../../../../../tools/tests/fixtures/native_host_bindings.mjs';
 import { productionBootstrap, bootstrapLibrarySource, installTestJavaScriptCompiler } from '../../../../../tools/tests/fixtures/production_bootstrap.mjs';
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
-const root = new URL("../../../../../", import.meta.url);
 const require = createRequire(import.meta.url);
 const { buildSync } = require("esbuild");
-
-/** Reads the exact production source used by the native JavaScript execution boundary. */
-export function nativeToolSource(relative) { return readFileSync(new URL(relative, root), "utf8").replaceAll("\r\n", "\n"); }
 
 /** Bundles the current plugin module for the actual native module factory, not a replacement tool implementation. */
 export function toolModuleScript(relative) {
@@ -50,8 +46,7 @@ export function createNativeToolRuntime(globals, dispatchIpc, dispatchTool) {
   const terminal = [], pending = new Map(), detached = new Set();
   let nextCall = 0;
   const context=vm.createContext({...globals});
-  vm.runInContext(nativeToolSource('hosts/web/src/javascript_promises.js'),context);
-  const registry=context.__operitHostPromiseRegistry;
+  const registry=installNativeHostBindings(context);
   /** Tracks the native execution owner selected by the production continuation runtime. */
   context.__operitNativeActivateCall = (callId, interrupt) => {
     assert.equal(typeof callId, "string");

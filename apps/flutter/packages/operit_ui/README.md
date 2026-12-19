@@ -1,6 +1,6 @@
 # operit_ui
 
-Shared Flutter UI components, appearance models, and asset/font preparation extracted from the Operit2 application. Both the application and the Theme Studio preview use these components. The package has no dependency on Core, Host, filesystem, HTTP, `operit2`, or native build hooks.
+Shared Flutter UI components, appearance models, and asset/font preparation extracted from the Operit2 application. The package has no dependency on Core, Host, filesystem, HTTP, `operit2`, or native build hooks.
 
 ## Included Capabilities
 
@@ -14,7 +14,7 @@ Shared Flutter UI components, appearance models, and asset/font preparation extr
   - `buildOperitThemeData`, `ThemeRenderRoot`, `ThemeBackgroundLayer`, `ThemeGlassSurface`.
   - `BubbleImageStyle`, `NineSliceBubbleSurface`, `BubbleSurface`.
   - `ChatInputSurface`, `ThemeComposerChrome`, `ThemeTopBarChrome`, `ThemeDrawerChrome`, `ThemeHistoryChrome`, `ThemeDesktopSidebarSurface`.
-  - `ThemeClientScene` (`client-shell-v7`, shared by client full-scene preview and Web Theme Studio) and `ThemeSurfaceProbe` (`surfaces-v1`).
+  - `ThemeClientScene` (`client-shell-v7`, used by the client full-scene preview) and `ThemeSurfaceProbe` (`surfaces-v1`).
 
 The liquid material is a Flutter shader port of `FletchMcKee/liquid` **1.1.1**, also used by the Compose application in `prog/assistance`. It preserves the upstream rounded-rectangle SDF, analytical normals, spherical lens profile, cubic RGB dispersion, saturation/contrast operations, and directional edge light. The optical normal-field corner radii cover the refraction band to prevent diagonal creases in small-corner bubbles; the visible shape keeps its configured corner radii. Source samples remain clear; the material does not apply spatial blur. The upstream Apache-2.0 license and attribution ship in `assets/licenses/liquid/`.
 

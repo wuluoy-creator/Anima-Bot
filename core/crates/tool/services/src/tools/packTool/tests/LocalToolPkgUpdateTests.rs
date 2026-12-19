@@ -360,7 +360,7 @@ impl LocalUpdateFixture {
             fileSystemHost: Some(filesystem.clone()), httpHost: Some(Arc::new(RejectingHttpHost)),
             systemOperationHost: Some(Arc::new(LanguageHost)),
             hostRuntimeTaskSchedulerHost: Some(scheduler.clone()), hostJavaScriptRuntimeHost: Some(javascript),
-            hostEnvironment: HostEnvironmentDescriptor::linux(), ..Default::default()
+            hostEnvironment: HostEnvironmentDescriptor::posix(), ..Default::default()
         }, ToolRuntimeDependencies::new(Arc::new(TestPackageRuntimeSupport { builtin, bundled }), provider.clone()));
         let manager = handler.getOrCreatePackageManager();
         assert!(manager.lock().unwrap().claimInitialPackageRegistryLoad().unwrap());
@@ -647,7 +647,6 @@ impl ToolRuntimeSupport for TestPackageRuntimeSupport {
     fn createChatRuntime<'a>(&'a self, setAsCurrentChat: bool, sourceChatId: Option<String>, parentChatId: Option<String>, input: Option<serde_json::Value>) -> ToolRuntimeSupportFuture<'a, Result<String, String>> { panic!("Unexpected runtime service: createChatRuntime") }
     fn listScheduledChatMessages<'a>(&'a self, owner: &'a str)
         -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>> { panic!("Unexpected scheduled chat runtime access") }
-    fn setScheduledChatForeground(&self, _: bool) {}
     fn deliverPreparedChatMessage<'a>(&'a self, request: operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
         -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>> { panic!("Unexpected prepared chat runtime access") }
     fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: operit_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)

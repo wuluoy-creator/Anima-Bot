@@ -19,7 +19,7 @@ use operit_providers::chat::EnhancedAIService::{EnhancedAIService, SendMessageCa
 use crate::core::chat::AIMessageManager::AIMessageManager;
 use serde::{Deserialize, Serialize};
 use std::sync::{
-    atomic::{AtomicBool, AtomicI64, Ordering},
+    atomic::{AtomicI64, Ordering},
     Arc,
 };
 
@@ -60,8 +60,6 @@ struct Entry {
     notificationError: Option<String>,
     error: Option<String>,
     #[serde(default)]
-    retryAt: i64,
-    #[serde(default)]
     prepared: Option<PreparedReply>,
 }
 /// Stores the genuine generated message and the context on which it depends.
@@ -98,7 +96,6 @@ impl Entry {
 pub struct PreparedChatDeliveryService {
     queue: tokio::sync::Mutex<()>,
     preparationQueue: tokio::sync::Mutex<()>,
-    foreground: AtomicBool,
     nextContextCheck: AtomicI64,
 }
 impl Default for PreparedChatDeliveryService {
@@ -106,7 +103,6 @@ impl Default for PreparedChatDeliveryService {
         Self {
             queue: tokio::sync::Mutex::new(()),
             preparationQueue: tokio::sync::Mutex::new(()),
-            foreground: AtomicBool::new(true),
             nextContextCheck: AtomicI64::new(0),
         }
     }
@@ -121,9 +117,6 @@ impl PreparedChatDeliveryService {
         message
     }
 
-    pub fn setForeground(&self, foreground: bool) {
-        self.foreground.store(foreground, Ordering::SeqCst);
-    }
     fn storage(host: &HostManager) -> Result<Arc<dyn RuntimeStorageHost>, String> {
         host.runtimeStorageHost
             .clone()
@@ -181,7 +174,7 @@ impl PreparedChatDeliveryService {
     ) -> Result<ChatScheduleMessageResultData, String> {
         requireOwner(owner)?;
         let _preparation = self.preparationQueue.lock().await;
-        let mut guard = self.queue.lock().await;
+        let guard = self.queue.lock().await;
         let storage = Self::storage(host)?;
         let mut entries = Self::load(storage.as_ref())?;
         if let Some(entry) = entries
@@ -217,7 +210,7 @@ impl PreparedChatDeliveryService {
         let entry = Entry {
             owner: owner.into(), request: request.clone(), status: "preparing".into(),
             cancelling: false, invalidated: false, notificationAttempted: false,
-            notificationRegistered: false, error: None, retryAt: 0, prepared: None,
+            notificationRegistered: false, error: None, prepared: None,
             notificationError: None,
         };
         entries.push(entry);
@@ -247,7 +240,7 @@ impl PreparedChatDeliveryService {
             }
             None => None,
         }) }.await;
-        guard = self.queue.lock().await;
+        let _guard = self.queue.lock().await;
         entries = Self::load(storage.as_ref())?;
         let index = entries.iter().position(|entry| entry.owner == owner && entry.request.id == request.id)
             .ok_or("Scheduled preparation receipt disappeared")?;
@@ -259,26 +252,6 @@ impl PreparedChatDeliveryService {
         }
         entries[index] = entry.clone();
         Self::save(storage.as_ref(), &entries)?;
-        if entry.status == "failed" { return Ok(ChatScheduleMessageResultData { message: entry.receipt() }); }
-        #[cfg(target_os = "ios")]
-        {
-            // Persist the identity before asking iOS. Unknown results can safely retry the same ID.
-            entry.notificationAttempted = true;
-            entries[index] = entry.clone();
-            Self::save(storage.as_ref(), &entries)?;
-            match nativeNotification("schedule_notification", &entry).await {
-                Ok(()) => { entry.notificationRegistered = true; entry.notificationError = None; }
-                Err(error) => {
-                    entry.notificationError = Some(error.clone());
-                    entry.retryAt = currentTimeMillis() + 60000;
-                    entries[index] = entry;
-                    Self::save(storage.as_ref(), &entries)?;
-                    return Err(error);
-                }
-            }
-            entries[index] = entry.clone();
-            Self::save(storage.as_ref(), &entries)?;
-        }
         Ok(ChatScheduleMessageResultData {
             message: entry.receipt(),
         })
@@ -299,9 +272,6 @@ impl PreparedChatDeliveryService {
             .position(|e| e.owner == owner && e.request.id == id)
         {
             if matches!(entries[index].status.as_str(), "scheduled" | "preparing") {
-                entries[index].cancelling = true;
-                Self::save(storage.as_ref(), &entries)?;
-                Self::cancelNative(&entries[index]).await?;
                 entries[index].status = "cancelled".into();
                 entries[index].cancelling = false;
                 entries[index].error = None;
@@ -312,14 +282,6 @@ impl PreparedChatDeliveryService {
             id,
             cancelled: true,
         })
-    }
-    async fn cancelNative(entry: &Entry) -> Result<(), String> {
-        #[cfg(target_os = "ios")]
-        if entry.notificationAttempted {
-            nativeNotification("cancel_scheduled_notification", entry).await?;
-        }
-        let _ = entry;
-        Ok(())
     }
     pub async fn list(
         &self,
@@ -343,9 +305,6 @@ impl PreparedChatDeliveryService {
         host: &HostManager,
         holder: &Arc<tokio::sync::Mutex<ChatRuntimeHolder>>,
     ) -> Result<(), String> {
-        if cfg!(target_os = "ios") && !self.foreground.load(Ordering::SeqCst) {
-            return Ok(());
-        }
         let _guard = self.queue.lock().await;
         let storage = Self::storage(host)?;
         let mut entries = Self::load(storage.as_ref())?;
@@ -363,20 +322,9 @@ impl PreparedChatDeliveryService {
                 continue;
             }
             if entries[index].cancelling {
-                if entries[index].retryAt > now {
-                    continue;
-                }
-                match Self::cancelNative(&entries[index]).await {
-                    Ok(()) => {
-                        entries[index].status = if entries[index].invalidated { "invalidated" } else { "cancelled" }.into();
-                        entries[index].cancelling = false;
-                        if !entries[index].invalidated { entries[index].error = None; }
-                    }
-                    Err(error) => {
-                        entries[index].error = Some(error);
-                        entries[index].retryAt = now + 60000;
-                    }
-                }
+                entries[index].status = if entries[index].invalidated { "invalidated" } else { "cancelled" }.into();
+                entries[index].cancelling = false;
+                if !entries[index].invalidated { entries[index].error = None; }
                 Self::save(storage.as_ref(), &entries)?;
                 continue;
             }
@@ -389,7 +337,6 @@ impl PreparedChatDeliveryService {
                 .chatExists(entries[index].request.chatId.clone())
                 .map_err(|error| error.to_string())?;
             if !exists {
-                Self::cancelNative(&entries[index]).await?;
                 entries[index].status = "failed".into();
                 entries[index].error =
                     Some("Scheduled message target chat no longer exists".into());
@@ -428,49 +375,25 @@ impl PreparedChatDeliveryService {
                     Err(error) => Some(error.clone()),
                 };
                 if let Some(error) = error {
-                    entries[index].cancelling = true;
+                    entries[index].status = "invalidated".into();
                     entries[index].invalidated = true;
                     entries[index].error = Some(error);
-                    Self::save(storage.as_ref(), &entries)?;
-                    Self::cancelNative(&entries[index]).await?;
-                    entries[index].status = "invalidated".into();
-                    entries[index].cancelling = false;
                     Self::save(storage.as_ref(), &entries)?;
                     continue;
                 }
             }
             if entries[index].request.timestamp > now {
-                #[cfg(target_os = "ios")]
-                if !entries[index].notificationRegistered
-                    && entries[index].retryAt <= now
-                    && self.foreground.load(Ordering::SeqCst)
-                {
-                    entries[index].notificationAttempted = true;
-                    Self::save(storage.as_ref(), &entries)?;
-                    match nativeNotification("schedule_notification", &entries[index]).await {
-                        Ok(()) => {
-                            entries[index].notificationRegistered = true;
-                            entries[index].notificationError = None;
-                        }
-                        Err(error) => {
-                            entries[index].notificationError = Some(error);
-                            entries[index].retryAt = now + 60000;
-                        }
-                    }
-                    Self::save(storage.as_ref(), &entries)?;
-                }
                 continue;
             }
             let request = entries[index].request.clone();
-            if !cfg!(target_os = "ios")
-                && (now - request.timestamp > 86_400_000
-                    || entries.iter().any(|e| {
-                        e.status == "scheduled"
-                            && !e.cancelling
-                            && e.request.chatId == request.chatId
-                            && e.request.timestamp > request.timestamp
-                            && e.request.timestamp <= now
-                    }))
+            if now - request.timestamp > 86_400_000
+                || entries.iter().any(|e| {
+                    e.status == "scheduled"
+                        && !e.cancelling
+                        && e.request.chatId == request.chatId
+                        && e.request.timestamp > request.timestamp
+                        && e.request.timestamp <= now
+                })
             {
                 entries[index].status = "skipped".into();
                 entries[index].error = Some(
@@ -500,8 +423,7 @@ impl PreparedChatDeliveryService {
                 Ok(duplicate) => {
                     entries[index].status = "delivered".into();
                     entries[index].error = None;
-                    // iOS owns the pre-registered alert. Resume only reconciles the chat message.
-                    if !duplicate && !cfg!(target_os = "ios") {
+                    if !duplicate {
                         entries[index].notificationAttempted = true;
                         Self::save(storage.as_ref(), &entries)?;
                         entries[index].notificationError = send(host, &request.chatId, &request.title, &entries[index].text()).await.err();
@@ -595,37 +517,4 @@ async fn send(host: &HostManager, chatId: &str, title: &str, text: &str) -> Resu
         })
         .await
         .map_err(|e| e.message)
-}
-#[cfg(any(target_os = "ios", test))]
-fn nativeNotificationId(owner: &str, id: &str) -> String {
-    use sha2::{Digest, Sha256};
-    format!(
-        "{:x}",
-        Sha256::digest(serde_json::to_vec(&(owner, id)).expect("notification identity"))
-    )
-}
-#[cfg(target_os = "ios")]
-async fn nativeNotification(operation: &'static str, entry: &Entry) -> Result<(), String> {
-    use crate::services::RuntimeHostInteractionService::{
-        requestOwnerSystemOperationAsync, RuntimeHostInteractionSystemOperationPayload,
-    };
-    let mut params = serde_json::json!({
-        "id": entry.request.id, "chatId": entry.request.chatId, "title": entry.request.title,
-        "text": entry.text(), "timestamp": entry.request.timestamp,
-    });
-    params["id"] = nativeNotificationId(&entry.owner, &entry.request.id).into();
-    let response = requestOwnerSystemOperationAsync(
-        "",
-        RuntimeHostInteractionSystemOperationPayload {
-            operation: operation.into(),
-            paramsJson: params.to_string(),
-        },
-        std::time::Duration::from_secs(30),
-    ).await?;
-    let result: serde_json::Value =
-        serde_json::from_str(&response.resultJson).map_err(|e| e.to_string())?;
-    if result["success"].as_bool() != Some(true) {
-        return Err("System notification was not acknowledged".into());
-    }
-    Ok(())
 }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
+import { installNativeHostBindings } from "./fixtures/native_host_bindings.mjs";
 
 const bootstrap = readFileSync(new URL("../../core/crates/plugin/javascript-bridge/src/javascript/JsInitRuntime.script.js", import.meta.url), "utf8");
 
@@ -162,12 +163,11 @@ test("native await retains the host completion owner across an overlapping hook"
   for (const rejected of [false, true]) {
     const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
     vm.runInContext(bootstrap, sandbox);
-    for (const path of ["../../hosts/web/src/javascript_promises.js", "../../core/crates/plugin/sdk/src/JsExecutionRuntimeBridge.script.js"]) {
-      vm.runInContext(readFileSync(new URL(path, import.meta.url), "utf8"), sandbox);
-    }
+    const bindings = installNativeHostBindings(sandbox);
+    let request;
+    sandbox.__operitNativeCallToolStructured = bindings.binding(id => { request = id; });
+    vm.runInContext(readFileSync(new URL("../../core/crates/plugin/sdk/src/JsExecutionRuntimeBridge.script.js", import.meta.url), "utf8"), sandbox);
     const result = vm.runInContext(`
-      var request;
-      __operitNativeCallToolStructured = __operitHostPromiseRegistry.binding(function(id) { request = id; });
       var owner = __operitRegisterCallSession('host-owner', {});
       owner.callRuntime = { callId: 'host-owner' };
       __operitActivateCall('host-owner');
@@ -181,9 +181,10 @@ test("native await retains the host completion owner across an overlapping hook"
       var hook = __operitRegisterCallSession('overlapping-hook', {});
       hook.callRuntime = { callId: 'overlapping-hook' };
       __operitActivateCall('overlapping-hook');
-      __operitHostPromiseRegistry.settle(request, ${rejected ? "'host failure', true" : "{success: true, data: 'host result'}, false"});
       completion;
     `, sandbox);
+    assert.notEqual(request, undefined);
+    bindings.settle(request, rejected ? "host failure" : { success: true, data: "host result" }, rejected);
     assert.deepEqual(JSON.parse(JSON.stringify(await result)), {
       owner: "host-owner", runtime: "host-owner", hasState: true, value: rejected ? "host failure" : "host result",
     });

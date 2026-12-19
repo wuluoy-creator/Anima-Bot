@@ -1,14 +1,7 @@
 //! Local integration tests for the production Streamable HTTP client.
+#![cfg(windows)]
+
 use operit_host_api::HostManager::HostManager;
-#[cfg(target_os = "linux")]
-use operit_host_linux_native::{
-    LinuxHostRuntimeTaskSchedulerHost as NativeTaskScheduler, LinuxHttpHost as NativeHttpHost,
-};
-#[cfg(target_os = "macos")]
-use operit_host_macos_native::{
-    MacosHostRuntimeTaskSchedulerHost as NativeTaskScheduler, MacosHttpHost as NativeHttpHost,
-};
-#[cfg(target_os = "windows")]
 use operit_host_windows_native::{
     WindowsHostRuntimeTaskSchedulerHost as NativeTaskScheduler, WindowsHttpHost as NativeHttpHost,
 };

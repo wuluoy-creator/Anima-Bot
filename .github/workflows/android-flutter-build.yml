@@ -2,6 +2,16 @@ name: Android Flutter Build
 
 on:
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      ANDROID_RELEASE_KEYSTORE_BASE64:
+        required: true
+      ANDROID_RELEASE_STORE_PASSWORD:
+        required: true
+      ANDROID_RELEASE_KEY_ALIAS:
+        required: true
+      ANDROID_RELEASE_KEY_PASSWORD:
+        required: true
 
 permissions:
   contents: read
@@ -10,52 +20,61 @@ jobs:
   build-android-runtime:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-
-    defaults:
-      run:
-        shell: bash
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate release version and signing configuration
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+        run: |
+          python tools/release/build_release.py --scope none
+          python - <<'PY'
+          import base64, binascii, os
+          keys = ('ANDROID_RELEASE_KEYSTORE_BASE64', 'ANDROID_RELEASE_STORE_PASSWORD',
+                  'ANDROID_RELEASE_KEY_ALIAS', 'ANDROID_RELEASE_KEY_PASSWORD')
+          missing = [key for key in keys if not os.environ.get(key, '').strip()]
+          if missing:
+              raise SystemExit('Missing Android release secrets: ' + ', '.join(missing))
+          try:
+              base64.b64decode(''.join(os.environ[keys[0]].split()), validate=True)
+          except binascii.Error:
+              raise SystemExit('ANDROID_RELEASE_KEYSTORE_BASE64 is not valid base64') from None
+          PY
 
       - name: Install Android runtime build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            bison \
-            build-essential \
-            bzip2 \
-            ca-certificates \
-            curl \
-            diffutils \
-            flex \
-            gawk \
-            gzip \
-            patch \
-            pkg-config \
-            tar \
-            unzip \
-            xz-utils
+          sudo apt-get install -y --no-install-recommends bison build-essential bzip2 flex gawk patch pkg-config unzip xz-utils
 
       - name: Fetch Android runtime sources
         shell: pwsh
-        run: pwsh -NoProfile -File tools/runtime/android/fetch_sources.ps1
+        run: ./tools/runtime/android/fetch_sources.ps1
 
-      - name: Fetch Android NDK
+      - name: Fetch Android runtime NDK
         run: bash tools/runtime/android/fetch_ndk_wsl.sh
 
-      - name: Build Android terminal runtime
+      - name: Build and verify the Android terminal runtime
         run: |
           export ANDROID_NDK_HOME="$HOME/.cache/operit-android-runtime/android-ndk-r29-beta4"
           bash tools/runtime/android/build_android_tools_wsl.sh
           bash tools/runtime/android/build_alpine_rootfs_wsl.sh
+          python tools/build_scripts/android_native_pages.py --record-runtime apps/flutter/app/android/app/src/main
 
       - name: Upload Android terminal runtime
         uses: actions/upload-artifact@v4
         with:
           name: operit2-android-runtime-${{ github.sha }}
           path: |
+            apps/flutter/app/android/app/src/main/android-runtime.sha256
             apps/flutter/app/android/app/src/main/jniLibs/arm64-v8a/libbash.so
             apps/flutter/app/android/app/src/main/jniLibs/arm64-v8a/liboperit_busybox.so
             apps/flutter/app/android/app/src/main/jniLibs/arm64-v8a/liboperit_loader.so
@@ -63,7 +82,9 @@ jobs:
             apps/flutter/app/android/app/src/main/assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin
             apps/flutter/app/android/app/src/main/assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin.sha256
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          compression-level: 0
+          retention-days: 14
 
   build-android:
     needs: build-android-runtime
@@ -71,12 +92,16 @@ jobs:
     timeout-minutes: 180
     env:
       RUSTFLAGS: -Awarnings
-      RUST_TOOLCHAIN_VERSION: 1.95.0
-      FVM_VERSION: 4.3.0
+      RUSTUP_TOOLCHAIN: '1.95.0'
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: Download Android terminal runtime
         uses: actions/download-artifact@v4
@@ -84,37 +109,35 @@ jobs:
           name: operit2-android-runtime-${{ github.sha }}
           path: apps/flutter/app/android/app/src/main
 
-      - name: Install bootstrap Dart
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: 3.11.5
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Install TypeScript for plugins
-        shell: pwsh
-        run: |
-          npm.cmd install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
-          & ./.ci-tools/typescript/node_modules/.bin/tsc.cmd --version
-
-      - name: Install Emscripten for USearch
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $version = "4.0.10"
-          git clone --quiet --depth 1 --branch $version https://github.com/emscripten-core/emsdk.git .ci-tools/emsdk
-          python .ci-tools/emsdk/emsdk.py install $version
-          python .ci-tools/emsdk/emsdk.py activate $version
-          python .ci-tools/emsdk/upstream/emscripten/em++.py --version
+      - name: Verify transferred Android runtime
+        run: python tools/build_scripts/android_native_pages.py --verify-runtime apps/flutter/app/android/app/src/main
 
       - name: Install Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: '21'
+
+      - name: Restore and check Android signing material
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $secretsDir = Join-Path $env:GITHUB_WORKSPACE 'tools/release/secrets'
+          New-Item -ItemType Directory -Force -Path $secretsDir | Out-Null
+          $keystore = Join-Path $secretsDir 'operit2-release.keystore'
+          [System.IO.File]::WriteAllBytes($keystore, [System.Convert]::FromBase64String($env:ANDROID_RELEASE_KEYSTORE_BASE64))
+          @"
+          RELEASE_STORE_FILE=operit2-release.keystore
+          RELEASE_STORE_PASSWORD=$env:ANDROID_RELEASE_STORE_PASSWORD
+          RELEASE_KEY_ALIAS=$env:ANDROID_RELEASE_KEY_ALIAS
+          RELEASE_KEY_PASSWORD=$env:ANDROID_RELEASE_KEY_PASSWORD
+          "@ | Set-Content -Path (Join-Path $secretsDir 'android-signing.properties') -Encoding utf8
+          python tools/build_scripts/build_flutter_android.py --check-signing
 
       - name: Install Android SDK CMake and Ninja
         shell: pwsh
@@ -127,100 +150,56 @@ jobs:
           & (Join-Path $cmakeBin "cmake.exe") --version
           & (Join-Path $cmakeBin "ninja.exe") --version
 
-      - name: Install FVM
-        shell: pwsh
-        run: |
-          dart pub global activate fvm $env:FVM_VERSION
-          "$env:APPDATA\Pub\Cache\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-
-      - name: Install project Flutter SDK
-        working-directory: apps/flutter/app
-        shell: pwsh
-        run: fvm install --skip-pub-get
+      - uses: ./.github/actions/setup-windows-native-tools
+      - uses: ./.github/actions/setup-flutter-windows
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: ${{ env.RUST_TOOLCHAIN_VERSION }}
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
           targets: aarch64-linux-android
 
-      - name: Prepare Android bindgen libclang
-        shell: pwsh
-        run: |
-          $version = "21.1.8"
-          $packageName = "libclang.runtime.win-x64.$version"
-          $toolsDir = "target/operit-build-tools"
-          $packageDir = Join-Path $toolsDir $packageName
-          $archive = Join-Path $toolsDir "$packageName.nupkg"
-          New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
-          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/libclang.runtime.win-x64/$version" -OutFile $archive
-          Expand-Archive -Path $archive -DestinationPath $packageDir -Force
-          $libclang = Join-Path $packageDir "runtimes/win-x64/native/libclang.dll"
-          if (-not (Test-Path -LiteralPath $libclang)) {
-            throw "Android bindgen libclang was not prepared at $libclang"
-          }
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: windows-2025
+          key: android-arm64
+          workspaces: |
+            core
+            apps/flutter/native/operit-flutter-bridge
+          cache-targets: false
 
-      - name: Restore Android signing material
-        shell: pwsh
-        env:
-          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
-          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
-          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
-          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
-        run: |
-          $required = @(
-            "ANDROID_RELEASE_KEYSTORE_BASE64",
-            "ANDROID_RELEASE_STORE_PASSWORD",
-            "ANDROID_RELEASE_KEY_ALIAS",
-            "ANDROID_RELEASE_KEY_PASSWORD"
-          )
-          $missing = $required | Where-Object { [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_)) }
-          if ($missing.Count -gt 0) {
-            throw "Missing required GitHub Actions secrets: $($missing -join ', ')"
-          }
-          $secretsDir = "tools/release/secrets"
-          New-Item -ItemType Directory -Force -Path $secretsDir | Out-Null
-          $keystore = Join-Path $secretsDir "operit2-release.keystore"
-          [System.IO.File]::WriteAllBytes($keystore, [System.Convert]::FromBase64String($env:ANDROID_RELEASE_KEYSTORE_BASE64))
-          @"
-          RELEASE_STORE_FILE=operit2-release.keystore
-          RELEASE_STORE_PASSWORD=$env:ANDROID_RELEASE_STORE_PASSWORD
-          RELEASE_KEY_ALIAS=$env:ANDROID_RELEASE_KEY_ALIAS
-          RELEASE_KEY_PASSWORD=$env:ANDROID_RELEASE_KEY_PASSWORD
-          "@ | Set-Content -Path (Join-Path $secretsDir "android-signing.properties") -Encoding utf8
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Cache source-built Android V8
+      - name: Cache pinned Android V8 bundle
         uses: actions/cache@v4
         with:
-          path: tools/release/work/android-v8
-          key: ${{ runner.os }}-${{ runner.arch }}-android-v8-${{ hashFiles('tools/build_scripts/prepare_android_v8.py', 'apps/flutter/native/operit-flutter-bridge/Cargo.lock') }}
+          path: tools/release/work/android-v8/*/aarch64-linux-android
+          key: windows-2025-${{ runner.arch }}-android-v8-${{ hashFiles('tools/build_scripts/prepare_android_v8.py', 'tools/build_scripts/v8_prebuilts.json', 'apps/flutter/app/.fvmrc', 'apps/flutter/native/operit-flutter-bridge/Cargo.lock') }}
 
       - name: Build and package Android app
-        shell: pwsh
-        run: |
-          $version = (Select-String -Path apps/flutter/app/pubspec.yaml -Pattern '^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$').Matches
-          if ($version.Count -ne 1) {
-            throw "apps/flutter/app/pubspec.yaml must contain exactly one release version line"
-          }
-          python tools/build_scripts/build_flutter_android.py --build-name $version[0].Groups[1].Value --build-number $version[0].Groups[2].Value --enforce-lockfile
+        run: python tools/build_scripts/build_flutter_android.py --enforce-lockfile
 
-      - name: Build and package Android module
-        shell: pwsh
-        run: python tools/build_scripts/build_android_module_release.py --enforce-lockfile
-
-      - name: Upload Android artifacts
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: operit2-android-${{ github.sha }}
           path: tools/release/dist/operit2-app-android-arm64-v8a-*.apk
           if-no-files-found: error
+          overwrite: true
+          compression-level: 0
           retention-days: 14
 
-      - name: Upload Android module artifact
+      - name: Build and package Android module
+        run: python tools/build_scripts/build_android_module_release.py --enforce-lockfile
+
+      - name: Upload Android module ZIP
         uses: actions/upload-artifact@v4
         with:
           name: operit2-android-module-${{ github.sha }}
           path: tools/release/dist/operit2-module-android-arm64-v8a-*.zip
           if-no-files-found: error
+          overwrite: true
           compression-level: 0
           retention-days: 14

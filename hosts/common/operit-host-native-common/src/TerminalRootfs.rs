@@ -460,12 +460,12 @@ fn guestLink(member: &Path, target: &Path) -> HostResult<PathBuf> {
 
 /// Extracts regular data first and links last so archive links cannot redirect writes outside staging.
 fn extract(reader: impl Read, root: &Path, control: &HttpDownloadControl) -> HostResult<()> {
-    extractArchive(reader, root, control, true, crate::RootfsSymlink::create)
+    extractArchive(reader, root, control, true)
 }
 
 /// Installs a bundled filesystem through the same confined guest-aware extractor as downloaded systems.
 pub fn extractBundled(reader: impl Read, root: &Path) -> HostResult<()> {
-    extractArchive(reader, root, &HttpDownloadControl::new(), false, crate::RootfsSymlink::create)
+    extractArchive(reader, root, &HttpDownloadControl::new(), false)
 }
 
 /// Extracts one filesystem with an explicit archive layout and host-owned link representation.
@@ -474,7 +474,6 @@ fn extractArchive(
     root: &Path,
     control: &HttpDownloadControl,
     stripPrefix: bool,
-    createLink: fn(&Path, &Path) -> HostResult<()>,
 ) -> HostResult<()> {
     let mut archive = tar::Archive::new(reader);
     let mut links = Vec::new();
@@ -583,7 +582,7 @@ fn extractArchive(
         if relativeTarget.as_os_str().is_empty() {
             relativeTarget.push(".");
         }
-        createLink(&relativeTarget, &root.join(member))?;
+        crate::RootfsSymlink::create(&relativeTarget, &root.join(member))?;
     }
     for (path, mode) in modes.into_iter().rev() {
         setMode(&path, mode & 0o777)?;
@@ -868,30 +867,8 @@ mod tests {
         assert_eq!(fs::metadata(executable).unwrap().permissions().mode() & 0o777, 0o755);
     }
 
-    /// Uses the same metadata link format for bundled and prefixed distribution archives.
-    #[cfg(target_os = "linux")]
     #[test]
-    fn extracts_guest_links_without_creating_host_symlinks() {
-        for prefix in [false, true] {
-            let directory = tempfile::tempdir().unwrap();
-            let mut builder = tar::Builder::new(Vec::new());
-            let mut link = tar::Header::new_gnu();
-            link.set_size(0);
-            link.set_mode(0o777);
-            link.set_entry_type(tar::EntryType::Symlink);
-            link.set_cksum();
-            builder.append_link(&mut link, if prefix { "distro/bin/arch" } else { "./bin/arch" }, "/bin/busybox").unwrap();
-            let mut file = tar::Header::new_gnu();
-            file.set_size(7);
-            file.set_mode(0o755);
-            file.set_cksum();
-            builder.append_data(&mut file, if prefix { "distro/bin/busybox" } else { "./bin/busybox" }, b"busybox".as_slice()).unwrap();
-            extractArchive(builder.into_inner().unwrap().as_slice(), directory.path(), &HttpDownloadControl::new(),
-                prefix, crate::RootfsSymlink::createStored).unwrap();
-            assert!(fs::symlink_metadata(directory.path().join("bin/arch")).unwrap().is_file());
-            let executable = crate::RootfsSymlink::resolveStored(directory.path(), Path::new("bin/arch")).unwrap();
-            assert_eq!(fs::read(executable).unwrap(), b"busybox");
-        }
+    fn rejects_absolute_and_escaping_archive_paths() {
         for path in ["/absolute", "../outside", "bin/../../outside"] {
             assert!(archivePath(Path::new(path), false).is_err());
         }

@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -34,10 +33,6 @@ void main() {
   testWidgets(
     'chat edits the open workspace DOCX and the workspace saves it',
     (tester) async {
-      if (Platform.isMacOS) {
-        // WKWebView does not paint pages while the test window is hidden.
-        await (await WindowController.fromCurrentEngine()).show();
-      }
       const fixturePath = String.fromEnvironment('OPERIT_OFFICE_FIXTURE');
       final fixture = await File(fixturePath).readAsBytes();
       final support = await getApplicationSupportDirectory();

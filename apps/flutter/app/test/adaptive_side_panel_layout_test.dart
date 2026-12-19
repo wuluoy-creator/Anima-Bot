@@ -149,11 +149,7 @@ void main() {
 
   for (final (platform, overlay) in <(TargetPlatform, bool)>[
     (TargetPlatform.android, true),
-    (TargetPlatform.iOS, true),
-    (TargetPlatform.fuchsia, true),
     (TargetPlatform.windows, false),
-    (TargetPlatform.macOS, false),
-    (TargetPlatform.linux, false),
   ]) {
     for (final width in <double>[402, 600, 768, 900, 1023, 1024, 1440]) {
       testWidgets(
@@ -374,11 +370,7 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.windows,
-      TargetPlatform.macOS,
-      TargetPlatform.linux,
-    }),
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );
 
   testWidgets('flush panel uses its full width fraction without an inset', (

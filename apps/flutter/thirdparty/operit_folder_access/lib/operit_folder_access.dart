@@ -79,7 +79,7 @@ abstract final class OperitFolderAccess {
       );
 
   /// Selects a mount source. Android returns an authorized SAF tree URI;
-  /// other platforms retain their native/security-scoped directory selection.
+  /// Windows uses native directory selection.
   static Future<FolderMountSource?> pickWorkspaceDirectory({
     String? initialDirectory,
   }) => OperitFolderAccessPlatform.instance.pickWorkspaceDirectory(
@@ -99,7 +99,7 @@ abstract final class OperitFolderAccess {
       );
 }
 
-/// Defaults to file_selector and its registered native/web platform delegates.
+/// Defaults to file_selector and its registered native platform delegates.
 abstract class OperitFolderAccessPlatform {
   static OperitFolderAccessPlatform instance = _FileSelectorFolderAccess();
 
@@ -256,42 +256,6 @@ class _FileSelectorFolderAccess extends OperitFolderAccessPlatform {
       selector.getDirectoryPath(initialDirectory: initialDirectory);
 }
 
-/// Installed by Flutter's generated macOS plugin registrant. No runtime
-/// platform checks or distribution policy live in Dart.
-class OperitFolderAccessMacOS extends _FileSelectorFolderAccess {
-  static const MethodChannel _channel = MethodChannel('operit/folder_access');
-
-  @override
-  Future<FolderMountSource?> fileSource(
-    selector.XFile file, {
-    String? name,
-  }) async {
-    final source = await super.fileSource(file, name: name);
-    if (source != null) {
-      await _channel.invokeMethod<void>('retainFile', {'path': source.root});
-    }
-    return source;
-  }
-
-  @override
-  Future<List<String>> pickDirectories({String? initialDirectory}) async =>
-      await _channel.invokeListMethod<String>(
-        'pickDirectories',
-        <String, Object?>{'initialDirectory': initialDirectory},
-      ) ??
-      const <String>[];
-
-  static void registerWith() {
-    OperitFolderAccessPlatform.instance = OperitFolderAccessMacOS();
-  }
-
-  @override
-  Future<String?> pickDirectory({String? initialDirectory}) =>
-      _channel.invokeMethod<String>('pickDirectory', <String, Object?>{
-        'initialDirectory': initialDirectory,
-      });
-}
-
 /// Android-only registration; ordinary storage roots still use file_selector.
 class OperitFolderAccessAndroid extends _FileSelectorFolderAccess
     with _IncomingFileAccess {
@@ -414,14 +378,5 @@ class OperitFolderAccessAndroid extends _FileSelectorFolderAccess
       <String, Object?>{'initialDirectory': initialDirectory},
     );
     return selection == null ? null : FolderMountSource.fromMap(selection);
-  }
-}
-
-/// Registers iOS file delivery while retaining the system file-selector adapter.
-class OperitFolderAccessIOS extends _FileSelectorFolderAccess
-    with _IncomingFileAccess {
-  /// Installs the adapter selected by Flutter's generated plugin registrant.
-  static void registerWith() {
-    OperitFolderAccessPlatform.instance = OperitFolderAccessIOS();
   }
 }

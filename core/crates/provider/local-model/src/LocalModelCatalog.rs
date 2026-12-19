@@ -20,11 +20,6 @@ const SHERPA_ONNX_MATCHA_BAKER_ID: &str = "matcha-icefall-zh-baker";
 const SHERPA_ONNX_MATCHA_BAKER_REVISION: &str = "75e64a57a80fb370abb18a4e4d86bb090ed46e93";
 const SHERPA_ONNX_KITTEN_NANO_ID: &str = "kitten-nano-en-v0_8-int8";
 const SHERPA_ONNX_KITTEN_NANO_VERSION: &str = "tts-models";
-const SHERPA_ONNX_WEB_ASR_ID: &str = "sherpa-onnx-web-paraformer-small-zh-en";
-const SHERPA_ONNX_WEB_ASR_VERSION: &str = "1.13.2";
-const SHERPA_ONNX_WEB_TTS_ID: &str = "sherpa-onnx-web-vits-piper-en-us-libritts-r-medium";
-const SHERPA_ONNX_WEB_TTS_VERSION: &str = "1.13.2";
-const SHERPA_ONNX_WEB_ASSET_BASE_URL: &str = "https://models.operit.app/sherpa-onnx/v1.13.2";
 
 pub struct LocalModelCatalog;
 
@@ -79,8 +74,6 @@ LocalModelFile { relativePath: "tokenizer.txt".to_string(), sha256: "77009625db0
             Self::sherpaOnnxVitsZhLlTts(),
             Self::sherpaOnnxMatchaBakerTts(),
             Self::sherpaOnnxKittenNanoTts(),
-            Self::sherpaOnnxWebAsr(),
-            Self::sherpaOnnxWebVitsTts(),
         ]);
         manifests
     }
@@ -514,163 +507,6 @@ LocalModelFile { relativePath: "tokenizer.txt".to_string(), sha256: "77009625db0
         }
     }
 
-    /// Returns the browser packaged Paraformer STT manifest.
-    pub fn sherpaOnnxWebAsr() -> LocalModelManifest {
-        let sourceId = "cloudflare-sherpa-onnx-web-asr";
-        let modelRoot = "sherpa-onnx-wasm-simd-1.13.2-vad-asr-zh_en-paraformer_small";
-        LocalModelManifest {
-            id: SHERPA_ONNX_WEB_ASR_ID.to_string(),
-            version: SHERPA_ONNX_WEB_ASR_VERSION.to_string(),
-            displayName: "Sherpa ONNX Web Paraformer zh/en".to_string(),
-            description: "Browser packaged Chinese and English Paraformer speech recognition."
-                .to_string(),
-            kind: LocalModelKind::SpeechToText,
-            engine: LocalEngineKind::SherpaOnnx,
-            license: "apache-2.0".to_string(),
-            homepage: "https://github.com/k2-fsa/sherpa-onnx".to_string(),
-            languages: vec!["zh".to_string(), "en".to_string()],
-            tags: vec![
-                "web".to_string(),
-                "paraformer".to_string(),
-                "sherpa-onnx".to_string(),
-                "archive".to_string(),
-            ],
-            engineRequirement: Some(sherpaOnnxRequirement()),
-            driver: Some(LocalModelDriver::SherpaOnnxWebAsrBundle {
-                recognizerScript: format!("{modelRoot}/sherpa-onnx-asr.js"),
-                runtimeScript: format!("{modelRoot}/sherpa-onnx-wasm-main-vad-asr.js"),
-                runtimeWasm: format!("{modelRoot}/sherpa-onnx-wasm-main-vad-asr.wasm"),
-                runtimeData: format!("{modelRoot}/sherpa-onnx-wasm-main-vad-asr.data"),
-            }),
-            sources: vec![LocalModelSource {
-                id: sourceId.to_string(),
-                kind: LocalModelSourceKind::DirectHttp,
-                repository: "operit/model-assets".to_string(),
-                revision: "sherpa-onnx-v1.13.2".to_string(),
-                baseUrl: SHERPA_ONNX_WEB_ASSET_BASE_URL.to_string(),
-            }],
-            installSource: LocalModelInstallSource::Archives {
-                archives: vec![LocalModelArchive {
-                    archiveId: "web-paraformer-small-zh-en".to_string(),
-                    relativePath:
-                        "sherpa-onnx-wasm-simd-1.13.2-vad-asr-zh_en-paraformer_small.tar.bz2"
-                            .to_string(),
-                    sha256: "0390faa8d5855f11055aa68283b1203e47945d5234fdab537e677df3b8e6331f"
-                        .to_string(),
-                    byteSize: 80_500_154,
-                    sourceId: sourceId.to_string(),
-                    archiveFormat: LocalModelArchiveFormat::TarBz2,
-                }],
-            },
-            files: vec![
-                modelFile(
-                    sourceId,
-                    &format!("{modelRoot}/sherpa-onnx-asr.js"),
-                    "d51ae8e8b756ee5e53423ffada0c9702973f154f561aca7984fe0b12f4060178",
-                    53_867,
-                ),
-                modelFile(
-                    sourceId,
-                    &format!("{modelRoot}/sherpa-onnx-wasm-main-vad-asr.js"),
-                    "a5187acadf89293b6b3d9131e900cc4ce8d7b9b4498274bbedbe20884dc57fc5",
-                    116_691,
-                ),
-                modelFile(
-                    sourceId,
-                    &format!("{modelRoot}/sherpa-onnx-wasm-main-vad-asr.wasm"),
-                    "a1f3fb15701fad8c556af45d785ddd17dcfe8e25272aa1a02ba0369c9f2ce828",
-                    12_898_602,
-                ),
-                modelFile(
-                    sourceId,
-                    &format!("{modelRoot}/sherpa-onnx-wasm-main-vad-asr.data"),
-                    "9b89b7afaf5375704e758e85e88955abab381f81c466b24ecc7320b24d81b80f",
-                    82_547_881,
-                ),
-            ],
-        }
-    }
-
-    /// Returns the browser packaged VITS Piper TTS manifest.
-    pub fn sherpaOnnxWebVitsTts() -> LocalModelManifest {
-        let sourceId = "cloudflare-sherpa-onnx-web-tts";
-        let modelRoot = "sherpa-onnx-wasm-simd-1.13.2-vits-piper-en_US-libritts_r-medium";
-        LocalModelManifest {
-            id: SHERPA_ONNX_WEB_TTS_ID.to_string(),
-            version: SHERPA_ONNX_WEB_TTS_VERSION.to_string(),
-            displayName: "Sherpa ONNX Web VITS Piper LibriTTS-R".to_string(),
-            description: "Browser packaged English multi-speaker VITS speech synthesis."
-                .to_string(),
-            kind: LocalModelKind::TextToSpeech,
-            engine: LocalEngineKind::SherpaOnnx,
-            license: "cc-by-4.0".to_string(),
-            homepage: "https://github.com/k2-fsa/sherpa-onnx".to_string(),
-            languages: vec!["en".to_string()],
-            tags: vec![
-                "web".to_string(),
-                "vits".to_string(),
-                "piper".to_string(),
-                "multi-speaker".to_string(),
-                "sherpa-onnx".to_string(),
-                "archive".to_string(),
-            ],
-            engineRequirement: Some(sherpaOnnxRequirement()),
-            driver: Some(LocalModelDriver::SherpaOnnxWebTtsBundle {
-                ttsScript: format!("{modelRoot}/sherpa-onnx-tts.js"),
-                runtimeScript: format!("{modelRoot}/sherpa-onnx-wasm-main-tts.js"),
-                runtimeWasm: format!("{modelRoot}/sherpa-onnx-wasm-main-tts.wasm"),
-                runtimeData: format!("{modelRoot}/sherpa-onnx-wasm-main-tts.data"),
-                speakerCount: 904,
-            }),
-            sources: vec![LocalModelSource {
-                id: sourceId.to_string(),
-                kind: LocalModelSourceKind::DirectHttp,
-                repository: "operit/model-assets".to_string(),
-                revision: "sherpa-onnx-v1.13.2".to_string(),
-                baseUrl: SHERPA_ONNX_WEB_ASSET_BASE_URL.to_string(),
-            }],
-            installSource: LocalModelInstallSource::Archives {
-                archives: vec![LocalModelArchive {
-                    archiveId: "web-vits-piper-libritts-r-medium".to_string(),
-                    relativePath:
-                        "sherpa-onnx-wasm-simd-1.13.2-vits-piper-en_US-libritts_r-medium.tar.bz2"
-                            .to_string(),
-                    sha256: "bfcbcbea6faba2db04a1d303414647b4e256e30968b6fc426aca6b2eb1b3d9d5"
-                        .to_string(),
-                    byteSize: 85_160_582,
-                    sourceId: sourceId.to_string(),
-                    archiveFormat: LocalModelArchiveFormat::TarBz2,
-                }],
-            },
-            files: vec![
-                modelFile(
-                    sourceId,
-                    &format!("{modelRoot}/sherpa-onnx-tts.js"),
-                    "9970101676928fb126bec52eed4a1447d26d90d0f8a667f328d86cfd16e895bd",
-                    32_010,
-                ),
-                modelFile(
-                    sourceId,
-                    &format!("{modelRoot}/sherpa-onnx-wasm-main-tts.js"),
-                    "835100a0b5b7a0d4b78ffa654422c89630cd546e34c719e27bca21a952fee3bd",
-                    144_036,
-                ),
-                modelFile(
-                    sourceId,
-                    &format!("{modelRoot}/sherpa-onnx-wasm-main-tts.wasm"),
-                    "9554feafc2bf4452c3e1f5d5d4b29b690e6e7db1eb3835478a793e864111f640",
-                    12_883_754,
-                ),
-                modelFile(
-                    sourceId,
-                    &format!("{modelRoot}/sherpa-onnx-wasm-main-tts.data"),
-                    "bcf45b1441eb0aa228a3c6de1ea62a25f5a691eb99fdae68f3d6dc10f5e995f7",
-                    96_525_193,
-                ),
-            ],
-        }
-    }
-
     /// Returns the built-in STT manifest used by the legacy assistance app.
     pub fn oldAssistanceSherpaNcnnStt() -> LocalModelManifest {
         LocalModelManifest {
@@ -836,7 +672,7 @@ mod tests {
                 .iter()
                 .filter(|m| m.kind != LocalModelKind::Chat)
                 .count(),
-            7
+            5
         );
         assert!(manifests.iter().all(|manifest| manifest.driver.is_some()));
         assert!(manifests
@@ -882,15 +718,7 @@ mod tests {
                 "missing engine: {}",
                 manifest.id
             );
-            assert!(!manifest.supportsPlatform(&LocalPlatform::Web));
-            for platform in [
-                LocalPlatform::Macos,
-                LocalPlatform::Linux,
-                LocalPlatform::Windows,
-                LocalPlatform::Android,
-                LocalPlatform::Ios,
-                LocalPlatform::Ohos,
-            ] {
+            for platform in [LocalPlatform::Windows, LocalPlatform::Android] {
                 assert!(manifest.supportsPlatform(&platform));
             }
             let entryPath = match manifest.driver.as_ref().unwrap() {
@@ -963,34 +791,20 @@ mod tests {
         );
     }
 
-    /// Verifies browser bundles and native models cannot be selected on the wrong runtime.
     #[test]
-    fn activeCatalogSeparatesNativeAndWebDrivers() {
-        let nativeModels = [
-            LocalModelCatalog::sherpaOnnxStreamingStt(),
-            LocalModelCatalog::sherpaOnnxVitsTts(),
-            LocalModelCatalog::sherpaOnnxVitsZhLlTts(),
-            LocalModelCatalog::sherpaOnnxMatchaBakerTts(),
-            LocalModelCatalog::sherpaOnnxKittenNanoTts(),
-        ];
-        for model in nativeModels {
+    fn catalog_drivers_support_only_product_platforms() {
+        for model in LocalModelCatalog::manifests() {
             assert!(model.supportsPlatform(&LocalPlatform::Windows));
             assert!(model.supportsPlatform(&LocalPlatform::Android));
-            assert!(model.supportsPlatform(&LocalPlatform::Ohos));
-            assert!(model.supportsPlatform(&LocalPlatform::Ios));
-            assert!(!model.supportsPlatform(&LocalPlatform::Web));
-        }
-
-        let webModels = [
-            LocalModelCatalog::sherpaOnnxWebAsr(),
-            LocalModelCatalog::sherpaOnnxWebVitsTts(),
-        ];
-        for model in webModels {
-            assert!(model.supportsPlatform(&LocalPlatform::Web));
-            assert!(!model.supportsPlatform(&LocalPlatform::Windows));
-            assert!(!model.supportsPlatform(&LocalPlatform::Android));
-            assert!(!model.supportsPlatform(&LocalPlatform::Ohos));
-            assert!(!model.supportsPlatform(&LocalPlatform::Ios));
+            for platform in [
+                LocalPlatform::Ohos,
+                LocalPlatform::Ios,
+                LocalPlatform::Web,
+                LocalPlatform::Linux,
+                LocalPlatform::Macos,
+            ] {
+                assert!(!model.supportsPlatform(&platform), "{}: {platform:?}", model.id);
+            }
         }
     }
 

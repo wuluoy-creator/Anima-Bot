@@ -39,17 +39,16 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BRIDGE_LOCK = REPO_ROOT / "apps/flutter/native/operit-flutter-bridge/Cargo.lock"
 CACHE_ROOT = REPO_ROOT / "tools/release/work/android-v8"
 IS_WINDOWS = sys.platform.startswith("win")
-HOST_TAG = {"win32": "windows-x86_64", "darwin": "darwin-x86_64"}.get(sys.platform, "linux-x86_64")
+HOST_TAG = "windows-x86_64" if IS_WINDOWS else "linux-x86_64"
 # rusty_v8's build script maps only the x86_64 and aarch64 android targets to
 # GN cpus; armv7 would end up as "unknown".
 TARGETS = {
     "aarch64-linux-android": "arm64",
     "x86_64-linux-android": "x64",
 }
-# Android permits JIT (iOS does not), so the optimizing tiers and WebAssembly
-# stay enabled. The sandbox, pointer compression and caged heap stay disabled
-# to keep both mobile builds on the same memory layout, avoiding their large
-# aligned virtual-address reservations. Temporal is disabled because the
+# The optimizing tiers and WebAssembly stay enabled. The sandbox, pointer
+# compression and caged heap stay disabled to avoid their large aligned
+# virtual-address reservations. Temporal is disabled because the
 # published source crate omits Temporal's Rust vendor dependencies; current
 # runtime plugins do not use Temporal. Intl stays on. The vendored Chromium
 # build config asserts that Android builds pick a static analysis mode
@@ -310,7 +309,7 @@ def install_linux_sysroot(source):
     the aarch64 cross build's host snapshot toolchain (clang_x64_v8_arm64)
     needs the same amd64 sysroot.
     """
-    if IS_WINDOWS or sys.platform == "darwin":
+    if IS_WINDOWS:
         return
     linux = source / "build/linux"
     if linux.is_dir() and any(linux.glob("debian_bullseye_amd64-sysroot")):
@@ -341,33 +340,18 @@ def prepare_icu(source):
         temporary.replace(destination)
 
 
-def brew_prefix(formula):
-    brew = shutil.which("brew") or next(
-        (str(p) for p in (Path("/opt/homebrew/bin/brew"), Path("/usr/local/bin/brew")) if p.is_file()), None)
-    if not brew:
-        return None
-    result = subprocess.run([brew, "--prefix", formula], capture_output=True, text=True)
-    return Path(result.stdout.strip()) if result.returncode == 0 else None
-
-
 def find_host_clang():
     """Locate a host clang for GN's host toolchain (None downloads Chromium's).
 
     System or distro clang installs often use the pre-16 compiler-runtime
     layout and miss libclang_rt.builtins.a at the path Chromium's toolchains
     compute, so the hermetic download is the reliable Linux default.
-    OPERIT_ANDROID_V8_LLVM overrides it; macOS prefers Homebrew LLVM like the
-    iOS helper.
+    OPERIT_ANDROID_V8_LLVM overrides it.
     """
     if "OPERIT_ANDROID_V8_LLVM" in os.environ:
         llvm = Path(os.environ["OPERIT_ANDROID_V8_LLVM"])
         if not (llvm / "bin/clang").is_file():
             raise RuntimeError(f"OPERIT_ANDROID_V8_LLVM has no bin/clang: {llvm}")
-        return llvm
-    if sys.platform == "darwin":
-        llvm = brew_prefix("llvm@23") or brew_prefix("llvm")
-        if not llvm or not (llvm / "bin/clang").is_file():
-            raise RuntimeError("Install V8 build tools: brew install llvm@23")
         return llvm
     return None
 
@@ -381,13 +365,9 @@ def find_libclang():
             raise RuntimeError("Set OPERIT_LIBCLANG_DIR to the directory containing libclang.dll (21.1+)")
         return directory
     pattern = "libclang.so*"
-    if sys.platform == "darwin":
-        llvm = find_host_clang()
-        candidates = [llvm / "lib"]
-    else:
-        candidates = [Path("/usr/lib/llvm21/lib")]
-        candidates += sorted(Path("/usr/lib").glob("llvm*/lib"), reverse=True)
-        candidates += [Path("/usr/lib/x86_64-linux-gnu"), Path("/usr/lib64"), Path("/usr/lib")]
+    candidates = [Path("/usr/lib/llvm21/lib")]
+    candidates += sorted(Path("/usr/lib").glob("llvm*/lib"), reverse=True)
+    candidates += [Path("/usr/lib/x86_64-linux-gnu"), Path("/usr/lib64"), Path("/usr/lib")]
     libraries = []
     for directory in candidates:
         libraries += sorted(directory.glob(pattern))
@@ -395,11 +375,7 @@ def find_libclang():
         match = re.search(r"libclang\.so\.(\d+)", library.name)
         if match and int(match.group(1)) >= 21:
             return library.parent
-    if sys.platform == "darwin" and libraries:
-        return libraries[0].parent
-    raise RuntimeError(
-        "V8 source bindings require LLVM/libclang 21.1 or newer "
-        "(apt install llvm-21-dev / brew install llvm@23)")
+    raise RuntimeError("V8 source bindings require LLVM/libclang 21.1 or newer")
 
 
 def find_lld(clang_base):
@@ -409,17 +385,12 @@ def find_lld(clang_base):
     candidates = []
     if clang_base:
         candidates.append(clang_base / "bin/ld.lld")
-    if sys.platform == "darwin":
-        for formula in ("lld@23", "lld"):
-            prefix = brew_prefix(formula)
-            if prefix:
-                candidates.append(prefix / "bin/ld.lld")
     candidates += sorted(Path("/usr/lib").glob("llvm*/bin/ld.lld"), reverse=True)
     candidates.append(Path("/usr/bin/ld.lld"))
     for candidate in candidates:
         if candidate.is_file():
             return candidate.parent
-    raise RuntimeError("Install the LLVM linker: apt install lld / brew install lld@23")
+    raise RuntimeError("The LLVM linker ld.lld is required on the Linux build host")
 
 
 def deps_version(source, name):
@@ -437,7 +408,7 @@ def fetch_bytes(url, timeout):
 
 
 def cipd_tool_tag():
-    system = {"darwin": "mac", "win32": "windows"}.get(sys.platform, "linux")
+    system = "windows" if IS_WINDOWS else "linux"
     machine = "arm64" if platform.machine().lower() == "aarch64" else "amd64"
     return f"{system}-{machine}"
 
@@ -538,6 +509,8 @@ def build(cache, config, ndk):
 
 def prepare(target, env_file, cache_root=CACHE_ROOT, from_source=False):
     """Reuse a verified cache or prepare the explicitly selected artifact source."""
+    if sys.platform not in ("win32", "linux"):
+        raise RuntimeError("The Android V8 tool requires a Windows or Linux build host")
     cache = cache_root / version_from_lock()
     cache.mkdir(parents=True, exist_ok=True)
     # Protect shared source downloads/toolchain placements as well as each output set.

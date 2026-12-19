@@ -7,8 +7,8 @@ publish = false
 
 [features]
 default = []
-terminal-rootfs = ["http", "dep:fs2", "dep:tar", "dep:sha2", "dep:lzma-rust2", "dep:operit-util", "dep:libc"]
-app-install = ["dep:flate2", "dep:tar", "dep:zip"]
+terminal-rootfs = ["http", "dep:fs2", "dep:tar", "dep:sha2", "dep:lzma-rust2", "dep:operit-util"]
+app-install = ["dep:zip"]
 daemon = ["dep:tokio"]
 fs = ["dep:operit-host-native-filesystem"]
 http = ["dep:operit-host-native-http"]
@@ -27,9 +27,7 @@ gateway-client = ["daemon", "dep:async-trait", "dep:tokio", "dep:serde", "dep:se
 fs2 = { version = "0.4", optional = true }
 sha2 = { version = "0.10", optional = true }
 lzma-rust2 = { version = "0.13", default-features = false, features = ["std", "xz", "encoder"], optional = true }
-flate2 = { version = "1", optional = true }
 tar = { version = "0.4", optional = true }
-zip = { version = "2", default-features = false, features = ["deflate"], optional = true }
 bytes = "1"
 futures-util = { version = "0.3", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
@@ -42,11 +40,6 @@ operit-host-native-http = { path = "../operit-host-native-http", optional = true
 operit-host-native-storage = { path = "../operit-host-native-storage", optional = true }
 operit-host-native-terminal = { path = "../operit-host-native-terminal", optional = true }
 
-[target.'cfg(all(unix, not(any(target_os = "ios", target_os = "espidf"))))'.dependencies]
-serial2 = { version = "0.2.37", features = ["unix"], optional = true }
-[target.'cfg(unix)'.dependencies]
-libc = { version = "0.2", optional = true }
-[target.'cfg(not(any(target_os = "espidf", target_arch = "wasm32")))'.dependencies]
 uuid = { version = "1", features = ["v4"] }
 operit-host-native-scheduler = { path = "../operit-host-native-scheduler", default-features = false }
 operit-host-native-ice = { path = "../operit-host-native-ice", optional = true }
@@ -58,7 +51,12 @@ if-addrs = "0.13.4"
 mdns-sd = "0.12"
 flume = { version = "0.11", default-features = false, features = ["select"] }
 
+[target.'cfg(unix)'.dependencies]
+libc = { version = "0.2", optional = true }
+serial2 = { version = "0.2.37", features = ["unix"], optional = true }
+
 [target.'cfg(windows)'.dependencies]
+zip = { version = "2", default-features = false, features = ["deflate"], optional = true }
 windows-sys = { version = "0.61", optional = true, features = ["Win32_Devices_Communication", "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security", "Win32_System_Memory", "Win32_System_Threading"] }
 
 [dev-dependencies]

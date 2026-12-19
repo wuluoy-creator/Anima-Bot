@@ -9,7 +9,7 @@ build_dir="$HOME/.cache/operit-android-runtime/build/assistance2"
 asset_dir="$repo_dir/apps/flutter/app/android/app/src/main/assets/android-runtime"
 jni_libs_dir="$repo_dir/apps/flutter/app/android/app/src/main/jniLibs"
 
-ndk_dir="${ANDROID_NDK_HOME:?ANDROID_NDK_HOME must point to android-ndk-r29-beta4 in Fedora WSL}"
+ndk_dir="${ANDROID_NDK_HOME:?ANDROID_NDK_HOME must point to the Android runtime NDK (r29-beta4)}"
 toolchain_dir="$ndk_dir/toolchains/llvm/prebuilt/linux-x86_64/bin"
 api_level=23
 proot_api_level=24

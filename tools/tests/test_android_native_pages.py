@@ -1,4 +1,5 @@
 """Exercise Android ELF and APK alignment validation without native compilation."""
+import hashlib
 import io
 from pathlib import Path
 import struct
@@ -23,6 +24,45 @@ def elf_fixture(*, alignment=16384, machine=183, elf_type=3):
     struct.pack_into("<IIQQQQQQ", data, 64, 1, 5, 0, 0, 0, 176, 176, alignment)
     struct.pack_into("<IIQQQQQQ", data, 120, 1, 6, 256, 16640, 0, 16, 32, alignment)
     return data
+
+
+class AndroidRuntimeTransferTests(unittest.TestCase):
+    def test_transfer_rejects_missing_or_changed_runtime_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rootfs = root / pages.RUNTIME_ROOTFS
+            rootfs.parent.mkdir(parents=True)
+            rootfs.write_bytes(b"rootfs data")
+            sidecar = rootfs.with_name(rootfs.name + ".sha256")
+            sidecar.write_text(hashlib.sha256(b"rootfs data").hexdigest() + "  build-host-path\n")
+            lib_dir = root / "jniLibs/arm64-v8a"
+            lib_dir.mkdir(parents=True)
+            for name in pages.RUNTIME_LIBRARIES:
+                (lib_dir / name).write_bytes(elf_fixture() + b"--operit-document-fs\0")
+            pages.verify_runtime_assets(root, record=True)
+            pages.verify_runtime_assets(root)
+
+            library = lib_dir / "libbash.so"
+            library.write_bytes(library.read_bytes() + b"unexpected trailing bytes")
+            with self.assertRaisesRegex(ValueError, "does not match its recorded files"):
+                pages.verify_runtime_assets(root)
+            library.unlink()
+            with self.assertRaises(FileNotFoundError):
+                pages.verify_runtime_assets(root)
+
+    def test_transfer_rejects_a_nonmatching_rootfs_checksum(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rootfs = root / pages.RUNTIME_ROOTFS
+            rootfs.parent.mkdir(parents=True)
+            rootfs.write_bytes(b"rootfs data")
+            rootfs.with_name(rootfs.name + ".sha256").write_text("0" * 64 + "\n")
+            lib_dir = root / "jniLibs/arm64-v8a"
+            lib_dir.mkdir(parents=True)
+            for name in pages.RUNTIME_LIBRARIES:
+                (lib_dir / name).write_bytes(elf_fixture() + b"--operit-document-fs\0")
+            with self.assertRaisesRegex(ValueError, "does not match its checksum"):
+                pages.verify_runtime_assets(root, record=True)
 
 
 class AndroidNativePagesTests(unittest.TestCase):

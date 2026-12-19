@@ -1,18 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:file_selector_ios/file_selector_ios.dart';
-import 'package:file_selector_ios/src/messages.g.dart' as documents;
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_picker_ios/src/messages.g.dart' as photos;
 import 'package:operit_folder_access/operit_folder_access.dart';
 import 'package:operit2/core/host/ComposeDslFilePickerService.dart';
 
 import 'support/MemoryFilePickerStorage.dart';
 
-/// Exercises the shared Rust owner protocol and real iOS adapters at their native channels.
+/// Exercises the Rust owner protocol through the shared file selector.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late MemoryFilePickerStorage storage;
@@ -67,7 +64,7 @@ void main() {
             expect(
               group.extensions,
               isNotEmpty,
-              reason: 'Windows and OHOS require extension filters',
+              reason: 'Windows requires extension filters',
             );
             expect(
               group.mimeTypes,
@@ -128,106 +125,7 @@ void main() {
     expect(storage.directories.single.root, 'content://documents/tree/opaque');
   });
 
-  test('iOS Photos returns bytes through both real Dart adapters', () async {
-    final native = _IOSNativePicker();
-    addTearDown(native.dispose);
-    FileSelectorIOS.registerWith();
-    final directory = await Directory.systemTemp.createTemp('compose-picker-');
-    final file = await File(
-      '${directory.path}/avatar.png',
-    ).writeAsBytes([0, 1, 255]);
-    addTearDown(() async {
-      await file.delete();
-      await directory.delete();
-    });
-    native.reply = [file.path];
-    final result =
-        jsonDecode(
-              await ComposeDslFilePickerService.open(
-                jsonEncode(avatar),
-                storage: storage,
-              ),
-            )
-            as Map;
-    final selected = (result['files'] as List).single as Map;
-    expect(base64Decode(selected['contentBase64'] as String), [0, 1, 255]);
-    expect(selected['uri'], storage.allocated.single);
-    expect(storage.files[selected['path']], [0, 1, 255]);
-    expect(native.photoCalls, 1);
-    expect(native.documentCalls, 0);
-  });
-
-  test(
-    'iOS document selection publishes JSON without requesting inline content',
-    () async {
-      final native = _IOSNativePicker()..documentsAllowed = true;
-      addTearDown(native.dispose);
-      FileSelectorIOS.registerWith();
-      final directory = await Directory.systemTemp.createTemp(
-        'compose-document-',
-      );
-      final file = await File(
-        '${directory.path}/Reborn2.4.2.json',
-      ).writeAsString('{"entries":{}}');
-      addTearDown(() async {
-        await file.delete();
-        await directory.delete();
-      });
-      native.reply = [
-        [file.path],
-      ];
-      final result =
-          jsonDecode(
-                await ComposeDslFilePickerService.open(
-                  jsonEncode({
-                    'picker': 'document',
-                    'allowMultiple': false,
-                    'mimeTypes': [],
-                  }),
-                  storage: storage,
-                ),
-              )
-              as Map;
-      final selected = (result['files'] as List).single as Map;
-      expect(selected['path'], storage.allocated.single);
-      expect(selected['uri'], selected['path']);
-      expect(selected, isNot(contains('contentBase64')));
-      expect(utf8.decode(storage.files[selected['path']]!), '{"entries":{}}');
-      expect(native.documentCalls, 1);
-      expect(native.photoCalls, 0);
-    },
-  );
-
-  test('iOS Photos cancellation completes with no Files picker', () async {
-    final native = _IOSNativePicker();
-    addTearDown(native.dispose);
-    FileSelectorIOS.registerWith();
-    final result = jsonDecode(
-      await ComposeDslFilePickerService.open(
-        jsonEncode(avatar),
-        storage: storage,
-      ),
-    );
-    expect(result, {'cancelled': true, 'files': []});
-    expect(native.photoCalls, 1);
-    expect(native.documentCalls, 0);
-  });
-
-  test('iOS Photos errors remain errors through the owner service', () async {
-    final native = _IOSNativePicker()
-      ..reply = ['PICK_FAILED', 'Native photo selection failed', null];
-    addTearDown(native.dispose);
-    FileSelectorIOS.registerWith();
-    await expectLater(
-      ComposeDslFilePickerService.open(jsonEncode(avatar), storage: storage),
-      throwsA(isA<PlatformException>()),
-    );
-    expect(native.photoCalls, 1);
-    expect(native.documentCalls, 0);
-  });
-
   for (final path in [
-    'blob:https://app.example/selected',
     'content://media/selected',
     'file://media/selected',
   ]) {
@@ -312,52 +210,4 @@ class _ContractFolders extends OperitFolderAccessPlatform {
   Future<List<String>> pickDirectories({String? initialDirectory}) async => [
     '/selected/folder',
   ];
-}
-
-/// Replaces only native channels; FileSelectorIOS and ImagePickerIOS run production code.
-class _IOSNativePicker {
-  /// Installs responses at the Pigeon channels used by the iOS plugins.
-  _IOSNativePicker() {
-    messenger.setMockDecodedMessageHandler<Object?>(photoChannel, (
-      message,
-    ) async {
-      photoCalls++;
-      final args = message! as List;
-      expect(
-        (args[0] as photos.SourceSpecification).type,
-        photos.SourceType.gallery,
-      );
-      expect(args[3], false);
-      return reply;
-    });
-    messenger.setMockDecodedMessageHandler<Object?>(documentChannel, (
-      message,
-    ) async {
-      documentCalls++;
-      if (!documentsAllowed) {
-        throw StateError('Avatar selection must use iOS Photos');
-      }
-      return reply;
-    });
-  }
-  static const photoChannel = BasicMessageChannel<Object?>(
-    'dev.flutter.pigeon.image_picker_ios.ImagePickerApi.pickImage',
-    photos.ImagePickerApi.pigeonChannelCodec,
-  );
-  static const documentChannel = BasicMessageChannel<Object?>(
-    'dev.flutter.pigeon.file_selector_ios.FileSelectorApi.openFile',
-    documents.FileSelectorApi.pigeonChannelCodec,
-  );
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  List<Object?> reply = [null];
-  int photoCalls = 0;
-  int documentCalls = 0;
-  bool documentsAllowed = false;
-
-  /// Releases the native channel handlers after each adapter check.
-  void dispose() {
-    messenger.setMockDecodedMessageHandler<Object?>(photoChannel, null);
-    messenger.setMockDecodedMessageHandler<Object?>(documentChannel, null);
-  }
 }

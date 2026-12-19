@@ -1,13 +1,11 @@
 name: fvp
-description: video_player plugin and backend APIs. Support all desktop/mobile platforms with hardware decoders, optimal renders. Supports most formats via FFmpeg
+description: video_player plugin and backend APIs with hardware decoding on Android and Windows.
 version: 0.40.0
 homepage: https://github.com/wang-bin/fvp
 topics:
   - video
   - player
   - video-player
-  - ohos
-  - elinux
 
 environment:
   sdk: ^3.4.0
@@ -26,7 +24,6 @@ dependencies: # TODO: limit max version?
   video_player_platform_interface: '>=6.3.0'
   path_provider: any
   http: any
-  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:
@@ -56,24 +53,9 @@ flutter:
       android:
         package: com.mediadevkit.fvp
         pluginClass: FvpPlugin
-      ios:
-        pluginClass: FvpPlugin
-        sharedDarwinSource: true
-      linux:
-        dartPluginClass: VideoPlayerRegistrant # auto registered in .dart_tool/flutter_build/dart_plugin_registrant.dart
-        pluginClass: FvpPlugin
-      macos:
-        pluginClass: FvpPlugin
-        sharedDarwinSource: true
       windows:
         dartPluginClass: VideoPlayerRegistrant
         pluginClass: FvpPluginCApi
-      elinux:
-        dartPluginClass: VideoPlayerRegistrant # auto registered in .dart_tool/flutter_build/dart_plugin_registrant.dart
-        pluginClass: FvpPlugin
-      ohos:
-        dartPluginClass: VideoPlayerRegistrant
-        pluginClass: FvpPlugin
 
   # To add assets to your plugin package, add an assets section, like this:
   # assets:

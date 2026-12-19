@@ -26,15 +26,15 @@
 | 空闲 | 16 秒：坐下、慢眨眼、趴下打盹，最后起身 |
 | 异常 | 6 秒：按键后停下、抬眼看红色提示、快速眨眼再核对屏幕 |
 
-Windows、macOS、Android、Linux/X11 使用宿主系统悬浮接口；Android 需要用户明确授予悬浮权限。iOS、Web、OpenHarmony 和 Wayland 当前宿主提供应用内范围，离开 Operit 后不可见，设置页显示真实范围。后台任务存活受主引擎和系统进程生命周期约束，本插件不另开保活服务。聊天切换使用宿主 Chat.switchTo，不宣称能使系统主动唤起主应用。
+Windows 和 Android 使用宿主悬浮接口；Android 的系统悬浮需要用户明确授予权限。设置页显示宿主实际提供的范围。后台任务存活受主引擎和系统进程生命周期约束，本插件不另开保活服务。聊天切换使用宿主 Chat.switchTo，不宣称能使系统主动唤起主应用。
 
 ## 生命周期与启动诊断
 
 默认控制台日志可按以下标记过滤：
 
-- `[MainWindowLifecycle]`：macOS 原生窗口的可见、最小化、焦点、应用隐藏与遮挡状态；Windows 的激活、显示和最小化变化。
+- `[MainWindowLifecycle]`：Windows 主窗口的激活、显示和最小化变化。
 - `CoreApplication: lifecycle`：Flutter 收到的原始状态、平台、事件时间和投递耗时。`inactive` 保留为焦点事实，不直接当作后台。
-- `AppVisibility`：宿主统一后的主界面状态、前后值与来源；桌面使用主窗口事实，移动端与 Web 使用 Flutter 场景可见状态。
+- `AppVisibility`：宿主统一后的主界面状态、前后值与来源；Windows 使用主窗口状态，Android 使用 Flutter 场景可见状态。
 - `[task-status-pet]`：统一的 `application-hook` 事件、事件编号、排队耗时、处理耗时、显示或隐藏的具体原因，以及设置／任务／审批初始化阶段。普通任务更新和资源缓存读取使用 debug 级别；生命周期和可见性决策使用 info 级别。
 - `RuntimeFloatingWindow`：插件窗口 ID 与原生窗口 ID 的关联、打开／关闭、排队延迟和失败。
 - `FloatingWindows`：父引擎创建、等待 ready、超时回收，以及子引擎的 handler、configure、show、首帧 ready 阶段。未完成的启动每 5 秒记录一次等待状态。
@@ -48,10 +48,9 @@ Windows、macOS、Android、Linux/X11 使用宿主系统悬浮接口；Android �
 ```sh
 python -B plugins/tools/task_cat/animate.py
 python -B edge/boards/android_phone/sync_pet_assets.py
-python -B plugins/packages/external/edge_esp32_pet/generate_assets.py
 ```
 
-前两条命令支持 `--check`，分别核对全部姿态、时长与 `src/transitions.ts` 的衔接时间表，以及手表预览与 Android 图集。手表和 ESP32 使用六种主动作；四段中断衔接由悬浮窗插件调度。ESP32 按毫秒选取关键姿态，调整节奏时同步检查 `POSE_TIMES_MS`。
+两条命令都支持 `--check`，分别核对全部姿态、时长与 `src/transitions.ts` 的衔接时间表，以及手表预览与 Android 图集。手表使用六种主动作，悬浮窗插件还会调度四段中断衔接。
 
 ## 检查与打包
 

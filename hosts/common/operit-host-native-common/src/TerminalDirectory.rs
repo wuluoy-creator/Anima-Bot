@@ -6,7 +6,7 @@ use std::ffi::{c_char, c_void, CStr};
 
 type Directory = Arc<dyn TerminalDirectory>;
 /// Exposes peer files to a desktop shell through a process-owned filesystem driver.
-#[cfg(all(feature = "http", any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos")))))]
+#[cfg(all(feature = "http", windows))]
 pub fn desktop(directory: Directory) -> HostResult<TerminalDirectoryMount> {
     operit_host_native_http::terminal_mount::attach(directory, uuid::Uuid::new_v4().simple().to_string())
 }

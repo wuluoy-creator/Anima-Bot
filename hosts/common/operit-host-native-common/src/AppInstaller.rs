@@ -2,7 +2,8 @@
 //! All extraction/replacement lives in the host; the shared core owns downloads; clients only present status.
 use std::fs::{self, File, OpenOptions};
 use std::io;
-use std::path::{Component, Path};
+use std::path::Path;
+use std::os::windows::process::CommandExt;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -15,13 +16,7 @@ pub fn installPortableApp(package: &str) -> HostResult<Option<AppOperationData>>
         .file_name()
         .and_then(|name| name.to_str())
         .unwrap_or("");
-    let platform = std::env::consts::OS;
-    let portable = match platform {
-        "windows" => name.starts_with("operit2-app-windows-") && name.ends_with(".zip"),
-        "linux" => name.starts_with("operit2-app-linux-") && name.ends_with(".tar.gz"),
-        _ => false,
-    };
-    if !portable {
+    if !name.starts_with("operit2-app-windows-") || !name.ends_with(".zip") {
         return Ok(None);
     }
     if !path.is_absolute() || !path.is_file() {
@@ -68,13 +63,6 @@ pub fn installPortableApp(package: &str) -> HostResult<Option<AppOperationData>>
         if !stage.join(executableName).is_file() || !stage.join("data/flutter_assets").is_dir() {
             return Err(HostError::new("更新包缺少应用程序或资源文件"));
         }
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let app = stage.join(executableName);
-            let mode = fs::metadata(&app)?.permissions().mode();
-            fs::set_permissions(app, fs::Permissions::from_mode(mode | 0o100))?;
-        }
         let work = path
             .parent()
             .ok_or_else(|| HostError::new("Installer directory is missing"))?;
@@ -102,71 +90,30 @@ pub fn installPortableApp(package: &str) -> HostResult<Option<AppOperationData>>
     result.map(Some)
 }
 
-/// Both decoders reject paths and links that would escape the private staging directory.
 fn extractPackage(package: &Path, stage: &Path) -> HostResult<()> {
-    if package
-        .extension()
-        .is_some_and(|extension| extension == "zip")
-    {
-        let mut archive = zip::ZipArchive::new(File::open(package)?)
-            .map_err(|error| HostError::new(format!("安装包损坏：{error}")))?;
-        for index in 0..archive.len() {
-            let mut entry = archive
-                .by_index(index)
-                .map_err(|error| HostError::new(error.to_string()))?;
-            let enclosed = entry
-                .enclosed_name()
-                .ok_or_else(|| HostError::new("安装包包含无效路径"))?;
-            if entry
-                .unix_mode()
-                .is_some_and(|mode| mode & 0o170000 == 0o120000)
-            {
-                return Err(HostError::new("Windows 安装包不支持符号链接"));
-            }
-            let output = stage.join(enclosed);
-            if entry.is_dir() {
-                fs::create_dir_all(output)?;
-            } else {
-                if let Some(parent) = output.parent() {
-                    fs::create_dir_all(parent)?;
-                }
-                io::copy(&mut entry, &mut File::create(output)?)?;
-            }
+    let mut archive = zip::ZipArchive::new(File::open(package)?)
+        .map_err(|error| HostError::new(format!("安装包损坏：{error}")))?;
+    for index in 0..archive.len() {
+        let mut entry = archive
+            .by_index(index)
+            .map_err(|error| HostError::new(error.to_string()))?;
+        let enclosed = entry
+            .enclosed_name()
+            .ok_or_else(|| HostError::new("安装包包含无效路径"))?;
+        if entry
+            .unix_mode()
+            .is_some_and(|mode| mode & 0o170000 == 0o120000)
+        {
+            return Err(HostError::new("Windows 安装包不支持符号链接"));
         }
-    } else {
-        let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(File::open(package)?));
-        for entry in archive.entries()? {
-            let mut entry = entry?;
-            if entry.path()?.components().any(|component| {
-                matches!(
-                    component,
-                    Component::ParentDir | Component::RootDir | Component::Prefix(_)
-                )
-            }) {
-                return Err(HostError::new("安装包包含无效路径"));
+        let output = stage.join(enclosed);
+        if entry.is_dir() {
+            fs::create_dir_all(output)?;
+        } else {
+            if let Some(parent) = output.parent() {
+                fs::create_dir_all(parent)?;
             }
-            if entry.header().entry_type().is_symlink()
-                || entry.header().entry_type().is_hard_link()
-            {
-                let link = entry
-                    .link_name()?
-                    .ok_or_else(|| HostError::new("安装包包含无效链接"))?;
-                if link.components().any(|component| {
-                    matches!(
-                        component,
-                        Component::ParentDir | Component::RootDir | Component::Prefix(_)
-                    )
-                }) {
-                    return Err(HostError::new("安装包链接超出安装目录"));
-                }
-            } else if !entry.header().entry_type().is_file()
-                && !entry.header().entry_type().is_dir()
-            {
-                return Err(HostError::new("安装包包含不支持的文件类型"));
-            }
-            if !entry.unpack_in(stage)? {
-                return Err(HostError::new("安装包路径超出安装目录"));
-            }
+            io::copy(&mut entry, &mut File::create(output)?)?;
         }
     }
     Ok(())
@@ -184,11 +131,7 @@ fn spawnInstaller(
 ) -> HostResult<Child> {
     let pid = std::process::id().to_string();
     spawnApplicationUpdateHelper(
-        if cfg!(windows) {
-            WINDOWS_INSTALLER
-        } else {
-            UNIX_INSTALLER
-        },
+        WINDOWS_INSTALLER,
         &[
             std::ffi::OsStr::new(&pid),
             target.as_os_str(),
@@ -210,33 +153,19 @@ pub fn spawnApplicationUpdateHelper(
     ready: &Path,
     log: &Path,
 ) -> HostResult<Child> {
-    let script = ready.with_extension(if cfg!(windows) { "ps1" } else { "sh" });
+    let script = ready.with_extension("ps1");
     // Windows PowerShell 5.1 needs a BOM to decode localized UTF-8 helper messages.
-    let source = if cfg!(windows) {
-        format!("\u{feff}{source}")
-    } else {
-        source.to_owned()
-    };
-    fs::write(&script, source)?;
-    let mut command;
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        command = Command::new("powershell.exe");
-        // Detach from the UI process while keeping the helper invisible.
-        command.creation_flags(0x08000000 | 0x00000200);
-        command.args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-        ]);
-    }
-    #[cfg(not(windows))]
-    {
-        command = Command::new("/bin/sh");
-    }
+    fs::write(&script, format!("\u{feff}{source}"))?;
+    let mut command = Command::new("powershell.exe");
+    // Detach from the UI process while keeping the helper invisible.
+    command.creation_flags(0x08000000 | 0x00000200);
+    command.args([
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+    ]);
     let logFile = File::create(log)?;
     command
         .arg(script)
@@ -268,43 +197,6 @@ pub fn waitForApplicationUpdateHelper(
     }
     Ok(())
 }
-
-const UNIX_INSTALLER: &str = r#"#!/bin/sh
-set -eu
-parent_pid=$1
-target=$2
-staged=$3
-backup=$4
-executable=$5
-lock=$6
-ready=$7
-moved_old=0
-cleanup() {
-  code=$?
-  trap - EXIT
-  rm -f "$lock"
-  if [ "$code" -ne 0 ]; then
-    if [ "$moved_old" -eq 1 ]; then
-      if [ -d "$target" ]; then mv "$target" "$staged.failed" || true; fi
-      mv "$backup" "$target" || true
-    fi
-    printf '%s\n' 'Installation failed; previous version restored.'
-  fi
-  if [ "$moved_old" -eq 1 ] && [ -f "$target/$executable" ]; then
-    : > "$(dirname "$ready")/installer.finished"
-    nohup "$target/$executable" </dev/null >/dev/null 2>&1 &
-  fi
-  exit "$code"
-}
-trap cleanup EXIT
-: > "$ready"
-while kill -0 "$parent_pid" 2>/dev/null; do sleep 1; done
-mv "$target" "$backup"
-moved_old=1
-mv "$staged" "$target"
-case "$backup" in "$(dirname "$target")"/.operit-backup-*) rm -rf -- "$backup" ;; esac
-printf '%s\n' 'installed'
-"#;
 
 const WINDOWS_INSTALLER: &str = r#"param(
   [int]$ParentPid, [string]$Target, [string]$Staged, [string]$Backup,
@@ -380,57 +272,5 @@ mod tests {
             }
         }
         fs::remove_dir_all(dir).unwrap();
-    }
-    #[cfg(unix)]
-    #[test]
-    fn helper_swaps_and_rolls_back_without_touching_running_application() {
-        use std::os::unix::fs::PermissionsExt;
-        for fail in [false, true] {
-            let dir = fixture();
-            let target = dir.join("installed app");
-            let stage = dir.join("staged app");
-            let backup = dir.join(".operit-backup-test");
-            fs::create_dir_all(&target).unwrap();
-            fs::write(target.join("version"), b"old").unwrap();
-            let executable = target.join("operit");
-            fs::write(&executable, b"#!/bin/sh\nexit 0\n").unwrap();
-            fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).unwrap();
-            if !fail {
-                fs::create_dir_all(&stage).unwrap();
-                fs::write(stage.join("version"), b"new").unwrap();
-                fs::write(stage.join("operit"), b"#!/bin/sh\nexit 0\n").unwrap();
-                fs::set_permissions(stage.join("operit"), fs::Permissions::from_mode(0o700))
-                    .unwrap();
-            }
-            let script = dir.join("install.sh");
-            fs::write(&script, UNIX_INSTALLER).unwrap();
-            // A reaped child PID ensures no running app/process is terminated.
-            let mut parent = Command::new("/bin/sh")
-                .args(["-c", "exit 0"])
-                .spawn()
-                .unwrap();
-            let pid = parent.id();
-            parent.wait().unwrap();
-            let status = Command::new("/bin/sh")
-                .arg(&script)
-                .arg(pid.to_string())
-                .arg(&target)
-                .arg(&stage)
-                .arg(&backup)
-                .arg("operit")
-                .arg(dir.join("lock"))
-                .arg(dir.join("ready"))
-                .status()
-                .unwrap();
-            assert_eq!(status.success(), !fail);
-            assert_eq!(
-                fs::read(target.join("version")).unwrap(),
-                if fail { b"old" } else { b"new" }
-            );
-            if !fail {
-                assert!(!backup.exists());
-            }
-            fs::remove_dir_all(dir).unwrap();
-        }
     }
 }

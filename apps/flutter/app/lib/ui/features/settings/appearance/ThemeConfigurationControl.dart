@@ -281,8 +281,6 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
                             thumbnails: _templateThumbnails,
                             busy: _busy,
                             onImportToolPkg: _importToolPkg,
-                            onOpenStudio: () =>
-                                unawaited(openWebThemeStudio(context)),
                             onApplyTemplate: _applyTemplate,
                             onPreviewTemplate: _previewTemplate,
                           ),

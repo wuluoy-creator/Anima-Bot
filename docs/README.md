@@ -1,6 +1,8 @@
-# Operit2 设计与模型
+# Anima-Bot 设计与模型
 
-[中文技术白皮书](Operit2技术白皮书.pdf) · [Technical whitepaper](Operit2-Technical-Whitepaper.pdf) · [用户协议与隐私政策](privacy-policy-zh.md)
+Anima-Bot 的产品平台为 Android 和 Windows。以下白皮书是 Operit2 上游的历史架构资料，不代表本分支的发行范围。
+
+[上游中文技术白皮书](Operit2技术白皮书.pdf) · [Upstream technical whitepaper](Operit2-Technical-Whitepaper.pdf) · [用户协议与隐私政策](privacy-policy-zh.md)
 
 ## 多设备协作
 

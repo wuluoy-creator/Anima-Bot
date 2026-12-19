@@ -31,7 +31,7 @@ concurrency:
 jobs:
   publish:
     if: github.repository == 'wuluoy-creator/Anima-Bot'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.with_incremental && 'windows-2025' || 'ubuntu-24.04' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +42,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Prepare and publish verified packages
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_REVISION: ${{ inputs.source_revision }}

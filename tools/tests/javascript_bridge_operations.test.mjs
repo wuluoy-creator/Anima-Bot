@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { composeStreamFixture } from './support/compose_stream_fixture.mjs';
 import { readComposeBuffer } from './support/compose_buffer_fixture.mjs';
+import { installNativeHostBindings } from './fixtures/native_host_bindings.mjs';
 
 const ts = createRequire(new URL('../../plugins/packages/buildin/workflow/package.json', import.meta.url))('typescript');
 
@@ -25,15 +26,14 @@ function embedded(path) {
   return text.slice(start, text.indexOf('"#', start));
 }
 
-/** Installs the production Web host value registry under every required engine binding. */
+/** Supplies test host operations under the engine's actual binding names. */
 function runtime(operations = {}) {
   const calls = [];
   const outputs = new Map();
   const failures = new Map();
   const timers = new Map();
   const context = vm.createContext({ structuredClone });
-  vm.runInContext(source('hosts/web/src/javascript_promises.js'), context);
-  const registry = context.__operitHostPromiseRegistry;
+  const registry = installNativeHostBindings(context);
   const builtins = {
     /** Receives the exact execution owner selected by the production call registry. */
     __operitNativeActivateCall() { return null; },
@@ -70,7 +70,7 @@ function runtime(operations = {}) {
   }
   for (const match of syncBlock.matchAll(/"([^"]+)"/g)) {
     const name = match[1];
-    context[name] = registry.syncBinding((...args) => invoke(name, args));
+    context[name] = (...args) => invoke(name, structuredClone(args));
   }
   const asyncNames = new Set([
     ...Array.from(asyncBlock.matchAll(/"([^"]+)"/g), match => match[1]),
@@ -85,10 +85,10 @@ function runtime(operations = {}) {
     });
   }
   // The engine registers this lifecycle binding separately from syncNames.
-  context.__operitNativeNotifyDetachedCall = registry.syncBinding(builtins.__operitNativeNotifyDetachedCall);
-  context.__operitNativeCancelJavaScriptPromises = registry.syncBinding(builtins.__operitNativeCancelJavaScriptPromises);
+  context.__operitNativeNotifyDetachedCall = builtins.__operitNativeNotifyDetachedCall;
+  context.__operitNativeCancelJavaScriptPromises = builtins.__operitNativeCancelJavaScriptPromises;
   context.__operitNativeScheduleJavaScriptTimer = registry.binding((id, delay) => timers.set(id, delay));
-  context.__operitNativeLoadToolPkgWasm = registry.syncBinding((...args) => invoke('__operitNativeLoadToolPkgWasm', args));
+  context.__operitNativeLoadToolPkgWasm = (...args) => invoke('__operitNativeLoadToolPkgWasm', args);
   installTestJavaScriptCompiler(context);
   vm.runInContext(productionBootstrap(), context, { filename: 'production-bootstrap.js' });
   /** Opens a real execution session for direct public library calls. */
@@ -269,7 +269,7 @@ test('cancelled tool execution releases a waiting chat initializer without reviv
   await flush();
   assert.equal(outputs.size, 0);
   context.__operitCancelCallSession('weather-owner');
-  context.__operitHostPromiseRegistry.cancel('weather-owner');
+  context.__operitNativeCancelJavaScriptPromises('weather-owner');
   await flush();
   assert.equal(context.released, 1);
   assert.deepEqual(structuredClone(outputs.get('new-chat-owner')), { selection: 'card:role', owner: 'new-chat-owner' });
@@ -286,7 +286,13 @@ test('cancelled tool execution releases a waiting chat initializer without reviv
 
 /** Checks result conversion failures cannot mark a session completed before reporting the error. */
 test('cyclic script results fail explicitly rather than producing replacement data', async () => {
-  const { context, outputs, failures } = runtime();
+  const { context, outputs, failures } = runtime({
+    __operitNativeSetCallResult(id, value) {
+      assert.equal(id, 'cycle-owner');
+      assert.equal(value.self, value);
+      throw new TypeError('Host result contains a cycle');
+    },
+  });
   executeScript(context, 'cycle-owner', {__operit_toolpkg_api_version: '2.0.0'},
     'exports.run = function() { var value = {}; value.self = value; return value; };', 'run');
   await flush();
@@ -545,16 +551,12 @@ for (const [folder, bucket, screen, text, state = {}] of [
       /** Supplies the window capability queried by the launcher effect. */
       __operitNativeCallToolStructured() { return { supported: true, permissionGranted: true, scope: 'application' }; },
     });
-    const registry = rendering.context.__operitHostPromiseRegistry;
     // The engine installs these structured sinks separately from its ordinary sync bindings.
-    rendering.context.__operitNativeSendStructuredIntermediate = registry.syncBinding(
-      /** Projects each actual binary frame at the production native sink. */
-      (_id, frame) => stream.accept(readComposeBuffer(frame).phase, frame),
-    );
-    rendering.context.__operitNativeSetCallStructuredResult = registry.syncBinding(
-      /** Captures command completion on the structured execution path. */
-      (id, value) => rendering.outputs.set(id, value),
-    );
+    rendering.context.__operitNativeSendStructuredIntermediate = (_id, frame) => {
+      const owned = structuredClone(frame, { transfer: [frame.buffer] });
+      stream.accept(readComposeBuffer(owned).phase, owned);
+    };
+    rendering.context.__operitNativeSetCallStructuredResult = (id, value) => rendering.outputs.set(id, value);
     stream = composeStreamFixture(rendering.context);
     executeScript(rendering.context, 'render-ui', { ...params, __operit_script_screen: entry.screen, moduleSpec: entry, state },
       resource(entry.screen), '__operit_render_compose_dsl', true);

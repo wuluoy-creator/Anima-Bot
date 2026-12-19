@@ -140,7 +140,7 @@ class IncrementalPublishTests(unittest.TestCase):
     def test_incremental_requires_the_corresponding_full_installer(self):
         self.stage_patch()
         self.package.unlink()
-        (self.dist / f"operit2-cli-linux-x86_64-{self.version}.tar.gz").write_bytes(b"other installer")
+        (self.dist / f"operit2-cli-windows-aarch64-{self.version}.zip").write_bytes(b"other installer")
         with patch.object(gh_publish, "gh") as remote, self.assertRaisesRegex(ValueError, "requires its full installer"):
             gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40,
                                with_incremental=True)
@@ -213,7 +213,11 @@ class IncrementalPublishTests(unittest.TestCase):
         with patch.object(collector, "gh", side_effect=[json.dumps(run), ""]) as remote:
             self.assertEqual(collector.download_run("123", work, revision), work / "123")
             remote.assert_called_with("run", "download", "123", "--repo", "wuluoy-creator/Anima-Bot",
-                                      "--dir", str((work / "123").resolve()))
+                                      "--dir", str((work / "123").resolve()),
+                                      "--pattern", f"operit2-android-{revision}",
+                                      "--pattern", f"operit2-android-module-{revision}",
+                                      "--pattern", f"operit2-windows-app-{revision}",
+                                      "--pattern", f"operit2-windows-cli-*-{revision}")
 
     def test_cli_defaults_to_full_installers_and_requires_source_revision(self):
         args = ["gh_publish.py", "--dist", str(self.dist)]

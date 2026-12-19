@@ -11,44 +11,19 @@
   "terminalProfileDirectoryHome": "Termux home",
   "terminalProfileDirectoryWorkspace": "Workspace (shared storage)",
   "terminalProfileTermuxSetup": "Open Termux and run pkg install --no-install-recommends python. Set allow-external-apps = true in ~/.termux/termux.properties, then run termux-reload-settings. In Android settings, allow Operit to run commands in Termux.",
-  "terminalImplementationQemu": "QEMU Linux emulated terminal",
-  "terminalImplementationArm64": "Linux ARM64 emulated terminal",
   "terminalImplementationSystem": "System terminal",
-  "terminalImplementationBrowser": "Browser Linux VM",
   "terminalInterpreterShell": "Shell",
-  "terminalBuiltinMacNative": "macOS native {interpreter} terminal",
-  "@terminalBuiltinMacNative": {
-    "placeholders": {
-      "interpreter": {
-        "type": "String"
-      }
-    }
-  },
   "settingsModelProviderAccounts": "Accounts",
   "settingsModelProviderAccountsHint": "One key per account. Requests rotate over the enabled accounts.",
   "settingsModelPoolStopUsing": "Stop using this key",
   "settingsModelPoolUseToo": "Use this key too",
-  "terminalBuiltinMacSandbox": "macOS sandbox {interpreter} terminal",
-  "@terminalBuiltinMacSandbox": {
-    "placeholders": {
-      "interpreter": {
-        "type": "String"
-      }
-    }
-  },
   "terminalBuiltinAndroidLinux": "Android PRoot Linux Bash terminal",
   "terminalBuiltinAndroidSystem": "Android system Shell terminal",
-  "terminalBuiltinLinux": "Linux native Bash terminal",
   "terminalBuiltinPosix": "POSIX native Bash terminal",
   "terminalBuiltinPrivileged": "System privileged sh terminal",
   "terminalBuiltinPowerShellDownload": "PowerShell 7 terminal",
   "terminalBuiltinPowerShell": "Windows bundled PowerShell 7 terminal",
   "terminalBuiltinWindowsBash": "Windows bundled Bash terminal",
-  "terminalBuiltinArm64": "Linux ARM64 emulated terminal",
-  "terminalBuiltinIosSystem": "iOS system sh terminal",
-  "terminalBuiltinOhosLinux": "OpenHarmony QEMU Linux emulated terminal",
-  "terminalBuiltinOhosSystem": "OpenHarmony system sh terminal",
-  "terminalBuiltinBrowser": "Browser Linux VM terminal",
   "terminalProfilesTitle": "Terminal profiles",
   "terminalProfilesDescription": "Add terminal profiles for this device and choose a default. New workspace and AI terminal sessions share this setting; existing sessions keep their original environment.",
   "terminalProfileAdd": "Add terminal profile",
@@ -85,7 +60,7 @@
   "terminalProfileMountSource": "Host directory",
   "terminalProfileMountTarget": "Guest directory",
   "terminalProfileMountPathRequired": "Enter a directory path.",
-  "terminalProfileRootfsHelp": "Enter an accessible absolute path to an extracted Linux root filesystem matching this device's architecture, such as Ubuntu. Android requires /bin/bash; OpenHarmony requires /bin/sh. Leave blank to use the built-in environment.",
+  "terminalProfileRootfsHelp": "Enter an accessible absolute path to an extracted Linux root filesystem matching this device's architecture, such as Ubuntu. Android requires /bin/bash. Leave blank to use the built-in environment.",
   "terminalProfileExecutable": "Interpreter executable path",
   "terminalProfileArguments": "Launcher arguments (JSON array)",
   "terminalProfileArgumentsHelp": "For example [\"--login\"]. Arguments precede the managed interactive-shell arguments. Enter an executable path when specifying launch options. PowerShell 5 and 7 can be added as separate profiles.",
@@ -1059,8 +1034,6 @@
   "localModelDescriptionSherpaOnnxVitsZhLl": "Local Chinese five-speaker speech synthesis.",
   "localModelDescriptionSherpaOnnxMatchaBaker": "Local Chinese single-speaker Matcha speech synthesis.",
   "localModelDescriptionSherpaOnnxKittenNano": "Local English eight-speaker KittenTTS speech synthesis.",
-  "localModelDescriptionSherpaOnnxWebParaformer": "Browser packaged Chinese and English Paraformer speech recognition.",
-  "localModelDescriptionSherpaOnnxWebVitsPiper": "Browser packaged English multi-speaker VITS speech synthesis.",
   "settingsModelProviderTypeMnn": "MNN",
   "settingsModelProviderTypeLlamaCpp": "llama.cpp",
   "settingsModelProviderTypePpinfra": "PPInfra",
@@ -1595,8 +1568,6 @@
   "settingsRuntimeRemoteTitle": "Connected devices",
   "settingsRuntimeRemoteDescription": "Directly paired devices. Pairing establishes a connection; joining a device space enables shared data and routing.",
   "settingsRuntimePairRemote": "Connect another device",
-  "settingsRuntimeDiscoveredEdges": "ESP32 devices",
-  "settingsRuntimeEdgeEndpointRequired": "Edge endpoint is required",
   "settingsRuntimePairingCodeRequired": "Pairing code is required",
   "settingsRuntimeNoPairedRemote": "No connected devices yet.",
   "settingsRuntimeConnectionInitiatedByOtherDevice": "Connection initiated by the other device",
@@ -1642,7 +1613,6 @@
   "settingsRuntimeDeviceInCurrentSpace": "In the current device space",
   "settingsRuntimeDiscoverSpaces": "Discover device spaces",
   "settingsRuntimeDiscoverSpacesDescription": "Nearby devices are grouped by device space. Expand a device space to connect directly to one of its devices.",
-  "settingsRuntimeWebPairDescription": "Enter another device's address and confirm the pairing code to connect this browser as an active pairing client.",
   "settingsRuntimeDiscoveredSpaceSummary": "{memberCount} devices total · {nearbyCount} nearby",
   "@settingsRuntimeDiscoveredSpaceSummary": {
     "placeholders": {
@@ -1686,62 +1656,7 @@
     }
   },
   "settingsRuntimeRemoteInUseDescription": "Chats and tools run on this connected device.",
-  "settingsWebAccessService": "Allow access",
-  "settingsWebAccessServiceDescription": "When enabled, browsers can access this device with an address and token.",
-  "settingsWebAccessEnable": "Allow external access",
-  "settingsWebAccessPortMode": "Port mode",
-  "settingsWebAccessPortAutomatic": "Automatic",
-  "settingsWebAccessPortFixed": "Fixed",
-  "settingsWebAccessPortAutomaticDescription": "The app chooses a port automatically. No manual setup is needed.",
-  "settingsWebAccessPortFixedDescription": "Only the port in the listen address is used.",
-  "settingsWebAccessBindAddress": "Listen address",
-  "settingsWebAccessToken": "Access token",
-  "settingsWebAccessRotateToken": "Change token",
-  "settingsWebAccessCopyToken": "Copy token",
-  "settingsWebAccessAccessUrl": "Access address",
-  "settingsWebAccessLocalUrl": "This device",
-  "settingsWebAccessPairingUrl": "Pairing address",
-  "settingsWebAccessPairingUrlLocalOnly": "This device only",
-  "settingsWebAccessPairingUrlUnavailable": "No LAN address found",
-  "settingsWebAccessCopyUrl": "Copy URL",
-  "settingsWebAccessOpenUrl": "Open address",
-  "settingsWebAccessRunning": "On",
-  "settingsWebAccessStopped": "Off",
-  "settingsWebAccessSaved": "Access settings saved.",
-  "settingsWebAccessTokenCopied": "Access token copied.",
-  "settingsWebAccessUrlCopied": "Access URL copied.",
-  "settingsWebAccessPairedClients": "Authorized devices",
-  "settingsWebAccessNoPairedClients": "No device is authorized yet.",
-  "settingsWebAccessPairedDeleted": "Authorized device deleted.",
-  "settingsWebAccessPairingRequest": "Pairing request",
-  "settingsWebAccessPairingRequestMessage": "Pairing code: {code}\nDevice: {client}",
-  "@settingsWebAccessPairingRequestMessage": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      },
-      "client": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsWebAccessInvalidBindAddress": "Bind address must be host:port.",
-  "settingsWebAccessStartFailed": "Failed to enable access: {error}",
-  "@settingsWebAccessStartFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsWebAccessStopFailed": "Failed to turn off access: {error}",
-  "@settingsWebAccessStopFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "runtimeStartupFailed": "Runtime startup failed",
   "settingsAppearanceThemeSection": "Theme",
   "settingsAppearanceThemeMode": "Current mode",
   "settingsAppearanceThemeSystem": "System",
@@ -4113,8 +4028,6 @@
   "settingsToolsReadWriteCompact": "Write",
   "settingsToolsFullAccessCompact": "Full",
   "settingsToolsDisabledCompact": "Off",
-  "settingsToolsSandboxed": "Sandboxed (macOS App Sandbox enabled)",
-  "settingsToolsUnsandboxed": "Not sandboxed (macOS App Sandbox disabled)",
   "settingsToolsIsolation": "Application isolation",
   "settingsToolsRestrictions": "AI capability restrictions",
   "settingsToolsConfirmCalls": "Tool call confirmation",
@@ -6263,7 +6176,6 @@
   "uiThemeGalleryComponentsBuild2": "Cursor",
   "uiThemeGalleryComponentsBuild3": "Plugin Theme Packs",
   "uiThemeGalleryComponentsBuild4": "Import .toolpkg",
-  "uiThemeGalleryComponentsBuild6": "Theme Studio ↗",
   "uiThemeGalleryComponentsChildren": "No plugin theme packs installed",
   "uiThemeLivePreviewDialogBuild": "Desktop",
   "uiThemeLivePreviewDialogBuild2": "Phone",
@@ -6339,14 +6251,6 @@
   "uiDataRescueAppShowProgress9": "Applying restored data",
   "uiDataRescueAppShowProgress10": "Preserving existing data",
   "uiDataRescueAppShowProgress11": "Saving backup file",
-  "uiDataRescueAppShowProgress12": "Reading selected backup",
-  "uiDataRescueAppShowProgress13": "Restoring binary database records",
-  "uiDataRescueAppShowProgress14": "Reading browser data",
-  "uiDataRescueAppShowProgress15": "Organizing runtime data",
-  "uiDataRescueAppShowProgress16": "Reading database records",
-  "uiDataRescueAppShowProgress17": "Checking browser restore data",
-  "uiDataRescueAppShowProgress18": "Restoring database records",
-  "uiDataRescueAppShowProgress19": "Restoring app settings",
   "uiDataRescueAppShowProgress20": "bytes",
   "uiDataRescueAppShowProgress21": "files",
   "uiDataRescueAppShowProgress22": "items",
@@ -6547,8 +6451,6 @@
   "uiAppearanceSettingsPanelLabel8": "Show timing stats",
   "uiAppearanceSettingsPanelLabel9": "Show message time",
   "uiAppearanceSettingsPanelLabel10": "Auto-saved",
-  "uiAppearanceSettingsPanelLabel11": "Web Studio",
-  "uiAppearanceSettingsPanelChild4": "Full palette & .toolpkg studio",
   "uiAppearanceSettingsPanelLabel12": "Click stage regions to jump",
   "uiAppearanceSettingsPanelLabel13": "Auto",
   "uiAppearanceSettingsPanelChild5": "Sidebar",
@@ -6791,19 +6693,5 @@
   "drawerDragConversation": "Drag conversation",
   "workspaceUserscriptUnnamed": "Untitled script",
   "hostPermissionWindowsAdminTitle": "Administrator privileges",
-  "hostPermissionWindowsAdminDescription": "Granting permission closes Operit and restarts it as administrator. Cancelling keeps the current app open.",
-  "hostPermissionAppleNotificationsTitle": "Notifications",
-  "hostPermissionAppleNotificationsDescription": "Allow Operit to notify you when an AI reply is ready or a tool needs approval.",
-  "hostPermissionMacScreenRecordingTitle": "Screen recording",
-  "hostPermissionMacScreenRecordingDescription": "Allows viewing and sharing this Mac’s screen. If prompted after granting access, quit and reopen Operit.",
-  "hostPermissionMacAccessibilityTitle": "Accessibility and remote control",
-  "hostPermissionMacAccessibilityDescription": "Allows remote mouse and keyboard control and access to window information. Requires the desktop edition without sandboxing.",
-  "hostPermissionMacAutomationTitle": "App interface automation",
-  "hostPermissionMacAutomationDescription": "Allows the AI to use System Events to read and interact with app interfaces. Remote screen control can run without this permission. Requires the desktop edition without sandboxing.",
-  "hostPermissionLinuxRootTitle": "Root or service account",
-  "hostPermissionLinuxRootDescription": "Shows the host’s system account privileges. Elevation is managed by the system or deployment administrator.",
-  "hostPermissionOhosLocationTitle": "Location access",
-  "hostPermissionOhosLocationDescription": "Allows the host to read the device location and discover nearby devices that require location access.",
-  "hostPermissionOhosBluetoothTitle": "Bluetooth access",
-  "hostPermissionOhosBluetoothDescription": "Allows the host to find, connect to, and exchange data with Bluetooth Classic and BLE devices."
+  "hostPermissionWindowsAdminDescription": "Granting permission closes Operit and restarts it as administrator. Cancelling keeps the current app open."
 }

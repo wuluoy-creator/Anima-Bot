@@ -6,9 +6,6 @@ use operit_host_api::{
 };
 use std::sync::Arc;
 
-pub const DEVICE_ASYNC_STACK_BYTES: usize = 24 * 1024;
-pub const DEVICE_BLOCKING_STACK_BYTES: usize = 20 * 1024;
-
 #[derive(Clone)]
 pub struct LocalHostRuntimeTaskSchedulerHost {
     tasks: Arc<RuntimeTaskQueue>,
@@ -22,7 +19,7 @@ impl LocalHostRuntimeTaskSchedulerHost {
             std::sync::Mutex::new(None);
         let mut scheduler = SHARED.lock().expect("device Host executor initialization");
         if scheduler.is_none() {
-            *scheduler = Some(Self::newWithIo(!cfg!(target_os = "espidf"))?);
+            *scheduler = Some(Self::newWithIo(true)?);
         }
         Ok(scheduler
             .as_ref()
@@ -32,34 +29,13 @@ impl LocalHostRuntimeTaskSchedulerHost {
 
     /// Selects timer-only execution for Host sockets that do not use the Tokio I/O driver.
     fn newWithIo(enableIo: bool) -> HostResult<Self> {
-        let stack = if cfg!(any(target_os = "espidf", feature = "esp32-compat")) {
-            DEVICE_ASYNC_STACK_BYTES
-        } else {
-            2 * 1024 * 1024
-        };
-        // Consent queries use projections; evidence is decoded only during command execution.
-        let blockingStack = if cfg!(any(target_os = "espidf", feature = "esp32-compat")) {
-            DEVICE_BLOCKING_STACK_BYTES
-        } else {
-            stack
-        };
-        let tasks = RuntimeTaskQueue::new(2, stack, blockingStack, enableIo, 30_000, Some(1))?;
+        let stack = 2 * 1024 * 1024;
+        let tasks = RuntimeTaskQueue::new(2, stack, stack, enableIo, 30_000, Some(1))?;
         let blocking = tasks.forClass(ExecutionClass::Blocking);
         Ok(Self {
             tasks: Arc::new(tasks),
             blocking: Arc::new(blocking),
         })
-    }
-}
-
-impl LocalHostRuntimeTaskSchedulerHost {
-    /// Keeps device diagnostics on the same bounded Host driver as device execution.
-    #[cfg(any(feature = "esp32-compat", target_os = "espidf"))]
-    pub(crate) fn spawnObserver(
-        &self,
-        task: impl std::future::Future<Output = ()> + Send + 'static,
-    ) {
-        self.tasks.spawnObserver(task);
     }
 }
 
@@ -154,42 +130,6 @@ impl HostRuntimeTaskSchedulerHost for LocalHostRuntimeTaskSchedulerHost {
 mod tests {
     use super::*;
 
-    /// Device HTTP work must share the guarded async worker instead of creating desktop runtimes.
-    #[cfg(feature = "esp32-compat")]
-    #[test]
-    fn network_tasks_use_the_device_async_worker() {
-        let local = LocalHostRuntimeTaskSchedulerHost::new().unwrap();
-        let (sender, receiver) = std::sync::mpsc::channel();
-        let deviceSender = sender.clone();
-        local
-            .scheduleHostRuntimeAsyncTask(
-                "device-worker",
-                Box::new(move || {
-                    Box::pin(async move {
-                        deviceSender.send(std::thread::current().id()).unwrap();
-                    })
-                }),
-            )
-            .unwrap();
-        crate::NativeHostRuntimeTaskSchedulerHost::new()
-            .scheduleNetworkAsyncTask(
-                "device-http",
-                Box::new(move || {
-                    Box::pin(async move {
-                        tokio::time::sleep(std::time::Duration::from_millis(1)).await;
-                        sender.send(std::thread::current().id()).unwrap();
-                    })
-                }),
-            )
-            .unwrap();
-        let device = receiver
-            .recv_timeout(std::time::Duration::from_secs(5))
-            .unwrap();
-        let network = receiver
-            .recv_timeout(std::time::Duration::from_secs(5))
-            .unwrap();
-        assert_eq!(device, network);
-    }
     /// A blocked device call must leave the asynchronous timer worker available.
     #[test]
     fn blocking_device_work_does_not_stall_async_timers() {

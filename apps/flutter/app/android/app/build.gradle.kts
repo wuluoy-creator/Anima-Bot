@@ -504,6 +504,7 @@ androidComponents {
                     operitRepoRoot.resolve("tools/build_scripts/cargo_build.py").absolutePath,
                     "cargo",
                     "rustc",
+                    "--locked",
                     "--lib",
                     "--manifest-path",
                     operitBridgeCrate.resolve("Cargo.toml").absolutePath,

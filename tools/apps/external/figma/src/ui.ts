@@ -131,7 +131,7 @@ window.onmessage = (event: MessageEvent) => {
   }
   if (message.type === "download") {
     download(message.text, message.filename, "application/json");
-    status.textContent = `已导出设计，包含 ${message.changes} 处图层变更。主题稿可导回 Theme Studio；运行时稿保留来源供代码实施。`;
+    status.textContent = `已导出设计，包含 ${message.changes} 处图层变更。导出文件保留主题参数或运行时来源，供开发交接。`;
   }
   if (message.type === "download-pack") {
     try {

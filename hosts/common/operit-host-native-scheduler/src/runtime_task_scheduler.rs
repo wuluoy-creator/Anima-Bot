@@ -56,9 +56,6 @@ pub(crate) fn scheduleMovableTask(
 pub(crate) fn scheduleObserver(
     task: impl std::future::Future<Output = ()> + Send + 'static,
 ) -> HostResult<()> {
-    #[cfg(any(feature = "esp32-compat", target_os = "espidf"))]
-    crate::LocalHostRuntimeTaskSchedulerHost::new()?.spawnObserver(task);
-    #[cfg(not(any(feature = "esp32-compat", target_os = "espidf")))]
     runtimeTaskQueue(ExecutionClass::Cooperative)?.spawnObserver(task);
     Ok(())
 }
@@ -79,15 +76,7 @@ impl NativeHostRuntimeTaskSchedulerHost {
         name: &str,
         task: HostRuntimeAsyncTask,
     ) -> HostResult<()> {
-        #[cfg(feature = "esp32-compat")]
-        {
-            crate::LocalHostRuntimeTaskSchedulerHost::new()?
-                .scheduleHostRuntimeAsyncTask(name, task)
-        }
-        #[cfg(not(feature = "esp32-compat"))]
-        {
-            schedule(ExecutionClass::Cooperative, name, task)
-        }
+        schedule(ExecutionClass::Cooperative, name, task)
     }
 
     /// Admits owner callbacks with dependency capacity available to synchronous Host callers.
@@ -761,8 +750,6 @@ mod admission_tests {
             .map(|_| receiver.recv_timeout(Duration::from_secs(5)).unwrap())
             .collect::<std::collections::HashSet<_>>();
         assert!(!owners.is_empty() && owners.len() <= 3);
-        let worker_count = if cfg!(feature = "esp32-compat") { 1 } else { 3 };
-        assert!(owners.len() <= worker_count);
         assert!(owners.iter().all(|(_, name)| name.starts_with("operit-w-")));
         for release in releases {
             release.send(()).unwrap();

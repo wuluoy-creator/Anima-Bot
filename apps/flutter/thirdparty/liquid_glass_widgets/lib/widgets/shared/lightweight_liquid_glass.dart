@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -160,15 +160,8 @@ class LightweightLiquidGlass extends StatefulWidget {
       _dummyImage = recorder.endRecording().toImageSync(1, 1);
       _cachedProgram = program;
 
-      // On native platforms, create the shared shader instance
-      if (!kIsWeb) {
-        _sharedShader = program.fragmentShader();
-        debugPrint(
-            '[LightweightGlass] ✓ Shader precached (native shared mode)');
-      } else {
-        debugPrint(
-            '[LightweightGlass] ✓ Shader program loaded (web per-widget mode)');
-      }
+      _sharedShader = program.fragmentShader();
+      debugPrint('[LightweightGlass] ✓ Shader precached (native shared mode)');
     } catch (e) {
       debugPrint('[LightweightGlass] Pre-warm failed: $e');
     } finally {
@@ -182,8 +175,6 @@ class LightweightLiquidGlass extends StatefulWidget {
 
 class _LightweightLiquidGlassState extends State<LightweightLiquidGlass>
     with SingleTickerProviderStateMixin {
-  ui.FragmentShader? _webShader; // Web only: per-widget instance
-  bool _loggedCreation = false;
   ui.Image? _backgroundImage;
 
   // Ticker-driven background refresh (same proven pattern as GlassEffect).
@@ -335,19 +326,6 @@ class _LightweightLiquidGlassState extends State<LightweightLiquidGlass>
       await LightweightLiquidGlass.preWarm();
     }
 
-    // On web, create a per-widget shader instance
-    if (kIsWeb && LightweightLiquidGlass._cachedProgram != null) {
-      if (mounted) {
-        setState(() {
-          _webShader = LightweightLiquidGlass._cachedProgram!.fragmentShader();
-          if (!_loggedCreation) {
-            debugPrint(
-                '[LightweightGlass] ✓ Created web shader for ${widget.shape.runtimeType}');
-            _loggedCreation = true;
-          }
-        });
-      }
-    }
   }
 
   @override
@@ -357,18 +335,10 @@ class _LightweightLiquidGlassState extends State<LightweightLiquidGlass>
     // texture retention chain during isolate shutdown on Mali GPUs.
     _backgroundImage?.dispose();
     _backgroundImage = null;
-    // On web, dispose this widget's shader instance
-    if (kIsWeb && _webShader != null) {
-      _webShader!.dispose();
-      _webShader = null;
-    }
-    // Never dispose the shared shader on native
     super.dispose();
   }
 
-  ui.FragmentShader? get _activeShader {
-    return kIsWeb ? _webShader : LightweightLiquidGlass._sharedShader;
-  }
+  ui.FragmentShader? get _activeShader => LightweightLiquidGlass._sharedShader;
 
   @override
   Widget build(BuildContext context) {

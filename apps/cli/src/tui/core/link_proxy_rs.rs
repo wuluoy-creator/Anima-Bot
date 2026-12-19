@@ -969,7 +969,7 @@ mod tests {
         /// Returns the host descriptor used by the synthetic TUI test environment.
         #[allow(non_snake_case)]
         fn environmentDescriptor(&self) -> HostEnvironmentDescriptor {
-            HostEnvironmentDescriptor::linux()
+            HostEnvironmentDescriptor::windows()
         }
 
         /// Validates that the supplied path is not empty.

@@ -710,7 +710,6 @@ void main() {
     },
     variant: TargetPlatformVariant({
       TargetPlatform.android,
-      TargetPlatform.iOS,
       TargetPlatform.windows,
     }),
   );
@@ -1194,10 +1193,7 @@ void main() {
         expect(document.isDirty, isFalse);
         expect(tester.takeException(), isNull);
       },
-      variant: TargetPlatformVariant({
-        TargetPlatform.android,
-        TargetPlatform.iOS,
-      }),
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
     );
   }
 

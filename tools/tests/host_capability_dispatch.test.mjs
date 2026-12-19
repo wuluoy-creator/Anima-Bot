@@ -24,16 +24,11 @@ test('MCP clock and transport selection use capabilities instead of wasm gates',
 
 test('HTTP Hosts provide response streams instead of target-selected delivery modes', () => {
   for (const host of [
-    'hosts/android/src/http.rs', 'hosts/ohos/src/http.rs',
-    'hosts/apple/src/tools/http/mod.rs', 'hosts/linux/src/tools/http/mod.rs',
-    'hosts/windows/src/tools/http/mod.rs',
+    'hosts/android/src/http.rs', 'hosts/windows/src/tools/http/mod.rs',
   ]) {
     assert.match(source(host), /fn openHttpResponseStream[\s\S]*?self\.inner\s*\.openHttpResponseStream/, host);
   }
-  assert.match(source('hosts/web/src/tools/http/mod.rs'), /fn openHttpResponseStream/);
   assert.doesNotMatch(source('core/crates/foundation/host-contract/src/lib.rs'), /HttpResponseDelivery|responseDelivery/);
-  assert.match(source('apps/flutter/app/web/runtime/src/operit_runtime_bridge.ts'), /\.\.\.httpStreamHost/);
-  assert.match(source('apps/flutter/app/hook/build.dart'), /'browser_http_stream\.js'/);
 });
 
 test('mount persistence and permission checks never select a global storage Host', () => {
@@ -100,8 +95,8 @@ test('extension and CLI command futures run on the owning Host rather than neste
   const command = production('core/crates/command/core/src/commands/mcp.rs');
   assert.match(command, /generate_mcp_description\(application, args, output\)\.await/);
   assert.doesNotMatch(command, /block_in_place|block_on/);
-  const cli = production('apps/cli/src/bootstrap.rs');
-  assert.match(cli, /commandContext\.hostRuntimeTaskSchedulerHost/);
-  assert.match(cli, /scheduleHostRuntimeAsyncTask\("cli-core-command"/);
+  const cli = production('apps/cli/src/core_proxy.rs');
+  assert.match(cli, /self\s*\.0\s*\.hostManager\(\)\s*\.hostRuntimeTaskSchedulerHost/);
+  assert.match(cli, /scheduler\s*\.scheduleHostRuntimeBlockingAsyncTask\(&name,/);
   assert.match(cli, /sender\.closed\(\)/);
 });

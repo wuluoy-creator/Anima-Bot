@@ -1,7 +1,6 @@
 // ignore_for_file: file_names
 
-import 'WorkspaceHtmlPreviewServer_io.dart'
-    if (dart.library.html) 'WorkspaceHtmlPreviewServer_web.dart';
+import 'WorkspaceHtmlPreviewServer_io.dart';
 
 abstract class WorkspaceHtmlPreviewServer {
   factory WorkspaceHtmlPreviewServer({

@@ -13,6 +13,11 @@ NS = {"w": installer.WIX_NAMESPACE}
 
 
 class WindowsMsiTests(unittest.TestCase):
+    def test_installer_ui_resource_is_available_in_a_native_checkout(self):
+        project = installer.INSTALLER_DIR / "ui/OperitInstaller.csproj"
+        logo, = [entry for entry in ET.parse(project).iter("Resource") if entry.get("Link") == "Assets/Logo.png"]
+        self.assertTrue((project.parent / logo.attrib["Include"]).is_file())
+
     # Keep Windows upgrade ordering consistent with supported release channels.
     def test_versions_preserve_release_order(self):
         versions = (

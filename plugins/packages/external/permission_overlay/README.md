@@ -15,7 +15,7 @@ UI 参考一代 `PermissionRequestOverlay.kt`：60% 黑色遮罩、居中圆角�
 
 插件通过 [工具审批接口](../../../docs/TOOL_PERMISSIONS.md) 和
 [通用悬浮窗接口](../../../docs/FLOATING_WINDOWS.md) 实现。
-Android、Windows、macOS、X11 使用系统范围；其他宿主按接口报告的应用范围显示。
+Android 和 Windows 按宿主接口报告的范围显示悬浮窗；Android 的系统范围需要悬浮权限。
 不自动申请系统授权，未授权时不会创建弹窗。
 
 审批业务使用 `ToolPkg.toolPermissions`。展示回调只读取事件快照并调用

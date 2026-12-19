@@ -425,24 +425,6 @@ abstract class PlatformWebViewController extends PlatformInterface {
     );
   }
 
-  /// Whether application paint scaling must be replaced by native content zoom.
-  ///
-  /// Native overlays that cannot map transformed input should return true and
-  /// implement [setApplicationZoomFactor]. Composited platform views keep the
-  /// default: Flutter scales their content and maps pointer coordinates, so
-  /// applying the same scale to their page zoom would zoom the content twice.
-  bool get requiresNativeApplicationZoom => false;
-
-  /// Applies the embedding application's zoom after native viewport scaling
-  /// has been removed to keep input coordinates aligned.
-  ///
-  /// Platforms needing this compensation should combine [zoomFactor] with the
-  /// page zoom requested through [setZoomFactor], without replacing it. Other
-  /// platforms retain their existing paint scaling and can ignore this value.
-  Future<void> setApplicationZoomFactor(double zoomFactor) {
-    return Future<void>.value();
-  }
-
   /// Set the current background color of this view.
   Future<void> setBackgroundColor(Color color) {
     throw UnimplementedError(

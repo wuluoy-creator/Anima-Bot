@@ -1,0 +1,27 @@
+name: Set up the project Flutter SDK
+description: Bootstrap the pinned FVM release on the Windows build runner.
+
+runs:
+  using: composite
+  steps:
+    - name: Install bootstrap Dart
+      uses: dart-lang/setup-dart@v1
+      with:
+        sdk: '3.11.5'
+
+    - name: Set the project Pub cache path
+      shell: pwsh
+      run: '"PUB_CACHE=$env:RUNNER_TEMP/animabot-pub-cache" >> $env:GITHUB_ENV'
+
+    - name: Cache Dart packages
+      uses: actions/cache@v4
+      with:
+        path: ${{ env.PUB_CACHE }}
+        key: windows-2025-${{ runner.arch }}-pub-fvm4.3.0-${{ hashFiles('apps/flutter/app/.fvmrc', 'apps/flutter/app/pubspec.lock') }}
+
+    - name: Install FVM
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        dart pub global activate fvm 4.3.0
+        Join-Path $env:PUB_CACHE 'bin' >> $env:GITHUB_PATH

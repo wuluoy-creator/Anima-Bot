@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import vm from 'node:vm';
+import { installHostSnapshot } from './fixtures/native_host_bindings.mjs';
 
 const repo = resolve(import.meta.dirname, '../..');
 const scratch = mkdtempSync(join(tmpdir(), 'operit-device-tools-'));
@@ -37,7 +38,7 @@ function runtime(native) {
       return native ? native(args) : Promise.resolve({success: true, data: args[3]});
     },
   });
-  vm.runInContext(readFileSync(new URL('../../hosts/web/src/javascript_promises.js', import.meta.url), 'utf8'), context);
+  installHostSnapshot(context);
   vm.runInContext(api, context);
   vm.runInContext(bridge, context);
   vm.runInContext(generated, context);

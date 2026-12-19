@@ -19,6 +19,3 @@ futures-channel = "0.3"
 async-trait.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-js-sys = "0.3"

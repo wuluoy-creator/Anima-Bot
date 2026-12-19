@@ -47,11 +47,9 @@ ID 自动按已认证的插件身份隔离。相同 ID 和相同参数可安全�
 
 ## 宿主内部的平台适配
 
-Android、HarmonyOS、Windows、macOS、Linux、Web 使用宿主调度器，在可执行时将内容写入指定对话，并通过已有的平台通知实现展示通知。对话忙时宿主自动延后；恢复后同一对话的多条过期消息仅投递最近一条，超过一天的旧消息跳过。
+Android 和 Windows 使用宿主调度器，在可执行时将内容写入指定对话，并通过平台通知接口发出通知。对话忙时宿主自动延后；恢复后同一对话的多条过期消息仅投递最近一条，超过一天的旧消息跳过。
 
-iOS 在预约时将已生成内容提交系统本地通知，到点由系统展示。宿主在应用恢复前台后检查上下文并同步有效消息，不再次通知。应用挂起期间不能更新或撤回已经展示的系统通知，恢复后检测到上下文变化的正文不会再写入对话。iOS 的通知权限交互和实际展示仍受系统设置约束。
-
-所有平台的预约均保存在宿主设备本地存储中，宿主重启后自动恢复。应用退出、设备休眠、浏览器后台节流等会影响非 iOS 的实际投递时间；iOS 的系统通知不会唤醒插件调用 AI。接口不承诺绕过操作系统的执行限制。
+预约保存在宿主设备本地存储中，宿主重启后自动恢复。应用退出或设备休眠可能延迟投递，实际通知展示取决于系统设置。
 
 恢复任务由应用初始化统一启动，先预约插件目录加载，再等待目录就绪，随后检查对话与角色配置。准备中断、对话忙、上下文或参与者改变会保留各自原因；它们不等于数据库投递失败。对话忙时不准备新正文，已经接受的预约在忙状态结束后继续核验。
 
@@ -63,7 +61,7 @@ iOS 在预约时将已生成内容提交系统本地通知，到点由系统展�
 
 `DataStore.data().get("state")` 返回深度只读快照。插件校验后复制为自己持有的可修改运行状态，再通过 `DataStore.edit` 显式保存。0.1.3 修复了旧版直接修改只读快照导致的重启、重新打开设置、旧数据升级和计划恢复报错；保留原有规则和预约 ID，无需清除插件数据。
 
-插件写入成功后才提交预约；宿主先原子保存预约身份，再调用系统。iOS 预约结果未知时保留身份，宿主在前台使用相同 ID 重试。撤销意图先持久化，失败可恢复。聊天文本提交使用真实数据库的完成消息，重试不会重复写入；通知失败在结果中单独记录。
+插件写入成功后才提交预约；宿主原子保存预约和撤销状态。聊天文本提交使用真实数据库的完成消息，重试不会重复写入；通知失败在结果中单独记录。
 
 ## 构建与测试
 
@@ -76,10 +74,8 @@ node --test core/crates/plugin/javascript-bridge/tests/storage-preferences.test.
 node --test core/crates/plugin/javascript-bridge/tests/chat-prepared-delivery.test.mjs
 cargo test --manifest-path core/Cargo.toml -p operit-plugin-sdk prepared_delivery_tests
 cargo test --manifest-path core/Cargo.toml -p operit-runtime --test prepared_chat_delivery --features operit-host-native-scheduler/javascript
-cargo check --manifest-path core/Cargo.toml -p operit-runtime --target aarch64-apple-ios
-cargo check --manifest-path core/Cargo.toml -p operit-runtime --target wasm32-unknown-unknown
 ```
 
 插件测试直接读取当前 TypeScript 源码，在内存中转译执行，无需预先生成 `dist`。存储使用生产 SDK 的 DataStore facade，保留深度只读快照和显式编辑语义；仅模拟宿主持久化和聊天预约。设置页测试运行实际 Compose 渲染、动作分发和 `withContext`，覆盖重启后的页面加载、编辑保存、删除及预约撤销。其他用例验证概率与间隔、存储失败、预约响应丢失、前后台切换、撤销、升级、重启和计划上限。
 
-SDK 测试验证实际生成绑定和错误传播；原生集成测试验证真实数据库、去重、预约持久化、隔离、恢复投递和撤销。iOS 实际通知展示、权限交互与点击跳转需真机验证。
+SDK 测试验证实际生成绑定和错误传播；原生集成测试验证真实数据库、去重、预约持久化、隔离、恢复投递和撤销。实际通知展示、权限交互与点击跳转需在对应平台验证。

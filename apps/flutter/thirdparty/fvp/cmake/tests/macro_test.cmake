@@ -4,8 +4,7 @@ if(NOT DEFINED DEPS_FILE)
   message(FATAL_ERROR "DEPS_FILE is required")
 endif()
 
-set(CMAKE_SYSTEM_NAME "Linux")
-set(CMAKE_SYSTEM_PROCESSOR "x86_64")
+set(WIN32 TRUE)
 include("${DEPS_FILE}")
 
 # The dependency integration test runs outside the plugin source tree. Avoid

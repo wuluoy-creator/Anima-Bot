@@ -113,10 +113,8 @@ void main() {
     },
   );
 
-  for (final adapter in [
-    OperitFolderAccessAndroid(),
-    OperitFolderAccessIOS(),
-  ]) {
+  {
+    final adapter = OperitFolderAccessAndroid();
     test(
       '${adapter.runtimeType} attaches startup and warm files through the drop upload API',
       () async {

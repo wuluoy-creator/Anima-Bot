@@ -19,9 +19,6 @@ pub use toolpkg::{
     validate_toolpkg_theme_templates,
 };
 
-#[cfg(feature = "wasm")]
-mod wasm;
-
 pub use error::{ThemeValidationError, ValidationStage};
 pub use export::{
     export_toolpkg_from_theme, export_toolpkg_from_theme_transfer, ThemeExportAsset,

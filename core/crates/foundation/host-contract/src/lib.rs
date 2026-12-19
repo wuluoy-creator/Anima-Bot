@@ -200,84 +200,6 @@ impl HostEnvironmentDescriptor {
         }
     }
 
-    /// Builds the OpenHarmony host descriptor used by mobile runtime prompts.
-    pub fn ohos() -> Self {
-        Self {
-            id: "ohos".to_string(),
-            displayName: "OpenHarmony".to_string(),
-            platform: HostPlatform::Ohos,
-            privilege: HostPrivilege::Normal,
-            isolation: HostIsolation::OsAppSandbox,
-            pathStyleDescriptionEn:
-                "Use absolute OpenHarmony application paths supplied by the host.".to_string(),
-            pathStyleDescriptionCn: "使用鸿蒙 Host 提供的绝对应用路径。".to_string(),
-            examplePaths: Vec::new(),
-            usesEnvironmentParameter: false,
-            environmentParameterDescriptionEn: String::new(),
-            environmentParameterDescriptionCn: String::new(),
-            capabilities: vec![
-                "screen.capture".to_string(),
-                "ocr.recognition".to_string(),
-                "fs.read".to_string(),
-                "fs.write".to_string(),
-                "fs.search".to_string(),
-                "fs.archive".to_string(),
-                "http.request".to_string(),
-                "web.visit".to_string(),
-                "os.open".to_string(),
-                "os.share".to_string(),
-                "terminal.pty".to_string(),
-                "audio.playback".to_string(),
-                "music.playback".to_string(),
-                "tts.synthesis".to_string(),
-                "tts.playback".to_string(),
-                "bluetooth.classic".to_string(),
-                "bluetooth.ble".to_string(),
-                "system.location".to_string(),
-                "system.notifications.read".to_string(),
-                "system.notifications.send".to_string(),
-                "system.app_usage".to_string(),
-                "system.app.install".to_string(),
-                "system.app.uninstall".to_string(),
-                "system.settings".to_string(),
-                "runtime.process".to_string(),
-                "runtime.storage".to_string(),
-                "runtime.sqlite".to_string(),
-            ],
-            structuredCapabilities: hostCapabilities(&[
-                "screen.capture",
-                "ocr.recognition",
-                "fs.read",
-                "fs.write",
-                "fs.search",
-                "fs.archive",
-                "http.request",
-                "web.visit",
-                "os.open",
-                "os.share",
-                "terminal.pty",
-                "audio.playback",
-                "music.playback",
-                "tts.synthesis",
-                "tts.playback",
-                "bluetooth.classic",
-                "bluetooth.ble",
-                "system.location",
-                "system.notifications.read",
-                "system.notifications.send",
-                "system.app_usage",
-                "system.app.install",
-                "system.app.uninstall",
-                "system.settings",
-                "runtime.process",
-                "runtime.storage",
-                "runtime.sqlite",
-            ]),
-            onboardingRequirements: ohosOnboardingRequirements(),
-            workspaceRoots: Vec::new(),
-        }
-    }
-
     /// Builds the Windows host descriptor used by desktop runtime prompts.
     pub fn windows() -> Self {
         Self {
@@ -350,133 +272,17 @@ impl HostEnvironmentDescriptor {
         }
     }
 
-    /// Builds the Linux host descriptor used by desktop runtime prompts.
-    pub fn linux() -> Self {
-        let capabilityIds = linuxHostCapabilityIds();
-        Self {
-            id: "linux".to_string(),
-            displayName: "Linux".to_string(),
-            platform: HostPlatform::Linux,
-            privilege: HostPrivilege::Normal,
-            isolation: HostIsolation::None,
-            pathStyleDescriptionEn:
-                "Use absolute Linux paths such as /home/user/project or /tmp/work.".to_string(),
-            pathStyleDescriptionCn: "使用 Linux 绝对路径，例如 /home/user/project 或 /tmp/work。"
-                .to_string(),
-            examplePaths: vec!["/home/user/project".to_string(), "/tmp/work".to_string()],
-            usesEnvironmentParameter: false,
-            environmentParameterDescriptionEn: String::new(),
-            environmentParameterDescriptionCn: String::new(),
-            capabilities: capabilityIdStrings(&capabilityIds),
-            structuredCapabilities: hostCapabilities(&capabilityIds),
-            onboardingRequirements: vec![HostOnboardingRequirement {
-                id: "linux.root".to_string(),
-                title: "root / service account".to_string(),
-                description: "显示当前 Host 的系统账号权限；提权必须由系统或部署器完成。"
-                    .to_string(),
-                capabilityIds: vec!["host.privilege".to_string()],
-                isRequired: true,
-                status: HostRequirementStatus::Missing,
-                action: HostRequirementAction::HostManaged,
-            }],
-            workspaceRoots: Vec::new(),
-        }
-    }
-
-    /// Builds the browser host descriptor used by WebAssembly runtime prompts.
-    pub fn web() -> Self {
-        Self {
-            id: "web".to_string(),
-            displayName: "Web".to_string(),
-            platform: HostPlatform::Web,
-            privilege: HostPrivilege::Normal,
-            isolation: HostIsolation::OsAppSandbox,
-            pathStyleDescriptionEn: "Use paths exposed by the browser host bridge.".to_string(),
-            pathStyleDescriptionCn: "使用浏览器 host bridge 暴露的路径。".to_string(),
-            examplePaths: vec![
-                "operit.db".to_string(),
-                "preferences/models.json".to_string(),
-                "workspace/project".to_string(),
-            ],
-            usesEnvironmentParameter: false,
-            environmentParameterDescriptionEn: String::new(),
-            environmentParameterDescriptionCn: String::new(),
-            capabilities: vec![
-                "screen.capture".to_string(),
-                "ocr.recognition".to_string(),
-                "fs.read".to_string(),
-                "fs.write".to_string(),
-                "fs.search".to_string(),
-                "fs.archive".to_string(),
-                "web.visit".to_string(),
-                "runtime.process".to_string(),
-                "runtime.storage".to_string(),
-                "runtime.sqlite".to_string(),
-                "audio.playback".to_string(),
-                "music.playback".to_string(),
-                "bluetooth.classic".to_string(),
-                "bluetooth.ble".to_string(),
-                "tts.playback".to_string(),
-                "os.open".to_string(),
-                "os.share".to_string(),
-                "system.location".to_string(),
-                "system.notifications.send".to_string(),
-                "system.app_usage".to_string(),
-                "system.app.install".to_string(),
-                "system.app.uninstall".to_string(),
-                "system.settings".to_string(),
-            ],
-            structuredCapabilities: hostCapabilities(&[
-                "screen.capture",
-                "ocr.recognition",
-                "fs.read",
-                "fs.write",
-                "fs.search",
-                "fs.archive",
-                "web.visit",
-                "runtime.process",
-                "runtime.storage",
-                "runtime.sqlite",
-                "audio.playback",
-                "music.playback",
-                "bluetooth.classic",
-                "bluetooth.ble",
-                "tts.playback",
-                "os.open",
-                "os.share",
-                "system.location",
-                "system.notifications.send",
-                "system.app_usage",
-                "system.app.install",
-                "system.app.uninstall",
-                "system.settings",
-            ]),
-            onboardingRequirements: Vec::new(),
-            workspaceRoots: Vec::new(),
-        }
-    }
-
-    /// Builds the ESP32 device host descriptor used by Edge Core apps.
-    pub fn esp32() -> Self {
-        Self {
-            id: "esp32".to_string(),
-            displayName: "ESP32".to_string(),
-            platform: HostPlatform::Esp32,
-            privilege: HostPrivilege::Normal,
-            isolation: HostIsolation::None,
-            pathStyleDescriptionEn:
-                "Use paths mounted by the ESP-IDF VFS, such as /data/config.json.".to_string(),
-            pathStyleDescriptionCn: "使用 ESP-IDF VFS 挂载的路径，例如 /data/config.json。"
-                .to_string(),
-            examplePaths: vec!["/data".to_string(), "/data/config.json".to_string()],
-            usesEnvironmentParameter: false,
-            environmentParameterDescriptionEn: String::new(),
-            environmentParameterDescriptionCn: String::new(),
-            capabilities: vec!["device.gpio".to_string()],
-            structuredCapabilities: hostCapabilities(&["device.gpio"]),
-            onboardingRequirements: Vec::new(),
-            workspaceRoots: Vec::new(),
-        }
+    /// Builds a generic POSIX descriptor for non-product fixtures and shell fallbacks.
+    pub fn posix() -> Self {
+        let mut descriptor = Self::windows();
+        descriptor.id = "posix".to_string();
+        descriptor.displayName = "POSIX".to_string();
+        descriptor.platform = HostPlatform::Other;
+        descriptor.pathStyleDescriptionEn = "Use absolute POSIX paths such as /home/user/project.".to_string();
+        descriptor.pathStyleDescriptionCn = "使用 POSIX 绝对路径，例如 /home/user/project。".to_string();
+        descriptor.examplePaths = vec!["/home/user/project".to_string(), "/tmp/work".to_string()];
+        descriptor.onboardingRequirements = Vec::new();
+        descriptor
     }
 }
 
@@ -754,40 +560,6 @@ fn defaultHostCapabilities() -> Vec<HostCapability> {
     ]
 }
 
-/// Builds the base Linux host capability id list.
-#[allow(non_snake_case)]
-fn linuxHostCapabilityIds() -> Vec<&'static str> {
-    vec![
-        "screen.capture",
-        "ocr.recognition",
-        "fs.read",
-        "fs.write",
-        "fs.search",
-        "fs.archive",
-        "os.open",
-        "os.share",
-        "audio.playback",
-        "music.playback",
-        "bluetooth.classic",
-        "bluetooth.ble",
-        "tts.synthesis",
-        "tts.playback",
-        "system.location",
-        "system.notifications.read",
-        "system.notifications.send",
-        "system.app_usage",
-        "system.app.install",
-        "system.app.uninstall",
-        "system.settings",
-    ]
-}
-
-/// Converts capability ids into owned descriptor strings.
-#[allow(non_snake_case)]
-fn capabilityIdStrings(ids: &[&str]) -> Vec<String> {
-    ids.iter().map(|id| id.to_string()).collect()
-}
-
 /// Builds structured capabilities for the provided capability id order.
 #[allow(non_snake_case)]
 fn hostCapabilities(ids: &[&str]) -> Vec<HostCapability> {
@@ -935,33 +707,6 @@ fn androidOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
             isRequired: false,
             status: HostRequirementStatus::Missing,
             action: HostRequirementAction::OpenSystemSettings,
-        },
-    ]
-}
-
-/// Builds OpenHarmony runtime permission requirements for host onboarding.
-#[allow(non_snake_case)]
-fn ohosOnboardingRequirements() -> Vec<HostOnboardingRequirement> {
-    vec![
-        HostOnboardingRequirement {
-            id: "ohos.location".to_string(),
-            title: "定位授权".to_string(),
-            description: "Host 需要系统定位授权来读取设备位置，并支持依赖位置权限的附近设备发现。"
-                .to_string(),
-            capabilityIds: vec!["system.location".to_string()],
-            isRequired: true,
-            status: HostRequirementStatus::Missing,
-            action: HostRequirementAction::RuntimePermission,
-        },
-        HostOnboardingRequirement {
-            id: "ohos.bluetooth".to_string(),
-            title: "蓝牙授权".to_string(),
-            description: "Host 需要蓝牙使用与发现授权来扫描、连接和读写经典蓝牙或 BLE 设备。"
-                .to_string(),
-            capabilityIds: vec!["bluetooth.classic".to_string(), "bluetooth.ble".to_string()],
-            isRequired: true,
-            status: HostRequirementStatus::Missing,
-            action: HostRequirementAction::RuntimePermission,
         },
     ]
 }
@@ -3592,8 +3337,6 @@ pub enum ApplicationUpdatePackage {
     AndroidApk,
     WindowsZip,
     WindowsMsi,
-    LinuxTarGz,
-    MacosPkg { buildType: String },
 }
 
 /// Keeps installation identity and architecture selection inside the host.
@@ -3819,11 +3562,6 @@ mod tests {
         }
     }
 
-    /// Builds a sorted id set from borrowed string ids.
-    fn idSet(ids: &[&str]) -> BTreeSet<String> {
-        ids.iter().map(|id| id.to_string()).collect()
-    }
-
     /// Returns a sorted id set for descriptor capability ids.
     fn descriptorCapabilitySet(descriptor: &HostEnvironmentDescriptor) -> BTreeSet<String> {
         descriptor.capabilities.iter().cloned().collect()
@@ -3838,53 +3576,20 @@ mod tests {
             .collect()
     }
 
-    /// Verifies that OpenHarmony advertises the implemented non-terminal host capabilities.
     #[test]
-    fn ohosDescriptorExposesImplementedHostCapabilities() {
-        let descriptor = HostEnvironmentDescriptor::ohos();
-        let actual = descriptorCapabilitySet(&descriptor);
-        let expected = idSet(&[
-            "fs.read",
-            "fs.write",
-            "fs.search",
-            "fs.archive",
-            "http.request",
-            "web.visit",
-            "os.open",
-            "os.share",
-            "terminal.pty",
-            "audio.playback",
-            "music.playback",
-            "tts.synthesis",
-            "tts.playback",
-            "bluetooth.classic",
-            "bluetooth.ble",
-            "system.location",
-            "system.notifications.read",
-            "system.app_usage",
-            "system.app.install",
-            "system.app.uninstall",
-            "system.settings",
-            "runtime.process",
-            "runtime.storage",
-            "runtime.sqlite",
-        ]);
-        let missing: Vec<_> = expected.difference(&actual).cloned().collect();
-
-        assert!(
-            missing.is_empty(),
-            "OpenHarmony host descriptor is missing capabilities: {missing:?}"
-        );
+    fn native_capabilities_match_structured_descriptors() {
+        for descriptor in [HostEnvironmentDescriptor::android(), HostEnvironmentDescriptor::windows()] {
+            assert_eq!(descriptorCapabilitySet(&descriptor), structuredCapabilitySet(&descriptor));
+        }
     }
 
-    /// Verifies that raw and structured OpenHarmony capabilities stay in sync.
     #[test]
-    fn ohosStructuredCapabilitiesMatchDescriptorCapabilities() {
-        let descriptor = HostEnvironmentDescriptor::ohos();
-        let raw = descriptorCapabilitySet(&descriptor);
-        let structured = structuredCapabilitySet(&descriptor);
-
-        assert_eq!(raw, structured);
+    fn historical_host_platforms_round_trip() {
+        for name in ["Ohos", "Linux", "Macos", "Ios", "Web", "Esp32"] {
+            let value = Value::String(name.into());
+            let platform: HostPlatform = serde_json::from_value(value.clone()).unwrap();
+            assert_eq!(serde_json::to_value(platform).unwrap(), value);
+        }
     }
 
     /// Verifies that Android privilege and accessibility choices remain optional.
@@ -3903,31 +3608,6 @@ mod tests {
                 "Android onboarding requirement must be optional: {id}"
             );
         }
-    }
-
-    /// Verifies that OpenHarmony advertises its packaged offline OCR implementation.
-    #[test]
-    fn ohosDescriptorIncludesOfflineOcr() {
-        let descriptor = HostEnvironmentDescriptor::ohos();
-        assert!(descriptorCapabilitySet(&descriptor).contains("ocr.recognition"));
-    }
-
-    /// Verifies that OpenHarmony onboarding exposes required runtime permissions.
-    #[test]
-    fn ohosOnboardingRequirementsExposeRuntimePermissions() {
-        let descriptor = HostEnvironmentDescriptor::ohos();
-        let actual: BTreeSet<_> = descriptor
-            .onboardingRequirements
-            .iter()
-            .map(|requirement| requirement.id.clone())
-            .collect();
-        let expected = idSet(&["ohos.location", "ohos.bluetooth"]);
-        let missing: Vec<_> = expected.difference(&actual).cloned().collect();
-
-        assert!(
-            missing.is_empty(),
-            "OpenHarmony onboarding requirements are missing ids: {missing:?}"
-        );
     }
 
     /// Verifies the actual SDK payload survives validation and owner serialization.

@@ -1,5 +1,5 @@
 pub mod server;
-#[cfg(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
+#[cfg(windows)]
 pub mod terminal_mount;
 #[cfg(feature = "web-visit")]
 mod web_visit;

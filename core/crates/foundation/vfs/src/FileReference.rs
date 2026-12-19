@@ -328,8 +328,15 @@ mod tests {
     /// Keeps settings locations equivalent to application aliases without exposing a resolver to Core.
     #[test]
     fn storage_management_locations_share_files_and_containment() {
+        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
         let (files, root) = filesystem();
-        let locations = files.storageLocations().unwrap();
+        let locations = files.storageLocations();
+        if HostFileSystemRoots::current() == HostFileSystemRoots::Unsupported {
+            assert!(locations.is_err());
+            std::fs::remove_dir_all(root).unwrap();
+            return;
+        }
+        let locations = locations.unwrap();
         let location = locations
             .iter()
             .find(|location| location.vfsPath == "/operitapp/data")

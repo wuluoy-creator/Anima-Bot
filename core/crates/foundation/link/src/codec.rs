@@ -227,24 +227,8 @@ pub fn appendLink(value: impl Serialize, output: &mut Vec<u8>) -> Result<(), Cor
         /// Grows fallibly in bounded blocks across small serializer writes.
         /// Counts encoded bytes without retaining payload data.
         fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-            let memory = || std::io::Error::from(std::io::ErrorKind::OutOfMemory);
-            if !cfg!(target_os = "espidf") {
-                self.0.try_reserve(bytes.len()).map_err(|_| memory())?;
-                self.0.extend_from_slice(bytes);
-                return Ok(bytes.len());
-            }
-            let required = self.0.len().checked_add(bytes.len()).ok_or_else(memory)?;
-            if required > self.0.capacity() {
-                // Keep growth bounded while the complete source tree is still
-                // alive. Doubling a multi-KiB buffer needs two large blocks at
-                // once on small fragmented heaps. Serialize only once so stream
-                // source capture and attachment registration remain unchanged.
-                let growth = self.0.capacity().clamp(256, 512);
-                let capacity = required.max(self.0.capacity().saturating_add(growth));
-                self.0
-                    .try_reserve_exact(capacity - self.0.len())
-                    .map_err(|_| memory())?;
-            }
+            self.0.try_reserve(bytes.len())
+                .map_err(|_| std::io::Error::from(std::io::ErrorKind::OutOfMemory))?;
             self.0.extend_from_slice(bytes);
             Ok(bytes.len())
         }
@@ -255,7 +239,7 @@ pub fn appendLink(value: impl Serialize, output: &mut Vec<u8>) -> Result<(), Cor
         }
     }
     // Serialize exactly once: stream serializers can capture source handles.
-    // Fallible bounded growth avoids reallocating for every scalar or map key.
+    // Fallible growth avoids reallocating for every scalar or map key.
     let result = encodeLinkWriter(value, Output(output));
     if result.is_err() {
         output.clear();

@@ -220,18 +220,12 @@ Role/model configuration and memory-profile binding adapters are not installed.
 Its implementation is embedded from `compat/v1/internal_runtime.js` inside the
 Rust SDK runtime. It is not a ToolPkg, is not listed in package management, and
 is not a prerequisite of any package. Rust selects the compatibility state using
-its host condition capabilities;
-`platform.ohos` is exposed alongside the other platform booleans.
+its host condition capabilities; historical platform flags remain false.
 
 | Package state | Legacy terminal | Node tool | Package commands |
 | --- | --- | --- | --- |
 | Windows | Existing Git Bash host (`bash`) | Existing PowerShell host | Native; no APK shim |
-| Linux | Native Bash | Native Bash | Native; no APK shim |
-| macOS | Native Bash / Zsh | Native Bash / Zsh | Native; no APK shim |
 | Android | Existing proot Bash | Existing proot Bash | Explicit apt/apt-get to APK mapping |
-| iOS | Existing iSH shell | Existing iSH shell | Explicit apt/apt-get to APK mapping |
-| OHOS | Existing QEMU-vroot shell | Existing QEMU-vroot shell | Explicit apt/apt-get to APK mapping |
-| Web | Existing Buildroot V86 shell | Existing Buildroot V86 shell | Native; no APK shim |
 
 For API 1.0.0 and 1.0.1, `Tools.System.terminal.create/exec` dispatch to that
 internal compatibility layer. These exact historical tool identities also
@@ -263,8 +257,8 @@ plugin data directory, and is not synchronized back to the host cache.
 An empty session ID uses the existing caller/chat-scoped default compatibility
 session. Missing or malformed IDs still fail. The undocumented synchronous
 `Tools.System.file` object used by some plugins is not emulated by these async
-Files adapters. Installed Node, SQLite support, background execution, and iOS
-WebView integration still require validation in the real host environment.
+Files adapters. Installed Node, SQLite support and background execution still
+require validation on the target host.
 
 The declared v1 `terminal.execStreaming(sessionId, command, options)` now uses
 live output from that same compatibility session. The SDK keeps
@@ -298,8 +292,7 @@ The callback-style `execStreaming` remains available in v2 as well.
 
 Native observations have bounded queues and worker counts. Output over the
 queue limit or 16 MiB total fails explicitly and interrupts the command. The
-native PTY hosts and iOS iSH bridge implement live delivery. Browser V86 is not
-yet connected to this streaming host interface and reports unsupported execution.
+Android and Windows terminal hosts implement live delivery.
 
 API 2.0.0 retains canonical host calls and tool identities. Native host errors,
 nonzero exit codes and timeouts are retained. Program helpers reject unsuccessful
@@ -311,7 +304,7 @@ apt grammar is `update`, `install`, `remove`, and `purge`, with explicit options
 and package-name mappings, including `python3-pip` to `py3-pip`,
 `build-essential` to `build-base`, and `libssl-dev` to `openssl-dev`. The shims
 execute real APK commands; unsupported options/packages are errors. Native
-Linux/Windows commands and Web Buildroot never run this APK shim.
+Windows commands do not use this APK shim.
 
 The managed-filesystem bridge covers text/binary read/write, existence checks,
 mkdir, delete, move, copy and unzip. Cross-environment file copies transfer
@@ -425,4 +418,4 @@ they require a separate Rust test run and are not exercised by the Node checks.
 The runtime compatibility tests additionally execute Node through real Windows
 PowerShell/Git Bash, test APK argument mapping with an argv-recording executable,
 and exercise Python file operations and bounded resource writes in temporary
-directories. They do not boot Android, iOS, OHOS or V86 runtimes.
+directories. They do not boot Android.

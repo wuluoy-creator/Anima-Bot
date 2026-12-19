@@ -9,7 +9,6 @@
 // Phase 1 — Static probe (synchronous, at scope mount):
 //   Tests hard device capabilities. Forces minimal on software renderers and
 //   broken shader drivers (ImageFilter.isShaderFilterSupported == false).
-//   Caps at standard on web (kIsWeb).
 //
 // Phase 2 — Warm-up benchmark (first 180 frames ≈ 3 s at 60 fps):
 //   Collects raster durations and computes P75 to estimate the device baseline.

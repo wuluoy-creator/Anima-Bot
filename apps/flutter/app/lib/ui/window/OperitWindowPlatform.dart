@@ -6,17 +6,12 @@ import 'package:flutter/foundation.dart';
 import '../../core/host/HostInteractionProfile.dart';
 import 'OperitWindowArguments.dart';
 
-/// Identifies desktop interaction independently of window size, also on Web.
+/// Identifies desktop interaction independently of window size.
 bool get operitUsesDesktopLayout => HostInteraction.usesDesktopInteraction;
 
 /// Indicates whether the host implements the desktop multi-window plugin.
-bool get operitSupportsDesktopMultiWindow {
-  final platform = defaultTargetPlatform;
-  return !kIsWeb &&
-      (platform == TargetPlatform.linux ||
-          platform == TargetPlatform.macOS ||
-          platform == TargetPlatform.windows);
-}
+bool get operitSupportsDesktopMultiWindow =>
+    defaultTargetPlatform == TargetPlatform.windows;
 
 /// Reads the arguments associated with the current desktop window.
 Future<OperitWindowArguments> readOperitWindowArguments() async {

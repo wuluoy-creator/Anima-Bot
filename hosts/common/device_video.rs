@@ -50,17 +50,6 @@ impl VideoWorker {
         Ok(worker)
     }
 
-    /// EOF lets ScreenCaptureKit stop its stream before the slot is reused.
-    /// Drop still reaps a wedged encoder, including a blocked output pipe.
-    #[cfg(target_os = "macos")]
-    pub(super) fn shutdown(&mut self) {
-        self.child.stdin.take();
-        for _ in 0..50 {
-            if matches!(self.child.try_wait(), Ok(Some(_))) { return; }
-            std::thread::sleep(Duration::from_millis(20));
-        }
-    }
-
     /// Observes the helper without replacing a failed capture session.
     pub(super) fn is_running(&mut self) -> bool {
         !self.failed && matches!(self.child.try_wait(), Ok(None))

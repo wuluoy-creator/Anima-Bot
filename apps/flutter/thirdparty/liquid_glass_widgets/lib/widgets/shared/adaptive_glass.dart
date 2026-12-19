@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import '../../src/renderer/liquid_glass_renderer.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../../types/glass_quality.dart';
 import '../../utils/glass_performance_monitor.dart';
@@ -179,7 +178,7 @@ class AdaptiveGlass extends StatelessWidget {
     // We MUST use our LightweightLiquidGlass to get actual glass effects.
 
     final bool canUsePremiumShader =
-        !kIsWeb && _canUseImpeller && quality == GlassQuality.premium;
+        _canUseImpeller && quality == GlassQuality.premium;
 
     if (!canUsePremiumShader) {
       // 1. Detect Grouped Elevation

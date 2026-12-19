@@ -12,7 +12,6 @@ fn main() {
         "ANDROID_NDK_HOME",
         "ANDROID_NDK_ROOT",
         "ANDROID_NDK",
-        "OHOS_NATIVE_HOME",
     ] {
         println!("cargo:rerun-if-env-changed={variable}");
     }
@@ -72,30 +71,6 @@ fn main() {
                 .define("ANDROID_ABI", abi)
                 .define("ANDROID_PLATFORM", "android-23")
                 .define("ANDROID_STL", "c++_static");
-        } else if target_env == "ohos" {
-            let sdk = std::path::PathBuf::from(
-                std::env::var_os("OHOS_NATIVE_HOME")
-                    .expect("Set OHOS_NATIVE_HOME to the native OpenHarmony SDK directory"),
-            );
-            let abi = match arch.as_str() {
-                "aarch64" => "arm64-v8a",
-                "x86_64" => "x86_64",
-                _ => panic!("Unsupported OHOS architecture: {arch}"),
-            };
-            config
-                .generator("Ninja")
-                .define(
-                    "CMAKE_TOOLCHAIN_FILE",
-                    sdk.join("build/cmake/ohos.toolchain.cmake"),
-                )
-                // Use one explicit libc++ directory across OHOS SDK layouts.
-                .cxxflag("-nostdinc++")
-                .define(
-                    "CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES",
-                    sdk.join("llvm/include/c++/v1"),
-                )
-                .define("OHOS_ARCH", abi)
-                .define("OHOS_STL", "c++_static");
         } else if os == "windows" && target_env == "msvc" && arch == "aarch64" {
             // ggml requires Clang to select an ARM baseline independent of the build CPU.
             config
@@ -111,7 +86,7 @@ fn main() {
                 .define("MNN_KLEIDIAI", "OFF");
         }
         let windows = os == "windows";
-        let shared = windows || os == "android" || target_env == "ohos";
+        let shared = windows || os == "android";
         let out_dir = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
         // Keep fetched sources and object paths below Windows' native tool limits.
         // Hash the full Cargo output path to isolate targets, profiles and features.
@@ -186,21 +161,13 @@ fn main() {
         if shared {
             return;
         }
-        match os.as_str() {
-            "macos" | "ios" => {
-                println!("cargo:rustc-link-lib=c++");
-                println!("cargo:rustc-link-lib=framework=Accelerate");
-            }
-            _ => {
-                let libraries = std::fs::read_to_string(build.join("operit_cxx_runtime.txt"))
-                    .expect("CMake must report the configured C++ runtime");
-                for library in libraries.lines() {
-                    println!("cargo:rustc-link-lib={library}");
-                }
-                println!("cargo:rustc-link-lib=pthread");
-                println!("cargo:rustc-link-lib=dl");
-            }
+        let libraries = std::fs::read_to_string(build.join("operit_cxx_runtime.txt"))
+            .expect("CMake must report the configured C++ runtime");
+        for library in libraries.lines() {
+            println!("cargo:rustc-link-lib={library}");
         }
+        println!("cargo:rustc-link-lib=pthread");
+        println!("cargo:rustc-link-lib=dl");
     }
 }
 

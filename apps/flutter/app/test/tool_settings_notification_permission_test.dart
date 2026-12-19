@@ -36,10 +36,10 @@ void main() {
         .setMockMethodCallHandler(channel, (call) async {
           switch (call.method) {
             case 'hostOnboardingPermissionSnapshot':
-              expectSync(call.arguments, {'hostId': 'macos'});
+              expectSync(call.arguments, {'hostId': 'android'});
               return {
-                'macos.notifications': {
-                  'id': 'macos.notifications',
+                'android.notifications': {
+                  'id': 'android.notifications',
                   'status': status,
                 },
               };
@@ -48,7 +48,7 @@ void main() {
               await pendingRequest?.future;
               if (failRequest) {
                 throw PlatformException(
-                  code: 'MACOS_NOTIFICATION_PERMISSION_ERROR',
+                  code: 'ANDROID_NOTIFICATION_PERMISSION_ERROR',
                   message: 'Cannot request notifications',
                 );
               }
@@ -125,8 +125,8 @@ void main() {
     await pumpSettings(tester);
     expect(
       find.text(
-        'Autorise Operit à vous avertir lorsqu’une réponse de l’IA '
-        'est prête ou qu’un outil demande votre accord.',
+        'Autorisez les notifications sur les services au premier plan, '
+        'la progression des tâches et les résultats des outils.',
       ),
       findsOneWidget,
     );
@@ -241,8 +241,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(requests.single.arguments, {
-      'hostId': 'macos',
-      'requirementId': 'macos.notifications',
+      'hostId': 'android',
+      'requirementId': 'android.notifications',
     });
     expect(find.text('未授予'), findsNothing);
     expect(find.widgetWithText(FilledButton, '已授权'), findsOneWidget);
@@ -334,8 +334,8 @@ void main() {
 
       expect(requests, hasLength(1));
       expect(requests.single.arguments, {
-        'hostId': 'macos',
-        'requirementId': 'macos.notifications',
+        'hostId': 'android',
+        'requirementId': 'android.notifications',
       });
       expect(find.widgetWithText(FilledButton, '已授权'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -384,9 +384,9 @@ class _SettingsBridge extends OperitRuntimeBridge {
     }
     final Object value = switch (request.methodName) {
       'runtimeHostDescriptor' => {
-        'id': 'macos',
-        'displayName': 'macOS',
-        'platform': 'Macos',
+        'id': 'android',
+        'displayName': 'Android',
+        'platform': 'Android',
         'privilege': 'Normal',
         'isolation': 'None',
         'pathStyleDescriptionEn': '',
@@ -417,7 +417,7 @@ class _SettingsBridge extends OperitRuntimeBridge {
           field: true,
         'onboardingRequirements': [
           {
-            'id': 'macos.notifications',
+            'id': 'android.notifications',
             'title': '通知',
             'description': '允许 Operit 发送回复完成和工具批准通知。',
             'capabilityIds': ['system.notifications.send'],

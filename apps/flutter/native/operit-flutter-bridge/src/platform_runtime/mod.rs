@@ -1,53 +1,18 @@
 //! Platform selection lives here so the factory file reads as one common pipeline.
 
-use std::path::PathBuf;
 use std::sync::Arc;
-
-use operit_host_api::HostManager::HostManager;
 
 use super::{BridgeStartup, StartupMetadata};
 
 #[cfg(target_os = "android")]
 mod android;
-#[cfg(target_os = "ios")]
-mod ios;
-#[cfg(all(target_os = "linux", not(target_env = "ohos")))]
-mod linux;
-#[cfg(target_os = "macos")]
-mod macos;
-#[cfg(target_env = "ohos")]
-mod ohos;
-#[cfg(target_arch = "wasm32")]
-mod web;
-#[cfg(target_os = "windows")]
+#[cfg(windows)]
 mod windows;
 
 #[cfg(target_os = "android")]
 use android as selected;
-#[cfg(target_os = "ios")]
-use ios as selected;
-#[cfg(all(target_os = "linux", not(target_env = "ohos")))]
-use linux as selected;
-#[cfg(target_os = "macos")]
-use macos as selected;
-#[cfg(target_env = "ohos")]
-use ohos as selected;
-#[cfg(target_arch = "wasm32")]
-use web as selected;
-#[cfg(target_os = "windows")]
+#[cfg(windows)]
 use windows as selected;
-
-/// Installs owner media capabilities shared by mobile owner integrations.
-#[cfg(any(target_os = "android", target_os = "ios", target_env = "ohos"))]
-pub(crate) fn install_owner_media(context: HostManager, system_speech: bool) -> HostManager {
-    use crate::FlutterOwnerCapabilities::{FlutterAudioPlaybackHost, FlutterTtsPlaybackHost};
-
-    context
-        .withAudioPlaybackHost(Arc::new(FlutterAudioPlaybackHost))
-        .withTtsPlaybackHost(Arc::new(FlutterTtsPlaybackHost {
-            systemSpeech: system_speech,
-        }))
-}
 
 /// Releases registrations that belong to the selected host boundary.
 pub(crate) fn release_host() {
@@ -61,11 +26,11 @@ pub(crate) fn rescue_secret_store(
     selected::rescue_secret_store(root)
 }
 
-#[cfg(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
+#[cfg(windows)]
 mod desktop_gateway;
 
 /// Admits and switches a desktop identity while preserving the bridge transport.
-#[cfg(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
+#[cfg(windows)]
 pub(crate) fn switch_gateway_identity(
     bridge: &crate::OperitFlutterBridge,
     runtime: &std::path::Path,
@@ -75,31 +40,13 @@ pub(crate) fn switch_gateway_identity(
 }
 
 /// Asks the attached desktop identity gateway to shut down (explicit full stop).
-#[cfg(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
+#[cfg(windows)]
 pub(crate) fn stop_gateway(bridge: &crate::OperitFlutterBridge) -> Result<(), String> {
     desktop_gateway::stop_gateway(bridge)
 }
 
-/// Embedded runtimes own their Core in-process; there is no external gateway to stop.
-#[cfg(not(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos")))))]
-pub(crate) fn stop_gateway(
-    _bridge: &crate::OperitFlutterBridge,
-) -> Result<(), String> {
-    Err("This runtime has no external gateway to stop".into())
-}
-
-/// Rejects live switching for embedded runtimes whose lifecycle requires a restart.
-#[cfg(not(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos")))))]
-pub(crate) fn switch_gateway_identity(
-    _bridge: &crate::OperitFlutterBridge,
-    _runtime: &std::path::Path,
-    _workspace: &std::path::Path,
-) -> Result<String, String> {
-    Err("This runtime uses restart-based identity switching".into())
-}
-
 /// Attaches desktop frontends to the App-owned identity gateway.
-#[cfg(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
+#[cfg(windows)]
 pub(crate) fn start_core(
     startup: &BridgeStartup,
 ) -> Result<crate::OperitFlutterBridge, String> {
@@ -111,7 +58,7 @@ pub(crate) fn start_core(
 }
 
 /// Constructs the embedded Core on platforms without desktop gateway attachment.
-#[cfg(not(any(windows, target_os = "macos", all(target_os = "linux", not(target_env = "ohos")))))]
+#[cfg(target_os = "android")]
 pub(crate) fn start_core(
     startup: &BridgeStartup,
 ) -> Result<crate::OperitFlutterBridge, String> {

@@ -1,17 +1,15 @@
 # FVP
 
-A plugin for official [Flutter Video Player](https://pub.dev/packages/video_player) to support all desktop and mobile platforms, with hardware accelerated decoding and optimal rendering. Based on [libmdk](https://github.com/wang-bin/mdk-sdk). You can also create your own players other than official `video_player` with [backend player api](#backend-player-api)
+A plugin for official [Flutter Video Player](https://pub.dev/packages/video_player) with hardware-accelerated decoding and rendering on Android and Windows. Based on [libmdk](https://github.com/wang-bin/mdk-sdk). You can also create your own players other than official `video_player` with [backend player api](#backend-player-api)
 
 Prebuilt example can be download from artifacts of [github actions](https://github.com/wang-bin/fvp/actions).
 
 [More examples are here](https://github.com/wang-bin/mdk-examples/tree/master/flutter)
 
-project is create with `flutter create -t plugin --platforms=linux,macos,windows,android,ios -i objc -a java fvp`
-
 ## Features
-- All platforms: Windows x64(including win7) and arm64, Linux x64 and arm64, [embedded linux](https://github.com/sony/flutter-elinux), macOS, iOS, Android(requires flutter > 3.19 because of minSdk 21) and HarmonyOS 5.0+.
+- Android and Windows (x64 and arm64).
 - You can choose official implementation or this plugin's
-- Optimal render api: d3d11 for windows, metal for macOS/iOS, OpenGL for Linux, Android(Impeller support) and HarmonyOS.
+- D3D11 rendering on Windows and Impeller support on Android.
 - Hardware decoders are enabled by default
 - Dolby Vision including profile 5 and profile 7 FEL support on all platforms
 - Minimal code change for existing [Video Player](https://pub.dev/packages/video_player) apps
@@ -25,7 +23,7 @@ project is create with `flutter create -t plugin --platforms=linux,macos,windows
 ## How to Use
 
 - Add [fvp](https://pub.dev/packages/fvp) in your pubspec.yaml dependencies: `flutter pub add fvp`. Since flutter 3.27, fvp must be a direct dependency in your app's pubspec.yaml.
-- **(Optional)** Add 2 lines in your video_player examples. Without this step, this plugin will be used for video_player unsupported platforms(windows, linux), official implementation will be used otherwise.
+- **(Optional)** Add 2 lines in your video_player examples. Without this step, this plugin will be used for Windows, official implementation will be used otherwise.
 
 ```dart
 import 'package:fvp/fvp.dart' as fvp;
@@ -36,7 +34,7 @@ fvp.registerWith(); // in main() or anywhere before creating a player. use fvp f
 You can also select the platforms to enable fvp implementation
 
 ```dart
-registerWith(options: {'platforms': ['windows', 'macos', 'linux']}); // only these platforms will use this plugin implementation
+registerWith(options: {'platforms': ['windows', 'android']}); // only these platforms will use this plugin implementation
 ```
 
 To select [other decoders](https://github.com/wang-bin/mdk-sdk/wiki/Decoders), pass options like this
@@ -83,14 +81,7 @@ _controller.record('rtmp://127.0.0.1/live/test');
 ```
 
 # Upgrade Dependencies Manually
-Upgrading binary dependencies can bring new features and backend bug fixes. For macOS and iOS, in your project dir, run
-```bash
-pod cache clean mdk
-find . -name Podfile.lock -delete
-rm -rf {mac,i}os/Pods
-```
-
-For other platforms, set environment var `FVP_DEPS_LATEST=1` and rebuilt, will upgrade to the latest sdk. If fvp is installed from pub.dev, run `flutter pub cache clean` is another option.
+Set `FVP_DEPS_LATEST=1` and rebuild to request the latest MDK SDK. If fvp is installed from pub.dev, run `flutter pub cache clean` is another option.
 
 To use an immutable SDK release or mirror, set its base URL and expected SHA-256. The platform archive name, such as `mdk-sdk-android.7z`, is appended to the URL.
 
@@ -109,14 +100,9 @@ Replace the SHA-256 placeholder with the archive's 64-character digest. Both opt
 - Callbacks and events in C++ are notified by ReceivePort
 - Function with a one time callback is async and returns a future
 
-# Enable Hardware Decoders for Embedded Linux
-delete libffmpeg.so.* in your app bundle, which is copied from libmdk sdk.
-- Raspberry Pi: install ffmpeg and system ffmpeg libraries with v4l2 acceleration will be used.
-- Rockchip: build and install https://github.com/nyanmisaka/ffmpeg-rockchip . You may also need environment var `export GL_UBO=1` for arm mali driver on linux 6.x kernel to avoid gl driver bug.
-
 # Enable Subtitles
 
-libass is required, and it's added to your app automatically for windows, macOS, ohos and android(remove ass.dll, libass.dylib and libass.so from mdk-sdk if you don't need it). For iOS, [download](https://sourceforge.net/projects/mdk-sdk/files/deps/dep.7z/download) and add `ass.framework` to your xcode project. For linux, system libass can be used, you may have to install manually via system package manager.
+The MDK SDK packages the subtitle library for Android and Windows.
 
 If required subtitle font is not found in the system(e.g. android), you can add [assets/subfont.ttf](https://github.com/mpv-android/mpv-android/raw/master/app/src/main/assets/subfont.ttf) in pubspec.yaml assets as the fallback. Optionally you can also download the font file by fvp like this
 ```dart
@@ -130,8 +116,5 @@ Flutter can be installed by snap, but it will add some [enviroment vars(`CPLUS_I
 
 # Screenshots
 ![fpv_android](https://user-images.githubusercontent.com/785206/248862591-40f458e5-d7ca-4513-b709-b056deaaf421.jpeg)
-![fvp_ios](https://user-images.githubusercontent.com/785206/250348936-e5e1fb14-9c81-4652-8f53-37e8d64195a3.jpg)
 ![fvp_win](https://user-images.githubusercontent.com/785206/248859525-920bdd51-6947-4a00-87b4-9c1a21a68d51.jpeg)
 ![fvp_win7](https://user-images.githubusercontent.com/785206/266754957-883d05c9-a057-4c1c-b824-0dc385a13f78.jpg)
-![fvp_linux](https://user-images.githubusercontent.com/785206/248859533-ce2ad50b-2ead-43bb-bf25-6e2575c5ebe1.jpeg)
-![fvp_macos](https://user-images.githubusercontent.com/785206/248859538-71de39a4-c5f0-4c8f-9920-d7dfc6cd0d9a.jpg)

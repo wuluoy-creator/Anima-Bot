@@ -386,13 +386,6 @@ class MdkVideoPlayerPlatform extends VideoPlayerPlatform {
 
     if (_decoders == null && !PlatformEx.isAndroidEmulator()) {
       // prefer hardware decoders
-      const vdRk = ['rockchip', 'rkmpp', 'FFmpeg', 'dav1d'];
-      const vdPi = ['V4L2M2M', 'FFmpeg:hwcontext=drm', 'FFmpeg', 'dav1d'];
-      final vdLinux = PlatformEx.isRockchip()
-          ? vdRk
-          : (PlatformEx.isRaspberryPi()
-              ? vdPi
-              : ['VAAPI', 'CUDA', 'VDPAU', 'hap', 'FFmpeg', 'dav1d']);
       final vd = {
         'windows': [
           'MFT:d3d=11',
@@ -403,11 +396,7 @@ class MdkVideoPlayerPlatform extends VideoPlayerPlatform {
           'FFmpeg',
           'dav1d',
         ],
-        'macos': ['VT', 'hap', 'FFmpeg', 'dav1d'],
-        'ios': ['VT', 'FFmpeg', 'dav1d'],
-        'linux': vdLinux,
         'android': ['AMediaCodec', 'FFmpeg', 'dav1d'],
-        'ohos': ['OH', 'FFmpeg', 'dav1d'],
       };
       _decoders = vd[Platform.operatingSystem];
     }

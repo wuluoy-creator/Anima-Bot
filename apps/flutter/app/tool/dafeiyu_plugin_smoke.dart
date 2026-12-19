@@ -1,4 +1,4 @@
-// Run: flutter run -d macos -t tool/dafeiyu_plugin_smoke.dart --no-pub
+// Run: fvm flutter run -d windows -t tool/dafeiyu_plugin_smoke.dart --no-pub
 // Uses a fresh runtime under the system temp directory; never imports into the
 // user's configured runtime. Success requires both owner and pet markers.
 // Add --dart-define=OPERIT_FLOATING_SMOKE_APPLICATION=true to exercise the
@@ -196,8 +196,8 @@ Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (_applicationScope) {
     // Exercise the common application renderer on a desktop host. This is not
-    // an iOS/OHOS device test; it validates the same plugin/Rust/session path.
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    // a device test; it validates the same plugin/Rust/session path.
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
   }
   final child = FloatingWindows.parseLaunch(arguments) != null;
   if (!child) {

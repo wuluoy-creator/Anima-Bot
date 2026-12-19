@@ -60,7 +60,6 @@ async fn admin(server: &Server, action: &str, token: &str, status: u16) -> Strin
 #[tokio::test]
 async fn standalone_admin_controls_admission_without_directory_access() {
     let key = wire::digest("test", "admin");
-    admin(&server().await, "GET /admin", &key, 404).await;
     assert!(Relay::new(key.clone()).unwrap().admin_router(&key).is_err());
     let server = serve(Relay::new(TOKEN.into()).unwrap().admin_router(&key).unwrap()).await;
     admin(&server, "PUT /admin/paused/true", TOKEN, 401).await;

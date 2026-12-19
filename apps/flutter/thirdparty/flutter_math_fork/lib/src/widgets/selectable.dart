@@ -1,6 +1,5 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -22,7 +21,6 @@ import 'selection/cursor_timer_manager.dart';
 import 'selection/focus_manager.dart';
 import 'selection/overlay_manager.dart';
 import 'selection/selection_manager.dart';
-import 'selection/web_selection_manager.dart';
 
 const defaultSelection = TextSelection.collapsed(offset: -1);
 
@@ -268,59 +266,30 @@ class SelectableMath extends StatelessWidget {
     // The following code adapts for Flutter's new theme system (https://github.com/flutter/flutter/pull/62014/)
     final selectionTheme = TextSelectionTheme.of(context);
 
-    var textSelectionControls = this.textSelectionControls;
-    bool paintCursorAboveText;
-    bool cursorOpacityAnimates;
-    Offset? cursorOffset;
-    var cursorColor = this.cursorColor;
-    Color selectionColor;
-    var cursorRadius = this.cursorRadius;
-    bool forcePressEnabled;
-
-    final useCupertinoSelection = theme.platform == TargetPlatform.iOS ||
-        theme.platform == TargetPlatform.macOS;
-    if (useCupertinoSelection) {
-      forcePressEnabled = true;
-      textSelectionControls ??= cupertinoTextSelectionControls;
-      paintCursorAboveText = true;
-      cursorOpacityAnimates = true;
-      cursorColor ??=
-          selectionTheme.cursorColor ?? CupertinoTheme.of(context).primaryColor;
-      selectionColor = selectionTheme.selectionColor ??
-          CupertinoTheme.of(context).primaryColor;
-
-      cursorRadius ??= const Radius.circular(2.0);
-      cursorOffset = Offset(
-          iOSHorizontalOffset / MediaQuery.of(context).devicePixelRatio, 0);
-    } else {
-      forcePressEnabled = false;
-      textSelectionControls ??= materialTextSelectionControls;
-      paintCursorAboveText = false;
-      cursorOpacityAnimates = false;
-      cursorColor ??= selectionTheme.cursorColor ?? theme.colorScheme.primary;
-      selectionColor =
-          selectionTheme.selectionColor ?? theme.colorScheme.primary;
-    }
+    final cursorColor = this.cursorColor ??
+        selectionTheme.cursorColor ??
+        theme.colorScheme.primary;
+    final selectionColor =
+        selectionTheme.selectionColor ?? theme.colorScheme.primary;
 
     return RepaintBoundary(
       child: InternalSelectableMath(
         ast: ast!,
         autofocus: autofocus,
         cursorColor: cursorColor,
-        cursorOffset: cursorOffset,
-        cursorOpacityAnimates: cursorOpacityAnimates,
+        cursorOpacityAnimates: false,
         cursorRadius: cursorRadius,
         cursorWidth: cursorWidth,
         cursorHeight: cursorHeight,
         dragStartBehavior: dragStartBehavior,
         enableInteractiveSelection: enableInteractiveSelection,
         focusNode: focusNode,
-        forcePressEnabled: forcePressEnabled,
         options: options,
-        paintCursorAboveText: paintCursorAboveText,
+        paintCursorAboveText: false,
         selectionColor: selectionColor,
         showCursor: showCursor,
-        textSelectionControls: textSelectionControls,
+        textSelectionControls:
+            textSelectionControls ?? materialTextSelectionControls,
         toolbarOptions: toolbarOptions,
       ),
     );
@@ -404,7 +373,6 @@ class InternalSelectableMathState extends State<InternalSelectableMath>
         FocusManagerMixin,
         SelectionManagerMixin,
         SelectionOverlayManagerMixin,
-        WebSelectionControlsManagerMixin,
         SingleTickerProviderStateMixin,
         CursorTimerManagerMixin {
   TextSelectionControls get textSelectionControls =>
@@ -463,16 +431,6 @@ class InternalSelectableMathState extends State<InternalSelectableMath>
     _oldFocusNode.removeListener(updateKeepAlive);
     super.dispose();
     controller.dispose();
-  }
-
-  /// Responds to selection changes for the active platform.
-  void onSelectionChanged(
-      TextSelection selection, SelectionChangedCause? cause) {
-    final platform = Theme.of(context).platform;
-    if ((platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) &&
-        cause == SelectionChangedCause.longPress) {
-      bringIntoView(selection.base);
-    }
   }
 
   Widget build(BuildContext context) {

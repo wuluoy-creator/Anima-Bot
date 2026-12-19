@@ -320,17 +320,17 @@ void main() {
         {
           'id': 'builtin_0',
           'name': fallback,
-          'nameKey': 'terminalBuiltinMacNative',
-          'terminal': 'native',
+          'nameKey': 'terminalBuiltinAndroidLinux',
+          'terminal': 'proot',
           'terminalType': 'bash',
           'options': <String, String>{},
         },
       ],
     };
     await _render(tester, bridge, locale: const Locale('zh'));
-    const display = 'macOS 本机 Bash 终端';
+    const display = 'Android PRoot Linux Bash 终端';
     expect(find.text(display), findsOneWidget);
-    expect(find.text('本机终端 / Bash'), findsOneWidget);
+    expect(find.text('PRoot Linux 终端 / Bash'), findsOneWidget);
     expect(find.text(fallback), findsNothing);
     await tester.tap(find.byTooltip('编辑'));
     await tester.pumpAndSettle();
@@ -345,7 +345,7 @@ void main() {
     await tester.pumpAndSettle();
     final saved = (bridge.settings['profiles']! as List).single as Map;
     expect(saved['name'], fallback);
-    expect(saved['nameKey'], 'terminalBuiltinMacNative');
+    expect(saved['nameKey'], 'terminalBuiltinAndroidLinux');
     expect(bridge.settings['schemaVersion'], 1);
     await tester.tap(find.byTooltip('编辑'));
     await tester.pumpAndSettle();

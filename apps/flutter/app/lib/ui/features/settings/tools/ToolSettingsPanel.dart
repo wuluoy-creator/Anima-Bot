@@ -1122,21 +1122,6 @@ class _HostRequirement {
   }
 }
 
-/// Uses the Host's actual process signature, independently of AI approval mode.
-String _hostIsolationDescription(
-  core_proxy.RuntimeHostDescriptor host,
-  AppLocalizations l10n,
-) {
-  if (host.platform == core_proxy.HostPlatform.macos) {
-    return switch (host.isolation) {
-      core_proxy.HostIsolation.osAppSandbox => l10n.settingsToolsSandboxed,
-      core_proxy.HostIsolation.none => l10n.settingsToolsUnsandboxed,
-      _ => host.isolation.value,
-    };
-  }
-  return host.isolation.value;
-}
-
 class _PermissionChain extends StatelessWidget {
   const _PermissionChain({required this.data, required this.activeMode});
 
@@ -1152,7 +1137,7 @@ class _PermissionChain extends StatelessWidget {
     final mode = _modeFor(activeMode, l10n);
 
     final steps = <(String, String)>[
-      (l10n.settingsToolsIsolation, _hostIsolationDescription(data.host, l10n)),
+      (l10n.settingsToolsIsolation, data.host.isolation.value),
       (
         l10n.onboardingPermissions,
         '${data.host.displayName} · ${data.host.platform.value}',
@@ -1351,7 +1336,7 @@ class _AdvancedHostSummary extends StatelessWidget {
             ),
             _InfoRow(
               label: l10n.settingsToolsOuterIsolation,
-              value: _hostIsolationDescription(host, l10n),
+              value: host.isolation.value,
             ),
             _InfoRow(
               label: l10n.settingsToolsAuthorizations,

@@ -173,7 +173,7 @@ class IncrementalUpdateTests(unittest.TestCase):
 
     # Different signed platform container types use the identical byte-exact protocol.
     def test_every_platform_package_format_round_trips(self):
-        for header in (b"PK\x03\x04", b"xar!", b"\x1f\x8b\0\0", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
+        for header in (b"PK\x03\x04", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
             self.base.write_bytes(header + self.data)
             self.target.write_bytes(header + self.data + b"signed target trailer")
             delta.build(self.base, self.target, self.patch)
@@ -223,28 +223,32 @@ class IncrementalUpdateTests(unittest.TestCase):
         self.assertEqual(json.loads((dist / (name + ".update.json")).read_text())["patches"], [])
         self.assertEqual(list(dist.glob("*.patch.gz")), [])
 
-    # Both channels build byte-exact patches for matching Android, Windows and macOS distributions.
+    # Both channels build byte-exact patches for matching Android and Windows distributions.
     def test_release_and_preview_generate_platform_deltas(self):
-        families = (
-            ("operit2-cli-windows-x86_64", "zip", b"PK\x03\x04"),
-            ("operit2-app-android-arm64-v8a", "apk", b"PK\x03\x04"),
-            ("operit2-app-macos-universal-unsandbox", "pkg", b"xar!"),
-        )
+        families = [("operit2-cli-windows-x86_64", "zip"), ("operit2-app-android-arm64-v8a", "apk")]
+        msi_fixture = None
+        if os.name == "nt":
+            families.append(("operit2-app-windows-x86_64", "msi"))
+            fixture = json.loads((ROOT / "tools/tests/fixtures/msi_cabinet_delta.json").read_text())
+            msi_fixture = {key: base64.b64decode(fixture[key]) for key in ("base", "target")}
         for base_version, version in (("1.9.0", "2.0.0"), ("2.0.0-preview.9", "2.0.0-preview.10"), ("2.0.0-preview.10", "2.0.0")):
             with self.subTest(base=base_version, target=version), tempfile.TemporaryDirectory() as temporary, patch.object(release_artifacts, "release_version", return_value=version), patch.object(prepare, "release_version", return_value=version):
                 dist, old = Path(temporary) / "dist", Path(temporary) / "base"
                 dist.mkdir(); old.mkdir()
-                for family, extension, header in families:
-                    for directory, selected_version, content in ((old, base_version, self.data), (dist, version, self.data + b"signed target")):
+                for family, extension in families:
+                    for directory, selected_version, key in ((old, base_version, "base"), (dist, version, "target")):
                         path = directory / f"{family}-{selected_version}.{extension}"
+                        content = self.data if key == "base" else self.data + b"signed target"
                         if extension == "apk":
                             with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
                                 archive.writestr("classes.dex", content)
+                        elif extension == "msi":
+                            path.write_bytes(msi_fixture[key])
                         else:
-                            path.write_bytes(header + content)
+                            path.write_bytes(b"PK\x03\x04" + content)
                 prepare.prepare(dist, [old])
                 release_artifacts.validate_release_assets(list(dist.iterdir()))
-                for family, extension, _ in families:
+                for family, extension in families:
                     manifest = json.loads((dist / f"{family}-{version}.{extension}.update.json").read_text())
                     self.assertEqual(len(manifest["patches"]), 1)
                     self.assertEqual(manifest["patches"][0]["baseVersion"], base_version)

@@ -139,7 +139,7 @@ fn client_only_host_has_no_listeners() {
 /// Ensures a TCP-only Host cannot authorize HTTP or WebSocket listening.
 #[test]
 fn tcp_capability_does_not_enable_other_protocols() {
-    let host = HostManager::new().withHostEnvironment(HostEnvironmentDescriptor::web()).withTcpHost(Arc::new(TcpFixture));
+    let host = HostManager::new().withHostEnvironment(HostEnvironmentDescriptor::windows()).withTcpHost(Arc::new(TcpFixture));
     assert_eq!(HostPeerLink::listenerCapabilities(&host).transports, vec![PeerTransport::Tcp]);
 }
 

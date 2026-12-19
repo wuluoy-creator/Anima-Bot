@@ -12,7 +12,7 @@ Anima-Bot is an independent derivative of [Operit2](https://github.com/AAswordma
 
 The upstream project was developed by AAswordman and the Operit2 contributors. Existing copyright, attribution, license, and no-warranty notices are retained. This fork is based on upstream commit `47bbc9c5be94d4f203f6c562247774c9fc2db366`; on **2026-12-19**, this fork updated its branding, licensing notices, Android installation IDs, release source, user agreement, announcements, and extension management.
 
-The upstream project grew out of Operit's Android Agent practice. The capabilities and architecture described below reflect that engineering foundation; the concept illustrations and [Operit2 technical whitepaper](docs/Operit2-Technical-Whitepaper.pdf) are upstream materials.
+Anima-Bot builds and releases for Android and Windows. Its upstream project grew out of Operit's Android Agent practice. The concept illustrations and [Operit2 technical whitepaper](docs/Operit2-Technical-Whitepaper.pdf) are upstream materials, not descriptions of this branch's release targets.
 
 > During the preview stage, the underlying structure, data formats, plugin contracts, and cross-device workflows may still undergo breaking changes.
 
@@ -20,7 +20,7 @@ The upstream project grew out of Operit's Android Agent practice. The capabiliti
 
 Each instance running Core is called a `CoreNode`. It uses capabilities such as files, terminals, and browsers through its local `Host`. `Space` organizes collaboration and persistent synchronization between nodes, while `Binding` records which node continues the task next.
 
-Nodes in a Space have equal standing. A Linux cloud device may handle more tasks because it is always online or has suitable capabilities, but it does not thereby become a fixed primary node. Joining a Space does not automatically grant a node the system permissions of other devices.
+Nodes in a Space have equal standing. An always-online Windows device may handle more tasks because it has suitable capabilities, but it does not thereby become a fixed primary node. Joining a Space does not automatically grant a node the system permissions of other devices.
 
 Task handoff is bounded by the point at which the tool result has been persisted and the next model request has not yet started. After the target node obtains the required synchronization records, it continues the work. This continuation relies on saved context and task facts; it does not move an in-progress model request, terminal process, or browser session.
 
@@ -36,7 +36,7 @@ Each CoreNode can run its own Agent workflow independently. Its capabilities dep
 - Provider configuration, model parameters, tool calls, request queues, and downloadable local chat models using embedded llama.cpp and MNN CPU inference;
 - Workspaces, file operations, project templates, commands, and backup/import/export;
 - Terminal sessions, PTY input, and output streams;
-- Web access, browser automation, workspace browsers, and runtime WebView session projections;
+- Browser automation, workspace browsers, and runtime WebView session projections;
 - Memory, summarization, speech recognition, speech synthesis, and other built-in tools.
 
 These capabilities are not identical across all platforms. Whether an operation can actually be executed depends on the target node's Host description, system permissions, installed services, and current user approval.
@@ -70,14 +70,6 @@ Going forward, runtime, Host capabilities, permissions, compatibility versions, 
 
 The plugin author entry point is [`plugins/docs/README.md`](plugins/docs/README.md), and the public SDK documentation is in [`core/crates/plugin/sdk/README.md`](core/crates/plugin/sdk/README.md).
 
-### Web Access
-
-Web Access lets a browser access a running CoreNode; opening the page does not automatically make the browser an independent node in the Space. The browser Host and the WebAssembly runtime are separate engineering paths, and their capabilities and deployment methods should be considered separately.
-
-See "Web Access Development" below for local development. The dedicated
-`Deploy Web Experience` GitHub Actions workflow builds this Flutter Web
-frontend and publishes it to `gh-pages`; see [`apps/flutter/app/web/README.md`](apps/flutter/app/web/README.md) for access and deployment instructions.
-
 ### Data Backup and Migration
 
 Anima-Bot treats migration as part of personal-device continuity. The CLI already provides entry points for identity, storage paths, snapshot export/restore, backup inspection, and Operit v1 snapshot inspection:
@@ -96,16 +88,11 @@ The exact scope of snapshots, configuration, and identity data is determined by 
 
 | Entry or platform | Role in the current architecture | Current boundary |
 | --- | --- | --- |
-| Flutter App | The primary graphical access surface for mobile and desktop, and it can also host a CoreNode | Host and build conditions differ across Android, Windows, Linux, macOS, iOS, OpenHarmony, and Web |
-| Rust CLI/TUI | Local CoreNode and operations/development entry point | The current CLI Host mainly covers Windows, Linux, and macOS |
-| PB_SBC01_H3 | Linux hardware control entry point for running a complete Core | Uses Linux Host capabilities together with board Host capabilities; the application entry point is `edge/boards/pb_sbc01_h3` |
-| Web Access | Browser entry point for accessing a running CoreNode | Not a browser node that automatically joins the Space, and not a centralized Agent Server |
-| WebAssembly/browser Host | Local capability boundary of the browser runtime | Separate from the Web Access surface; exact capabilities depend on the browser and current Web build mode |
-| Linux cloud device | Ordinary CoreNode in a Space | Can handle more tasks when it is always online, but does not thereby gain a central identity |
-| [ESP32 Edge Node](edge/docs/architecture.md) | Native device applications and Edge Services | Owns local configuration and bounded operation, participates in Space control and can consume Core services; no full business replica |
-| Server | Future deployment form and Host direction | The current repository does not yet contain a complete Server product that can be published directly |
+| Flutter App | Graphical client that can also host a CoreNode | Android and Windows |
+| Rust CLI/TUI | Local CoreNode and operations/development entry point | Windows |
+| Windows Relay | Optional rendezvous, STUN, and byte forwarding for devices | Standalone Windows executable without CoreNode identity or Space membership |
 
-The repository contains Host adaptation paths for multiple platforms, but "can build" does not mean that cross-device interoperability has been validated. Follow [`BUILDING.md`](BUILDING.md) and the corresponding workflows for platform build, signing, and release conditions.
+Follow [`BUILDING.md`](BUILDING.md) and the corresponding workflows for build, signing, and release conditions. A Linux build host and target triples such as `aarch64-linux-android` are part of the Android SDK/NDK toolchain; they do not imply a Linux product release.
 
 ## User Control and Security Boundaries
 
@@ -131,7 +118,7 @@ Several principles must be preserved:
 - API keys, device private keys, pairing keys, sessions, and local platform permissions belong to the node locally by default and are not automatically copied by joining a Space;
 - `Full` only means that AI capability limits are relaxed; it does not elevate Host privileges or create capabilities that the operating system does not have;
 - An application's internal sandbox fields and UI must not be presented as real operating-system-level isolation boundaries;
-- Before exposing Link or Web Access externally, use a strong token, a restricted listen address, TLS/firewall protection, and redacted logs;
+- Before exposing Link or the Relay externally, use a strong token, a restricted listen address, TLS/firewall protection, and redacted logs;
 - The user always retains the decision of whether to synchronize sensitive data, approve a specific action, or let a node participate in collaboration.
 
 See [`docs/permission-access-architecture.md`](docs/permission-access-architecture.md) and [`hosts/README.md`](hosts/README.md) for the complete boundary description.
@@ -158,13 +145,13 @@ Common development entry points require:
 
 - Rust stable and rustup;
 - Flutter SDK and FVM for the Flutter App;
-- Node.js for the Web Access development proxy;
+- Node.js for plugin development and the local Figma design tools;
 - Python 3 for build, release, and helper scripts;
 - Native build tools for the corresponding platform.
 
 See [`BUILDING.md`](BUILDING.md) for complete environment, signing, release, and platform differences. Do not commit signing files, API keys, or release tokens to the repository.
 
-### CLI/TUI
+### Windows CLI/TUI
 
 Terminal profiles and other application settings can be managed from the CLI.
 `operit2 acp` serves chats as an [ACP](https://agentclientprotocol.com) agent over stdio
@@ -184,7 +171,6 @@ With no arguments, `operit2` enters the TUI by default. View more entry points w
 ```powershell
 cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli
 cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli link
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli web open
 ```
 
 ### Flutter App
@@ -198,36 +184,26 @@ fvm flutter analyze
 fvm flutter run -d windows
 ```
 
-`windows` is only an example device name. Android, Linux, macOS, iOS, OpenHarmony, and browser modes each require their own platform toolchains, and their Host capabilities are not identical.
+For Android, run `fvm flutter devices` and pass the Android emulator or connected device ID to `fvm flutter run -d` instead of `windows`.
 
 On Android, the application ID is `com.animabot` (`com.animabot.debug` for debug builds, `com.animabot.module` for the [module edition](apps/android-module/README.md)). The embedded accessibility companion uses `com.animabot.accessibility` or `com.animabot.accessibility.debug`. These are separate installations from Operit2: app-private data and Android permissions do not transfer automatically. Export a backup before attempting to migrate data, and grant permissions again in the new app as needed.
-
-### Web Access Development
-
-```powershell
-fvm flutter run -d web-server
-```
-
-Run this from `apps/flutter/app` and open `http://127.0.0.1:4835`. The FVM Flutter SDK reads the cross-origin isolation headers from `web_dev_config.yaml`.
 
 ## Repository Structure
 
 ```text
 apps/
-├── cli/                 Rust CLI/TUI entry point
-├── pb_sbc01_h3/         PB_SBC01_H3 hardware control entry point
-├── flutter/app/         Flutter App entry point
-├── flutter/app/web/     Standard Flutter Web frontend
-└── server/              Reserved directory for the Server form
+├── cli/                 Windows Rust CLI/TUI entry point
+├── android-module/      Android module packaging
+└── flutter/app/         Flutter app for Android and Windows
 
 core/
 ├── crates/              Rust Core domain crates
 ├── CRATE_BOUNDARIES.md  Crate dependency directions and responsibility boundaries
 └── examples/            Provider and plugin SDK examples
 
-hosts/                   Android, Windows, Linux, Apple, Web, and board Host implementations
+hosts/                   Android and Windows Host implementations and shared code
 plugins/                 ToolPkg, Skill, SDK types, and plugin development tools
-tools/                   Build, release, Web, and development helper scripts
+tools/                   Build and release tools, Windows Relay, and local Figma tools
 docs/                    Architecture and design principles
 ```
 
@@ -243,7 +219,8 @@ docs/                    Architecture and design principles
 - [Link, Access, and Space boundaries](docs/link-access-architecture.md)
 - [Permission, AI capability, and sandbox boundaries](docs/permission-access-architecture.md)
 - [Platform Host implementation boundaries](hosts/README.md)
-- [Web Access frontend and deployment requirements](apps/flutter/app/web/README.md)
+- [Windows Relay setup](tools/apps/external/relay/README.md)
+- [Figma desktop design plugin and Android/Windows runtime capture](tools/apps/external/figma/README.md)
 - [Plugin author documentation](plugins/docs/README.md)
 - [Versions, tags, channels, and release assets](tools/release/RELEASE_SPEC.md)
 - [Documentation index](docs/README.md)
@@ -262,7 +239,7 @@ If you modify cross-device capabilities, try to preserve these three boundaries:
 
 For changes involving protocols, persistence, Binding, Host capabilities, or plugin contracts, update the corresponding architecture documentation and tests.
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CLA.md`](CLA.md) retain the upstream text. The CLA's grantee and signing process belong to upstream Operit2; follow its requirements when contributing upstream. Anima-Bot uses and modifies upstream code under the licenses supplied with that code.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for this branch's development scope. [`CLA.md`](CLA.md) retains the upstream Operit2 CLA, including its grantee and signing process; follow its requirements when contributing upstream. Anima-Bot uses and modifies upstream code under the licenses supplied with that code.
 
 See the [upstream contributors page](https://github.com/AAswordman/Operit2/graphs/contributors) for Operit2's contributors.
 
@@ -272,4 +249,4 @@ Anima-Bot as a whole is a derivative work licensed under the GNU Affero General 
 
 Conveying modified versions requires prominent notices of the changes and relevant dates under sections 4 and 5. When conveying APKs, installers, or other binaries, provide the complete Corresponding Source for that version, including the scripts needed to build and install it, as required by section 6. For network downloads, give equivalent access to the Corresponding Source at no extra charge and provide clear directions alongside the binary download. When users interact with a modified version remotely over a network, prominently offer them free access to its Corresponding Source as required by section 13. A link to upstream source or a moving default branch alone does not provide the Corresponding Source of a modified release.
 
-Specific crates, plugins, ToolPkgs, Web bundles, vendored code, and third-party dependencies may carry their own licenses or metadata; check the declarations in the relevant component directory before using, distributing, or modifying a specific component.
+Specific crates, plugins, ToolPkgs, vendored code, and third-party dependencies may carry their own licenses or metadata; check the declarations in the relevant component directory before using, distributing, or modifying a specific component.

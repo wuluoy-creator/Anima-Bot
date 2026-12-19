@@ -10,7 +10,6 @@ A ToolPkg may declare scripts, resources, workspace templates and any number of 
 - `ValidatedThemeTemplate` and `ThemeValidationReceipt` cover only the selected template. They do not authorize installation or attest publisher identity.
 - `validate_theme_preview_transfer` validates authoring data using bounded binary resource transfers.
 - `export_toolpkg_from_theme` and `export_toolpkg_from_theme_transfer` create an ordinary ToolPkg with one template declaration. Studio preserves the other capabilities when editing an existing package.
-- Browser bindings expose `normalizeThemeDraft`, `validateThemePreviewDraft` and `exportToolPkgFromTheme`.
 
 Template resource declarations contain only `path` and `mediaType`. File sizes and cache digests are computed automatically; legacy `bytes` and `sha256` values are ignored.
 

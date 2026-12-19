@@ -150,7 +150,7 @@ class LocalSpeechRecorder {
 
   /// Resolves the Windows default capture endpoint for local recording.
   Future<InputDevice?> _resolveInputDevice() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) {
+    if (defaultTargetPlatform != TargetPlatform.windows) {
       return null;
     }
     final device = await _windowsAudioInputChannel

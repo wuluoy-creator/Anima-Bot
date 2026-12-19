@@ -1,7 +1,15 @@
 //! Minimal relay deployment entry point, independent of the Operit application runtime.
+#[cfg(windows)]
 use operit_relay::Relay;
 
+#[cfg(not(windows))]
+fn main() -> std::process::ExitCode {
+    eprintln!("Anima-Bot Relay runs on Windows");
+    std::process::ExitCode::FAILURE
+}
+
 /// Runs one authenticated deployment with client-selected discovery groups.
+#[cfg(windows)]
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let bind = std::env::var("OPERIT_RELAY_BIND").unwrap_or_else(|_| "0.0.0.0:37197".into());

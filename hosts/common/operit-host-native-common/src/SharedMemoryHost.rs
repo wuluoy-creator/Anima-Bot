@@ -339,7 +339,7 @@ mod platform {
     impl Mapping {
         /// Opens POSIX shared memory and its event semaphore under private random names.
         fn bind(name: &str, length: usize, owner: bool) -> io::Result<Self> {
-            // macOS limits named semaphore identifiers to 31 characters.
+            // Use short, matching POSIX identifiers for both endpoints.
             let ready = CString::new(format!("/or{}", &name[7..31]))
                 .map_err(|_| io::ErrorKind::InvalidInput)?;
             let name = CString::new(format!("/om{}", &name[7..31]))
@@ -526,43 +526,4 @@ mod platform {
             Err(unsupported())
         }
     }
-}
-
-/// Hold imported bytes longer than the transport, like a Dart view awaiting collection.
-#[cfg(all(test, target_os = "macos"))]
-#[test]
-fn retained_imports_do_not_exhaust_descriptors() {
-    const CHILD: &str = "OPERIT_TEST_SHARED_REGION_FDS";
-    if std::env::var_os(CHILD).is_none() {
-        let output = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["retained_imports_do_not_exhaust_descriptors", "--test-threads=1", "--nocapture"])
-            .env(CHILD, "1")
-            .output().unwrap();
-        eprintln!("{}", String::from_utf8_lossy(&output.stderr));
-        assert!(output.status.success());
-        return;
-    }
-    // Never lower the parent test runner's descriptor limit.
-    let mut limit = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
-    unsafe {
-        assert_eq!(libc::getrlimit(libc::RLIMIT_NOFILE, &mut limit), 0);
-        limit.rlim_cur = limit.rlim_cur.min(256);
-        assert_eq!(libc::setrlimit(libc::RLIMIT_NOFILE, &limit), 0);
-    }
-    let mut views = Vec::new();
-    for i in 0..512u32 {
-        let mut sender = SharedRegion::create().unwrap_or_else(|e| panic!("create {i}: {e}"));
-        sender.write_all(&i.to_le_bytes()).unwrap();
-        let view = SharedRegion::open(sender.name.clone(), 4).unwrap_or_else(|e| panic!("open {i}: {e}"));
-        assert!(sender.opened().unwrap());
-        let again = SharedRegion::open(sender.name.clone(), 4).unwrap();
-        assert_eq!(view.as_ptr(), again.as_ptr());
-        assert!(sender.opened().unwrap());
-        assert!(!sender.opened().unwrap());
-        views.push(view);
-    }
-    for (index, view) in views.iter().enumerate() {
-        assert_eq!(&view[..], &(index as u32).to_le_bytes());
-    }
-    eprintln!("limit={} retained={} acknowledgements={} bytes verified", limit.rlim_cur, views.len(), views.len()*2);
 }
