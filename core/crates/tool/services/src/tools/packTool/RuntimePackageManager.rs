@@ -56,7 +56,7 @@ use operit_host_api::{
 use operit_plugin_sdk::javascript::{
     JsToolPkgWasmRequest, JsToolPkgWasmResult, ToolPkgConfigScope, ToolPkgExecutionContext,
 };
-use operit_plugin_sdk::package::{LocalizedText, PublishablePackageSource, ToolPackage};
+use operit_plugin_sdk::package::{LocalizedText, ToolPackage};
 use operit_plugin_sdk::toolpkg::ToolPkgHooks::{ToolPkgHookDispatcher, ToolPkgHookInvocation};
 use operit_plugin_sdk::toolpkg::ToolPkgLoader::ToolPkgLoader;
 use operit_plugin_sdk::toolpkg::ToolPkgManager::{
@@ -73,7 +73,7 @@ use operit_plugin_sdk::toolpkg::ToolPkgPackageService::{
 };
 use operit_plugin_sdk::toolpkg::ToolPkgParser::{
     ToolPkgArchiveParser, ToolPkgContainerRuntime, ToolPkgLoadResult, ToolPkgManifestPreview,
-    ToolPkgMarketOrigin, ToolPkgResourceRuntime, ToolPkgSourceType,
+    ToolPkgResourceRuntime, ToolPkgSourceType,
     ToolPkgSubpackageRuntime,
 };
 use operit_plugin_sdk::toolpkg::ToolPkgProtection;
@@ -84,11 +84,9 @@ use operit_store::RuntimeStorePaths::RuntimeStorePaths;
 use operit_util::AppLogger::AppLogger;
 use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 const MARKET_TOOLPKG_INSTALLATION_ID_KEY: &str = "toolpkg_market_installation_id";
 const TOOLPKG_CACHE_SIGNATURE_FILE: &str = ".toolpkg-cache-signature";
-const MARKET_TOOLPKG_FILE_PREFIX: &str = "market-";
 const PACKAGE_MANAGER_LOG_TAG: &str = "ToolPkg";
 
 /// Identifies duplicate imports consistently for CLI diagnostics and localized clients.
@@ -251,13 +249,6 @@ pub struct ExternalPackageImportResult {
     pub packageFormat: String,
     pub storedPath: String,
     pub sourceNotice: Option<String>,
-}
-
-/// Keeps marketplace artifacts out of the local archive replacement path.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum PackageFileImportSource {
-    Local,
-    MarketArtifact,
 }
 
 /// Captures the exact installation whose archive a local import may replace.
@@ -1616,7 +1607,7 @@ impl RuntimePackageManager {
     /// Identifies a failed import operation whose diagnostic can be cleared independently.
     #[allow(non_snake_case)]
     fn isManualImportFailure(&self, issue: &ToolPkgLoadIssue) -> bool {
-        matches!(issue.code.as_str(), "import_failed" | "market_import_failed")
+        issue.code == "import_failed"
             && self.manualToolPkgLoadIssues.iter().any(|current| current == issue)
     }
 
@@ -2888,141 +2879,6 @@ impl RuntimePackageManager {
     }
 
     #[allow(non_snake_case)]
-    /// Protects a local JS or ToolPkg artifact before marketplace upload.
-    pub fn protectArtifactFile(
-        &self,
-        sourcePath: String,
-        isToolPkg: bool,
-        packageId: String,
-        version: String,
-        author: Vec<String>,
-        minifyArtifact: bool,
-    ) -> Result<Vec<u8>, String> {
-        let (vfs, path) = self.resolveInputFile(&sourcePath)?;
-        let sourceBytes = vfs.readFileBytes(&path)?;
-        let marketOrigin = ToolPkgMarketOrigin {
-            market: "Operit".to_string(),
-            toolpkgId: packageId,
-            version,
-            author,
-        };
-        operit_plugin_sdk::toolpkg::ToolPkgProtection::processArtifactNamedBytesWithMarketOrigin(
-            &sourceBytes,
-            &sourcePath,
-            isToolPkg,
-            &marketOrigin,
-            minifyArtifact,
-        )
-    }
-
-    #[allow(non_snake_case)]
-    /// Returns package sources that can be exported or published.
-    pub fn getPublishablePackageSources(&mut self) -> Vec<PublishablePackageSource> {
-        let mut sources = Vec::new();
-
-        for (packageName, toolPackage) in self.pluginPackageManager.availablePackages() {
-            if toolPackage.is_built_in
-                || is_a2a_package(&toolPackage)
-                || self.toolPkgManager().hasSubpackage(&packageName)
-                || self.toolPkgManager().isToolPkgContainer(&packageName)
-            {
-                continue;
-            }
-            let Some(sourceFile) = self.findPackageFile(&packageName) else {
-                continue;
-            };
-            if !self
-                .filesystem
-                .fileExists(&vfsPathString(&sourceFile))
-                .map(|info| info.exists && !info.isDirectory)
-                .unwrap_or(false)
-            {
-                continue;
-            }
-            let displayName = {
-                let resolved = toolPackage.display_name.resolve(false);
-                if resolved.trim().is_empty() {
-                    packageName.clone()
-                } else {
-                    resolved
-                }
-            };
-            sources.push(PublishablePackageSource {
-                packageName,
-                displayName,
-                description: toolPackage.description.resolve(false),
-                author: toolPackage.author,
-                sourcePath: sourceFile.to_string_lossy().replace('\\', "/"),
-                sourceFileName: sourceFile
-                    .file_name()
-                    .map(|value| value.to_string_lossy().replace('\\', "/"))
-                    .unwrap_or_default(),
-                fileExtension: sourceFile
-                    .extension()
-                    .map(|value| value.to_string_lossy().to_ascii_lowercase())
-                    .unwrap_or_default(),
-                isToolPkg: false,
-                inferredVersion: None,
-                apiVersion: Some(toolPackage.api_version),
-            });
-        }
-
-        for runtime in self.toolPkgManager().getToolPkgContainerRuntimes() {
-            if runtime.sourceType != ToolPkgSourceType::EXTERNAL {
-                continue;
-            }
-            let sourceFile = PathBuf::from(&runtime.sourcePath);
-            if !self
-                .filesystem
-                .fileExists(&vfsPathString(&sourceFile))
-                .map(|info| info.exists && !info.isDirectory)
-                .unwrap_or(false)
-            {
-                continue;
-            }
-            let displayName = {
-                let resolved = runtime.displayName.resolve(false);
-                if resolved.trim().is_empty() {
-                    runtime.packageName.clone()
-                } else {
-                    resolved
-                }
-            };
-            sources.push(PublishablePackageSource {
-                packageName: runtime.packageName,
-                displayName,
-                description: runtime.description.resolve(false),
-                author: runtime.author,
-                sourcePath: sourceFile.to_string_lossy().replace('\\', "/"),
-                sourceFileName: sourceFile
-                    .file_name()
-                    .map(|value| value.to_string_lossy().replace('\\', "/"))
-                    .unwrap_or_default(),
-                fileExtension: sourceFile
-                    .extension()
-                    .map(|value| value.to_string_lossy().to_ascii_lowercase())
-                    .unwrap_or_default(),
-                isToolPkg: true,
-                inferredVersion: if runtime.version.trim().is_empty() {
-                    None
-                } else {
-                    Some(runtime.version)
-                },
-                apiVersion: Some(runtime.apiVersion),
-            });
-        }
-
-        sources.sort_by(|left, right| {
-            left.isToolPkg.cmp(&right.isToolPkg).then_with(|| {
-                left.displayName
-                    .to_lowercase()
-                    .cmp(&right.displayName.to_lowercase())
-            })
-        });
-        sources
-    }
-
-    #[allow(non_snake_case)]
     /// Lists bundled sources for explicit installation, including uninstalled built-in packages.
     fn scanBundledExternalPackageCandidates(&mut self) -> Vec<PackageScanCandidateResult> {
         let previousCache = self.bundledExternalPackageScanCache.clone();
@@ -3457,11 +3313,11 @@ impl RuntimePackageManager {
         async move {
             let _transaction = serial.lock().await;
             let preparation = manager.lock().map_err(|error| error.to_string())?
-                .prepareToolPkgImport(&filePath, None);
+                .prepareToolPkgImport(&filePath);
             let prepared = preparation.await;
             let mut owner = manager.lock().map_err(|error| error.to_string())?;
             let result = prepared.and_then(|prepared| owner.addPackageFileFromExternalStorageResultInternal(
-                &filePath, PackageFileImportSource::Local, prepared.as_ref(),
+                &filePath, prepared.as_ref(),
             ));
             match &result {
                 Ok(_) => owner.clearManualToolPkgLoadIssues(&filePath, None),
@@ -3476,7 +3332,6 @@ impl RuntimePackageManager {
     fn addPackageFileFromExternalStorageResultInternal(
         &mut self,
         filePath: &str,
-        importSource: PackageFileImportSource,
         prepared: Option<&PreparedToolPkgImport>,
     ) -> Result<ExternalPackageImportResult, String> {
         let source = self.resolveImportFile(filePath)?;
@@ -3505,12 +3360,10 @@ impl RuntimePackageManager {
                 .filesystem
                 .readFileBytes(&vfsPathString(&file))
                 .map_err(|error| error.to_string())?;
-            if importSource == PackageFileImportSource::Local {
-                let preview = Self::readToolPkgImportManifest(&bytes)?;
-                if let Some(target) = self.localToolPkgUpdateTarget(&preview)? {
-                    prepared.atPath(self.filesystem.as_ref(), &file, target.scope)?;
-                    return self.replaceLocalToolPkgFile(&bytes, target, prepared);
-                }
+            let preview = Self::readToolPkgImportManifest(&bytes)?;
+            if let Some(target) = self.localToolPkgUpdateTarget(&preview)? {
+                prepared.atPath(self.filesystem.as_ref(), &file, target.scope)?;
+                return self.replaceLocalToolPkgFile(&bytes, target, prepared);
             }
             let scope = self.importedToolPkgScope(&bytes)?;
             let (loadResult, loadIssues) = prepared
@@ -4074,36 +3927,9 @@ impl RuntimePackageManager {
         }
     }
 
-    /// Resolves the authenticated installation, including market archives saved
-    /// by releases that incorrectly sent market downloads through external import.
-    fn marketToolPkgUpdateRuntime(&self, incoming: &ToolPkgLoadResult) -> Result<Option<ToolPkgContainerRuntime>, String> {
-        let Some(existing) = self.getToolPkgContainerRuntime(&incoming.containerPackage.name) else {
-            return Ok(None);
-        };
-        if !isSameMarketToolPkg(&existing, incoming) {
-            return Ok(None);
-        }
-        if existing.sourceType == ToolPkgSourceType::EXTERNAL {
-            let bytes = self.filesystem.readFileBytes(&existing.sourcePath)
-                .map_err(|error| error.to_string())?;
-            if ToolPkgProtection::isMarketArchive(&bytes) {
-                let raw = ToolPkgProtection::unwrapMarketArchive(&bytes)?;
-                ToolPkgProtection::validateMarketToolPkgArchive(&raw)?;
-            } else if !self.isInstalledMarketToolPkg(Path::new(&existing.sourcePath))? {
-                // A manifest's market_origin alone is not proof of market ownership.
-                return Ok(None);
-            }
-        }
-        Ok(Some(existing))
-    }
-
     /// Applies canonical ownership checks to fresh imports and authorized replacements.
     fn canImportToolPkg(&self, loadResult: &ToolPkgLoadResult) -> Result<bool, String> {
-        let marketUpdate = self.marketToolPkgUpdateRuntime(loadResult)?.is_some();
-        if !marketUpdate && self
-            .customizablePackage(&loadResult.containerPackage.name)?
-            .is_none()
-        {
+        if self.customizablePackage(&loadResult.containerPackage.name)?.is_none() {
             return Ok(self
                 .toolPkgManager()
                 .canRegisterToolPkg(loadResult, self.availablePackages()));
@@ -4119,17 +3945,6 @@ impl RuntimePackageManager {
     /// Registers an imported archive or switches its built-in owner to the custom source.
     fn registerImportedToolPkg(&mut self, loadResult: ToolPkgLoadResult) -> Result<bool, String> {
         let name = loadResult.containerPackage.name.clone();
-        if self.marketToolPkgUpdateRuntime(&loadResult)?.is_some() {
-            // Market updates replace the owned archive in place. Keep the scope,
-            // configuration, enabled state and record's source filename intact.
-            let path = loadResult.containerRuntime.sourcePath.clone();
-            let version = loadResult.containerRuntime.version.clone();
-            let marketOrigin = loadResult.containerRuntime.marketOrigin.clone();
-            self.publishImportedToolPkg(loadResult)?;
-            self.notifyToolPkgRuntimeChangeListeners();
-            return Ok(self.getToolPkgContainerRuntime(&name).is_some_and(|runtime|
-                runtime.sourcePath == path && runtime.version == version && runtime.marketOrigin == marketOrigin));
-        }
         if self.customizablePackage(&name)?.is_none() {
             return Ok(self.registerToolPkg(loadResult));
         }
@@ -4175,344 +3990,6 @@ impl RuntimePackageManager {
                 .filesystem
                 .readFileBytes(&runtime.sourcePath)
                 .map_err(|error| error.to_string()),
-        }
-    }
-
-    /// Imports one marketplace artifact from bytes after validating its declared digest.
-    #[allow(non_snake_case)]
-    pub fn addMarketArtifactBytes(
-        &mut self,
-        bytes: Vec<u8>,
-        fileName: String,
-        expectedSha256: String,
-    ) -> impl Future<Output = String> + 'static {
-        let staged = (|| -> Result<_, String> {
-            let digest = expectedSha256.trim().to_ascii_lowercase();
-            if !isSha256Hex(&digest) { return Err("Market artifact SHA-256 is invalid".into()); }
-            if sha256Hex(&bytes) != digest { return Err("Market artifact SHA-256 mismatch".into()); }
-            let download = self.prepareMarketArtifactDownload(fileName.trim())?;
-            let (vfs, download) = self.resolveInputFile(&download)?;
-            let directory = Path::new(&download).parent().ok_or("Artifact staging directory is missing")?
-                .to_string_lossy().into_owned();
-            if let Err(error) = vfs.writeFileBytes(&download, &bytes) {
-                let _ = vfs.deleteFile(&directory, true);
-                return Err(format!("Error importing market artifact: {error}"));
-            }
-            Ok((self.addMarketArtifactFile(download, digest), vfs, directory))
-        })().map_err(|error| self.recordAndReturnPackageError(&fileName, "market_import_failed", &error, "market_artifact"));
-        async move {
-            match staged {
-                Ok((import, vfs, directory)) => {
-                    let result = import.await;
-                    let _ = vfs.deleteFile(&directory, true);
-                    result
-                }
-                Err(error) => error,
-            }
-        }
-    }
-
-    /// Allocates marketplace staging entirely through the runtime VFS.
-    #[allow(non_snake_case)]
-    pub fn prepareMarketArtifactDownload(&self, fileName: &str) -> Result<String, String> {
-        let fileName = fileName.trim();
-        if fileName.is_empty()
-            || Path::new(fileName)
-                .file_name()
-                .and_then(|name| name.to_str())
-                != Some(fileName)
-        {
-            return Err("Market artifact file name is invalid".to_string());
-        }
-        let cache = operit_vfs::VisualFileSystem::VisualFileSystem::runtimePath(
-            operit_util::RuntimeStorageLayout::RUNTIME_TOOLPKG_CACHE_DIR_PATH,
-        )?;
-        let directory = operit_vfs::VfsPath::joinVfsPath(
-            &cache, &format!(".market-download-{}", currentTimeMillis()),
-        )?;
-        let path = operit_vfs::VfsPath::joinVfsPath(&directory, fileName)?;
-        let vfs = (&self.context).vfs()?;
-        vfs.makeDirectory(&directory, true)
-            .map_err(|error| format!("Error preparing market artifact download: {error}"))?;
-        Ok(path)
-    }
-
-    /// Imports a downloaded market artifact after checking its declared SHA-256.
-    #[allow(non_snake_case)]
-    pub fn addMarketArtifactFile(&mut self, filePath: String, expectedSha256: String) -> impl Future<Output = String> + 'static {
-        self.importMarketArtifact(filePath, expectedSha256, false)
-    }
-
-    /// Awaits authenticated declarations before entering the existing installation transaction.
-    fn importMarketArtifact(&self, filePath: String, expectedSha256: String, requireMarket: bool) -> impl Future<Output = String> + 'static {
-        let manager = self.toolHandler.getOrCreatePackageManager();
-        let serial = Arc::clone(&self.registryScanSerial);
-        async move {
-            let _transaction = serial.lock().await;
-            let preparation = manager.lock().expect("package manager mutex poisoned")
-                .prepareToolPkgImport(&filePath, Some(&expectedSha256));
-            let prepared = preparation.await;
-            let mut owner = manager.lock().expect("package manager mutex poisoned");
-            match prepared {
-                Ok(prepared) if requireMarket => match prepared {
-                    Some(prepared) if prepared.loaded.containerRuntime.sourceType == ToolPkgSourceType::MARKET => {
-                        owner.addMarketToolPkgFileFromExternalStorageInternal(&filePath, &expectedSha256, &prepared)
-                    }
-                    _ => owner.recordAndReturnPackageError(&filePath, "market_import_failed", "Market ToolPkg archive is missing marketplace authentication", "market_toolpkg"),
-                },
-                Ok(prepared) => owner.addMarketArtifactFileInternal(filePath, expectedSha256, prepared.as_ref()),
-                Err(error) => owner.recordAndReturnPackageError(&filePath, "market_import_failed", &error, "market_artifact"),
-            }
-        }
-    }
-
-    /// Applies an authenticated artifact after all untrusted registration code has completed.
-    fn addMarketArtifactFileInternal(&mut self, filePath: String, expectedSha256: String, prepared: Option<&PreparedToolPkgImport>) -> String {
-        let validation = (|| -> Result<bool, String> {
-            let normalizedSha256 = expectedSha256.trim().to_ascii_lowercase();
-            if !isSha256Hex(&normalizedSha256) {
-                return Err("Market artifact SHA-256 is invalid".to_string());
-            }
-            let (vfs, path) = self.resolveInputFile(&filePath)?;
-            let bytes = vfs.readFileBytes(&path)?;
-            if sha256Hex(&bytes) != normalizedSha256 {
-                return Err("Market artifact SHA-256 mismatch".to_string());
-            }
-            Ok(ToolPkgProtection::isMarketArchive(&bytes))
-        })();
-        match validation {
-            // Market archives need their authenticated installation path so scans
-            // retain MARKET ownership and later updates can replace that owner.
-            Ok(true) => return match prepared {
-                Some(prepared) => self.addMarketToolPkgFileFromExternalStorageInternal(&filePath, &expectedSha256, prepared),
-                None => self.recordAndReturnPackageError(&filePath, "market_import_failed", "ToolPkg registration was not prepared", "market_toolpkg"),
-            },
-            Ok(false) => {},
-            Err(error) => return self.recordAndReturnPackageError(
-                &filePath, "market_import_failed", &error, "market_artifact",
-            ),
-        }
-        let result = self.updateMarketScriptFile(&filePath)
-            .and_then(|updated| match updated {
-                Some(result) => Ok(result),
-                None => self.addPackageFileFromExternalStorageResultInternal(
-                    &filePath, PackageFileImportSource::MarketArtifact, prepared,
-                ),
-            });
-        match result {
-            Ok(importResult) => {
-                self.clearManualToolPkgLoadIssues(&filePath, None);
-                formatExternalPackageImportResult(&importResult)
-            }
-            Err(error) => self.recordAndReturnPackageError(
-                &filePath, "market_import_failed", &error, "market_artifact",
-            ),
-        }
-    }
-
-    /// Updates an installed standalone marketplace script under its existing owner.
-    fn updateMarketScriptFile(&mut self, filePath: &str) -> Result<Option<ExternalPackageImportResult>, String> {
-        let lower = filePath.to_ascii_lowercase();
-        if !lower.ends_with(".js") && !lower.ends_with(".ts") { return Ok(None); }
-        let source = self.resolveImportFile(filePath)?;
-        let bytes = self.filesystem.readFileBytes(&vfsPathString(&source))
-            .map_err(|error| error.to_string())?;
-        let text = ToolPkgProtection::decodeUtf8(&bytes)?;
-        let package = JsPackageLoader::parse(&text)?;
-        let Some(origin) = ToolPkgProtection::readScriptMarketOrigin(&text, &package.name) else {
-            return Ok(None);
-        };
-        if !self.availablePackages().get(&package.name).is_some_and(|old| !old.is_built_in)
-            || self.toolPkgManager().isToolPkgContainer(&package.name)
-            || self.toolPkgManager().hasSubpackage(&package.name) { return Ok(None); }
-        let store = self.extensionStore();
-        let record = store.record("package", &package.name)?;
-        let destination = self.storePaths.runtime_storage_path(&format!("{}/{}",
-            ExtensionStore::root("package", &record.scope)?, record.sourceName));
-        let path = vfsPathString(&destination);
-        let previous = self.filesystem.readFileBytes(&path).map_err(|error| error.to_string())?;
-        let oldText = ToolPkgProtection::decodeUtf8(&previous)?;
-        let Some(oldOrigin) = ToolPkgProtection::readScriptMarketOrigin(&oldText, &package.name) else {
-            return Ok(None);
-        };
-        if !sameMarketOrigin(&oldOrigin, &origin, &package.name) { return Ok(None); }
-        let expected = scanStandalonePackageScript(&text, false, &PackageScanActivation::read(&self.extensionStore())?)?;
-        let outcome = (|| -> Result<(), String> {
-            if source != destination {
-                self.filesystem.deleteFile(&path, false).map_err(|error| error.to_string())?;
-                self.filesystem.moveFile(&vfsPathString(&source), &path).map_err(|error| error.to_string())?;
-            }
-            if self.filesystem.readFileBytes(&path).map_err(|error| error.to_string())? != bytes {
-                return Err("Market script changed during installation".into());
-            }
-            Arc::make_mut(&mut self.externalPackageScanCache).remove(&path);
-            self.pluginPackageManager.registerPackage(expected);
-            Ok(())
-        })();
-        if let Err(error) = outcome {
-            self.filesystem.writeFileBytes(&path, &previous).map_err(|restore|
-                format!("Market script update failed ({error}); restoring the previous script failed: {restore}"))?;
-            Arc::make_mut(&mut self.externalPackageScanCache).remove(&path);
-            return Err(error);
-        }
-        Ok(Some(ExternalPackageImportResult {
-            packageName: package.name,
-            packageFormat: if lower.ends_with(".ts") { "typescript" } else { "javascript" }.into(),
-            storedPath: path,
-            sourceNotice: Some(format!("Updated marketplace script from {} (version: {})", origin.market, origin.version)),
-        }))
-    }
-
-    /// Imports one signed marketplace ToolPkg as a locally authenticated package archive.
-    #[allow(non_snake_case)]
-    pub fn addMarketToolPkgFileFromExternalStorage(
-        &mut self,
-        filePath: &str,
-        expectedMarketAssetSha256: &str,
-    ) -> impl Future<Output = String> + 'static {
-        self.importMarketArtifact(filePath.to_owned(), expectedMarketAssetSha256.to_owned(), true)
-    }
-
-    /// Commits only the exact signed archive whose declarations were prepared asynchronously.
-    fn addMarketToolPkgFileFromExternalStorageInternal(
-        &mut self, filePath: &str, expectedMarketAssetSha256: &str, prepared: &PreparedToolPkgImport,
-    ) -> String {
-        let source = match self.resolveImportFile(filePath) {
-            Ok(source) => source,
-            Err(error) => return self.recordAndReturnPackageError(filePath, "market_import_failed", &error, "market_toolpkg"),
-        };
-        let filePath = source.to_string_lossy();
-        let filePath = filePath.as_ref();
-        let normalizedAssetSha256 = expectedMarketAssetSha256.trim().to_ascii_lowercase();
-        let verified = (|| -> Result<ToolPkgConfigScope, String> {
-            if sha256Hex(&self.filesystem.readFileBytes(filePath)?) != normalizedAssetSha256 {
-                return Err("Market ToolPkg archive changed during registration".into());
-            }
-            if prepared.loaded.containerRuntime.sourceType != ToolPkgSourceType::MARKET {
-                return Err("Market ToolPkg archive is missing marketplace authentication".into());
-            }
-            let scope = self.importedToolPkgScope(&prepared.bytes)?;
-            if scope != prepared.scope { return Err("ToolPkg installation scope changed during registration".into()); }
-            Ok(scope)
-        })();
-        let scope = match verified {
-            Ok(scope) => scope,
-            Err(error) => {
-                return self.recordAndReturnPackageError(
-                    filePath,
-                    "market_import_failed",
-                    &error,
-                    "market_toolpkg",
-                )
-            }
-        };
-        let packagesDir = self.storePaths.runtime_storage_path(
-            &ExtensionStore::root("package", scope.as_str()).expect("Validated package scope"),
-        );
-        if let Err(error) = self
-            .filesystem
-            .makeDirectory(&vfsPathString(&packagesDir), true)
-        {
-            return self.recordAndReturnPackageError(
-                filePath,
-                "market_import_failed",
-                &error.to_string(),
-                "market_toolpkg",
-            );
-        }
-        let stagingFile =
-            packagesDir.join(format!(".market-install-{normalizedAssetSha256}.toolpkg"));
-        let mut destinationFile = packagesDir.join(format!(
-            "{MARKET_TOOLPKG_FILE_PREFIX}{normalizedAssetSha256}.toolpkg"
-        ));
-        let mut previousArchive: Option<Vec<u8>> = None;
-        let mut previousDeclarations = None;
-        let mut installed = false;
-        let mut destinationStored = false;
-        let outcome = (|| -> Result<String, String> {
-            self.filesystem
-                .writeFileBytes(&vfsPathString(&stagingFile), &prepared.bytes)
-                .map_err(|error| error.to_string())?;
-            if !self.isInstalledMarketToolPkg(&stagingFile)? {
-                return Err("ToolPkg market installation authentication failed".to_string());
-            }
-            let (preview, previewIssues) =
-                prepared.atPath(self.filesystem.as_ref(), &stagingFile, scope)?;
-            appendUniqueToolPkgLoadIssues(Arc::make_mut(&mut self.manualToolPkgLoadIssues), &previewIssues);
-            let packageName = preview.containerPackage.name.clone();
-            if !self.canImportToolPkg(&preview)? {
-                return Err(duplicate_package_error(&packageName));
-            }
-            if let Some(existing) = self.marketToolPkgUpdateRuntime(&preview)? {
-                destinationFile = PathBuf::from(&existing.sourcePath);
-                previousArchive = Some(self.filesystem.readFileBytes(&existing.sourcePath)
-                    .map_err(|error| error.to_string())?);
-                previousDeclarations = Some(self.loadedToolPkgSnapshot(&existing)?);
-            }
-            let destinationExists = matches!(
-                self.filesystem.fileExists(&vfsPathString(&destinationFile)),
-                Ok(info) if info.exists
-            );
-            if destinationExists {
-                self.filesystem
-                    .deleteFile(&vfsPathString(&destinationFile), false)
-                    .map_err(|error| error.to_string())?;
-            }
-            self.filesystem
-                .moveFile(&vfsPathString(&stagingFile), &vfsPathString(&destinationFile))
-                .map_err(|error| error.to_string())?;
-            destinationStored = true;
-            let (loaded, loadedIssues) =
-                prepared.atPath(self.filesystem.as_ref(), &destinationFile, scope)?;
-            appendUniqueToolPkgLoadIssues(Arc::make_mut(&mut self.manualToolPkgLoadIssues), &loadedIssues);
-            if !self.registerImportedToolPkg(loaded)? {
-                return Err(format!(
-                    "Failed to register toolpkg '{}' due to naming conflict",
-                    packageName
-                ));
-            }
-            installed = true;
-            Ok(format!("Successfully imported toolpkg: {packageName}"))
-        })();
-        let stagingExists = matches!(
-            self.filesystem.fileExists(&vfsPathString(&stagingFile)),
-            Ok(info) if info.exists
-        );
-        if stagingExists {
-            let _ = self
-                .filesystem
-                .deleteFile(&vfsPathString(&stagingFile), false);
-        }
-        let destinationExists = matches!(
-            self.filesystem.fileExists(&vfsPathString(&destinationFile)),
-            Ok(info) if info.exists
-        );
-        if !installed {
-            if let Some(previous) = previousArchive {
-                if let Err(error) = self.filesystem.writeFileBytes(&vfsPathString(&destinationFile), &previous) {
-                    return self.recordAndReturnPackageError(filePath, "market_import_failed",
-                        &format!("Market update failed ({outcome:?}); restoring the previous archive failed: {error}"),
-                        "market_toolpkg");
-                }
-                Arc::make_mut(&mut self.externalPackageScanCache).remove(&vfsPathString(&destinationFile));
-                if let Some(previous) = previousDeclarations {
-                    if let Err(error) = self.publishImportedToolPkg(previous) {
-                        return self.recordAndReturnPackageError(filePath, "market_import_failed",
-                            &format!("Market update failed ({outcome:?}); restoring previous declarations failed: {error}"), "market_toolpkg");
-                    }
-                }
-            } else if destinationStored && destinationExists {
-                let _ = self.filesystem.deleteFile(&vfsPathString(&destinationFile), false);
-            }
-        }
-        match outcome {
-            Ok(message) => message,
-            Err(error) => self.recordAndReturnPackageError(
-                filePath,
-                "market_import_failed",
-                &format!("Error installing market ToolPkg: {error}"),
-                "market_toolpkg",
-            ),
         }
     }
 
@@ -5096,22 +4573,6 @@ impl RuntimePackageManager {
     }
 
     #[allow(non_snake_case)]
-    /// Resolves the exact installed source, including HJSON, TS and ToolPkg archives.
-    fn findPackageFile(&mut self, packageName: &str) -> Option<PathBuf> {
-        let record = self.extensionStore()
-            .record("package", &self.normalizePackageName(packageName))
-            .ok()?;
-        if record.sourceName.is_empty() {
-            return None;
-        }
-        let root = ExtensionStore::root("package", &record.scope).ok()?;
-        Some(
-            self.storePaths
-                .runtime_storage_path(&root)
-                .join(record.sourceName),
-        )
-    }
-
     #[allow(non_snake_case)]
     fn generatePackageSystemPrompt(&self, toolPackage: &ToolPackage) -> String {
         let mut prompt = String::new();
@@ -5173,47 +4634,34 @@ impl RuntimePackageManager {
         self.registryScanner().installedPackageConfigScope(path)
     }
 
-    /// Captures authenticated archive bytes before awaiting package-owned JavaScript outside the registry lock.
+    /// Captures archive bytes before awaiting package-owned JavaScript outside the registry lock.
     fn prepareToolPkgImport(
-        &self, filePath: &str, expectedSha256: Option<&str>,
+        &self, filePath: &str,
     ) -> impl Future<Output = Result<Option<PreparedToolPkgImport>, String>> + 'static {
         let input = (|| -> Result<_, String> {
             let source = self.resolveImportFile(filePath)?;
             let sourcePath = vfsPathString(&source);
-            let downloaded = self.filesystem.readFileBytes(&sourcePath)?;
-            if let Some(expected) = expectedSha256 {
-                let expected = expected.trim().to_ascii_lowercase();
-                if !isSha256Hex(&expected) { return Err("Market artifact SHA-256 is invalid".into()); }
-                if sha256Hex(&downloaded) != expected { return Err("Market artifact SHA-256 mismatch".into()); }
-            }
+            let bytes = self.filesystem.readFileBytes(&sourcePath)?;
             if !hasToolPkgExtension(&sourcePath) { return Ok(None); }
-            let market = expectedSha256.is_some() && ToolPkgProtection::isMarketArchive(&downloaded);
-            let bytes = if market {
-                let raw = ToolPkgProtection::unwrapMarketArchive(&downloaded)?;
-                ToolPkgProtection::validateMarketToolPkgArchive(&raw)?;
-                ToolPkgProtection::attachMarketInstallSeal(&raw, &marketToolPkgInstallationId(&self.dataStore)?)?
-            } else { downloaded };
-            if expectedSha256.is_none() {
-                self.localToolPkgUpdateTarget(&Self::readToolPkgImportManifest(&bytes)?)?;
-            }
+            self.localToolPkgUpdateTarget(&Self::readToolPkgImportManifest(&bytes)?)?;
             let scope = self.importedToolPkgScope(&bytes)?;
             if ToolPkgArchiveParser::readInstallationScope(&bytes)?.is_some_and(|required| required != scope) {
                 return Err(format!("ToolPkg installation scope differs from {}", scope.as_str()));
             }
             ToolPkgArchiveParser::readThemeTemplates(&bytes)?;
-            Ok(Some((self.registryScanner(), sourcePath, bytes, scope, market)))
+            Ok(Some((self.registryScanner(), sourcePath, bytes, scope)))
         })();
         async move {
-            let Some((scanner, sourcePath, bytes, scope, market)) = input? else { return Ok(None); };
+            let Some((scanner, sourcePath, bytes, scope)) = input? else { return Ok(None); };
             let issues = RefCell::new(Vec::new());
-            let sourceType = if market { ToolPkgSourceType::MARKET } else { ToolPkgSourceType::EXTERNAL };
+            let sourceType = ToolPkgSourceType::EXTERNAL;
             let catalog = ToolPkgArchiveParser::readToolPkgCatalog(&bytes, sourceType.clone(), &sourcePath, false)?;
             let resources = scanner.resources.registrationResources(&catalog.containerRuntime, &bytes)?;
             let loaded = ToolPkgLoader::loadToolPkgFromArchiveBytes(
                 &bytes, sourceType, &sourcePath, false, scope, scanner.registrationExecutor.as_ref(), resources,
                 |packageName, error| issues.borrow_mut().push(newToolPkgLoadIssue(
                     sourcePath.clone(), nonEmptyString(packageName), packageName.into(),
-                    "toolpkg_registration", error.into(), packageLoadIssueKind(&sourcePath, true, market),
+                    "toolpkg_registration", error.into(), packageLoadIssueKind(&sourcePath, true, false),
                 )),
             ).await?;
             Ok(Some(PreparedToolPkgImport { bytes, scope, loaded, issues: issues.into_inner() }))
@@ -5458,19 +4906,6 @@ fn formatExternalPackageImportResult(result: &ExternalPackageImportResult) -> St
         message.push_str(sourceNotice);
     }
     message
-}
-
-#[allow(non_snake_case)]
-fn sha256Hex(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
-}
-
-/// Returns whether text is one normalized lowercase SHA-256 hexadecimal digest.
-fn isSha256Hex(value: &str) -> bool {
-    value.len() == 64
-        && value
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 /// Encodes one local market installation identifier for the existing package preferences store.
@@ -6023,66 +5458,6 @@ mod package_registration_tests {
         assert!(bundledToolPkgCatalogCandidate("broken.toolpkg", b"broken").is_err());
     }
 
-    fn market_package(version: &str) -> ToolPkgLoadResult {
-        let origin = ToolPkgMarketOrigin {
-            market: "https://market.example".into(), toolpkgId: "dev.test.plugin".into(),
-            version: version.into(), author: vec!["publisher".into()],
-        };
-        ToolPkgLoadResult {
-            containerPackage: ToolPackage { name: "dev.test.plugin".into(), ..Default::default() },
-            containerRuntime: ToolPkgContainerRuntime {
-                packageName: "dev.test.plugin".into(), sourceType: ToolPkgSourceType::MARKET,
-                sourcePath: "/packages/market-old.toolpkg".into(), version: version.into(),
-                marketOrigin: Some(origin.clone()), ..Default::default()
-            },
-            marketOrigin: Some(origin), ..Default::default()
-        }
-    }
-
-    #[test]
-    fn market_update_replaces_its_own_registration_but_cannot_take_other_names() {
-        let old = market_package("1");
-        let mut_update = market_package("2");
-        assert!(isSameMarketToolPkg(&old.containerRuntime, &mut_update));
-        let mut packages = BTreeMap::new();
-        let mut containers = BTreeMap::new();
-        let mut children = BTreeMap::new();
-        assert!(RuntimePackageManager::registerToolPkgInto(old, &mut packages, &mut containers, &mut children));
-        assert!(!RuntimePackageManager::registerToolPkgInto(mut_update.clone(), &mut packages, &mut containers, &mut children));
-        assert!(ToolPkgManager::canRegisterToolPkgInRegistry(
-            &mut_update, &packages, &containers, &children, Some("dev.test.plugin"),
-        ));
-        packages.insert("other".into(), ToolPackage { name: "other".into(), ..Default::default() });
-        let mut collision = mut_update;
-        collision.subpackagePackages.push(ToolPackage { name: "other".into(), ..Default::default() });
-        assert!(!ToolPkgManager::canRegisterToolPkgInRegistry(
-            &collision, &packages, &containers, &children, Some("dev.test.plugin"),
-        ));
-        assert_eq!(containers["dev.test.plugin"].version, "1");
-        assert!(packages.contains_key("other"));
-    }
-
-    /// Rejects identity changes while allowing another contributor to publish a version.
-    #[test]
-    fn market_update_requires_the_same_market_and_package_id() {
-        let old = market_package("1");
-        for change in 0..6 {
-            let mut incoming = market_package("2");
-            match change {
-                0 => incoming.containerRuntime.sourceType = ToolPkgSourceType::EXTERNAL,
-                1 => incoming.containerRuntime.marketOrigin = None,
-                2 => incoming.containerRuntime.marketOrigin.as_mut().unwrap().market = "other".into(),
-                3 => incoming.containerRuntime.marketOrigin.as_mut().unwrap().toolpkgId = "other".into(),
-                4 => incoming.containerRuntime.marketOrigin.as_mut().unwrap().author.clear(),
-                _ => incoming.containerRuntime.marketOrigin.as_mut().unwrap().author = vec![" ".into()],
-            }
-            assert!(!isSameMarketToolPkg(&old.containerRuntime, &incoming));
-        }
-        let mut incoming = market_package("2");
-        incoming.containerRuntime.marketOrigin.as_mut().unwrap().author = vec!["contributor".into()];
-        assert!(isSameMarketToolPkg(&old.containerRuntime, &incoming));
-    }
-
     /// Verifies duplicate diagnostics identify the actual conflicting member and preserve the original registry.
     #[test]
     fn external_subpackage_conflict_reports_its_real_name_without_mutating_registry() {
@@ -6121,29 +5496,6 @@ mod package_registration_tests {
         assert!(containers.is_empty());
         assert!(subpackages.is_empty());
     }
-}
-
-/// Compares market identities; callers also authenticate legacy external archives.
-#[allow(non_snake_case)]
-fn isSameMarketToolPkg(existing: &ToolPkgContainerRuntime, incoming: &ToolPkgLoadResult) -> bool {
-    if !matches!(existing.sourceType, ToolPkgSourceType::MARKET | ToolPkgSourceType::EXTERNAL)
-        || incoming.containerRuntime.sourceType != ToolPkgSourceType::MARKET
-        || existing.packageName != incoming.containerPackage.name
-    {
-        return false;
-    }
-    let (Some(old), Some(new)) = (&existing.marketOrigin, &incoming.containerRuntime.marketOrigin) else {
-        return false;
-    };
-    sameMarketOrigin(old, new, &existing.packageName)
-}
-
-/// Matches installation identity; publisher attribution belongs to each version.
-fn sameMarketOrigin(old: &ToolPkgMarketOrigin, new: &ToolPkgMarketOrigin, packageName: &str) -> bool {
-    !old.market.trim().is_empty() && old.market == new.market
-        && old.toolpkgId == packageName && old.toolpkgId == new.toolpkgId
-        && [&old.author, &new.author].into_iter().all(|authors|
-            !authors.is_empty() && authors.iter().all(|author| !author.trim().is_empty()))
 }
 
 /// Applies the package manager's context cache policy independently of transport attachment.

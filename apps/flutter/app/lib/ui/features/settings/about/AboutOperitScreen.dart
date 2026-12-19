@@ -20,7 +20,8 @@ import '../components/SettingsSatinControls.dart';
 
 final Uri _websiteUri = Uri.parse('https://operit.app');
 final Uri _wikiUri = Uri.parse('https://luojiaping.github.io/Operit2-wiki/');
-final Uri _projectUri = Uri.parse('https://github.com/AAswordman/Operit2');
+final Uri _projectUri = Uri.parse('https://github.com/wuluoy-creator/Anima-Bot');
+final Uri _upstreamUri = Uri.parse('https://github.com/AAswordman/Operit2');
 const String _contactEmail = 'aaswordsman@operit.app';
 final Uri _qqChannelUri = Uri.parse('https://pd.qq.com/g/OperitAI2025/');
 const String _qqChannelId = '#腾讯频道：OperitAI2025';
@@ -66,8 +67,6 @@ const List<_OperitMaintainer> _operitMaintainers = <_OperitMaintainer>[
   _OperitMaintainer(login: 'Rilomilo', core: false, ring: 1, angleDeg: 62),
 ];
 
-/// Displays Operit2's identity, orbital maintainer contribution wall, update
-/// status, ecosystem links, and open-source licensing details.
 class AboutOperitScreen extends StatelessWidget {
   const AboutOperitScreen({super.key});
 
@@ -553,7 +552,7 @@ class _CenterLogoMedallion extends StatelessWidget {
         ],
       ),
       child: Center(
-        child: OperitLogoMark(size: logoSize, color: scheme.primary),
+        child: OperitLogoMark(size: logoSize),
       ),
     );
   }
@@ -1382,11 +1381,23 @@ class _ProjectLinksSection extends StatelessWidget {
         const SizedBox(height: 10),
         _MergedSourceLicenseBar(
           sourceTitle: l10n.aboutSource,
-          sourceSubtitle: 'github.com/AAswordman/Operit2',
+          sourceSubtitle: '${_projectUri.host}${_projectUri.path}',
           licenseTitle: l10n.aboutLicenses,
           licenseTag: 'AGPL-3.0',
           onOpenSource: () => _launchExternalUri(context, _projectUri),
           onOpenLicenses: () => _showOpenSourceLicenses(context),
+        ),
+        const SizedBox(height: 10),
+        _SatinExternalTile(
+          icon: Icons.account_tree_outlined,
+          title: l10n.aboutUpstream,
+          subtitle: '${_upstreamUri.host}${_upstreamUri.path}',
+          onTap: () => _launchExternalUri(context, _upstreamUri),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          l10n.aboutModificationNotice,
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
@@ -2102,9 +2113,9 @@ class _OpenSourceComponent {
 
 const List<_OpenSourceComponent> _openSourceComponents = <_OpenSourceComponent>[
   _OpenSourceComponent(
-    name: 'Operit2',
+    name: 'Anima-Bot',
     license: 'AGPL-3.0',
-    description: 'AI workspace application and runtime.',
+    description: 'AI workspace application and runtime based on Operit2.',
   ),
   _OpenSourceComponent(
     name: 'Flutter',

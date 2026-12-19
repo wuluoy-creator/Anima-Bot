@@ -21,7 +21,6 @@ import 'core/notifications/NotificationActivationService.dart';
 import 'core/host/IncomingAttachmentService.dart';
 import 'core/host/HostInteractionProfile.dart';
 import 'core/runtime/RuntimeBootstrapManager.dart';
-import 'ui/features/packages/screens/GitHubOAuthLoginCallback.dart';
 import 'ui/main/OperitApp.dart';
 import 'ui/window/DetachedChatWindowApp.dart';
 import 'ui/window/DesktopWidgetWindowApp.dart';
@@ -66,7 +65,6 @@ void main(List<String> arguments) async {
       }
       fvp.registerWith();
       await platformCoreProxy.dataRescue({'operation': 'runtimeLease'});
-      consumeGitHubOAuthWebCallbackAtStartup();
       final bindingElapsedMs = bindingStopwatch.elapsedMilliseconds;
       final loggerStopwatch = Stopwatch()..start();
       await ClientLogger.initialize();

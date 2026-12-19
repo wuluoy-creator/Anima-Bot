@@ -1580,11 +1580,9 @@ class _AiSetupSharedChrome extends StatelessWidget {
               left: logoLeft,
               top: logoTop,
               child: IgnorePointer(
-                child: OperitLogoMark(
-                  size: logoSize,
-                  color: colorScheme.primary.withValues(
-                    alpha: logoTextOpacity.clamp(0.0, 1.0).toDouble(),
-                  ),
+                child: Opacity(
+                  opacity: logoTextOpacity.clamp(0.0, 1.0).toDouble(),
+                  child: OperitLogoMark(size: logoSize),
                 ),
               ),
             ),

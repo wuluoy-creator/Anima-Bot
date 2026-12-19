@@ -29,6 +29,7 @@ class IncrementalPublishTests(unittest.TestCase):
         self.package.write_bytes(b"PK\x03\x04" + b"signed-package" * 1000)
         prepare.prepare(self.dist, [])
         self.calls = []
+        self.notes = None
         self.remote = {"assets": [{"name": self.package.name, "digest": "sha256:" + file_sha256(self.package)}]}
 
     # Emulates gh metadata while preserving the full command order for assertions.
@@ -38,19 +39,27 @@ class IncrementalPublishTests(unittest.TestCase):
             return "[]"
         if args[:2] == ("release", "view"):
             return json.dumps(self.remote)
+        if args[:2] == ("release", "create"):
+            self.notes = Path(args[args.index("--notes-file") + 1]).read_text(encoding="utf-8")
         if args[0] == "api":
-            return "true"
+            self.assertTrue(args[1].startswith("repos/wuluoy-creator/Anima-Bot"))
+            return "[]" if "/git/matching-refs/" in args[1] else "true"
         return ""
 
     # The public transition must happen only after every uploaded digest has been checked.
     def test_publishes_only_after_verified_draft_upload(self):
         with patch.object(gh_publish, "gh", side_effect=self.gh):
             gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, False, source_revision="a" * 40)
-        self.assertEqual(self.calls[-1], ("release", "edit", "v" + self.version, "--repo", gh_publish.SOURCE_REPO, "--draft=false"))
+        self.assertEqual(self.calls[-1], ("release", "edit", "v" + self.version, "--repo", gh_publish.SOURCE_REPO,
+                                          "--draft=false", "--target", "a" * 40))
         create = next(call for call in self.calls if call[:2] == ("release", "create"))
         self.assertIn("--draft", create)
         uploads = [Path(call[3]).name for call in self.calls if call[:2] == ("release", "upload")]
         self.assertEqual(uploads, [self.package.name])
+        self.assertIn("Anima-Bot " + self.version, self.notes)
+        self.assertIn("https://github.com/wuluoy-creator/Anima-Bot/tree/" + "a" * 40, self.notes)
+        self.assertIn("/blob/" + "a" * 40 + "/LICENSE", self.notes)
+        self.assertIn("https://github.com/AAswordman/Operit2", self.notes)
 
     # GitHub digest disagreement leaves a hidden draft and never exposes the bad release.
     def test_digest_failure_keeps_release_hidden(self):
@@ -85,99 +94,134 @@ class IncrementalPublishTests(unittest.TestCase):
             gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, False, source_revision="a" * 40)
         uploads = [call for call in self.calls if call[:2] == ("release", "upload")]
         self.assertEqual(len(uploads), 1)
-        self.assertEqual(self.calls[-1][-1], "--draft=false")
+        self.assertIn("--draft=false", self.calls[-1])
 
-    # Patch-only publication retains the original locally and uploads authenticated deltas only.
-    def test_patch_only_publication_excludes_full_packages_without_deleting_local_original(self):
-        base_dir = self.dist / "old"
-        base_dir.mkdir()
-        old = base_dir / "operit2-cli-windows-x86_64-1.0.0.zip"
-        old.write_bytes(self.package.read_bytes() + b"old content")
-        prepare.prepare(self.dist, [base_dir])
-        self.remote = {"assets": [{"name": path.name, "digest": "sha256:" + file_sha256(path)}
-                                  for path in self.dist.iterdir() if path.is_file() and path != self.package]}
+    def stage_patch(self):
+        base_hash = hashlib.sha256(b"previous installer").hexdigest()
+        manifest_path = self.dist / (self.package.name + ".update.json")
+        delta = self.dist / f"{self.package.name}.from-{base_hash}.patch.gz"
+        delta.write_bytes(b"verified fixture delta")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["patches"] = [{
+            "baseVersion": "1.0.0", "baseSha256": base_hash, "baseSize": 18,
+            "assetName": delta.name, "sha256": file_sha256(delta), "size": delta.stat().st_size,
+        }]
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        return manifest_path, delta
+
+    def test_incremental_uploads_one_release_containing_full_package_and_patch(self):
+        manifest, delta = self.stage_patch()
+        expected = {self.package.name, manifest.name, delta.name}
+        self.remote = {"assets": [{"name": name, "digest": "sha256:" + file_sha256(self.dist / name)}
+                                  for name in expected]}
         with patch.object(gh_publish, "gh", side_effect=self.gh):
-            gh_publish.publish(self.dist, gh_publish.PATCH_REPO, True, source_revision="a" * 40, patch_only=True)
-        uploads = [Path(call[3]).name for call in self.calls if call[:2] == ("release", "upload")]
-        self.assertNotIn(self.package.name, uploads)
-        self.assertEqual(set(uploads), {asset["name"] for asset in self.remote["assets"]})
-        self.assertTrue(any(name.endswith(".patch.gz") for name in uploads))
-        self.assertTrue(self.package.exists())
-        create = next(call for call in self.calls if call[:2] == ("release", "create"))
-        self.assertEqual(create[create.index("--repo") + 1], gh_publish.PATCH_REPO)
-        self.assertNotIn("--target", create)
+            gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40,
+                               with_incremental=True)
+        uploads = [call for call in self.calls if call[:2] == ("release", "upload")]
+        self.assertEqual({Path(call[3]).name for call in uploads}, expected)
+        self.assertTrue(all(call[call.index("--repo") + 1] == "wuluoy-creator/Anima-Bot" for call in uploads))
+        self.assertEqual(sum(call[:2] == ("release", "create") for call in self.calls), 1)
+        self.assertFalse(any("--draft=false" in call for call in self.calls))
 
-        self.calls.clear()
-        self.remote = {"assets": [{"name": self.package.name, "digest": "sha256:" + file_sha256(self.package)}]}
+    def test_incremental_assets_are_omitted_without_opt_in(self):
+        self.stage_patch()
         with patch.object(gh_publish, "gh", side_effect=self.gh):
             gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40)
-        uploads = [Path(call[3]).name for call in self.calls if call[:2] == ("release", "upload")]
-        self.assertEqual(uploads, [self.package.name])
+        self.assertEqual([Path(call[3]).name for call in self.calls if call[:2] == ("release", "upload")],
+                         [self.package.name])
 
-    # An empty manifest cannot make a release discoverable without any transferable bytes.
-    def test_patch_only_requires_an_actual_patch(self):
-        with patch.object(gh_publish, "gh") as remote, self.assertRaisesRegex(ValueError, "No staged release assets"):
-            gh_publish.publish(self.dist, gh_publish.PATCH_REPO, True, source_revision="a" * 40, patch_only=True)
+    def test_opt_in_omits_empty_manifests(self):
+        with patch.object(gh_publish, "gh", side_effect=self.gh):
+            gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40,
+                               with_incremental=True)
+        self.assertEqual([Path(call[3]).name for call in self.calls if call[:2] == ("release", "upload")],
+                         [self.package.name])
+
+    def test_incremental_requires_the_corresponding_full_installer(self):
+        self.stage_patch()
+        self.package.unlink()
+        (self.dist / f"operit2-cli-linux-x86_64-{self.version}.tar.gz").write_bytes(b"other installer")
+        with patch.object(gh_publish, "gh") as remote, self.assertRaisesRegex(ValueError, "requires its full installer"):
+            gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40,
+                               with_incremental=True)
         remote.assert_not_called()
 
-    # Incremental metadata must never create a version release in the source repository.
-    def test_source_repository_rejects_patch_publication_before_any_remote_call(self):
-        with patch.object(gh_publish, "gh") as remote, self.assertRaisesRegex(ValueError, "patches to Operit2-nightly"):
-            gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40, patch_only=True)
+    def test_corrupt_patch_is_rejected_before_creating_draft(self):
+        _, delta = self.stage_patch()
+        delta.write_bytes(b"corrupt")
+        with patch.object(gh_publish, "gh") as remote, self.assertRaisesRegex(RuntimeError, "Patch is missing or corrupt"):
+            gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40,
+                               with_incremental=True)
         remote.assert_not_called()
 
-    # Collected builds publish to separate repositories for combined, patch-only and full-only modes.
-    def test_collected_builds_route_packages_and_patches_to_their_repositories(self):
-        import archive
+    def test_rejects_both_upstream_destinations_before_calling_gh(self):
+        for repo in ("AAswordman/Operit2", "AAswordman/Operit2-nightly"):
+            with self.subTest(repo=repo), patch.object(gh_publish, "gh") as remote:
+                with self.assertRaisesRegex(ValueError, "Release destination must be wuluoy-creator/Anima-Bot"):
+                    gh_publish.publish(self.dist, repo, True, source_revision="a" * 40)
+                remote.assert_not_called()
+
+    def test_tag_pointing_to_different_source_prevents_draft_creation(self):
+        def remote(*args, **kwargs):
+            if args[0] == "api" and "/git/matching-refs/" in args[1]:
+                return json.dumps([{"ref": "refs/tags/v" + self.version,
+                                    "object": {"type": "tag", "sha": "c" * 40}}])
+            if args[0] == "api" and "/git/tags/" in args[1]:
+                return json.dumps({"object": {"type": "commit", "sha": "b" * 40}})
+            return self.gh(*args, **kwargs)
+        with patch.object(gh_publish, "gh", side_effect=remote), self.assertRaisesRegex(ValueError, "does not point to source revision"):
+            gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40)
+        self.assertFalse(any(call[:2] in (("release", "create"), ("release", "upload")) for call in self.calls))
+
+    def test_collected_builds_use_one_fork_and_default_to_full_installers(self):
         import download_action_artifacts
-        old = self.dist / "old"
-        old.mkdir()
-        (old / "operit2-cli-windows-x86_64-1.0.0.zip").write_bytes(self.package.read_bytes() + b"old")
-        history = self.dist / "history"
-        archive.retain(old, history, "1.0.0")
-        for mode, expected in (({}, [(gh_publish.PATCH_REPO, True), (gh_publish.SOURCE_REPO, False)]),
-                               ({"patch_only": True}, [(gh_publish.PATCH_REPO, True)]),
-                               ({"full_only": True}, [(gh_publish.SOURCE_REPO, False)])):
-            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
+        revision = "a" * 40
+        for options in ({}, {"with_incremental": True}):
+            with self.subTest(options=options), tempfile.TemporaryDirectory() as temporary:
                 dist = Path(temporary)
-                # Copies the verified platform artifact as the real collector would.
-                def collect(run_id, work, destination):
+                history = self.dist / "history"
+
+                def collect(run_id, work, destination, *, source_revision):
+                    self.assertEqual(source_revision, revision)
+                    self.assertEqual(run_id, "123")
                     shutil.copyfile(self.package, destination / self.package.name)
-                run = json.dumps({"headSha": "a" * 40, "status": "completed", "conclusion": "success"})
-                with patch.object(incremental.subprocess, "check_output", return_value="a" * 40), \
-                        patch.object(incremental, "gh", return_value=run), \
+
+                with patch.object(incremental.subprocess, "check_output", return_value=revision), \
+                        patch.object(incremental, "download_bases", return_value=[]) as bases, \
                         patch.object(download_action_artifacts, "collect_run", side_effect=collect), \
                         patch.object(gh_publish, "publish", return_value="release") as publish:
-                    incremental.publish_runs(["123"], dist, 3, True, local_only=True,
-                                             history_root=history, **mode)
-                self.assertEqual([(call.args[1], call.kwargs.get("patch_only", False))
-                                  for call in publish.call_args_list], expected)
+                    self.assertEqual(incremental.publish_runs(["123"], dist, 3, True, history_root=history,
+                                                              **options), "release")
+                self.assertEqual(bases.call_count, int(bool(options)))
+                publish.assert_called_once_with(dist, gh_publish.SOURCE_REPO, True,
+                                                "Build runs:\n- https://github.com/wuluoy-creator/Anima-Bot/actions/runs/123",
+                                                source_revision=revision, with_incremental=bool(options))
                 self.assertTrue((history / self.version / self.package.name).is_file())
+                self.assertFalse(list(dist.glob("*.update.json")))
 
-    # The separate patch repository must never receive complete installers.
-    def test_patch_repository_rejects_full_installers_before_any_remote_call(self):
-        with patch.object(gh_publish, "gh") as remote, self.assertRaisesRegex(ValueError, "only manifests and patches"):
-            gh_publish.publish(self.dist, gh_publish.PATCH_REPO, False, source_revision="a" * 40)
-        remote.assert_not_called()
+    def test_actions_collector_pins_repository_and_source_revision(self):
+        import download_action_artifacts as collector
+        revision = "a" * 40
+        work = self.dist / "work"
+        run = {"headSha": "b" * 40, "status": "completed", "conclusion": "success"}
+        with patch.object(collector, "gh", return_value=json.dumps(run)) as remote:
+            with self.assertRaisesRegex(ValueError, "not a successful build"):
+                collector.download_run("123", work, revision)
+            remote.assert_called_once_with("run", "view", "123", "--repo", "wuluoy-creator/Anima-Bot",
+                                           "--json", "headSha,status,conclusion")
+        run["headSha"] = revision
+        with patch.object(collector, "gh", side_effect=[json.dumps(run), ""]) as remote:
+            self.assertEqual(collector.download_run("123", work, revision), work / "123")
+            remote.assert_called_with("run", "download", "123", "--repo", "wuluoy-creator/Anima-Bot",
+                                      "--dir", str((work / "123").resolve()))
 
-    # The CLI defaults to patch-only publication in the independent repository.
-    def test_cli_defaults_to_patch_repository_without_full_installer_publication(self):
-        with patch.object(sys, "argv", ["gh_publish.py", "--dist", str(self.dist)]), patch.object(gh_publish, "publish") as publish:
+    def test_cli_defaults_to_full_installers_and_requires_source_revision(self):
+        args = ["gh_publish.py", "--dist", str(self.dist)]
+        with patch.object(sys, "argv", [*args, "--source-revision", "a" * 40]), \
+                patch.object(gh_publish, "publish", return_value="release") as publish:
             gh_publish.main()
-        self.assertEqual(publish.call_args.args[1], gh_publish.PATCH_REPO)
-        self.assertTrue(publish.call_args.args[-1])
-
-    # A patch-only manifest still authenticates every uploaded patch despite an absent full package.
-    def test_patch_only_validation_rejects_corrupt_patch_bytes(self):
-        base_dir = self.dist / "old"
-        base_dir.mkdir()
-        (base_dir / "operit2-cli-windows-x86_64-1.0.0.zip").write_bytes(self.package.read_bytes() + b"old content")
-        prepare.prepare(self.dist, [base_dir])
-        delta = next(self.dist.glob("*.patch.gz"))
-        delta.write_bytes(b"corrupt")
-        self.package.unlink()
-        with self.assertRaisesRegex(RuntimeError, "Patch is missing or corrupt"):
-            release_artifacts.validate_release_assets([path for path in self.dist.iterdir() if path.is_file()])
+        publish.assert_called_once_with(self.dist, "wuluoy-creator/Anima-Bot", False, None,
+                                       source_revision="a" * 40, check_only=False, with_incremental=False)
 
     # The version controls the GitHub prerelease flag for both existing update channels.
     def test_release_and_preview_use_the_source_repository_and_exact_commit(self):

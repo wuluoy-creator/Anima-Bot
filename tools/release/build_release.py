@@ -11,9 +11,6 @@ import sys
 import tarfile
 import time
 import tomllib
-import urllib.error
-import urllib.parse
-import urllib.request
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -35,9 +32,7 @@ sys.path.insert(0, str(BUILD_SCRIPTS_DIR))
 from common import prepare_plugin_assets, verify_cli_plugin_assets
 from cargo_build import cargo_build_environment
 from models_dev_bundle import prepare_build_catalog
-from release_artifacts import release_asset_name, validate_release_assets
-DEFAULT_GITHUB_ENV = SECRETS_DIR / "github.env"
-DEFAULT_RELEASE_REPO = "AAswordman/Operit2"
+from release_artifacts import release_asset_name
 SEMVER_RE = re.compile(
     r"(0|[1-9][0-9]*)\."
     r"(0|[1-9][0-9]*)\."
@@ -75,18 +70,6 @@ class SemanticVersion:
 class FlutterPlatformVersion:
     build_name: str
     build_number: str
-
-
-@dataclass(frozen=True)
-class GitHubAuth:
-    token: str
-    api_url: str
-
-
-@dataclass(frozen=True)
-class GitHubRepo:
-    owner: str
-    name: str
 
 
 class ValueEnum(str, Enum):
@@ -280,16 +263,6 @@ def unquote_env_value(value):
     if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
         return value[1:-1]
     return value
-
-
-def github_auth():
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if not token:
-        raise RuntimeError("GITHUB_TOKEN is empty")
-    api_url = os.environ.get("GITHUB_API_URL", "").strip()
-    if not api_url:
-        raise RuntimeError("GITHUB_API_URL is empty")
-    return GitHubAuth(token=token, api_url=api_url.rstrip("/"))
 
 
 def reset_dir(path):
@@ -709,56 +682,6 @@ def cli_target_binary_path(target):
         / "release"
         / cli_binary_name(target.platform)
     )
-
-
-def parse_github_repo(repo):
-    value = repo.strip()
-    parts = value.split("/")
-    if len(parts) != 2 or not parts[0] or not parts[1]:
-        raise RuntimeError(f"GitHub repo must use owner/name: {repo}")
-    return GitHubRepo(owner=parts[0], name=parts[1])
-
-
-def github_api_url(auth, repo, path):
-    owner = urllib.parse.quote(repo.owner, safe="")
-    name = urllib.parse.quote(repo.name, safe="")
-    return f"{auth.api_url}/repos/{owner}/{name}{path}"
-
-
-def github_request(method, url, auth, payload=None, headers=None, expected_statuses=(200,)):
-    request_headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {auth.token}",
-        "User-Agent": "Operit2-Release",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    if headers:
-        request_headers.update(headers)
-
-    body = None
-    if payload is not None:
-        if isinstance(payload, bytes):
-            body = payload
-        else:
-            body = json.dumps(payload).encode("utf-8")
-            request_headers["Content-Type"] = "application/json"
-
-    request = urllib.request.Request(url, data=body, headers=request_headers, method=method)
-    try:
-        with urllib.request.urlopen(request) as response:
-            status = response.status
-            content = response.read()
-    except urllib.error.HTTPError as error:
-        status = error.code
-        content = error.read()
-
-    if status not in expected_statuses:
-        message = content.decode("utf-8", errors="replace").strip()
-        raise RuntimeError(f"GitHub API {method} {url} returned HTTP {status}: {message}")
-
-    if not content:
-        return status, {}
-    return status, json.loads(content.decode("utf-8"))
 
 
 def is_windows_host():
@@ -1193,96 +1116,6 @@ def check_release_environment(products, cli_arches, no_wsl, wsl_distro):
     if not no_wsl and ReleaseProduct.NONE not in products:
         command.extend(["--wsl", "--wsl-distro", wsl_distro])
     run(command)
-
-
-# Publishes only files matching the current versioned release specification.
-def publish_release(tag, repo_value, draft, prerelease, auth):
-    assets = sorted(path for path in DIST_DIR.iterdir() if path.is_file())
-    if not assets:
-        raise RuntimeError("No release assets were produced")
-    validate_release_assets(assets)
-
-    repo = parse_github_repo(repo_value)
-    tag_path = "/releases/tags/" + urllib.parse.quote(tag, safe="")
-    status, release = github_request(
-        "GET",
-        github_api_url(auth, repo, tag_path),
-        auth,
-        expected_statuses=(200, 404),
-    )
-    release_exists = status == 200
-
-    if release_exists:
-        if bool(release["prerelease"]) != prerelease:
-            raise RuntimeError(f"Existing GitHub release {tag} prerelease flag does not match")
-    else:
-        _, release = github_request(
-            "POST",
-            github_api_url(auth, repo, "/releases"),
-            auth,
-            payload={
-                "tag_name": tag,
-                "name": tag,
-                "body": f"Operit2 {tag}",
-                "draft": draft,
-                "prerelease": prerelease,
-            },
-            expected_statuses=(201,),
-        )
-
-    upload_url = release["upload_url"].split("{", 1)[0]
-    existing_assets = release.get("assets", [])
-    if not isinstance(existing_assets, list):
-        raise RuntimeError(f"GitHub release {tag} assets field is invalid")
-
-    for asset in assets:
-        delete_existing_release_asset(asset.name, existing_assets, auth, repo)
-        upload_release_asset(upload_url, asset, auth)
-
-
-def verify_github_publish_access(repo_value, auth):
-    repo = parse_github_repo(repo_value)
-    try:
-        github_request(
-            "GET",
-            github_api_url(auth, repo, ""),
-            auth,
-            expected_statuses=(200,),
-        )
-    except RuntimeError as error:
-        raise RuntimeError(
-            "GitHub publish preflight failed. Check GITHUB_TOKEN and repository access for "
-            f"{repo.owner}/{repo.name}: {error}"
-        ) from error
-
-
-def delete_existing_release_asset(asset_name, existing_assets, auth, repo):
-    for existing_asset in existing_assets:
-        if existing_asset.get("name") != asset_name:
-            continue
-        asset_id = existing_asset.get("id")
-        if not isinstance(asset_id, int):
-            raise RuntimeError(f"GitHub asset id is invalid for {asset_name}")
-        github_request(
-            "DELETE",
-            github_api_url(auth, repo, f"/releases/assets/{asset_id}"),
-            auth,
-            expected_statuses=(204,),
-        )
-
-
-def upload_release_asset(upload_url, asset, auth):
-    query = urllib.parse.urlencode({"name": asset.name})
-    url = f"{upload_url}?{query}"
-    print(f">> upload {asset.name}", flush=True)
-    github_request(
-        "POST",
-        url,
-        auth,
-        payload=asset.read_bytes(),
-        headers={"Content-Type": "application/octet-stream"},
-        expected_statuses=(201,),
-    )
 
 
 def products_for_scope(scope, explicit_products):

@@ -1719,68 +1719,10 @@ enum _DeviceSpaceMenuAction {
   leave,
 }
 
-class _DeviceSpaceIdentityChip extends StatefulWidget {
+class _DeviceSpaceIdentityChip extends StatelessWidget {
   const _DeviceSpaceIdentityChip({required this.onTap});
 
   final VoidCallback onTap;
-
-  @override
-  State<_DeviceSpaceIdentityChip> createState() =>
-      _DeviceSpaceIdentityChipState();
-}
-
-class _DeviceSpaceIdentityChipState extends State<_DeviceSpaceIdentityChip> {
-  static const GeneratedCoreProxyClients _clients = GeneratedCoreProxyClients(
-    ProxyCoreRuntimeBridge(coreProxy: platformCoreProxy),
-  );
-
-  String? _githubAvatarUrl;
-  String? _avatarLookupKey;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _resolveFallbackAvatar();
-  }
-
-  void _resolveFallbackAvatar() {
-    final customAvatarUri = OperitTheme.of(
-      context,
-    ).themePreferenceSnapshot.customUserAvatarUri?.trim();
-    final identityId = RuntimeBootstrapManager.instance.activeIdentity.id;
-    final lookupKey = '$identityId|${customAvatarUri ?? ''}';
-    if (_avatarLookupKey == lookupKey) {
-      return;
-    }
-    _avatarLookupKey = lookupKey;
-    if (customAvatarUri != null && customAvatarUri.isNotEmpty) {
-      if (_githubAvatarUrl != null && mounted) {
-        setState(() => _githubAvatarUrl = null);
-      }
-      return;
-    }
-    unawaited(_loadGithubAvatar());
-  }
-
-  Future<void> _loadGithubAvatar() async {
-    try {
-      final user = await _clients.preferencesGitHubAuthPreferences
-          .getCurrentUserInfo();
-      final avatarUrl = user?.avatarUrl.trim();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _githubAvatarUrl = avatarUrl == null || avatarUrl.isEmpty
-            ? null
-            : avatarUrl;
-      });
-    } catch (_) {
-      if (mounted) {
-        setState(() => _githubAvatarUrl = null);
-      }
-    }
-  }
 
   /// Builds the identity selector shown above the current-space title.
   @override
@@ -1796,7 +1738,7 @@ class _DeviceSpaceIdentityChipState extends State<_DeviceSpaceIdentityChip> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return InkWell(
-          onTap: widget.onTap,
+          onTap: onTap,
           mouseCursor: SystemMouseCursors.click,
           borderRadius: BorderRadius.circular(20),
           child: ConstrainedBox(
@@ -1817,10 +1759,7 @@ class _DeviceSpaceIdentityChipState extends State<_DeviceSpaceIdentityChip> {
                 padding: const EdgeInsets.fromLTRB(7, 4, 9, 4),
                 child: Row(
                   children: <Widget>[
-                    _IdentityChipAvatar(
-                      customAvatarUri: customAvatarUri,
-                      githubAvatarUrl: _githubAvatarUrl,
-                    ),
+                    UserProfileAvatar(storagePath: customAvatarUri, size: 40),
                     const SizedBox(width: 10),
                     Flexible(
                       flex: 2,
@@ -1861,49 +1800,6 @@ class _DeviceSpaceIdentityChipState extends State<_DeviceSpaceIdentityChip> {
           ),
         );
       },
-    );
-  }
-}
-
-class _IdentityChipAvatar extends StatelessWidget {
-  const _IdentityChipAvatar({
-    required this.customAvatarUri,
-    required this.githubAvatarUrl,
-  });
-
-  final String? customAvatarUri;
-  final String? githubAvatarUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final customPath = customAvatarUri?.trim();
-    if (customPath != null && customPath.isNotEmpty) {
-      return UserProfileAvatar(storagePath: customPath, size: 40);
-    }
-    final githubUrl = githubAvatarUrl?.trim();
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      width: 40,
-      height: 40,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: colorScheme.surfaceContainerHighest,
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
-        ),
-      ),
-      child: githubUrl == null || githubUrl.isEmpty
-          ? Icon(Icons.person_outline, size: 24, color: colorScheme.primary)
-          : Image.network(
-              githubUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Icon(
-                Icons.person_outline,
-                size: 24,
-                color: colorScheme.primary,
-              ),
-            ),
     );
   }
 }

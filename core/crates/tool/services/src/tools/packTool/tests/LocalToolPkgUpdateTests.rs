@@ -987,25 +987,6 @@ async fn disabled_parent_and_restarts_do_not_enable_new_children() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn raw_market_artifact_cannot_use_local_replacement() {
-    let _serial = serialTest().await;
-    let fixture = LocalUpdateFixture::new().await;
-    fixture.install("device").await;
-    let snapshot = InstallationSnapshot::capture(&fixture).await;
-    let bytes = nextArchive(None);
-    let path = fixture.root.join("artifacts/market-raw.toolpkg");
-    std::fs::write(&path, &bytes).unwrap();
-    let import = fixture.manager.lock().unwrap().addMarketArtifactFile(
-        path.to_string_lossy().into_owned(), sha256Hex(&bytes),
-    );
-    let result = import.await;
-    assert!(!result.starts_with("Successfully imported"), "raw market must retain its old duplicate-name rejection");
-    snapshot.assertRollback(&fixture).await;
-    fixture.import("same-bytes-local.toolpkg", &bytes).await.unwrap();
-    assert_eq!(fixture.probe(json!({})).await["codeVersion"], "v2");
-}
-
-#[tokio::test(flavor = "current_thread")]
 async fn failed_restoration_reports_both_errors_and_keeps_recovery_backups() {
     let _serial = serialTest().await;
     let fixture = LocalUpdateFixture::new().await;

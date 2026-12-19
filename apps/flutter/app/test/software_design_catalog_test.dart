@@ -6,8 +6,9 @@ import 'package:operit2/ui/main/screens/OperitScreens.dart';
 import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
-    'catalog covers every host tab/category and dynamically registered plugin route',
+    'catalog covers host pages, settings categories and registered plugin routes',
     () async {
       final initial = RouteEntry(routeId: 'native.ai_chat');
       final router = AppRouterState(initial);
@@ -30,7 +31,9 @@ void main() {
           runtime: RouteRuntime.native,
         ),
         RouteSpec(
-          routeId: ScreenRouteRegistry.routeIdOf(const MarketScreenRoute()),
+          routeId: ScreenRouteRegistry.routeIdOf(
+            const OfficialExtensionsScreenRoute(),
+          ),
           runtime: RouteRuntime.native,
         ),
         RouteSpec(routeId: detailRouteId, runtime: RouteRuntime.native),
@@ -53,8 +56,10 @@ void main() {
       final scenarios = catalog.scenarios();
       expect(scenarios.map((s) => s.id).toSet().length, scenarios.length);
       expect(scenarios.where((s) => s.group == 'settings').length, 12);
-      expect(scenarios.where((s) => s.group == 'packages').length, 2);
-      expect(scenarios.where((s) => s.group == 'market').length, 1);
+      expect(
+        scenarios.where((s) => s.group == 'packages').map((s) => s.id),
+        ['native.package_manager', 'native.official_extensions'],
+      );
       // A detail route needs a concrete extension, so it has no scenario.
       expect(
         scenarios.where((s) => s.source['routeId'] == detailRouteId),

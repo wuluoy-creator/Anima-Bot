@@ -11,8 +11,6 @@ pub mod PreparedChatDeliveryService;
 pub mod ChatServiceCore;
 #[path = "CodexOAuthService.rs"]
 pub mod CodexOAuthService;
-#[path = "GitHubOAuthBrokerService.rs"]
-pub mod GitHubOAuthBrokerService;
 #[path = "LocalModelService.rs"]
 pub mod LocalModelService;
 #[path = "LocalProviderService.rs"]
@@ -57,7 +55,6 @@ pub mod WorkspaceService;
 pub mod core;
 
 pub use CodexOAuthService::*;
-pub use GitHubOAuthBrokerService::*;
 pub use LocalModelService::*;
 pub use LocalProviderService::*;
 pub use ProviderCheckinService::*;

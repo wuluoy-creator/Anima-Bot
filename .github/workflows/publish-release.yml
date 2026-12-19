@@ -1,4 +1,4 @@
-name: Publish Release and Preview
+name: Publish Anima-Bot Release
 
 on:
   workflow_dispatch:
@@ -15,12 +15,8 @@ on:
         description: Keep the uploaded release as a draft
         type: boolean
         default: true
-      full_only:
-        description: Publish full installers without incremental metadata
-        type: boolean
-        default: false
-      patch_only:
-        description: Publish incremental patches without full installers
+      with_incremental:
+        description: Include patches from previous Anima-Bot releases alongside full installers
         type: boolean
         default: false
 
@@ -29,37 +25,33 @@ permissions:
   actions: read
 
 concurrency:
-  group: operit2-release-publish
+  group: animabot-release-publish
   cancel-in-progress: false
 
 jobs:
   publish:
+    if: github.repository == 'wuluoy-creator/Anima-Bot'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_revision }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Prepare and publish verified packages
         env:
           GH_TOKEN: ${{ github.token }}
-          PATCH_REPO_TOKEN: ${{ secrets.OPERIT_PATCH_TOKEN }}
           SOURCE_REVISION: ${{ inputs.source_revision }}
           RUN_IDS: ${{ inputs.run_ids }}
           KEEP_DRAFT: ${{ inputs.draft }}
-          FULL_ONLY: ${{ inputs.full_only }}
-          PATCH_ONLY: ${{ inputs.patch_only }}
+          WITH_INCREMENTAL: ${{ inputs.with_incremental }}
         run: |
           python - <<'PY'
           import os, re, subprocess, sys
           from pathlib import Path
-          if os.environ['FULL_ONLY'] != 'true':
-              if not os.environ['PATCH_REPO_TOKEN']:
-                  raise ValueError('Patch publication requires OPERIT_PATCH_TOKEN with access to both repositories')
-              os.environ['GH_TOKEN'] = os.environ['PATCH_REPO_TOKEN']
           revision = os.environ['SOURCE_REVISION']
           if not re.fullmatch(r'[0-9a-f]{40}', revision):
               raise ValueError('Source revision must be a full commit SHA')
@@ -71,6 +63,5 @@ jobs:
           runs = [value.strip() for value in os.environ['RUN_IDS'].split(',')]
           print(publish_runs(runs, Path('tools/release/dist'), 3,
                              os.environ['KEEP_DRAFT'] == 'true',
-                             full_only=os.environ['FULL_ONLY'] == 'true',
-                             patch_only=os.environ['PATCH_ONLY'] == 'true'))
+                             with_incremental=os.environ['WITH_INCREMENTAL'] == 'true'))
           PY

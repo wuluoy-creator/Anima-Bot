@@ -6,10 +6,9 @@ import 'package:operit2/l10n/generated/app_localizations.dart';
 import 'package:operit2/ui/features/onboarding/OnboardingAgreement.dart';
 import 'package:operit2/ui/features/onboarding/OnboardingStartupRoute.dart';
 
-/// Protects the existing consent version and legal text while adding French.
 void main() {
-  test('preserves terms and covers every app language', () {
-    expect(OnboardingAgreement.version, '2026-07-15');
+  test('versions the Anima-Bot terms in every app language', () {
+    expect(OnboardingAgreement.version, '2026-12-19');
     expect(
       OnboardingAgreement.paragraphs.keys.toSet(),
       AppLocalizations.supportedLocales
@@ -21,8 +20,8 @@ void main() {
       expect(paragraphs.every((text) => text.trim().isNotEmpty), isTrue);
     }
     for (final entry in <String, String>{
-      'zh': 'c3e811cb80541a1996bf35aae9d32a64cfffddb0971d2f326cc65181fe872033',
-      'en': 'be5f987e7ee4a16958102d2dc61ccfbe6e24f7d503b2f921c06eaed07723e98b',
+      'zh': '6beaec2e05f4ba04e1bae0f540853cb5def0a7bf0bd6625a602407d7a3f5ec58',
+      'en': 'a16e1225fafb576b68c15ed9b7938b9fbfcc998ff7e161e8d922befe7b74ef52',
     }.entries) {
       final text = OnboardingAgreement.paragraphs[entry.key]!.join('\n');
       expect(sha256.convert(utf8.encode(text)).toString(), entry.value);

@@ -7,10 +7,9 @@ and in the `METADATA` root object for standalone scripts. Packages
 that omit the field use the `1.0.0` compatibility contract. ToolPkg subpackages
 inherit the contract from their container manifest.
 
-The marketplace and local script details display the same API contract for
-scripts and ToolPkg. API `2.0.0` and `2.0.1` releases carry an API v2 marker. Publishing
-reads the version from the package metadata; unversioned historical releases
-are displayed as API `1.0.0`.
+The extension details show the API version declared by each script or ToolPkg.
+API `2.0.0` and `2.0.1` carry an API v2 marker. Packages without a declared
+version use API `1.0.0`.
 
 - `types/`: TypeScript declarations indexed by the ToolPkg API version, with a README for each version.
 - `sdk/`: language clients, native carrier, and runnable SDK examples under `sdk/examples/`.
@@ -26,7 +25,7 @@ Import `ComposeDslContext` from the directory matching the plugin's `api_version
 For `2.0.0` the controller's mutation methods return `void` and `getState()` reads
 the latest published snapshot synchronously. In `2.0.1` those commands return promises.
 
-`packages/external/ai_chat_presentation/` provides optional AI Segmented Chat. Users install it from the marketplace's official extensions shelf, enable the package, and turn it on for individual chats. AI chooses message content and segments while the complete conversation remains in a child chat. It is not installed automatically.
+`packages/external/ai_chat_presentation/` provides optional AI Segmented Chat. Users install it from the bundled extensions list, enable the package, and turn it on for individual chats. AI chooses message content and segments while the complete conversation remains in a child chat. It is not installed automatically.
 
 `packages/external/proactive_messages/` provides optional AI proactive messages with per-chat intervals, random delays and trigger probability. It uses the uniform typed `Tools.Chat.scheduleMessage`, `cancelScheduledMessage` and `listScheduledMessages` APIs; persistence, delivery, notifications and iOS resume reconciliation are owned by the host.
 

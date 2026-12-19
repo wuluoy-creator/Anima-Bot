@@ -1,4 +1,4 @@
-"""Download and verify the matching official Linux CLI without installing or starting it."""
+"""Download and verify the matching Anima-Bot Linux CLI without installing it."""
 import argparse
 import hashlib
 import json
@@ -9,14 +9,18 @@ import re
 import shutil
 import tarfile
 import tempfile
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+
+
+RELEASE_REPO = "wuluoy-creator/Anima-Bot"
 
 
 # Requires the server's actual supported architecture instead of guessing a release asset.
 def release_asset(version, system, machine):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
-        raise ValueError("Expected an exact Operit release version")
+        raise ValueError("Expected an exact Anima-Bot release version")
     if system != "Linux":
         raise ValueError("This downloader supports Linux servers")
     architectures = {"x86_64": "x86_64", "aarch64": "aarch64", "arm64": "aarch64"}
@@ -27,7 +31,7 @@ def release_asset(version, system, machine):
 
 # Fetches authenticated HTTPS JSON from the official release origin.
 def read_json(url):
-    request = Request(url, headers={"User-Agent": "Operit-server-connect", "Accept": "application/json"})
+    request = Request(url, headers={"User-Agent": "Anima-Bot-server-connect", "Accept": "application/json"})
     with urlopen(request, timeout=60) as response:
         return json.load(response)
 
@@ -40,7 +44,7 @@ def select_asset(release, version, name):
     if len(assets) != 1:
         raise ValueError(f"Expected exactly one official release asset: {name}")
     url = assets[0]["browser_download_url"]
-    expected = f"https://github.com/AAswordman/Operit2/releases/download/v{version}/{name}"
+    expected = f"https://github.com/{RELEASE_REPO}/releases/download/v{version}/{name}"
     if url != expected:
         raise ValueError("Release asset is outside the official versioned download location")
     return assets[0]
@@ -60,7 +64,7 @@ def artifact_integrity(asset):
 def download_verified(url, destination, manifest):
     digest = hashlib.sha256()
     size = 0
-    request = Request(url, headers={"User-Agent": "Operit-server-connect"})
+    request = Request(url, headers={"User-Agent": "Anima-Bot-server-connect"})
     with urlopen(request, timeout=60) as response, destination.open("xb") as output:
         while True:
             chunk = response.read(1024 * 1024)
@@ -89,7 +93,13 @@ def extract_executable(archive, destination):
 # Publishes a verified binary at an explicitly new path, leaving existing installations untouched.
 def download_cli(version, output):
     name = release_asset(version, platform.system(), platform.machine())
-    release = read_json("https://api.github.com/repos/AAswordman/Operit2/releases/tags/" + quote("v" + version, safe=""))
+    tag = quote("v" + version, safe="")
+    try:
+        release = read_json(f"https://api.github.com/repos/{RELEASE_REPO}/releases/tags/{tag}")
+    except HTTPError as error:
+        if error.code == 404:
+            raise ValueError(f"Anima-Bot release v{version} is not published in {RELEASE_REPO}") from error
+        raise
     asset = select_asset(release, version, name)
     manifest = artifact_integrity(asset)
     output = output.expanduser().absolute()

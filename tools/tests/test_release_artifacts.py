@@ -30,6 +30,7 @@ sys.modules[SPEC.name] = release_build
 SPEC.loader.exec_module(release_build)
 sys.path.insert(0, str(REPO_ROOT / "tools/release"))
 import download_action_artifacts
+import gh_publish
 import publish_dist
 
 TARGETS = (
@@ -313,9 +314,9 @@ class ReleaseArtifactTests(unittest.TestCase):
                 invalid.unlink()
         invalid = dist / "operit2-cli-linux-x86_64-1.0.0.tar.gz"
         invalid.write_bytes(b"old version")
-        with patch.object(release_build, "DIST_DIR", dist), patch.object(release_build, "github_request") as request:
+        with patch.object(gh_publish, "gh") as request:
             with self.assertRaisesRegex(RuntimeError, "naming rule"):
-                release_build.publish_release("v2.0.0-preview.16", "owner/repo", False, True, None)
+                gh_publish.publish(dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40)
             request.assert_not_called()
 
     # Keeps workflow upload patterns able to find every platform package they build.

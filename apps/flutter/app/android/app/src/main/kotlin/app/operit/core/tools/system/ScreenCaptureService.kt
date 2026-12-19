@@ -99,7 +99,7 @@ class ScreenCaptureService : Service() {
         return builder
             .setContentTitle("Screen Capture Active")
             .setContentText("Operit is capturing screen content")
-            .setSmallIcon(R.drawable.ic_launcher_simple_foreground)
+            .setSmallIcon(R.drawable.ic_stat_operit)
             .setOngoing(true)
             .build()
     }

@@ -49,48 +49,35 @@ fn removeRetainedBase(fixture: &Fixture, release: &ReleaseInfo, current: &str) {
         .unwrap();
 }
 
-/// Discovery combines both repositories and downloads patches from their authenticated source.
 #[tokio::test]
-async fn discovery_selects_patch_only_newer_release_and_authenticates_its_manifest() {
-    use operit_util::GithubReleaseUtil::{
-        FullUpdateChannel, FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil,
-    };
+async fn discovery_selects_full_and_optional_incremental_assets_from_one_release() {
+    use operit_util::GithubReleaseUtil::{FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil};
+
+    let listing = "https://api.github.com/repos/wuluoy-creator/Anima-Bot/releases?page=1&per_page=30";
     let mut fixture = Fixture::new();
     let (release, original_http, current) = fixture.network(true, false);
     let manifest = release.updateManifest.as_ref().unwrap();
-    let patch_url = manifest.url.replace("/Operit2/", "/Operit2-nightly/");
-    let metadata = serde_json::json!([{
-        "tag_name": format!("v{}", release.version), "body": "patch only",
-        "html_url": "patches", "draft": false, "prerelease": true,
-        "assets": [
-            {"name": manifest.name, "browser_download_url": patch_url, "digest": manifest.digest},
-            {"name": release.patchAssetNames[0], "browser_download_url": "unused", "digest": null}
-        ]
-    }]);
-    let full_metadata = serde_json::json!([{
-        "tag_name": format!("v{}", release.version), "body": "full installer",
-        "html_url": "source", "draft": false, "prerelease": true,
-        "assets": [{"name": release.assetName, "browser_download_url": release.downloadUrl,
-                    "digest": release.packageSha256}]
-    }]);
-    let mut bodies: std::collections::BTreeMap<_, _> = original_http
-        .bodies
-        .iter()
-        .map(|(url, body)| {
-            let url = if url.ends_with(".update.json") || url.ends_with(".patch.gz") {
-                url.replace("/Operit2/", "/Operit2-nightly/")
-            } else {
-                url.clone()
-            };
-            (url, body.clone())
-        })
-        .collect();
-    for (repo, data) in [("Operit2", full_metadata), ("Operit2-nightly", metadata)] {
-        bodies.insert(
-            format!("https://api.github.com/repos/AAswordman/{repo}/releases?page=1&per_page=30"),
-            serde_json::to_vec(&data).unwrap(),
-        );
-    }
+    let patch = &release.patchAssetNames[0];
+    let (base_url, _) = release.downloadUrl.rsplit_once('/').unwrap();
+    let cli_target = FullUpdateTarget::new("cli", "linux", "x86_64").unwrap();
+    let cli_asset = cli_target.assetNameForVersion(&release.version).unwrap();
+    let mut bodies = original_http.bodies.clone();
+    bodies.insert(
+        listing.into(),
+        serde_json::to_vec(&serde_json::json!([{
+            "tag_name": format!("v{}", release.version), "body": "Anima-Bot fixture",
+            "html_url": format!("https://github.com/wuluoy-creator/Anima-Bot/releases/tag/v{}", release.version),
+            "draft": false, "prerelease": true,
+            "assets": [
+                {"name": cli_asset, "browser_download_url": format!("{base_url}/{cli_asset}")},
+                {"name": release.assetName, "browser_download_url": release.downloadUrl,
+                 "digest": release.packageSha256},
+                {"name": manifest.name, "browser_download_url": manifest.url, "digest": manifest.digest},
+                {"name": patch, "browser_download_url": format!("{base_url}/{patch}")},
+            ],
+        }]))
+        .unwrap(),
+    );
     let http = Arc::new(HttpFixture {
         bodies,
         requests: std::sync::Mutex::new(Vec::new()),
@@ -99,38 +86,33 @@ async fn discovery_selects_patch_only_newer_release_and_authenticates_its_manife
     });
     fixture.context = fixture.context.clone().withHttpHost(http.clone());
     operit_host_api::HostManager::setDefaultHttpHost(http.clone());
-    let discovered = match GithubReleaseUtil::checkForFullUpdate(
-        &fixture.manifest.patches[0].baseVersion,
+    let current_version = &fixture.manifest.patches[0].baseVersion;
+    let FullUpdateStatus::Available(cli) =
+        GithubReleaseUtil::checkForFullUpdate(current_version, cli_target)
+            .await
+            .unwrap()
+    else {
+        panic!("Anima-Bot CLI installer was not discovered");
+    };
+    assert_eq!(cli.assetName, cli_asset);
+    assert!(cli.fullPackageAvailable && cli.updateManifest.is_none());
+
+    let FullUpdateStatus::Available(app) = GithubReleaseUtil::checkForFullUpdate(
+        current_version,
         FullUpdateTarget::app("android", "arm64-v8a").unwrap(),
     )
     .await
     .unwrap()
-    {
-        FullUpdateStatus::Available(info) => info,
-        FullUpdateStatus::UpToDate => panic!("patch-only update was hidden"),
+    else {
+        panic!("Anima-Bot app update was not discovered");
     };
-    assert_eq!(discovered.version, release.version);
-    assert!(discovered.fullPackageAvailable);
-    let patch_only = GithubReleaseUtil::fetchLatestReleaseInfo(
-        "AAswordman",
-        "Operit2-nightly",
-        FullUpdateTarget::app("android", "arm64-v8a").unwrap(),
-        FullUpdateChannel::Preview,
-    )
-    .await
-    .unwrap();
-    assert!(!patch_only.fullPackageAvailable);
-    assert_eq!(patch_only.version, release.version);
-    let plan = planUpdate(
-        discovered,
-        current,
-        &fixture.context,
-        HttpDownloadControl::new(),
-    )
-    .await
-    .unwrap();
+    assert_eq!(app.version, release.version);
+    assert!(app.fullPackageAvailable && app.updateManifest.is_some());
+    assert_eq!(app.patchAssetNames, release.patchAssetNames);
+    let plan = planUpdate(app, current, &fixture.context, HttpDownloadControl::new())
+        .await
+        .unwrap();
     assert_eq!(plan.mode, UpdateMode::Incremental);
-    assert!(plan.fullAvailable);
     let path = executeUpdate(plan, &fixture.context, HttpDownloadControl::new(), |_| {})
         .await
         .unwrap();
@@ -145,10 +127,8 @@ async fn discovery_selects_patch_only_newer_release_and_authenticates_its_manife
         fixture.target
     );
     let requests = http.requests.lock().unwrap();
-    assert_eq!(requests.len(), 5);
-    assert!(requests[3..]
-        .iter()
-        .all(|url| url.contains("/Operit2-nightly/")));
+    assert_eq!(requests.iter().filter(|url| url.as_str() == listing).count(), 2);
+    assert!(requests.iter().all(|url| url.contains("/wuluoy-creator/Anima-Bot/releases")));
 }
 
 /// Authenticated metadata, full packages, and patches remain usable when only a mirror is reachable.
@@ -767,7 +747,7 @@ impl Fixture {
         let manifestHash = format!("{:x}", sha2::Sha256::digest(&metadata));
         let asset = &self.manifest.assetName;
         let url = format!(
-            "https://github.com/AAswordman/Operit2/releases/download/v{}/{asset}",
+            "https://github.com/wuluoy-creator/Anima-Bot/releases/download/v{}/{asset}",
             self.manifest.version
         );
         let patchUrl = format!(

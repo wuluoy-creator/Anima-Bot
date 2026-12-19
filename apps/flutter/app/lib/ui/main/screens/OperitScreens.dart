@@ -7,14 +7,9 @@ import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../features/chat/screens/AIChatScreen.dart';
-import '../../features/packages/components/PackageTab.dart';
-import '../../features/packages/market/MarketStatsSupport.dart';
 import '../../features/packages/screens/ExtensionDetailScreen.dart';
-import '../../features/packages/screens/MarketCreatorScreen.dart';
-import '../../features/packages/screens/MarketEntryDetailScreen.dart';
-import '../../features/packages/screens/PackageManagerScreen.dart';
 import '../../features/packages/screens/OfficialExtensionsScreen.dart';
-import '../../features/packages/screens/StoreBrowseScreen.dart';
+import '../../features/packages/screens/PackageManagerScreen.dart';
 import '../../features/packages/screens/ToolPkgUiLauncherScreen.dart';
 import '../../features/settings/components/SettingsLayoutMetrics.dart';
 import '../../features/settings/models/SettingsModels.dart';
@@ -38,11 +33,8 @@ abstract class OperitScreen {
   /// Localizes built-in route identities while preserving custom route titles.
   String? get title => switch (routeTypeName) {
     'PackageManager' => AppLocalizationContext.current.packageManager,
-    'Market' || 'MarketBrowse' => AppLocalizationContext.current.market,
     'ExtensionDetail' => AppLocalizationContext.current.uiOperitScreensTitle,
-    'MarketEntryDetail' => AppLocalizationContext.current.uiOperitScreensTitle2,
-    'OfficialExtensions' => AppLocalizationContext.current.uiMarketPaneTitle,
-    'MarketCreator' => AppLocalizationContext.current.uiMarketPaneTooltip,
+    'OfficialExtensions' => AppLocalizationContext.current.officialExtensionsTitle,
     'Settings' => AppLocalizationContext.current.settings,
     _ => _title,
   };
@@ -96,41 +88,14 @@ class AiChatScreenRoute extends OperitScreen {
 }
 
 class PackageManagerScreenRoute extends OperitScreen {
-  const PackageManagerScreenRoute({this.initialTab = PackageTab.extensions})
+  const PackageManagerScreenRoute()
     : super(routeTypeName: 'PackageManager', keepAlive: true);
 
-  final PackageTab initialTab;
+  @override
+  String? stableScreenKey() => 'PackageManager';
 
   @override
-  Map<String, Object?> routeArgs() {
-    return <String, Object?>{'initialTab': initialTab.name};
-  }
-
-  @override
-  String? stableScreenKey() {
-    return 'PackageManager:${initialTab.name}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return PackageManagerScreen(initialTab: initialTab);
-  }
-}
-
-/// The sidebar market entry; it shows the extension center's market section
-/// and shares that page with the package manager route.
-class MarketScreenRoute extends OperitScreen {
-  const MarketScreenRoute() : super(routeTypeName: 'Market', keepAlive: true);
-
-  @override
-  String? stableScreenKey() {
-    return 'PackageManager:${PackageTab.market.name}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const PackageManagerScreen(initialTab: PackageTab.market);
-  }
+  Widget build(BuildContext context) => const PackageManagerScreen();
 }
 
 class ExtensionDetailScreenRoute extends OperitScreen {
@@ -156,68 +121,6 @@ class ExtensionDetailScreenRoute extends OperitScreen {
   }
 }
 
-class MarketEntryDetailScreenRoute extends OperitScreen {
-  const MarketEntryDetailScreenRoute({required this.entryId})
-    : super(routeTypeName: 'MarketEntryDetail');
-
-  final String entryId;
-
-  @override
-  Map<String, Object?> routeArgs() {
-    return <String, Object?>{'entryId': entryId};
-  }
-
-  @override
-  String? stableScreenKey() {
-    return 'MarketEntryDetail:$entryId';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MarketEntryDetailScreen(entryId: entryId);
-  }
-}
-
-/// Full marketplace listing for one sort, type or category.
-class MarketBrowseScreenRoute extends OperitScreen {
-  const MarketBrowseScreenRoute({
-    required this.heading,
-    this.type,
-    this.categoryId,
-    this.sort = MarketSortOption.updated,
-  }) : super(routeTypeName: 'MarketBrowse', keepAlive: true);
-
-  final String heading;
-  final String? type;
-  final String? categoryId;
-  final MarketSortOption sort;
-
-  @override
-  Map<String, Object?> routeArgs() {
-    return <String, Object?>{
-      'heading': heading,
-      'type': ?type,
-      'categoryId': ?categoryId,
-      'sort': sort.name,
-    };
-  }
-
-  @override
-  String? stableScreenKey() {
-    return 'MarketBrowse:${type ?? ''}:${categoryId ?? ''}:${sort.name}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return StoreBrowseScreen(
-      heading: heading,
-      type: type,
-      categoryId: categoryId,
-      initialSort: sort,
-    );
-  }
-}
-
 /// Complete list of the official extensions bundled with the app.
 class OfficialExtensionsScreenRoute extends OperitScreen {
   /// Preserves the list while details cover it and releases it when popped.
@@ -229,20 +132,6 @@ class OfficialExtensionsScreenRoute extends OperitScreen {
 
   @override
   Widget build(BuildContext context) => const OfficialExtensionsScreen();
-}
-
-class MarketCreatorScreenRoute extends OperitScreen {
-  const MarketCreatorScreenRoute() : super(routeTypeName: 'MarketCreator');
-
-  @override
-  String? stableScreenKey() {
-    return 'MarketCreator';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const MarketCreatorScreen();
-  }
 }
 
 class SettingsScreenRoute extends OperitScreen {

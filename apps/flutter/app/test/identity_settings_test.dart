@@ -6,11 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
 import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
 import 'package:operit2/core/runtime/RuntimeBootstrapManager.dart';
 import 'package:operit2/data/preferences/UserPreferencesManager.dart';
 import 'package:operit2/l10n/generated/app_localizations.dart';
@@ -144,9 +140,7 @@ void main() {
                     AppLocalizations.of(context)!.settingsUserProfileTitle,
                   ),
                 ),
-                body: const UserProfileSettingsPanel(
-                  clients: GeneratedCoreProxyClients(_LoggedOutBridge()),
-                ),
+                body: const UserProfileSettingsPanel(),
               ),
             ),
           ),
@@ -236,22 +230,4 @@ Future<void> _capture(
     await File(path).writeAsBytes(bytes.buffer.asUint8List());
     image.dispose();
   });
-}
-
-class _LoggedOutBridge extends OperitRuntimeBridge {
-  /// Creates a synthetic signed-out GitHub session.
-  const _LoggedOutBridge();
-
-  /// Returns encoded GitHub account data for the profile panel.
-  @override
-  Future<Uint8List> callBytes(CoreCallRequest request) async =>
-      encodeCoreLink({'Ok': switch (request.methodName) {
-          'isLoggedIn' => false,
-          'getCurrentUserInfo' => null,
-          _ => throw StateError('Unexpected Core call: ${request.methodName}'),
-        }});
-
-  /// Rejects operations outside the profile panel fixture.
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

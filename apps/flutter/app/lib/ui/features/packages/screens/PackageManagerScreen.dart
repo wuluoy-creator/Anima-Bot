@@ -12,28 +12,26 @@ import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/host/AppToastController.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../common/components/AnimatedLazyIndexedStack.dart';
 import '../../../common/components/PageActivityMixin.dart';
+import '../../../common/device/DeviceSpaceState.dart';
 import '../../../main/navigation/AppNavigationModels.dart';
 import '../../../main/screens/OperitScreens.dart';
 import '../../../main/screens/ScreenRouteRegistry.dart';
 import '../../chat/PendingChatDraftHandler.dart';
 import '../../settings/components/SettingsControlStyles.dart';
 import '../components/ExtensionMotion.dart';
+import '../components/ExtensionNavigation.dart';
 import '../components/ExtensionTopBar.dart';
-import '../components/PackageTab.dart';
 import '../components/StoreDetailKit.dart';
 import '../components/StoreVisuals.dart';
-import '../dialogs/MCPImportDialog.dart';
 import '../dialogs/A2AImportDialog.dart';
+import '../dialogs/MCPImportDialog.dart';
 import '../dialogs/PackageEnvironmentVariablesDialog.dart';
 import '../dialogs/QuickPluginCreatorDialog.dart';
 import '../dialogs/SkillImportDialog.dart';
-import '../market/PluginCreationIntent.dart';
-import '../../../common/device/DeviceSpaceState.dart';
 import '../model/ExtensionCatalogController.dart';
+import '../model/PluginCreationIntent.dart';
 import 'ExtensionsPane.dart';
-import 'MarketPane.dart';
 
 /// Package files that can be imported by dropping them on the page.
 const _importableExtensions = ExtensionCatalogController.packageExtensions;
@@ -41,12 +39,10 @@ const _importableExtensions = ExtensionCatalogController.packageExtensions;
 class PackageManagerScreen extends StatefulWidget {
   const PackageManagerScreen({
     super.key,
-    this.initialTab = PackageTab.extensions,
     GeneratedCoreProxyClients? clients,
   }) : clients =
            clients ?? const GeneratedCoreProxyClients(ProxyCoreRuntimeBridge());
 
-  final PackageTab initialTab;
   final GeneratedCoreProxyClients clients;
 
   @override
@@ -55,16 +51,13 @@ class PackageManagerScreen extends StatefulWidget {
 
 enum _AddAction { toolpkg, script, skill, mcp, a2a, create }
 
-enum _MoreAction { add, checkUpdates, environment, refresh }
+enum _MoreAction { add, officialExtensions, checkUpdates, environment, refresh }
 
 class _PackageManagerScreenState extends State<PackageManagerScreen>
     with PageActivityMixin<PackageManagerScreen> {
   late final ExtensionCatalogController _controller =
       ExtensionCatalogController.of(widget.clients);
   late final DeviceSpaceState _space = DeviceSpaceState.of(widget.clients);
-  late final ValueNotifier<PackageTab> _tab = ValueNotifier<PackageTab>(
-    widget.initialTab,
-  );
   final ValueNotifier<bool> _searchOpen = ValueNotifier<bool>(false);
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
@@ -112,14 +105,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
   }
 
   @override
-  void didUpdateWidget(covariant PackageManagerScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialTab != widget.initialTab) {
-      _selectTab(widget.initialTab);
-    }
-  }
-
-  @override
   void dispose() {
     if (_active) {
       _controller.detach();
@@ -128,7 +113,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
     }
     _syncCompletions?.cancel();
     _syncReport?.cancel();
-    _tab.dispose();
     _searchOpen.dispose();
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
@@ -137,7 +121,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
   }
 
   void _reportSyncedChanges() {
-    final l10n = context.l10n;
     final snapshot = _controller.snapshot;
     if (!mounted || snapshot == null) {
       return;
@@ -153,15 +136,8 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       return;
     }
     AppToastController.instance.show(
-      l10n.extensionsSyncChanged(changed),
-      actionLabel: l10n.extensionsView,
-      onAction: () => _selectTab(PackageTab.extensions),
+      context.l10n.extensionsSyncChanged(changed),
     );
-  }
-
-  void _selectTab(PackageTab tab) {
-    if (tab == _tab.value) return;
-    setState(() => _tab.value = tab);
   }
 
   /// Page shortcuts; they never fire while the user types elsewhere.
@@ -175,17 +151,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
     if (command && key == LogicalKeyboardKey.keyF) {
       _openSearch();
       return true;
-    }
-    if (command) {
-      final tab = switch (key) {
-        LogicalKeyboardKey.digit1 => PackageTab.extensions,
-        LogicalKeyboardKey.digit2 => PackageTab.market,
-        _ => null,
-      };
-      if (tab != null) {
-        _selectTab(tab);
-        return true;
-      }
     }
     if (key == LogicalKeyboardKey.escape && _searchOpen.value) {
       _closeSearch();
@@ -234,15 +199,12 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
     final motion = ExtensionMotion.of(context);
     return ExtensionTopBar(
       title: (context) => _TopBarTitle(
-        tab: _tab,
         searchOpen: _searchOpen,
         controller: _controller,
         searchController: _searchController,
         searchFocus: _searchFocus,
-        onSelect: _selectTab,
       ),
       actions: (context) {
-        // Phones keep the title wide enough for the section switcher.
         final narrow = MediaQuery.sizeOf(context).width < 600;
         return <Widget>[
           ValueListenableBuilder<bool>(
@@ -274,6 +236,13 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
                     title: Text(l10n.extensionsAdd),
                   ),
                 ),
+              PopupMenuItem<_MoreAction>(
+                value: _MoreAction.officialExtensions,
+                child: ListTile(
+                  leading: const Icon(Icons.inventory_2_outlined),
+                  title: Text(l10n.officialExtensionsTitle),
+                ),
+              ),
               PopupMenuItem<_MoreAction>(
                 value: _MoreAction.checkUpdates,
                 child: ListTile(
@@ -314,22 +283,10 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
           },
           child: Stack(
             children: <Widget>[
-              AnimatedLazyIndexedStack(
-                index: _tab.value.index,
-                itemCount: PackageTab.values.length,
-                duration: const Duration(milliseconds: 240),
-                itemBuilder: (context, index) =>
-                    switch (PackageTab.values[index]) {
-                      PackageTab.extensions => ExtensionsPane(
-                        controller: _controller,
-                        query: _query,
-                        onAdd: _showAddSheet,
-                      ),
-                      PackageTab.market => MarketPane(
-                        controller: _controller,
-                        query: _query,
-                      ),
-                    },
+              ExtensionsPane(
+                controller: _controller,
+                query: _query,
+                onAdd: _showAddSheet,
               ),
               Positioned.fill(
                 child: IgnorePointer(
@@ -351,8 +308,9 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
     switch (action) {
       case _MoreAction.add:
         await _showAddSheet();
+      case _MoreAction.officialExtensions:
+        openOfficialExtensions();
       case _MoreAction.checkUpdates:
-        _selectTab(PackageTab.extensions);
         await _runAction(_controller.checkUpdates);
       case _MoreAction.environment:
         await PackageEnvironmentVariablesDialog.show(
@@ -364,11 +322,10 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
     }
   }
 
-  /// Runs an action and reports a failure in a SnackBar; returns success.
-  Future<bool> _runAction(Future<void> Function() action) async {
+  /// Runs an action and reports a failure in a SnackBar.
+  Future<void> _runAction(Future<void> Function() action) async {
     try {
       await action();
-      return true;
     } catch (error, stackTrace) {
       debugPrint('Extension operation failed: $error\n$stackTrace');
       if (mounted) {
@@ -379,7 +336,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
           ),
         );
       }
-      return false;
     }
   }
 
@@ -387,7 +343,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
   Future<void> _importDropped(List<String> paths) async {
     final l10n = context.l10n;
     final rejected = <String>[];
-    var imported = false;
     for (final path in paths) {
       final dot = path.lastIndexOf('.');
       final extension = dot < 0 ? '' : path.substring(dot + 1).toLowerCase();
@@ -395,7 +350,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
         rejected.add(path.split(RegExp(r'[\\/]')).last);
         continue;
       }
-      imported |= await _runAction(
+      await _runAction(
         () => _controller.importPackageFile(
           path,
           scope: defaultExtensionInstallScope,
@@ -404,9 +359,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       );
     }
     if (!mounted) return;
-    if (imported) {
-      _selectTab(PackageTab.extensions);
-    }
     if (rejected.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -462,16 +414,13 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
   }) async {
     final file = await openFile(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
     if (!mounted || file == null) return;
-    final imported = await _runAction(
+    await _runAction(
       () => _controller.importPackageFile(
         file.path,
         scope: defaultExtensionInstallScope,
         requireToolPkg: requireToolPkg,
       ),
     );
-    if (imported && mounted) {
-      _selectTab(PackageTab.extensions);
-    }
   }
 
   Future<void> _showMcpImportDialog() async {
@@ -480,7 +429,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       builder: (context) => MCPImportDialog(clients: widget.clients),
     );
     if (result == null || !mounted) return;
-    _selectTab(PackageTab.extensions);
     await _controller.refresh();
   }
 
@@ -490,7 +438,6 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       builder: (context) => SkillImportDialog(clients: widget.clients),
     );
     if (result == null || !mounted) return;
-    _selectTab(PackageTab.extensions);
     await _controller.refresh();
   }
 
@@ -516,30 +463,25 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
   }
 }
 
-/// Section switcher, or the search field while searching; built in the shell.
 class _TopBarTitle extends StatelessWidget {
   const _TopBarTitle({
-    required this.tab,
     required this.searchOpen,
     required this.controller,
     required this.searchController,
     required this.searchFocus,
-    required this.onSelect,
   });
 
-  final ValueNotifier<PackageTab> tab;
   final ValueNotifier<bool> searchOpen;
   final ExtensionCatalogController controller;
   final TextEditingController searchController;
   final FocusNode searchFocus;
-  final ValueChanged<PackageTab> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final motion = ExtensionMotion.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[tab, searchOpen, controller]),
+      listenable: Listenable.merge(<Listenable>[searchOpen, controller]),
       builder: (context, child) {
         final Widget content;
         if (searchOpen.value) {
@@ -547,10 +489,7 @@ class _TopBarTitle extends StatelessWidget {
             key: const ValueKey<String>('search'),
             controller: searchController,
             focusNode: searchFocus,
-            hintText: switch (tab.value) {
-              PackageTab.extensions => l10n.extensionsSearchInstalled,
-              PackageTab.market => l10n.extensionsSearchMarket,
-            },
+            hintText: l10n.extensionsSearch,
           );
         } else {
           final snapshot = controller.snapshot;
@@ -561,38 +500,17 @@ class _TopBarTitle extends StatelessWidget {
                         .length +
                     controller.updatableEntries().length +
                     snapshot.diagnostics.length;
-          content = LayoutBuilder(
-            key: const ValueKey<String>('tabs'),
-            builder: (context, constraints) {
-              // Phones drop icons and counts; a huge font scale shrinks to fit.
-              final compact = constraints.maxWidth < 300;
-              return Align(
-                alignment: Alignment.centerLeft,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: StoreSegmentedTabs(
-                    segmentWidth: compact ? 54 : 88,
-                    selectedIndex: tab.value.index,
-                    onSelected: (index) => onSelect(PackageTab.values[index]),
-                    labels: <Widget>[
-                      _TabLabel(
-                        icon: Icons.extension_outlined,
-                        label: l10n.extensionsTab,
-                        compact: compact,
-                        count: snapshot?.installed.length,
-                        alert: attention > 0,
-                      ),
-                      _TabLabel(
-                        icon: Icons.storefront_outlined,
-                        label: l10n.market,
-                        compact: compact,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+          content = Align(
+            key: const ValueKey<String>('extensions-title'),
+            alignment: Alignment.centerLeft,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _LibraryTitle(
+                label: l10n.extensionsTab,
+                count: snapshot?.installed.length,
+                alert: attention > 0,
+              ),
+            ),
           );
         }
         return AnimatedSwitcher(
@@ -613,19 +531,10 @@ class _TopBarTitle extends StatelessWidget {
   }
 }
 
-/// Tab label with a count that pops when it grows and an alert dot.
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({
-    required this.icon,
-    required this.label,
-    required this.compact,
-    this.count,
-    this.alert = false,
-  });
+class _LibraryTitle extends StatelessWidget {
+  const _LibraryTitle({required this.label, this.count, this.alert = false});
 
-  final IconData icon;
   final String label;
-  final bool compact;
   final int? count;
   final bool alert;
 
@@ -633,11 +542,12 @@ class _TabLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final motion = ExtensionMotion.of(context);
-    final count = compact ? null : this.count;
+    final count = this.count;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (!compact) ...<Widget>[Icon(icon), const SizedBox(width: 5)],
+        const Icon(Icons.extension_outlined, size: 18),
+        const SizedBox(width: 6),
         Text(label),
         if (count != null) ...<Widget>[
           const SizedBox(width: 4),

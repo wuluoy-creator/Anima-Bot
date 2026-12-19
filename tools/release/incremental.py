@@ -1,4 +1,4 @@
-"""Collect release and preview bases, then publish verified incremental assets using gh."""
+"""Collect and publish Anima-Bot releases, optionally with incremental updates."""
 from __future__ import annotations
 
 import argparse
@@ -8,9 +8,12 @@ import re
 import subprocess
 import sys
 
-from gh_publish import ROOT, SOURCE_REPO, PATCH_REPO, gh
+from gh_publish import ROOT, SOURCE_REPO, gh
 from build_release import parse_semver
 from release_artifacts import RELEASE_VERSION_PATTERN, file_sha256, release_asset_names, release_version
+
+
+BASE_WORK = ROOT / "tools/release/work/animabot-bases"
 
 
 # Produces SemVer precedence keys with numeric prerelease identifiers ordered numerically.
@@ -53,13 +56,15 @@ def download_bases(destination: Path, count: int) -> list[Path]:
             continue
         directory = destination / tag
         directory.mkdir(parents=True, exist_ok=True)
+        if {path.name for path in directory.iterdir()} - {asset["name"] for asset in assets}:
+            raise ValueError(f"Unexpected files in retained base directory: {directory}")
         for asset in assets:
             target = directory / asset["name"]
             digest = asset.get("digest")
             if not isinstance(digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
                 raise ValueError(f"GitHub digest is missing for {asset['name']}")
             if not target.exists():
-                gh("release", "download", tag, "--repo", SOURCE_REPO, "--pattern", asset["name"], "--dir", str(directory))
+                gh("release", "download", tag, "--repo", SOURCE_REPO, "--pattern", asset["name"], "--dir", str(directory.resolve()))
             if file_sha256(target) != digest[7:]:
                 raise ValueError(f"Retained base digest mismatch: {target}")
         results.append(directory)
@@ -68,45 +73,29 @@ def download_bases(destination: Path, count: int) -> list[Path]:
 
 
 # Publishes packages from successful builds of the exact checked-out source commit.
-def publish_runs(run_ids: list[str], dist: Path, retained: int, draft: bool,
-                 local_only: bool = False, full_only: bool = False,
-                 history_root: Path | None = None, patch_only: bool = False) -> str:
-    if patch_only and full_only:
-        raise ValueError("Choose either patch-only or full-only publication")
+def publish_runs(run_ids: list[str], dist: Path, retained: int, draft: bool, *,
+                 with_incremental: bool = False, history_root: Path | None = None) -> str:
     from download_action_artifacts import collect_run
     from gh_publish import publish
     sys.path.insert(0, str(ROOT / "tools/release/updates"))
-    from prepare import prepare
-    from archive import DEFAULT_ROOT, history, retain
-    history_root = history_root or DEFAULT_ROOT
+    from archive import DEFAULT_ROOT, retain
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if dist.exists() and any(dist.iterdir()):
         raise ValueError("Use an empty dist directory for a new collected release")
-    if not run_ids or any(not run_id.isdecimal() for run_id in run_ids):
+    if not run_ids or any(not run_id.isascii() or not run_id.isdecimal() for run_id in run_ids):
         raise ValueError("Build run IDs must be numeric and nonempty")
     for run_id in run_ids:
-        run = json.loads(gh("run", "view", run_id, "--repo", SOURCE_REPO,
-                            "--json", "headSha,status,conclusion"))
-        if run["headSha"] != revision or run["status"] != "completed" or run["conclusion"] != "success":
-            raise ValueError(f"Build {run_id} is not a successful build of {revision}")
-    for run_id in run_ids:
-        collect_run(run_id, ROOT / "tools/release/work/incremental-runs", dist)
-    if not full_only:
-        bases = history(history_root, release_version())
-        if not local_only:
-            bases += download_bases(ROOT / "tools/release/work/incremental-bases", retained)
-        prepare(dist, bases)
-    retain(dist, history_root)
+        collect_run(run_id, ROOT / "tools/release/work/incremental-runs", dist, source_revision=revision)
+    if with_incremental:
+        from prepare import prepare
+        bases = download_bases(BASE_WORK, retained)
+        if bases:
+            prepare(dist, bases)
+    retain(dist, history_root or DEFAULT_ROOT)
     notes = "Build runs:\n" + "\n".join(
         f"- https://github.com/{SOURCE_REPO}/actions/runs/{run_id}" for run_id in run_ids)
-    if patch_only:
-        return publish(dist, PATCH_REPO, draft, notes, revision, patch_only=True)
-    results = []
-    if not full_only and any(json.loads(path.read_text(encoding="utf-8"))["patches"]
-                             for path in dist.glob("*.update.json")):
-        results.append(publish(dist, PATCH_REPO, draft, notes, revision, patch_only=True))
-    results.append(publish(dist, SOURCE_REPO, draft, notes, revision))
-    return "\n".join(results)
+    return publish(dist, SOURCE_REPO, draft, notes, source_revision=revision,
+                   with_incremental=with_incremental)
 
 
 # Exposes retained-base collection and publication without changing product versions.
@@ -114,16 +103,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     bases = commands.add_parser("bases")
-    bases.add_argument("--destination", type=Path, default=ROOT / "tools/release/work/incremental-bases")
+    bases.add_argument("--destination", type=Path, default=BASE_WORK)
     bases.add_argument("--count", type=int, default=3, help="Retained releases per channel (1..32)")
     publish = commands.add_parser("publish")
     publish.add_argument("--run-id", action="append", required=True)
     publish.add_argument("--dist", type=Path, default=ROOT / "tools/release/dist")
     publish.add_argument("--retain", type=int, default=3, help="Retained releases per channel (1..32)")
     publish.add_argument("--draft", action="store_true")
-    publish.add_argument("--local-bases-only", action="store_true", help="Use local installer history without reading old Releases")
-    publish.add_argument("--patch-only", action="store_true", help="Publish patches while keeping full installers only in local history")
-    publish.add_argument("--full-only", action="store_true", help="Publish full installers without incremental metadata")
+    publish.add_argument("--with-incremental", action="store_true",
+                         help="Add verified deltas against previously published Anima-Bot installers")
     publish.add_argument("--history", type=Path, help="Persistent local installer archive outside disposable work")
     args = parser.parse_args()
     if args.command == "bases":
@@ -131,7 +119,7 @@ def main() -> None:
             print(directory)
     else:
         print(publish_runs(args.run_id, args.dist, args.retain, args.draft,
-                           args.local_bases_only, args.full_only, args.history, args.patch_only))
+                           with_incremental=args.with_incremental, history_root=args.history))
 
 
 if __name__ == "__main__":

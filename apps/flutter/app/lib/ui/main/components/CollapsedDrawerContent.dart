@@ -116,12 +116,9 @@ class CollapsedDrawerContent extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.only(top: topPadding),
                   child: Center(
-                    child: AppUpdateBadge(
+                    child: const AppUpdateBadge(
                       showIndicator: false,
-                      child: OperitLogoMark(
-                        size: 34,
-                        color: appearance.statusAvailableColor,
-                      ),
+                      child: OperitLogoMark(size: 34),
                     ),
                   ),
                 ),

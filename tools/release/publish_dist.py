@@ -5,26 +5,21 @@ import argparse
 import sys
 from pathlib import Path
 
-from build_release import (
-    DEFAULT_RELEASE_REPO,
-    DIST_DIR,
-    load_env_file,
-    parse_semver,
-    release_version,
-    validate_release_assets,
-)
-from gh_publish import publish
+from build_release import DIST_DIR, load_env_file, parse_semver, release_version
+from gh_publish import SOURCE_REPO, publish, staged_assets
 
 
 # Parses command-line options for publishing already-built release assets.
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Publish existing Operit2 assets from tools/release/dist.")
+    parser = argparse.ArgumentParser(description="Publish staged Anima-Bot assets from tools/release/dist.")
     parser.add_argument("--tag", default="")
-    parser.add_argument("--repo")
+    parser.add_argument("--repo", choices=(SOURCE_REPO,), default=SOURCE_REPO)
     parser.add_argument("--github-env", help="Explicit credentials file; otherwise use the current gh login")
     parser.add_argument("--notes-file", type=Path)
-    parser.add_argument("--source-revision")
+    parser.add_argument("--source-revision", required=True, help="Full commit SHA used to build the assets")
     parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--with-incremental", action="store_true",
+                        help="Include verified patches alongside their full installers")
     parser.add_argument(
         "--prerelease",
         action="store_true",
@@ -34,15 +29,10 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-# Returns every file currently staged for release upload.
-def release_assets() -> list[Path]:
+def release_assets(with_incremental: bool = False) -> list[Path]:
     if not DIST_DIR.is_dir():
         raise RuntimeError(f"Release dist directory not found: {DIST_DIR}")
-    assets = sorted(path for path in DIST_DIR.iterdir() if path.is_file())
-    if not assets:
-        raise RuntimeError(f"Release dist directory contains no files: {DIST_DIR}")
-    validate_release_assets(assets)
-    return assets
+    return staged_assets(DIST_DIR, with_incremental)
 
 
 # Resolves and validates the Git tag used for this publish operation.
@@ -62,10 +52,10 @@ def main() -> int:
     if args.prerelease and not is_prerelease:
         raise RuntimeError("--prerelease was set for a stable release version")
 
-    assets = release_assets()
+    assets = release_assets(args.with_incremental)
     if args.github_env:
         load_env_file(Path(args.github_env))
-    repo = args.repo or DEFAULT_RELEASE_REPO
+    repo = args.repo
 
     print(f"Release tag: {tag}")
     print(f"Release repo: {repo}")
@@ -76,7 +66,8 @@ def main() -> int:
         print(f" - {asset.name}")
 
     notes = args.notes_file.read_text(encoding="utf-8") if args.notes_file else None
-    print(publish(DIST_DIR, repo, args.draft, notes, args.source_revision, args.check_only))
+    print(publish(DIST_DIR, repo, args.draft, notes, source_revision=args.source_revision,
+                  check_only=args.check_only, with_incremental=args.with_incremental))
     return 0
 
 

@@ -1259,115 +1259,32 @@ fn user_preference_import_completes_theme_migrations_after_native_values() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
-/// Migrates legacy Long IDs exactly and preserves the complete profile through the target schema.
 #[test]
-fn operit1_github_user_info_migrates_numeric_ids_and_profile_fields() {
-    use crate::data::preferences::GitHubAuthPreferences::{GitHubAuthPreferences, GitHubUser};
+fn operit1_import_leaves_legacy_github_preferences_untouched() {
+    use operit_host_native_storage::NativeRuntimeStorageHost;
+    use operit_util::RuntimeStorageLayout::GITHUB_AUTH_PREFERENCES_PATH;
 
-    for id in [60804726_i64, i64::MAX, i64::MIN] {
-        let source = serde_json::json!({
-            "id": id,
-            "login": "snapshot-user",
-            "name": "Snapshot User",
-            "email": null,
-            "avatar_url": "https://fixture.invalid/avatar.png",
-            "bio": "Preserved profile",
-            "public_repos": 17,
-            "followers": 23,
-            "following": 5
-        });
-        let mut preferences = operit_store::PreferencesDataStore::emptyPreferences();
-        preferences.set(&stringPreferencesKey("user_info"), source.to_string());
-        preferences.set(&stringPreferencesKey("is_logged_in"), "true");
-        preferences.set(&stringPreferencesKey("auth_version"), "3");
-        preferences.set(&stringPreferencesKey("access_token"), "snapshot-token");
-
-        migrateOperit1GitHubUserInfo(&mut preferences).unwrap();
-        GitHubAuthPreferences::migratePreferences(1, &mut preferences).unwrap();
-
-        let user = preferences
-            .getTyped::<GitHubUser>(&stringPreferencesKey("user_info"))
-            .unwrap()
-            .unwrap();
-        let mut expected = source;
-        expected["id"] = Value::String(id.to_string());
-        assert_eq!(serde_json::to_value(user).unwrap(), expected);
-        assert_eq!(
-            preferences.getTyped::<bool>(&stringPreferencesKey("is_logged_in")).unwrap(),
-            Some(true),
-        );
-        assert_eq!(
-            preferences.getTyped::<i64>(&stringPreferencesKey("auth_version")).unwrap(),
-            Some(3),
-        );
-        assert_eq!(
-            preferences.getTyped::<String>(&stringPreferencesKey("access_token")).unwrap().as_deref(),
-            Some("snapshot-token"),
-        );
-    }
-}
-
-/// Accepts an absent profile and nullable fields omitted by the legacy Kotlin serializer.
-#[test]
-fn operit1_github_user_info_preserves_optional_profile_fields() {
-    use crate::data::preferences::GitHubAuthPreferences::{GitHubAuthPreferences, GitHubUser};
-
-    let mut preferences = operit_store::PreferencesDataStore::emptyPreferences();
-    migrateOperit1GitHubUserInfo(&mut preferences).unwrap();
-    assert!(preferences
-        .getTyped::<String>(&stringPreferencesKey("user_info"))
-        .unwrap()
-        .is_none());
-
-    preferences.set(
-        &stringPreferencesKey("user_info"),
-        r#"{"id":60804726,"login":"snapshot-user","avatar_url":"https://fixture.invalid/avatar.png"}"#,
+    let root = std::env::temp_dir().join(format!("operit1-github-import-{}", Uuid::new_v4()));
+    std::fs::create_dir_all(&root).unwrap();
+    let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
+    let manager = Operit1SnapshotImportManager::new(
+        RuntimeStorePaths::default(), host.clone(), host.clone(), host.clone(),
     );
-    migrateOperit1GitHubUserInfo(&mut preferences).unwrap();
-    GitHubAuthPreferences::migratePreferences(1, &mut preferences).unwrap();
-    let user = preferences
-        .getTyped::<GitHubUser>(&stringPreferencesKey("user_info"))
-        .unwrap()
-        .unwrap();
-    assert_eq!(user.id, "60804726");
-    assert_eq!(user.name, None);
-    assert_eq!(user.email, None);
-    assert_eq!(user.bio, None);
-    assert_eq!(user.publicRepos, None);
-    assert_eq!(user.followers, None);
-    assert_eq!(user.following, None);
-}
+    let existing = b"local legacy preference fixture";
+    host.writeBytes(GITHUB_AUTH_PREFERENCES_PATH, existing).unwrap();
 
-/// Reports malformed legacy profiles without mutating or discarding the source value.
-#[test]
-fn operit1_github_user_info_rejects_invalid_source_types() {
-    for encoded in [
-        r#"{"id":"60804726","login":"snapshot-user","avatar_url":"avatar"}"#,
-        r#"{"id":60804726.5,"login":"snapshot-user","avatar_url":"avatar"}"#,
-        r#"{"id":9223372036854775808,"login":"snapshot-user","avatar_url":"avatar"}"#,
-        r#"{"id":null,"login":"snapshot-user","avatar_url":"avatar"}"#,
-        r#"{"id":60804726,"avatar_url":"avatar"}"#,
-        r#"{"id":60804726,"login":"snapshot-user"}"#,
-        "invalid-json",
-    ] {
-        let mut preferences = operit_store::PreferencesDataStore::emptyPreferences();
-        preferences.set(&stringPreferencesKey("user_info"), encoded);
-        let error = migrateOperit1GitHubUserInfo(&mut preferences).unwrap_err();
-        assert!(error.starts_with("Operit1 GitHub user_info 格式不正确："));
-        assert_eq!(
-            preferences.getTyped::<String>(&stringPreferencesKey("user_info")).unwrap().as_deref(),
-            Some(encoded),
-        );
-    }
-
-    let mut preferences = operit_store::PreferencesDataStore::emptyPreferences();
-    preferences.set(&stringPreferencesKey("user_info"), 60804726);
-    let error = migrateOperit1GitHubUserInfo(&mut preferences).unwrap_err();
-    assert!(error.starts_with("Operit1 GitHub user_info 读取失败："));
-    assert_eq!(
-        preferences.getTyped::<i64>(&stringPreferencesKey("user_info")).unwrap(),
-        Some(60804726),
-    );
+    let entry = "payload/files/datastore/github_auth_preferences.preferences_pb";
+    let mut parsed = ParsedOperit1Snapshot::fromSource(completeSnapshotFixture(20)).unwrap();
+    parsed.archive.datastorePreferences = HashMap::from([(
+        entry.to_string(),
+        HashMap::from([("is_logged_in".to_string(), Operit1PreferenceValue::Boolean(true))]),
+    )]);
+    let mut issues = Vec::new();
+    assert_eq!(manager.importDataStorePreferences(&parsed, &SnapshotFileImportPlan::new(), &mut issues).unwrap(), (0, 0));
+    assert!(issues.is_empty());
+    assert!(!entryMatchesCopyPrefix(entry, ENTRY_FILES_PREFIX));
+    assert_eq!(host.readBytes(GITHUB_AUTH_PREFERENCES_PATH).unwrap().as_slice(), existing);
+    std::fs::remove_dir_all(root).unwrap();
 }
 
 /// Uses exact source memory directories rather than deleting normal workspace and externally supplied USER.md files.

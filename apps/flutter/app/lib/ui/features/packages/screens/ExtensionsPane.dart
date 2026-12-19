@@ -8,7 +8,9 @@ import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../settings/components/SettingsControlStyles.dart';
 import '../components/ExtensionEntryTiles.dart';
 import '../components/StoreDetailKit.dart';
+import '../components/StoreOfficialExtensionRow.dart';
 import '../components/StoreVisuals.dart';
+import '../model/BundledExtensionSearch.dart';
 import '../model/ExtensionCatalogController.dart';
 
 enum ExtensionGrouping { kind, location, status }
@@ -216,6 +218,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
     }
 
     final query = widget.query.trim().toLowerCase();
+    final bundled = searchBundledExtensions(query, snapshot.bundledAvailable);
     final visible = snapshot.installed
         .where(
           (entry) =>
@@ -314,7 +317,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
                   ),
                 ),
               ),
-              if (visible.isEmpty)
+              if (visible.isEmpty && bundled.isEmpty)
                 SliverPadding(
                   padding: padding.copyWith(top: 32),
                   sliver: SliverToBoxAdapter(
@@ -383,6 +386,35 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
                         ),
                     ]),
                 ],
+              if (bundled.isNotEmpty) ...<Widget>[
+                SliverPadding(
+                  padding: padding.copyWith(top: 22),
+                  sliver: SliverToBoxAdapter(
+                    child: StoreSectionHeader(
+                      title: context.l10n.officialExtensionsTitle,
+                      count: bundled.length,
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: padding,
+                  sliver: SliverGrid(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 520,
+                      mainAxisExtent: 88 * storeTextScale(context),
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 4,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => StoreOfficialExtensionRow(
+                        candidate: bundled[index],
+                        controller: _controller,
+                      ),
+                      childCount: bundled.length,
+                    ),
+                  ),
+                ),
+              ],
               const SliverToBoxAdapter(child: SizedBox(height: 56)),
             ],
           );
@@ -522,8 +554,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
     }
     return IconButton(
       tooltip: switch (diagnostic.code) {
-        'import_failed' ||
-        'market_import_failed' => context.l10n.uiExtensionsPaneTooltip,
+        'import_failed' => context.l10n.uiExtensionsPaneTooltip,
         _ => context.l10n.uiExtensionsPaneTooltip2,
       },
       onPressed: () => _run(() => _controller.deleteDiagnostic(diagnostic)),

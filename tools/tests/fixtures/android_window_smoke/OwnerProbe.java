@@ -28,7 +28,7 @@ public final class OwnerProbe extends Instrumentation {
         try {
             android.util.Log.i("OperitOwnerProbe", "Starting actual MainActivity");
             Context context = getTargetContext();
-            context.startActivity(new Intent().setClassName("app.operit", "app.operit.MainActivity")
+            context.startActivity(new Intent().setClassName(context.getPackageName(), "app.operit.MainActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             Class<?> main = context.getClassLoader().loadClass("app.operit.MainActivity");
             Object companion = main.getField("Companion").get(null);

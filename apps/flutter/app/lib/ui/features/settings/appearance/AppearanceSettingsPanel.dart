@@ -1666,7 +1666,7 @@ class _AppearanceHeaderBar extends StatelessWidget {
                 _EditorHeaderActionButton(
                   key: const ValueKey('appearance-reset-theme'),
                   icon: Icons.restart_alt_rounded,
-                  label: wide ? context.l10n.marketFilterReset : null,
+                  label: wide ? l10n.uiAppearanceSettingsPanelTooltip2 : null,
                   tooltip: l10n.settingsAppearanceResetTheme,
                   onTap: onReset,
                 ),

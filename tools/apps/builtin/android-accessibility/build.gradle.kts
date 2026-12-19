@@ -17,7 +17,7 @@ android {
     namespace = "app.operit.accessibility"
     compileSdk = 35
     defaultConfig {
-        applicationId = "app.operit.accessibility"
+        applicationId = "com.animabot.accessibility"
         minSdk = 26
         targetSdk = 35
         versionCode = providerVersion.getProperty("versionCode").toInt()

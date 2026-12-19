@@ -8,6 +8,7 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 SOURCE = Path(__file__).resolve().parents[2] / "plugins/skills/buildin/server-connect/scripts/download_cli.py"
 SPEC = importlib.util.spec_from_file_location("download_cli", SOURCE)
@@ -37,12 +38,12 @@ class ServerDownloadTests(unittest.TestCase):
     def responses(self, archive, digest=None):
         version = "2.0.0-preview.53"
         name = downloader.release_asset(version, "Linux", "x86_64")
-        origin = f"https://github.com/AAswordman/Operit2/releases/download/v{version}/"
+        origin = f"https://github.com/wuluoy-creator/Anima-Bot/releases/download/v{version}/"
         digest = hashlib.sha256(archive).hexdigest() if digest is None else digest
         release = {"draft": False, "tag_name": "v" + version, "assets": [
             {"name": name, "size": len(archive), "digest": "sha256:" + digest, "browser_download_url": origin + name}
         ]}
-        data = {"https://api.github.com/repos/AAswordman/Operit2/releases/tags/v" + version: json.dumps(release).encode(),
+        data = {"https://api.github.com/repos/wuluoy-creator/Anima-Bot/releases/tags/v" + version: json.dumps(release).encode(),
                 origin + name: archive}
         return lambda request, timeout: io.BytesIO(data[request.full_url])
 
@@ -77,6 +78,18 @@ class ServerDownloadTests(unittest.TestCase):
                     downloader.download_cli("2.0.0-preview.53", output)
             self.assertEqual(output.read_bytes(), b"existing")
 
+    def test_missing_fork_release_does_not_fall_back_to_upstream(self):
+        url = "https://api.github.com/repos/wuluoy-creator/Anima-Bot/releases/tags/v2.0.0"
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(downloader.platform, "system", return_value="Linux"), \
+                patch.object(downloader.platform, "machine", return_value="x86_64"), \
+                patch.object(downloader, "read_json", side_effect=HTTPError(url, 404, "Not Found", {}, None)) as fetch:
+            output = Path(temporary) / "operit2"
+            with self.assertRaisesRegex(ValueError, "Anima-Bot release v2.0.0 is not published"):
+                downloader.download_cli("2.0.0", output)
+            fetch.assert_called_once_with(url)
+            self.assertFalse(output.exists())
+
     # Refuses archive symlinks even when the surrounding gzip and tar structure are valid.
     def test_archive_link_is_not_executable(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -95,10 +108,12 @@ class ServerDownloadTests(unittest.TestCase):
                 downloader.release_asset(*args)
         with self.assertRaises(ValueError):
             downloader.select_asset({"draft": True, "tag_name": "v2.0.0"}, "2.0.0", "archive")
-        with self.assertRaises(ValueError):
-            downloader.select_asset({"draft": False, "tag_name": "v2.0.0", "assets": [
-                {"name": "archive", "browser_download_url": "https://example.com/archive"}
-            ]}, "2.0.0", "archive")
+        name = downloader.release_asset("2.0.0", "Linux", "x86_64")
+        for url in ("https://example.com/archive", f"https://github.com/AAswordman/Operit2/releases/download/v2.0.0/{name}"):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, "outside"):
+                downloader.select_asset({"draft": False, "tag_name": "v2.0.0", "assets": [
+                    {"name": name, "browser_download_url": url}
+                ]}, "2.0.0", name)
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             downloader.artifact_integrity({"size": 10, "digest": None})
 

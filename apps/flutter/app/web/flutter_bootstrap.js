@@ -2,7 +2,7 @@
 {{flutter_build_config}}
 
 if (_flutter.buildConfig.builds.some(build => build.compileTarget === "dartdevc")) {
-  document.title = "Operit2 Debug";
+  document.title = "Anima-Bot Debug";
   document.querySelector('meta[name="apple-mobile-web-app-title"]').content = document.title;
   document.querySelector('link[rel="manifest"]').href = "manifest.debug.json";
 }

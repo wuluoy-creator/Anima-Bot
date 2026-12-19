@@ -24,10 +24,6 @@ pub mod ExternalHttpApiPreferences;
 pub mod FreeUsagePreferences;
 #[path = "FunctionalConfigManager.rs"]
 pub mod FunctionalConfigManager;
-#[path = "GitHubAuthBus.rs"]
-pub mod GitHubAuthBus;
-#[path = "GitHubAuthPreferences.rs"]
-pub mod GitHubAuthPreferences;
 #[path = "ModelConfigManager.rs"]
 pub mod ModelConfigManager;
 #[path = "ModelSpecResolver.rs"]
@@ -67,8 +63,6 @@ pub use EnvPreferences::*;
 pub use ExternalHttpApiPreferences::*;
 pub use FreeUsagePreferences::*;
 pub use FunctionalConfigManager::*;
-pub use GitHubAuthBus::*;
-pub use GitHubAuthPreferences::*;
 pub use ModelConfigManager::*;
 pub use PreferenceStorageManager::*;
 pub use PromptVersionManager::*;

@@ -12,7 +12,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build_scripts"))
 from release_artifacts import RELEASE_VERSION_PATTERN, file_sha256, release_asset_names, release_version
 
-DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "bases"
+DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "bases" / "animabot"
 
 
 # Maps the current package naming rules to a validated historical product version.

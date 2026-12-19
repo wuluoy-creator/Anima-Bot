@@ -6,15 +6,15 @@ use operit_host_api::TimeUtils::currentTimeMillis;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use url::Url;
 
 use crate::data::preferences::PreferenceStorageManager::PreferenceStorageManager;
 
-const POINTER_URL: &str = "https://operit.app/announcements/latest.json";
+const ANNOUNCEMENT_URL: &str =
+    "https://raw.githubusercontent.com/wuluoy-creator/Anima-Bot/main/announcements/latest.json";
 const PREFERENCES: &str = "remote_announcement_preferences";
-const ACKNOWLEDGED_VERSION: &str = "acknowledged_version";
-const STAGED_VERSION: &str = "staged_version";
-const STAGED_READY: &str = "staged_ready";
+const ACKNOWLEDGED_VERSION: &str = "animabot_acknowledged_version";
+const STAGED_VERSION: &str = "animabot_staged_version";
+const STAGED_READY: &str = "animabot_staged_ready";
 
 /// The first fetch in a process may promote an announcement staged by an earlier launch.
 static ANNOUNCEMENT_LAUNCH_PROMOTED: AtomicBool = AtomicBool::new(false);
@@ -36,12 +36,6 @@ impl RemoteAnnouncementService {
                 .expect("Remote announcements require the runtime storage host"),
         )
     }
-}
-
-#[derive(Deserialize)]
-struct AnnouncementPointer {
-    schemaVersion: i32,
-    latestFile: String,
 }
 
 #[derive(Deserialize)]
@@ -93,23 +87,9 @@ impl RemoteAnnouncementService {
     pub async fn fetchDisplayableAnnouncement(
         &self,
     ) -> Result<Option<RemoteAnnouncementDisplay>, String> {
-        let pointerUrl = Url::parse(POINTER_URL).map_err(|error| error.to_string())?;
-        let pointer: AnnouncementPointer = serde_json::from_slice(&self.fetch(&pointerUrl).await?)
-            .map_err(|error| format!("Invalid announcement pointer: {error}"))?;
-        if pointer.schemaVersion != 1 {
-            return Err(format!(
-                "Unsupported announcement pointer schema: {}",
-                pointer.schemaVersion
-            ));
-        }
-        if pointer.latestFile.trim().is_empty() {
+        let Some(payload) = self.fetch().await? else {
             return Ok(None);
-        }
-        let payloadUrl = pointerUrl
-            .join(pointer.latestFile.trim())
-            .map_err(|error| error.to_string())?;
-        let payload: AnnouncementPayload = serde_json::from_slice(&self.fetch(&payloadUrl).await?)
-            .map_err(|error| format!("Invalid announcement payload: {error}"))?;
+        };
         let Some(display) = prepareAnnouncement(payload)? else {
             return Ok(None);
         };
@@ -154,13 +134,8 @@ impl RemoteAnnouncementService {
     }
 
     /// Loads fresh JSON using the same host API on every runtime platform.
-    async fn fetch(&self, url: &Url) -> Result<Vec<u8>, String> {
-        if !matches!(url.scheme(), "https" | "http") {
-            return Err("Announcement URL must use HTTP or HTTPS".to_string());
-        }
-        let mut url = url.clone();
-        url.query_pairs_mut()
-            .append_pair("ts", &currentTimeMillis().to_string());
+    async fn fetch(&self) -> Result<Option<AnnouncementPayload>, String> {
+        let url = format!("{ANNOUNCEMENT_URL}?ts={}", currentTimeMillis());
         let host = self
             .context
             .httpHost
@@ -169,7 +144,7 @@ impl RemoteAnnouncementService {
         let response = host
             .executeHttpRequest(HttpRequestData {
                 tlsProfile: None,
-                url: url.to_string(),
+                url,
                 method: "GET".to_string(),
                 headers: Vec::new(),
                 body: Vec::new(),
@@ -177,19 +152,19 @@ impl RemoteAnnouncementService {
                 fileParts: Vec::new(),
                 connectTimeoutSeconds: 8,
                 readTimeoutSeconds: 8,
-                followRedirects: true,
+                followRedirects: false,
                 ignoreSsl: false,
                 proxyHost: String::new(),
                 proxyPort: 0,
             }).await
             .map_err(|error| format!("Announcement request failed: {error}"))?;
-        if !(200..300).contains(&response.statusCode) {
-            return Err(format!(
-                "Announcement request failed: HTTP {}",
-                response.statusCode
-            ));
+        match response.statusCode {
+            200 => serde_json::from_slice(&response.body)
+                .map(Some)
+                .map_err(|error| format!("Invalid announcement payload: {error}")),
+            404 => Ok(None),
+            status => Err(format!("Announcement request failed: HTTP {status}")),
         }
-        Ok(response.body)
     }
 }
 
@@ -310,7 +285,20 @@ fn prepareAnnouncement(
 
 #[cfg(test)]
 mod announcement_display_gate_tests {
-    use super::{gateAnnouncement, AnnouncementDisplayGate};
+    use super::{gateAnnouncement, prepareAnnouncement, AnnouncementDisplayGate, AnnouncementPayload};
+
+    #[test]
+    fn repository_announcement_uses_supported_schema() {
+        let json = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../../announcements/latest.json"
+        ));
+        let payload: AnnouncementPayload = serde_json::from_str(json).unwrap();
+        assert_eq!(payload.schemaVersion, 1);
+        assert!(payload.version > 0);
+        let enabled = payload.enabled;
+        assert_eq!(prepareAnnouncement(payload).unwrap().is_some(), enabled);
+    }
 
     fn gate(version: Option<i32>, ready: bool) -> AnnouncementDisplayGate {
         AnnouncementDisplayGate { version, ready }

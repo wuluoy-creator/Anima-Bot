@@ -62,11 +62,6 @@ pub(crate) fn object_specs(
     ));
     specs.extend(discover_constructible_objects_recursive(
         providers_root,
-        "market",
-        "providers.market",
-    ));
-    specs.extend(discover_constructible_objects_recursive(
-        providers_root,
         "voice",
         "providers.voice",
     ));

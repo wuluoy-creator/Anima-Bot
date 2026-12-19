@@ -308,7 +308,7 @@ Future<void> _pumpMainPages(
   );
 }
 
-/// Installs the shared package and market tab transition host.
+/// Installs the lazy tab transition host.
 Future<void> _pumpTabs(
   WidgetTester tester,
   ValueNotifier<int> selected,

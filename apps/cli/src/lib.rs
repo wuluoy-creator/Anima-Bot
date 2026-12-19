@@ -10,7 +10,6 @@ use operit_util::AppLogger::AppLogger;
 
 mod acp;
 mod bootstrap;
-mod browser_callback;
 mod chat_runtime;
 mod cli;
 mod client_paths;

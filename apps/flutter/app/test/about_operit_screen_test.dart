@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:operit2/data/preferences/UserPreferencesManager.dart';
 import 'package:operit2/ui/features/settings/about/AboutOperitScreen.dart';
 import 'package:operit2/ui/theme/OperitTheme.dart';
@@ -15,19 +14,24 @@ void main() {
     await _pumpAbout(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text(operitAppDisplayName), findsWidgets);
+    expect(find.text('Anima-Bot Debug'), findsWidgets);
     expect(find.text('版本 2.0.0+15'), findsOneWidget);
     expect(
       find.text(
-        'Operit2 是连接你个人设备空间的开源 Agent Core。同一个 Agent 运行在手机、桌面与终端上，上下文、任务与工作空间跨设备持续同步。',
+        'Anima-Bot 是基于 Operit2 独立维护的开源跨设备 Agent 项目。'
+        '其 Agent Core 由 AAswordman 及 Operit2 贡献者开发，连接手机、桌面与终端。',
       ),
       findsOneWidget,
     );
-    expect(find.text('官方网站'), findsOneWidget);
+    expect(find.text('上游官网'), findsOneWidget);
     expect(find.text('operit.app'), findsOneWidget);
-    expect(find.text('Wiki'), findsOneWidget);
+    expect(find.text('上游 Wiki'), findsOneWidget);
     expect(find.text('luojiaping.github.io/Operit2-wiki'), findsOneWidget);
-    expect(find.text('项目源码'), findsOneWidget);
+    expect(find.text('Anima-Bot 源码'), findsOneWidget);
+    expect(find.text('github.com/wuluoy-creator/Anima-Bot'), findsOneWidget);
+    expect(find.text('上游项目'), findsOneWidget);
+    expect(find.text('github.com/AAswordman/Operit2'), findsOneWidget);
+    expect(find.textContaining('2026-12-19'), findsOneWidget);
     expect(find.text('aaswordsman@operit.app'), findsOneWidget);
     expect(find.text('QQ 频道'), findsOneWidget);
     expect(find.text('#腾讯频道：OperitAI2025'), findsOneWidget);
@@ -38,7 +42,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('AAswordman'));
     await tester.pumpAndSettle();
-    expect(find.text('没有您的付出，我们无法构建Operit'), findsOneWidget);
+    expect(find.text('致谢 Operit2 上游维护者与贡献者'), findsOneWidget);
     expect(find.text('@AAswordman'), findsOneWidget);
     expect(find.text('1379 次提交'), findsNothing);
 
@@ -46,6 +50,7 @@ void main() {
     await tester.tap(find.text('开源许可证'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Anima-Bot'), findsOneWidget);
     expect(find.text('flutter_math_fork'), findsOneWidget);
     expect(find.text('AGPL-3.0'), findsWidgets);
     await tester.scrollUntilVisible(
@@ -106,7 +111,7 @@ void _setPackageMetadata({
   required String buildNumber,
 }) {
   PackageInfo.setMockInitialValues(
-    appName: 'Operit2',
+    appName: 'Anima-Bot',
     packageName: 'app.operit',
     version: version,
     buildNumber: buildNumber,

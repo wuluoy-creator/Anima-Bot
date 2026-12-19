@@ -10,7 +10,6 @@ import 'ExtensionNavigation.dart';
 import 'StoreCards.dart';
 import 'StoreVisuals.dart';
 
-/// Shared official extension row for the market shelf and complete local list.
 class StoreOfficialExtensionRow extends StatelessWidget {
   const StoreOfficialExtensionRow({
     super.key,
@@ -55,7 +54,7 @@ class StoreOfficialExtensionRow extends StatelessWidget {
           ? kind.label
           : '${kind.label} · ${candidate.description}',
       action: StoreGetButton(
-        label: context.l10n.uiStoreCardsLabel,
+        label: context.l10n.localModelsInstall,
         busy: controller.isBusy(
           ExtensionCatalogController.candidateKey(candidate),
         ),

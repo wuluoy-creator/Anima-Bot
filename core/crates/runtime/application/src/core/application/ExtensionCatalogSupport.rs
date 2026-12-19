@@ -1,14 +1,18 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
 use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType;
 use operit_store::ExtensionStore;
+use operit_store::RuntimeStorePaths::RuntimeStorePaths;
 use operit_tools::tools::mcp_runtime::MCPLocalServer::MCPLocalServer;
 use operit_tools::tools::mcp_runtime::plugins::MCPBridge::MCPBridge;
 use operit_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue;
 use operit_tools::tools::AIToolHandler::AIToolHandler;
+use operit_util::RuntimeStorageLayout::EXTENSIONS_PLUGIN_CONFIGS_DIR_PATH;
+use operit_vfs::VisualFileSystem::VisualFileSystem;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
-use super::MarketInstallSupport::{self, MarketInstallMarker};
 use super::OperitApplication::OperitApplication;
 
 /// Runs catalog I/O without occupying application locks or coordination workers.
@@ -94,14 +98,81 @@ pub struct ExtensionCatalogSnapshot {
     pub diagnostics: Vec<ExtensionCatalogDiagnostic>,
 }
 
-/// The result of checking one installed marketplace entry against its latest version.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ExtensionCatalogUpdateCheck {
-    pub market_entry_id: String,
-    pub installed_version_id: String,
-    pub latest_version_id: String,
-    pub update_available: bool,
+struct MarketInstallMarker {
+    entry_id: String,
+    version_id: String,
+}
+
+fn read_marker(fs: &VisualFileSystem, root: &Path) -> Option<MarketInstallMarker> {
+    let path = root.join(".operit").join("market.json");
+    let text = fs.readFile(&path.to_string_lossy()).ok()?;
+    let marker: MarketInstallMarker = serde_json::from_str(&text).ok()?;
+    if marker.entry_id.trim().is_empty() || marker.version_id.trim().is_empty() {
+        return None;
+    }
+    Some(marker)
+}
+
+fn mcp_config_marker_root(server_id: &str) -> PathBuf {
+    RuntimeStorePaths::default()
+        .runtime_storage_path(EXTENSIONS_PLUGIN_CONFIGS_DIR_PATH)
+        .join(format!("market-mcp-{:x}", Sha256::digest(server_id.as_bytes())))
+}
+
+fn installed_marker_origins(
+    tools: &AIToolHandler,
+) -> Result<BTreeMap<(String, String), MarketInstallMarker>, String> {
+    let host = tools.getContext();
+    let fs = host.vfs()?;
+    let store = extension_store(tools);
+    let paths = RuntimeStorePaths::default();
+    let mut markers = BTreeMap::new();
+    let mut read = |kind: &str, id: String, root: &Path| {
+        if let Some(marker) = read_marker(&fs, root) {
+            markers.insert((kind.to_owned(), id), marker);
+        }
+    };
+
+    let packages = tools.getOrCreatePackageManager();
+    let package_names = {
+        let manager = packages.lock().map_err(|error| error.to_string())?;
+        let containers = manager.getToolPkgContainerRuntimes().into_iter()
+            .map(|runtime| (runtime.packageName.clone(), runtime.sourceType))
+            .collect::<BTreeMap<_, _>>();
+        manager.getTopLevelAvailablePackages().into_values()
+            .filter(|package| match containers.get(&package.name) {
+                Some(source_type) => *source_type == ToolPkgSourceType::EXTERNAL,
+                None => !package.is_built_in && !operit_tools::tools::a2a::A2ARepository::is_a2a_package(package),
+            })
+            .map(|package| package.name)
+            .collect::<Vec<_>>()
+    };
+    for package_name in package_names {
+        let config_path = store.configPath(&package_name)
+            .or_else(|_| ExtensionStore::configPathForScope(&package_name, "device"))?;
+        read("package", package_name, &paths.runtime_storage_path(&config_path));
+    }
+    for skill in operit_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(&host, tools.runtimeSupport())
+        .getAvailableSkillPackages()
+        .into_values()
+    {
+        read("skill", skill.name, &skill.directory);
+    }
+    let mcp = MCPLocalServer::getInstance(&host);
+    for id in mcp.getAllMCPServersChecked()?.into_keys() {
+        let root = mcp_config_marker_root(&id);
+        read("mcp", id, &root);
+    }
+    let plugins = paths.mcp_plugins_dir();
+    if let Ok(entries) = fs.listFiles(&plugins.to_string_lossy()) {
+        for entry in entries.into_iter().filter(|entry| entry.isDirectory) {
+            let root = plugins.join(&entry.name);
+            read("mcp_plugin", entry.name, &root);
+        }
+    }
+    Ok(markers)
 }
 
 /// Opens the extension store through the catalog owner's runtime storage host.
@@ -130,8 +201,6 @@ fn catalog_entry(
         runtime_state: "ready".into(),
         update_state: if bundled_update {
             "available"
-        } else if marker.is_some() {
-            "unknown"
         } else {
             "noSource"
         }.into(),
@@ -146,7 +215,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
     let package_scopes = extension_scopes(tools, "package")?;
     let skill_scopes = extension_scopes(tools, "skill")?;
     let mcp_scopes = extension_scopes(tools, "mcp")?;
-    let market_origins = MarketInstallSupport::installed_marker_origins(tools)?;
+    let market_origins = installed_marker_origins(tools)?;
 
     let mut bundled_updates = BTreeSet::<String>::new();
     let mut bundled_available = Vec::<ExtensionCatalogCandidate>::new();
@@ -306,7 +375,6 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
             update_state: match bundled_update {
                 Some(true) => "available",
                 Some(false) => "current",
-                None if market_marker.is_some() => "unknown",
                 None => "noSource",
             }.into(),
             display_name: skill_repository.readSkillDisplayName(skill)?,
@@ -327,7 +395,12 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
         let loaded = repository.config(&record.id);
         let valid = loaded.is_ok();
         let config = loaded.unwrap_or_else(|_| serde_json::from_value(record.settings["agent"].clone()).unwrap_or_default());
-        let marker = market_origins.get(&("a2a".into(), record.id.clone()));
+        let marker = record.settings["marketEntryId"].as_str()
+            .zip(record.settings["installedMarketVersionId"].as_str())
+            .map(|(entry_id, version_id)| MarketInstallMarker {
+                entry_id: entry_id.to_owned(),
+                version_id: version_id.to_owned(),
+            });
         installed.push(ExtensionCatalogEntry {
             display_name: config.card["name"].as_str().unwrap_or(&record.id).into(),
             description: config.card["description"].as_str().unwrap_or(&config.url).into(),
@@ -337,7 +410,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
             activation_state: if config.disabled {"disabled"} else {"enabled"}.into(),
             runtime_state: if !valid || !packages.get(&operit_tools::tools::a2a::A2ARepository::package_name(&record.id)).is_some_and(operit_tools::tools::a2a::A2ARepository::is_a2a_package) {"error"} else if config.card.is_null() {"unconfigured"} else {"ready"}.into(),
             tool_count: 3,
-            ..catalog_entry(&record.id, "a2a", &a2a_scopes, marker, false)
+            ..catalog_entry(&record.id, "a2a", &a2a_scopes, marker.as_ref(), false)
         });
     }
 
@@ -433,33 +506,6 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
         bundled_available,
         diagnostics,
     })
-}
-
-pub(super) async fn check_updates(
-    tools: &AIToolHandler,
-) -> Result<Vec<ExtensionCatalogUpdateCheck>, String> {
-    let mut results = Vec::new();
-    let mut checked_entry_ids = BTreeSet::new();
-    let api = operit_providers::market::MarketStatsApiService::MarketStatsApiService::new(std::sync::Arc::new(crate::data::preferences::GitHubAuthPreferences::GitHubAuthPreferences::withStorage(tools.getContext().runtimeStorageHost.clone().ok_or("Marketplace requires runtime storage")?)), tools.getContext().httpHost.clone().ok_or("Marketplace requires HTTP")?);
-    for marker in MarketInstallSupport::installed_marker_origins(tools)?.into_values()
-        .filter(|marker| checked_entry_ids.insert(marker.entry_id.clone()))
-    {
-        let entry = api.get_entry_by_id(&marker.entry_id).await?;
-        let latest_version_id = entry
-            .latest_version
-            .map(|version| version.id.trim().to_string())
-            .unwrap_or_default();
-        let update_available = !latest_version_id.is_empty()
-            && latest_version_id != marker.version_id;
-        results.push(ExtensionCatalogUpdateCheck {
-            market_entry_id: marker.entry_id,
-            installed_version_id: marker.version_id,
-            update_available,
-            latest_version_id,
-        });
-    }
-    results.sort_by(|left, right| left.market_entry_id.cmp(&right.market_entry_id));
-    Ok(results)
 }
 
 pub(super) fn delete_diagnostic(

@@ -456,7 +456,7 @@ Cloud build composition:
 1. Trigger the platform workflows needed for this release.
 2. Wait for every selected workflow to succeed.
 3. Collect every run into tools/release/dist with one --run-id per run.
-4. Run publish_dist.py only when the collected files are ready to publish.
+4. Run publish_dist.py with the exact source commit used by those runs.
 ```
 
 Successful App and full builds advance the Flutter build number in
@@ -520,8 +520,10 @@ gh workflow run "Android Flutter Build"
 .\.venv\Scripts\python.exe tools\release\download_action_artifacts.py --run-id <apple-run-id> --run-id <windows-run-id> --run-id <linux-run-id> --run-id <android-run-id>
 ```
 
-`download_action_artifacts.py` accepts only completed successful runs and copies
-their release archives into the existing `tools/release/dist` staging directory.
+`download_action_artifacts.py` accepts only successful runs in `wuluoy-creator/Anima-Bot`
+whose `headSha` matches the checked-out source commit. Start each collection with an
+empty staging directory. The combined `Publish Anima-Bot Release` workflow accepts
+those run IDs and the exact source commit, and defaults to full installers in a draft.
 
 Collaborators can still build the current host locally with one Python command.
 Run it from the repository root. On Windows, use the project virtual environment.
@@ -569,29 +571,30 @@ Skip WSL Linux packaging:
 
 ## Publishing
 
-Publish the already-built files in `tools/release/dist` to GitHub Release:
+The releases for Anima-Bot are hosted at [wuluoy-creator/Anima-Bot](https://github.com/wuluoy-creator/Anima-Bot/releases).
+Build from a clean, committed revision and use its full SHA for `--source-revision`.
+Create a draft from the staged files in `tools/release/dist`:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\release\publish_dist.py
+.\.venv\Scripts\python.exe tools\release\publish_dist.py --source-revision <built-commit-sha> --draft
 ```
 
-Validate the staged files and GitHub credentials without uploading:
+Validate the files, tag and GitHub access without uploading:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\release\publish_dist.py --check-only
+.\.venv\Scripts\python.exe tools\release\publish_dist.py --source-revision <built-commit-sha> --check-only
 ```
 
-Publish staged files as a draft:
-
-```powershell
-.\.venv\Scripts\python.exe tools\release\publish_dist.py --draft
-```
+Full installers are published by default. Use `--with-incremental` only when the
+staging directory also contains verified deltas against older Anima-Bot releases.
+Before making the draft public, check that the exact corresponding source, build
+instructions and license are available from the release page.
 
 The build release script reads versions from:
 
 ```text
 apps/cli/Cargo.toml
-core/crates/operit-runtime/Cargo.toml
+core/crates/runtime/application/Cargo.toml
 apps/flutter/app/pubspec.yaml
 ```
 

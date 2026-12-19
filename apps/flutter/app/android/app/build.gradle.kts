@@ -173,11 +173,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = if (operitExternalRuntime) "app.operit.module" else "app.operit"
-        manifestPlaceholders["operitAppLabel"] = if (operitExternalRuntime) "Operit2 (Module)" else "Operit2"
+        applicationId = if (operitExternalRuntime) "com.animabot.module" else "com.animabot"
+        manifestPlaceholders["operitAppLabel"] = if (operitExternalRuntime) "Anima-Bot (Module)" else "Anima-Bot"
         manifestPlaceholders["operitShortcuts"] = if (operitExternalRuntime) "@xml/module_shortcuts" else "@xml/shortcuts"
-        manifestPlaceholders["operitAccessibilityPackage"] = "app.operit.accessibility"
-        buildConfigField("String", "OPERIT_ACCESSIBILITY_PACKAGE", "\"app.operit.accessibility\"")
+        manifestPlaceholders["operitAccessibilityPackage"] = "com.animabot.accessibility"
+        buildConfigField("String", "OPERIT_ACCESSIBILITY_PACKAGE", "\"com.animabot.accessibility\"")
         buildConfigField("boolean", "OPERIT_EXTERNAL_RUNTIME", operitExternalRuntime.toString())
         buildConfigField("int", "OPERIT_ACCESSIBILITY_VERSION_CODE", accessibilityProviderVersion.getProperty("versionCode"))
         manifestPlaceholders["operitAppCoreEnabled"] = (!operitExternalRuntime).toString()
@@ -210,15 +210,15 @@ android {
                 ndk.abiFilters.addAll(selectedOperitRustTargets.map { it.abi })
             }
             if (name in setOf("debug", "profile")) {
-                manifestPlaceholders["operitAccessibilityPackage"] = "app.operit.accessibility.debug"
-                buildConfigField("String", "OPERIT_ACCESSIBILITY_PACKAGE", "\"app.operit.accessibility.debug\"")
+                manifestPlaceholders["operitAccessibilityPackage"] = "com.animabot.accessibility.debug"
+                buildConfigField("String", "OPERIT_ACCESSIBILITY_PACKAGE", "\"com.animabot.accessibility.debug\"")
             }
         }
 
         debug {
             if (!operitExternalRuntime) {
                 applicationIdSuffix = ".debug"
-                manifestPlaceholders["operitAppLabel"] = "Operit2 Debug"
+                manifestPlaceholders["operitAppLabel"] = "Anima-Bot Debug"
                 manifestPlaceholders["operitShortcuts"] = "@xml/debug_shortcuts"
             }
         }

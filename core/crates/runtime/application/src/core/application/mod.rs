@@ -10,9 +10,6 @@ pub mod StorageUsage;
 
 mod NodeIdentityReplacement;
 
-#[path = "MarketInstallSupport.rs"]
-mod MarketInstallSupport;
-
 #[path = "ExtensionCatalogSupport.rs"]
 pub mod ExtensionCatalogSupport;
 

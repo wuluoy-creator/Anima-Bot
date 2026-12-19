@@ -10,9 +10,8 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::cmp::Ordering as CmpOrdering;
 
-const GITHUB_RELEASE_OWNER: &str = "AAswordman";
-const GITHUB_RELEASE_REPO: &str = "Operit2";
-const GITHUB_PATCH_REPO: &str = "Operit2-nightly";
+const GITHUB_RELEASE_OWNER: &str = "wuluoy-creator";
+const GITHUB_RELEASE_REPO: &str = "Anima-Bot";
 const GITHUB_RELEASE_PAGE_SIZE: usize = 30;
 const GITHUB_API_BASE: &str = "https://api.github.com";
 
@@ -196,26 +195,22 @@ impl GithubReleaseUtil {
     ) -> Result<FullUpdateStatus, String> {
         let current = parseVersion(currentVersion)?;
         let channel = channelForCurrentVersion(&current);
-        let (release, patches) = tokio::try_join!(
-            Self::findLatestReleaseInfo(
-                GITHUB_RELEASE_OWNER,
-                GITHUB_RELEASE_REPO,
-                target.clone(),
-                channel,
-                authorizationHeader.clone(),
-            ),
-            Self::findLatestReleaseInfo(
-                GITHUB_RELEASE_OWNER,
-                GITHUB_PATCH_REPO,
-                target,
-                channel,
-                authorizationHeader,
-            ),
-        )?;
-        let Some(releaseInfo) = mergeReleaseInfo(release, patches)? else {
+        let Some(releaseInfo) = Self::findLatestReleaseInfo(
+            GITHUB_RELEASE_OWNER,
+            GITHUB_RELEASE_REPO,
+            target,
+            channel,
+            authorizationHeader,
+        )
+        .await?
+        else {
             return Ok(FullUpdateStatus::UpToDate);
         };
         if Self::compareVersions(&releaseInfo.version, currentVersion)? > 0 {
+            validateUpdatePackageSource(&releaseInfo.downloadUrl, &releaseInfo.assetName)?;
+            if let Some(manifest) = &releaseInfo.updateManifest {
+                validateUpdatePackageSource(&manifest.url, &manifest.name)?;
+            }
             Ok(FullUpdateStatus::Available(releaseInfo))
         } else {
             Ok(FullUpdateStatus::UpToDate)
@@ -396,7 +391,7 @@ impl GithubReleaseUtil {
         control: HttpDownloadControl,
     ) -> Result<Option<ReleaseInfo>, String> {
         parseVersion(version)?;
-        let url = format!("{GITHUB_API_BASE}/repos/{GITHUB_RELEASE_OWNER}/{GITHUB_PATCH_REPO}/releases/tags/v{version}");
+        let url = format!("{GITHUB_API_BASE}/repos/{GITHUB_RELEASE_OWNER}/{GITHUB_RELEASE_REPO}/releases/tags/v{version}");
         let mut request = updateHttpRequest(&url, "GET");
         request
             .headers
@@ -444,31 +439,6 @@ impl GithubReleaseUtil {
         }
         releaseInfo(release, assetName.to_owned()).map(Some)
     }
-}
-
-/// Combines matching-version installers and patches while preserving newer package-only releases.
-#[allow(non_snake_case)]
-fn mergeReleaseInfo(
-    release: Option<ReleaseInfo>,
-    patches: Option<ReleaseInfo>,
-) -> Result<Option<ReleaseInfo>, String> {
-    let (mut release, patches) = match (release, patches) {
-        (Some(release), Some(patches)) => (release, patches),
-        (only, None) | (None, only) => return Ok(only),
-    };
-    match GithubReleaseUtil::compareVersions(&release.version, &patches.version)? {
-        value if value < 0 => return Ok(Some(patches)),
-        value if value > 0 => return Ok(Some(release)),
-        _ => {}
-    }
-    if release.assetName != patches.assetName {
-        return Err("Update repositories disagree on the target package".into());
-    }
-    if patches.updateManifest.is_some() {
-        release.updateManifest = patches.updateManifest;
-        release.patchAssetNames = patches.patchAssetNames;
-    }
-    Ok(Some(release))
 }
 
 #[allow(non_snake_case)]
@@ -994,13 +964,11 @@ impl Drop for DownloadAttempt {
 /// Validates the release source before creating a native file. Shared by app and CLI downloads.
 pub(crate) fn validateUpdatePackageSource(url: &str, name: &str) -> Result<(), String> {
     validatePackageFileName(name)?;
-    let path = [GITHUB_RELEASE_REPO, GITHUB_PATCH_REPO]
-        .iter()
-        .find_map(|repo| {
-            url.strip_prefix(&format!(
-                "https://github.com/{GITHUB_RELEASE_OWNER}/{repo}/releases/download/"
-            ))
-        })
+    let prefix = format!(
+        "https://github.com/{GITHUB_RELEASE_OWNER}/{GITHUB_RELEASE_REPO}/releases/download/"
+    );
+    let path = url
+        .strip_prefix(&prefix)
         .ok_or("Update URL must reference this project's HTTPS release assets")?;
     let (tag, asset) = path.split_once('/').ok_or("Missing release tag/asset")?;
     if tag.is_empty() || asset != name || !name.starts_with("operit2-") || name.contains(['?', '#'])
@@ -1358,34 +1326,20 @@ mod tests {
     };
 
     #[test]
-    fn shared_update_source_validation_rejects_foreign_or_traversing_assets() {
+    fn shared_update_source_validation_accepts_only_anima_bot_assets() {
         let name = "operit2-app-linux-x86_64-2.0.0.tar.gz";
-        assert!(super::validateUpdatePackageSource(
-            &format!("https://github.com/AAswordman/Operit2/releases/download/v2.0.0/{name}"),
-            name
-        )
-        .is_ok());
-        assert!(super::validateUpdatePackageSource(
-            &format!("https://github.com/AAswordman/Operit2-nightly/releases/download/v2.0.0/{name}.update.json"),
-            &format!("{name}.update.json")
-        ).is_ok());
-        assert!(super::validateUpdatePackageSource(
-            &format!("https://github.com/other/Operit2-nightly/releases/download/v2.0.0/{name}"),
-            name
-        )
-        .is_err());
-        assert!(super::validateUpdatePackageSource("https://evil.example/install", name).is_err());
-        assert!(super::validateUpdatePackageSource(
-            "https://github.com/AAswordman/Operit2/releases/download/v2/a",
-            "../a"
-        )
-        .is_err());
-        assert!(super::validateUpdatePackageSource(
-            "https://github.com/AAswordman/Operit2/releases/download/v2/wrong",
-            name
-        )
-        .is_err());
+        let prefix = "https://github.com/wuluoy-creator/Anima-Bot/releases/download/v2.0.0";
+        for asset in [name.to_owned(), format!("{name}.update.json")] {
+            assert!(super::validateUpdatePackageSource(&format!("{prefix}/{asset}"), &asset).is_ok());
+        }
+        for repo in ["AAswordman/Operit2", "AAswordman/Operit2-nightly", "other/Anima-Bot"] {
+            let url = format!("https://github.com/{repo}/releases/download/v2.0.0/{name}");
+            assert!(super::validateUpdatePackageSource(&url, name).is_err());
+        }
+        assert!(super::validateUpdatePackageSource(&format!("{prefix}/wrong"), name).is_err());
+        assert!(super::validateUpdatePackageSource(&format!("{prefix}/a"), "../a").is_err());
     }
+
     #[test]
     fn shared_package_validation_rejects_html_and_accepts_native_headers() {
         for (name, header) in [
@@ -1706,7 +1660,7 @@ mod tests {
         let releases = vec![GitHubRelease {
             tag_name: "v2.0.0-preview.1".to_string(),
             body: Some("CLI preview".to_string()),
-            html_url: "https://github.com/AAswordman/Operit2/releases/tag/v2.0.0-preview.1"
+            html_url: "https://github.com/wuluoy-creator/Anima-Bot/releases/tag/v2.0.0-preview.1"
                 .to_string(),
             draft: false,
             prerelease: true,
@@ -1714,7 +1668,7 @@ mod tests {
                 digest: None,
                 name: "operit2-cli-windows-x86_64-2.0.0-preview.1.zip".to_string(),
                 browser_download_url:
-                    "https://github.com/AAswordman/Operit2/releases/download/v2.0.0-preview.1/operit2-cli-windows-x86_64-2.0.0-preview.1.zip"
+                    "https://github.com/wuluoy-creator/Anima-Bot/releases/download/v2.0.0-preview.1/operit2-cli-windows-x86_64-2.0.0-preview.1.zip"
                         .to_string(),
             }],
         }];

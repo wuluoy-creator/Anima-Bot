@@ -75,57 +75,12 @@ impl A2ARepository {
         Ok(definitions)
     }
 
-    /// Installs the same portable a2aAgents manifest used by files and marketplace entries.
+    /// Installs agents from a portable a2aAgents manifest.
     pub fn import(&self, text: &str) -> Result<Vec<String>, String> {
         let definitions = self.definitions(text)?;
         let mut ids = Vec::new();
         for (id, config) in definitions {
             self.save(&id, config)?;
-            ids.push(id);
-        }
-        Ok(ids)
-    }
-
-    /// Market updates retain the user's authorization and enabled state in the existing scope.
-    pub fn import_market(
-        &self,
-        text: &str,
-        entry_id: &str,
-        version_id: &str,
-    ) -> Result<Vec<String>, String> {
-        if entry_id.trim().is_empty() || version_id.trim().is_empty() {
-            return Err("A2A market entry/version is missing".into());
-        }
-        let mut definitions = self.definitions(text)?;
-        let records = self.records()?;
-        for (id, config) in &mut definitions {
-            if let Some(record) = records.iter().find(|record| record.id == *id) {
-                if record.settings["marketEntryId"].as_str() != Some(entry_id) {
-                    return Err(format!("A2A {id} already belongs to another installation"));
-                }
-                let old = self.config(id)?;
-                config.disabled = old.disabled;
-                // Only carry credentials over when the service origin has not changed.
-                if http_url(&old.url)?.origin() == http_url(&config.url)?.origin() {
-                    config.headers.extend(old.headers);
-                }
-            }
-        }
-        let mut ids = Vec::new();
-        for (id, config) in definitions {
-            let mut settings = records
-                .iter()
-                .find(|record| record.id == id)
-                .map(|record| record.settings.clone())
-                .unwrap_or_else(|| json!({}));
-            settings["agent"] = serde_json::to_value(config).map_err(|e| e.to_string())?;
-            settings["marketEntryId"] = json!(entry_id);
-            settings["installedMarketVersionId"] = json!(version_id);
-            if records.iter().any(|record| record.id == id) {
-                self.store.setSettings("a2a", &id, settings)?;
-            } else {
-                self.store.registerDevice("a2a", &id, "", settings)?;
-            }
             ids.push(id);
         }
         Ok(ids)

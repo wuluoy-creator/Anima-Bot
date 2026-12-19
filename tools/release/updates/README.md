@@ -1,5 +1,9 @@
 # Incremental update packages
 
+Anima-Bot releases contain full installers by default. When explicitly enabled, publish the
+verified manifests and patches in the same release as their full installers. Use the exact older
+Anima-Bot installer bytes as patch bases.
+
 `prepare.py` creates direct, byte-exact deltas between original installers. The matcher uses
 [HDiffPatch 5.1.3](https://github.com/sisong/HDiffPatch/releases/tag/v5.1.3) for matching.
 The build tool downloads the pinned generator with `gh` and checks its SHA-256. End users
@@ -47,7 +51,7 @@ understood by Preview.37; its temporary generator is removed after that release 
 
 The shared client can apply a direct patch or a chain such as `.36 → .37 → .38 → .39`.
 It follows the target manifest's published base versions into historical Releases in
-`Operit2-nightly`, authenticates each manifest against its GitHub asset digest, and matches
+[Anima-Bot Releases](https://github.com/wuluoy-creator/Anima-Bot/releases), authenticates each manifest against its GitHub asset digest, and matches
 intermediate installers by version, SHA-256 and byte size. Only the same platform,
 architecture and installer format can connect. Stable clients exclude preview intermediates.
 Discovery is bounded to 64 historical versions and transfers metadata only.

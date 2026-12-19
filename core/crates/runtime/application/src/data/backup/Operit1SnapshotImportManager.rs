@@ -17,7 +17,7 @@ use operit_util::AppLogger::AppLogger;
 use operit_util::RuntimeStorageLayout::{
     ANDROID_PERMISSION_PREFERENCES_PATH, API_PREFERENCES_PATH,
     CUSTOM_EMOJI_SETTINGS_PREFERENCES_PATH, DATABASE_BACKUP_SETTINGS_PREFERENCES_PATH,
-    DISPLAY_PREFERENCES_PATH, GITHUB_AUTH_PREFERENCES_PATH,
+    DISPLAY_PREFERENCES_PATH,
     OPERIT1_SNAPSHOT_SQLITE_INSPECTION_PATH, OPERIT1_SNAPSHOT_SQLITE_INSPECTION_SHM_PATH,
     OPERIT1_SNAPSHOT_SQLITE_INSPECTION_WAL_PATH, RUNTIME_IMPORTED_OPERIT1_EXTERNAL_FILES_DIR_PATH,
     RUNTIME_IMPORTED_OPERIT1_FILES_DIR_PATH, UI_PREFERENCES_PATH, USER_PREFERENCES_PATH,
@@ -595,13 +595,6 @@ impl Operit1SnapshotImportManager {
                         ApiPreferences::migratePreferences(1, &mut adopted)
                             .map_err(|error| error.to_string())?;
                         ApiPreferences::store(self.storageHost.clone())
-                    }
-                    "payload/files/datastore/github_auth_preferences.preferences_pb" => {
-                        use crate::data::preferences::GitHubAuthPreferences::GitHubAuthPreferences;
-                        migrateOperit1GitHubUserInfo(&mut adopted)?;
-                        GitHubAuthPreferences::migratePreferences(1, &mut adopted)
-                            .map_err(|error| error.to_string())?;
-                        (*GitHubAuthPreferences::store(self.storageHost.clone())).clone()
                     }
                     _ => PreferencesDataStore::newWithStoragePath(self.storageHost.clone(), filePath),
                 };

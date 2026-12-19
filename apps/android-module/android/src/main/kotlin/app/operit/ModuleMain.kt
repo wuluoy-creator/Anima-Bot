@@ -14,7 +14,7 @@ object ModuleMain {
             require(arguments.size == 5) { "Expected deployment, data root, model, language and client UID" }
             val deployment = File(arguments[0]).canonicalFile
             check(deployment.isDirectory) { "Android Host deployment directory is missing" }
-            val library = File(deployment, "system/app/Operit/lib/arm64/liboperit_flutter_bridge.so")
+            val library = File(deployment, "system/app/AnimaBot/lib/arm64/liboperit_flutter_bridge.so")
             check(library.isFile) { "Shared Android Host library is missing" }
             System.load(library.absolutePath)
             runRuntime(deployment.path, arguments[1], arguments[2], arguments[3], arguments[4].toInt())

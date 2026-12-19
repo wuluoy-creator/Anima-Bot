@@ -86,7 +86,7 @@ internal class AndroidAccessibilitySetup(private val activity: Activity) : Acces
         val uri = OperitOpenFileProvider.uriForFile(activity, apk)
         activity.startActivityForResult(Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
-            clipData = ClipData.newRawUri("Operit2 Accessibility", uri)
+            clipData = ClipData.newRawUri("Anima-Bot Accessibility", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             putExtra(Intent.EXTRA_RETURN_RESULT, true)
         }, requestCode)

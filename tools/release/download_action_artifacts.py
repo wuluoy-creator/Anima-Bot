@@ -13,7 +13,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DIST_DIR = SCRIPT_DIR / "dist"
 WORK_DIR = SCRIPT_DIR / "work" / "github-actions"
 sys.path.insert(0, str(SCRIPT_DIR.parent / "build_scripts"))
-from release_artifacts import release_asset_names
+from gh_publish import ROOT, SOURCE_REPO, gh
+from release_artifacts import file_sha256, release_asset_names
 
 
 # Parses command-line options for collecting GitHub Actions artifacts.
@@ -25,26 +26,14 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-# Runs one command and streams its output to the terminal.
-def run(command: list[str | Path]) -> None:
-    print("+ " + " ".join(str(part) for part in command), flush=True)
-    subprocess.run([str(part) for part in command], check=True)
-
-
-# Verifies that a selected GitHub Actions run completed successfully.
-def require_successful_run(run_id: str) -> None:
-    completed = subprocess.run(
-        ["gh", "run", "view", run_id, "--json", "status,conclusion"],
-        check=True,
-        text=True,
-        stdout=subprocess.PIPE,
-    )
-    status = json.loads(completed.stdout)
-    if status.get("status") != "completed" or status.get("conclusion") != "success":
-        raise RuntimeError(
-            f"GitHub Actions run {run_id} is not a successful completed run: "
-            f"status={status.get('status')} conclusion={status.get('conclusion')}"
-        )
+def require_successful_run(run_id: str, source_revision: str) -> None:
+    if not run_id.isascii() or not run_id.isdecimal():
+        raise ValueError("Build run ID must be numeric")
+    status = json.loads(gh("run", "view", run_id, "--repo", SOURCE_REPO,
+                           "--json", "headSha,status,conclusion"))
+    if (status["headSha"] != source_revision or status["status"] != "completed"
+            or status["conclusion"] != "success"):
+        raise ValueError(f"Build {run_id} is not a successful build of {source_revision} in {SOURCE_REPO}")
 
 
 # Returns every release asset file found under one downloaded run directory.
@@ -58,19 +47,19 @@ def release_assets(download_dir: Path) -> list[Path]:
 
 
 # Downloads one run's artifacts into the work directory.
-def download_run(run_id: str, work_dir: Path) -> Path:
-    require_successful_run(run_id)
+def download_run(run_id: str, work_dir: Path, source_revision: str) -> Path:
+    require_successful_run(run_id, source_revision)
     download_dir = work_dir / run_id
     if download_dir.exists():
         shutil.rmtree(download_dir)
     download_dir.mkdir(parents=True)
-    run(["gh", "run", "download", run_id, "--dir", download_dir])
+    gh("run", "download", run_id, "--repo", SOURCE_REPO, "--dir", str(download_dir.resolve()))
     return download_dir
 
 
 # Copies release assets from one downloaded run into the dist directory.
-def collect_run(run_id: str, work_dir: Path, dist_dir: Path) -> list[Path]:
-    download_dir = download_run(run_id, work_dir)
+def collect_run(run_id: str, work_dir: Path, dist_dir: Path, *, source_revision: str) -> list[Path]:
+    download_dir = download_run(run_id, work_dir, source_revision)
     assets = release_assets(download_dir)
     if not assets:
         raise RuntimeError(f"No release asset files were found in GitHub Actions run {run_id}")
@@ -78,7 +67,11 @@ def collect_run(run_id: str, work_dir: Path, dist_dir: Path) -> list[Path]:
     copied = []
     for asset in assets:
         destination = dist_dir / asset.name
-        shutil.copy2(asset, destination)
+        if destination.exists():
+            if file_sha256(destination) != file_sha256(asset):
+                raise ValueError(f"Collected builds disagree on {asset.name}; use a clean staging directory")
+        else:
+            shutil.copy2(asset, destination)
         copied.append(destination)
     return copied
 
@@ -86,9 +79,12 @@ def collect_run(run_id: str, work_dir: Path, dist_dir: Path) -> list[Path]:
 # Downloads each selected run and prints the files copied into dist.
 def main() -> int:
     args = parse_args()
+    if args.dist_dir.exists() and any(args.dist_dir.iterdir()):
+        raise ValueError("Use an empty dist directory for a new collected release")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     copied = []
     for run_id in args.run_id:
-        copied.extend(collect_run(run_id, args.work_dir, args.dist_dir))
+        copied.extend(collect_run(run_id, args.work_dir, args.dist_dir, source_revision=revision))
     print("Collected release assets:")
     for asset in sorted(copied):
         print(f" - {asset}")

@@ -13,10 +13,7 @@ import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
 import '../../../../data/preferences/UserPreferencesManager.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import '../../../common/components/OperitDialog.dart';
-import '../../../main/navigation/AppNavigationModels.dart';
 import '../../../main/navigation/ToolPkgCatalogChangeBus.dart';
-import '../../../main/screens/OperitScreens.dart';
-import '../../../main/screens/ScreenRouteRegistry.dart';
 import '../../../theme/OperitThemeAssets.dart';
 import '../../../theme/ThemeTemplateService.dart';
 import 'ThemeCreationDialog.dart';
@@ -284,7 +281,6 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
                             thumbnails: _templateThumbnails,
                             busy: _busy,
                             onImportToolPkg: _importToolPkg,
-                            onOpenMarket: _openMarket,
                             onOpenStudio: () =>
                                 unawaited(openWebThemeStudio(context)),
                             onApplyTemplate: _applyTemplate,
@@ -530,17 +526,6 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
       ToolPkgCatalogChangeBus.notifyCatalogChanged(reloadPluginCode: false);
       await _refreshTemplates();
     });
-  }
-
-  void _openMarket() {
-    final entry = ScreenRouteRegistry.toEntry(
-      screen: const MarketScreenRoute(),
-    );
-    AppRouterGateway.navigate(
-      routeId: entry.routeId,
-      args: entry.args,
-      source: entry.source,
-    );
   }
 
   Future<void> _applyTemplate(ThemeTemplateSource template) async {

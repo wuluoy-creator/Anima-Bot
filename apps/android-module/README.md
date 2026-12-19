@@ -49,10 +49,10 @@ App 和全量发布（`tools/release/build_release.py --scope app|full`）以及
 
 模块目录根部包含 `module.prop`、`customize.sh`、`service.sh`、`action.sh`、`uninstall.sh`、`bin/operit-host-ctl` 和 `payload/`。这是模块 App 的标准产物，不是另一层部署项目。KernelSU 管理器要求 ZIP 作为传输格式时，压缩这个目录的**内容**即可，ZIP 根部应直接出现 `module.prop`；归档本身不改变模块应用类型。
 
-安装器校验输入后，从唯一的 APK 中展开 JNI 库与终端资源，将原 APK 移到模块的 `system/app/Operit/Operit.apk`。不执行 `pm install`。需要已有启用的 KernelSU mounting metamodule，并在安装后重启。
+安装器校验输入后，从唯一的 APK 中展开 JNI 库与终端资源，将原 APK 移到模块的 `system/app/AnimaBot/AnimaBot.apk`。不执行 `pm install`。需要已有启用的 KernelSU mounting metamodule，并在安装后重启。
 
-KernelSU 默认的“卸载模块”策略会让应用进程看不到挂载的系统 APK。安装后，在 KernelSU 的应用配置中显示系统应用，为 `Operit2 (Module)`（`app.operit.module`）选择自定义配置并关闭“卸载模块”；桌面和 SystemUI 也需要读取这个 APK 的图标、主题和通知资源，应为它们保留挂载。无需为这些界面进程打开“超级用户”开关，Root Core 由模块服务启动。保留全局默认策略，只调整上述应用，重启使已有系统界面进程使用新配置。
+KernelSU 默认的“卸载模块”策略会让应用进程看不到挂载的系统 APK。安装后，在 KernelSU 的应用配置中显示系统应用，为 `Anima-Bot (Module)`（`com.animabot.module`）选择自定义配置并关闭“卸载模块”；桌面和 SystemUI 也需要读取这个 APK 的图标、主题和通知资源，应为它们保留挂载。无需为这些界面进程打开“超级用户”开关，Root Core 由模块服务启动。保留全局默认策略，只调整上述应用，重启使已有系统界面进程使用新配置。
 
-普通 App 为 `Operit2`（`app.operit`），模块客户端为 `Operit2 (Module)`（`app.operit.module`），可以同时安装和运行，无需卸载普通 App。两者的 Android 私有数据与 Core 相互独立，模块业务数据位于 `/data/adb/operit2`，更新模块时保留该目录。旧版同包名模块 APK 必须重新构建；从旧模块升级后，数据分区中的普通 App 可以继续保留，不自动迁移其数据。
+普通 App `com.animabot` 和模块客户端 `com.animabot.module` 使用各自的 Android 私有目录。KernelSU 模块 ID 为 `animabot`，模块业务数据位于 `/data/adb/animabot`；更新同一 Anima-Bot 模块时保留该目录。上游 Operit2 模块的安装位置和数据目录保持独立，旧数据和授权不会自动迁移。
 
 后台使用 `app_process` 启动模块入口、加载共享 JNI 库，由 Android Host 以真实 Root UID 装配 Core。Flutter Activity 连接这个 Core。

@@ -561,7 +561,7 @@ async fn getGithubDefaultBranch(owner: &str, repoName: &str) -> Option<String> {
                     "Accept".to_string(),
                     "application/vnd.github.v3+json".to_string(),
                 ),
-                ("User-Agent".to_string(), "Operit-Market".to_string()),
+                ("User-Agent".to_string(), "Operit".to_string()),
             ],
             body: Vec::new(),
             formFields: Vec::new(),

@@ -6,7 +6,6 @@ mod extension;
 mod host;
 mod local_models;
 mod log;
-mod market;
 mod mcp;
 mod model;
 mod model_options;
@@ -92,7 +91,6 @@ async fn run_core_owned_command(
         }
         BuiltinRoot::Skill => skill::run_skill_command(application, args, output),
         BuiltinRoot::Mcp => mcp::run_mcp_command(application, args, output).await,
-        BuiltinRoot::Market => market::run_market_command(application, args, output).await,
         BuiltinRoot::Host => host::run_host_command(application.hostManager.clone(), args, output),
         BuiltinRoot::Log => log::run_log_command(args, output),
         BuiltinRoot::LocalModels => {
@@ -147,7 +145,6 @@ fn print_core_usage(
         "operit2 plugin <help|list|commands|exec|more|load|show|import|enable|disable>",
         "operit2 skill <dir|list|more|load|show|create|import-zip|delete|visible|errors>",
         "operit2 mcp <dir|list|show|import|export|remove|enable|disable|start|kill|tools|config|config-set|local-set|install-github|install-zip|meta|meta-set|describe>",
-        "operit2 market <rank|list|search|show|comments|comment|like|notifications|my|publish|install|download>",
         "operit2 host <show>",
         "operit2 log <show|package|path|clear>",
         "operit2 local-models <paths|catalog|show|installed|installed-show|install|verify|delete|engine-delete|file-engines|file-import|test|unload>",

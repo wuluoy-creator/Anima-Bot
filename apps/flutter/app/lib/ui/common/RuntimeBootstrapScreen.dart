@@ -76,10 +76,7 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
                     scale: 0.96 + entrance * 0.04,
                     child: Opacity(
                       opacity: entrance,
-                      child: OperitLogoMark(
-                        size: 96,
-                        color: colorScheme.primary,
-                      ),
+                      child: const OperitLogoMark(size: 96),
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -239,7 +236,6 @@ class RuntimeBootstrapBrandText extends StatelessWidget {
   final double fontSize;
   final double? height;
 
-  /// Builds the shared Operit bootstrap brand text.
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -274,7 +270,7 @@ class RuntimeBootstrapBrandText extends StatelessWidget {
           stops: const <double>[0, 0.56, 1],
         ).createShader(bounds);
       },
-      child: Text('Operit', textAlign: TextAlign.center, style: textStyle),
+      child: Text('Anima-Bot', textAlign: TextAlign.center, style: textStyle),
     );
   }
 }

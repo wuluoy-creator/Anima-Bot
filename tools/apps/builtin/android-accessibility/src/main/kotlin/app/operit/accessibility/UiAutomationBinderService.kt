@@ -9,7 +9,7 @@ import java.io.IOException
 import java.util.concurrent.Executors
 import org.json.JSONObject
 
-/** Streams versioned operations for the same-signature Operit2 application. */
+/** Streams versioned operations for the same-signature application. */
 class UiAutomationBinderService : Service() {
     private val worker = Executors.newSingleThreadExecutor()
     private val captureWorker = Executors.newSingleThreadExecutor()
@@ -27,7 +27,7 @@ class UiAutomationBinderService : Service() {
                         ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]).bufferedWriter(Charsets.UTF_8).use { writer ->
                             val response = try {
                                 val service = UiAccessibilityService.connected
-                                    ?: error("Enable Operit2 Accessibility in Android accessibility settings")
+                                    ?: error("Enable Anima-Bot Accessibility in Android accessibility settings")
                                 JSONObject().put("success", true).put("data", service.execute(JSONObject(requestJson)))
                             } catch (error: Exception) {
                                 Log.e("OperitUiAutomation", "UI operation failed", error)

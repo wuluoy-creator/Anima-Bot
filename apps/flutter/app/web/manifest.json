@@ -1,11 +1,11 @@
 {
-    "name": "Operit2",
-    "short_name": "Operit2",
+    "name": "Anima-Bot",
+    "short_name": "Anima-Bot",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Operit2",
+    "description": "Anima-Bot",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

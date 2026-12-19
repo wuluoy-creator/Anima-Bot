@@ -11,7 +11,7 @@ import 'package:operit2/ui/features/packages/model/ExtensionCatalogController.da
 
 void main() {
   test(
-    'checking updates refreshes bundled skills without market markers',
+    'checking updates only reads the local catalog',
     () async {
       final bridge = _SkillUpdateBridge();
       final controller = ExtensionCatalogController.of(
@@ -23,26 +23,35 @@ void main() {
       bridge.updateAvailable = true;
       await controller.checkUpdates();
       expect(controller.updatableEntries().single.id, 'PackageBuilder');
-      expect(bridge.calls.skip(bridge.calls.length - 2), [
+      expect(bridge.calls, [
         'getExtensionCatalogSnapshot',
-        'checkExtensionCatalogUpdates',
+        'getExtensionCatalogSnapshot',
       ]);
       expect(controller.lastUpdateCheck, isNotNull);
     },
   );
 
   test(
-    'bundled updates remain visible when the marketplace is offline',
+    'a legacy import with historical metadata does not advertise updates',
     () async {
-      final bridge = _SkillUpdateBridge()
-        ..updateAvailable = true
-        ..marketOffline = true;
+      final bridge = _SkillUpdateBridge()..updateAvailable = true;
+      bridge.legacyImport = ExtensionCatalogEntry.fromJson({
+        ...bridge.skill.toJson(),
+        'id': 'legacy-import',
+        'source': 'manual',
+        'marketEntryId': 'previous-entry',
+        'installedMarketVersionId': 'previous-version',
+      });
       final controller = ExtensionCatalogController.of(
         GeneratedCoreProxyClients(bridge),
       );
-      await expectLater(controller.checkUpdates(), throwsStateError);
+      await controller.checkUpdates();
+      final legacy = controller.findEntry('skill', 'legacy-import')!;
+      expect(legacy.marketEntryId, 'previous-entry');
+      expect(legacy.installedMarketVersionId, 'previous-version');
+      expect(controller.hasUpdate(legacy), isFalse);
       expect(controller.updatableEntries().single.id, 'PackageBuilder');
-      expect(controller.checkingUpdates, isFalse);
+      expect(bridge.calls, ['getExtensionCatalogSnapshot']);
     },
   );
 
@@ -65,7 +74,7 @@ void main() {
 
 class _SkillUpdateBridge extends OperitRuntimeBridge {
   bool updateAvailable = false;
-  bool marketOffline = false;
+  ExtensionCatalogEntry? legacyImport;
   bool updated = false;
   String? importedName;
   String? importTarget;
@@ -105,13 +114,10 @@ class _SkillUpdateBridge extends OperitRuntimeBridge {
       case 'getExtensionCatalogSnapshot':
         result = ExtensionCatalogSnapshot(
           revision: updated ? 2 : 1,
-          installed: [skill],
+          installed: [skill, ?legacyImport],
           bundledAvailable: const [],
           diagnostics: const [],
         ).toJson();
-      case 'checkExtensionCatalogUpdates':
-        if (marketOffline) throw StateError('Marketplace offline');
-        result = <Object?>[];
       case 'importBundledExternalSkill':
         importedName = (request.args as Map)['skillName'] as String;
         importTarget = request.target;

@@ -11,7 +11,7 @@ const require = createRequire(path.join(root, 'plugins/packages/buildin/workflow
 const ts = require('typescript');
 const guideDirectory = 'plugins/docs/package_builder/';
 const skillDirectory = 'plugins/skills/buildin/PackageBuilder/';
-const promptPath = 'apps/flutter/app/lib/ui/features/packages/market/PluginCreationIntent.dart';
+const promptPath = 'apps/flutter/app/lib/ui/features/packages/model/PluginCreationIntent.dart';
 const editorPath = 'plugins/packages/buildin/operit_editor.ts';
 const documents = [
   guideDirectory + 'PLUGIN_CREATION_WORKFLOW.md',
@@ -203,7 +203,7 @@ test('workflow documents installation, observed state, authorized replacement, a
   const listed = commands(text);
   for (const expected of [
     ['package', 'import', '<artifact_host_path>'],
-    ['package', 'delete', '<package_id>'],
+    ['package', 'enable', '<package_id>'],
     ['package', 'exec', '<runtime_package_name>:<tool_name>', '{}'],
     ['skill', 'delete', 'PackageBuilder'],
     ['skill', 'load', 'PackageBuilder'],
@@ -212,7 +212,8 @@ test('workflow documents installation, observed state, authorized replacement, a
     assert.ok(listed.some(actual => JSON.stringify(actual) === JSON.stringify(expected)), JSON.stringify(expected));
   }
   assert.match(text, /启用后重新读取.*真实.*enabled/u);
-  assert.match(text, /不提供覆盖安装或自动热更新/u);
+  assert.match(text, /取得更新授权/u);
+  assert.match(text, /直接调用 .*package.*import.*不先卸载/u);
   assert.match(text, /获得用户确认后执行/u);
   assert.match(text, /不会自动覆盖它的附件/u);
   assert.match(text, /manifest 必须位于 ZIP 根目录/u);
@@ -228,7 +229,7 @@ test('first-script execution example preserves its declared name and JSON parame
   assert.deepEqual(JSON.parse(exec[0][3]), { name: '世界' });
   assert.match(text, /"name": "MyNewScript"/u);
   assert.match(text, /"typeRoots": \["\.\.\/types"\]/u);
-  assert.match(text, /"include": \["src\/\*\*\/\*\.ts", "\.\.\/types\/\*\*\/\*\.d\.ts"\]/u);
+  assert.match(text, /"include": \["src\/\*\*\/\*\.ts", "\.\.\/types\/v201\/\*\*\/\*\.d\.ts"\]/u);
 });
 
 /** Prevents setup from reporting success before reading the actual package state. */
@@ -237,9 +238,12 @@ test('creator setup verifies the editor state instead of interpreting status tex
   assert.match(text, /\.enablePackage\(packageName: 'operit_editor'\);[\s\S]*\.isPackageEnabled\(packageName: 'operit_editor'\);[\s\S]*if \(!editorEnabled\) \{[\s\S]*throw StateError\([\s\S]*success: true/u);
   assert.doesNotMatch(text, /\.contains\(/u);
   const dialog = source('apps/flutter/app/lib/ui/features/packages/dialogs/QuickPluginCreatorDialog.dart');
-  assert.match(dialog, /发送草稿后才开始开发/u);
-  assert.match(dialog, /不会自动生成、安装或发布插件/u);
-  assert.match(dialog, /准备并前往聊天/u);
+  const zh = JSON.parse(source('apps/flutter/app/lib/l10n/app_zh.arb'));
+  assert.match(dialog, /context\.l10n\.uiQuickPluginCreatorDialogChildren2\b/u);
+  assert.match(zh.uiQuickPluginCreatorDialogChildren2, /发送草稿后才开始开发/u);
+  assert.match(zh.uiQuickPluginCreatorDialogChildren2, /不会自动生成或安装插件/u);
+  assert.match(dialog, /context\.l10n\.uiQuickPluginCreatorDialogChild\b/u);
+  assert.equal(zh.uiQuickPluginCreatorDialogChild, '准备并前往聊天');
 });
 
 /** Type-checks the first-script example against the documented config and real bundled types. */

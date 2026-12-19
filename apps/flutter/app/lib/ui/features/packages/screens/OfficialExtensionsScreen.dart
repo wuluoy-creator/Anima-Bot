@@ -8,13 +8,12 @@ import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../../common/components/PageActivityMixin.dart';
 import '../components/ExtensionTopBar.dart';
-import '../components/StoreOfficialExtensionRow.dart';
 import '../components/StoreDetailKit.dart';
+import '../components/StoreOfficialExtensionRow.dart';
 import '../components/StoreVisuals.dart';
 import '../model/ExtensionCatalogController.dart';
-import 'StoreBrowseScreen.dart';
 
-/// All bundled extensions, available without requesting the online market.
+/// Extensions bundled with the application and available to install offline.
 class OfficialExtensionsScreen extends StatefulWidget {
   const OfficialExtensionsScreen({
     super.key,
@@ -91,9 +90,9 @@ class _OfficialExtensionsScreenState extends State<OfficialExtensionsScreen>
                   padding: padding.copyWith(bottom: 0),
                   sliver: SliverToBoxAdapter(
                     child: StoreSectionHeader(
-                      title: context.l10n.uiMarketPaneTitle,
+                      title: context.l10n.officialExtensionsTitle,
                       count: _candidates.length,
-                      subtitle: context.l10n.uiMarketPaneSubtitle,
+                      subtitle: context.l10n.officialExtensionsSubtitle,
                     ),
                   ),
                 ),
@@ -101,7 +100,7 @@ class _OfficialExtensionsScreenState extends State<OfficialExtensionsScreen>
                   SliverPadding(
                     padding: padding,
                     sliver: const SliverToBoxAdapter(
-                      child: StoreListSkeleton(),
+                      child: _OfficialListSkeleton(),
                     ),
                   )
                 else if (_controller.error != null &&
@@ -151,6 +150,42 @@ class _OfficialExtensionsScreenState extends State<OfficialExtensionsScreen>
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _OfficialListSkeleton extends StatelessWidget {
+  const _OfficialListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return StoreShimmer(
+      child: Column(
+        children: <Widget>[
+          for (var index = 0; index < 6; index += 1)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+              child: Row(
+                children: <Widget>[
+                  StoreSkeletonBox(width: 44, height: 44, radius: 13),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        StoreSkeletonBox(width: 160, height: 14),
+                        SizedBox(height: 8),
+                        StoreSkeletonBox(width: 220, height: 12),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: 14),
+                  StoreSkeletonBox(width: 72, height: 32, radius: 16),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

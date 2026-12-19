@@ -1504,7 +1504,9 @@ fn route_supported(args: &[String]) -> bool {
     match command {
         "model" => args.get(1).map(String::as_str) != Some("codex-login"),
         "chat" => args.get(1).map(String::as_str) != Some("shell"),
-        "version" | "storage" | "stt" | "export" | "import" | "backup" | "market" | "update"
+        // An existing older gateway may still accept the retired command.
+        "market" => false,
+        "version" | "storage" | "stt" | "export" | "import" | "backup" | "update"
         | "shell" | "web" | "link" | "identity" | "install" | "uninstall" | "rescue" | "host" => {
             false
         }
@@ -2460,6 +2462,7 @@ mod tests {
             "show".into()
         ]));
         assert!(!route_supported(&["version".into()]));
+        assert!(!route_supported(&["market".into(), "list".into()]));
         assert!(!route_supported(&[]));
     }
 

@@ -30,6 +30,8 @@ class ChatShareImageGenerator {
   }) async {
     final boundaryKey = GlobalKey();
     final overlay = Overlay.of(context);
+    await precacheImage(OperitLogoMark.image, context);
+    if (!overlay.mounted) throw StateError('The share preview was closed');
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (context) {
@@ -122,7 +124,7 @@ class ChatShareImageSurface extends StatelessWidget {
                       const OperitLogoMark(size: 24, contentScale: 0.84),
                       const SizedBox(width: 8),
                       Text(
-                        'Operit',
+                        'Anima-Bot',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: OperitFontWeight.bold,
                         ),

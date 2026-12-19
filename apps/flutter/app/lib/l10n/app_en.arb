@@ -105,7 +105,6 @@
   "collapseInput": "Collapse input",
   "settings": "Settings",
   "packageManager": "Package manager",
-  "market": "Market",
   "addAttachment": "Add attachment",
   "attachmentPhoto": "Photo",
   "attachmentCamera": "Camera",
@@ -1519,27 +1518,9 @@
   "runtimeIdentityDeleteDescription": "This identity will be removed from the switcher on this device. Its local files will be kept.",
   "runtimeIdentityCurrent": "Current",
   "settingsUserProfileTitle": "Identity management",
-  "settingsUserProfileSubtitle": "Avatar, name, identities, and GitHub",
+  "settingsUserProfileSubtitle": "Avatar, name, and local identities",
   "settingsUserProfileDescription": "Manage this profile and switch isolated identities.",
   "settingsUserProfileUnnamed": "Unnamed",
-  "settingsUserProfileNotLoggedIn": "Not logged in",
-  "settingsUserProfileGitHubLoading": "Loading GitHub account...",
-  "settingsUserProfileGitHubAccount": "GitHub: @{account}",
-  "@settingsUserProfileGitHubAccount": {
-    "placeholders": {
-      "account": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsUserProfileGitHubStatusError": "GitHub status error: {error}",
-  "@settingsUserProfileGitHubStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "settingsUserProfileOverview": "Profile",
   "settingsUserProfileAvatar": "Avatar",
   "settingsUserProfileName": "Name",
@@ -1547,10 +1528,6 @@
   "settingsUserProfileClearAvatar": "Clear avatar",
   "settingsUserProfileEditName": "Edit name",
   "settingsUserProfileIdentities": "Local identities",
-  "settingsUserProfileGitHub": "GitHub account",
-  "settingsUserProfileGitHubDescription": "Not logged in",
-  "settingsUserProfileLogin": "Log in",
-  "settingsUserProfileLogout": "Log out",
   "settingsAppearanceAvatarCustom": "Custom avatar",
   "settingsRuntimeConnection": "Current device space",
   "settingsRuntimeConnectionDescription": "Connection status for this device and its device space.",
@@ -3960,7 +3937,6 @@
       }
     }
   },
-  "extensionsView": "View",
   "extensionsCloseSearch": "Close search",
   "extensionsSearchShortcut": "Search (Ctrl+F)",
   "extensionsAdd": "Add extension",
@@ -3968,8 +3944,7 @@
   "extensionsCheckUpdates": "Check for updates",
   "extensionsEnvironment": "Environment variables",
   "extensionsReload": "Reload catalog",
-  "extensionsSearchInstalled": "Search installed extensions",
-  "extensionsSearchMarket": "Search the market and official extensions",
+  "extensionsSearch": "Search extensions",
   "extensionsTab": "Extensions",
   "extensionsDrop": "Drop to import extensions",
   "extensionsDropTypes": "Supports .toolpkg and .js files",
@@ -4002,43 +3977,6 @@
       }
     }
   },
-  "marketRangeWeek": "Past week",
-  "marketRangeMonth": "Past month",
-  "marketRangeAll": "All time",
-  "marketSortUpdated": "Recently updated",
-  "marketSortDownloads": "Most downloaded",
-  "marketSortLikes": "Most popular",
-  "marketFilterSummary": "Filter: {sort}, {range}",
-  "@marketFilterSummary": {
-    "placeholders": {
-      "sort": {
-        "type": "String"
-      },
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "marketFilterTitle": "Filter market",
-  "marketFilterSort": "Sort by",
-  "marketFilterPeriod": "Time range",
-  "marketFilterUpdatedHelp": "Filter by the date content was last updated.",
-  "marketFilterCategory": "Category",
-  "marketFilterApiVersion": "API version",
-  "marketFilterAllCategories": "All categories",
-  "marketFilterCategoryRetry": "Could not load categories. Retry.",
-  "marketFilterReset": "Reset",
-  "marketFilterApply": "Apply filters",
-  "marketFilterRankingHelp": "Rankings default to items first published in the last 30 days, ordered by total {metric}. Updates do not reset the publication date.",
-  "@marketFilterRankingHelp": {
-    "placeholders": {
-      "metric": {
-        "type": "String"
-      }
-    }
-  },
-  "marketFilterLikes": "likes",
-  "marketFilterDownloads": "downloads",
   "attachmentContext": "Additional context",
   "attachmentExtraInfo": "Additional information",
   "attachmentPastedText": "Pasted text",
@@ -4095,39 +4033,17 @@
       }
     }
   },
-  "marketCategorySearch": "Search & research",
-  "marketCategorySearchDescription": "Search engines, research tools, and knowledge retrieval",
-  "marketCategoryDevelopment": "Development tools",
-  "marketCategoryDevelopmentDescription": "Code editing, debugging, and development tools",
-  "marketCategoryAutomation": "Automation",
-  "marketCategoryAutomationDescription": "Task automation and workflows",
-  "marketCategoryDocuments": "Documents & knowledge",
-  "marketCategoryDocumentsDescription": "Document processing and knowledge management",
-  "marketCategoryMedia": "Media & content",
-  "marketCategoryMediaDescription": "Image, video, and audio processing and content creation",
-  "marketCategoryCommunication": "Chat & communication",
-  "marketCategoryCommunicationDescription": "Chat tools, messaging, and communication integrations",
-  "marketCategoryIntegration": "Services & APIs",
-  "marketCategoryIntegrationDescription": "Third-party service integrations and API tools",
-  "marketCategorySystem": "System & data",
-  "marketCategorySystemDescription": "File systems, data management, and system tools",
-  "marketCategoryProductivity": "Business & productivity",
-  "marketCategoryProductivityDescription": "Business workflows and productivity tools",
-  "marketCategoryEntertainment": "Lifestyle & entertainment",
-  "marketCategoryEntertainmentDescription": "Everyday utilities and entertainment apps",
-  "marketCategoryOther": "Other",
-  "marketCategoryOtherDescription": "Uncategorized extensions and other types",
   "settingsCategorySpeechTitle": "Speech & recognition",
   "settingsCategorySpeechSubtitle": "TTS and STT providers",
   "settingsCategorySpeechDescription": "Manage speech synthesis and recognition providers, and choose the active configuration for each.",
-  "settingsCategoryAboutTitle": "About Operit2",
+  "settingsCategoryAboutTitle": "About Anima-Bot",
   "settingsCategoryAboutSubtitle": "Version, project, and license",
-  "settingsCategoryAboutDescription": "View the Operit2 version, project links, and open source licenses.",
+  "settingsCategoryAboutDescription": "View the Anima-Bot version, project links, and open source licenses.",
   "aboutUpdateSection": "Updates",
-  "aboutAppDescription": "Operit2 is an open-source Agent Core connecting your personal device space. The same Agent runs across phone, desktop, and terminal with continuous cross-device sync for context, tasks, and workspaces.",
-  "aboutWebsite": "Official Website",
-  "aboutWiki": "Wiki",
-  "aboutContributorsWallTitle": "We couldn’t build Operit without you",
+  "aboutAppDescription": "Anima-Bot is an independently maintained, open-source cross-device Agent project based on Operit2. It builds on the Agent Core for phones, desktops, and terminals developed by AAswordman and the Operit2 contributors.",
+  "aboutWebsite": "Upstream website",
+  "aboutWiki": "Upstream Wiki",
+  "aboutContributorsWallTitle": "Thanks to the upstream Operit2 maintainers and contributors",
   "aboutRoleCoreMaintainer": "Core Maintainer",
   "aboutRoleContributor": "Contributor",
   "aboutQqChannel": "QQ Channel",
@@ -4146,13 +4062,15 @@
   "aboutRetryCheck": "Update check failed. Select to retry.",
   "aboutCheckHint": "Select to check for updates",
   "aboutProject": "Project",
-  "aboutSource": "Project source code",
+  "aboutSource": "Anima-Bot source code",
+  "aboutUpstream": "Upstream project",
+  "aboutModificationNotice": "2026-12-19: This fork updated its brand, Android package IDs, release source, user agreement, announcements, and extension management. Licensed under AGPL-3.0; upstream copyright and no-warranty notices are retained.",
   "aboutDocs": "Documentation",
   "aboutDocsSubtitle": "README and command-line guide",
   "aboutLicenses": "Open source licenses",
-  "aboutLicenseSubtitle": "Operit2 is licensed under AGPL-3.0",
-  "aboutContact": "Contact",
-  "aboutDeveloper": "Developer AAswordman",
+  "aboutLicenseSubtitle": "Anima-Bot is licensed under AGPL-3.0 and based on Operit2",
+  "aboutContact": "Upstream community and contact",
+  "aboutDeveloper": "Upstream developer AAswordman",
   "aboutCopyright": "© 2025–2026 Operit. All rights reserved.",
   "aboutReadVersionFailed": "Could not read version information: {error}",
   "@aboutReadVersionFailed": {
@@ -4501,11 +4419,6 @@
   "extensionQuickUpdate": "Update",
   "extensionQuickCopyId": "Copy ID",
   "extensionQuickIdCopied": "ID copied",
-  "creatorSignOutDescription": "You will not be able to publish or manage market content after signing out. Installed extensions are unaffected, and you can sign in again at any time.",
-  "creatorGithubConnected": "GitHub connected",
-  "creatorSignInHeading": "Sign in to GitHub and start creating",
-  "creatorSignInDescription": "Publish plugins, skills and MCPs, track reviews, and receive comment and review notifications.",
-  "creatorSignInGithub": "Sign in to GitHub",
   "settingsSectionAdd": "Add",
   "settingsAppearanceHue": "Hue",
   "settingsAppearanceSaturation": "Saturation",
@@ -4736,84 +4649,7 @@
       }
     }
   },
-  "creatorPending": "Pending review",
-  "creatorApproved": "Approved",
-  "creatorChangesRequested": "Changes requested",
-  "creatorRejected": "Rejected",
-  "creatorWithdrawn": "Removed",
-  "creatorReasonMetadataIncomplete": "Incomplete metadata",
-  "creatorReasonInstallInvalid": "Invalid installation configuration",
-  "creatorReasonRepositoryUnreachable": "Repository unreachable",
-  "creatorReasonRepositoryInvalid": "Repository content violates requirements",
-  "creatorReasonEntryUnusable": "Entry unusable",
-  "creatorReasonLowQuality": "Quality too low",
-  "creatorReasonAiHallucination": "AI hallucination issues",
-  "creatorReasonSecurityRisk": "Security risk",
-  "creatorReasonDuplicate": "Duplicate submission",
-  "creatorReasonPolicyViolation": "Platform policy violation",
-  "creatorNotListed": "Not listed",
-  "creatorPendingListing": "Awaiting listing",
-  "creatorPublished": "Published",
-  "creatorSubmitted": "Submitted",
-  "creatorReviewDetails": "Review details",
-  "creatorRemove": "Remove",
-  "creatorPublishVersion": "Publish new version",
-  "creatorSubmitRevision": "Submit revised version",
-  "creatorConfirmRemove": "Confirm removal",
-  "creatorCooldownHoursMinutes": "{hours}h {minutes}m",
-  "@creatorCooldownHoursMinutes": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "creatorCooldownHours": "{hours}h",
-  "@creatorCooldownHours": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "creatorCooldownMinutes": "{minutes}m",
-  "@creatorCooldownMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "creatorUpdatedAt": "{kind} · Updated {date}",
-  "@creatorUpdatedAt": {
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorRevisionCooldown": "Revised submissions are still on cooldown. Wait {duration}.",
-  "@creatorRevisionCooldown": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorWithdrawMessage": "“{title}” will be removed from the market and others will no longer be able to find or install it. Your publishing repository will remain, and you can publish a new version to list it again.",
-  "@creatorWithdrawMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
+  "extensionRemove": "Remove",
   "skillImportZipButton": "Select ZIP file",
   "extensionDependencyIssues": "Plugin dependency issues",
   "extensionDependencyIssueTitle": "{pluginName} · {status}",
@@ -5880,51 +5716,11 @@
       }
     }
   },
-  "uiStoreCardsLabel": "Get",
-  "uiStoreCardsChildren": "Community Market",
-  "uiStoreCardsChildren2": "{featured, select, true{Featured} other{Recommended}} · {label}",
-  "@uiStoreCardsChildren2": {
-    "description": "UI copy in ui/features/packages/components/StoreCards.dart",
-    "placeholders": {
-      "featured": {
-        "type": "String"
-      },
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "uiStoreDetailKitChild": "Original comment was deleted or is unavailable",
-  "uiStoreDetailKitTooltip": "Comment actions",
-  "uiStoreDetailKitChild2": "Edit comment",
-  "uiStoreDetailKitChild3": "Delete comment",
-  "uiStoreDetailKitChild4": "Collapse thread",
-  "uiStoreDetailKitChild5": "View thread",
   "uiStoreVisualsLabel": "Script package",
   "uiStoreVisualsMessage": "Local",
   "uiStoreVisualsMessage2": "Operit Built-in",
   "uiStoreVisualsMessage3": "Operit Official",
-  "uiStoreVisualsMessage4": "From Market",
   "uiStoreVisualsMessage5": "Manual import",
-  "uiStoreVisualsMessage6": "{value}×100M",
-  "@uiStoreVisualsMessage6": {
-    "description": "UI copy in ui/features/packages/components/StoreVisuals.dart",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "uiStoreVisualsMessage7": "{value}×10k",
-  "@uiStoreVisualsMessage7": {
-    "description": "UI copy in ui/features/packages/components/StoreVisuals.dart",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "uiStoreVisualsLabel2": "View all",
   "uiToolPkgDependencyTreeSourceNames": "Current plugin",
   "uiToolPkgDependencyTreeChildren": "{required, select, true{Required} other{Optional}} {ready}/{length}",
   "@uiToolPkgDependencyTreeChildren": {
@@ -6102,16 +5898,9 @@
   "uiQuickPluginCreatorDialogConfirm": "Please enter plugin requirements first",
   "uiQuickPluginCreatorDialogTitle": "Quickly Create Your Plugin",
   "uiQuickPluginCreatorDialogChildren": "Plugin requirements",
-  "uiQuickPluginCreatorDialogChildren2": "Confirming will prepare and unlock the Operit plugin dev kit Skill, enable the operit_editor platform editing tool package, and open a chat prefilled with your requirements draft. Development begins only after you send the draft; this action does not automatically generate, install, or publish a plugin.",
+  "uiQuickPluginCreatorDialogChildren2": "Confirming will prepare and unlock the Operit plugin dev kit Skill, enable the operit_editor platform editing tool package, and open a chat prefilled with your requirements draft. Development begins only after you send the draft; this action does not automatically generate or install a plugin.",
   "uiQuickPluginCreatorDialogHintText": "e.g. Build a tool that batch-organizes images in the Downloads folder and generates an index",
   "uiQuickPluginCreatorDialogChild": "Prepare & Go to Chat",
-  "uiArtifactPublishLogoLabelText": "Plugin Logo",
-  "uiArtifactPublishLogoBuilder": "Failed to read logo; cannot publish. Check plugin assets and refresh.",
-  "uiArtifactPublishLogoBuilder2": "Logo format or size does not meet publishing requirements. Update it and refresh.",
-  "uiArtifactPublishLogoChild": "This logo will be uploaded with the plugin and displayed in the plugin market.",
-  "uiMarketCommentPagerLoad": "Invalid comment page size",
-  "uiMarketCommentPagerLoad2": "Comment list updated, please try again",
-  "uiMarketInstallStateStoreBadgeLabel": "Update",
   "uiExtensionCatalogControllerRemove": "Failed to remove extension: {id}",
   "@uiExtensionCatalogControllerRemove": {
     "description": "UI copy in ui/features/packages/model/ExtensionCatalogController.dart",
@@ -6152,108 +5941,7 @@
   "uiToolPkgDependencyGraphLabel2": "Version mismatch",
   "uiToolPkgDependencyGraphLabel3": "Unsatisfied",
   "uiToolPkgDependencyGraphLabel4": "Circular dependency",
-  "uiArtifactProjectNodeTreeDialogChild": "No versions available",
-  "uiArtifactPublishScreenPublish": "Please select a GitHub Release and its asset file.",
-  "uiArtifactPublishScreenPublish2": "Checking publish details",
-  "uiArtifactPublishScreenTitle": "Published",
-  "uiArtifactPublishScreenTitle2": "Initialize OperitForge",
-  "uiArtifactPublishScreenContent": "A public repository {forgeRepoName} must be created under @{publisherLogin} to store release assets.",
-  "@uiArtifactPublishScreenContent": {
-    "description": "UI copy in ui/features/packages/screens/ArtifactPublishScreen.dart",
-    "placeholders": {
-      "publisherLogin": {
-        "type": "String"
-      },
-      "forgeRepoName": {
-        "type": "String"
-      }
-    }
-  },
-  "uiArtifactPublishScreenChild": "Create & Continue",
-  "uiArtifactPublishScreenRetryMarketRegistration": "Re-registering in market",
-  "uiArtifactPublishScreenTitle3": "Publish Update",
-  "uiArtifactPublishScreenTitle4": "Publish Artifact",
-  "uiArtifactPublishScreenTitle5": "No matching local Artifact",
-  "uiArtifactPublishScreenTitle6": "No publishable local Artifact",
-  "uiArtifactPublishScreenMessage": "Publishing as an update to an existing version, but no matching local runtime package was found.",
-  "uiArtifactPublishScreenMessage2": "Install an external JS/HJSON package or ToolPkg before publishing.",
-  "uiArtifactPublishScreenLabelText": "Local Artifact",
-  "uiArtifactPublishScreenLabelText2": "API Version",
-  "uiArtifactPublishScreenChildren": "Release asset source",
-  "uiArtifactPublishScreenLabel": "Publish local plugin directly",
-  "uiArtifactPublishScreenLabel2": "Reference GitHub Release asset",
-  "uiArtifactPublishScreenLabelText3": "GitHub repository URL",
-  "uiArtifactPublishScreenLabel3": "Loading releases",
-  "uiArtifactPublishScreenLabel4": "Load releases",
-  "uiArtifactPublishScreenLabelText4": "Release asset",
-  "uiArtifactPublishScreenLabelText5": "Display name",
-  "uiArtifactPublishScreenHelperText": "When publishing based on an existing version, the name is inherited from the source version.",
-  "uiArtifactPublishScreenLabelText6": "Details",
-  "uiArtifactPublishScreenTitle7": "Allow anyone to publish new versions",
-  "uiArtifactPublishScreenSubtitle": "When enabled, signed-in users can submit new versions for this plugin.",
-  "uiArtifactPublishScreenTitle8": "Minify and obfuscate plugin scripts",
-  "uiArtifactPublishScreenSubtitle2": "When enabled, executable JavaScript is minified while remaining directly importable.",
-  "uiArtifactPublishScreenLabel5": "Retrying",
-  "uiArtifactPublishScreenLabel6": "Retry market registration",
-  "uiArtifactPublishScreenLabel7": "Publishing",
-  "uiArtifactPublishScreenLabel8": "Publish to Market",
-  "uiArtifactPublishScreenChildren2": "Publish a new version for an existing Artifact",
-  "uiArtifactPublishScreenChildren3": "Plugin name will remain {trim}",
-  "@uiArtifactPublishScreenChildren3": {
-    "description": "UI copy in ui/features/packages/screens/ArtifactPublishScreen.dart",
-    "placeholders": {
-      "trim": {
-        "type": "String"
-      }
-    }
-  },
-  "uiArtifactPublishScreenMessage3": "GitHub repository URL must use HTTPS.",
-  "uiArtifactPublishScreenMessage4": "GitHub repository URL must point to github.com.",
-  "uiArtifactPublishScreenMessage5": "GitHub repository URL must include owner and repository.",
-  "uiArtifactPublishScreenMessage6": "GitHub repository URL contains an invalid owner or repository.",
-  "uiArtifactPublishScreenMessage7": "Selected GitHub Release asset does not exist.",
-  "uiArtifactPublishScreenMessage8": "Plugin name cannot be empty",
-  "uiArtifactPublishScreenMessage9": "Summary cannot be empty",
-  "uiArtifactPublishScreenMessage10": "Details cannot be empty",
-  "uiArtifactPublishScreenMessage11": "Category cannot be empty",
-  "uiArtifactPublishScreenMessage12": "Reading GitHub account",
-  "uiArtifactPublishScreenMessage13": "Checking name and ID",
-  "uiArtifactPublishScreenMessage14": "Preparing OperitForge",
-  "uiArtifactPublishScreenMessage15": "Creating Release",
-  "uiArtifactPublishScreenMessage16": "Minifying and processing plugin scripts",
-  "uiArtifactPublishScreenMessage17": "Processing plugin assets",
-  "uiArtifactPublishScreenMessage18": "Uploading asset files",
-  "uiArtifactPublishScreenMessage19": "Verifying GitHub Release assets",
-  "uiArtifactPublishScreenMessage20": "Selected GitHub Release asset does not match the local plugin file.",
-  "uiArtifactPublishScreenMessage21": "Unknown publish asset source.",
-  "uiArtifactPublishScreenMessage22": "Registering in Market",
-  "uiArtifactPublishScreenMessage23": "Name \"{displayName}\" already exists.",
-  "@uiArtifactPublishScreenMessage23": {
-    "description": "UI copy in ui/features/packages/screens/ArtifactPublishScreen.dart",
-    "placeholders": {
-      "displayName": {
-        "type": "String"
-      }
-    }
-  },
-  "uiArtifactPublishScreenMessage24": "ID \"{runtimePackageId}\" already exists.",
-  "@uiArtifactPublishScreenMessage24": {
-    "description": "UI copy in ui/features/packages/screens/ArtifactPublishScreen.dart",
-    "placeholders": {
-      "runtimePackageId": {
-        "type": "String"
-      }
-    }
-  },
-  "uiArtifactPublishScreenMessage25": "Current package ID \"{runtimePackageId}\" cannot generate a stable Market item ID.",
-  "@uiArtifactPublishScreenMessage25": {
-    "description": "UI copy in ui/features/packages/screens/ArtifactPublishScreen.dart",
-    "placeholders": {
-      "runtimePackageId": {
-        "type": "String"
-      }
-    }
-  },
+  "extensionApiVersion": "API Version",
   "uiExtensionDetailScreenFetchDetails": "Package details unavailable: {id}",
   "@uiExtensionDetailScreenFetchDetails": {
     "description": "UI copy in ui/features/packages/screens/ExtensionDetailScreen.dart",
@@ -6427,7 +6115,6 @@
     }
   },
   "uiExtensionDetailScreenInfoItems2": "License",
-  "uiExtensionDetailScreenInfoItems3": "Market entry",
   "uiExtensionDetailScreenText8": "Built-in extensions cannot be removed, but can be disabled.",
   "uiExtensionDetailScreenManageCard": "Uninstall the custom version of {name} and restore the built-in version. Data and config will be kept.",
   "@uiExtensionDetailScreenManageCard": {
@@ -6553,175 +6240,10 @@
       }
     }
   },
-  "uiExtensionsPaneChildren6": "Get extensions from the Market, or import your own plugins, Skills, and MCP.",
+  "uiExtensionsPaneChildren6": "Install an official extension or import your own plugins, skills, and MCP servers.",
   "uiExtensionsPaneChildren7": "Try a different keyword.",
-  "uiGitHubOAuthLoginDialogChild": "GitHub Sign-In (System Browser)",
-  "uiGitHubOAuthLoginDialogChild2": "GitHub Sign-In (In-App Browser)",
-  "uiGitHubOAuthLoginDialogTooltip": "Cancel sign-in",
-  "uiGitHubOAuthLoginDialogChildren": "Opening system default browser...",
-  "uiGitHubOAuthLoginDialogChildren2": "Completing GitHub sign-in...",
-  "uiGitHubOAuthLoginDialogChildren3": "Please complete GitHub sign-in in your system default browser, then return to this window.",
-  "uiGitHubOAuthLoginDialogChildren4": "Sign-in status will sync automatically after the browser callback finishes.",
-  "uiGitHubOAuthLoginDialogTitle": "Choose GitHub sign-in method",
-  "uiGitHubOAuthLoginDialogTitle2": "System default browser",
-  "uiGitHubOAuthLoginDialogSubtitle": "Use your browser's existing GitHub session",
-  "uiGitHubOAuthLoginDialogTitle3": "In-app browser",
-  "uiGitHubOAuthLoginDialogSubtitle2": "Sign in to GitHub inside Operit",
-  "uiMarketCreatorScreenWithdraw": "Removed \"{title}\"",
-  "@uiMarketCreatorScreenWithdraw": {
-    "description": "UI copy in ui/features/packages/screens/MarketCreatorScreen.dart",
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketCreatorScreenLabel": "In review",
-  "uiMarketCreatorScreenLabel2": "Changes needed",
-  "uiMarketCreatorScreenTitle": "GitHub session expired",
-  "uiMarketCreatorScreenMessage": "The Market did not accept your saved credentials; they may have expired or been revoked. Sign in again to continue.",
-  "uiMarketCreatorScreenSubtitle": "Submissions become public after review.",
-  "uiMarketCreatorScreenTitle2": "Failed to read GitHub sign-in status",
-  "uiMarketCreatorScreenTitle3": "My publications",
-  "uiMarketCreatorScreenTitle4": "Failed to load publication history",
-  "uiMarketCreatorScreenTitle5": "No published extensions yet",
-  "uiMarketCreatorScreenMessage2": "Publish your first extension above; review progress will appear here.",
-  "uiMarketCreatorScreenText": "Owned by me",
-  "uiMarketCreatorScreenText2": "Contributed by me",
-  "uiMarketCreatorScreenTitle6": "Failed to load notifications",
-  "uiMarketCreatorScreenTitle7": "No notifications",
-  "uiMarketCreatorScreenMessage3": "Comments, replies, and review results will appear here.",
-  "uiMarketCreatorScreenLabel3": "View all {length}",
-  "@uiMarketCreatorScreenLabel3": {
-    "description": "UI copy in ui/features/packages/screens/MarketCreatorScreen.dart",
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketCreatorScreenMessage4": "Sign in with GitHub to publish",
-  "uiMarketCreatorScreenBuild": "Publish plugin or script package",
-  "uiMarketCreatorScreenBuild2": "Upload a packaged ToolPkg, script, or runtime resource",
-  "uiMarketCreatorScreenBuild3": "Publish Skill",
-  "uiMarketCreatorScreenBuild4": "Submit a GitHub repository Skill",
-  "uiMarketCreatorScreenBuild5": "Publish MCP",
-  "uiMarketCreatorScreenBuild6": "Submit a GitHub repository MCP service",
-  "uiMarketCreatorScreenBuild7": "Publish A2A",
-  "uiMarketCreatorScreenBuild8": "Submit Agent integration config and capabilities",
-  "uiMarketCreatorScreenLabel4": "New comment",
-  "uiMarketCreatorScreenLabel5": "Replied to your comment",
-  "uiMarketCreatorScreenLabel6": "Approved",
-  "uiMarketCreatorScreenLabel7": "Rejected",
-  "uiMarketCreatorScreenLabel8": "Changes requested",
-  "uiMarketCreatorScreenLabel9": "Featured",
-  "uiMarketCreatorScreenMessage5": "Just now",
-  "uiMarketCreatorScreenMessage6": "{seconds}m ago",
-  "@uiMarketCreatorScreenMessage6": {
-    "description": "UI copy in ui/features/packages/screens/MarketCreatorScreen.dart",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketCreatorScreenMessage7": "{seconds}h ago",
-  "@uiMarketCreatorScreenMessage7": {
-    "description": "UI copy in ui/features/packages/screens/MarketCreatorScreen.dart",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketCreatorScreenMessage8": "{seconds}d ago",
-  "@uiMarketCreatorScreenMessage8": {
-    "description": "UI copy in ui/features/packages/screens/MarketCreatorScreen.dart",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketCreatorScreenMessage9": "{seconds}mo ago",
-  "@uiMarketCreatorScreenMessage9": {
-    "description": "UI copy in ui/features/packages/screens/MarketCreatorScreen.dart",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketCreatorScreenMessage10": "{seconds}y ago",
-  "@uiMarketCreatorScreenMessage10": {
-    "description": "UI copy in ui/features/packages/screens/MarketCreatorScreen.dart",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketEntryDetailScreenHintText": "Edit your comment",
-  "uiMarketEntryDetailScreenTitle": "Failed to load Market entry",
-  "uiMarketEntryDetailScreenRole": "Publisher",
-  "uiMarketEntryDetailScreenLabel": "Featured",
-  "uiMarketEntryDetailScreenLabel2": "Other versions",
-  "uiMarketEntryDetailScreenLabel3": "Like",
-  "uiMarketEntryDetailScreenLabel4": "Updated",
-  "uiMarketEntryDetailScreenTitle2": "Description",
-  "uiMarketEntryDetailScreenTitle3": "What's new",
-  "uiMarketEntryDetailScreenTitle4": "Developer",
-  "uiMarketEntryDetailScreenTitle5": "Failed to load comments",
-  "uiMarketEntryDetailScreenChild": "No comments yet. Be the first to comment.",
-  "uiMarketEntryDetailScreenTitle6": "Comments & feedback",
-  "uiMarketEntryDetailScreenLabel5": "Write a comment",
-  "uiMarketEntryDetailScreenChildren": "Next page",
-  "uiMarketEntryDetailScreenLabel6": "Collapse comments",
-  "uiMarketEntryDetailScreenLabel7": "View all {commentTotal} comments",
-  "@uiMarketEntryDetailScreenLabel7": {
-    "description": "UI copy in ui/features/packages/screens/MarketEntryDetailScreen.dart",
-    "placeholders": {
-      "commentTotal": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketEntryDetailScreenMessage": "Once deleted, this comment will be removed from the public list.",
-  "uiMarketEntryDetailScreenMetadataItems": "Entry ID",
-  "uiMarketEntryDetailScreenMetadataItems2": "Format",
-  "uiMarketEntryDetailScreenMetadataItems3": "First published",
-  "uiMarketEntryDetailScreenChild2": "Reply to @{login}",
-  "@uiMarketEntryDetailScreenChild2": {
-    "description": "UI copy in ui/features/packages/screens/MarketEntryDetailScreen.dart",
-    "placeholders": {
-      "login": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketEntryDetailScreenTooltip": "Cancel reply",
-  "uiMarketEntryDetailScreenHintText2": "Share your experience",
-  "uiMarketEntryDetailScreenHintText3": "Write your reply",
-  "uiMarketEntryDetailScreenChild3": "Post",
-  "uiMarketPaneLabel": "Recommended",
-  "uiMarketPaneTitle": "Official extensions",
-  "uiMarketPaneSubtitle": "Bundled with Operit2; installable offline",
-  "uiMarketPaneTitle2": "Market temporarily unreachable",
-  "uiMarketPaneSubtitle2": "Recently published or updated community extensions",
-  "uiMarketPaneTitle3": "Top downloads",
-  "uiMarketPaneTitle4": "Most liked",
-  "uiMarketPaneSubtitle3": "Extensions with the most likes",
-  "uiMarketPaneTitle5": "Browse by category",
-  "uiMarketPaneChild": "No results for \"{trim}\" in Market",
-  "@uiMarketPaneChild": {
-    "description": "UI copy in ui/features/packages/screens/MarketPane.dart",
-    "placeholders": {
-      "trim": {
-        "type": "String"
-      }
-    }
-  },
-  "uiMarketPaneTooltip": "Creator Center",
+  "officialExtensionsTitle": "Official extensions",
+  "officialExtensionsSubtitle": "Bundled with the app and installable offline",
   "uiOfficialExtensionsScreenTitle": "Unable to load official extensions",
   "uiOfficialExtensionsScreenChild": "No official extensions available to install",
   "uiQuickPluginCreatorSetupSupportMessage": "operit_editor is not enabled; plugin creator setup is incomplete. {packageResult}",
@@ -6733,51 +6255,6 @@
       }
     }
   },
-  "uiRepoMarketPublishScreenPublish": "GitHub URL",
-  "uiRepoMarketPublishScreenPublish2": "Reference name",
-  "uiRepoMarketPublishScreenPublish3": "Install config",
-  "uiRepoMarketPublishScreenPublish4": "Version",
-  "uiRepoMarketPublishScreenPublish5": "Format version",
-  "uiRepoMarketPublishScreenContent": "Please fill in: {missing}",
-  "@uiRepoMarketPublishScreenContent": {
-    "description": "UI copy in ui/features/packages/screens/RepoMarketPublishScreen.dart",
-    "placeholders": {
-      "missing": {
-        "type": "String"
-      }
-    }
-  },
-  "uiRepoMarketPublishScreenTitle": "New version submitted",
-  "uiRepoMarketPublishScreenTitle2": "Publication submitted",
-  "uiRepoMarketPublishScreenTitle3": "Publish new {type} version",
-  "@uiRepoMarketPublishScreenTitle3": {
-    "description": "UI copy in ui/features/packages/screens/RepoMarketPublishScreen.dart",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "uiRepoMarketPublishScreenTitle4": "Publish {type}",
-  "@uiRepoMarketPublishScreenTitle4": {
-    "description": "UI copy in ui/features/packages/screens/RepoMarketPublishScreen.dart",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "uiRepoMarketPublishScreenLabelText": "Reference type",
-  "uiRepoMarketPublishScreenLabelText2": "Install config JSON",
-  "uiRepoMarketPublishScreenLabelText3": "New version",
-  "uiRepoMarketPublishScreenLabelText4": "Release notes (optional)",
-  "uiRepoMarketPublishScreenLabel": "Submitting",
-  "uiRepoMarketPublishScreenLabel2": "Submit new version",
-  "uiRepoMarketPublishScreenLabel3": "Submit publication",
-  "uiRepoMarketPublishScreenChild": "As the original publisher, you can also update the name, summary, details, category, and open collaboration setting in this submission.",
-  "uiRepoMarketPublishScreenChild2": "You are submitting a version as a contributor and cannot edit this entry's summary, details, category, or collaboration setting.",
-  "uiStoreBrowseScreenEntrySlivers": "Earlier",
-  "uiStoreBrowseScreenChild": "No items match the current filters",
   "uiToolPkgDesktopWidgetsScreenLabel": "Add to home screen",
   "uiThemeConfigurationControlSubtitle": "From defaults, current, or plugin packs",
   "uiThemeConfigurationControlApplyLabel": "Create & Use",
@@ -6786,7 +6263,6 @@
   "uiThemeGalleryComponentsBuild2": "Cursor",
   "uiThemeGalleryComponentsBuild3": "Plugin Theme Packs",
   "uiThemeGalleryComponentsBuild4": "Import .toolpkg",
-  "uiThemeGalleryComponentsBuild5": "Explore Market",
   "uiThemeGalleryComponentsBuild6": "Theme Studio ↗",
   "uiThemeGalleryComponentsChildren": "No plugin theme packs installed",
   "uiThemeLivePreviewDialogBuild": "Desktop",
@@ -6848,19 +6324,8 @@
       }
     }
   },
-  "uiSoftwareDesignCatalogScenarios3": "Package Manager / {name}",
-  "@uiSoftwareDesignCatalogScenarios3": {
-    "description": "UI copy in ui/main/design/SoftwareDesignCatalog.dart",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "uiSoftwareDesignCatalogScenarios4": "Market / Creator Center",
   "uiOperitMainScreenContent": "Press back again to exit",
   "uiOperitScreensTitle": "Extension details",
-  "uiOperitScreensTitle2": "Market details",
   "uiDataRescueAppTitle": "Operit2 Data Rescue",
   "uiDataRescueAppMessage": "Opening standalone storage maintenance session...",
   "uiDataRescueAppShowProgress": "Counting data",

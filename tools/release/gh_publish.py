@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -12,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/build_scripts"))
 from release_artifacts import file_sha256, release_version, validate_release_assets
 
-SOURCE_REPO = "AAswordman/Operit2"
-PATCH_REPO = "AAswordman/Operit2-nightly"
+SOURCE_REPO = "wuluoy-creator/Anima-Bot"
+UPSTREAM_REPO = "AAswordman/Operit2"
 
 
 # Runs gh with its current authenticated session and retains structured output.
@@ -22,33 +23,57 @@ def gh(*args: str, payload: dict | None = None) -> str:
     if payload is not None:
         command.extend(["--input", "-"])
     result = subprocess.run(command, input=json.dumps(payload) if payload is not None else None,
-                            text=True, encoding="utf-8", capture_output=True, check=False, cwd=ROOT)
+                            text=True, encoding="utf-8", capture_output=True, check=False, cwd=ROOT,
+                            env={**os.environ, "GH_HOST": "github.com"})
     if result.returncode:
         raise RuntimeError(result.stderr.strip())
     return result.stdout.strip()
 
 
-# Verifies all assets before creating a draft, then publishes the complete set atomically.
-def publish(dist: Path, repo: str, draft: bool, notes: str | None = None,
-            source_revision: str | None = None, check_only: bool = False, patch_only: bool = False) -> str:
-    version = release_version()
-    if repo == PATCH_REPO and not patch_only:
-        raise ValueError("The patch repository accepts only manifests and patches")
-    if repo != (PATCH_REPO if patch_only else SOURCE_REPO):
-        raise ValueError("Publish full installers to Operit2 and patches to Operit2-nightly")
+def staged_assets(dist: Path, with_incremental: bool = False) -> list[Path]:
     assets = sorted(path for path in dist.iterdir() if path.is_file())
-    if patch_only:
-        manifests = [path for path in assets if path.name.endswith(".update.json")
-                     and json.loads(path.read_text(encoding="utf-8"))["patches"]]
-        selected = {path.name for path in manifests}
-        for manifest in manifests:
-            selected.update(patch["assetName"] for patch in json.loads(manifest.read_text(encoding="utf-8"))["patches"])
-        assets = [path for path in assets if path.name in selected]
-    else:
-        assets = [path for path in assets if not path.name.endswith((".update.json", ".patch.gz"))]
-    if not assets:
-        raise ValueError("No staged release assets")
+    installers = [path for path in assets if not path.name.endswith((".update.json", ".patch.gz"))]
+    if not installers:
+        raise ValueError("No staged full installers")
+    if not with_incremental:
+        validate_release_assets(installers)
+        return installers
+
     validate_release_assets(assets)
+    full_names = {path.name for path in installers}
+    selected = []
+    for path in assets:
+        if path.name.endswith(".update.json"):
+            if path.name.removesuffix(".update.json") not in full_names:
+                raise ValueError(f"Incremental metadata requires its full installer: {path.name}")
+            if not json.loads(path.read_text(encoding="utf-8"))["patches"]:
+                continue
+        selected.append(path)
+    return selected
+
+
+# GitHub ignores --target if the release tag already exists.
+def require_tag_revision(repo: str, tag: str, revision: str) -> None:
+    refs = json.loads(gh("api", f"repos/{repo}/git/matching-refs/tags/{tag}"))
+    for ref in refs:
+        if ref["ref"] != f"refs/tags/{tag}":
+            continue
+        target = ref["object"]
+        if target["type"] == "tag":
+            target = json.loads(gh("api", f"repos/{repo}/git/tags/{target['sha']}"))["object"]
+        if target["type"] != "commit" or target["sha"] != revision:
+            raise ValueError(f"Existing tag {tag} does not point to source revision {revision}")
+
+
+def publish(dist: Path, repo: str, draft: bool, notes: str | None = None, *,
+            source_revision: str, check_only: bool = False, with_incremental: bool = False) -> str:
+    if repo != SOURCE_REPO:
+        raise ValueError(f"Release destination must be {SOURCE_REPO}")
+    if len(source_revision) != 40 or any(char not in "0123456789abcdef" for char in source_revision):
+        raise ValueError("Source revision must be a full Git commit SHA")
+    revision = source_revision
+    version = release_version()
+    assets = staged_assets(dist, with_incremental)
     if gh("api", f"repos/{repo}", "--jq", ".permissions.push") != "true":
         raise ValueError(f"The current gh account cannot publish to {repo}")
     releases = json.loads(gh("release", "list", "--repo", repo, "--limit", "1000", "--json", "tagName,isDraft,isPrerelease"))
@@ -57,24 +82,28 @@ def publish(dist: Path, repo: str, draft: bool, notes: str | None = None,
     prerelease = "-" in version
     if existing is not None and (not existing["isDraft"] or existing["isPrerelease"] != prerelease):
         raise ValueError("A published release is immutable; use a new release version")
-    revision = source_revision or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if len(revision) != 40 or any(char not in "0123456789abcdef" for char in revision):
-        raise ValueError("Source revision must be a full Git commit SHA")
-    description = ("Incremental patches only. Keep the exact original installer for your installed version."
-                   if patch_only else "Full installers. Incremental patches are published in Operit2-nightly.")
-    body = (f"Operit2 {version}\n\nSource: https://github.com/{SOURCE_REPO}/tree/{revision}\n\n"
-            + (notes or description))
+    require_tag_revision(repo, tag, revision)
+    source = f"https://github.com/{repo}"
+    body = (
+        f"Anima-Bot {version}\n\n"
+        f"[Corresponding source]({source}/tree/{revision}) (commit `{revision}`) and "
+        f"[build instructions]({source}/blob/{revision}/BUILDING.md).\n\n"
+        f"Based on [Operit2](https://github.com/{UPSTREAM_REPO}). "
+        f"[GNU AGPL v3.0 license]({source}/blob/{revision}/LICENSE).\n\n"
+        + (notes or "Download the full installer for your platform and architecture.")
+    )
     if check_only:
         return f"Validated {len(assets)} assets for {repo} {tag} from {revision}"
-    with tempfile.TemporaryDirectory(prefix="operit-release-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="animabot-release-") as temporary:
         notes_path = Path(temporary) / "notes.md"
         notes_path.write_text(body, encoding="utf-8")
         if existing is None:
-            gh("release", "create", tag, "--repo", repo, "--title", f"Operit2 {version}",
+            gh("release", "create", tag, "--repo", repo, "--title", f"Anima-Bot {version}",
                "--notes-file", str(notes_path), "--draft", f"--prerelease={str(prerelease).lower()}",
-               *(("--target", revision) if repo == SOURCE_REPO else ()))
+               "--target", revision)
         else:
-            gh("release", "edit", tag, "--repo", repo, "--notes-file", str(notes_path))
+            gh("release", "edit", tag, "--repo", repo, "--title", f"Anima-Bot {version}",
+               "--notes-file", str(notes_path), "--target", revision)
         for asset in assets:
             gh("release", "upload", tag, str(asset), "--repo", repo, "--clobber")
         remote = json.loads(gh("release", "view", tag, "--repo", repo, "--json", "assets"))
@@ -85,28 +114,26 @@ def publish(dist: Path, repo: str, draft: bool, notes: str | None = None,
             if published[asset.name].get("digest") != "sha256:" + file_sha256(asset):
                 raise ValueError(f"GitHub asset digest mismatch: {asset.name}")
         if not draft:
-            gh("release", "edit", tag, "--repo", repo, "--draft=false")
+            require_tag_revision(repo, tag, revision)
+            gh("release", "edit", tag, "--repo", repo, "--draft=false", "--target", revision)
     return f"https://github.com/{repo}/releases/tag/{tag}"
 
 
 # Provides a CLI entry point that also works in GitHub Actions with GH_TOKEN.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo")
+    parser.add_argument("--repo", choices=(SOURCE_REPO,), default=SOURCE_REPO)
     parser.add_argument("--dist", type=Path, default=ROOT / "tools/release/dist")
     parser.add_argument("--draft", action="store_true")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--patch-only", dest="patch_only", action="store_true", default=True,
-                      help="Publish only nonempty manifests and patches (default)")
-    mode.add_argument("--full", dest="patch_only", action="store_false",
-                      help="Explicitly publish full installers to the source repository")
+    parser.add_argument("--with-incremental", action="store_true",
+                        help="Include verified patches alongside their full installers")
     parser.add_argument("--check-only", action="store_true")
     parser.add_argument("--notes-file", type=Path)
-    parser.add_argument("--source-revision")
+    parser.add_argument("--source-revision", required=True, help="Full commit SHA used to build the assets")
     args = parser.parse_args()
     notes = args.notes_file.read_text(encoding="utf-8") if args.notes_file else None
-    repo = args.repo or (PATCH_REPO if args.patch_only else SOURCE_REPO)
-    print(publish(args.dist, repo, args.draft, notes, args.source_revision, args.check_only, args.patch_only))
+    print(publish(args.dist, args.repo, args.draft, notes, source_revision=args.source_revision,
+                  check_only=args.check_only, with_incremental=args.with_incremental))
 
 
 if __name__ == "__main__":

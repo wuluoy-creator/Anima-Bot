@@ -1208,7 +1208,6 @@ class ThemePluginShelfSection extends StatelessWidget {
     required this.thumbnails,
     required this.busy,
     required this.onImportToolPkg,
-    required this.onOpenMarket,
     this.onOpenStudio,
     required this.onApplyTemplate,
     required this.onPreviewTemplate,
@@ -1218,7 +1217,6 @@ class ThemePluginShelfSection extends StatelessWidget {
   final Map<String, ThemeTemplateThumbnail> thumbnails;
   final bool busy;
   final VoidCallback onImportToolPkg;
-  final VoidCallback? onOpenMarket;
   final VoidCallback? onOpenStudio;
   final ValueChanged<ThemeTemplateSource> onApplyTemplate;
   final ValueChanged<ThemeTemplateSource> onPreviewTemplate;
@@ -1232,7 +1230,6 @@ class ThemePluginShelfSection extends StatelessWidget {
 
     final sectionTitle = context.l10n.uiThemeGalleryComponentsBuild3;
     final importLabel = context.l10n.uiThemeGalleryComponentsBuild4;
-    final marketLabel = context.l10n.uiThemeGalleryComponentsBuild5;
     final studioLabel = context.l10n.uiThemeGalleryComponentsBuild6;
     final satin = ThemeSatinPalette.of(theme);
 
@@ -1303,20 +1300,6 @@ class ThemePluginShelfSection extends StatelessWidget {
                       radius: 8.5,
                       onTap: busy ? null : onImportToolPkg,
                     ),
-                    if (onOpenMarket != null)
-                      _UnifiedSecondaryAction(
-                        key: const ValueKey('theme-open-market'),
-                        icon: Icons.storefront_outlined,
-                        label: marketLabel,
-                        tooltip: marketLabel,
-                        fillColor: satin.primaryFill,
-                        borderColor: satin.primaryBorder,
-                        iconColor: scheme.primary,
-                        labelColor: satin.primaryLabelColor,
-                        height: 31,
-                        radius: 8.5,
-                        onTap: busy ? null : onOpenMarket,
-                      ),
                     if (onOpenStudio != null)
                       _UnifiedSecondaryAction(
                         key: const ValueKey('theme-open-web-studio'),

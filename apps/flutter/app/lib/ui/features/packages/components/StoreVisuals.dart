@@ -8,13 +8,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
-import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../../theme/OperitGlassSurface.dart';
 import '../../../theme/OperitTheme.dart';
 import '../../settings/components/SettingsControlStyles.dart';
 import 'ExtensionMotion.dart';
 
-/// Label and icon shared by catalog kinds and marketplace entry types.
+/// Label and icon for each extension catalog kind.
 class StoreKind {
   const StoreKind._({required this.id, required this.icon});
 
@@ -58,18 +57,14 @@ class StoreKind {
     a2a,
   ];
 
-  /// Resolves catalog kinds and marketplace types to one identity.
   static StoreKind of(String kind) => switch (kind) {
-    'toolpkg' || 'package' => toolpkg,
+    'toolpkg' => toolpkg,
     'script' => script,
     'skill' => skill,
     'mcp' => mcp,
     'a2a' => a2a,
     _ => throw StateError('Unsupported extension kind: $kind'),
   };
-
-  /// Marketplace type id that the market API uses for this kind.
-  String get marketType => identical(this, toolpkg) ? 'package' : id;
 }
 
 /// How much larger store text renders than its design size, never below 1.
@@ -92,31 +87,6 @@ Color storeCardColor(ColorScheme colorScheme) =>
 Color storeCardBorderColor(ColorScheme colorScheme) =>
     colorScheme.outlineVariant.withValues(alpha: 0.18);
 
-/// Gradient card that opens a page: the device space and the creator account.
-BoxDecoration storeHeroDecoration(ThemeData theme) {
-  final colorScheme = theme.colorScheme;
-  final dark = theme.brightness == Brightness.dark;
-  return BoxDecoration(
-    borderRadius: BorderRadius.circular(24),
-    border: Border.all(
-      color: colorScheme.primary.withValues(alpha: dark ? 0.16 : 0.22),
-    ),
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: <Color>[
-        Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: dark ? 0.06 : 0.10),
-          dark
-              ? colorScheme.surfaceContainerLow
-              : colorScheme.surfaceContainerLowest,
-        ),
-        colorScheme.surface.withValues(alpha: dark ? 0.6 : 0.8),
-      ],
-    ),
-  );
-}
-
 String storeScopeLabel(String scope) => switch (scope) {
   'device' => AppLocalizationContext.current.settingsUsageDeviceScopeLocal,
   'space' => AppLocalizationContext.current.settingsCategoryAccessLinksTitle,
@@ -134,43 +104,9 @@ IconData storeScopeIcon(String scope) => switch (scope) {
 String storeSourceLabel(String source) => switch (source) {
   'builtin' => AppLocalizationContext.current.uiStoreVisualsMessage2,
   'bundled' => AppLocalizationContext.current.uiStoreVisualsMessage3,
-  'market' => AppLocalizationContext.current.uiStoreVisualsMessage4,
-  'manual' => AppLocalizationContext.current.uiStoreVisualsMessage5,
+  'manual' || 'market' => AppLocalizationContext.current.uiStoreVisualsMessage5,
   _ => throw StateError('Unknown extension source: $source'),
 };
-
-/// Formats counters the way store listings show them.
-String storeCompactCount(int value) {
-  if (value >= 100000000) {
-    return AppLocalizationContext.current.uiStoreVisualsMessage6(
-      ((value / 100000000).toStringAsFixed(1)).toString(),
-    );
-  }
-  if (value >= 10000) {
-    return AppLocalizationContext.current.uiStoreVisualsMessage7(
-      ((value / 10000).toStringAsFixed(1)).toString(),
-    );
-  }
-  return '$value';
-}
-
-int marketEntryDownloads(core_proxy.MarketEntrySummary entry) {
-  return math.max(entry.downloads, entry.downloadCount);
-}
-
-int marketEntryLikes(core_proxy.MarketEntrySummary entry) {
-  return entry.reactions
-      .where((reaction) => reaction.reaction == '+1')
-      .fold<int>(0, (sum, reaction) => sum + reaction.total);
-}
-
-String marketEntryPublisher(core_proxy.MarketEntrySummary entry) {
-  final publisher = entry.publisher?.login.trim() ?? '';
-  if (publisher.isNotEmpty) {
-    return publisher;
-  }
-  return entry.author?.login.trim() ?? '';
-}
 
 /// Settings-style card that lifts on hover, sinks on press and can flash
 /// after a live change.
@@ -501,230 +437,6 @@ class StoreSectionHeader extends StatelessWidget {
   }
 }
 
-/// "查看全部" link used in section headers.
-class StoreSeeAllButton extends StatelessWidget {
-  const StoreSeeAllButton({super.key, required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton.icon(
-      onPressed: onPressed,
-      style: SettingsControlStyles.sectionTextButton(),
-      iconAlignment: IconAlignment.end,
-      icon: const Icon(Icons.chevron_right_rounded, size: 18),
-      label: Text(context.l10n.uiStoreVisualsLabel2),
-    );
-  }
-}
-
-/// Compact filter chip with an animated selected state and optional count.
-class StoreFilterChip extends StatelessWidget {
-  const StoreFilterChip({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-    this.count,
-    this.icon,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-  final int? count;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final motion = ExtensionMotion.of(context);
-    final foreground = selected
-        ? colorScheme.onSecondaryContainer
-        : colorScheme.onSurfaceVariant;
-    final count = this.count;
-    final radius = BorderRadius.circular(8);
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: AnimatedContainer(
-        duration: motion.standard,
-        curve: ExtensionMotion.enter,
-        height: 32,
-        decoration: BoxDecoration(
-          color: selected
-              ? colorScheme.secondaryContainer
-              : colorScheme.secondaryContainer.withValues(alpha: 0),
-          borderRadius: radius,
-          border: Border.all(
-            color: selected
-                ? colorScheme.secondaryContainer
-                : colorScheme.outlineVariant.withValues(alpha: 0.72),
-          ),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: radius,
-            onTap: onSelected,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (icon != null) ...<Widget>[
-                    Icon(icon, size: 16, color: foreground),
-                    const SizedBox(width: 6),
-                  ],
-                  Text(
-                    label,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: foreground,
-                      fontWeight: selected
-                          ? OperitFontWeight.bold
-                          : OperitFontWeight.medium,
-                    ),
-                  ),
-                  if (count != null) ...<Widget>[
-                    const SizedBox(width: 6),
-                    Text(
-                      '$count',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: foreground.withValues(alpha: 0.72),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Segmented switch whose selection block slides on a spring.
-///
-/// It sizes each segment to its widest label, so it can sit in a row or in
-/// the top bar title without a bounded width.
-class StoreSegmentedTabs extends StatelessWidget {
-  const StoreSegmentedTabs({
-    super.key,
-    required this.labels,
-    required this.selectedIndex,
-    required this.onSelected,
-    this.segmentWidth = 64,
-    this.height = 36,
-  });
-
-  final List<Widget> labels;
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-  final double segmentWidth;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final motion = ExtensionMotion.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final count = labels.length;
-    final width = segmentWidth * storeTextScale(context);
-    // The same tones as SettingsSegmentedSelector, with a sliding selection.
-    final selectedBackground = dark
-        ? colorScheme.primary.withValues(alpha: 0.22)
-        : colorScheme.primaryContainer.withValues(alpha: 0.70);
-    final selectedForeground = dark
-        ? colorScheme.primary
-        : colorScheme.onPrimaryContainer;
-    return Container(
-      height: height,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: dark
-            ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.40)
-            : colorScheme.surfaceContainerHigh.withValues(alpha: 0.50),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(
-            alpha: dark ? 0.30 : 0.45,
-          ),
-          width: 0.8,
-        ),
-      ),
-      child: SizedBox(
-        width: width * count,
-        child: Stack(
-          children: <Widget>[
-            AnimatedPositioned(
-              duration: motion.reduced
-                  ? Duration.zero
-                  : const Duration(milliseconds: 420),
-              curve: ExtensionMotion.spring,
-              left: width * selectedIndex,
-              top: 0,
-              bottom: 0,
-              width: width,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: selectedBackground,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-            Row(
-              children: <Widget>[
-                for (var index = 0; index < count; index += 1)
-                  SizedBox(
-                    width: width,
-                    child: Semantics(
-                      selected: index == selectedIndex,
-                      button: true,
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: () => onSelected(index),
-                          child: Center(
-                            child: AnimatedDefaultTextStyle(
-                              duration: motion.standard,
-                              style:
-                                  (theme.textTheme.labelLarge ??
-                                          const TextStyle())
-                                      .copyWith(
-                                        color: index == selectedIndex
-                                            ? selectedForeground
-                                            : colorScheme.onSurfaceVariant,
-                                        fontWeight: OperitFontWeight.bold,
-                                      ),
-                              child: IconTheme.merge(
-                                data: IconThemeData(
-                                  size: 16,
-                                  color: index == selectedIndex
-                                      ? selectedForeground
-                                      : colorScheme.onSurfaceVariant,
-                                ),
-                                child: labels[index],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Rise-in entrance played once; [animate] false shows the child at rest.
 ///
 /// It slides and scales but never fades, so glass cards keep their blur.
@@ -890,169 +602,6 @@ class StoreSkeletonBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(radius),
-      ),
-    );
-  }
-}
-
-/// Horizontal shelf that scrolls with mouse drag and shows paging arrows on hover.
-class StoreShelf extends StatefulWidget {
-  const StoreShelf({
-    super.key,
-    required this.itemCount,
-    required this.itemBuilder,
-    required this.itemWidth,
-    required this.height,
-    this.spacing = 12,
-    this.padding = const EdgeInsets.only(top: 4, bottom: 12),
-  });
-
-  final int itemCount;
-  final IndexedWidgetBuilder itemBuilder;
-  final double itemWidth;
-
-  /// Total shelf height, including [padding] that leaves room for card shadows.
-  final double height;
-  final double spacing;
-  final EdgeInsets padding;
-
-  @override
-  State<StoreShelf> createState() => _StoreShelfState();
-}
-
-class _StoreShelfState extends State<StoreShelf> {
-  final ScrollController _controller = ScrollController();
-  bool _hovered = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _page(int direction) {
-    final position = _controller.position;
-    final target =
-        (position.pixels + direction * position.viewportDimension * 0.85).clamp(
-          position.minScrollExtent,
-          position.maxScrollExtent,
-        );
-    _controller.animateTo(
-      target,
-      duration: ExtensionMotion.of(context).emphasized,
-      curve: ExtensionMotion.enter,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: SizedBox(
-        height: widget.height,
-        child: Stack(
-          children: <Widget>[
-            ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context).copyWith(
-                scrollbars: false,
-                dragDevices: <PointerDeviceKind>{
-                  PointerDeviceKind.touch,
-                  PointerDeviceKind.mouse,
-                  PointerDeviceKind.trackpad,
-                  PointerDeviceKind.stylus,
-                },
-              ),
-              child: ListView.separated(
-                controller: _controller,
-                scrollDirection: Axis.horizontal,
-                padding: widget.padding,
-                itemCount: widget.itemCount,
-                separatorBuilder: (context, index) =>
-                    SizedBox(width: widget.spacing),
-                itemBuilder: (context, index) => SizedBox(
-                  width: widget.itemWidth,
-                  child: widget.itemBuilder(context, index),
-                ),
-              ),
-            ),
-            ListenableBuilder(
-              listenable: _controller,
-              builder: (context, child) {
-                // The position attaches before its first layout; extents exist only after it.
-                final position = _controller.hasClients
-                    ? _controller.position
-                    : null;
-                final ready =
-                    position != null &&
-                    position.hasPixels &&
-                    position.hasContentDimensions;
-                final canBack =
-                    ready && position.pixels > position.minScrollExtent + 4;
-                final canForward =
-                    ready && position.pixels < position.maxScrollExtent - 4;
-                return Stack(
-                  children: <Widget>[
-                    _ShelfArrow(
-                      alignment: Alignment.centerLeft,
-                      icon: Icons.chevron_left_rounded,
-                      visible: _hovered && canBack,
-                      onPressed: () => _page(-1),
-                    ),
-                    _ShelfArrow(
-                      alignment: Alignment.centerRight,
-                      icon: Icons.chevron_right_rounded,
-                      visible: _hovered && canForward,
-                      onPressed: () => _page(1),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ShelfArrow extends StatelessWidget {
-  const _ShelfArrow({
-    required this.alignment,
-    required this.icon,
-    required this.visible,
-    required this.onPressed,
-  });
-
-  final Alignment alignment;
-  final IconData icon;
-  final bool visible;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final motion = ExtensionMotion.of(context);
-    return Positioned.fill(
-      child: Align(
-        alignment: alignment,
-        child: IgnorePointer(
-          ignoring: !visible,
-          child: AnimatedOpacity(
-            opacity: visible ? 1 : 0,
-            duration: motion.fast,
-            child: AnimatedScale(
-              scale: visible ? 1 : 0.8,
-              duration: motion.fast,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: IconButton.filledTonal(
-                  onPressed: onPressed,
-                  icon: Icon(icon),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

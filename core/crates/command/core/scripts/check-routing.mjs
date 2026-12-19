@@ -60,7 +60,7 @@ assert.ok(builtinBlock, "Core must declare one directory containing only its inh
 const builtins = [...builtinBlock[1].matchAll(/\("([a-z-]+)", BuiltinRoot::([A-Za-z]+)\)/g)]
   .map(([, name, handler]) => ({ name, handler }));
 const builtinNames = new Set(builtins.map(({ name }) => name));
-assert.equal(builtins.length, 24, "Existing command families and shared Link management must remain mounted");
+assert.equal(builtins.length, 23, "Existing command families and shared Link management must remain mounted");
 assert.equal(builtinNames.size, builtins.length, "Inherent Core directory entries must be unique");
 
 assert.match(router, /^mod catalog;$/m);
@@ -74,9 +74,11 @@ assert.match(runRoot, /RootCommandOwner::Core\(root\) =>\s*\{\s*run_core_owned_c
 assert.equal([...runRoot.matchAll(/registry\.resolve\(/g)].length, 1, "Each root invocation resolves exactly once");
 assert.match(runRoot, /if args\.is_empty\(\)\s*\{\s*return print_core_usage\(&registry, output\);/);
 assert.doesNotMatch(runRoot, /try_|\.or_else\(|\.unwrap_or|match .*\.execute|execute[^;]+\.is_err\(/);
-assert.doesNotMatch(router, /^\s*mod (people|tag|memory);$/m);
-assert.doesNotMatch(router, /(?:people|tag|memory)::run_[a-z_]+_command/);
-for (const file of ["people.rs", "tag.rs", "memory.rs"]) {
+assert.doesNotMatch(router, /^\s*mod (people|tag|memory|market);$/m);
+assert.doesNotMatch(router, /(?:people|tag|memory|market)::run_[a-z_]+_command/);
+assert.equal(builtinNames.has("market"), false);
+assert.doesNotMatch(help, /operit2 market\b/);
+for (const file of ["people.rs", "tag.rs", "memory.rs", "market.rs"]) {
   assert.equal(existsSync(new URL(`../src/commands/${file}`, import.meta.url)), false, `${file} must be physically retired, not just unmounted`);
 }
 
@@ -152,7 +154,6 @@ const coreRoutes = new Map([
   ["Plugin", /plugin::run_plugin_command\(application, registry, args, output\)\.await/],
   ["Skill", /skill::run_skill_command\(application, args, output\)/],
   ["Mcp", /mcp::run_mcp_command\(application, args, output\)/],
-  ["Market", /market::run_market_command\(application, args, output\)/],
   ["Host", /host::run_host_command\(application\.hostManager\.clone\(\), args, output\)/],
   ["Log", /log::run_log_command\(args, output\)/],
   ["LocalModels", /local_models::run_local_models_command\(application, args, output\)/],

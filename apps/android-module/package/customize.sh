@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # Deploys one shared Android artifact for the privileged Host and native Flutter windows.
-[ "$ARCH" = arm64 ] || abort "This Operit trial requires ARM64 Android."
+[ "$ARCH" = arm64 ] || abort "This Anima-Bot module requires ARM64 Android."
 MOUNT_PROVIDER=
 for candidate in /data/adb/modules/*; do
     [ -f "$candidate/module.prop" ] || continue
@@ -11,15 +11,15 @@ for candidate in /data/adb/modules/*; do
         break
     fi
 done
-[ -n "$MOUNT_PROVIDER" ] || abort "Install and enable a KernelSU mounting metamodule (for example meta-overlayfs), reboot, then install Operit."
+[ -n "$MOUNT_PROVIDER" ] || abort "Install and enable a KernelSU mounting metamodule (for example meta-overlayfs), reboot, then install Anima-Bot."
 APK=$MODPATH/payload/operit-android.apk
 [ -f "$APK" ] || abort "Missing shared Android Host APK."
-ui_print "Operit2 Android privileged Host deployment"
+ui_print "Anima-Bot Android privileged Host deployment"
 ui_print "Mount provider: ${MOUNT_PROVIDER##*/}"
 ui_print "Reboot required. No APK installation command will be executed."
 # Verify compressed inputs before expanding only the files named by the build manifest.
 (cd "$MODPATH" && sha256sum -c payload/archive.sha256) || abort "Module payload checksum mismatch."
-HOSTDIR=$MODPATH/system/app/Operit
+HOSTDIR=$MODPATH/system/app/AnimaBot
 mkdir -p "$HOSTDIR/lib/arm64" "$MODPATH/runtime/assets" || abort "Cannot prepare Host deployment directories."
 while IFS= read -r library; do
     case "$library" in lib*.so) ;; *) abort "Invalid Host library entry: $library" ;; esac
@@ -28,12 +28,12 @@ while IFS= read -r library; do
 done < "$MODPATH/payload/native-libraries.list"
 unzip -p "$APK" assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin > "$MODPATH/runtime/assets/rootfs.tar.gz" || abort "Cannot extract Host terminal environment."
 unzip -p "$APK" assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin.sha256 > "$MODPATH/runtime/assets/rootfs.tar.gz.sha256" || abort "Cannot extract Host environment checksum."
-mv "$APK" "$HOSTDIR/Operit.apk" || abort "Cannot publish Android Host APK."
+mv "$APK" "$HOSTDIR/AnimaBot.apk" || abort "Cannot publish Android Host APK."
 (cd "$MODPATH" && sha256sum -c payload/installed.sha256) || abort "Expanded Host checksum mismatch."
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm_recursive "$MODPATH/bin" 0 0 0755 0755
 set_perm_recursive "$MODPATH/system" 0 0 0755 0644 u:object_r:system_file:s0
-set_perm_recursive "$MODPATH/system/app/Operit/lib" 0 0 0755 0755 u:object_r:system_file:s0
+set_perm_recursive "$MODPATH/system/app/AnimaBot/lib" 0 0 0755 0755 u:object_r:system_file:s0
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755

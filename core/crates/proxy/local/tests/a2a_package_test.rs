@@ -7,6 +7,7 @@ use operit_host_native_common::{
 use operit_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient};
 use operit_proxy_local::LocalCoreProxy;
 use operit_runtime::core::application::OperitApplication::OperitApplication;
+use operit_store::ExtensionStore::ExtensionStore;
 
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
@@ -91,9 +92,8 @@ impl HttpHost for AgentHost {
     fn imageDelivery(&self) -> HttpImageDelivery {
         HttpImageDelivery::Bytes
     }
-    async fn executeHttpRequest(&self, request: HttpRequestData) -> HostResult<HttpResponseData> {
-        assert!(request.url.contains("/entries/"));
-        Ok(HttpResponseData {finalUrl:request.url,statusCode:200,statusMessage:"OK".into(),headers:vec![],body:serde_json::to_vec(&json!({"entriesById":{"market-agent":{"id":"market-agent","type":"a2a","title":"Market Agent","latestVersion":{"id":"v1","version":"1.0.0","installConfig":json!({"a2aAgents":{"market":{"url":"https://agent.test", "card":card()}}}).to_string()}}}})).unwrap()})
+    async fn executeHttpRequest(&self, _: HttpRequestData) -> HostResult<HttpResponseData> {
+        panic!("A2A must use asynchronous response metadata")
     }
     fn downloadFiles(
         &self,
@@ -135,7 +135,7 @@ async fn invoke(proxy: &LocalCoreProxy, operation: &str, args: Value) -> Value {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a2a_is_a_managed_package_with_resumable_tasks_and_market_ownership() {
+async fn a2a_is_a_managed_package_with_resumable_tasks_and_local_catalog_metadata() {
     tokio::task::LocalSet::new().run_until(async {
         let root = std::env::temp_dir().join(format!("operit-a2a-{}",std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         let runtime = root.join("runtime"); let workspace = root.join("workspace");
@@ -145,7 +145,7 @@ async fn a2a_is_a_managed_package_with_resumable_tasks_and_market_ownership() {
         let http = Arc::new(AgentHost::default());
         let application = OperitApplication::newWithContext(HostManager {
             fileSystemHost:Some(Arc::new(PosixFileSystemHost::new())),
-            runtimeStorageHost:Some(storage.clone()),runtimeSqliteHost:Some(storage),httpHost:Some(http.clone()),
+            runtimeStorageHost:Some(storage.clone()),runtimeSqliteHost:Some(storage.clone()),httpHost:Some(http.clone()),
             hostJavaScriptRuntimeHost:Some(Arc::new(NativeHostJavaScriptRuntimeHost::new())),
             hostRuntimeTaskSchedulerHost:Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new())),..HostManager::default()
         });
@@ -199,28 +199,27 @@ async fn a2a_is_a_managed_package_with_resumable_tasks_and_market_ownership() {
         package(&proxy,"deletePackage",json!({"packageName":"a2a.research"})).await;
         assert!(package(&proxy,"getAvailablePackages",json!({})).await.get("a2a.research").is_none());
 
-        // Marketplace installation, update tracking and scope changes use the same owner record.
-        assert_eq!(app(&proxy,"installMarketEntry",json!({"entryId":"market-agent","versionId":null})).await,"v1");
-        assert_eq!(app(&proxy,"getInstalledMarketVersions",json!({})).await["market-agent"],"v1");
-        app(&proxy,"setExtensionScope",json!({"kind":"a2a","id":"market","scope":"space"})).await;
-        let catalog = app(&proxy,"getExtensionCatalogSnapshot",json!({})).await;
-        let row = catalog["installed"].as_array().unwrap().iter().find(|entry|entry["id"] == "market" && entry["kind"] == "a2a").unwrap();
-        // Updating the market entry keeps local authorization, state and scope.
-        app(&proxy,"importA2AConfig",json!({"configJson":json!({"a2aAgents":{"market":{"url":"https://agent.test","headers":{"Authorization":"Bearer private"},"disabled":true,"card":card()}}}).to_string()})).await;
-        app(&proxy,"installMarketEntry",json!({"entryId":"market-agent","versionId":null})).await;
-        let saved = app(&proxy,"getA2AConfig",json!({"id":"market"})).await;
-        let saved: Value = serde_json::from_str(saved.as_str().unwrap()).unwrap();
-        assert_eq!(saved["headers"]["Authorization"],"Bearer private");
-        assert_eq!(saved["disabled"],true);
+        let manifest = json!({"a2aAgents":{"legacy":{"url":"https://agent.test","disabled":true,"card":card()}}});
+        assert_eq!(app(&proxy,"importA2AConfig",json!({"configJson":manifest.to_string()})).await,json!(["legacy"]));
+        let store = ExtensionStore::new(storage);
+        let mut settings = store.record("a2a", "legacy").unwrap().settings;
+        settings["marketEntryId"] = json!("legacy-agent");
+        settings["installedMarketVersionId"] = json!("v1");
+        store.setSettings("a2a", "legacy", settings).unwrap();
+        app(&proxy,"setExtensionScope",json!({"kind":"a2a","id":"legacy","scope":"space"})).await;
         package(&proxy,"loadAvailablePackages",json!({})).await;
-        assert_eq!(package(&proxy,"getAvailablePackages",json!({})).await["a2a.market"]["category"],"A2A");
-        assert!(!package(&proxy,"getEnabledPackageNames",json!({})).await.as_array().unwrap().contains(&json!("a2a.market")));
-        assert_eq!(app(&proxy,"getExtensionScopes",json!({"kind":"a2a"})).await["market"],"space");
-
-        assert_eq!(row["source"],"market"); assert_eq!(row["marketEntryId"],"market-agent");
+        assert_eq!(package(&proxy,"getAvailablePackages",json!({})).await["a2a.legacy"]["category"],"A2A");
+        assert!(!package(&proxy,"getEnabledPackageNames",json!({})).await.as_array().unwrap().contains(&json!("a2a.legacy")));
+        let catalog = app(&proxy,"getExtensionCatalogSnapshot",json!({})).await;
+        let row = catalog["installed"].as_array().unwrap().iter().find(|entry|entry["id"] == "legacy" && entry["kind"] == "a2a").unwrap();
+        assert_eq!(row["source"],"market");
+        assert_eq!(row["marketEntryId"],"legacy-agent");
+        assert_eq!(row["installedMarketVersionId"],"v1");
+        assert_eq!(row["updateState"],"noSource");
         assert_eq!(row["scope"],"space");
-        app(&proxy,"deleteA2A",json!({"id":"market"})).await;
-        assert!(app(&proxy,"getInstalledMarketVersions",json!({})).await.get("market-agent").is_none());
+        app(&proxy,"deleteA2A",json!({"id":"legacy"})).await;
+        let catalog = app(&proxy,"getExtensionCatalogSnapshot",json!({})).await;
+        assert!(!catalog["installed"].as_array().unwrap().iter().any(|entry|entry["id"] == "legacy" && entry["kind"] == "a2a"));
         drop(proxy);
         std::fs::remove_dir_all(root).unwrap();
     }).await;

@@ -92,6 +92,10 @@ class PluginPackageSyncTests(unittest.TestCase):
                 with SYNC._android_service("phone") as service:
                     self.assertEqual(service, "http://127.0.0.1:4321/test/")
                     raise RuntimeError("interrupted")
+            self.assertEqual(adb.call_args_list[0].args[0], [
+                "adb", "-s", "phone", "shell", "am", "start", "-W", "-n", "com.animabot.debug/app.operit.MainActivity",
+            ])
+            self.assertEqual(adb.call_args_list[1].args[0], ["adb", "-s", "phone", "shell", "pidof", "com.animabot.debug"])
             self.assertEqual(adb.call_args.args[0], ["adb", "-s", "phone", "forward", "--remove", "tcp:4321"])
 
     # Separate lockfiles must not overwrite unhashed cdylib dependencies in the product cache.

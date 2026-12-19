@@ -1,16 +1,18 @@
-<h1 align="center"><img src="docs/assets/operit-logo.svg" width="64" alt="Operit logo" valign="middle"> Operit2</h1>
+<h1 align="center"><img src="docs/assets/anima-bot.png" width="420" alt="Anima-Bot"></h1>
 <p align="center"><a href="README.md">English</a> · <a href="README-zh.md">简体中文</a></p>
 <p align="center"><sub>An Agent core that connects your device space.</sub></p>
-<p align="center"><strong>Preview Release</strong> · <a href="docs/Operit2-Technical-Whitepaper.pdf">Read the technical whitepaper</a></p>
-<p align="center"><a href="https://x.com/OperitAI"><img src="https://img.shields.io/badge/X-%40OperitAI-black?logo=x" alt="X"></a> <a href="https://discord.gg/sWWErVxpD7"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a></p>
+<p align="center"><strong>Preview Release</strong> · <a href="docs/Operit2-Technical-Whitepaper.pdf">Read the upstream Operit2 technical whitepaper</a></p>
+<p align="center">Upstream community: <a href="https://x.com/OperitAI"><img src="https://img.shields.io/badge/X-%40OperitAI-black?logo=x" alt="X"></a> <a href="https://discord.gg/sWWErVxpD7"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a></p>
 
 <p align="center">
   <img src="docs/assets/operit-device-space-concept-v7-en.png" alt="Operit2 device space concept" width="100%">
 </p>
 
-Operit2 is an open-source, cross-device Agent project for personal users. It aims to let phones, desktops, and cloud devices each play to their strengths, so conversations, tasks, and context can continue across a personal device space.
+Anima-Bot is an independent derivative of [Operit2](https://github.com/AAswordman/Operit2), building on its open-source, cross-device Agent foundation for personal users. Source code is available in the [Anima-Bot repository](https://github.com/wuluoy-creator/Anima-Bot).
 
-The project grew out of Operit's Android Agent practice and is currently refining multi-device synchronization, cross-device execution, and recovery experiences. The project's original motivation, engineering architecture, and long-term direction are described in the [Operit2 technical whitepaper](docs/Operit2-Technical-Whitepaper.pdf).
+The upstream project was developed by AAswordman and the Operit2 contributors. Existing copyright, attribution, license, and no-warranty notices are retained. This fork is based on upstream commit `47bbc9c5be94d4f203f6c562247774c9fc2db366`; on **2026-12-19**, this fork updated its branding, licensing notices, Android installation IDs, release source, user agreement, announcements, and extension management.
+
+The upstream project grew out of Operit's Android Agent practice. The capabilities and architecture described below reflect that engineering foundation; the concept illustrations and [Operit2 technical whitepaper](docs/Operit2-Technical-Whitepaper.pdf) are upstream materials.
 
 > During the preview stage, the underlying structure, data formats, plugin contracts, and cross-device workflows may still undergo breaking changes.
 
@@ -55,13 +57,13 @@ Use the actual output of `operit2 --help` and `operit2 cli` as the source of tru
 
 ### Plugins, Skill, ToolPkg, and MCP
 
-Operit2's extension surface has gradually been abstracted from a "built-in tool collection" into manageable runtimes and SDKs:
+Anima-Bot's extension surface has gradually been abstracted from a "built-in tool collection" into manageable runtimes and SDKs:
 
 - Write Packages and ToolPkgs in JavaScript/TypeScript;
 - Build tools and UIs with the JavaScript bridge, Wasm runtime, and Compose DSL;
 - Use Skills to provide importable workflows and knowledge resources with controllable visibility;
 - Connect to MCP servers and manage MCP configurations, tools, and local MCP processes;
-- Use the plugin marketplace and package-manager commands to install, enable, disable, inspect, and execute extensions;
+- Manage bundled extensions and manually import, enable, disable, inspect, and run local extensions;
 - Use the Rust SDK, TypeScript declarations, and codegen as plugin development entry points; these interfaces are still evolving.
 
 Going forward, runtime, Host capabilities, permissions, compatibility versions, and state-scope declarations will be further refined so that extensions can run or continue on compatible nodes. For now, validate plugins and their dependencies on the target platform; cross-device portability remains a major development focus.
@@ -78,7 +80,7 @@ frontend and publishes it to `gh-pages`; see [`apps/flutter/app/web/README.md`](
 
 ### Data Backup and Migration
 
-Operit2 treats migration as part of personal-device continuity. The CLI already provides entry points for identity, storage paths, snapshot export/restore, backup inspection, and Operit v1 snapshot inspection:
+Anima-Bot treats migration as part of personal-device continuity. The CLI already provides entry points for identity, storage paths, snapshot export/restore, backup inspection, and Operit v1 snapshot inspection:
 
 ```powershell
 operit2 cli identity list
@@ -107,7 +109,7 @@ The repository contains Host adaptation paths for multiple platforms, but "can b
 
 ## User Control and Security Boundaries
 
-Operit2 uses a capability model that tightens layer by layer from the outside in:
+Anima-Bot uses a capability model that tightens layer by layer from the outside in:
 
 ```text
 0. App Runtime Sandbox
@@ -198,6 +200,8 @@ fvm flutter run -d windows
 
 `windows` is only an example device name. Android, Linux, macOS, iOS, OpenHarmony, and browser modes each require their own platform toolchains, and their Host capabilities are not identical.
 
+On Android, the application ID is `com.animabot` (`com.animabot.debug` for debug builds, `com.animabot.module` for the [module edition](apps/android-module/README.md)). The embedded accessibility companion uses `com.animabot.accessibility` or `com.animabot.accessibility.debug`. These are separate installations from Operit2: app-private data and Android permissions do not transfer automatically. Export a backup before attempting to migrate data, and grant permissions again in the new app as needed.
+
 ### Web Access Development
 
 ```powershell
@@ -213,7 +217,7 @@ apps/
 ├── cli/                 Rust CLI/TUI entry point
 ├── pb_sbc01_h3/         PB_SBC01_H3 hardware control entry point
 ├── flutter/app/         Flutter App entry point
-├── flutter/app/web/     Standard Flutter Web frontend for web.operit.app
+├── flutter/app/web/     Standard Flutter Web frontend
 └── server/              Reserved directory for the Server form
 
 core/
@@ -229,6 +233,8 @@ docs/                    Architecture and design principles
 
 ## Documentation
 
+- [Project announcements](announcements/latest.json): increment `version` when updating an announcement; set `enabled: false` to pause it.
+- [User agreement and privacy policy (Chinese)](docs/privacy-policy-zh.md)
 - [Build and release](BUILDING.md)
 - [Contributing guide](CONTRIBUTING.md)
 - [Core crate boundaries](core/CRATE_BOUNDARIES.md)
@@ -246,7 +252,7 @@ Architecture documents that are marked as a "target", "plan", or "direction of e
 
 ## Contributing
 
-Operit2 is still a long-term engineering project. We welcome code, documentation, tests, platform Hosts, plugins, Skills, MCP integrations, and real-world usage feedback.
+Anima-Bot welcomes code, documentation, tests, platform Hosts, plugins, Skills, MCP integrations, and real-world usage feedback.
 
 If you modify cross-device capabilities, try to preserve these three boundaries:
 
@@ -254,12 +260,16 @@ If you modify cross-device capabilities, try to preserve these three boundaries:
 2. Users must be able to understand the synchronization scope and data ownership;
 3. Features may evolve, but the continuity of the user's tasks and recoverable records must not be silently lost.
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before getting started. For changes involving protocols, persistence, Binding, Host capabilities, or plugin contracts, also update the corresponding architecture documentation and tests.
+For changes involving protocols, persistence, Binding, Host capabilities, or plugin contracts, update the corresponding architecture documentation and tests.
 
-Contributors must sign the [`Contributor License Agreement (CLA)`](CLA.md) using the process described there. You retain copyright and grant the maintainer rights to sublicense your contributions under open-source or proprietary commercial licenses. The CLA also covers patent licensing and transfer of the granted rights to a future project operator. Earlier contributions require explicit consent to be covered by the CLA.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CLA.md`](CLA.md) retain the upstream text. The CLA's grantee and signing process belong to upstream Operit2; follow its requirements when contributing upstream. Anima-Bot uses and modifies upstream code under the licenses supplied with that code.
 
-See the [contributors page](https://github.com/AAswordman/Operit2/graphs/contributors) for the current list of contributors.
+See the [upstream contributors page](https://github.com/AAswordman/Operit2/graphs/contributors) for Operit2's contributors.
 
 ## License
 
-The [`LICENSE`](LICENSE) in the repository root is currently the GNU Affero General Public License v3.0 (AGPL-3.0). Specific crates, plugins, ToolPkgs, Web bundles, vendored code, and third-party dependencies may carry their own licenses or metadata; check the declarations in the relevant component directory before using, distributing, or modifying a specific component.
+Anima-Bot as a whole is a derivative work licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), provided in the root [`LICENSE`](LICENSE). The upstream project is [Operit2](https://github.com/AAswordman/Operit2); its existing copyright, attribution, license, and no-warranty notices are retained.
+
+Conveying modified versions requires prominent notices of the changes and relevant dates under sections 4 and 5. When conveying APKs, installers, or other binaries, provide the complete Corresponding Source for that version, including the scripts needed to build and install it, as required by section 6. For network downloads, give equivalent access to the Corresponding Source at no extra charge and provide clear directions alongside the binary download. When users interact with a modified version remotely over a network, prominently offer them free access to its Corresponding Source as required by section 13. A link to upstream source or a moving default branch alone does not provide the Corresponding Source of a modified release.
+
+Specific crates, plugins, ToolPkgs, Web bundles, vendored code, and third-party dependencies may carry their own licenses or metadata; check the declarations in the relevant component directory before using, distributing, or modifying a specific component.

@@ -82,7 +82,7 @@ internal class AndroidUiAutomation(
         override fun onBindingDied(name: ComponentName) { service = null; ready.countDown() }
     }
 
-    /** Connects to the Operit2 companion and checks its explicit wire version. */
+    /** Connects to the accessibility companion and checks its explicit wire version. */
     private fun requireProvider(): IUiAutomationProvider {
         val binding = synchronized(lock) {
             check(!released) { "UI automation owner has been released" }
@@ -98,11 +98,11 @@ internal class AndroidUiAutomation(
             pending
         }
         try {
-            check(binding.ready.await(5, TimeUnit.SECONDS)) { "Operit2 Accessibility connection timed out" }
+            check(binding.ready.await(5, TimeUnit.SECONDS)) { "Anima-Bot Accessibility connection timed out" }
             return synchronized(lock) {
                 check(!released && connection === binding) { "UI automation owner has been released" }
-                val service = binding.service ?: error("Operit2 Accessibility rejected the connection")
-                check(service.protocolVersion == 4) { "Update Operit2 Accessibility through the UI automation grant action" }
+                val service = binding.service ?: error("Anima-Bot Accessibility rejected the connection")
+                check(service.protocolVersion == 4) { "Update Anima-Bot Accessibility through the UI automation grant action" }
                 service
             }
         } catch (error: Exception) {
@@ -388,7 +388,7 @@ internal class AndroidUiAutomation(
     /** Reads a response from a specific binding without reconnecting mid-operation. */
     private fun readResponse(provider: IUiAutomationProvider, request: JSONObject): JSONObject {
         val descriptor = provider.execute(request.toString())
-            ?: error("Operit2 Accessibility returned no response stream")
+            ?: error("Anima-Bot Accessibility returned no response stream")
         val response = ParcelFileDescriptor.AutoCloseInputStream(descriptor).bufferedReader(Charsets.UTF_8)
             .use { JSONObject(it.readText()) }
         check(response.getBoolean("success")) { response.getString("error") }

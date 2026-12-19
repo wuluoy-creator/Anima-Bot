@@ -1,16 +1,18 @@
-<h1 align="center"><img src="docs/assets/operit-logo.svg" width="64" alt="Operit logo" valign="middle"> Operit2</h1>
+<h1 align="center"><img src="docs/assets/anima-bot.png" width="420" alt="Anima-Bot"></h1>
 <p align="center"><a href="README.md">English</a> · <a href="README-zh.md">简体中文</a></p>
 <p align="center"><sub>一个 Agent 核心，连接你的设备空间。</sub></p>
-<p align="center"><strong>预览版本</strong> · <a href="docs/Operit2技术白皮书.pdf">阅读技术白皮书</a></p>
-<p align="center"><a href="https://x.com/OperitAI"><img src="https://img.shields.io/badge/X-%40OperitAI-black?logo=x" alt="X"></a> <a href="https://discord.gg/sWWErVxpD7"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a></p>
+<p align="center"><strong>预览版本</strong> · <a href="docs/Operit2技术白皮书.pdf">阅读上游 Operit2 技术白皮书</a></p>
+<p align="center">上游社区：<a href="https://x.com/OperitAI"><img src="https://img.shields.io/badge/X-%40OperitAI-black?logo=x" alt="X"></a> <a href="https://discord.gg/sWWErVxpD7"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a></p>
 
 <p align="center">
   <img src="docs/assets/operit-device-space-concept-v7.png" alt="Operit2 设备空间概念图" width="100%">
 </p>
 
-Operit2 是面向个人用户的开源跨设备 Agent 项目。它希望让手机、桌面和云端设备各展所长，让对话、任务与上下文在个人设备空间中延续。
+Anima-Bot 是基于 [Operit2](https://github.com/AAswordman/Operit2) 开发的独立衍生项目，继承其面向个人用户的开源跨设备 Agent 基础。项目源码见 [Anima-Bot 仓库](https://github.com/wuluoy-creator/Anima-Bot)。
 
-项目源于 Operit 的 Android Agent 实践，目前正打磨多端同步、跨设备执行和恢复体验。项目初衷、工程架构与长期方向见 [Operit2 技术白皮书](docs/Operit2技术白皮书.pdf)。
+上游由 AAswordman 及 Operit2 贡献者开发，原有版权、署名、许可证及无担保声明予以保留。本分支基于上游提交 `47bbc9c5be94d4f203f6c562247774c9fc2db366`，于 **2026-12-19** 更新了项目品牌、上游与许可声明、Android 安装包名、发布源、用户协议、公告和扩展管理。
+
+上游源于 Operit 的 Android Agent 实践。下方能力与架构说明沿用这一工程基础；概念图和 [Operit2 技术白皮书](docs/Operit2技术白皮书.pdf) 为上游资料。
 
 > 预览阶段，底层结构、数据格式、插件契约和跨设备流程仍可能发生破坏性更新。
 
@@ -55,13 +57,13 @@ operit2 cli link space show
 
 ### 插件、Skill、ToolPkg 和 MCP
 
-Operit2 的扩展面已经从“内置工具集合”逐步抽象为可管理的运行时与 SDK：
+Anima-Bot 的扩展面已经从“内置工具集合”逐步抽象为可管理的运行时与 SDK：
 
 - 使用 JavaScript/TypeScript 编写 Package 和 ToolPkg；
 - 使用 JavaScript bridge、Wasm runtime 和 Compose DSL 构建工具与界面；
 - 使用 Skill 提供可导入、可见性可控的工作流和知识资源；
 - 连接 MCP server，管理 MCP 配置、工具和本地 MCP 进程；
-- 使用插件市场和包管理命令安装、启用、停用、查看和执行扩展；
+- 管理随应用提供的扩展，并手动导入、启用、停用、查看和执行本地扩展；
 - 通过 Rust SDK、TypeScript 声明和 codegen 提供插件开发入口，接口仍在演进。
 
 后续将进一步完善运行时、Host 能力、权限、兼容版本和状态范围的声明，让扩展能在兼容节点上执行或接续。当前请按目标平台验证插件及其依赖，跨设备可移植性仍是重点建设方向。
@@ -78,7 +80,7 @@ Web Access 让浏览器访问一个已运行的 CoreNode；打开页面不会自
 
 ### 数据备份与迁移
 
-Operit2 把迁移视为个人设备连续性的一部分。CLI 已提供身份、存储路径、快照导出/恢复、备份检查以及 Operit 一代快照检查入口：
+Anima-Bot 把迁移视为个人设备连续性的一部分。CLI 已提供身份、存储路径、快照导出/恢复、备份检查以及 Operit 一代快照检查入口：
 
 ```powershell
 operit2 cli identity list
@@ -107,7 +109,7 @@ operit2 cli backup restore <snapshot.zip>
 
 ## 用户控制与安全边界
 
-Operit2 采用从外到内逐层收紧的能力模型：
+Anima-Bot 采用从外到内逐层收紧的能力模型：
 
 ```text
 0. App Runtime Sandbox
@@ -194,6 +196,8 @@ fvm flutter run -d windows
 
 `windows` 只是示例设备名。Android、Linux、macOS、iOS、OpenHarmony 和浏览器模式需要各自的平台工具链，且 Host 能力并不相同。
 
+Android 正式包名为 `com.animabot`，调试版为 `com.animabot.debug`，[模块版](apps/android-module/README.md)为 `com.animabot.module`。内置无障碍辅助应用使用 `com.animabot.accessibility` 或 `com.animabot.accessibility.debug`。这些包与 Operit2 各自安装，应用私有数据和系统授权不会自动迁移。如需转移数据，请先导出备份，并在新应用中按需重新授权。
+
 ### Web Access 开发
 
 本地 Flutter Web 开发需要两个终端：
@@ -215,7 +219,7 @@ apps/
 ├── cli/                 Rust CLI/TUI 入口
 ├── pb_sbc01_h3/         PB_SBC01_H3 硬件主控入口
 ├── flutter/app/         Flutter App 入口
-├── flutter/app/web/     web.operit.app 的标准 Flutter Web 前端
+├── flutter/app/web/     标准 Flutter Web 前端
 └── server/              Server 形态预留目录
 
 core/
@@ -231,6 +235,8 @@ docs/                    架构设计与理论模型
 
 ## 文档入口
 
+- [项目公告](announcements/latest.json)：修改公告后递增 `version`，设 `enabled: false` 可暂停展示。
+- [用户协议与隐私政策](docs/privacy-policy-zh.md)
 - [构建与发布](BUILDING.md)
 - [贡献指南](CONTRIBUTING.md)
 - [Core crate 边界](core/CRATE_BOUNDARIES.md)
@@ -248,7 +254,7 @@ docs/                    架构设计与理论模型
 
 ## 参与贡献
 
-Operit2 仍然是一项长期工程。我们欢迎代码、文档、测试、平台 Host、插件、Skill、MCP 集成和真实使用反馈。
+Anima-Bot 欢迎代码、文档、测试、平台 Host、插件、Skill、MCP 集成和真实使用反馈。
 
 如果你要修改跨设备能力，请尽量守住三条边界：
 
@@ -256,10 +262,14 @@ Operit2 仍然是一项长期工程。我们欢迎代码、文档、测试、平
 2. 同步范围和数据归属必须能够被用户理解；
 3. 功能可以演进，但不能静默丢失用户的任务连续性和可恢复记录。
 
-开始前请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。涉及协议、持久化、Binding、Host capability 或插件契约的改动，也请同步更新对应架构文档和测试。
+涉及协议、持久化、Binding、Host capability 或插件契约的改动，请同步更新对应架构文档和测试。
 
-贡献者须按 [`贡献者许可协议（CLA）`](CLA.md) 中的流程完成签署。贡献者保留版权，并授予维护者按开源或专有商业许可证再许可贡献的权利；协议同时约定专利许可及未来项目运营主体承接授权的安排。历史贡献需要相应权利人明确同意后才纳入 CLA。
+[`CONTRIBUTING.md`](CONTRIBUTING.md) 和 [`CLA.md`](CLA.md) 保留上游原文。其中 CLA 的授权对象及签署流程属于 Operit2 上游；向上游提交贡献时请遵循其要求。Anima-Bot 对上游代码的使用和修改遵循随代码提供的许可证。
 
 ## 许可证
 
-仓库根目录的 [`LICENSE`](LICENSE) 当前为 GNU Affero General Public License v3.0（AGPL-3.0）。具体 crate、插件、ToolPkg、Web bundle、vendored 代码和第三方依赖可能附带自己的许可证或元数据；使用、分发或修改具体组件前，请同时核对该组件目录中的声明。
+Anima-Bot 的整体衍生作品遵循仓库根目录 [`LICENSE`](LICENSE) 中的 GNU Affero General Public License v3.0（AGPL-3.0）。上游项目为 [Operit2](https://github.com/AAswordman/Operit2)，原有版权、署名、许可及无担保声明继续保留。
+
+分发修改版时，应显著说明修改及日期，并遵循 AGPL-3.0 第 4、5 条。分发 APK、安装包或其他二进制时，应按第 6 条提供与该版本对应的完整源码，包括构建和安装所需的脚本；通过网络提供下载时，应在下载处说明如何获取对应源码，且不得另收源码费用。部署修改版供用户通过网络远程交互时，应按第 13 条显著向这些用户提供免费获取对应源码的入口。仅链接上游源码或变动中的默认分支不能替代修改版的对应源码。
+
+具体 crate、插件、ToolPkg、Web bundle、vendored 代码和第三方依赖可能附带自己的许可证或元数据；使用、分发或修改具体组件前，请同时核对该组件目录中的声明。

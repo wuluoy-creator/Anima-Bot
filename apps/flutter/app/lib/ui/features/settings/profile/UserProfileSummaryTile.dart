@@ -1,13 +1,8 @@
 // ignore_for_file: file_names
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
-import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
-import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../../../core/runtime/RuntimeBootstrapManager.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import '../../../theme/OperitGlassSurface.dart';
@@ -18,44 +13,21 @@ class UserProfileSummaryTile extends StatefulWidget {
   const UserProfileSummaryTile({
     super.key,
     required this.selected,
-    required this.revision,
     required this.onTap,
   });
 
   final bool selected;
-  final int revision;
   final VoidCallback onTap;
 
-  /// Creates state that observes identity metadata and GitHub account status.
   @override
   State<UserProfileSummaryTile> createState() => _UserProfileSummaryTileState();
 }
 
 class _UserProfileSummaryTileState extends State<UserProfileSummaryTile> {
-  final GeneratedCoreProxyClients _clients = const GeneratedCoreProxyClients(
-    ProxyCoreRuntimeBridge(),
-  );
-
-  bool _loadingGitHub = true;
-  bool _loggedIn = false;
-  core_proxy.CoreDataPreferencesGitHubAuthPreferencesGitHubUser? _githubUser;
-  Object? _githubError;
-
-  /// Starts identity observation and loads the current GitHub session.
   @override
   void initState() {
     super.initState();
     RuntimeBootstrapManager.instance.addListener(_handleIdentityChanged);
-    unawaited(_loadGitHubState());
-  }
-
-  /// Reloads GitHub state after the profile page reports a mutation.
-  @override
-  void didUpdateWidget(covariant UserProfileSummaryTile oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.revision != widget.revision) {
-      unawaited(_loadGitHubState());
-    }
   }
 
   /// Stops observing bootstrap identity metadata.
@@ -103,28 +75,14 @@ class _UserProfileSummaryTileState extends State<UserProfileSummaryTile> {
                 UserProfileAvatar(storagePath: avatarUri, size: 48),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        profileName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: foreground,
-                          fontWeight: OperitFontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _githubStatus(l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: foreground.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    profileName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: foreground,
+                      fontWeight: OperitFontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -142,58 +100,6 @@ class _UserProfileSummaryTileState extends State<UserProfileSummaryTile> {
     if (mounted) {
       setState(() {});
     }
-  }
-
-  /// Loads the exact GitHub session status from Core preferences.
-  Future<void> _loadGitHubState() async {
-    if (mounted) {
-      setState(() {
-        _loadingGitHub = true;
-        _githubError = null;
-      });
-    }
-    try {
-      final auth = _clients.preferencesGitHubAuthPreferences;
-      var loggedIn = await auth.isLoggedIn();
-      final user = await auth.getCurrentUserInfo();
-      if (loggedIn && user == null) {
-        // An interrupted legacy login can leave a session without its profile.
-        // Clear it so the summary falls back to the logged-out state.
-        await auth.logout();
-        loggedIn = false;
-      }
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _loggedIn = loggedIn;
-        _githubUser = user;
-        _loadingGitHub = false;
-      });
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _githubError = error;
-        _loadingGitHub = false;
-      });
-    }
-  }
-
-  /// Formats the GitHub status displayed below the profile name.
-  String _githubStatus(AppLocalizations l10n) {
-    if (_loadingGitHub) {
-      return l10n.settingsUserProfileGitHubLoading;
-    }
-    final error = _githubError;
-    if (error != null) {
-      return l10n.settingsUserProfileGitHubStatusError(error.toString());
-    }
-    if (!_loggedIn) {
-      return l10n.settingsUserProfileNotLoggedIn;
-    }
-    return l10n.settingsUserProfileGitHubAccount(_githubUser!.login);
   }
 }
 

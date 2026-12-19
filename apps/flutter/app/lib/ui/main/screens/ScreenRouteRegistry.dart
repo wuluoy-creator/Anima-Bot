@@ -3,8 +3,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
-import '../../features/packages/components/PackageTab.dart';
-import '../../features/packages/market/MarketStatsSupport.dart';
 import '../../features/settings/models/SettingsModels.dart';
 import '../navigation/AppNavigationModels.dart';
 import 'OperitScreens.dart';
@@ -35,31 +33,16 @@ class ScreenRouteRegistry {
 
   static const OperitScreen aiChat = AiChatScreenRoute();
   static const OperitScreen packageManager = PackageManagerScreenRoute();
-  static const OperitScreen market = MarketScreenRoute();
   static const OperitScreen settings = SettingsScreenRoute();
-  static const OperitScreen marketCreator = MarketCreatorScreenRoute();
   static final List<_HostScreenDefinition> _hostEntryDefinitions =
       <_HostScreenDefinition>[
         const _HostScreenDefinition(screen: aiChat),
-        _HostScreenDefinition(
-          screen: packageManager,
-          factory: _buildPackageManagerScreen,
-        ),
-        _HostScreenDefinition(screen: market, factory: _buildMarketScreen),
+        const _HostScreenDefinition(screen: packageManager),
         _HostScreenDefinition(screen: settings, factory: _buildSettingsScreen),
-        const _HostScreenDefinition(screen: marketCreator),
         const _HostScreenDefinition(screen: OfficialExtensionsScreenRoute()),
         _HostScreenDefinition.parameterized(
           prototype: const ExtensionDetailScreenRoute(kind: '', id: ''),
           factory: _buildExtensionDetailScreen,
-        ),
-        _HostScreenDefinition.parameterized(
-          prototype: const MarketEntryDetailScreenRoute(entryId: ''),
-          factory: _buildMarketEntryDetailScreen,
-        ),
-        _HostScreenDefinition.parameterized(
-          prototype: const MarketBrowseScreenRoute(heading: ''),
-          factory: _buildMarketBrowseScreen,
         ),
       ];
 
@@ -92,14 +75,6 @@ class ScreenRouteRegistry {
         title: l10n.packageManager,
         icon: Icons.extension_outlined,
         order: 20,
-      ),
-      NavigationEntrySpec(
-        entryId: 'main.market',
-        routeId: routeIdOf(market),
-        surface: NavigationSurface.mainSidebarAi,
-        title: l10n.market,
-        icon: Icons.store_outlined,
-        order: 30,
       ),
       NavigationEntrySpec(
         entryId: 'main.settings',
@@ -174,42 +149,6 @@ class ScreenRouteRegistry {
     return 'native.${_camelToSnakeCase(typeName)}';
   }
 
-  static OperitScreen _buildPackageManagerScreen(Map<String, Object?> args) {
-    final initialTab = args['initialTab'];
-    if (initialTab == null) {
-      return const PackageManagerScreenRoute();
-    }
-    if (initialTab is! String) {
-      throw StateError('Invalid PackageManager.initialTab: $initialTab');
-    }
-    // Older links selected a kind or the removed device tab.
-    final compatibleTab = switch (initialTab) {
-      'plugins' || 'packages' || 'skills' || 'mcp' || 'devices' => 'extensions',
-      _ => initialTab,
-    };
-    return PackageManagerScreenRoute(
-      initialTab: _enumByName(PackageTab.values, compatibleTab),
-    );
-  }
-
-  /// Maps the released standalone market's arguments onto the extension center.
-  static OperitScreen _buildMarketScreen(Map<String, Object?> args) {
-    final categoryId = _optionalString(args, 'categoryId');
-    if (categoryId != null) {
-      final categoryName = _optionalString(args, 'categoryName');
-      return MarketBrowseScreenRoute(
-        heading: categoryName ?? categoryId,
-        categoryId: categoryId,
-      );
-    }
-    final initialTab = _optionalString(args, 'initialTab');
-    return switch (initialTab) {
-      null || 'all' || 'categories' => const MarketScreenRoute(),
-      'mine' => const MarketCreatorScreenRoute(),
-      _ => throw StateError('Unknown Market.initialTab: $initialTab'),
-    };
-  }
-
   static OperitScreen _buildExtensionDetailScreen(Map<String, Object?> args) {
     return ExtensionDetailScreenRoute(
       kind: _requiredString(args, 'kind'),
@@ -217,37 +156,8 @@ class ScreenRouteRegistry {
     );
   }
 
-  static OperitScreen _buildMarketEntryDetailScreen(Map<String, Object?> args) {
-    return MarketEntryDetailScreenRoute(
-      entryId: _requiredString(args, 'entryId'),
-    );
-  }
-
-  static OperitScreen _buildMarketBrowseScreen(Map<String, Object?> args) {
-    final sort = _optionalString(args, 'sort');
-    return MarketBrowseScreenRoute(
-      heading: _requiredString(args, 'heading'),
-      type: _optionalString(args, 'type'),
-      categoryId: _optionalString(args, 'categoryId'),
-      sort: sort == null
-          ? MarketSortOption.updated
-          : _enumByName(MarketSortOption.values, sort),
-    );
-  }
-
   static String _requiredString(Map<String, Object?> args, String key) {
     final value = args[key];
-    if (value is! String || value.trim().isEmpty) {
-      throw StateError('Route argument $key must be a non-empty string');
-    }
-    return value;
-  }
-
-  static String? _optionalString(Map<String, Object?> args, String key) {
-    final value = args[key];
-    if (value == null) {
-      return null;
-    }
     if (value is! String || value.trim().isEmpty) {
       throw StateError('Route argument $key must be a non-empty string');
     }

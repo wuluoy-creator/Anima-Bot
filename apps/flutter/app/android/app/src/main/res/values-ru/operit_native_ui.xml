@@ -2,7 +2,7 @@
 <resources>
     <string name="operit_install_permission_missing">Разрешите Operit устанавливать приложения и повторите попытку.</string>
     <string name="operit_automation_requires_android8">Для управления интерфейсом нужна версия Android 8.0 или новее.</string>
-    <string name="operit_accessibility_signatures_differ">Подпись установленного Operit2 Accessibility отличается от подписи Operit. Удалите Operit2 Accessibility в системном разделе приложений, вернитесь сюда и нажмите «Предоставить доступ».</string>
+    <string name="operit_accessibility_signatures_differ">Подпись установленной службы специальных возможностей Anima-Bot отличается от подписи этого приложения. Проверьте имя пакета в настройках Android и удалите службу с несовпадающей подписью перед повторной попыткой.</string>
     <string name="operit_allow_package_installs">Разрешите Operit устанавливать приложения, вернитесь и продолжите установку. Пакет сохранён, повторная загрузка не нужна.</string>
     <string name="operit_confirm_system_installer">Установщик открыт. Подтвердите установку в системном окне.</string>
     <string name="operit_allow_storage_access">Предоставьте доступ к файлам, а затем подтвердите папку хранения.</string>
@@ -11,7 +11,7 @@
     <string name="operit_runtime_initializing">Запуск локального ядра</string>
     <string name="operit_runtime_ready">Локальная среда готова</string>
     <string name="operit_runtime_failed">Не удалось запустить локальную среду</string>
-    <string name="operit_enable_accessibility_in_settings">В настройках разрешений нажмите «Предоставить доступ» для управления интерфейсом, затем установите и включите Operit2 Accessibility.</string>
+    <string name="operit_enable_accessibility_in_settings">В настройках разрешений нажмите «Предоставить доступ» для управления интерфейсом, затем установите и включите службу специальных возможностей Anima-Bot.</string>
     <string name="operit_runtime_connecting">Подключение к ядру модуля</string>
     <string name="operit_music_channel">Воспроизведение в Operit</string>
     <string name="operit_music_controls">Управление воспроизведением в Operit</string>

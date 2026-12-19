@@ -20,7 +20,7 @@ use std::{
 };
 
 static STOPPING: AtomicBool = AtomicBool::new(false);
-const CLIENT_DATA_DIRECTORY: &str = "/data/user/0/app.operit.module";
+const CLIENT_DATA_DIRECTORY: &str = "/data/user/0/com.animabot.module";
 
 /// Enters the privileged platform lifecycle from the shared APK's app_process entry point.
 #[no_mangle]
@@ -177,7 +177,7 @@ fn prepare_environment(
     let runtime_dir = host.join("android-runtime");
     private_dir(&runtime_dir)?;
     let rootfs = host.join("rootfs");
-    let libraries = module.join("system/app/Operit/lib/arm64");
+    let libraries = module.join("system/app/AnimaBot/lib/arm64");
     let archive = module.join("runtime/assets/rootfs.tar.gz");
     let packaged = fs::read_to_string(module.join("runtime/assets/rootfs.tar.gz.sha256"))
         .map_err(|e| e.to_string())?;
@@ -380,7 +380,7 @@ fn run_core(
             model,
             language,
             secretRoot: user.join("secrets"),
-            applicationPackage: module.join("system/app/Operit/Operit.apk"),
+            applicationPackage: module.join("system/app/AnimaBot/AnimaBot.apk"),
         },
     })?);
     let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;

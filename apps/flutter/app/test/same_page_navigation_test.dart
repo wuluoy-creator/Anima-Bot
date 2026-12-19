@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
 import 'package:operit2/ui/main/navigation/AppRouteCatalog.dart';
 import 'package:operit2/ui/main/screens/OperitScreens.dart';
@@ -8,17 +9,20 @@ import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
 /// that page's top bar and layout attachment, because the page stays current
 /// and never claims them again.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final chat = ScreenRouteRegistry.routeIdOf(ScreenRouteRegistry.aiChat);
   final packages = ScreenRouteRegistry.routeIdOf(
     ScreenRouteRegistry.packageManager,
   );
-  final market = ScreenRouteRegistry.routeIdOf(ScreenRouteRegistry.market);
+  final official = ScreenRouteRegistry.routeIdOf(
+    const OfficialExtensionsScreenRoute(),
+  );
   final detail = ScreenRouteRegistry.routeIdOf(
     const ExtensionDetailScreenRoute(kind: '', id: ''),
   );
   final model = AppNavigationModel(
     routes: <RouteSpec>[
-      for (final routeId in <String>[chat, packages, market, detail])
+      for (final routeId in <String>[chat, packages, official, detail])
         RouteSpec(routeId: routeId, runtime: RouteRuntime.native),
     ],
     navigationEntries: const <NavigationEntrySpec>[],
@@ -30,14 +34,21 @@ void main() {
     return AppRouteCatalog.resolveScreen(model, entry).pageKey(entry);
   }
 
-  test('a tab link shows the page the package sidebar entry opened', () {
-    expect(page(packages, {'initialTab': 'extensions'}), page(packages));
-    expect(page(packages, {'initialTab': 'devices'}), page(packages));
-    expect(page(packages, {'initialTab': 'market'}), isNot(page(packages)));
-  });
-
-  test('the market entry shares the package page on its market tab', () {
-    expect(page(market), page(packages, {'initialTab': 'market'}));
+  test('the sidebar links to the library and the official list is separate', () {
+    final l10n = AppLocalizationContext.current;
+    expect(
+      ScreenRouteRegistry.mainSidebarEntries(l10n).map((entry) => entry.routeId),
+      [chat, packages, 'native.settings'],
+    );
+    expect(
+      ScreenRouteRegistry.hostRouteSpecs(l10n).map((route) => route.routeId),
+      unorderedEquals([chat, packages, official, detail, 'native.settings']),
+    );
+    final libraryEntry = ScreenRouteRegistry.toEntry(
+      screen: ScreenRouteRegistry.packageManager,
+    );
+    expect(page(packages), page(libraryEntry.routeId, libraryEntry.args));
+    expect(page(official), isNot(page(packages)));
   });
 
   test('activating another conversation keeps the single chat page', () {

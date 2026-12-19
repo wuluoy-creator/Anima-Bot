@@ -1301,12 +1301,11 @@ async fn owned_core_command_releases_application_while_registry_is_loading() {
     assert_eq!(fromCoreValue::<operit_command_core::progress::CoreCommandEvent>(event.value).unwrap(),
         operit_command_core::progress::CoreCommandEvent::Failed { error: "core command startup error".into() });
     assert!(command_stream.recv().await.is_none());
-    for method in ["getExtensionCatalogSnapshot", "checkExtensionCatalogUpdates"] {
-        let response = tokio::time::timeout(Duration::from_secs(2), CoreLinkSharedClient::call(
-            &proxy, CoreCallRequest::new(method, app_target, method, toCoreValue(json!({})).unwrap()),
-        )).await.expect("catalog I/O must complete through its detached host task");
-        assert!(response.result.is_ok(), "{method}: {response:?}");
-    }
+    let method = "getExtensionCatalogSnapshot";
+    let response = tokio::time::timeout(Duration::from_secs(2), CoreLinkSharedClient::call(
+        &proxy, CoreCallRequest::new(method, app_target, method, toCoreValue(json!({})).unwrap()),
+    )).await.expect("catalog I/O must complete through its detached host task");
+    assert!(response.result.is_ok(), "{method}: {response:?}");
 }
 
 /// Covers the local-proxy to annotation-route boundary used by Flutter chat pages.
@@ -1547,9 +1546,6 @@ mod chat_compaction_tests;
 
 #[path = "support/relative_terminal_tests.rs"]
 mod relative_terminal_tests;
-
-#[path = "support/market_update_tests.rs"]
-mod market_update_tests;
 
 #[path = "support/font_storage_stream_tests.rs"]
 mod font_storage_stream_tests;

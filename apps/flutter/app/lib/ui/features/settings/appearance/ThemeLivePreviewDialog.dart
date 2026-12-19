@@ -625,7 +625,7 @@ class _MiniDesktopSidebar extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    OperitLogoMark(size: 20, color: scheme.primary),
+                    const OperitLogoMark(size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

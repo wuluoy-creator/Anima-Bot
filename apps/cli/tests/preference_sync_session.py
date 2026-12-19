@@ -154,7 +154,6 @@ async def exercise(binary):
             await call(a, 'preferences.envPreferences', 'setEnv', packageName=package_name,
                        key='TOKEN', value=package_name + '-value')
         await call(a, 'application.packageManager', 'setPackageScope', packageName='sync_env_shared', scope='space')
-        await call(a, 'preferences.gitHubAuthPreferences', 'saveAuthInfo', accessToken='synthetic-sync-token-not-a-secret', tokenType='bearer', userInfo=None, grantedScope=None)
         await run.pair(b, a)
         await run.join(b, a, a, [a, b])
         result('two-real-cli-pair-and-space-join', True, pids=[a.process.pid, b.process.pid])
@@ -215,8 +214,6 @@ async def exercise(binary):
                          lambda value: value == 'updated-on-B')
             await call(a, 'preferences.envPreferences', 'removeEnv', packageName='sync_env_shared', key='TOKEN')
             await b.wait(('call', 'preferences.envPreferences', 'getEnv', arguments), lambda value: value is None)
-            auth = await call(b, 'preferences.gitHubAuthPreferences', 'getCurrentAccessToken')
-            assert auth is None, auth
             return {'shared_environment': 'bidirectional-set-and-delete', 'device_environment': local}
         await check('package-environment:installation-scope-and-bidirectional-sync', environment_case)
         # Edit an ordinary shared UUID while the other real CLI is offline.

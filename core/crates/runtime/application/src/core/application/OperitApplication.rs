@@ -7,7 +7,6 @@ use crate::core::chat::ChatMessageSync::ChatMessageSync;
 use crate::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
 use crate::core::events::RuntimeEvent::RuntimeEvent;
 use crate::data::preferences::ApiPreferences::ApiPreferences;
-use crate::data::preferences::GitHubAuthPreferences::GitHubAuthPreferences;
 use crate::data::preferences::PreferenceSpaceMerge;
 use crate::data::preferences::ThemeConfigManager::ThemeConfigManager;
 use crate::plugins::toolpkg::ToolPkgAiProviderRegistry::ToolPkgAiProviderRegistry;
@@ -22,7 +21,7 @@ use crate::services::ProviderRuntimeSupportService::ProviderRuntimeSupportServic
 use crate::services::ToolPkgProviderAuthService::ToolPkgProviderAuthService;
 use crate::services::ToolRuntimeSupportService::ToolRuntimeSupportService;
 use crate::core::application::ExtensionCatalogSupport::{
-    ExtensionCatalogDiagnostic, ExtensionCatalogSnapshot, ExtensionCatalogUpdateCheck,
+    ExtensionCatalogDiagnostic, ExtensionCatalogSnapshot,
 };
 #[cfg(feature = "javascript")]
 use operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost;
@@ -35,7 +34,6 @@ use operit_host_api::{HostRuntimeEventRegistration, HostRuntimeTaskSchedulerHost
 #[cfg(feature = "javascript")]
 use operit_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider;
 use operit_providers::chat::llmprovider::ModelConfigConnectionTester::ModelConnectionTestReport;
-use operit_providers::market::MarketStatsApiService::MarketStatsApiService;
 use operit_providers::runtime_support::ProviderRuntimeContext;
 use operit_store::sync::SqlChatSyncStore::{SqlChatSyncStore, CHAT_SYNC_DOMAIN};
 use operit_store::CoreNodeBindingStore::{CoreNodeBindingStore, BINDING_SYNC_DOMAIN};
@@ -125,14 +123,6 @@ pub struct OperitApplication {
 }
 
 impl OperitApplication {
-    /// Creates a marketplace client that retains this application's credentials and HTTP owner.
-    pub fn marketStatsApiService(&self) -> MarketStatsApiService {
-        MarketStatsApiService::new(
-            Arc::new(GitHubAuthPreferences::withStorage(self.hostManager.runtimeStorageHost.clone().expect("Marketplace requires runtime storage"))),
-            self.hostManager.httpHost.clone().expect("Marketplace requires HTTP"),
-        )
-    }
-
     /// Creates an application around a supplied host manager and installs shared host defaults.
     #[allow(non_snake_case)]
     pub fn newWithContext(mut hostManager: HostManager) -> Self {
@@ -640,15 +630,6 @@ impl OperitApplication {
         super::ExtensionCatalogSupport::run(self.toolHandler.clone(), "operit-extension-catalog", super::ExtensionCatalogSupport::snapshot)
     }
 
-    /// Checks installed marketplace entries against their latest published versions.
-    #[allow(non_snake_case)]
-    pub fn checkExtensionCatalogUpdates(
-        &self,
-    ) -> impl std::future::Future<Output = Result<Vec<ExtensionCatalogUpdateCheck>, String>> + 'static {
-        let tools = self.toolHandler.clone();
-        async move { super::ExtensionCatalogSupport::check_updates(&tools).await }
-    }
-
     /// Deletes one package-manager diagnostic after the redesigned card confirms it.
     #[allow(non_snake_case)]
     pub fn deleteExtensionCatalogDiagnostic(
@@ -717,37 +698,6 @@ impl OperitApplication {
     #[allow(non_snake_case)]
     pub fn packageManager(&self) -> Arc<Mutex<RuntimePackageManager>> {
         self.toolHandler.getOrCreatePackageManager()
-    }
-
-    /// Downloads and imports a market artifact entirely inside Core, not through UI byte buffers.
-    #[allow(non_snake_case)]
-    pub fn installMarketArtifact(
-        &self,
-        assetId: String,
-        fileName: String,
-        expectedSha256: String,
-    ) -> impl std::future::Future<Output = Result<String, String>> + 'static {
-        let tools = self.toolHandler.clone();
-        let host = self.hostManager.clone();
-        async move { super::MarketInstallSupport::install_artifact(&host, &tools, assetId, fileName, expectedSha256).await }
-    }
-
-    /// Returns marketplace entry/version markers for plugins that are still installed.
-    #[allow(non_snake_case)]
-    pub fn getInstalledMarketVersions(&self) -> Result<BTreeMap<String, String>, String> {
-        super::MarketInstallSupport::installed_versions(self)
-    }
-
-    /// Installs a market entry and persists its successfully installed version in Core.
-    #[allow(non_snake_case)]
-    pub fn installMarketEntry(
-        &self,
-        entryId: String,
-        versionId: Option<String>,
-    ) -> impl std::future::Future<Output = Result<String, String>> + 'static {
-        let tools = self.toolHandler.clone();
-        let host = self.hostManager.clone();
-        async move { super::MarketInstallSupport::install_entry(&host, &tools, &entryId, versionId.as_deref()).await }
     }
 
     /// Returns package names enabled in this application runtime.

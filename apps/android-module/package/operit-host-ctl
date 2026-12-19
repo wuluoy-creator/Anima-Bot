@@ -1,11 +1,11 @@
 #!/system/bin/sh
 # Controls the privileged Android Host using the same JNI library as the Flutter application.
 MODDIR=$(CDPATH= cd -- "${0%/*}/.." && pwd) || exit 1
-DATADIR=/data/adb/operit2
+DATADIR=/data/adb/animabot
 PIDFILE=$DATADIR/run/supervisor.pid
-SYSTEM_APK=/system/app/Operit/Operit.apk
-HOST_APK=$MODDIR/system/app/Operit/Operit.apk
-HOST_LIB=$MODDIR/system/app/Operit/lib/arm64
+SYSTEM_APK=/system/app/AnimaBot/AnimaBot.apk
+HOST_APK=$MODDIR/system/app/AnimaBot/AnimaBot.apk
+HOST_LIB=$MODDIR/system/app/AnimaBot/lib/arm64
 HOST_MAIN=app.operit.ModuleMain
 umask 077
 
@@ -13,13 +13,13 @@ umask 077
 resolve_client() {
     [ -f "$SYSTEM_APK" ] || { echo "System client is not mounted; check the KernelSU mount provider and reboot" >&2; return 1; }
     # Capture Binder output through pipes; private /data/adb log descriptors are not shareable.
-    PACKAGE_PATH=$(pm path --user 0 app.operit.module 2>&1)
+    PACKAGE_PATH=$(pm path --user 0 com.animabot.module 2>&1)
     [ "$PACKAGE_PATH" = "package:$SYSTEM_APK" ] || {
         printf 'Expected mounted system client at %s; PackageManager reports: %s\n' "$SYSTEM_APK" "$PACKAGE_PATH" >&2
         return 1
     }
-    PACKAGE_INFO=$(cmd package list packages --user 0 -s -U app.operit.module 2>&1)
-    CLIENT_UID=$(printf '%s\n' "$PACKAGE_INFO" | sed -n 's/^package:app\.operit\.module uid:\([0-9][0-9]*\)$/\1/p')
+    PACKAGE_INFO=$(cmd package list packages --user 0 -s -U com.animabot.module 2>&1)
+    CLIENT_UID=$(printf '%s\n' "$PACKAGE_INFO" | sed -n 's/^package:com\.animabot\.module uid:\([0-9][0-9]*\)$/\1/p')
     case "$CLIENT_UID" in ''|*[!0-9]*) printf 'Cannot resolve system client UID: %s\n' "$PACKAGE_INFO" >&2; return 1 ;; esac
 }
 
@@ -84,7 +84,7 @@ case "$1" in
         ;;
     open)
         resolve_client || exit 1
-        LAUNCH_OUTPUT=$(am start --user 0 -n app.operit.module/app.operit.MainActivity 2>&1)
+        LAUNCH_OUTPUT=$(am start --user 0 -n com.animabot.module/app.operit.MainActivity 2>&1)
         LAUNCH_RESULT=$?
         printf '%s\n' "$LAUNCH_OUTPUT"
         exit "$LAUNCH_RESULT"

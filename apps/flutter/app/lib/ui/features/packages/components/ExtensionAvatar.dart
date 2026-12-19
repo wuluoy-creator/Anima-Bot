@@ -112,15 +112,6 @@ String extensionMonogram(String label) {
   return words.take(2).map((word) => word[0].toUpperCase()).join();
 }
 
-/// Identity of a marketplace entry, shared with the installed copy when the
-/// entry names its runtime package.
-String marketEntryAvatarSeed(core_proxy.MarketEntrySummary entry) {
-  final kind = StoreKind.of(entry.type);
-  final packageId =
-      entry.latestVersion?.runtimePackageId ?? entry.artifact?.runtimePackageId;
-  return '${kind.id}:${packageId ?? entry.id}';
-}
-
 /// Monogram tile, or the extension's own logo, that stands for one extension
 /// everywhere.
 class ExtensionAvatar extends StatelessWidget {

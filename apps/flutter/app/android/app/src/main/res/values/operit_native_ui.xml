@@ -2,7 +2,7 @@
 <resources>
     <string name="operit_install_permission_missing">Allow Operit to install apps, then try again.</string>
     <string name="operit_automation_requires_android8">UI automation requires Android 8.0 or later.</string>
-    <string name="operit_accessibility_signatures_differ">The installed Operit2 Accessibility app is signed differently than Operit. Uninstall Operit2 Accessibility in system app settings, then return here and grant access.</string>
+    <string name="operit_accessibility_signatures_differ">The installed Anima-Bot accessibility companion has a different signing certificate from this app. Check its package name in Android settings and remove the mismatched companion before granting access again.</string>
     <string name="operit_allow_package_installs">Allow Operit to install apps, then return and continue installation. The installer has been saved; no need to download it again.</string>
     <string name="operit_confirm_system_installer">The installer is open. Confirm installation in the system window.</string>
     <string name="operit_allow_storage_access">Grant file management access, then confirm the storage folder.</string>
@@ -11,7 +11,7 @@
     <string name="operit_runtime_initializing">Starting the local core service</string>
     <string name="operit_runtime_ready">Local runtime ready</string>
     <string name="operit_runtime_failed">Could not start the local runtime</string>
-    <string name="operit_enable_accessibility_in_settings">In app permissions, grant UI automation access, then install and enable Operit2 Accessibility.</string>
+    <string name="operit_enable_accessibility_in_settings">In app permissions, grant UI automation access, then install and enable the Anima-Bot accessibility companion.</string>
     <string name="operit_runtime_connecting">Connecting to the module core</string>
     <string name="operit_music_channel">Operit media playback</string>
     <string name="operit_music_controls">Operit playback controls</string>

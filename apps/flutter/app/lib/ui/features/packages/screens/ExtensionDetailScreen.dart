@@ -1537,7 +1537,6 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
 
   List<StoreInfoItem> _infoItems(core_proxy.ExtensionCatalogEntry entry) {
     final details = _details;
-    final marketEntryId = entry.marketEntryId;
     return <StoreInfoItem>[
       StoreInfoItem('ID', entry.id),
       StoreInfoItem(
@@ -1557,7 +1556,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
       StoreInfoItem(context.l10n.category, entry.category),
       if (details is _ToolPkgDetails) ...<StoreInfoItem>[
         StoreInfoItem(
-          context.l10n.uiArtifactPublishScreenLabelText2,
+          context.l10n.extensionApiVersion,
           details.runtime.apiVersion,
         ),
         StoreInfoItem(context.l10n.entry, details.runtime.mainEntry),
@@ -1572,7 +1571,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
       ],
       if (details is _ScriptDetails) ...<StoreInfoItem>[
         StoreInfoItem(
-          context.l10n.uiArtifactPublishScreenLabelText2,
+          context.l10n.extensionApiVersion,
           details.package.apiVersion,
         ),
         StoreInfoItem(
@@ -1582,11 +1581,6 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
               : context.l10n.disabledByDefault,
         ),
       ],
-      if (marketEntryId != null)
-        StoreInfoItem(
-          context.l10n.uiExtensionDetailScreenInfoItems3,
-          marketEntryId,
-        ),
     ];
   }
 
@@ -1609,7 +1603,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
           message: message,
           confirmLabel: customized
               ? context.l10n.uiExtensionDetailScreenConfirmLabel3
-              : context.l10n.creatorRemove,
+              : context.l10n.extensionRemove,
           destructive: true,
           onConfirm: () => _remove(entry),
           trigger: (context, requestConfirm) => StoreListRow(
@@ -1635,7 +1629,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
               child: Text(
                 customized
                     ? context.l10n.uiExtensionDetailScreenChild4
-                    : context.l10n.creatorRemove,
+                    : context.l10n.extensionRemove,
               ),
             ),
           ),

@@ -587,25 +587,25 @@ def _discover_vm_service() -> str:
 
 @contextmanager
 def _android_service(serial: str):
-    """Forward just the selected Operit Debug VM and remove only our own forwarding rule."""
+    """Forward just the selected Anima-Bot Debug VM and remove only our own forwarding rule."""
     command = ["adb", "-s", serial] if serial else ["adb", "-d"]
 
     def adb(*args: str) -> str:
         """Run adb without logging the private VM address."""
         return subprocess.check_output([*command, *args], timeout=30, encoding="utf-8", errors="replace").strip()
 
-    adb("shell", "am", "start", "-W", "-n", "app.operit.debug/app.operit.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", "com.animabot.debug/app.operit.MainActivity")
     deadline = time.monotonic() + 12
     while True:
-        pid = adb("shell", "pidof", "app.operit.debug")
+        pid = adb("shell", "pidof", "com.animabot.debug")
         if not pid.isdigit():
-            raise RuntimeError("Expected one running Operit Debug process")
+            raise RuntimeError("Expected one running Anima-Bot Debug process")
         logs = adb("logcat", "-d", "--pid=" + pid, "flutter:I", "*:S")
         matches = re.findall(r"Dart VM service is listening on http://127\.0\.0\.1:(\d+)(/[^\s]+)", logs)
         if matches:
             break
         if time.monotonic() >= deadline:
-            raise RuntimeError("Operit Debug VM address unavailable. Restart Debug or pass --vm-service.")
+            raise RuntimeError("Anima-Bot Debug VM address unavailable. Restart Debug or pass --vm-service.")
         time.sleep(0.25)
     remote, path = matches[-1]
     port = adb("forward", "tcp:0", "tcp:" + remote)

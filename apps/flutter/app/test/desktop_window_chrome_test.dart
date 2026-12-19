@@ -132,7 +132,7 @@ void main() {
       await tester.pump();
       expect(calls.last.method, action);
     }
-    final title = find.text('Operit2 Debug');
+    final title = find.text('Anima-Bot Debug');
     expect(title, findsOneWidget);
     await tester.tap(title);
     await tester.pump(const Duration(milliseconds: 80));

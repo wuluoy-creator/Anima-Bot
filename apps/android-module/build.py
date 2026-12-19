@@ -21,11 +21,11 @@ from release_artifacts import RELEASE_VERSION_PATTERN
 APP_ROOT = Path(__file__).resolve().parent
 PACKAGE = APP_ROOT / "package"
 DEFAULT_OUTPUT = APP_ROOT / "build/module-arm64-v8a"
-SYSTEM_APP = "system/app/Operit"
+SYSTEM_APP = "system/app/AnimaBot"
 APK_ENTRY = "payload/operit-android.apk"
 ROOTFS_ENTRY = "assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin"
 APP_MARKER = {"runtime": "external", "protocol": 1, "app": "android-module", "bootstrap": "app_process",
-              "applicationId": "app.operit.module"}
+              "applicationId": "com.animabot.module"}
 APP_JNI = b"Java_app_operit_ModuleMain_runRuntime\0"
 
 
@@ -97,7 +97,7 @@ def assemble(apk: Path, output: Path, *, release_version: str | None = None,
             raise ValueError("APK contains duplicate ZIP entries")
         marker = "assets/operit-android-module.json"
         if marker not in names or json.loads(application.read(marker)) != APP_MARKER:
-            raise ValueError("APK is not the shared Android module build for app.operit.module; rebuild with operitRuntime=module")
+            raise ValueError("APK is not the shared Android module build for com.animabot.module; rebuild with operitRuntime=module")
         dex_entries = [name for name in names if re.fullmatch(r"classes(?:\d+)?\.dex", name)]
         if not any(b"Lapp/operit/ModuleMain;" in application.read(name) for name in dex_entries):
             raise ValueError("APK is missing the module app_process entry point")
@@ -125,7 +125,7 @@ def assemble(apk: Path, output: Path, *, release_version: str | None = None,
         installed["runtime/assets/rootfs.tar.gz.sha256"] = hashlib.sha256(rootfs_marker).hexdigest()
     verify_apk(apk)
     apk_bytes = apk.read_bytes()
-    installed[f"{SYSTEM_APP}/Operit.apk"] = hashlib.sha256(apk_bytes).hexdigest()
+    installed[f"{SYSTEM_APP}/AnimaBot.apk"] = hashlib.sha256(apk_bytes).hexdigest()
     entries[APK_ENTRY] = (apk_bytes, False)
     entries["payload/native-libraries.list"] = (("\n".join(sorted(present)) + "\n").encode(), False)
     entries["payload/installed.sha256"] = (checksum_lines(installed), False)
@@ -135,11 +135,11 @@ def assemble(apk: Path, output: Path, *, release_version: str | None = None,
             data = path.read_bytes().replace(b"\r\n", b"\n")
             if name == "module.prop" and release_version is not None:
                 properties = dict(line.split("=", 1) for line in data.decode().splitlines() if "=" in line)
-                properties.update(version=release_version, versionCode=build_number, name="Operit2 Android Module")
+                properties.update(version=release_version, versionCode=build_number, name="Anima-Bot Android Module")
                 data = "".join(f"{key}={value}\n" for key, value in properties.items()).encode()
             entries[name] = (data, path.suffix == ".sh" or path.name == "operit-host-ctl")
     manifest = {"format": 3, "app": "android-module", "moduleProtocol": 1, "abi": "arm64-v8a",
-                "bootstrap": "app_process", "uiDeployment": "system-app", "systemApk": "/" + SYSTEM_APP + "/Operit.apk",
+                "bootstrap": "app_process", "uiDeployment": "system-app", "systemApk": "/" + SYSTEM_APP + "/AnimaBot.apk",
                 "requiresMountProvider": True, "requiresReboot": True, "sharedCoreLibrary": "liboperit_flutter_bridge.so",
                 "archiveFiles": {name: hashlib.sha256(data).hexdigest() for name, (data, _) in entries.items()},
                 "installedFiles": installed}

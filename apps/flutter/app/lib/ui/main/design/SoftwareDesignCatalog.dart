@@ -3,7 +3,6 @@ import 'package:operit2/l10n/AppLocalization.dart';
 
 import 'package:operit_ui/operit_ui.dart';
 
-import '../../features/packages/components/PackageTab.dart';
 import '../../features/settings/models/SettingsModels.dart';
 import '../navigation/AppNavigationModels.dart';
 import '../screens/OperitScreens.dart';
@@ -51,6 +50,12 @@ class SoftwareDesignCatalog {
 
   List<OperitDesignScenario> scenarios() {
     final result = <OperitDesignScenario>[];
+    final packageManagerRouteId = ScreenRouteRegistry.routeIdOf(
+      const PackageManagerScreenRoute(),
+    );
+    final officialExtensionsRouteId = ScreenRouteRegistry.routeIdOf(
+      const OfficialExtensionsScreenRoute(),
+    );
     void add(
       RouteSpec route,
       String suffix,
@@ -67,10 +72,9 @@ class SoftwareDesignCatalog {
               ? 'plugins'
               : route.routeId.contains('settings')
               ? 'settings'
-              : route.routeId.contains('package_manager')
+              : route.routeId == packageManagerRouteId ||
+                    route.routeId == officialExtensionsRouteId
               ? 'packages'
-              : route.routeId.contains('market')
-              ? 'market'
               : 'chat',
           source: {
             'kind': 'application-route',
@@ -92,7 +96,7 @@ class SoftwareDesignCatalog {
     }
 
     for (final route in routes()) {
-      // Detail routes exist only for concrete extensions and entries.
+      // Detail routes exist only for concrete extensions.
       if (ScreenRouteRegistry.requiresArguments(route.routeId)) {
         continue;
       }
@@ -118,39 +122,23 @@ class SoftwareDesignCatalog {
             widget: 'SettingsScreen',
           );
         }
-      } else if (route.routeId ==
-          ScreenRouteRegistry.routeIdOf(const PackageManagerScreenRoute())) {
-        for (final tab in PackageTab.values) {
-          add(
-            route,
-            '/${tab.name}',
-            AppLocalizationContext.current.uiSoftwareDesignCatalogScenarios3(
-              (tab.name).toString(),
-            ),
-            {'initialTab': tab.name},
-            'ui/features/packages/screens/PackageManagerScreen.dart',
-            widget: 'PackageManagerScreen',
-          );
-        }
-      } else if (route.routeId ==
-          ScreenRouteRegistry.routeIdOf(const MarketScreenRoute())) {
+      } else if (route.routeId == packageManagerRouteId) {
         add(
           route,
           '',
-          AppLocalizationContext.current.market,
+          AppLocalizationContext.current.packageManager,
           {},
-          'ui/features/packages/screens/MarketPane.dart',
-          widget: 'MarketPane',
+          'ui/features/packages/screens/PackageManagerScreen.dart',
+          widget: 'PackageManagerScreen',
         );
-      } else if (route.routeId ==
-          ScreenRouteRegistry.routeIdOf(const MarketCreatorScreenRoute())) {
+      } else if (route.routeId == officialExtensionsRouteId) {
         add(
           route,
           '',
-          AppLocalizationContext.current.uiSoftwareDesignCatalogScenarios4,
+          AppLocalizationContext.current.officialExtensionsTitle,
           {},
-          'ui/features/packages/screens/MarketCreatorScreen.dart',
-          widget: 'MarketCreatorScreen',
+          'ui/features/packages/screens/OfficialExtensionsScreen.dart',
+          widget: 'OfficialExtensionsScreen',
         );
       } else {
         add(

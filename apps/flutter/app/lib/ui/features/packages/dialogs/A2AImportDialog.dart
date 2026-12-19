@@ -8,7 +8,7 @@ import 'package:file_selector/file_selector.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 
-/// Adds and edits the same portable a2aAgents manifest that the marketplace installs.
+/// Adds and edits agents using a portable a2aAgents manifest.
 class A2AImportDialog extends StatefulWidget {
   const A2AImportDialog({
     super.key,

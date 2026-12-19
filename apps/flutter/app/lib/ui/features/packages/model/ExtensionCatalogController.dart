@@ -10,7 +10,6 @@ import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../../../data/preferences/UserPreferencesManager.dart';
 import '../../../common/contributions/ChatSidebarTabHost.dart';
 import '../../../main/navigation/ToolPkgCatalogChangeBus.dart';
-import '../market/MarketInstallStateStore.dart';
 import '../utils/MCPCommandRunner.dart';
 
 /// Location for quick installs; the detail page lets users pick another one.
@@ -52,7 +51,6 @@ class ExtensionCatalogController extends ChangeNotifier {
   bool _loadPending = false;
   final Set<String> _busy = <String>{};
   final Map<String, bool> _pendingEnabled = <String, bool>{};
-  final Set<String> _marketUpdateEntryIds = <String>{};
   int _attachments = 0;
   StreamSubscription<void>? _busSubscription;
   StreamSubscription<int>? _revisionSubscription;
@@ -129,12 +127,9 @@ class ExtensionCatalogController extends ChangeNotifier {
   /// Whether a recent catalog read added or visibly changed this extension.
   bool isRecentlyChanged(String key) => _recentChanges.containsKey(key);
 
-  bool hasUpdate(core_proxy.ExtensionCatalogEntry entry) {
-    final marketEntryId = entry.marketEntryId;
-    return entry.updateState == 'available' ||
-        (marketEntryId != null &&
-            _marketUpdateEntryIds.contains(marketEntryId));
-  }
+  bool hasUpdate(core_proxy.ExtensionCatalogEntry entry) =>
+      entry.updateState == 'available' &&
+      (entry.source == 'bundled' || entry.source == 'builtin');
 
   List<core_proxy.ExtensionCatalogEntry> updatableEntries() {
     final snapshot = _snapshot;
@@ -412,43 +407,30 @@ class ExtensionCatalogController extends ChangeNotifier {
     });
   }
 
-  /// Updates from the bundled copy or the marketplace entry the extension came from.
+  /// Updates an installed extension from its bundled copy.
   Future<void> update(core_proxy.ExtensionCatalogEntry entry) {
     return _mutate(entryKey(entry), () async {
-      if (entry.updateState == 'available' &&
-          (entry.source == 'bundled' || entry.source == 'builtin')) {
-        if (entry.kind == 'skill') {
-          await clients.application
-              .skillRepository()
-              .importBundledExternalSkill(skillName: entry.id);
-          return;
-        }
-        final packageManager = clients.application.packageManager();
-        if (entry.kind == 'toolpkg') {
-          await packageManager.importBundledExternalToolPkgContainer(
-            containerPackageName: entry.id,
-          );
-        } else {
-          await packageManager.importBundledExternalPackage(
-            packageName: entry.id,
-          );
-        }
-        return;
-      }
-      final marketEntryId = entry.marketEntryId;
-      if (marketEntryId == null || marketEntryId.trim().isEmpty) {
+      if (!hasUpdate(entry)) {
         throw StateError(
           AppLocalizationContext.current.uiExtensionCatalogControllerUpdate(
-            (entry.displayName).toString(),
+            entry.displayName,
           ),
         );
       }
-      await clients.application.installMarketEntry(
-        entryId: marketEntryId,
-        versionId: null,
-      );
-      _marketUpdateEntryIds.remove(marketEntryId);
-      unawaited(MarketInstallStateStore.of(clients).refresh());
+      if (entry.kind == 'skill') {
+        await clients.application
+            .skillRepository()
+            .importBundledExternalSkill(skillName: entry.id);
+        return;
+      }
+      final packageManager = clients.application.packageManager();
+      if (entry.kind == 'toolpkg') {
+        await packageManager.importBundledExternalToolPkgContainer(
+          containerPackageName: entry.id,
+        );
+      } else {
+        await packageManager.importBundledExternalPackage(packageName: entry.id);
+      }
     });
   }
 
@@ -501,7 +483,7 @@ class ExtensionCatalogController extends ChangeNotifier {
     });
   }
 
-  /// Refreshes bundled updates and asks the marketplace for newer installed versions.
+  /// Refreshes the local catalog to find newer bundled versions.
   Future<void> checkUpdates() async {
     if (_checkingUpdates) {
       return;
@@ -510,14 +492,6 @@ class ExtensionCatalogController extends ChangeNotifier {
     notifyListeners();
     try {
       await refresh();
-      final checks = await clients.application.checkExtensionCatalogUpdates();
-      _marketUpdateEntryIds
-        ..clear()
-        ..addAll(
-          checks
-              .where((check) => check.updateAvailable)
-              .map((check) => check.marketEntryId),
-        );
       _lastUpdateCheck = DateTime.now();
     } finally {
       _checkingUpdates = false;

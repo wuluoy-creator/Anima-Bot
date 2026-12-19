@@ -20,13 +20,11 @@ use operit_model::ModelParameter::ModelParameter;
 use operit_model::PromptFunctionType::PromptFunctionType;
 use operit_providers::chat::enhance::ConversationService::ConversationService;
 use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_providers::market::MarketStatsApiService::{MarketEntrySummary, MarketListPage};
 use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
 use operit_runtime::data::preferences::ApiPreferences::ApiPreferences;
 use operit_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
 use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
 use operit_runtime::services::core::MessageCoordinationDelegate::MessageCoordinationDelegate;
-use operit_runtime::services::GitHubOAuthBrokerService::GitHubOAuthBrokerLoginCompletion;
 use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
 use operit_tools::tools::ToolPermissionSystem::{AiPermissionMode, PermissionRequestResult};
 use operit_tools::ToolExecutionManager::{AITool, ToolParameter};
@@ -50,7 +48,6 @@ use crate::bootstrap::{
     persist_cli_storage_config_json, rename_cli_identity, scope_cli_storage_command_args,
     select_cli_identity,
 };
-use crate::browser_callback::CliOAuthCallback;
 use crate::chat_runtime::{
     run_chat_shell_command_with_core, run_shell_command,
 };
@@ -195,7 +192,6 @@ async fn run_cli_local_command(args: &[String]) -> Result<(), String> {
         "sync" => run_core_command_and_print(&mut core, &args).await,
         "approval" => run_core_command_and_print(&mut core, &args).await,
         "tool" => run_core_command_and_print(&mut core, &args).await,
-        "market" => run_market_cli_command(&mut core, &args).await,
         "update" => run_update_cli_command(&mut core, &args[1..]).await,
         "extension" => run_core_command_and_print(&mut core, &args).await,
         "skill" => run_core_command_and_print(&mut core, &args).await,
@@ -1457,60 +1453,6 @@ fn open_local_url(url: &str) {
     }
 }
 
-/// Runs market commands and lets the CLI own its GitHub login callback process.
-async fn run_market_cli_command(
-    core: &mut crate::core_proxy::CliCore,
-    args: &[String],
-) -> Result<(), String> {
-    if args
-        .iter()
-        .map(String::as_str)
-        .eq(["market", "auth", "login"])
-    {
-        return run_market_auth_login(core).await;
-    }
-    run_core_command_and_print(core, args).await
-}
-
-/// Coordinates the generated Core broker service around the CLI's loopback callback.
-async fn run_market_auth_login(core: &mut crate::core_proxy::CliCore) -> Result<(), String> {
-    let callback = CliOAuthCallback::prepare("https://api.operit.app/oauth/github/complete")
-        .map_err(|error| format!("GitHub OAuth callback registration failed: {error}"))?;
-    let start = core
-        .services_git_hub_o_auth_broker_service()
-        .startLogin(callback.completionRedirectUri())
-        .await
-        .map_err(core_command_error_message)?;
-    if cli_json_mode() {
-        eprintln!(
-            "Open this GitHub authorization URL in your browser: {}",
-            start.authorizationUrl
-        );
-    } else {
-        println!(
-            "Open this GitHub authorization URL in your browser:\n{}",
-            start.authorizationUrl
-        );
-    }
-    let completionUrl = callback
-        .waitForCompletion(start.expiresAt)
-        .map_err(|error| format!("GitHub OAuth callback flow failed: {error}"))?;
-    let result = core
-        .services_git_hub_o_auth_broker_service()
-        .completeLogin(GitHubOAuthBrokerLoginCompletion {
-            attemptId: start.attemptId,
-            completionUrl,
-        })
-        .await
-        .map_err(core_command_error_message)?;
-    if cli_json_mode() {
-        emit_cli_json(serde_json::json!({ "status": "authenticated", "login": result.login }));
-    } else {
-        println!("GitHub login successful: {}", result.login);
-    }
-    Ok(())
-}
-
 /// Runs a local core command and applies local CLI side effects.
 async fn run_local_core_command_and_print(
     core: &mut crate::core_proxy::CliCore,
@@ -1640,7 +1582,6 @@ const CLI_COMMANDS: &[(&str, &str)] = &[
     ("plugin", "Manage plugins"),
     ("mcp", "Manage MCP servers"),
     ("extension", "Move extensions between device and space"),
-    ("market", "Browse, publish, and install from the market"),
     ("prefs", "Show or change preferences"),
     ("terminal", "Manage terminal profiles, defaults, distributions, and sessions"),
     ("theme", "Manage saved themes and application appearance"),

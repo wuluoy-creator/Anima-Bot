@@ -8,14 +8,12 @@ import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../../../core/runtime/RuntimeBootstrapManager.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import '../../../theme/OperitGlassSurface.dart';
 import '../../../theme/OperitTheme.dart';
 import '../../../theme/OperitThemeAssets.dart';
 import '../../packages/components/StoreVisuals.dart';
-import '../../packages/screens/GitHubOAuthLoginDialog.dart';
 import 'UserProfileSummaryTile.dart';
 
 enum _IdentityAction { rename, chooseAvatar, clearAvatar, delete }
@@ -38,20 +36,13 @@ class UserProfileSettingsPanel extends StatefulWidget {
 }
 
 class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
-  /// Returns the Core clients used by account and active-device actions.
   GeneratedCoreProxyClients get _clients => widget.clients;
 
-  bool _loadingGitHub = true;
-  bool _loggedIn = false;
-  core_proxy.CoreDataPreferencesGitHubAuthPreferencesGitHubUser? _githubUser;
-  Object? _githubError;
-
-  /// Starts observing identity changes and loads the GitHub account state.
+  /// Starts observing identity changes.
   @override
   void initState() {
     super.initState();
     RuntimeBootstrapManager.instance.addListener(_handleIdentityChanged);
-    unawaited(_loadGitHubState());
   }
 
   /// Stops observing identity changes when the profile page is removed.
@@ -61,7 +52,6 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
     super.dispose();
   }
 
-  /// Builds the standalone profile, identity, and GitHub settings page.
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -142,8 +132,6 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              _buildGitHubCard(l10n),
             ],
           ),
         ),
@@ -221,58 +209,6 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
         ),
       ],
     );
-  }
-
-  /// Displays account status and the relevant GitHub action.
-  Widget _buildGitHubCard(AppLocalizations l10n) {
-    final user = _githubUser;
-    final error = _githubError;
-    final status = switch ((error, _loadingGitHub, _loggedIn)) {
-      (_, true, _) => l10n.settingsUserProfileGitHubLoading,
-      (final Object error, false, _) =>
-        l10n.settingsUserProfileGitHubStatusError(error.toString()),
-      (_, false, true) => _githubAccountLabel(user!),
-      _ => l10n.settingsUserProfileNotLoggedIn,
-    };
-    return _ProfileCard(
-      child: _ProfileRow(
-        leading: _loggedIn && user != null
-            ? CircleAvatar(
-                radius: 20,
-                backgroundImage: NetworkImage(user.avatarUrl),
-              )
-            : const _ProfileGlyph(icon: Icons.code_rounded),
-        title: l10n.settingsUserProfileGitHub,
-        subtitle: status,
-        action: _loadingGitHub
-            ? const Padding(
-                padding: EdgeInsets.all(10),
-                child: SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
-            : _loggedIn || error != null
-            ? TextButton(
-                onPressed: _logoutGitHub,
-                child: Text(l10n.settingsUserProfileLogout),
-              )
-            : TextButton(
-                onPressed: _loginGitHub,
-                child: Text(l10n.settingsUserProfileLogin),
-              ),
-      ),
-    );
-  }
-
-  /// Shows the GitHub handle with its display name when set.
-  String _githubAccountLabel(
-    core_proxy.CoreDataPreferencesGitHubAuthPreferencesGitHubUser user,
-  ) {
-    final name = user.name?.trim();
-    return name == null || name.isEmpty
-        ? '@${user.login}'
-        : '$name · @${user.login}';
   }
 
   /// Rebuilds the identity list after bootstrap metadata changes.
@@ -440,72 +376,6 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
     }
   }
 
-  /// Opens the shared GitHub OAuth browser-choice flow for this identity.
-  void _loginGitHub() {
-    unawaited(
-      showGitHubOAuthLoginDialog(
-        context: context,
-        clients: _clients,
-        onLoginCompleted: _handleGitHubLoginCompleted,
-      ),
-    );
-  }
-
-  /// Reloads account state after GitHub OAuth completes successfully.
-  Future<void> _handleGitHubLoginCompleted() async {
-    await _loadGitHubState();
-    widget.onProfileChanged?.call();
-  }
-
-  /// Clears the GitHub authentication session for the active identity.
-  Future<void> _logoutGitHub() async {
-    try {
-      await _clients.preferencesGitHubAuthPreferences.logout();
-      await _loadGitHubState();
-      widget.onProfileChanged?.call();
-    } catch (error, stackTrace) {
-      _showError(error, stackTrace);
-    }
-  }
-
-  /// Loads the exact GitHub login state and saved user profile from Core.
-  Future<void> _loadGitHubState() async {
-    if (mounted) {
-      setState(() {
-        _loadingGitHub = true;
-        _githubError = null;
-      });
-    }
-    try {
-      final auth = _clients.preferencesGitHubAuthPreferences;
-      var loggedIn = await auth.isLoggedIn();
-      final user = await auth.getCurrentUserInfo();
-      if (loggedIn && user == null) {
-        // An interrupted legacy login can leave a session without its profile.
-        // Clear it so this page recovers instead of trapping the user in an
-        // unrecoverable error state.
-        await auth.logout();
-        loggedIn = false;
-      }
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _loggedIn = loggedIn;
-        _githubUser = user;
-        _loadingGitHub = false;
-      });
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _githubError = error;
-        _loadingGitHub = false;
-      });
-    }
-  }
-
   /// Logs one profile action failure and exposes its actual message to the user.
   void _showError(Object error, StackTrace stackTrace) {
     debugPrint('User profile action failed: $error\n$stackTrace');
@@ -522,7 +392,6 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
 }
 
 class _ProfileCard extends StatelessWidget {
-  /// Groups identity or account rows into one surface.
   const _ProfileCard({required this.child});
 
   final Widget child;
@@ -542,7 +411,6 @@ class _ProfileCard extends StatelessWidget {
 }
 
 class _ProfileRow extends StatelessWidget {
-  /// Describes a row with a flexible title and trailing account controls.
   const _ProfileRow({
     required this.title,
     this.leading,

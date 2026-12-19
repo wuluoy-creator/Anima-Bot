@@ -1,4 +1,4 @@
-import '../../apps/flutter/app/lib/ui/features/packages/market/PluginCreationIntent.dart';
+import '../../apps/flutter/app/lib/ui/features/packages/model/PluginCreationIntent.dart';
 
 /// Rejects a contract violation without depending on enabled runtime assertions.
 void require(bool condition, String message) {

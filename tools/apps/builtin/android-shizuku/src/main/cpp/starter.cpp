@@ -71,8 +71,8 @@ static void enter_shell() {
 int main(int argc, char **argv) {
     if (argc != 3) return 64;
     const char *apk = argv[1], *manager = argv[2];
-    if (strcmp(manager, "app.operit") && strcmp(manager, "app.operit.debug") &&
-        strcmp(manager, "app.operit.module")) {
+    if (strcmp(manager, "com.animabot") && strcmp(manager, "com.animabot.debug") &&
+        strcmp(manager, "com.animabot.module")) {
         dprintf(STDERR_FILENO, "Unsupported embedded service owner: %s\n", manager);
         return 64;
     }

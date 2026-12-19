@@ -11,16 +11,13 @@ import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
 import 'package:operit2/data/preferences/UserPreferencesManager.dart';
 import 'package:operit2/ui/features/packages/components/StoreVisuals.dart';
-import 'package:operit2/ui/features/packages/components/StoreCards.dart';
 import 'package:operit2/ui/features/packages/components/StoreOfficialExtensionRow.dart';
 import 'package:operit2/ui/features/packages/model/ExtensionCatalogController.dart';
 import 'package:operit2/ui/features/packages/model/ToolPkgDependencyGraph.dart';
 import 'package:operit2/ui/features/packages/components/ExtensionAvatar.dart';
 import 'package:operit2/ui/features/packages/components/ToolPkgDependencyTree.dart';
-import 'package:operit2/ui/features/packages/screens/StoreBrowseScreen.dart';
-import 'package:operit2/ui/features/packages/screens/MarketPane.dart';
+import 'package:operit2/ui/features/packages/screens/ExtensionsPane.dart';
 import 'package:operit2/ui/features/packages/screens/OfficialExtensionsScreen.dart';
-import 'package:operit2/ui/features/packages/market/MarketStatsSupport.dart';
 import 'package:operit2/ui/features/packages/screens/PackageManagerScreen.dart';
 import 'package:operit2/ui/features/packages/screens/ExtensionDetailScreen.dart';
 import 'package:operit2/ui/main/MainLayoutController.dart';
@@ -208,7 +205,7 @@ void main() {
               findsNothing,
             );
           }
-          expect(bridge.marketRequests, isEmpty);
+          expect(bridge.unexpectedCalls, isEmpty);
           await tester.tap(find.byTooltip('Back'));
           await tester.pumpAndSettle();
           // Disabled entrance motion can settle before shell cleanup runs.
@@ -1392,26 +1389,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('official extensions with a declared scope install directly', (
+  testWidgets('search finds bundled extensions by normalized ID and author', (
     tester,
   ) async {
     final bridge = _CatalogBridge();
     await tester.pumpWidget(_manager(bridge));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('市场'));
+    await tester.tap(find.byTooltip('搜索（Ctrl+F）'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'ＯＦＦＩＣＩＡＬ-ＥＸＴＲＡ operit');
     await tester.pumpAndSettle();
 
+    expect(find.text('Demo skill'), findsNothing);
     expect(find.text('Official Extra'), findsOneWidget);
-    final install = find.text('获取').first;
-    await tester.ensureVisible(install);
-    await tester.tap(install);
+    await tester.tap(find.text('安装'));
     await tester.pumpAndSettle();
 
     expect(bridge.imports, <String>['official_extra']);
+    expect(bridge.scopeMoves, isEmpty);
+    expect(bridge.unexpectedCalls, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('official see all opens an offline list with install actions', (
+  testWidgets('extension management opens the offline official list', (
     tester,
   ) async {
     final bridge = _CatalogBridge();
@@ -1423,19 +1423,12 @@ void main() {
     addTearDown(AppRouterGateway.clear);
     await tester.pumpWidget(_manager(bridge));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('市场'));
+    await tester.tap(find.byTooltip('更多'));
     await tester.pumpAndSettle();
-
-    final seeAll = find.descendant(
-      of: _sectionHeader('官方扩展'),
-      matching: find.byType(StoreSeeAllButton),
-    );
-    expect(seeAll, findsOneWidget);
-    await tester.ensureVisible(seeAll);
-    await tester.tap(seeAll);
+    await tester.tap(find.text('官方扩展'));
+    await tester.pumpAndSettle();
     expect(openedRoute, 'native.official_extensions');
 
-    bridge.marketRequests.clear();
     await tester.pumpWidget(
       _manager(
         bridge,
@@ -1446,10 +1439,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Official Extra'), findsOneWidget);
-    expect(bridge.marketRequests, isEmpty);
-    await tester.tap(find.text('获取'));
+    await tester.tap(find.text('安装'));
     await tester.pumpAndSettle();
     expect(bridge.imports, <String>['official_extra']);
+    expect(bridge.unexpectedCalls, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
@@ -1506,15 +1499,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('failed local and market imports can be cleared from diagnostics', (
+  testWidgets('failed local imports can be cleared from diagnostics', (
     tester,
   ) async {
     const path = '/storage/emulated/0/Download/Apktool-3.0.3-Operit.toolpkg';
-    const marketPath =
-        '/operitapp/data/cache/toolpkg/.market-download-123/qqbot-1.5.2.toolpkg';
     final bridge = _CatalogBridge();
-    bridge.diagnostics.addAll(const <core_proxy.ExtensionCatalogDiagnostic>[
-      core_proxy.ExtensionCatalogDiagnostic(
+    bridge.diagnostics.add(
+      const core_proxy.ExtensionCatalogDiagnostic(
         sourcePath: path,
         packageId: null,
         displayName: path,
@@ -1523,32 +1514,16 @@ void main() {
         packageKind: 'package',
         canDelete: true,
       ),
-      core_proxy.ExtensionCatalogDiagnostic(
-        sourcePath: marketPath,
-        packageId: null,
-        displayName: marketPath,
-        code: 'market_import_failed',
-        message: 'A package with this name already exists',
-        packageKind: 'market_artifact',
-        canDelete: true,
-      ),
-    ]);
+    );
     await tester.pumpWidget(_manager(bridge));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('2 条加载诊断'));
+    await tester.tap(find.text('1 条加载诊断'));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('删除失败记录'), findsNWidgets(2));
-    await tester.tap(find.byTooltip('删除失败记录').last);
-    await tester.pumpAndSettle();
-    expect(bridge.deletedDiagnostics, <String>[marketPath]);
-    expect(find.text(marketPath), findsNothing);
-    expect(find.text(path), findsOneWidget);
-
+    expect(find.byTooltip('删除失败记录'), findsOneWidget);
     await tester.tap(find.byTooltip('删除失败记录'));
     await tester.pumpAndSettle();
-
-    expect(bridge.deletedDiagnostics, <String>[marketPath, path]);
+    expect(bridge.deletedDiagnostics, <String>[path]);
     expect(find.text(path), findsNothing);
     expect(find.text('已经全部处理完了。'), findsOneWidget);
     expect(find.text('1 条加载诊断'), findsNothing);
@@ -1576,38 +1551,24 @@ void main() {
     const TextRange.collapsed(2),
   ]) {
     testWidgets(
-      'market search updates on composition-only commit $committedRange',
+      'extension search updates on composition-only commit $committedRange',
       (tester) async {
-        tester.platformDispatcher.localesTestValue = const [Locale('zh')];
-        addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-        final bridge = _CatalogBridge()..marketTotal = 4;
-        bridge.marketPages[('updated', 1)] = [
-          const core_proxy.MarketEntrySummary(
-            id: 'alpha',
-            type: 'package',
-            title: 'Alpha',
+        final bridge = _CatalogBridge();
+        bridge.bundledCandidates.add(
+          const core_proxy.ExtensionCatalogCandidate(
+            id: 'search',
+            kind: 'toolpkg',
+            displayName: '搜索助手',
+            description: '',
+            version: '1.0.0',
+            authors: <String>[],
+            category: 'ToolPkg',
+            requiredScope: 'device',
+            toolCount: 0,
+            subpackageCount: 0,
           ),
-          core_proxy.MarketEntrySummary.fromJson({
-            'id': 'unrelated',
-            'type': 'package',
-            'title': 'Other plugin',
-          }),
-        ];
-        bridge.marketPages[('updated', 2)] = [
-          const core_proxy.MarketEntrySummary(
-            id: 'beta',
-            type: 'package',
-            title: 'Beta',
-          ),
-          core_proxy.MarketEntrySummary.fromJson({
-            'id': 'search',
-            'type': 'package',
-            'title': '搜索助手',
-          }),
-        ];
+        );
         await tester.pumpWidget(_manager(bridge));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('市场'));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('搜索（Ctrl+F）'));
         await tester.pumpAndSettle();
@@ -1620,7 +1581,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(tester.widget<MarketPane>(find.byType(MarketPane)).query, '');
+        expect(tester.widget<ExtensionsPane>(find.byType(ExtensionsPane)).query, '');
 
         tester.testTextInput.updateEditingValue(
           TextEditingValue(
@@ -1630,13 +1591,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(tester.widget<MarketPane>(find.byType(MarketPane)).query, '搜索');
+        expect(tester.widget<ExtensionsPane>(find.byType(ExtensionsPane)).query, '搜索');
         expect(find.text('搜索助手'), findsOneWidget);
-        expect(find.text('Other plugin'), findsNothing);
+        expect(find.text('Official Extra'), findsNothing);
 
         await tester.enterText(find.byType(TextField), 'no-match');
         await tester.pumpAndSettle();
-        expect(find.text('市场里没有找到「no-match」'), findsOneWidget);
+        expect(find.text('没有找到「no-match」'), findsOneWidget);
 
         tester.testTextInput.updateEditingValue(
           const TextEditingValue(
@@ -1647,176 +1608,31 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          tester.widget<MarketPane>(find.byType(MarketPane)).query,
+          tester.widget<ExtensionsPane>(find.byType(ExtensionsPane)).query,
           'no-match',
         );
         await tester.testTextInput.receiveAction(TextInputAction.search);
         await tester.pumpAndSettle();
-        expect(tester.widget<MarketPane>(find.byType(MarketPane)).query, '搜索');
+        expect(tester.widget<ExtensionsPane>(find.byType(ExtensionsPane)).query, '搜索');
         expect(find.text('搜索助手'), findsOneWidget);
 
         await tester.tap(find.byTooltip('关闭搜索'));
         await tester.pumpAndSettle();
-        expect(tester.widget<MarketPane>(find.byType(MarketPane)).query, '');
+        expect(tester.widget<ExtensionsPane>(find.byType(ExtensionsPane)).query, '');
         expect(tester.takeException(), isNull);
-        expect(
-          bridge.marketRequests.where((request) => request.$1 == 'updated'),
-          [('updated', 1), ('updated', 2)],
-        );
+        expect(bridge.unexpectedCalls, isEmpty);
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );
   }
 
-  for (final failExtraPage in [false, true]) {
-    testWidgets(
-      'recommendations read at most three recent pages (failure: $failExtraPage)',
-      (tester) async {
-        final bridge = _CatalogBridge()..marketTotal = 20;
-        core_proxy.MarketEntrySummary entry(String id, int downloads) =>
-            core_proxy.MarketEntrySummary.fromJson({
-              'id': id,
-              'type': 'package',
-              'title': id,
-              'updatedAt': '2026-11-05T12:00:00Z',
-              'downloads': downloads,
-            });
-        bridge.marketPages[('updated', 1)] = [
-          entry('first', 1),
-          entry('first-b', 0),
-        ];
-        bridge.marketPages[('updated', 2)] = [
-          entry('second', 10),
-          entry('second-b', 0),
-        ];
-        bridge.marketPages[('updated', 3)] = [
-          entry('third', 1000),
-          entry('third-b', 0),
-        ];
-        bridge.marketPages[('downloads', 1)] = [
-          entry('old-downloads', 1000000),
-        ];
-        bridge.marketPages[('likes', 1)] = [entry('old-likes', 1000000)];
-        if (failExtraPage) bridge.failedMarketPage = 2;
-        await tester.pumpWidget(_manager(bridge));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('市场'));
-        await tester.pumpAndSettle();
-        expect(
-          bridge.marketRequests.where((request) => request.$1 == 'updated'),
-          [('updated', 1), ('updated', 2), ('updated', 3)],
-        );
-        expect(
-          tester
-              .widget<StoreFeaturedBanner>(
-                find.byType(StoreFeaturedBanner).first,
-              )
-              .entry
-              .id,
-          'third',
-        );
-        expect(
-          tester
-              .widgetList<StoreFeaturedBanner>(find.byType(StoreFeaturedBanner))
-              .map((banner) => banner.entry.id),
-          isNot(contains(startsWith('old-'))),
-        );
-        expect(find.text('推荐 · 插件'), findsWidgets);
-        expect(find.text('市场暂时无法连接'), findsNothing);
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
-  }
-
-  testWidgets(
-    'recent listings group rows by date; other sorts have no date headings',
-    (tester) async {
-      final bridge = _CatalogBridge();
-      final entries = [
-        for (final (id, date) in [
-          ('a', '2026-11-05'),
-          ('b', '2026-11-05'),
-          ('c', '2026-11-04'),
-        ])
-          core_proxy.MarketEntrySummary.fromJson({
-            'id': id,
-            'type': 'package',
-            'title': id,
-            'updatedAt': '${date}T12:00:00Z',
-          }),
-      ];
-      bridge.marketPages[('updated', 1)] = entries;
-      bridge.marketPages[('downloads', 1)] = entries;
-      final sort = ValueNotifier(MarketSortOption.updated);
-      addTearDown(sort.dispose);
-      await tester.pumpWidget(
-        _manager(
-          bridge,
-          child: ValueListenableBuilder(
-            valueListenable: sort,
-            builder: (context, value, child) => StoreMarketListing(
-              clients: GeneratedCoreProxyClients(bridge),
-              sort: value,
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('2026-11-05'), findsOneWidget);
-      expect(find.text('2026-11-04'), findsOneWidget);
-      expect(find.text('a'), findsOneWidget);
-      expect(find.text('b'), findsOneWidget);
-      sort.value = MarketSortOption.downloads;
-      await tester.pumpAndSettle();
-      expect(find.text('2026-11-05'), findsNothing);
-      expect(find.text('2026-11-04'), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'Chinese market categories show localized titles and descriptions',
-    (tester) async {
-      tester.platformDispatcher.localesTestValue = const [Locale('zh')];
-      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-      final bridge = _CatalogBridge();
-      bridge.categories.add(
-        const core_proxy.MarketCategoryInfo(
-          id: 'search_research',
-          name: 'Search & Research',
-          description: 'Search engines, research tools, knowledge retrieval',
-        ),
-      );
-      await tester.pumpWidget(_manager(bridge));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('市场'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('搜索与研究'),
-        250,
-        scrollable: find.descendant(
-          of: find.byType(MarketPane),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Scrollable &&
-                widget.axisDirection == AxisDirection.down,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Search & Research'), findsNothing);
-      expect(find.text('搜索引擎、研究工具与知识检索'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
 }
 
 Finder _sectionHeader(String title) => find.byWidgetPredicate(
   (widget) => widget is StoreSectionHeader && widget.title == title,
 );
 
-/// Renders the shell top bar the screen fills, so tabs are reachable.
+/// Renders the shell top bar with the screen’s actions.
 Widget _manager(_CatalogBridge bridge, {Widget? child}) {
   final topBar = TopBarController();
   addTearDown(topBar.dispose);
@@ -1909,11 +1725,7 @@ class _CatalogBridge extends OperitRuntimeBridge {
   bool toolpkgDeleted = false;
   bool packageDeleteSucceeds = true;
   int snapshotReads = 0;
-  final marketPages = <(String, int), List<core_proxy.MarketEntrySummary>>{};
-  final marketRequests = <(String, int)>[];
-  int marketTotal = 0;
-  int? failedMarketPage;
-  final categories = <core_proxy.MarketCategoryInfo>[];
+  final unexpectedCalls = <String>[];
   bool enabled = false;
   Object? mcpStartupFailure;
   int mcpStartAttempts = 0;
@@ -2051,38 +1863,6 @@ class _CatalogBridge extends OperitRuntimeBridge {
         deletedDiagnostics.add(path);
         diagnostics.removeWhere((item) => item.sourcePath == path);
         return true;
-      case 'getInstalledMarketVersions':
-        return <String, String>{};
-      case 'getPublishablePackageSources':
-        return <Object?>[];
-      case 'isLoggedIn':
-        return false;
-      case 'get_list_page':
-        final args = request.args as Map;
-        final sort = args['sort'] as String;
-        final page = args['page'] as int;
-        marketRequests.add((sort, page));
-        if (page == failedMarketPage) {
-          throw StateError('Extra page unavailable');
-        }
-        return core_proxy.MarketListPage(
-          generatedAt: null,
-          sort: sort,
-          page: page,
-          pageSize: 2,
-          total: marketTotal,
-          items: marketPages[(sort, page)] ?? <core_proxy.MarketEntrySummary>[],
-        ).toJson();
-      case 'get_manifest':
-        return core_proxy.MarketManifest(
-          ok: true,
-          marketVersion: 1,
-          generatedAt: null,
-          types: <core_proxy.MarketTypeInfo>[],
-          formatVersions: <core_proxy.MarketFormatInfo>[],
-          categories: categories,
-          states: <core_proxy.MarketStateInfo>[],
-        ).toJson();
       case 'enableToolPkgContainer':
         enabled = true;
         onEnabledChanged?.call(true);
@@ -2118,6 +1898,7 @@ class _CatalogBridge extends OperitRuntimeBridge {
         }
         return null;
     }
+    unexpectedCalls.add(request.methodName);
     throw StateError('Unexpected catalog call: ${request.methodName}');
   }
 
@@ -2169,7 +1950,7 @@ class _CatalogBridge extends OperitRuntimeBridge {
           _entry(
             id: 'skill',
             kind: 'skill',
-            source: 'market',
+            source: 'manual',
             enabled: true,
             scope: 'space',
           ),
