@@ -94,11 +94,27 @@ jobs:
         with:
           node-version: 24
 
+      - name: Install TypeScript for plugins
+        shell: pwsh
+        run: |
+          npm.cmd install --prefix .ci-tools/typescript --no-audit --no-fund typescript@5.9.3
+          & ./.ci-tools/typescript/node_modules/.bin/tsc.cmd --version
+
+      - name: Install Emscripten for USearch
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = "4.0.10"
+          git clone --quiet --depth 1 --branch $version https://github.com/emscripten-core/emsdk.git .ci-tools/emsdk
+          python .ci-tools/emsdk/emsdk.py install $version
+          python .ci-tools/emsdk/emsdk.py activate $version
+          python .ci-tools/emsdk/upstream/emscripten/em++.py --version
+
       - name: Install Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Install FVM
         shell: pwsh
