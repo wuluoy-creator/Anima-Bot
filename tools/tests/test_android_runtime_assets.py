@@ -1,6 +1,7 @@
-"""Checks ABI-specific Android APK validation without building an application."""
+"""Checks Android release signing and APK validation without building an application."""
 
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,6 +12,42 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build_scripts"))
 import build_flutter_android as android_build
 import release_artifacts
+
+
+class AndroidSigningPreflightTests(unittest.TestCase):
+    def test_bad_private_key_password_stops_before_compilation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            signing = root / "secrets/android-signing.properties"
+            keystore = signing.with_name("test.keystore")
+            signing.parent.mkdir()
+            keystore.touch()
+            android_build.write_properties(signing, {
+                "RELEASE_STORE_FILE": keystore.name,
+                "RELEASE_STORE_PASSWORD": "test-store-password",
+                "RELEASE_KEY_ALIAS": "test-key",
+                "RELEASE_KEY_PASSWORD": "test-key-password",
+            })
+            local = root / "local.properties"
+            with (
+                patch.object(sys, "argv", ["build_flutter_android.py"]),
+                patch.object(android_build, "RELEASE_DIR", root),
+                patch.object(android_build, "ANDROID_LOCAL_PROPERTIES", local),
+                patch.object(android_build, "require_command", side_effect=lambda name: name),
+                patch.object(android_build, "prepare_plugin_assets") as prepare,
+                patch.object(android_build.subprocess, "run", side_effect=[
+                    subprocess.CompletedProcess([], 0, stdout=b"certificate"),
+                    subprocess.CompletedProcess([], 1),
+                ]) as run,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Check ANDROID_RELEASE_KEY_PASSWORD"):
+                    android_build.main()
+            prepare.assert_not_called()
+            self.assertFalse(local.exists())
+            signer = run.call_args
+            self.assertEqual(signer.args[0][0], "jarsigner")
+            self.assertNotIn("test-key-password", signer.args[0])
+            self.assertEqual(signer.kwargs["env"]["OPERIT_JARSIGNER_KEY_PASSWORD"], "test-key-password")
 
 
 class AndroidRuntimeAssetsTests(unittest.TestCase):
@@ -102,6 +139,7 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
             with (
                 patch.object(sys, "argv", ["build_flutter_android.py", "--skip-signing"]),
                 patch.object(android_build, "FLUTTER_APP_DIR", app),
+                patch.object(android_build, "prepare_plugin_assets"),
                 patch.object(android_build, "flutter_command", return_value="flutter-test"),
                 patch.object(android_build, "configure_android_flutter_sdk"),
                 patch.object(android_build, "flutter_pub_get"),
@@ -126,6 +164,7 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
             with (
                 patch.object(sys, "argv", ["build_flutter_android.py", "--skip-signing"]),
                 patch.object(android_build, "FLUTTER_APP_DIR", app),
+                patch.object(android_build, "prepare_plugin_assets"),
                 patch.object(android_build, "flutter_command", return_value="flutter-test"),
                 patch.object(android_build, "configure_android_flutter_sdk"),
                 patch.object(android_build, "flutter_pub_get"),

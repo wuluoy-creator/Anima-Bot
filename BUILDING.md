@@ -502,7 +502,11 @@ ANDROID_RELEASE_KEY_PASSWORD
 ```
 
 `ANDROID_RELEASE_KEYSTORE_BASE64` is the Base64 encoding of the Android release
-keystore. The workflow writes the signing material only inside its runner.
+keystore. `ANDROID_RELEASE_STORE_PASSWORD` opens the keystore, while
+`ANDROID_RELEASE_KEY_PASSWORD` unlocks the private key selected by
+`ANDROID_RELEASE_KEY_ALIAS`. For a PKCS12 keystore created with the default
+`keytool` settings, the two passwords are normally the same. The workflow checks
+both before compiling and writes the signing material only inside its runner.
 
 OpenHarmony has no GitHub Actions workflow yet. Its SDK and command-line tools
 are not currently distributed from a reproducible URL available to this

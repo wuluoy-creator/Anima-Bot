@@ -30,7 +30,7 @@ from common import (
 )
 
 
-# Configures Gradle signing and returns the certificate of the selected release key.
+# Checks credentials before staging them for Gradle and returns the signing certificate digest.
 def ensure_android_signing() -> str:
     signing_properties = RELEASE_DIR / "secrets" / "android-signing.properties"
     if not signing_properties.exists():
@@ -47,17 +47,48 @@ def ensure_android_signing() -> str:
         if key not in signing:
             raise RuntimeError(f"Android signing property missing from {signing_properties}: {key}")
         local[key] = signing[key]
-    write_properties(ANDROID_LOCAL_PROPERTIES, local)
+    keystore = local["RELEASE_STORE_FILE"]
+    alias = signing["RELEASE_KEY_ALIAS"]
+    credentials = {**os.environ, "OPERIT_KEYTOOL_STORE_PASSWORD": signing["RELEASE_STORE_PASSWORD"]}
     certificate = subprocess.run(
         [
-            require_command("keytool"), "-exportcert", "-keystore", local["RELEASE_STORE_FILE"],
-            "-alias", signing["RELEASE_KEY_ALIAS"], "-storepass:env", "OPERIT_KEYTOOL_STORE_PASSWORD",
+            require_command("keytool"), "-exportcert", "-keystore", keystore,
+            "-alias", alias, "-storepass:env", "OPERIT_KEYTOOL_STORE_PASSWORD",
         ],
-        env={**os.environ, "OPERIT_KEYTOOL_STORE_PASSWORD": signing["RELEASE_STORE_PASSWORD"]},
-        check=True,
+        env=credentials,
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
-    ).stdout
-    return hashlib.sha256(certificate).hexdigest()
+        stderr=subprocess.DEVNULL,
+    )
+    if certificate.returncode or not certificate.stdout:
+        raise RuntimeError(
+            "Cannot read the Android release certificate. Check the keystore, "
+            "ANDROID_RELEASE_STORE_PASSWORD and ANDROID_RELEASE_KEY_ALIAS."
+        )
+    # Exporting a certificate does not unlock the private key; jarsigner tests both passwords.
+    with TemporaryDirectory(prefix="operit-android-signing-") as directory:
+        probe = Path(directory) / "signing-check.jar"
+        with zipfile.ZipFile(probe, "w") as archive:
+            archive.writestr("signing-check.txt", "Android release signing check\n")
+        result = subprocess.run(
+            [
+                require_command("jarsigner"), "-keystore", keystore,
+                "-storepass:env", "OPERIT_KEYTOOL_STORE_PASSWORD",
+                "-keypass:env", "OPERIT_JARSIGNER_KEY_PASSWORD", str(probe), alias,
+            ],
+            env={**credentials, "OPERIT_JARSIGNER_KEY_PASSWORD": signing["RELEASE_KEY_PASSWORD"]},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if result.returncode:
+            raise RuntimeError(
+                "Cannot use the Android release private key. Check ANDROID_RELEASE_KEY_PASSWORD "
+                "for the configured key alias."
+            )
+    write_properties(ANDROID_LOCAL_PROPERTIES, local)
+    print("Android release signing preflight passed.", flush=True)
+    return hashlib.sha256(certificate.stdout).hexdigest()
 
 
 # Configures Android Gradle to use the project Flutter SDK selected by FVM.
@@ -169,8 +200,8 @@ def publish_android_apk(apk_path: Path, dist_dir: Path) -> Path:
 def main() -> int:
     args = parse_args()
     apply_app_build_options(args)
-    prepare_plugin_assets(flutter_assets=True)
     expected_signer = None if args.skip_signing else ensure_android_signing()
+    prepare_plugin_assets(flutter_assets=True)
     flutter = flutter_command()
     configure_android_flutter_sdk(flutter)
     require_command("cargo")
