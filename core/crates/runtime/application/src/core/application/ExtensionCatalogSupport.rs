@@ -150,8 +150,9 @@ fn installed_marker_origins(
             .collect::<Vec<_>>()
     };
     for package_name in package_names {
-        let config_path = store.configPath(&package_name)
-            .or_else(|_| ExtensionStore::configPathForScope(&package_name, "device"))?;
+        let config_path = store.configPath(&package_name).or_else(|_| {
+            ExtensionStore::ExtensionStore::configPathForScope(&package_name, "device")
+        })?;
         read("package", package_name, &paths.runtime_storage_path(&config_path));
     }
     for skill in operit_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(&host, tools.runtimeSupport())
