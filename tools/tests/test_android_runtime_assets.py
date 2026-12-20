@@ -1,5 +1,6 @@
 """Checks Android release signing and APK validation without building an application."""
 
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -48,6 +49,93 @@ class AndroidSigningPreflightTests(unittest.TestCase):
             self.assertEqual(signer.args[0][0], "jarsigner")
             self.assertNotIn("test-key-password", signer.args[0])
             self.assertEqual(signer.kwargs["env"]["OPERIT_JARSIGNER_KEY_PASSWORD"], "test-key-password")
+
+
+class AndroidReleaseSignatureTests(unittest.TestCase):
+    expected_signer = "a" * 64
+    other_signer = "b" * 64
+
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.apk = root / "app-arm64-v8a-release.apk"
+        with zipfile.ZipFile(self.apk, "w") as archive:
+            archive.writestr("assets/companions/operit-accessibility.apk", b"companion")
+        tool = "apksigner.bat" if os.name == "nt" else "apksigner"
+        self.apksigner = root / "build-tools" / "37.0.0" / tool
+        self.apksigner.parent.mkdir(parents=True)
+        self.apksigner.touch()
+        local = root / "local.properties"
+        android_build.write_properties(local, {"sdk.dir": str(root)})
+        self.enterContext(patch.object(android_build, "ANDROID_LOCAL_PROPERTIES", local))
+        self.run = self.enterContext(patch.object(android_build.subprocess, "run"))
+
+    def test_accepts_release_signer_in_old_and_new_reports(self):
+        for label, stamp in (
+            ("Signer #1", "Source Stamp Signer"),
+            ("V1 Signer:", "Source Stamp Signer:"),
+            ("V2 Signer:", "Source Stamp Signer:"),
+            ("V3.0 Signer:", "Source Stamp Signer:"),
+            ("V3.0 Signer: (minSdkVersion=24, maxSdkVersion=2147483647)", "Source Stamp Signer:"),
+        ):
+            with self.subTest(label=label):
+                self.run.reset_mock()
+                self.run.return_value = subprocess.CompletedProcess([], 0, stdout=(
+                    f"{label} certificate SHA-256 digest: {self.expected_signer}\n"
+                    f"{stamp} certificate SHA-256 digest: {self.other_signer}\n"
+                ))
+                android_build.verify_android_release_signatures(self.apk, self.expected_signer)
+                commands = [call.args[0] for call in self.run.call_args_list]
+                self.assertEqual([Path(command[-1]).name for command in commands], [
+                    self.apk.name, "operit-accessibility.apk",
+                ])
+                self.assertTrue(all(
+                    command[:3] == [str(self.apksigner), "verify", "--print-certs"] for command in commands
+                ))
+
+    def test_rejects_reports_without_exactly_one_apk_signer(self):
+        for output, count in (
+            ("", 0),
+            (f"Source Stamp Signer: certificate SHA-256 digest: {self.expected_signer}\n", 0),
+            (
+                f"V2 Signer #1: certificate SHA-256 digest: {self.expected_signer}\n"
+                f"V2 Signer #2: certificate SHA-256 digest: {self.other_signer}\n",
+                2,
+            ),
+            (
+                f"V3.1 Signer: (minSdkVersion=33, maxSdkVersion=2147483647)"
+                f" certificate SHA-256 digest: {self.other_signer}\n"
+                f"V3.0 Signer: (minSdkVersion=24, maxSdkVersion=32)"
+                f" certificate SHA-256 digest: {self.expected_signer}\n",
+                2,
+            ),
+        ):
+            with self.subTest(output=output):
+                self.run.return_value = subprocess.CompletedProcess([], 0, stdout=output)
+                with self.assertRaisesRegex(RuntimeError, f"found {count}"):
+                    android_build.verify_android_release_signatures(self.apk, self.expected_signer)
+
+    def test_rejects_unknown_signer_label_with_matching_digest(self):
+        self.run.return_value = subprocess.CompletedProcess(
+            [], 0, stdout=f"Unknown Signer: certificate SHA-256 digest: {self.expected_signer}\n",
+        )
+        with self.assertRaisesRegex(RuntimeError, "Unsupported Android APK signer report"):
+            android_build.verify_android_release_signatures(self.apk, self.expected_signer)
+
+    def test_rejects_companion_with_a_different_signing_certificate(self):
+        self.run.side_effect = [
+            subprocess.CompletedProcess([], 0, stdout=f"V3.0 Signer: certificate SHA-256 digest: {digest}\n")
+            for digest in (self.expected_signer, self.other_signer)
+        ]
+        with self.assertRaisesRegex(RuntimeError, r"does not match.*operit-accessibility\.apk"):
+            android_build.verify_android_release_signatures(self.apk, self.expected_signer)
+
+    def test_rejects_invalid_signature_even_with_matching_reported_certificate(self):
+        self.run.return_value = subprocess.CompletedProcess(
+            [], 1, stdout=f"V2 Signer: certificate SHA-256 digest: {self.expected_signer}\n",
+            stderr="DOES NOT VERIFY",
+        )
+        with self.assertRaisesRegex(RuntimeError, "Invalid Android APK signature"):
+            android_build.verify_android_release_signatures(self.apk, self.expected_signer)
 
 
 class AndroidRuntimeAssetsTests(unittest.TestCase):

@@ -165,28 +165,48 @@ def verify_android_release_signatures(apk_path: Path, expected_signer: str) -> N
     if not sdk:
         raise RuntimeError("Android SDK path is required to verify release APK signatures")
     tool = "apksigner.bat" if os.name == "nt" else "apksigner"
-    signers = sorted(
+    apksigners = sorted(
         Path(sdk).glob(f"build-tools/*/{tool}"),
         key=lambda path: tuple(map(int, re.findall(r"\d+", path.parent.name))),
     )
-    if not signers:
+    if not apksigners:
         raise RuntimeError(f"Android SDK Build Tools with {tool} not found in {sdk}")
+    apksigner = apksigners[-1]
     with TemporaryDirectory(prefix="operit-apk-signatures-") as directory:
         companion = Path(directory) / "operit-accessibility.apk"
         with zipfile.ZipFile(apk_path) as archive:
             companion.write_bytes(archive.read("assets/companions/operit-accessibility.apk"))
         for apk in (apk_path, companion):
             result = subprocess.run(
-                [str(signers[-1]), "verify", "--print-certs", str(apk)],
+                [str(apksigner), "verify", "--print-certs", str(apk)],
                 capture_output=True,
                 text=True,
             )
             if result.returncode:
                 raise RuntimeError(f"Invalid Android APK signature in {apk.name}: {result.stderr.strip()}")
-            certificates = re.findall(
-                r"^Signer #\d+ certificate SHA-256 digest: ([a-f0-9]{64})$", result.stdout, re.M,
-            )
-            if certificates != [expected_signer]:
+            # Count all certificate records before validating the label so extra signers cannot be ignored.
+            certificates = [
+                (label, digest)
+                for label, digest in re.findall(
+                    r"^(.+) certificate SHA-256 digest:[ \t]*(.*)$", result.stdout, re.M,
+                )
+                if label not in ("Source Stamp Signer", "Source Stamp Signer:")
+            ]
+            if len(certificates) != 1:
+                raise RuntimeError(
+                    f"Expected exactly one Android APK signing certificate in {apk.name}, "
+                    f"found {len(certificates)} (Build Tools {apksigner.parent.name})"
+                )
+            label, digest = certificates[0]
+            if not re.fullmatch(
+                r"Signer #1|V[12] Signer:|V3\.0 Signer:"
+                r"(?: \(minSdkVersion=\d+(?: \(dev release=true\))?, maxSdkVersion=\d+\))?",
+                label,
+            ):
+                raise RuntimeError(
+                    f"Unsupported Android APK signer report for {apk.name} (Build Tools {apksigner.parent.name})"
+                )
+            if digest != expected_signer:
                 raise RuntimeError(f"Android APK signing certificate does not match the configured release key: {apk.name}")
 
 
