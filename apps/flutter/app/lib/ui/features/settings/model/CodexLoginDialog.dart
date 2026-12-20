@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'CodexLoginCallback.dart';
 
 /// Signs in to ChatGPT Codex through the browser callback or a device code.

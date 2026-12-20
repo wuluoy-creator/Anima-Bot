@@ -2,7 +2,7 @@ use super::mci::{mciCommand, mciCommandWithResponse};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::{
+use animabot_host_api::{
     AudioPlaybackHost, AudioPlaybackStatus, HostError, HostResult, MusicPlaybackRequest,
     MusicPlaybackStatus,
 };
@@ -108,7 +108,7 @@ impl Default for WindowsAudioPlaybackHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl AudioPlaybackHost for WindowsAudioPlaybackHost {
     async fn playAudio(&self, path: &str) -> HostResult<AudioPlaybackStatus> {
         let path = path.trim();
@@ -118,7 +118,7 @@ impl AudioPlaybackHost for WindowsAudioPlaybackHost {
         if !Path::new(path).is_file() {
             return Err(HostError::new(format!("audio file not found: {path}")));
         }
-        let alias = format!("operit_audio_{}", Uuid::new_v4().simple());
+        let alias = format!("animabot_audio_{}", Uuid::new_v4().simple());
         let escapedPath = quotedMciPath(path)?;
         mciCommand(&format!("open {escapedPath} alias {alias}"))?;
         let playResult = playOpenedAudio(&alias);
@@ -127,8 +127,8 @@ impl AudioPlaybackHost for WindowsAudioPlaybackHost {
         }
         let durationMillis = playResult?;
         let cleanupAlias = alias.clone();
-        use operit_host_api::HostRuntimeTaskSchedulerHost;
-        if let Err(error) = operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
+        use animabot_host_api::HostRuntimeTaskSchedulerHost;
+        if let Err(error) = animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
             .scheduleDelayedHostRuntimeTask(
                 "windows-audio-close",
                 durationMillis.saturating_add(500),
@@ -163,7 +163,7 @@ impl AudioPlaybackHost for WindowsAudioPlaybackHost {
                 request.source
             )));
         }
-        let alias = format!("operit_music_{}", Uuid::new_v4().simple());
+        let alias = format!("animabot_music_{}", Uuid::new_v4().simple());
         let escapedPath = quotedMciPath(&request.source)?;
         mciCommand(&format!("open {escapedPath} alias {alias}"))?;
         let openedAlias = alias.clone();

@@ -1,11 +1,11 @@
-import 'package:operit_plugin_sdk/operit_plugin_sdk.dart';
+import 'package:animabot_plugin_sdk/animabot_plugin_sdk.dart';
 
 /// Demonstrates reading plugin state and package metadata through IPC.
 Future<void> main() async {
-  final sdk = await OperitPluginSdkClient.connect();
+  final sdk = await AnimaBotPluginSdkClient.connect();
   try {
-    final application = OperitApplicationClient(sdk);
-    final packageManager = OperitApplicationPackageManagerClient(sdk);
+    final application = AnimaBotApplicationClient(sdk);
+    final packageManager = AnimaBotApplicationPackageManagerClient(sdk);
 
     await _printOneLoadingEvent(application);
 
@@ -38,7 +38,7 @@ Future<void> main() async {
 }
 
 /// Prints one plugin loading event and cancels the watch subscription.
-Future<void> _printOneLoadingEvent(OperitApplicationClient application) async {
+Future<void> _printOneLoadingEvent(AnimaBotApplicationClient application) async {
   await for (final event in application.pluginLoadingProgressFlow()) {
     print('Plugin loading: $event');
     break;

@@ -2,25 +2,25 @@
 
 use uuid::Uuid;
 
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_util::RuntimeStorageLayout::RUNTIME_TTS_AUDIO_DIR_PATH;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_util::RuntimeStorageLayout::RUNTIME_TTS_AUDIO_DIR_PATH;
 
 use crate::data::preferences::TtsConfigManager::TtsConfigManager;
 use crate::services::LocalProviderService::LocalProviderService;
-use operit_host_api::HostManager::HostManager;
-use operit_local_models::LocalInference::LocalModelSelection;
-use operit_model::TtsConfig::{TtsConfig, TtsProviderType, TtsSynthesisResult};
-use operit_providers::tts::VoiceService::VoiceService;
-use operit_providers::tts::VoiceServiceFactory::VoiceServiceFactory;
-use operit_util::TtsCleaner::TtsCleaner;
-use operit_util::TtsSegmenter::TtsSegmenter;
+use animabot_host_api::HostManager::HostManager;
+use animabot_local_models::LocalInference::LocalModelSelection;
+use animabot_model::TtsConfig::{TtsConfig, TtsProviderType, TtsSynthesisResult};
+use animabot_providers::tts::VoiceService::VoiceService;
+use animabot_providers::tts::VoiceServiceFactory::VoiceServiceFactory;
+use animabot_util::TtsCleaner::TtsCleaner;
+use animabot_util::TtsSegmenter::TtsSegmenter;
 
 #[derive(Clone)]
 /// Synthesizes speech audio using exact resolved TTS configurations.
 pub struct TtsSynthesisService {
     paths: RuntimeStorePaths,
     ttsConfigManager: TtsConfigManager,
-    storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     context: Option<HostManager>,
 }
 
@@ -39,7 +39,7 @@ impl LocalModelVoiceProvider {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl VoiceService for LocalModelVoiceProvider {
     /// Synthesizes one text segment through the installed local TTS engine.
     async fn synthesize(&self, config: &TtsConfig, text: &str) -> Result<Vec<u8>, String> {
@@ -70,7 +70,7 @@ impl TtsSynthesisService {
     /// Creates a synthesis service backed by an explicit runtime storage host.
     pub fn newWithStorage(
         paths: RuntimeStorePaths,
-        storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             ttsConfigManager: TtsConfigManager::newWithStorage(paths.clone(), storageHost.clone()),
@@ -117,7 +117,7 @@ impl TtsSynthesisService {
 
     /// Returns provider audio directly for host plugins and remote device playback.
     pub async fn synthesizeAudioWithConfig(&self, id: &str, text: &str)
-        -> Result<operit_plugin_sdk::js_sdk::results::TtsSynthesizeResultData, String> {
+        -> Result<animabot_plugin_sdk::js_sdk::results::TtsSynthesizeResultData, String> {
         if id.trim().is_empty() { return Err("tts config id is empty".into()); }
         let text = TtsCleaner::clean(text);
         if text.is_empty() { return Err("tts text is empty".into()); }
@@ -134,9 +134,9 @@ impl TtsSynthesisService {
         for segment in TtsSegmenter::segment(&text, 4000) {
             let audio = provider.synthesize(&config, &segment).await?;
             if audio.is_empty() { return Err("TTS provider returned empty audio".into()); }
-            segments.push(operit_plugin_sdk::js_sdk::results::TtsAudioSegment { audio, contentType: contentType.into() });
+            segments.push(animabot_plugin_sdk::js_sdk::results::TtsAudioSegment { audio, contentType: contentType.into() });
         }
-        Ok(operit_plugin_sdk::js_sdk::results::TtsSynthesizeResultData { segments })
+        Ok(animabot_plugin_sdk::js_sdk::results::TtsSynthesizeResultData { segments })
     }
 
     /// Synthesizes cleaned text and writes every generated segment to runtime storage.

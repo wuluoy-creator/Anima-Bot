@@ -31,10 +31,10 @@ def build(source: Path | None = None) -> None:
         _publish_example(output)
         print('USearch WASM is up to date')
         return
-    source = source or Path(tempfile.gettempdir()) / 'operit-usearch-build' / ('USearch-' + REVISION)
+    source = source or Path(tempfile.gettempdir()) / 'animabot-usearch-build' / ('USearch-' + REVISION)
     if not source.exists():
         source.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix='operit-usearch-') as temporary:
+        with tempfile.TemporaryDirectory(prefix='animabot-usearch-') as temporary:
             archive = Path(temporary) / 'source.zip'
             urllib.request.urlretrieve('https://codeload.github.com/unum-cloud/USearch/zip/' + REVISION, archive)
             with zipfile.ZipFile(archive) as package:

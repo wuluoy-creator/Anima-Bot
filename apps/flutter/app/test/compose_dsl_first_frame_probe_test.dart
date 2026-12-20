@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:operit2/core/compose/compose_program_buffer.dart';
+import 'package:animabot/core/compose/compose_program_buffer.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Summarizes measured test-frame wall times without counting fixture decoding.
 Map<String, double> distribution(List<double> values) {
@@ -18,7 +18,7 @@ Map<String, double> distribution(List<double> values) {
 
 /// Measures real program-node ingestion and Flutter's build/layout/paint test pipeline.
 void main() {
-  const enabled = bool.fromEnvironment('OPERIT_DSL_FIRST_FRAME_PROBE');
+  const enabled = bool.fromEnvironment('ANIMABOT_DSL_FIRST_FRAME_PROBE');
   testWidgets('production selector program first frame probe', (tester) async {
     tester.view.physicalSize = const Size(1000, 800);
     tester.view.devicePixelRatio = 1;

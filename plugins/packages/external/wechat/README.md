@@ -1,6 +1,6 @@
 # 微信 Bot
 
-Operit 官方可选插件，包 ID `com.operit.wechat_bot`，ToolPkg API `2.0.0`。
+Anima-Bot 官方可选插件，包 ID `com.animabot.wechat_bot`，ToolPkg API `2.0.0`。
 
 通过宿主原生 HTTP 直接连接微信 Bot 后端。扫码登录、长轮询、文本及加密媒体收发均在插件 main runtime 内运行，不需要 OpenClaw、Python、终端进程、本地端口或中转服务器。
 
@@ -65,7 +65,7 @@ Operit 官方可选插件，包 ID `com.operit.wechat_bot`，ToolPkg API `2.0.0`
 - `CryptoJS.binary.encryptAesEcb` / `decryptAesEcb`：二进制 AES-128-ECB / PKCS#7；输入、输出均为 base64，密钥为 32 位十六进制。
 - `OkHttp` 请求体类型 `base64`：由标准 HTTP 工具解码成真实字节，保留显式 `Content-Type`，不会把 base64 文本上传为文件。
 
-本插件需要包含这些更改的 Operit 宿主；仅把插件导入旧宿主不会添加原生能力。所有平台共用同一插件和 Rust 能力，没有 Android / Windows / Web 专用分支。
+本插件需要包含这些更改的 Anima-Bot 宿主；仅把插件导入旧宿主不会添加原生能力。所有平台共用同一插件和 Rust 能力，没有 Android / Windows / Web 专用分支。
 
 ## 开发检查
 
@@ -82,10 +82,10 @@ node plugins/packages/external/wechat/tests/live-smoke.mjs
 在 `core` 目录执行原生检查：
 
 ```powershell
-cargo check -p operit-js-bridge --tests --offline --locked
-cargo test -p operit-js-bridge JsBinaryCrypto --lib --offline --locked
-cargo test -p operit-js-bridge wechat --lib --offline --locked
-cargo test -p operit-tools binary_body_tests --lib --offline --locked
+cargo check -p animabot-js-bridge --tests --offline --locked
+cargo test -p animabot-js-bridge JsBinaryCrypto --lib --offline --locked
+cargo test -p animabot-js-bridge wechat --lib --offline --locked
+cargo test -p animabot-tools binary_body_tests --lib --offline --locked
 ```
 
 插件由 `plugins/tools/sync_plugin_packages.py` 的标准目录发现、TypeScript 编译和 ToolPkg 打包链路处理，与 QQ Bot 同样作为可选插件交付。真实账号扫码、设备后台运行和微信端媒体展示需要实际设备验证，协议及模拟测试不替代这些验证。

@@ -17,7 +17,7 @@ Release outputs go to `tools/release/dist/`. Names use the shared version from t
 
 ## Build inputs
 
-`common.prepare_plugin_assets()` uses `plugins/tools/sync_plugin_packages.py --source runtime --no-hot-reload` to build local ToolPkg packages. The CLI embeds these resources; Flutter stages them under `apps/flutter/app/assets/operit/plugins/`. The Rust proxy code generator supplies the matching Dart API. Build steps use the locked project dependencies; do not ship stale generated files. Emscripten builds USearch for the native plugin runtime.
+`common.prepare_plugin_assets()` uses `plugins/tools/sync_plugin_packages.py --source runtime --no-hot-reload` to build local ToolPkg packages. The CLI embeds these resources; Flutter stages them under `apps/flutter/app/assets/animabot/plugins/`. The Rust proxy code generator supplies the matching Dart API. Build steps use the locked project dependencies; do not ship stale generated files. Emscripten builds USearch for the native plugin runtime.
 
 Android Gradle runs `prepare_android_v8.py` before compiling the bridge. The tool uses a checksum-verified bundle pinned in `v8_prebuilts.json`; the selected V8 crate, Android NDK and GN settings must match. The bundle includes the library and matching bindings. Maintainers regenerating the bundle from source can use `--from-source`:
 

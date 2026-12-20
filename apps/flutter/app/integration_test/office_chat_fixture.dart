@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 const officeOriginal = 'Replace this exact sentence.';
 const officeEdited = 'Updated through the native Office tool.';

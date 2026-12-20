@@ -103,12 +103,12 @@ function settingsUi(owner, screen = 'settingsScreen') {
   vm.runInContext(composeContextScript(), context);
   const source = readFileSync(new URL('../../plugins/packages/external/task_status_pet/dist/ui.js', import.meta.url), 'utf8');
   vm.runInContext(wrapComposeScript(compileComposeModule(source, 'task-status-pet-ui') +
-    `\nObject.defineProperty(module.exports, "__operit_compose_entry_export", {value: ${JSON.stringify(screen)}});`), context);
+    `\nObject.defineProperty(module.exports, "__animabot_compose_entry_export", {value: ${JSON.stringify(screen)}});`), context);
   const stream = composeStreamFixture(context);
   stream.adapt();
   return { requests, stream,
-    render(state = {}) { return context.__operit_render_compose_dsl({ executionContextKey: 'task-cat-settings', state }); },
-    action(node, property = 'onClick', payload) { return context.__operit_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId, payload }); },
+    render(state = {}) { return context.__animabot_render_compose_dsl({ executionContextKey: 'task-cat-settings', state }); },
+    action(node, property = 'onClick', payload) { return context.__animabot_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId, payload }); },
   };
 }
 

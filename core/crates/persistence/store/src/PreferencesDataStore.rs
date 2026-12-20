@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::RuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
 use thiserror::Error;
@@ -24,7 +24,7 @@ pub enum PreferencesDataStoreError {
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
     #[error("host error: {0}")]
-    Host(#[from] operit_host_api::HostError),
+    Host(#[from] animabot_host_api::HostError),
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),
     #[error("encryption error: {0}")]
@@ -89,9 +89,9 @@ impl std::io::Write for PreferencesJsonBuffer {
     fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
 }
 
-const PREFERENCES_REPLICATION_KEY: &str = "__operit_preferences_replication";
+const PREFERENCES_REPLICATION_KEY: &str = "__animabot_preferences_replication";
 
-pub const PREFERENCES_SCHEMA_VERSION_KEY_NAME: &str = "__operit_preferences_schema_version";
+pub const PREFERENCES_SCHEMA_VERSION_KEY_NAME: &str = "__animabot_preferences_schema_version";
 
 /// Result alias used by Flow-like preference APIs.
 pub type FlowResult<T> = Result<T, PreferencesDataStoreError>;
@@ -1733,7 +1733,7 @@ impl<'de> Deserialize<'de> for Preferences {
     {
         let mut values = HashMap::<String, Value>::deserialize(deserializer)?;
         let legacy = values.remove(PREFERENCES_REPLICATION_KEY);
-        let commit = values.remove("__operit_transaction_commit").map(serde_json::from_value::<crate::Transaction::kernel::FileCommit>)
+        let commit = values.remove("__animabot_transaction_commit").map(serde_json::from_value::<crate::Transaction::kernel::FileCommit>)
             .transpose().map_err(serde::de::Error::custom)?.map(Arc::new);
         Ok(Self {
             values: Arc::new(values),
@@ -2879,7 +2879,7 @@ impl PreferencesDataStore {
         let mut values = preferences.iterEntries().map(|(key, value)| (key, Entry::Value(value)))
             .collect::<BTreeMap<_, _>>();
         if let Some(commit) = preferences.commit.as_deref() {
-            values.insert("__operit_transaction_commit", Entry::Commit(commit));
+            values.insert("__animabot_transaction_commit", Entry::Commit(commit));
         }
 
         let bounded = self.syncDescriptor.is_none() && !self.storageHost.retainPreferencesCache();
@@ -2967,7 +2967,7 @@ fn storedPreferencesAreEncrypted(content: &[u8]) -> Result<bool, PreferencesData
         format: Value,
     }
     let marker: Format = serde_json::from_slice(content)?;
-    Ok(marker.format.as_str() == Some("operit.preferences.encrypted"))
+    Ok(marker.format.as_str() == Some("animabot.preferences.encrypted"))
 }
 
 /// Decodes one validated wire payload into its exact in-memory mutation.
@@ -3073,9 +3073,9 @@ fn decodePreferencesSyncedMutation(
 
 /// Enforces plugin data ownership without changing the separate native preference namespace contract.
 fn validatePluginPreferenceSyncPath(path: &str) -> Result<(), PreferencesDataStoreError> {
-    use operit_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
+    use animabot_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
     if path.starts_with("runtime/plugin_data/") {
-        let canonical = operit_util::PluginStoragePaths::resolveStoragePath(path)
+        let canonical = animabot_util::PluginStoragePaths::resolveStoragePath(path)
             .map_err(PreferencesDataStoreError::Message)?;
         if canonical != path || !path.ends_with(".preferences.json") {
             return Err(PreferencesDataStoreError::Message("Invalid synchronized plugin preference path".into()));
@@ -3240,7 +3240,7 @@ fn notifyPreferencesDataStoreSubscribers(signal: &PreferencesDataStoreChangeSign
     }
     defaultHostRuntimeTaskSchedulerHost()
         .scheduleHostRuntimeTask(
-            "operit-preferences-observers",
+            "animabot-preferences-observers",
             Box::new(move || {
                 for callback in callbacks {
                     callback();
@@ -3253,7 +3253,7 @@ fn notifyPreferencesDataStoreSubscribers(signal: &PreferencesDataStoreChangeSign
 /// Installs the synchronous observation host used by repository preference tests.
 #[cfg(test)]
 pub(crate) fn installPreferenceObserverTestHost() {
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
         PreferencesDataStoreTests::ImmediatePreferenceObserverScheduler,
     ));
 }
@@ -3314,7 +3314,7 @@ impl PreferencesSyncedEntry {
         } else { BTreeSet::new() };
         let mut data = preferences.view.clone().ok_or_else(|| PreferencesDataStoreError::Message("Owner replay context is missing".into()))?;
         data.values = preferences.iterEntries()
-            .filter(|(key, _)| *key != "__operit_preferences_schema_version")
+            .filter(|(key, _)| *key != "__animabot_preferences_schema_version")
             .map(|(key, value)| (key.to_owned(), value.clone())).collect();
         // Coverage permits payload reclamation only after the complete history
         // has been validated. Do not hide an invalid increment/path merely

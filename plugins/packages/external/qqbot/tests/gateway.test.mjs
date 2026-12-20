@@ -19,7 +19,7 @@ test("HELLO identifies with QQBot credentials and only READY marks the service h
   const { gateway, socket, time } = await fixture();
   assert.equal(gateway.status, "ready");
   assert.equal(gateway.sessionId, "session-1");
-  assert.deepEqual(plain(socket.sent[0].payload), { op: 2, d: { token: "QQBot access-token", intents: 1 << 25, shard: [0, 1], properties: { os: "operit", browser: "operit", device: "operit" } } });
+  assert.deepEqual(plain(socket.sent[0].payload), { op: 2, d: { token: "QQBot access-token", intents: 1 << 25, shard: [0, 1], properties: { os: "animabot", browser: "animabot", device: "animabot" } } });
   await gateway.stop();
   assert.equal(time.pending(), 0);
   assert.equal(socket.closed.length, 1);

@@ -117,7 +117,7 @@ export function host(responses = [], environment = {}) {
   return { tools, environment, requests, writes, uploads, clipboard, files, messages, timers, storage,
     tick(ms) { now += ms; for (const action of timers.values()) action(); },
     globals: { console, AbortController, Tools: tools, OkHttp: { newBuilder }, getEnv: () => { throw new Error('Use the explicit subpackage settings namespace'); }, getLang: () => 'zh-CN',
-      ToolPkg: { getSpaceDataDir: () => '/operitapp/data/plugin_data/space/com.operit.image_workbench', getLocalDataDir: () => '/operitapp/data/plugin_data/local/com.operit.image_workbench' },
+      ToolPkg: { getSpaceDataDir: () => '/animabot/data/plugin_data/space/com.animabot.image_workbench', getLocalDataDir: () => '/animabot/data/plugin_data/local/com.animabot.image_workbench' },
       Jimp: { read: async () => ({ getWidth: async () => 320, getHeight: async () => 180, release: async () => {} }) },
       setInterval: action => { timers.set(action, action); return action; }, clearInterval: id => timers.delete(id), setTimeout, clearTimeout,
       toolCall: async (name, params) => {
@@ -166,7 +166,7 @@ export async function screen(io, state = {}, toolCall = async () => { throw new 
   vm.runInContext(wrapComposeScript(await bundle(`../src/ui/${entry}.ui.ts`)), context);
   const fixture = composeStreamFixture(context);
   fixture.adapt();
-  await context.__operit_render_compose_dsl({ executionContextKey: 'workbench-test', theme: { brightness: 'light', colors: {} }, state });
+  await context.__animabot_render_compose_dsl({ executionContextKey: 'workbench-test', theme: { brightness: 'light', colors: {} }, state });
   const page = { context, fixture,
     /** Reads native nodes, including composed content slots. */
     nodes() {
@@ -177,12 +177,12 @@ export async function screen(io, state = {}, toolCall = async () => { throw new 
     /** Dispatches a mounted callback and commits queued asynchronous state updates. */
     async dispatch(node, property = 'onClick', payload) {
       assert.ok(node?.props[property]?.__actionId, `Missing ${property} on ${node?.type}`);
-      await context.__operit_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId, payload });
+      await context.__animabot_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId, payload });
       await page.settle();
     },
     /** Commits the normal asynchronous effect response without remounting the page. */
     async settle() {
-      for (let index = 0; index < 4; index++) { await new Promise(resolve => setImmediate(resolve)); await context.__operit_render_compose_dsl({ executionContextKey: 'workbench-test' }); }
+      for (let index = 0; index < 4; index++) { await new Promise(resolve => setImmediate(resolve)); await context.__animabot_render_compose_dsl({ executionContextKey: 'workbench-test' }); }
     },
   };
   await page.settle();

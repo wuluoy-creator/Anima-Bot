@@ -25,7 +25,7 @@ class IncrementalPublishTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.dist = Path(temporary.name)
         self.version = release_version()
-        self.package = self.dist / f"operit2-cli-windows-x86_64-{self.version}.zip"
+        self.package = self.dist / f"animabot-cli-windows-x86_64-{self.version}.zip"
         self.package.write_bytes(b"PK\x03\x04" + b"signed-package" * 1000)
         prepare.prepare(self.dist, [])
         self.calls = []
@@ -59,7 +59,7 @@ class IncrementalPublishTests(unittest.TestCase):
         self.assertIn("Anima-Bot " + self.version, self.notes)
         self.assertIn("https://github.com/wuluoy-creator/Anima-Bot/tree/" + "a" * 40, self.notes)
         self.assertIn("/blob/" + "a" * 40 + "/LICENSE", self.notes)
-        self.assertIn("https://github.com/AAswordman/Operit2", self.notes)
+        self.assertIn("/blob/" + "a" * 40 + "/README.md", self.notes)
 
     # GitHub digest disagreement leaves a hidden draft and never exposes the bad release.
     def test_digest_failure_keeps_release_hidden(self):
@@ -140,7 +140,7 @@ class IncrementalPublishTests(unittest.TestCase):
     def test_incremental_requires_the_corresponding_full_installer(self):
         self.stage_patch()
         self.package.unlink()
-        (self.dist / f"operit2-cli-windows-aarch64-{self.version}.zip").write_bytes(b"other installer")
+        (self.dist / f"animabot-cli-windows-aarch64-{self.version}.zip").write_bytes(b"other installer")
         with patch.object(gh_publish, "gh") as remote, self.assertRaisesRegex(ValueError, "requires its full installer"):
             gh_publish.publish(self.dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40,
                                with_incremental=True)
@@ -154,8 +154,8 @@ class IncrementalPublishTests(unittest.TestCase):
                                with_incremental=True)
         remote.assert_not_called()
 
-    def test_rejects_both_upstream_destinations_before_calling_gh(self):
-        for repo in ("AAswordman/Operit2", "AAswordman/Operit2-nightly"):
+    def test_rejects_foreign_destinations_before_calling_gh(self):
+        for repo in ("foreign/project", "foreign/project-nightly"):
             with self.subTest(repo=repo), patch.object(gh_publish, "gh") as remote:
                 with self.assertRaisesRegex(ValueError, "Release destination must be wuluoy-creator/Anima-Bot"):
                     gh_publish.publish(self.dist, repo, True, source_revision="a" * 40)
@@ -214,10 +214,10 @@ class IncrementalPublishTests(unittest.TestCase):
             self.assertEqual(collector.download_run("123", work, revision), work / "123")
             remote.assert_called_with("run", "download", "123", "--repo", "wuluoy-creator/Anima-Bot",
                                       "--dir", str((work / "123").resolve()),
-                                      "--pattern", f"operit2-android-{revision}",
-                                      "--pattern", f"operit2-android-module-{revision}",
-                                      "--pattern", f"operit2-windows-app-{revision}",
-                                      "--pattern", f"operit2-windows-cli-*-{revision}")
+                                      "--pattern", f"animabot-app-android-{revision}",
+                                      "--pattern", f"animabot-module-android-{revision}",
+                                      "--pattern", f"animabot-app-windows-{revision}",
+                                      "--pattern", f"animabot-cli-windows-*-{revision}")
 
     def test_cli_defaults_to_full_installers_and_requires_source_revision(self):
         args = ["gh_publish.py", "--dist", str(self.dist)]
@@ -233,7 +233,7 @@ class IncrementalPublishTests(unittest.TestCase):
             with self.subTest(version=version), patch.object(release_artifacts, "release_version", return_value=version), patch.object(prepare, "release_version", return_value=version), patch.object(gh_publish, "release_version", return_value=version):
                 dist = self.dist / version
                 dist.mkdir()
-                (dist / f"operit2-cli-windows-x86_64-{version}.zip").write_bytes(b"PK\x03\x04" + b"signed" * 1000)
+                (dist / f"animabot-cli-windows-x86_64-{version}.zip").write_bytes(b"PK\x03\x04" + b"signed" * 1000)
                 prepare.prepare(dist, [])
                 self.calls.clear()
                 self.remote = {"assets": [{"name": path.name, "digest": "sha256:" + file_sha256(path)}
@@ -262,7 +262,7 @@ class IncrementalPublishTests(unittest.TestCase):
             if args[0] == "api":
                 version = args[1].rsplit("/v", 1)[1]
                 requested.append(version)
-                return json.dumps({"assets": [{"name": f"operit2-cli-windows-x86_64-{version}.zip", "digest": digest}]})
+                return json.dumps({"assets": [{"name": f"animabot-cli-windows-x86_64-{version}.zip", "digest": digest}]})
             self.assertEqual(args[:2], ("release", "download"))
             self.assertEqual(args[args.index("--repo") + 1], gh_publish.SOURCE_REPO)
             (Path(args[args.index("--dir") + 1]) / args[args.index("--pattern") + 1]).write_bytes(payload)

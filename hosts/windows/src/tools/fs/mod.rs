@@ -7,7 +7,7 @@ use std::time::UNIX_EPOCH;
 
 use globset::GlobBuilder;
 use ignore::WalkBuilder;
-use operit_host_api::{
+use animabot_host_api::{
     FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
     GrepCodeResult, HostEnvironmentDescriptor, HostError, HostResult,
 };
@@ -23,12 +23,12 @@ impl WindowsFileSystemHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl FileSystemHost for WindowsFileSystemHost {
     /// Keeps the descriptor open for repeated log appends.
-    fn openAppendFile(&self, path: &str) -> HostResult<Box<dyn operit_host_api::FileAppendHandle>> {
+    fn openAppendFile(&self, path: &str) -> HostResult<Box<dyn animabot_host_api::FileAppendHandle>> {
         self.validatePath(path, "path")?;
-        operit_host_native_common::NativeFileAppendHandle::open(path)
+        animabot_host_native_common::NativeFileAppendHandle::open(path)
     }
     fn envLabel(&self) -> &str {
         "windows"
@@ -318,7 +318,7 @@ impl FileSystemHost for WindowsFileSystemHost {
     /// Searches through the shared native streaming grep implementation.
     fn grepCode(&self, request: GrepCodeRequest) -> HostResult<GrepCodeResult> {
         self.validatePath(&request.path, "path")?;
-        operit_host_native_common::grepCode(request)
+        animabot_host_native_common::grepCode(request)
     }
 
     fn zipFiles(&self, source: &str, destination: &str) -> HostResult<()> {
@@ -397,7 +397,7 @@ impl FileSystemHost for WindowsFileSystemHost {
             use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
             let path = path.to_string();
             // Shell extensions can require STA; do not change a runtime worker's COM apartment.
-            operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new().runPlatformTask("windows-file-open", move || {
+            animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new().runPlatformTask("windows-file-open", move || {
                 let initialized = unsafe {
                     CoInitializeEx(std::ptr::null(), (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32)
                 };

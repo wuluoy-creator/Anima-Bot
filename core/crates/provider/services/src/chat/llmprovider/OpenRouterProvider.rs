@@ -6,7 +6,7 @@ use super::OpenAIProvider::OpenAIProvider;
 use super::ThinkingDialect::ThinkingDialect;
 use crate::chat::llmprovider::AIService::{AIService, AiServiceError, SendMessageRequest};
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_model::AiResponseStream::AiResponseStream;
+use animabot_model::AiResponseStream::AiResponseStream;
 
 pub struct OpenRouterProvider {
     inner: OpenAIProvider,
@@ -38,7 +38,7 @@ impl OpenRouterProvider {
         if !has_referer {
             merged_headers.push((
                 "HTTP-Referer".to_string(),
-                "ai.assistance.operit".to_string(),
+                "ai.assistance.animabot".to_string(),
             ));
         }
         if !has_title {
@@ -75,7 +75,7 @@ impl OpenRouterProvider {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for OpenRouterProvider {
     /// Forwards server usage independently of the live display counters.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         self.inner.reported_token_usage()
     }
 
@@ -118,8 +118,8 @@ impl AIService for OpenRouterProvider {
     }
     async fn calculate_input_tokens(
         &self,
-        chat_history: &[operit_model::PromptTurn::PromptTurn],
-        available_tools: &[operit_model::ToolPrompt::ToolPrompt],
+        chat_history: &[animabot_model::PromptTurn::PromptTurn],
+        available_tools: &[animabot_model::ToolPrompt::ToolPrompt],
     ) -> Result<i64, AiServiceError> {
         self.inner
             .calculate_input_tokens(chat_history, available_tools)

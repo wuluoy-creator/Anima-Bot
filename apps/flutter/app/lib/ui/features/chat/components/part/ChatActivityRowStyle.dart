@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 /// Shared header metrics for thinking and tool activity in chat messages.
 abstract final class ChatActivityRowStyle {
@@ -13,5 +13,5 @@ abstract final class ChatActivityRowStyle {
   /// Uses the chat theme's activity typography for labels and inline summaries.
   static TextStyle textStyle(BuildContext context) => Theme.of(
     context,
-  ).textTheme.bodySmall!.copyWith(fontWeight: OperitFontWeight.regular);
+  ).textTheme.bodySmall!.copyWith(fontWeight: AnimaBotFontWeight.regular);
 }

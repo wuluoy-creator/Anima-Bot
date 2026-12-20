@@ -18,9 +18,9 @@ pub(crate) fn render_generated(
 ) -> String {
     let mut output = String::new();
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
-    output.push_str("fn generated_core_proxy_schema() -> operit_link::CoreValue {\n");
+    output.push_str("fn generated_core_proxy_schema() -> animabot_link::CoreValue {\n");
     output.push_str(
-        "    operit_rslink_runtime::to_core_value(serde_json::from_str::<serde_json::Value>(r#\"",
+        "    animabot_rslink_runtime::to_core_value(serde_json::from_str::<serde_json::Value>(r#\"",
     );
     output.push_str(&schema_json);
     output.push_str("\"#).expect(\"generated core proxy schema must be valid JSON\")).expect(\"generated core proxy schema must convert to CoreValue\")\n");
@@ -91,7 +91,7 @@ fn render_reverse_stream_dispatch(objects: &[SourceObject]) -> String {
         })
         .collect::<Vec<_>>()
         .join(" | ");
-    output.push_str("fn generated_is_reverse_stream_request(request: &operit_link::CorePushRequest) -> bool {\n");
+    output.push_str("fn generated_is_reverse_stream_request(request: &animabot_link::CorePushRequest) -> bool {\n");
     if patterns.is_empty() {
         output.push_str("    false\n");
     } else {
@@ -103,7 +103,7 @@ fn render_reverse_stream_dispatch(objects: &[SourceObject]) -> String {
     output.push_str(
         "/// Opens one schema-declared reverse stream without exposing Link details to services.\n",
     );
-    output.push_str("fn generated_open_reverse_stream(proxy: &LocalCoreProxy, request: operit_link::CorePushRequest) -> Result<operit_rslink_runtime::CoreReverseStreamSession, operit_link::CoreLinkError> {\n");
+    output.push_str("fn generated_open_reverse_stream(proxy: &LocalCoreProxy, request: animabot_link::CorePushRequest) -> Result<animabot_rslink_runtime::CoreReverseStreamSession, animabot_link::CoreLinkError> {\n");
     output.push_str("    match (request.target.as_str(), request.methodName.as_str()) {\n");
     for object in objects {
         for method in &object.methods {
@@ -112,29 +112,29 @@ fn render_reverse_stream_dispatch(objects: &[SourceObject]) -> String {
             };
             let construct_object = match &object.access {
                 ObjectAccess::RuntimeStorageConstruct => format!(
-                    "                let object = hostManager.runtimeStorageHost.clone().ok_or_else(|| operit_link::CoreLinkError::internal(\"Runtime storage host is required\")).map({}::withStorage);\n",
+                    "                let object = hostManager.runtimeStorageHost.clone().ok_or_else(|| animabot_link::CoreLinkError::internal(\"Runtime storage host is required\")).map({}::withStorage);\n",
                     object.full_type
                 ),
                 ObjectAccess::StorePathsRuntimeStorageConstruct => format!(
-                    "                let object = hostManager.runtimeStorageHost.clone().ok_or_else(|| operit_link::CoreLinkError::internal(\"Runtime storage host is required\")).map(|storage| {}::newWithStorage(operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), storage));\n",
+                    "                let object = hostManager.runtimeStorageHost.clone().ok_or_else(|| animabot_link::CoreLinkError::internal(\"Runtime storage host is required\")).map(|storage| {}::newWithStorage(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), storage));\n",
                     object.full_type
                 ),
                 ObjectAccess::NewConstruct => format!(
-                    "                let object = Ok::<{}, operit_link::CoreLinkError>({}::new());\n",
+                    "                let object = Ok::<{}, animabot_link::CoreLinkError>({}::new());\n",
                     object.full_type, object.full_type
                 ),
                 ObjectAccess::ContextRefGetInstanceConstruct => format!(
-                    "                let object = Ok::<{}, operit_link::CoreLinkError>({}::getInstance(&hostManager));\n",
+                    "                let object = Ok::<{}, animabot_link::CoreLinkError>({}::getInstance(&hostManager));\n",
                     object.full_type, object.full_type
                 ),
                 ObjectAccess::ResultContextRefGetInstanceConstruct => format!(
-                    "                let object = {}::getInstance(&hostManager).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()));\n",
+                    "                let object = {}::getInstance(&hostManager).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()));\n",
                     object.full_type
                 ),
                 ObjectAccess::ResolvedHolder { holder_field, resolver_method, .. } => {
                     let lookup = render_resolved_holder_lookup(object, resolver_method,
                         "request.target.as_str()", "                    ");
-                    format!("                    let mut holder = proxy.{holder_field}.lock().await;\n                    let object = {lookup}.ok_or_else(|| operit_link::CoreLinkError::methodNotFound(&request.methodName));\n")
+                    format!("                    let mut holder = proxy.{holder_field}.lock().await;\n                    let object = {lookup}.ok_or_else(|| animabot_link::CoreLinkError::methodNotFound(&request.methodName));\n")
                 }
                 _ => panic!(
                     "reverse stream method uses an unsupported object access: {}",
@@ -150,7 +150,7 @@ fn render_reverse_stream_dispatch(objects: &[SourceObject]) -> String {
                 .iter()
                 .map(|arg| {
                     format!(
-                        "            let {}: {} = operit_rslink_runtime::decode_core_arg(&mut __core_args, {:?})?;\n",
+                        "            let {}: {} = animabot_rslink_runtime::decode_core_arg(&mut __core_args, {:?})?;\n",
                         arg.name, arg.ty, arg.name
                     )
                 })
@@ -168,19 +168,19 @@ fn render_reverse_stream_dispatch(objects: &[SourceObject]) -> String {
                 .collect::<Vec<_>>()
                 .join(", ");
             let invoke = if method.returns_owned_future {
-                format!("                    let pending = {{\n{construct_object}                        object.map(|object| object.{}({call_args}))\n                    }};\n                    match pending {{\n                        Ok(pending) => pending.await.map_err(|error| operit_link::CoreLinkError::internal(error.to_string())),\n                        Err(error) => Err(error),\n                    }}\n", method.name)
+                format!("                    let pending = {{\n{construct_object}                        object.map(|object| object.{}({call_args}))\n                    }};\n                    match pending {{\n                        Ok(pending) => pending.await.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string())),\n                        Err(error) => Err(error),\n                    }}\n", method.name)
             } else {
-                format!("{construct_object}                match object {{\n                    Ok(object) => object.{}({call_args}).await.map_err(|error| operit_link::CoreLinkError::internal(error.to_string())),\n                    Err(error) => Err(error),\n                }}\n", method.name)
+                format!("{construct_object}                match object {{\n                    Ok(object) => object.{}({call_args}).await.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string())),\n                    Err(error) => Err(error),\n                }}\n", method.name)
             };
             let session = if reverse.item_type.replace(' ', "") == "Vec<u8>" {
-                "operit_rslink_runtime::CoreReverseStreamSession::newWithDecoder(sender, completionReceiver, |value| match value { operit_link::CoreValue::Bytes(bytes) => Ok(bytes.to_vec()), other => operit_link::fromCoreValue(other) })"
-            } else { "operit_rslink_runtime::CoreReverseStreamSession::new(sender, completionReceiver)" };
+                "animabot_rslink_runtime::CoreReverseStreamSession::newWithDecoder(sender, completionReceiver, |value| match value { animabot_link::CoreValue::Bytes(bytes) => Ok(bytes.to_vec()), other => animabot_link::fromCoreValue(other) })"
+            } else { "animabot_rslink_runtime::CoreReverseStreamSession::new(sender, completionReceiver)" };
             // Quote the raw target once. Debug-formatting an already formatted
             // string embeds literal quotes and disagrees with the recognizer.
-            output.push_str(&format!("        ({:?}, {:?}) => {{\n            let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;\n{}            let (sender, input) = operit_rslink_runtime::core_reverse_stream_channel::<{}>();\n            let (completionSender, completionReceiver) = tokio::sync::oneshot::channel();\n            let hostManager = proxy.hostManager.clone();\n            let proxy = proxy.clone();\n            operit_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(), \"core-rslinkrs-reverse-stream\", Box::new(move || Box::pin(async move {{\n                let result = async {{\n{}                }}.await;\n                let _ = completionSender.send(result);\n            }}))).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n            Ok({session})\n        }}\n", object.object_id, method.name, decode_args, reverse.item_type, invoke));
+            output.push_str(&format!("        ({:?}, {:?}) => {{\n            let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;\n{}            let (sender, input) = animabot_rslink_runtime::core_reverse_stream_channel::<{}>();\n            let (completionSender, completionReceiver) = tokio::sync::oneshot::channel();\n            let hostManager = proxy.hostManager.clone();\n            let proxy = proxy.clone();\n            animabot_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(), \"core-rslinkrs-reverse-stream\", Box::new(move || Box::pin(async move {{\n                let result = async {{\n{}                }}.await;\n                let _ = completionSender.send(result);\n            }}))).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n            Ok({session})\n        }}\n", object.object_id, method.name, decode_args, reverse.item_type, invoke));
         }
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::new(\"REVERSE_STREAM_NOT_FOUND\", \"reverse stream method is not declared by this proxy\")),\n    }\n}\n\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::new(\"REVERSE_STREAM_NOT_FOUND\", \"reverse stream method is not declared by this proxy\")),\n    }\n}\n\n");
     output
 }
 
@@ -250,7 +250,7 @@ fn render_error_type_helper(
 ) -> String {
     let mut output = String::new();
     output.push_str(&format!(
-        "fn {}(error: &{}) -> operit_link::CoreValue {{\n",
+        "fn {}(error: &{}) -> animabot_link::CoreValue {{\n",
         error_details_fn_name(&definition.full_type),
         definition.full_type
     ));
@@ -302,7 +302,7 @@ fn render_error_variant_arm(
         .collect::<Vec<_>>()
         .join(", ");
     format!(
-        "            {}::{}{} => operit_rslink_runtime::core_value_map(vec![(\"errorType\".to_string(), operit_link::CoreValue::String({:?}.to_string())), (\"variant\".to_string(), operit_link::CoreValue::String({:?}.to_string())), (\"message\".to_string(), operit_link::CoreValue::String(error.to_string())), (\"fields\".to_string(), operit_rslink_runtime::core_value_map(vec![{}]))]),\n",
+        "            {}::{}{} => animabot_rslink_runtime::core_value_map(vec![(\"errorType\".to_string(), animabot_link::CoreValue::String({:?}.to_string())), (\"variant\".to_string(), animabot_link::CoreValue::String({:?}.to_string())), (\"message\".to_string(), animabot_link::CoreValue::String(error.to_string())), (\"fields\".to_string(), animabot_rslink_runtime::core_value_map(vec![{}]))]),\n",
         definition.full_type,
         variant.name,
         pattern,
@@ -318,7 +318,7 @@ fn error_field_json_expr(
     error_types: &HashMap<String, ErrorTypeDefinition>,
 ) -> String {
     if is_json_direct_error_field_type(ty) {
-        format!("operit_rslink_runtime::to_core_value({name}).expect(\"error field must convert\")")
+        format!("animabot_rslink_runtime::to_core_value({name}).expect(\"error field must convert\")")
     } else if error_types.contains_key(ty) {
         format!("{}({name})", error_details_fn_name(ty))
     } else {
@@ -332,17 +332,17 @@ fn error_field_json_expr(
 fn render_string_error_details_helper() -> String {
     let mut output = String::new();
     output.push_str(
-        "fn generated_core_proxy_error_details_for_string(error: &String) -> operit_link::CoreValue {\n",
+        "fn generated_core_proxy_error_details_for_string(error: &String) -> animabot_link::CoreValue {\n",
     );
-    output.push_str("    operit_rslink_runtime::core_value_map(vec![(\"errorType\".to_string(), operit_link::CoreValue::String(\"String\".to_string())), (\"message\".to_string(), operit_link::CoreValue::String(error.clone())), (\"fields\".to_string(), operit_rslink_runtime::core_value_map(vec![(\"value\".to_string(), operit_link::CoreValue::String(error.clone()))]))])\n");
+    output.push_str("    animabot_rslink_runtime::core_value_map(vec![(\"errorType\".to_string(), animabot_link::CoreValue::String(\"String\".to_string())), (\"message\".to_string(), animabot_link::CoreValue::String(error.clone())), (\"fields\".to_string(), animabot_rslink_runtime::core_value_map(vec![(\"value\".to_string(), animabot_link::CoreValue::String(error.clone()))]))])\n");
     output.push_str("}\n\n");
     output
 }
 
 fn render_leaf_error_details_helper() -> String {
     let mut output = String::new();
-    output.push_str("fn generated_core_proxy_error_leaf_details<E: std::fmt::Display>(error: &E, error_type: &str) -> operit_link::CoreValue {\n");
-    output.push_str("    operit_rslink_runtime::core_value_map(vec![(\"errorType\".to_string(), operit_link::CoreValue::String(error_type.to_string())), (\"message\".to_string(), operit_link::CoreValue::String(error.to_string()))])\n");
+    output.push_str("fn generated_core_proxy_error_leaf_details<E: std::fmt::Display>(error: &E, error_type: &str) -> animabot_link::CoreValue {\n");
+    output.push_str("    animabot_rslink_runtime::core_value_map(vec![(\"errorType\".to_string(), animabot_link::CoreValue::String(error_type.to_string())), (\"message\".to_string(), animabot_link::CoreValue::String(error.to_string()))])\n");
     output.push_str("}\n\n");
     output
 }

@@ -12,7 +12,7 @@ export class GitVerifier {
   private async execute(command: string): Promise<string> {
     // Hidden executors may use an interactive shell. Delimit output and serialize
     // commands sharing its session so prompts and concurrent output cannot mix.
-    const begin = "OPERIT_MAINTENANCE_GIT_BEGIN", end = "OPERIT_MAINTENANCE_GIT_END";
+    const begin = "ANIMABOT_MAINTENANCE_GIT_BEGIN", end = "ANIMABOT_MAINTENANCE_GIT_END";
     const wrapped = `printf '\\n%s\\n' '${begin}'; ${command}; opm_git_status=$?; printf '\\n%s\\n' '${end}'; test "$opm_git_status" -eq 0`;
     const pending = this.queue.then(() => this.run(wrapped));
     this.queue = pending.then(() => {}, () => {});
@@ -45,7 +45,7 @@ export class GitVerifier {
   /** Snapshot the worktree including non-ignored new files, without changing the real index. */
   async snapshot(path: string): Promise<ReviewedSnapshot> {
     const directory = this.path(path);
-    const output = await this.execute(`( set -e; opm_dir=$(mktemp -d "${'${TMPDIR:-/tmp}'}/operit-review.XXXXXXXX"); trap 'rm -rf "$opm_dir"' EXIT; export GIT_INDEX_FILE="$opm_dir/index"; git -C ${directory} rev-parse --verify 'HEAD^{commit}'; git -C ${directory} read-tree HEAD; git -C ${directory} add -A -- .; git -C ${directory} write-tree )`);
+    const output = await this.execute(`( set -e; opm_dir=$(mktemp -d "${'${TMPDIR:-/tmp}'}/animabot-review.XXXXXXXX"); trap 'rm -rf "$opm_dir"' EXIT; export GIT_INDEX_FILE="$opm_dir/index"; git -C ${directory} rev-parse --verify 'HEAD^{commit}'; git -C ${directory} read-tree HEAD; git -C ${directory} add -A -- .; git -C ${directory} write-tree )`);
     const parts = output.split("\n");
     if (parts.length !== 2 || !parts.every(objectId)) throw new Error("Git returned an invalid worktree snapshot");
     return {head: parts[0], tree: parts[1]};

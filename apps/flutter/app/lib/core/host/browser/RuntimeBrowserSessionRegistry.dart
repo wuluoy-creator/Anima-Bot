@@ -5,8 +5,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 import 'package:webview_all/webview_all.dart';
 
 import 'RuntimeBrowserAutomationController.dart';

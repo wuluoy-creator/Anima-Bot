@@ -6,17 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:operit2/core/bridge/PlatformCoreProxy.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/host/RuntimeHostInteractionSubscriber.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/components/SettingsControlStyles.dart';
-import 'package:operit2/ui/features/settings/model/ModelSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/PlatformCoreProxy.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/host/RuntimeHostInteractionSubscriber.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/components/SettingsControlStyles.dart';
+import 'package:animabot/ui/features/settings/model/ModelSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Native regression for the Oct 25 03:56 feedback. Only the HTTP peer is a
 /// fixture: activation uses production UI/preferences, and sends use the
@@ -43,7 +43,7 @@ void main() {
       addTearDown(RuntimeHostInteractionSubscriber.uninstall);
       const clients = GeneratedCoreProxyClients(ProxyCoreRuntimeBridge());
       final manager = clients.application.packageManager();
-      const package = 'com.operit.character_cards';
+      const package = 'com.animabot.character_cards';
       await manager.getToolPkgPublicApiOwners(
         apiName: 'chat.configuration.resolve',
       );
@@ -173,7 +173,7 @@ void main() {
       }
       final panelKey = GlobalKey<ModelSettingsPanelState>();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,

@@ -11,9 +11,9 @@ function runtime(source = bootstrapLibrarySource) {
   const reads = [];
   const context = vm.createContext({
     /** Records trusted-source requests without executing the corresponding library eagerly. */
-    __operitNativeReadBootstrapLibrary(name) { reads.push(name); return source(name); },
+    __animabotNativeReadBootstrapLibrary(name) { reads.push(name); return source(name); },
   });
-  vm.runInContext('globalThis.__operitExpose = function(name, value) { globalThis[name] = value; };', context);
+  vm.runInContext('globalThis.__animabotExpose = function(name, value) { globalThis[name] = value; };', context);
   vm.runInContext(lazyBootstrapLibraries(), context);
   return { context, reads };
 }
@@ -48,9 +48,9 @@ test('failed bootstrap library never publishes partial exports or retries initia
   const reads = [];
   const context = vm.createContext({ failure,
     /** Publishes one export before failing to exercise atomic visibility of a library group. */
-    __operitNativeReadBootstrapLibrary(name) { reads.push(name); return 'globalThis.First = {}; throw failure;'; },
+    __animabotNativeReadBootstrapLibrary(name) { reads.push(name); return 'globalThis.First = {}; throw failure;'; },
   });
-  vm.runInContext(script + '\n__operitInstallBootstrapLibraries([["broken", ["First", "Second"]]]);', context);
+  vm.runInContext(script + '\n__animabotInstallBootstrapLibraries([["broken", ["First", "Second"]]]);', context);
   for (const name of ['First', 'Second', 'First']) assert.throws(() => context[name], error => error === failure);
   assert.deepEqual(reads, ['broken']);
 });
@@ -60,9 +60,9 @@ test('falsy bootstrap failure remains terminal', () => {
   const reads = [];
   const context = vm.createContext({
     /** Throws the exact falsy value from the first and sole library evaluation. */
-    __operitNativeReadBootstrapLibrary(name) { reads.push(name); return 'throw null;'; },
+    __animabotNativeReadBootstrapLibrary(name) { reads.push(name); return 'throw null;'; },
   });
-  vm.runInContext(script + '\n__operitInstallBootstrapLibraries([["broken", ["Missing"]]]);', context);
+  vm.runInContext(script + '\n__animabotInstallBootstrapLibraries([["broken", ["Missing"]]]);', context);
   for (let index = 0; index < 2; index++) {
     let caught = false;
     try { void context.Missing; } catch (error) { caught = true; assert.equal(error, null); }
@@ -75,9 +75,9 @@ test('falsy bootstrap failure remains terminal', () => {
 test('bootstrap library requires every declared public export', () => {
   const context = vm.createContext({
     /** Deliberately omits a declared export to verify strict installation validation. */
-    __operitNativeReadBootstrapLibrary() { return 'globalThis.First = {};'; },
+    __animabotNativeReadBootstrapLibrary() { return 'globalThis.First = {};'; },
   });
-  vm.runInContext(script + '\n__operitInstallBootstrapLibraries([["incomplete", ["First", "Second"]]]);', context);
+  vm.runInContext(script + '\n__animabotInstallBootstrapLibraries([["incomplete", ["First", "Second"]]]);', context);
   let first;
   try { void context.First; } catch (error) { first = error; }
   assert.match(first.message, /did not expose Second/);

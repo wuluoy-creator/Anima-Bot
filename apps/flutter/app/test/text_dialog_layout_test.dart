@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/common/components/OperitDialog.dart';
-import 'package:operit2/ui/features/announcement/RemoteAnnouncementHost.dart';
-import 'package:operit2/ui/features/chat/components/workspace/terminal/WorkspaceTerminalLaunch.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/data/preferences/AppLanguage.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/common/components/AnimaBotDialog.dart';
+import 'package:animabot/ui/features/announcement/RemoteAnnouncementHost.dart';
+import 'package:animabot/ui/features/chat/components/workspace/terminal/WorkspaceTerminalLaunch.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/data/preferences/AppLanguage.dart';
 
-ThemeData _theme() => buildOperitThemeData(
+ThemeData _theme() => buildAnimaBotThemeData(
   ColorScheme.fromSeed(seedColor: Colors.blue, brightness: Brightness.dark),
   ThemePreferenceDefaults.snapshot,
   fontFamily: 'sans-serif',
@@ -19,7 +19,7 @@ ThemeData _theme() => buildOperitThemeData(
 final _longText = List.filled(
   20,
   'Cannot resolve terminal working directory for arm64/shell at '
-  '/operitapp/workspaces/new: No such file or directory (POSIX error 2).',
+  '/animabot/workspaces/new: No such file or directory (POSIX error 2).',
 ).join('\n\n');
 
 Finder _surface() => find
@@ -214,7 +214,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         theme: _theme(),
         home: const Scaffold(
-          body: OperitDialogScaffold(
+          body: AnimaBotDialogScaffold(
             title: 'Editor',
             maxWidth: 800,
             child: SizedBox(height: 200),

@@ -1,4 +1,4 @@
-package app.operit
+package com.animabot
 
 /** Supplies bounded worker capacity for JVM process tests without loading the Android JNI library. */
 object HostTaskScheduler {

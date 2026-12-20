@@ -69,7 +69,7 @@ fs::path ExecutablePath() {
 
 /// Loads the exact App library selected by the launcher's required runtime binding.
 CliMain LoadCli(const fs::path& root) {
-  const fs::path library = root / L"operit_flutter_bridge.dll";
+  const fs::path library = root / L"animabot_flutter_bridge.dll";
   HMODULE handle = LoadLibraryExW(library.c_str(), nullptr,
       LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
   if (handle == nullptr) {
@@ -77,7 +77,7 @@ CliMain LoadCli(const fs::path& root) {
                              std::to_string(GetLastError()) + ")");
   }
   const auto entry = reinterpret_cast<CliMain>(
-      GetProcAddress(handle, "operit_desktop_cli_main"));
+      GetProcAddress(handle, "animabot_desktop_cli_main"));
   if (entry == nullptr) {
     throw std::runtime_error("Desktop Core has no command-line entry point; update the App");
   }
@@ -101,14 +101,14 @@ int main() {
       throw std::runtime_error("Desktop CLI runtime binding is empty");
     }
     const fs::path root = fs::canonical(executable.parent_path() / fs::u8path(configured_root));
-    const fs::path app_launcher = root / OPERIT_DESKTOP_LAUNCHER;
+    const fs::path app_launcher = root / ANIMABOT_DESKTOP_LAUNCHER;
     if (!fs::equivalent(executable, app_launcher)) {
       return RunAppLauncher(app_launcher);
     }
     const CliMain entry = LoadCli(root);
     return entry(root.u8string().c_str());
   } catch (const std::exception& error) {
-    std::cerr << "operit2: " << error.what() << '\n';
+    std::cerr << "animabot: " << error.what() << '\n';
     return 1;
   }
 }

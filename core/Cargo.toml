@@ -70,7 +70,7 @@ wasmi = { version = "2.0.0-beta.7", default-features = false, features = ["stabl
 [profile.dev]
 debug = 1
 
-[profile.dev.package.operit-plugin-theme]
+[profile.dev.package.animabot-plugin-theme]
 opt-level = 2
 
 [profile.dev.package.image]

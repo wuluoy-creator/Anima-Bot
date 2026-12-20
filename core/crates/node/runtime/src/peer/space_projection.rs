@@ -3,8 +3,8 @@
 use super::{NodeSpaceContext, CoreSpace, CoreSpaceDeviceProfile,
     CoreSpaceTopologyRecord, CoreSpaceStore, SyncOperation, space_departure};
 use super::PeerSpaceSnapshot;
-use operit_link::{CoreValue, fromCoreValue, toCoreValue, encodedLinkSize};
-use operit_store::NetworkControlStore::SpaceControlExport;
+use animabot_link::{CoreValue, fromCoreValue, toCoreValue, encodedLinkSize};
+use animabot_store::NetworkControlStore::SpaceControlExport;
 use serde::{Deserialize, Serialize};
 
 pub(crate) const VERSION: u32 = 1;
@@ -27,12 +27,12 @@ pub(crate) struct ProjectionProtocol {
 }
 impl ProjectionProtocol {
     /// Validates peer identity and the explicitly advertised projection capabilities.
-    pub fn validate(&self, peer: &str) -> Result<(), operit_link::CoreLinkError> {
+    pub fn validate(&self, peer: &str) -> Result<(), animabot_link::CoreLinkError> {
         crate::PeerProtocol::PeerProtocol::requireAdvertised(self.protocol.as_ref(), "space projection reply")?;
         if self.version != VERSION || self.nodeId != peer || self.authorityMode != "localReplay"
             || self.maxMessageBytes <= ENVELOPE_BYTES || (self.endpoint && !self.snapshotPaging)
             || (self.projectionReference && !self.snapshotPaging) {
-            return Err(operit_link::CoreLinkError::new("SPACE_PROTOCOL_INCOMPATIBLE", "SPACE_PROTOCOL_INCOMPATIBLE"));
+            return Err(animabot_link::CoreLinkError::new("SPACE_PROTOCOL_INCOMPATIBLE", "SPACE_PROTOCOL_INCOMPATIBLE"));
         }
         Ok(())
     }
@@ -46,10 +46,10 @@ pub(crate) struct BoundedControlExchange {
 
 /// Validates the explicit transport contract; peer errors terminate this exchange.
 pub(crate) fn decodeProtocolResponse(
-    peer: &str, result: Result<CoreValue, operit_link::CoreLinkError>,
-) -> Result<ProjectionProtocol, operit_link::CoreLinkError> {
+    peer: &str, result: Result<CoreValue, animabot_link::CoreLinkError>,
+) -> Result<ProjectionProtocol, animabot_link::CoreLinkError> {
     let value = result?;
-    let protocol: ProjectionProtocol = fromCoreValue(value).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;
+    let protocol: ProjectionProtocol = fromCoreValue(value).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;
     protocol.validate(peer)?;
     Ok(protocol)
 }
@@ -84,20 +84,20 @@ pub(crate) fn requirePayloadFits(value: &impl Serialize, maximum: usize) -> Resu
 /// actual identity lengths before applying the session/framing reservation.
 #[cfg(any(test, feature = "full"))]
 pub(crate) fn requireRoutedRequestFits(
-    request: &operit_link::CoreCallRequest, space: &str, local: &str, peer: &str,
+    request: &animabot_link::CoreCallRequest, space: &str, local: &str, peer: &str,
     ttl: u32, maximum: usize,
 ) -> Result<(), String> {
     #[derive(Serialize)]
     struct Route<'a> { spaceId: &'a str, originNodeId: &'a str, targetNodeId: &'a str,
-        ttl: u32, routeKind: operit_link::RoutedCoreRequestKind, payload: &'a operit_link::CoreCallRequest }
+        ttl: u32, routeKind: animabot_link::RoutedCoreRequestKind, payload: &'a animabot_link::CoreCallRequest }
     #[derive(Serialize)]
-    struct Call<'a> { requestId: &'a operit_link::CoreRequestId, target: &'a str, methodName: &'a str, args: Route<'a> }
+    struct Call<'a> { requestId: &'a animabot_link::CoreRequestId, target: &'a str, methodName: &'a str, args: Route<'a> }
     #[derive(Serialize)]
     #[serde(tag = "type", content = "body")]
     enum Envelope<'a> { Call(Call<'a>) }
     requirePayloadFits(&Envelope::Call(Call { requestId: &request.requestId, target: &request.target,
         methodName: &request.methodName, args: Route { spaceId: space, originNodeId: local,
-            targetNodeId: peer, ttl, routeKind: operit_link::RoutedCoreRequestKind::Target, payload: request } }), maximum)
+            targetNodeId: peer, ttl, routeKind: animabot_link::RoutedCoreRequestKind::Target, payload: request } }), maximum)
 }
 
 pub(crate) fn requireEncodedFits(bytes: &[u8], maximum: usize) -> Result<(), String> {
@@ -119,7 +119,7 @@ pub(crate) struct SnapshotHeader {
 impl SnapshotHeader {
     /// Attaches the complete verified export to its correlated metadata.
     pub fn withOperations(self, mut controlOperations: Vec<SyncOperation>) -> PeerSpaceSnapshot {
-        controlOperations.sort_by_key(operit_store::SyncOperationStore::SyncOperationOrder::fromOperation);
+        controlOperations.sort_by_key(animabot_store::SyncOperationStore::SyncOperationOrder::fromOperation);
         PeerSpaceSnapshot { space: self.space, deviceProfiles: self.deviceProfiles,
             topology: self.topology, departures: self.departures, controlOperations }
     }
@@ -312,8 +312,8 @@ pub(crate) async fn readSnapshot(service: &dyn NodeSpaceContext, node: &str) -> 
 
 /// Calls one explicit Space method through the caller's authenticated routing context.
 pub(super) async fn callPeerSpace<T: serde::de::DeserializeOwned>(service: &dyn NodeSpaceContext, node: &str, method: &str, args: CoreValue) -> Result<T, String> {
-    let response = service.callNode(node.to_owned(), operit_link::CoreCallRequest::new(
-        format!("node-space-{method}-{}", operit_host_api::TimeUtils::currentTimeMillis()), super::NODE_SPACE_TARGET, method, args,
+    let response = service.callNode(node.to_owned(), animabot_link::CoreCallRequest::new(
+        format!("node-space-{method}-{}", animabot_host_api::TimeUtils::currentTimeMillis()), super::NODE_SPACE_TARGET, method, args,
     )).await;
     fromCoreValue(response.result.map_err(|e| e.to_string())?).map_err(|e| e.to_string())
 }
@@ -321,7 +321,7 @@ pub(super) async fn callPeerSpace<T: serde::de::DeserializeOwned>(service: &dyn 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_link::CoreLinkError;
+    use animabot_link::CoreLinkError;
     fn manifest(count: usize) -> SnapshotHeader {
         SnapshotHeader { space: CoreSpace { spaceId: "space".into(), spaceName: "Name".into(),
             spaceRevision: 1, members: vec!["edge".into(), "core".into()] },
@@ -331,7 +331,7 @@ mod tests {
     fn operation(id: &str) -> SyncOperation {
         SyncOperation { opId: id.into(), originDeviceId: "edge".into(), sequence: 1,
             domain: "network_control".into(), entityType: "command".into(), entityId: id.into(),
-            operation: "apply".into(), semantics: operit_store::SyncOperationStore::SyncOperationSemantics::Transaction,
+            operation: "apply".into(), semantics: animabot_store::SyncOperationStore::SyncOperationSemantics::Transaction,
             payload: serde_json::json!({"unknown": ["设备", 7]}), createdAt: 1, schemaVersion: 1 }
     }
     /// Creates a page correlated to the fixture manifest.
@@ -446,7 +446,7 @@ mod tests {
     }
     #[test]
     fn routed_budget_includes_variable_identity_lengths_and_actual_wire_envelope() {
-        use operit_link::{CoreCallRequest, CoreLinkRequest, RoutedCoreRequest, RoutedCoreRequestKind};
+        use animabot_link::{CoreCallRequest, CoreLinkRequest, RoutedCoreRequest, RoutedCoreRequestKind};
         let request = CoreCallRequest::new("test", "node.space", "observeSpaceSnapshot", CoreValue::String("payload".into()));
         let space = "空间".repeat(160);
         let local = "本机".repeat(160);
@@ -454,7 +454,7 @@ mod tests {
         let routed = RoutedCoreRequest { spaceId: space.clone(), originNodeId: local.clone(), targetNodeId: peer.clone(),
             ttl: 0, routeKind: RoutedCoreRequestKind::Target, payload: request.clone() };
         let wire = CoreCallRequest::new(request.requestId.0.clone(), request.target.clone(), request.methodName.clone(), toCoreValue(routed).unwrap());
-        let length = operit_link::encodeLink(CoreLinkRequest::Call(wire)).unwrap().len();
+        let length = animabot_link::encodeLink(CoreLinkRequest::Call(wire)).unwrap().len();
         assert!(requireRoutedRequestFits(&request, &space, &local, &peer, 0, length + ENVELOPE_BYTES).is_ok());
         assert!(requireRoutedRequestFits(&request, &space, &local, &peer, 0, length + ENVELOPE_BYTES - 1).is_err());
     }
@@ -462,7 +462,7 @@ mod tests {
     fn payload_budget_matches_wire_encoding_and_reserves_envelope() {
         for value in [CoreValue::Null, toCoreValue(operation("a")).unwrap(),
             CoreValue::Bytes(vec![128; 4096].into())] {
-            let bytes = operit_link::encodeLink(&value).unwrap();
+            let bytes = animabot_link::encodeLink(&value).unwrap();
             assert_eq!(encodedLinkSize(&value).unwrap(), bytes.len());
             assert!(requirePayloadFits(&value, bytes.len() + ENVELOPE_BYTES).is_ok());
             assert!(requirePayloadFits(&value, bytes.len() + ENVELOPE_BYTES - 1).is_err());

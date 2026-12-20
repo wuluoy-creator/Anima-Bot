@@ -1,5 +1,5 @@
 /// Adapts required native capabilities to the public DSL context.
-var OperitComposeHost = function () {
+var AnimaBotComposeHost = function () {
   function cloneObject(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
       return {};
@@ -47,10 +47,10 @@ var OperitComposeHost = function () {
         return runtime.callRuntime.getEnv(String(key));
       },
       setEnv: async function (key, value) {
-        __operitNativeSetEnv(String(globalThis.__operitCurrentCallId), String(key), value == null ? '' : String(value));
+        __animabotNativeSetEnv(String(globalThis.__animabotCurrentCallId), String(key), value == null ? '' : String(value));
       },
       setEnvs: async function (values) {
-        __operitNativeSetEnvs(String(globalThis.__operitCurrentCallId), values);
+        __animabotNativeSetEnvs(String(globalThis.__animabotCurrentCallId), values);
       },
       callTool: function (toolName, params) {
         if (typeof toolCall === 'function') {
@@ -66,7 +66,7 @@ var OperitComposeHost = function () {
         var payload = args && typeof args === 'object' ? args : {};
         runtime.navigationCommands.push({
           route: routeId,
-          args: OperitComposeNodes.serialize(payload, runtime, [])
+          args: AnimaBotComposeNodes.serialize(payload, runtime, [])
         });
         if (runtime.activeCommands === 0) runtime.notifyStateChanged();
         return Promise.resolve();
@@ -80,18 +80,18 @@ var OperitComposeHost = function () {
         console.error(error);
       },
       openFilePicker: function (options) {
-        return __operitInvokeHostAsync(__operitNativeComposeFilePickerCommand, [{
+        return __animabotInvokeHostAsync(__animabotNativeComposeFilePickerCommand, [{
           routeInstanceId: runtime.routeInstanceId || '',
           executionContextKey: runtime.executionContextKey || '',
-          options: OperitComposeNodes.serialize(options === undefined ? {} : options, runtime, [])
+          options: AnimaBotComposeNodes.serialize(options === undefined ? {} : options, runtime, [])
         }]);
       },
       /** Saves text or binary bytes through the owning host's file selector. */
       saveFile: function (options) {
-        return __operitInvokeHostAsync(__operitNativeComposeFileSaveCommand, [{
+        return __animabotInvokeHostAsync(__animabotNativeComposeFileSaveCommand, [{
           routeInstanceId: runtime.routeInstanceId || '',
           executionContextKey: runtime.executionContextKey || '',
-          options: OperitComposeNodes.serialize(options, runtime, [])
+          options: AnimaBotComposeNodes.serialize(options, runtime, [])
         }]);
       },
       getModuleSpec: function () {
@@ -107,23 +107,23 @@ var OperitComposeHost = function () {
         return runtime.uiModuleId;
       },
       isPackageImported: function (packageName) {
-        return __operitInvokeHostAsync(__operitNativeIsPackageImported, [resolvePackageName(packageName, runtime)]);
+        return __animabotInvokeHostAsync(__animabotNativeIsPackageImported, [resolvePackageName(packageName, runtime)]);
       },
       importPackage: function (packageName) {
-        return __operitInvokeHostAsync(__operitNativeImportPackage, [resolvePackageName(packageName, runtime)]);
+        return __animabotInvokeHostAsync(__animabotNativeImportPackage, [resolvePackageName(packageName, runtime)]);
       },
       removePackage: function (packageName) {
-        return __operitInvokeHostAsync(__operitNativeRemovePackage, [resolvePackageName(packageName, runtime)]);
+        return __animabotInvokeHostAsync(__animabotNativeRemovePackage, [resolvePackageName(packageName, runtime)]);
       },
       usePackage: function (packageName) {
-        return __operitInvokeHostAsync(__operitNativeUsePackage, [resolvePackageName(packageName, runtime)]);
+        return __animabotInvokeHostAsync(__animabotNativeUsePackage, [resolvePackageName(packageName, runtime)]);
       },
       listImportedPackages: function () {
-        return __operitInvokeHostAsync(__operitNativeListImportedPackages, []);
+        return __animabotInvokeHostAsync(__animabotNativeListImportedPackages, []);
       },
       resolveToolName: function (request) {
         var req = request === undefined ? {} : request;
-        return __operitInvokeHostAsync(__operitNativeResolveToolName, [String(req.packageName || runtime.packageName || ''), String(req.subpackageId || ''), String(req.toolName || ''), req.preferImported !== false]);
+        return __animabotInvokeHostAsync(__animabotNativeResolveToolName, [String(req.packageName || runtime.packageName || ''), String(req.subpackageId || ''), String(req.toolName || ''), req.preferImported !== false]);
       },
       formatTemplate: function (template, values) {
         var result = String(template || '');

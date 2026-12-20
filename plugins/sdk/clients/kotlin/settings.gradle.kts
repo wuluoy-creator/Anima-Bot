@@ -1,2 +1,2 @@
 pluginManagement { repositories { gradlePluginPortal(); google(); mavenCentral() } }
-rootProject.name = "operit-plugin-sdk"
+rootProject.name = "animabot-plugin-sdk"

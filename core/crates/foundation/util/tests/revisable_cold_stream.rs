@@ -1,15 +1,15 @@
-use operit_util::stream::HotStream::mutable_shared_stream;
-use operit_util::stream::RevisableTextStream::{
+use animabot_util::stream::HotStream::mutable_shared_stream;
+use animabot_util::stream::RevisableTextStream::{
     collect_revised_text, with_event_channel_shared, with_ordered_event_channel_and_failure,
     DelegatingRevisableSharedTextStream, ResponseStreamItem, RevisableTextStream,
     TerminalFailureState, TextStreamEvent, TextStreamEventType,
 };
-use operit_util::stream::TextStreamRevisionTracker::TextStreamRevisionTracker;
+use animabot_util::stream::TextStreamRevisionTracker::TextStreamRevisionTracker;
 
 /// Cold provider wrappers preserve partial-attempt rollback, subsequent text and terminal failure.
 #[tokio::test]
 async fn ordered_cold_wrapper_preserves_retry_revisions_and_failure() {
-    use operit_util::stream::Stream::FnStream;
+    use animabot_util::stream::Stream::FnStream;
     let failure = TerminalFailureState::new();
     let producerFailure = failure.clone();
     let stream = FnStream::new(move |emit| {
@@ -36,7 +36,7 @@ async fn ordered_cold_wrapper_preserves_retry_revisions_and_failure() {
 /// Retries discard only the failed request while retaining prior tools and Unicode text.
 #[tokio::test]
 async fn final_text_retains_completed_rounds_across_multiple_retries() {
-    use operit_util::stream::Stream::VecStream;
+    use animabot_util::stream::Stream::VecStream;
     let revision = |event_type, id: &str| ResponseStreamItem::Revision(TextStreamEvent {
         event_type, id: id.into(),
     });
@@ -63,7 +63,7 @@ async fn final_text_retains_completed_rounds_across_multiple_retries() {
 /// Final-text consumers never accept partial text after transport or revision failure.
 #[tokio::test]
 async fn final_text_rejects_transport_failure_and_unknown_rollback() {
-    use operit_util::stream::Stream::VecStream;
+    use animabot_util::stream::Stream::VecStream;
     for transport_error in [None, Some("original transport failure")] {
         let failure = TerminalFailureState::new();
         if let Some(error) = transport_error { failure.set(error.into()); }

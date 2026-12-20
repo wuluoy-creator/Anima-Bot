@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const discovery = readFileSync(new URL(
-  '../../hosts/common/operit-host-native-common/src/ServiceDiscovery.rs', import.meta.url,
+  '../../hosts/common/animabot-host-native-common/src/ServiceDiscovery.rs', import.meta.url,
 ), 'utf8');
 
 /** Keeps routine mDNS responses and browser scans below the info log level. */

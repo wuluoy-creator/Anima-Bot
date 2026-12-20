@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use bzip2_rs::DecoderReader;
-use operit_host_api::{
+use animabot_host_api::{
     httpDownloadPartialTargetPath, HttpDownloadControl, HttpDownloadFileRequest,
     HttpDownloadProgress, HttpDownloadProgressState, HttpDownloadRequest, HttpHost,
     RuntimeStorageHost,
 };
-use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, RUNTIME_ROOT_PATH_PREFIX};
+use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, RUNTIME_ROOT_PATH_PREFIX};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
@@ -95,7 +95,7 @@ pub type LocalEngineDownloadProgressCallback =
 #[derive(Clone)]
 pub struct LocalEngineInstaller {
     runtimeRoot: PathBuf,
-    filesystem: operit_vfs::VisualFileSystem::VisualFileSystem,
+    filesystem: animabot_vfs::VisualFileSystem::VisualFileSystem,
     registryStore: LocalModelRegistryStore,
     httpHost: Arc<dyn HttpHost>,
     storageHost: Option<Arc<dyn RuntimeStorageHost>>,
@@ -106,14 +106,14 @@ impl LocalEngineInstaller {
     #[cfg(test)]
     pub fn forRuntimeRoot(runtimeRoot: PathBuf, httpHost: Arc<dyn HttpHost>) -> Result<Self, LocalEngineDownloadError> {
         let storage = testRuntimeStorageHost(runtimeRoot.clone());
-        let filesystem = operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new()), runtimeRoot.clone(), runtimeRoot.join("workspaces"));
+        let filesystem = animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new()), runtimeRoot.clone(), runtimeRoot.join("workspaces"));
         Self::withFilesystem(storage, httpHost, filesystem)
     }
 
     /// Creates an installer bound to the owning VFS and registry storage.
-    pub fn withFilesystem(storageHost: Arc<dyn RuntimeStorageHost>, httpHost: Arc<dyn HttpHost>, filesystem: operit_vfs::VisualFileSystem::VisualFileSystem) -> Result<Self, LocalEngineDownloadError> {
+    pub fn withFilesystem(storageHost: Arc<dyn RuntimeStorageHost>, httpHost: Arc<dyn HttpHost>, filesystem: animabot_vfs::VisualFileSystem::VisualFileSystem) -> Result<Self, LocalEngineDownloadError> {
         Ok(Self {
-            runtimeRoot: PathBuf::from("/operitapp/data"),
+            runtimeRoot: PathBuf::from("/animabot/data"),
             filesystem,
             registryStore: LocalModelRegistryStore::forRuntimeStorage(storageHost.clone()),
             httpHost,
@@ -501,7 +501,7 @@ impl LocalEngineInstaller {
 /// Maps host download progress into engine installation progress events.
 fn engineDownloadProgressCallback(
     onProgress: LocalEngineDownloadProgressCallback,
-) -> operit_host_api::HttpDownloadProgressCallback {
+) -> animabot_host_api::HttpDownloadProgressCallback {
     Arc::new(move |progress: HttpDownloadProgress| match progress.state {
         HttpDownloadProgressState::Started => {
             onProgress(LocalEngineDownloadProgress::Downloading {
@@ -686,7 +686,7 @@ fn runtimeLayoutPath(
         .trim()
         .strip_prefix(RUNTIME_ROOT_PATH_PREFIX)
         .ok_or_else(|| LocalEngineDownloadError::Storage(storagePath.to_string()))?;
-    operit_vfs::VfsPath::joinVfsPath(&runtimeRoot.to_string_lossy(), relative)
+    animabot_vfs::VfsPath::joinVfsPath(&runtimeRoot.to_string_lossy(), relative)
         .map(PathBuf::from)
         .map_err(LocalEngineDownloadError::Storage)
 }
@@ -762,18 +762,18 @@ mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    use operit_host_api::{HostResult, HttpDownloadResult, HttpRequestData, HttpResponseData};
+    use animabot_host_api::{HostResult, HttpDownloadResult, HttpRequestData, HttpResponseData};
 
     use crate::LocalEngineCatalog::LocalEngineCatalog;
     use crate::LocalEngineManifest::{LocalArchitecture, LocalPlatform};
 
     struct RejectingHttpHost;
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl HttpHost for RejectingHttpHost {
         /// Declares the image delivery supported by this HTTP host.
-        fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery {
-            operit_host_api::HttpImageDelivery::Bytes
+        fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery {
+            animabot_host_api::HttpImageDelivery::Bytes
         }
 
         /// Rejects buffered HTTP because embedded engine installation must remain offline.
@@ -786,21 +786,21 @@ mod tests {
             &self,
             _request: HttpDownloadRequest,
             _control: HttpDownloadControl,
-            _onProgress: operit_host_api::HttpDownloadProgressCallback,
+            _onProgress: animabot_host_api::HttpDownloadProgressCallback,
         ) -> HostResult<HttpDownloadResult> {
             panic!("embedded engine installation called downloadFiles")
         }
     }
 
-    impl operit_host_api::HttpStreamHost for RejectingHttpHost {
+    impl animabot_host_api::HttpStreamHost for RejectingHttpHost {
         /// Rejects HTTP byte streams because embedded engine installation must remain offline.
         fn openHttpByteStream(
             &self,
             _streamId: String,
             _request: HttpRequestData,
-            _onOpened: operit_host_api::HttpStreamOpenedCallback,
-            _onChunk: operit_host_api::HttpStreamChunkCallback,
-            _onClosed: operit_host_api::HttpStreamClosedCallback,
+            _onOpened: animabot_host_api::HttpStreamOpenedCallback,
+            _onChunk: animabot_host_api::HttpStreamChunkCallback,
+            _onClosed: animabot_host_api::HttpStreamClosedCallback,
         ) -> HostResult<()> {
             panic!("embedded engine installation called openHttpByteStream")
         }
@@ -819,7 +819,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let runtimeRoot = std::env::temp_dir().join(format!(
-            "operit-local-engine-embedded-test-{}-{timestamp}",
+            "animabot-local-engine-embedded-test-{}-{timestamp}",
             std::process::id()
         ));
         fs::create_dir_all(&runtimeRoot).unwrap();

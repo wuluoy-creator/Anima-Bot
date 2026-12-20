@@ -8,9 +8,9 @@ use crate::{
     cli::{cli_json_mode, core_command_error_message, emit_cli_json},
     create_cli_core_application_without_space_sync,
 };
-use operit_command_core::link::{link_choices, select_link_choice};
-use operit_link::{CoreCallRequest, CoreLinkSharedClient, CoreWatchRequest};
-use operit_node_runtime::NodeServices::{
+use animabot_command_core::link::{link_choices, select_link_choice};
+use animabot_link::{CoreCallRequest, CoreLinkSharedClient, CoreWatchRequest};
+use animabot_node_runtime::NodeServices::{
     DiscoveredPeer, PairedPeer, PairingPrompt, PendingPairing,
 };
 use std::{
@@ -69,14 +69,14 @@ async fn read_link_input(prompt: &str) -> Result<String, String> {
 /// One terminal flow from device selection to six-digit confirmation.
 pub(super) async fn run_link_pair(args: &[String]) -> Result<(), String> {
     if args.len() > 1 {
-        return Err("usage: operit2 cli link pair [device-name|connection-code]".into());
+        return Err("usage: animabot cli link pair [device-name|connection-code]".into());
     }
     if cli_json_mode() || !io::stdin().is_terminal() {
         return Err("link pair needs an interactive terminal; scripts can use link session with pair and confirm".into());
     }
     let operation = if args.is_empty() {
         "pair-discover"
-    } else if args[0].trim().starts_with("operit://") {
+    } else if args[0].trim().starts_with("animabot://") {
         "pair-code"
     } else {
         "pair-start"
@@ -153,7 +153,7 @@ pub(super) async fn run_link_pair(args: &[String]) -> Result<(), String> {
         let context = LinkCommandContext::new(&application);
         if let Some(code) = args
             .first()
-            .filter(|value| value.trim().starts_with("operit://"))
+            .filter(|value| value.trim().starts_with("animabot://"))
         {
             let peer: PairedPeer =
                 shared_link_result(&context, vec!["pair-code".into(), code.clone()]).await?;
@@ -186,7 +186,7 @@ pub(super) async fn run_link_pair(args: &[String]) -> Result<(), String> {
             Ok(peer) => {
                 println!("Paired with {}", peer.displayName);
                 println!(
-                    "To request Space membership: operit2 cli link space join \"{}\"",
+                    "To request Space membership: animabot cli link space join \"{}\"",
                     peer.displayName
                 );
                 Ok(())
@@ -271,7 +271,7 @@ pub(super) async fn run_link_qr_inner(
 
 /// Renders the live connection code in the terminal or structured output.
 fn print_connection_qr(code: &str) -> Result<(), String> {
-    let info = operit_node_runtime::PeerConnectionCode::decode(code, "")
+    let info = animabot_node_runtime::PeerConnectionCode::decode(code, "")
         .map_err(|error| error.to_string())?
         .info;
     if cli_json_mode() {
@@ -292,7 +292,7 @@ fn print_connection_qr(code: &str) -> Result<(), String> {
     }
     print!("{rendered}");
     println!("{code}");
-    println!("Scan with Operit → Add device → Scan code → Confirm join. Valid for 5 minutes; administrators approve automatically.");
+    println!("Scan with Anima-Bot → Add device → Scan code → Confirm join. Valid for 5 minutes; administrators approve automatically.");
     io::stdout().flush().map_err(|error| error.to_string())
 }
 
@@ -417,7 +417,7 @@ async fn execute_link_session_command(
                 .map_err(|error| error.to_string())?;
             print_connection_qr(&code)
         }
-        [command, code] if command == "pair" && code.trim().starts_with("operit://") => {
+        [command, code] if command == "pair" && code.trim().starts_with("animabot://") => {
             let peer: PairedPeer =
                 shared_link_result(context, vec!["pair-code".into(), code.clone()]).await?;
             print_paired_peer(&peer);
@@ -499,7 +499,7 @@ fn print_paired_peer(peer: &PairedPeer) {
 /// Reads the initial chat snapshots and route from the existing application.
 async fn watch_chat(context: &LinkCommandContext, chat: &str) -> Result<(), String> {
     let target =
-        operit_proxy_local::LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain")
+        animabot_proxy_local::LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain")
             .ok_or("Chat schema missing")?;
     let mut snapshots = serde_json::Map::new();
     for property in ["chatMessagesFlow", "chatStateFlow"] {
@@ -510,7 +510,7 @@ async fn watch_chat(context: &LinkCommandContext, chat: &str) -> Result<(), Stri
                     format!("session-{property}-{}", link_probe_unix_millis()),
                     target,
                     property,
-                    operit_link::toCoreValue(serde_json::json!({"chatId": chat}))
+                    animabot_link::toCoreValue(serde_json::json!({"chatId": chat}))
                         .map_err(|error| error.to_string())?,
                 ))
                 .await
@@ -523,7 +523,7 @@ async fn watch_chat(context: &LinkCommandContext, chat: &str) -> Result<(), Stri
         .await
         .map_err(|_| format!("Chat watch timed out: {property}"))??;
         let value: serde_json::Value =
-            operit_link::fromCoreValue(event.value).map_err(|error| error.to_string())?;
+            animabot_link::fromCoreValue(event.value).map_err(|error| error.to_string())?;
         snapshots.insert(property.into(), value);
     }
     snapshots.insert(
@@ -537,7 +537,7 @@ async fn watch_chat(context: &LinkCommandContext, chat: &str) -> Result<(), Stri
 
 /// Executes an application command without creating another Core.
 async fn run_core_command(context: &LinkCommandContext, args: &[String]) -> Result<(), String> {
-    let mut proxy = operit_proxy_local::GeneratedCoreProxy::new(
+    let mut proxy = animabot_proxy_local::GeneratedCoreProxy::new(
         crate::core_proxy::SharedLocalCore(context.client.clone()),
     );
     let mut args = args.to_vec();
@@ -562,21 +562,21 @@ async fn execute_link_local_call_command(
     application: &LinkCommandContext,
     args: &[String],
 ) -> Result<(), String> {
-    let target = operit_proxy_local::LocalCoreProxy::generatedTargetForSchema(&args[0])
+    let target = animabot_proxy_local::LocalCoreProxy::generatedTargetForSchema(&args[0])
         .ok_or_else(|| format!("Unknown Core schema: {}", args[0]))?;
     let arguments: serde_json::Value =
         serde_json::from_str(&args[2]).map_err(|error| error.to_string())?;
     let response = application
         .client
         .call(CoreCallRequest::new(
-            operit_link::nextCoreRouteRequestId("cliCall"),
+            animabot_link::nextCoreRouteRequestId("cliCall"),
             target,
             &args[1],
-            operit_link::toCoreValue(arguments).map_err(|error| error.to_string())?,
+            animabot_link::toCoreValue(arguments).map_err(|error| error.to_string())?,
         ))
         .await;
     let value: serde_json::Value =
-        operit_link::fromCoreValue(response.result.map_err(|error| error.to_string())?)
+        animabot_link::fromCoreValue(response.result.map_err(|error| error.to_string())?)
             .map_err(|error| error.to_string())?;
     emit_cli_json(value);
     Ok(())

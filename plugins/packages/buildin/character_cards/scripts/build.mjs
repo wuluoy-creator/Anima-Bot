@@ -152,7 +152,7 @@ export async function buildPackage() {
   if (checkProject("tsconfig.json") !== 0) throw new Error("Main-runtime TypeScript diagnostics must be resolved before packaging");
   if (checkProject("tsconfig.web.json") !== 0) throw new Error("Browser TypeScript diagnostics must be resolved before packaging");
   const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
-  if (manifest.toolpkg_id !== "com.operit.character_cards") throw new Error("Unexpected plugin identity");
+  if (manifest.toolpkg_id !== "com.animabot.character_cards") throw new Error("Unexpected plugin identity");
   if (manifest.public_api !== "src/api.ts") throw new Error("Character cards public_api must identify the real src/api.ts contract");
   if (!Array.isArray(manifest.subpackages) || manifest.subpackages.length !== 1 || manifest.subpackages[0].id !== "character_memory" || manifest.subpackages[0].entry !== "dist/tools.js") throw new Error("Character memory must declare its actual executable subpackage");
   const mainScript = await buildMainScript();

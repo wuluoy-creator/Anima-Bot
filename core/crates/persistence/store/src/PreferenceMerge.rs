@@ -2,12 +2,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_host_api::PluginStorage::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_api::PluginStorage::{
     StoragePreferencesMergeCatalog, StoragePreferencesMergeDescriptor,
     StoragePreferencesMergeKey, StoragePreferencesMergePathSegment,
 };
-pub use operit_host_api::PluginStorage::PLUGIN_MERGE_DECLARATION_KEY;
+pub use animabot_host_api::PluginStorage::PLUGIN_MERGE_DECLARATION_KEY;
 use serde_json::Value;
 use crate::MergeRules::uniqueNames;
 
@@ -72,16 +72,16 @@ impl PreferenceMergeSchema {
         if let Some(owner) = crate::CoreSpaceStore::CoreSpaceStore::preferenceSyncStore(path) {
             return Ok(Some(owner));
         }
-        use operit_util::RuntimeStorageLayout::{PLUGIN_DATA_SPACE_DIR_PATH, PLUGIN_DATA_DEVICE_DIR_PATH};
+        use animabot_util::RuntimeStorageLayout::{PLUGIN_DATA_SPACE_DIR_PATH, PLUGIN_DATA_DEVICE_DIR_PATH};
         if ![PLUGIN_DATA_SPACE_DIR_PATH, PLUGIN_DATA_DEVICE_DIR_PATH].iter()
             .any(|root| path.starts_with(&format!("{root}/"))) {
             return Ok(None);
         }
-        let canonical = operit_util::PluginStoragePaths::resolveStoragePath(path)?;
+        let canonical = animabot_util::PluginStoragePaths::resolveStoragePath(path)?;
         if canonical != path || !path.ends_with(".preferences.json") {
             return Err("Invalid synchronized plugin preference path".into());
         }
-        use operit_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
+        use animabot_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
         if runtimeStorageOwnership(path)? != RuntimeStorageOwnership::Space {
             return Ok(None);
         }
@@ -233,7 +233,7 @@ struct ConfigRecord {
 
 /// Checks plugin storage ownership before applying the shared declaration validator.
 pub(crate) fn validatePluginDeclaration(path: &str, descriptor: &StoragePreferencesMergeDescriptor) -> Result<(), String> {
-    let canonical = operit_util::PluginStoragePaths::resolveStoragePath(path)?;
+    let canonical = animabot_util::PluginStoragePaths::resolveStoragePath(path)?;
     if canonical != path || !path.ends_with(".preferences.json") {
         return Err("Invalid plugin preference merge declaration".into());
     }
@@ -413,7 +413,7 @@ where F: Fn(&str,&str)->bool + Copy + 'a {
 /// Creates journal routing for receipt/export without opening business owners.
 pub fn sourceRegistry<'a>(storage: Arc<dyn RuntimeStorageHost>) -> Result<crate::Transaction::kernel::Registry<'a>, String> {
     Ok(crate::Transaction::kernel::Registry {
-        journal: crate::SyncOperationStore::SyncOperationStore::new(storage.clone(),operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH),
+        journal: crate::SyncOperationStore::SyncOperationStore::new(storage.clone(),animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH),
         domains: BTreeSet::from(["preferences".into()]), owners: BTreeMap::new(), sources: vec![],
         routes: crate::PreferenceLayout::routes(storage.clone())?,
         retired: crate::PreferenceLayout::retirements(storage)?,
@@ -501,7 +501,7 @@ where F: Fn(&str,&str)->bool {
             if let Ok(mut snapshot) = store.syncSnapshot() {
                 let decisions_absorbed = aliasesAbsorbed(declared, &snapshot.data, &externalAliases)?;
                 let history_absorbed = crate::SyncOperationStore::SyncOperationStore::new(
-                        store.storageHost.clone(), operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH)
+                        store.storageHost.clone(), animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH)
                     .archivedPreferenceHistory(path).map(|history| {
                         history.iter().all(|op| snapshot.covered.contains(&op.opId))
                     }).unwrap_or(false);
@@ -587,7 +587,7 @@ where F: Fn(&str,&str)->bool {
         let compact = independentHistory(store, &schema.stores);
         let mut retired = PreferencesSyncedEntry::replay(&entries, preferences, compact)?;
         if compact {
-            let journal = crate::SyncOperationStore::SyncOperationStore::new(store.storageHost.clone(), operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH);
+            let journal = crate::SyncOperationStore::SyncOperationStore::new(store.storageHost.clone(), animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH);
             let mut candidates = journal.archivedPreferenceEdits(path)?.iter().map(PreferencesSyncedEntry::fromOperation)
                 .collect::<Result<Vec<_>, _>>()?;
             candidates.extend(entries.iter().cloned());

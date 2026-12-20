@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceHomeContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceOverviewModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/terminal/WorkspaceTerminalSessions.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceHomeContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceOverviewModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/terminal/WorkspaceTerminalSessions.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
 
 final _reviewFixture =
     jsonDecode(File('test/fixtures/change_review_home.json').readAsStringSync())
@@ -22,12 +22,12 @@ void main() {
       addTearDown(fixture.dispose);
       const shared = WorkspaceMountedFolder(
         name: '仓库',
-        path: '/operitapp/workspaces/仓库',
+        path: '/animabot/workspaces/仓库',
         relativePath: '仓库',
       );
       const local = WorkspaceMountedFolder(
         name: '仓库（非共享）',
-        path: 'owner://operitapp/data/data/local_workspaces/仓库',
+        path: 'owner://animabot/data/data/local_workspaces/仓库',
         relativePath: '仓库（非共享）',
       );
       await tester.pumpWidget(fixture.app(folders: [shared, local]));
@@ -162,7 +162,7 @@ void main() {
               brightness: brightness,
               scale: scale,
               bound: false,
-              fileDirectory: '/operitapp/outputs/2026-11-04_20-19-26-115',
+              fileDirectory: '/animabot/outputs/2026-11-04_20-19-26-115',
             ),
           );
           await tester.pumpAndSettle();
@@ -210,7 +210,7 @@ void main() {
         terminal: 'shell',
         terminalType: 'shell',
         sessionKind: 'pty',
-        workingDir: '/operitapp/data',
+        workingDir: '/animabot/data',
         commandRunning: false,
       ),
     ];
@@ -260,7 +260,7 @@ void main() {
     final folder = find.text('项目目录');
     final addFolder = find.byTooltip('挂载文件夹');
     expect(folder, findsOneWidget);
-    expect(find.text('/operitapp/workspaces/project'), findsOneWidget);
+    expect(find.text('/animabot/workspaces/project'), findsOneWidget);
     expect(find.text('切换工作区'), findsNothing);
     expect(find.text('挂载新文件夹'), findsNothing);
     expect(
@@ -287,7 +287,7 @@ void main() {
     (tester) async {
       final fixture = _HomeFixture();
       addTearDown(fixture.dispose);
-      const output = '/operitapp/outputs/2026-11-04_01-52-04-000';
+      const output = '/animabot/outputs/2026-11-04_01-52-04-000';
       await tester.pumpWidget(fixture.app(bound: false, fileDirectory: output));
       await tester.pumpAndSettle();
       expect(find.textContaining(output), findsOneWidget);
@@ -373,7 +373,7 @@ void main() {
             terminal: 'shell',
             terminalType: 'shell',
             sessionKind: 'pty',
-            workingDir: '/operitapp/workspaces/project',
+            workingDir: '/animabot/workspaces/project',
             commandRunning: false,
           ),
       ];
@@ -422,10 +422,10 @@ void main() {
 }
 
 class _HomeFixture {
-  static const name = 'Operit2Bug / a deliberately long workspace title';
+  static const name = 'AnimaBotBug / a deliberately long workspace title';
   static const folder = WorkspaceMountedFolder(
     name: '项目目录',
-    path: '/operitapp/workspaces/project',
+    path: '/animabot/workspaces/project',
     relativePath: '.',
   );
   final terminals = ValueNotifier<int>(0);
@@ -469,7 +469,7 @@ class _HomeFixture {
       home: Scaffold(
         body: WorkspaceHomeContent(
           workspacePath: bound
-              ? '/operitapp/workspaces/project/with/a/long/directory/path'
+              ? '/animabot/workspaces/project/with/a/long/directory/path'
               : null,
           fileDirectory: fileDirectory,
           workspaceUsage: bound
@@ -511,7 +511,7 @@ class _HomeFixture {
             child: buildComposeDslLayoutForTest(
               node: _reviewFixture,
               hostContext: ComposeDslWebViewHostContext(
-                packageName: 'com.operit.change_review',
+                packageName: 'com.animabot.change_review',
                 routeInstanceId: 'home-test',
                 executionContextKey: 'home-test',
                 dispatchAction: (_, [payload]) async {

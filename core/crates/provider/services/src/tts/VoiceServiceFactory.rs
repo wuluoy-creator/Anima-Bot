@@ -3,9 +3,9 @@
 use crate::tts::HttpVoiceProvider::HttpVoiceProvider;
 use crate::tts::SystemVoiceProvider::SystemVoiceProvider;
 use crate::tts::VoiceService::VoiceService;
-use operit_host_api::HostManager::HostManager;
-use operit_model::TtsCatalog::TtsCatalog;
-use operit_model::TtsConfig::{TtsConfig, TtsProviderType};
+use animabot_host_api::HostManager::HostManager;
+use animabot_model::TtsCatalog::TtsCatalog;
+use animabot_model::TtsConfig::{TtsConfig, TtsProviderType};
 
 pub struct VoiceServiceFactory;
 

@@ -44,7 +44,7 @@ def prepare(dist: Path, bases: list[Path]) -> list[Path]:
                 if delta.exists():
                     raise ValueError(f"Patch already exists: {delta}; use a fresh staging directory")
                 info = build(base, package, delta)
-                with tempfile.TemporaryDirectory(prefix="operit-delta-") as temporary:
+                with tempfile.TemporaryDirectory(prefix="animabot-delta-") as temporary:
                     apply(base, delta, Path(temporary) / "verified-package")
                 if info["size"] >= manifest["size"]:
                     delta.unlink()

@@ -1,5 +1,5 @@
 //! Independent RFC 5389 response vectors and malformed packet bounds.
-use operit_relay::stun::binding_response;
+use animabot_relay::stun::binding_response;
 
 /// Builds a binding request with a stable transaction id for address-mask assertions.
 fn request() -> Vec<u8> {
@@ -60,7 +60,7 @@ fn malformed_packets_never_trigger_a_response() {
 async fn udp_binding_exchange_reports_the_real_source_port() {
     let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
     let address = server.local_addr().unwrap();
-    let task = tokio::spawn(operit_relay::stun::serve(server));
+    let task = tokio::spawn(animabot_relay::stun::serve(server));
     let client = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
     client.send_to(&request(), address).await.unwrap();
     let mut bytes = [0; 64];

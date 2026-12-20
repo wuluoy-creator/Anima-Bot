@@ -14,7 +14,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", action="store_true")
     parser.add_argument("--no-build", action="store_true", help="Run an existing artifact")
-    parser.add_argument("cli_args", nargs=argparse.REMAINDER, help="Arguments to operit2, after --")
+    parser.add_argument("cli_args", nargs=argparse.REMAINDER, help="Arguments to animabot, after --")
     args = parser.parse_args()
     if os.name != "nt":
         raise ValueError("The CLI requires Windows")
@@ -28,7 +28,7 @@ def main() -> int:
     target = Path(os.environ.get("CARGO_TARGET_DIR", cli / "target"))
     if not target.is_absolute():
         target = REPO_ROOT / target
-    binary = target / profile / "operit2.exe"
+    binary = target / profile / "animabot.exe"
     command_args = args.cli_args[1:] if args.cli_args[:1] == ["--"] else args.cli_args
     if command_args:
         os.execv(str(binary), [str(binary), *command_args])

@@ -15,7 +15,7 @@ var CryptoJS = (function () {
 
     /** Executes crypto through the synchronous structured host binding. */
     function _nativeCrypto(algorithm, operation, args) {
-        return __operitNativeCrypto(algorithm, operation, args);
+        return __animabotNativeCrypto(algorithm, operation, args);
     }
 
     /** Wraps the direct host string using the public CryptoJS WordArray shape. */
@@ -97,4 +97,4 @@ var CryptoJS = (function () {
         mode: mode
     };
 })(); 
-__operitExpose('CryptoJS', CryptoJS);
+__animabotExpose('CryptoJS', CryptoJS);

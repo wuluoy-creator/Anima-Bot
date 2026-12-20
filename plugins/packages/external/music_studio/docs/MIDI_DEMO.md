@@ -1,6 +1,6 @@
 # 内置 MIDI 示范
 
-音乐工作台现在位于 `plugins/packages/external/music_studio`。插件 ID `com.operit.music_studio`、公开 API 路径 `src/api.ts` 和持久工程格式保持不变。
+音乐工作台现在位于 `plugins/packages/external/music_studio`。插件 ID `com.animabot.music_studio`、公开 API 路径 `src/api.ts` 和持久工程格式保持不变。
 
 ## 来源与内容
 

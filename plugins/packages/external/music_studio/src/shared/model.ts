@@ -25,7 +25,7 @@ export interface Track {
 }
 export interface Section { id: string; name: string; start: number; length: number; color: string }
 export interface Project {
-  format: "operit-music"; version: 1; id: string; revision: number; name: string; bpm: number;
+  format: "animabot-music"; version: 1; id: string; revision: number; name: string; bpm: number;
   beatsPerBar: number; bars: number; swing: number; masterGain: number;
   loop: { enabled: boolean; start: number; end: number }; tracks: Track[]; sections: Section[];
   createdAt: string; updatedAt: string;
@@ -43,7 +43,7 @@ export function uid(prefix = "id"): string { return `${prefix}_${Date.now().toSt
 export function copy<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
 export function emptyProject(name = "Untitled session"): Project {
   const now = new Date().toISOString();
-  return { format: "operit-music", version: 1, id: uid("project"), revision: 0, name, bpm: 112, beatsPerBar: 4, bars: 8, swing: 0, masterGain: 0.72, loop: { enabled: true, start: 0, end: 32 }, tracks: [], sections: [], createdAt: now, updatedAt: now };
+  return { format: "animabot-music", version: 1, id: uid("project"), revision: 0, name, bpm: 112, beatsPerBar: 4, bars: 8, swing: 0, masterGain: 0.72, loop: { enabled: true, start: 0, end: 32 }, tracks: [], sections: [], createdAt: now, updatedAt: now };
 }
 export function noteName(pitch: number): string { return ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"][pitch % 12] + (Math.floor(pitch / 12) - 1); }
 export function audible(track: Track, project: Project): boolean { return !track.mute && (!project.tracks.some(t => t.solo) || track.solo); }

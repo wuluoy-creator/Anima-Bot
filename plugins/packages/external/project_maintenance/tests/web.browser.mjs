@@ -14,7 +14,7 @@ const html=await readFile(new URL('../resources/control.html',import.meta.url));
 const server=createServer((_req,res)=>{res.setHeader('content-type','text/html; charset=utf-8');res.end(html)});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url=`http://127.0.0.1:${server.address().port}/`;
-const output=process.env.OPERIT_MAINTENANCE_SCREENSHOTS||'/tmp/operit-maintenance-web';await mkdir(output,{recursive:true});
+const output=process.env.ANIMABOT_MAINTENANCE_SCREENSHOTS||'/tmp/animabot-maintenance-web';await mkdir(output,{recursive:true});
 const now=Date.now();
 const makeTicket=(id,stage,source,feedback,offset=0)=>({schemaVersion:1,id,parentChatId:'maintenance-chat',projectPath:'/Users/demo/projects/pixel-garden',source,feedback,stage,createdAt:now-3600000,updatedAt:now-offset,agentId:stage==='new'?null:`agent-${id}`,attempt:1,error:null,notes:[{at:now-600000,kind:'triage',text:JSON.stringify({decision:'actionable',reason:'复现后确认分数状态没有重置。'})},{at:now-300000,kind:stage==='completed'?'delivery_verification':'implement',text:JSON.stringify({summary:'已修复计分状态，等待独立验收。'})}]});
 const tickets=[makeTicket('T-103','review','qq','重新开始后，上一局的分数没有清零',12000),makeTicket('T-102','implement','app','希望在暂停时停止计时，恢复后继续',60000),makeTicket('T-101','needs_info','wechat','手机上点开始，有时没有反应',180000),makeTicket('T-100','completed','app','修复结算界面按钮被遮挡的问题',720000)];
@@ -53,7 +53,7 @@ async function fixture(page,{delayInterfaces=false}={}){
         const args=JSON.parse(payload.args);
         if(!Array.isArray(args)||args.length!==1)throw Error('Invalid Compose bridge arguments');
         return dispatch(args[0]).then(data=>({ok:true,data}),error=>({ok:false,error:error.message}));
-      }).then(data=>window.__operitComposeDslWebViewHostReceive({id,success:true,data}),error=>window.__operitComposeDslWebViewHostReceive({id,success:false,message:error.message}));
+      }).then(data=>window.__animabotComposeDslWebViewHostReceive({id,success:true,data}),error=>window.__animabotComposeDslWebViewHostReceive({id,success:false,message:error.message}));
     }};
   };
   await page.addInitScript({content:`(${initializeFixture.toString()})(${JSON.stringify({snapshot,delayInterfaces})});\n${bridgeRuntime}`});
@@ -111,7 +111,7 @@ try{
  const delayed=await browser.newPage({viewport:{width:1000,height:800}});
  await fixture(delayed,{delayInterfaces:true});
  await delayed.getByRole('alert').getByText(/维护接口尚未就绪/).waitFor();
- await delayed.evaluate(()=>window.__operitInstallComposeDslJavascriptInterfaces({MaintenanceHost:['request']}));
+ await delayed.evaluate(()=>window.__animabotInstallComposeDslJavascriptInterfaces({MaintenanceHost:['request']}));
  await delayed.locator('.host-connection').getByText('维护服务已连接',{exact:true}).waitFor({timeout:1500});
  assert.equal(await delayed.getByRole('alert').count(),0);
  assert.equal(await delayed.evaluate(()=>typeof window.flutter_inappwebview),'undefined');

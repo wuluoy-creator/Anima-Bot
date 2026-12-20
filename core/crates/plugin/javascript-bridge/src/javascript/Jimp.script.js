@@ -4,7 +4,7 @@ const Jimp = (function () {
 
     /** Executes image operations through an owning-call host Promise without callback globals. */
     function _nativeImage(operation, args) {
-        return __operitInvokeHostAsync(__operitNativeImageProcessing, [operation, args]);
+        return __animabotInvokeHostAsync(__animabotNativeImageProcessing, [operation, args]);
     }
 
     class JimpWrapper {
@@ -50,4 +50,4 @@ const Jimp = (function () {
         MIME_PNG: 'image/png'
     };
 })(); 
-__operitExpose('Jimp', Jimp);
+__animabotExpose('Jimp', Jimp);

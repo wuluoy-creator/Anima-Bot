@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
-use operit_util::ImagePoolManager::ImagePoolManager;
-use operit_util::MediaPoolManager::MediaPoolManager;
+use animabot_util::ImagePoolManager::ImagePoolManager;
+use animabot_util::MediaPoolManager::MediaPoolManager;
 use regex::Regex;
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileBrowserContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspacePathBar.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileBrowserContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspacePathBar.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies path editing keeps the full text height in narrow and scaled layouts.
 void main() {
   for (final (width, root, relativeRoot) in [
-    (360.0, '/operitapp/outputs/2026-11-12_22-34-28-987', ''),
-    (800.0, '/operitapp/outputs/2026-11-12_22-34-28-987', ''),
+    (360.0, '/animabot/outputs/2026-11-12_22-34-28-987', ''),
+    (800.0, '/animabot/outputs/2026-11-12_22-34-28-987', ''),
     (800.0, 'core-mac://virtual/local/folders/mount-id', '论文'),
   ]) {
     for (final scale in <double>[1, 1.5, 2]) {
@@ -23,7 +23,7 @@ void main() {
         final listed = <String>[];
         final snapshot = UserPreferencesManager.defaultThemePreferenceSnapshot;
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot: snapshot,
             initialThemeIsReady: false,
             unconfiguredChildEnabled: true,
@@ -32,7 +32,7 @@ void main() {
               locale: const Locale('zh'),
               supportedLocales: AppLocalizations.supportedLocales,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
-              theme: buildOperitThemeData(
+              theme: buildAnimaBotThemeData(
                 ColorScheme.fromSeed(seedColor: Colors.blue),
                 snapshot,
                 fontFamily: 'Ahem',

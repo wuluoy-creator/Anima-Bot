@@ -14,7 +14,7 @@ use crate::{
     PeerConnection, PeerEndpoint, PeerLink, PeerListener, PeerListenerCapabilities, PeerTransport,
 };
 use async_trait::async_trait;
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 use std::sync::Arc;
 
 pub struct HostPeerLink {
@@ -82,7 +82,7 @@ impl HostPeerLink {
 #[async_trait]
 impl PeerLink for HostPeerLink {
     /// Frames an already negotiated Host ICE session for the peer authentication protocol.
-    fn connectIce(&self, source: PeerEndpoint, target: PeerEndpoint, session: Arc<dyn operit_host_api::IceSession>) -> Result<Arc<dyn PeerConnection>, String> {
+    fn connectIce(&self, source: PeerEndpoint, target: PeerEndpoint, session: Arc<dyn animabot_host_api::IceSession>) -> Result<Arc<dyn PeerConnection>, String> {
         Ok(stream::FramedPeerConnection::new(source, target, PeerTransport::Ice,
             Arc::new(IceBytes(session)), self.maxMessageBytes))
     }
@@ -197,7 +197,7 @@ impl PeerLink for StreamHostPeerLink {
 
 pub(crate) use stream::serialFrameCounters;
 
-struct IceBytes(Arc<dyn operit_host_api::IceSession>);
+struct IceBytes(Arc<dyn animabot_host_api::IceSession>);
 
 #[async_trait]
 impl stream::ByteConnection for IceBytes {

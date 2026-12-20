@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Builds a controlled DSL tab row and pager with the editor's feedback path.
 Future<({ValueNotifier<int> selected, List<int> changes})> mountPager(

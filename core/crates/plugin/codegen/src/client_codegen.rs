@@ -3,7 +3,7 @@ use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use operit_rslink_codegen::{
+use animabot_rslink_codegen::{
     CallProtocol, MethodProtocol, SerializableType, SerializableTypeKind, SourceArg, SourceObject,
 };
 
@@ -28,7 +28,7 @@ pub fn generate_plugin_sdk_client_bindings(
             render_dart_models(&objects, serializable_types),
         ),
         (
-            output_root.join("kotlin/src/main/kotlin/OperitPluginSdkGenerated.kt"),
+            output_root.join("kotlin/src/main/kotlin/AnimaBotPluginSdkGenerated.kt"),
             render_kotlin(&objects, serializable_types),
         ),
         (
@@ -40,7 +40,7 @@ pub fn generate_plugin_sdk_client_bindings(
             render_typescript_models(&objects, serializable_types),
         ),
         (
-            output_root.join("kotlin/src/main/kotlin/OperitPluginSdkModels.kt"),
+            output_root.join("kotlin/src/main/kotlin/AnimaBotPluginSdkModels.kt"),
             render_kotlin_models(&objects, serializable_types),
         ),
     ];
@@ -60,7 +60,7 @@ pub fn generate_plugin_sdk_surface(
     objects: &[SourceObject],
     output_path: &Path,
 ) -> Result<(), Box<dyn Error>> {
-    let mut output = String::from("// GENERATED FILE. Source: explicit `sdk` route annotations.\n\nuse operit_plugin_sdk_ipc::PluginSdkSurface;\n\n/// Builds the externally exposed SDK route surface.\npub fn pluginSdkSurface() -> PluginSdkSurface {\n    let mut surface = PluginSdkSurface::new();\n");
+    let mut output = String::from("// GENERATED FILE. Source: explicit `sdk` route annotations.\n\nuse animabot_plugin_sdk_ipc::PluginSdkSurface;\n\n/// Builds the externally exposed SDK route surface.\npub fn pluginSdkSurface() -> PluginSdkSurface {\n    let mut surface = PluginSdkSurface::new();\n");
     for object in objects {
         for method in &object.methods {
             if method.sdk_exposed
@@ -184,7 +184,7 @@ fn write_if_changed(path: &Path, content: &str) -> Result<(), Box<dyn Error>> {
 
 /// Converts one schema key into a stable public client class name.
 fn class_name(schema_key: &str) -> String {
-    let mut value = String::from("Operit");
+    let mut value = String::from("AnimaBot");
     for part in schema_key.split(['.', ':', '/', '-']) {
         if part.is_empty() {
             continue;
@@ -244,7 +244,7 @@ fn sdk_parameters(method: &SdkMethod, all: &HashMap<String, SerializableType>, l
             SdkLanguage::Rust => {
                 let ty = if arg.ty == "&str" { "&str".to_string() } else { rust_type(arg.ty.trim_start_matches('&'), all) };
                 parameters.push(format!("{name}: {ty}"));
-                arguments.push(format!("(\"{}\".to_string(), operit_link::toCoreValue(&{name}).map_err(|error| CoreLinkError::internal(error.to_string()))?)", arg.name));
+                arguments.push(format!("(\"{}\".to_string(), animabot_link::toCoreValue(&{name}).map_err(|error| CoreLinkError::internal(error.to_string()))?)", arg.name));
             }
             SdkLanguage::Dart => {
                 let ty = dart_type(&arg.ty, all);
@@ -294,7 +294,7 @@ fn ts_encode_expr(value: &str, ty: &str) -> String {
 /// Renders the Rust client wrappers over the canonical PluginSdkClient.
 fn render_rust(objects: &[SdkObject], serializable_types: &HashMap<String, SerializableType>) -> String {
     let mut output = String::from(
-        "// GENERATED FILE. Source: operit-proxy-scan.\n\nuse operit_link::{CoreEventStream, CoreLinkError, CoreLinkPushSession, CoreValue};\nuse operit_plugin_sdk_ipc::PluginSdkClient;\nuse crate::{decode_messagepack_value, OperitPluginSdkTypedEventStream};\n\n",
+        "// GENERATED FILE. Source: animabot-proxy-scan.\n\nuse animabot_link::{CoreEventStream, CoreLinkError, CoreLinkPushSession, CoreValue};\nuse animabot_plugin_sdk_ipc::PluginSdkClient;\nuse crate::{decode_messagepack_value, AnimaBotPluginSdkTypedEventStream};\n\n",
     );
     output.push_str(&render_rust_models(objects, serializable_types));
     for object in objects {
@@ -307,15 +307,15 @@ fn render_rust(objects: &[SdkObject], serializable_types: &HashMap<String, Seria
             let (parameters, arguments) = sdk_parameters(method, serializable_types, SdkLanguage::Rust);
             match method.mode {
                 SdkMode::Call => output.push_str(&format!(
-                        "    /// Calls `{}` through the Core Link route.\n    pub async fn {}(&self{parameters}) -> Result<{}, CoreLinkError> {{\n        let args = {arguments};\n        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, {}, \"{}\", args)).await;\n        let value = response.result?;\n        decode_messagepack_value(&value)\n    }}\n",
+                        "    /// Calls `{}` through the Core Link route.\n    pub async fn {}(&self{parameters}) -> Result<{}, CoreLinkError> {{\n        let args = {arguments};\n        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, {}, \"{}\", args)).await;\n        let value = response.result?;\n        decode_messagepack_value(&value)\n    }}\n",
                     method.name, method_name, rust_method_type(method.return_type.as_deref(), serializable_types), format!("{:?}", object.object_id), method.name
                 )),
                 SdkMode::Watch => output.push_str(&format!(
-                    "    /// Watches `{}` through the Core Link route.\n    pub async fn {}(&self{parameters}) -> Result<OperitPluginSdkTypedEventStream<{}>, CoreLinkError> {{\n        let args = {arguments};\n        let stream = self.client.watch(operit_link::CoreWatchRequest::new(self.client.nextRequestId()?, {}, \"{}\", args)).await?;\n        Ok(OperitPluginSdkTypedEventStream::new(stream))\n    }}\n",
+                    "    /// Watches `{}` through the Core Link route.\n    pub async fn {}(&self{parameters}) -> Result<AnimaBotPluginSdkTypedEventStream<{}>, CoreLinkError> {{\n        let args = {arguments};\n        let stream = self.client.watch(animabot_link::CoreWatchRequest::new(self.client.nextRequestId()?, {}, \"{}\", args)).await?;\n        Ok(AnimaBotPluginSdkTypedEventStream::new(stream))\n    }}\n",
                     method.name, method_name, rust_method_type(method.return_type.as_deref(), serializable_types), format!("{:?}", object.object_id), method.name
                 )),
                 SdkMode::Push => output.push_str(&format!(
-                    "    /// Opens the caller-owned `{}` Core input stream.\n    pub async fn {}(&self{parameters}) -> Result<Box<dyn CoreLinkPushSession>, CoreLinkError> {{\n        let args = {arguments};\n        self.client.openPush(operit_link::CorePushRequest::new(self.client.nextRequestId()?, {}, \"{}\").withArgs(args)).await\n    }}\n",
+                    "    /// Opens the caller-owned `{}` Core input stream.\n    pub async fn {}(&self{parameters}) -> Result<Box<dyn CoreLinkPushSession>, CoreLinkError> {{\n        let args = {arguments};\n        self.client.openPush(animabot_link::CorePushRequest::new(self.client.nextRequestId()?, {}, \"{}\").withArgs(args)).await\n    }}\n",
                     method.name, method_name, format!("{:?}", object.object_id), method.name
                 )),
             }
@@ -336,11 +336,11 @@ fn rust_type(ty: &str, serializable_types: &HashMap<String, SerializableType>) -
     if let Some(inner) = generic_arg(ty, "Vec") { return format!("Vec<{}>", rust_type(inner, serializable_types)); }
     if let Some(args) = generic_args(ty, "BTreeMap").or_else(|| generic_args(ty, "std::collections::BTreeMap")) { if args.len() == 2 { return format!("std::collections::BTreeMap<{}, {}>", rust_type(args[0], serializable_types), rust_type(args[1], serializable_types)); } }
     match ty {
-        "serde_json::Value" => "operit_link::CoreValue".to_string(),
+        "serde_json::Value" => "animabot_link::CoreValue".to_string(),
         _ => match serializable_types.get(ty) {
             Some(SerializableType { kind: SerializableTypeKind::Struct { .. }, .. })
             | Some(SerializableType { kind: SerializableTypeKind::Enum { unit_only: true, .. }, .. }) => format!("Sdk{}", dart_class_name(ty)),
-            Some(_) => "operit_link::CoreValue".to_string(),
+            Some(_) => "animabot_link::CoreValue".to_string(),
             None => ty.to_string(),
         },
     }
@@ -374,11 +374,11 @@ fn render_dart(
     serializable_types: &HashMap<String, SerializableType>,
 ) -> String {
     let mut output = String::from(
-        "// GENERATED FILE. Source: operit-proxy-scan.\n\nimport 'client.dart';\nimport 'models.dart';\n\n",
+        "// GENERATED FILE. Source: animabot-proxy-scan.\n\nimport 'client.dart';\nimport 'models.dart';\n\n",
     );
     for object in objects {
         output.push_str(&format!(
-            "/// Generated client for Core object `{}`.\nfinal class {} {{\n  const {}(this._client);\n  final OperitPluginSdkClient _client;\n",
+            "/// Generated client for Core object `{}`.\nfinal class {} {{\n  const {}(this._client);\n  final AnimaBotPluginSdkClient _client;\n",
             object.schema_key, object.class_name, object.class_name
         ));
         for method in &object.methods {
@@ -509,7 +509,7 @@ fn dart_decode_value_expr(value: &str, dart: &str) -> String {
 /// Renders the SDK-owned serializable model classes reachable from exposed methods.
 fn render_dart_models(objects: &[SdkObject], serializable_types: &HashMap<String, SerializableType>) -> String {
     let reachable = reachable_sdk_types(objects, serializable_types);
-    let mut output = String::from("// GENERATED FILE. Source: operit-proxy-scan.\n\nimport 'dart:typed_data';\n\n");
+    let mut output = String::from("// GENERATED FILE. Source: animabot-proxy-scan.\n\nimport 'dart:typed_data';\n\n");
     for name in reachable {
         let Some(ty) = serializable_types.get(&name) else { continue; };
         if let SerializableTypeKind::Struct { fields } = &ty.kind { output.push_str(&render_sdk_struct(ty, fields, serializable_types)); }
@@ -529,7 +529,7 @@ fn collect_reachable(ty: &str, all: &HashMap<String, SerializableType>, out: &mu
 }
 
 /// Renders one SDK struct model with MessagePack value decoding and encoding.
-fn render_sdk_struct(ty: &SerializableType, fields: &[operit_rslink_codegen::SerializableField], all: &HashMap<String, SerializableType>) -> String {
+fn render_sdk_struct(ty: &SerializableType, fields: &[animabot_rslink_codegen::SerializableField], all: &HashMap<String, SerializableType>) -> String {
     let name = dart_class_name(&ty.full_type); let mut out = format!("/// Generated SDK model for Rust type `{}`.\nclass {} {{\n", ty.full_type, name);
     out.push_str(&format!("  const {}({{\n", name)); for field in fields { out.push_str(&format!("    required this.{},\n", dart_field_name(&field.name))); } out.push_str("  });\n\n");
     out.push_str(&format!("  /// Decodes `{}` from a MessagePack value map.\n  factory {}.fromMessagePackValue(Map<String, Object?> value) => {}(\n", ty.full_type, name, name));
@@ -539,7 +539,7 @@ fn render_sdk_struct(ty: &SerializableType, fields: &[operit_rslink_codegen::Ser
 }
 
 /// Renders one unit enum model.
-fn render_sdk_enum(ty: &SerializableType, variants: &[operit_rslink_codegen::SerializableEnumVariant]) -> String {
+fn render_sdk_enum(ty: &SerializableType, variants: &[animabot_rslink_codegen::SerializableEnumVariant]) -> String {
     let name = dart_class_name(&ty.full_type); let mut out = format!("enum {} {{\n", name); for variant in variants { out.push_str(&format!("  {},\n", dart_field_name(&variant.name))); } out.push_str("  ;\n\n");
     out.push_str(&format!("  /// Decodes `{}` from its MessagePack scalar value.\n  factory {}.fromMessagePackValue(Object? value) => switch (value) {{\n", ty.full_type, name));
     for variant in variants { out.push_str(&format!("    '{}' => {}.{},\n", variant.json_name, name, dart_field_name(&variant.name))); }
@@ -568,11 +568,11 @@ fn dart_messagepack_encode(value: &str, dart: &str) -> String {
 /// Renders Kotlin wrappers over the package's concrete IPC client.
 fn render_kotlin(objects: &[SdkObject], serializable_types: &HashMap<String, SerializableType>) -> String {
     let mut output = String::from(
-        "// GENERATED FILE. Source: operit-proxy-scan.\n\npackage operit.plugin.sdk\n\n",
+        "// GENERATED FILE. Source: animabot-proxy-scan.\n\npackage animabot.plugin.sdk\n\n",
     );
     for object in objects {
         output.push_str(&format!(
-            "/** Generated client for Core object `{}`. */\nclass {}(private val client: OperitPluginSdkClient) {{\n",
+            "/** Generated client for Core object `{}`. */\nclass {}(private val client: AnimaBotPluginSdkClient) {{\n",
             object.schema_key, object.class_name
         ));
         for method in &object.methods {
@@ -588,7 +588,7 @@ fn render_kotlin(objects: &[SdkObject], serializable_types: &HashMap<String, Ser
                     method.name, method_name, method.return_type.as_deref().map(|value| kotlin_type(value, serializable_types)).unwrap_or_else(|| "Any?".to_string()), format!("{:?}", object.object_id), method.name, method.return_type.as_deref().map(|value| kotlin_decoder_name(&kotlin_type(value, serializable_types))).unwrap_or_else(|| "Any".to_string())
                 )),
                 SdkMode::Push => output.push_str(&format!(
-                    "    /** Opens the caller-owned `{}` Core input stream. */\n    suspend fun {}({parameters}): OperitPluginSdkPushSink = client.push({}, \"{}\", {arguments})\n",
+                    "    /** Opens the caller-owned `{}` Core input stream. */\n    suspend fun {}({parameters}): AnimaBotPluginSdkPushSink = client.push({}, \"{}\", {arguments})\n",
                     method.name, method_name, format!("{:?}", object.object_id), method.name
                 )),
             }
@@ -604,11 +604,11 @@ fn render_typescript(
     serializable_types: &HashMap<String, SerializableType>,
 ) -> String {
     let mut output = String::from(
-        "// GENERATED FILE. Source: operit-proxy-scan.\n\nimport { OperitPluginSdkClient, OperitPluginSdkEvent, OperitPluginSdkPushSink } from './client.js';\nimport * as models from './models.js';\n\n",
+        "// GENERATED FILE. Source: animabot-proxy-scan.\n\nimport { AnimaBotPluginSdkClient, AnimaBotPluginSdkEvent, AnimaBotPluginSdkPushSink } from './client.js';\nimport * as models from './models.js';\n\n",
     );
     for object in objects {
         output.push_str(&format!(
-            "/** Generated client for Core object `{}`. */\nexport class {} {{\n  public constructor(private readonly client: OperitPluginSdkClient) {{}}\n",
+            "/** Generated client for Core object `{}`. */\nexport class {} {{\n  public constructor(private readonly client: AnimaBotPluginSdkClient) {{}}\n",
             object.schema_key, object.class_name
         ));
         for method in &object.methods {
@@ -629,7 +629,7 @@ fn render_typescript(
                     method.name, method_name, method.return_type.as_deref().map(|value| ts_public_type(value, serializable_types)).unwrap_or_else(|| "unknown".to_string()), method.return_type.as_deref().map(|value| ts_public_type(value, serializable_types)).unwrap_or_else(|| "unknown".to_string()), format!("{:?}", object.object_id), method.name, method.return_type.as_deref().map(|value| ts_decoder_expr(&ts_type(value, serializable_types))).unwrap_or_else(|| "(value) => value".to_string())
                 )),
                 SdkMode::Push => output.push_str(&format!(
-                    "  /** Opens the caller-owned `{}` Core input stream. */\n  public {}({parameters}): Promise<OperitPluginSdkPushSink> {{ return this.client.push({}, '{}', {arguments}); }}\n",
+                    "  /** Opens the caller-owned `{}` Core input stream. */\n  public {}({parameters}): Promise<AnimaBotPluginSdkPushSink> {{ return this.client.push({}, '{}', {arguments}); }}\n",
                     method.name, method_name, format!("{:?}", object.object_id), method.name
                 )),
             }
@@ -700,7 +700,7 @@ fn ts_decode_body(value: &str, ty: &str) -> String {
 /// Renders SDK-owned TypeScript models and MessagePack value decoders.
 fn render_typescript_models(objects: &[SdkObject], serializable_types: &HashMap<String, SerializableType>) -> String {
     let reachable = reachable_sdk_types(objects, serializable_types);
-    let mut output = String::from("// GENERATED FILE. Source: operit-proxy-scan.\n\n");
+    let mut output = String::from("// GENERATED FILE. Source: animabot-proxy-scan.\n\n");
     for name in reachable {
         let Some(ty) = serializable_types.get(&name) else { continue; };
         if let SerializableTypeKind::Struct { fields } = &ty.kind {
@@ -740,7 +740,7 @@ fn ts_decode_expr(value: &str, ty: &str) -> String {
 /// Renders SDK-owned Kotlin models and MessagePack value decoders.
 fn render_kotlin_models(objects: &[SdkObject], serializable_types: &HashMap<String, SerializableType>) -> String {
     let reachable = reachable_sdk_types(objects, serializable_types);
-    let mut output = String::from("// GENERATED FILE. Source: operit-proxy-scan.\n\npackage operit.plugin.sdk\n\nfun decodeBoolean(value: Any?): Boolean = value as Boolean\nfun decodeString(value: Any?): String = value as String\nfun decodeInt(value: Any?): Int = (value as Number).toInt()\nfun decodeDouble(value: Any?): Double = (value as Number).toDouble()\nfun decodeUnit(value: Any?): Unit = Unit\n\n");
+    let mut output = String::from("// GENERATED FILE. Source: animabot-proxy-scan.\n\npackage animabot.plugin.sdk\n\nfun decodeBoolean(value: Any?): Boolean = value as Boolean\nfun decodeString(value: Any?): String = value as String\nfun decodeInt(value: Any?): Int = (value as Number).toInt()\nfun decodeDouble(value: Any?): Double = (value as Number).toDouble()\nfun decodeUnit(value: Any?): Unit = Unit\n\n");
     let mut decoder_types = BTreeSet::new();
     for object in objects { for method in &object.methods { if let Some(value) = &method.return_type { decoder_types.insert(kotlin_type(value, serializable_types)); } } }
     for ty in decoder_types {
@@ -858,7 +858,7 @@ mod parameter_tests {
         objects[0].methods[0].args = vec![SourceArg { name: "options".to_string(), ty: "dto::Options".to_string() }];
         let models = HashMap::from([("dto::Options".to_string(), SerializableType {
             full_type: "dto::Options".to_string(), supports_serialize: true, supports_deserialize: true,
-            kind: SerializableTypeKind::Struct { fields: vec![operit_rslink_codegen::SerializableField { name: "enabled".to_string(), json_name: "is_enabled".to_string(), ty: "bool".to_string(), has_serde_default: false }] },
+            kind: SerializableTypeKind::Struct { fields: vec![animabot_rslink_codegen::SerializableField { name: "enabled".to_string(), json_name: "is_enabled".to_string(), ty: "bool".to_string(), has_serde_default: false }] },
         })]);
         assert!(render_dart(&objects, &models).contains("required Options options"));
         assert!(render_dart_models(&objects, &models).contains("class Options"));

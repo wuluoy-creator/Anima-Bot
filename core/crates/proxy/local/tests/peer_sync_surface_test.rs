@@ -1,4 +1,4 @@
-use operit_proxy_scan::{scan_core_proxy, CoreProxyScanConfig};
+use animabot_proxy_scan::{scan_core_proxy, CoreProxyScanConfig};
 
 /// Peer persistence synchronization must never silently leave the proxy surface.
 /// An unsupported argument or return type is rejected by the scanner after this

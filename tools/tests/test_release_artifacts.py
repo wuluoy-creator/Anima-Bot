@@ -60,7 +60,7 @@ class ReleaseArtifactTests(unittest.TestCase):
     def test_names_every_packaged_target_with_full_version(self):
         for version in ("2.0.0", "2.0.0-preview.16", "2.0.0-rc.1", "2.0.0-dev.20261020"):
             self.write_versions(version, version)
-            names = {f"operit2-{product}-{platform}-{arch}-{version}.{ext}" for product, platform, arch, ext in TARGETS}
+            names = {f"animabot-{product}-{platform}-{arch}-{version}.{ext}" for product, platform, arch, ext in TARGETS}
             self.assertEqual(release_artifacts.release_asset_names(), names)
 
     def test_rejects_invalid_version_sources(self):
@@ -90,7 +90,7 @@ class ReleaseArtifactTests(unittest.TestCase):
         for arch in cli_common.CLI_RELEASE_ARCHES:
             target = cli_common.cli_target("windows", arch)
             name = cli_common.cli_package_path(target).name
-            self.assertEqual(name, f"operit2-cli-windows-{arch}-2.0.0-preview.16.zip")
+            self.assertEqual(name, f"animabot-cli-windows-{arch}-2.0.0-preview.16.zip")
             destination = self.root / name
             common.compress_zip(source, destination)
             with zipfile.ZipFile(destination) as archive:
@@ -111,11 +111,11 @@ class ReleaseArtifactTests(unittest.TestCase):
             path.write_bytes(b"artifact")
             expected.append(path)
         for product, platform, arch, ext in RETIRED_TARGETS:
-            path = self.root / f"operit2-{product}-{platform}-{arch}-2.0.0-preview.16.{ext}"
+            path = self.root / f"animabot-{product}-{platform}-{arch}-2.0.0-preview.16.{ext}"
             path.write_bytes(b"retired")
             with self.assertRaisesRegex(RuntimeError, "naming rule"):
                 release_artifacts.validate_release_assets([path])
-        (self.root / "operit2-app-android-arm64-v8a-1.0.0.apk").write_bytes(b"old")
+        (self.root / "animabot-app-android-arm64-v8a-1.0.0.apk").write_bytes(b"old")
         self.assertEqual(download_action_artifacts.release_assets(self.root), sorted(expected))
 
     def run_local_release(self, scope, *, fail_module=False):
@@ -175,13 +175,13 @@ class ReleaseArtifactTests(unittest.TestCase):
         apk.write_bytes(b"apk")
         with patch.object(publish_dist, "DIST_DIR", dist):
             self.assertEqual(publish_dist.release_assets(), [apk])
-            for rejected in ("operit2-app-android-arm64-v8a.apk", name + ".sha256"):
+            for rejected in ("animabot-app-android-arm64-v8a.apk", name + ".sha256"):
                 invalid = dist / rejected
                 invalid.write_bytes(b"invalid asset")
                 with self.subTest(name=rejected), self.assertRaisesRegex(RuntimeError, "naming rule"):
                     publish_dist.release_assets()
                 invalid.unlink()
-        (dist / "operit2-cli-linux-x86_64-2.0.0-preview.16.tar.gz").write_bytes(b"retired")
+        (dist / "animabot-cli-linux-x86_64-2.0.0-preview.16.tar.gz").write_bytes(b"retired")
         with patch.object(gh_publish, "gh") as request, self.assertRaisesRegex(RuntimeError, "naming rule"):
             gh_publish.publish(dist, gh_publish.SOURCE_REPO, True, source_revision="a" * 40)
         request.assert_not_called()

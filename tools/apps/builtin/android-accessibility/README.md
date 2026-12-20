@@ -2,21 +2,21 @@
 
 This standalone APK owns system window discovery, complete accessibility snapshots
 and device input. The shared AIDL lives in `contract/src/main/aidl` and is consumed
-directly by this APK and `apps/flutter/app/android/app`. The Operit 1 provider is
+directly by this APK and `apps/flutter/app/android/app`. The legacy v1 provider is
 not used by this transport.
 
 ## Build and install
 
 Normal Flutter Android builds include this project automatically and embed its
-signed APK at `assets/companions/operit-accessibility.apk`. Debug/profile builds
+signed APK at `assets/companions/animabot-accessibility.apk`. Debug/profile builds
 embed the debug companion; release builds share the main application's release
 certificate. The companion has its own version in `version.properties`; both
 its APK and the main app's required provider version read this single source.
 Increase the provider version when distributing a provider update. The main
 app compares the installed provider version with this requirement, independently
 of its own version code or ABI-specific APK version codes.
-This integration runs for `fvm flutter run`, `fvm flutter build apk --debug`,
-profile and release builds. Debug uses the main application's actual debug
+This integration runs for Flutter debug, profile and release builds using the
+SDK prepared in [BUILDING.md](../../../../BUILDING.md#local-build-tools). Debug uses the main application's actual debug
 signing configuration and does not require release signing credentials.
 
 In Anima-Bot's Android authorization list, click **UI 自动化 → 授予**. Anima-Bot installs the embedded
@@ -37,7 +37,7 @@ Use JDK 17 or newer and an Android SDK with API 35. Run from the repository root
 ```powershell
 $env:ANDROID_HOME = 'C:\path\to\Android\Sdk'
 .\apps\flutter\app\android\gradlew.bat -p tools/apps/builtin/android-accessibility assembleDebug
-adb install -r tools/apps/builtin/android-accessibility/build/outputs/apk/debug/OperitAccessibility-debug.apk
+adb install -r tools/apps/builtin/android-accessibility/build/outputs/apk/debug/AnimaBotAccessibility-debug.apk
 ```
 
 The standalone Gradle project reuses the repository's Gradle wrapper. It does not
@@ -50,7 +50,7 @@ requires `${applicationId}.permission.AUTOMATE_UI`, a signature permission. The
 companion application ID is `com.animabot.accessibility` for release and
 `com.animabot.accessibility.debug` for debug.
 Default debug builds use the standard Android debug keystore. For release builds,
-pass `-PoperitSigningProperties=/absolute/path/to/signing.properties`. That file
+pass `-PanimabotSigningProperties=/absolute/path/to/signing.properties`. That file
 must contain `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and
 `RELEASE_KEY_PASSWORD`, using the main application's release certificate. Keep it
 outside version control. Without those properties, a release APK is unsigned.

@@ -2,8 +2,8 @@ import type { ComposeDslContext, ComposeNode } from "../../../../types/v201/comp
 import { connectWatch, discoverWatches, readConfig, writeConfig, sendMood, type WatchTarget } from "./driver";
 import { WatchService, type Task } from "./service";
 
-const ROUTE = "toolpkg:com.operit.edge_watch_pet:ui:studio";
-const ORIGIN = "https://watch-pet.operit.local/";
+const ROUTE = "toolpkg:com.animabot.edge_watch_pet:ui:studio";
+const ORIGIN = "https://watch-pet.animabot.local/";
 const TARGET_KEY = "watch_studio_target";
 const TITLE = { zh: "手表桌宠", en: "Watch Pet", ru: "Питомец на часах" };
 const CHANNEL = "watch-pet-selection";

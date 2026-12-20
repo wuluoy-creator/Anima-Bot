@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -11,7 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../common/ApiErrorText.dart';
 import '../../../common/markdown/StreamMarkdownRenderer.dart';
@@ -19,7 +19,7 @@ import '../../../common/markdown/MarkdownFileScope.dart';
 import '../../../common/interactions/ChainedScrollController.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../data/preferences/UserPreferencesManager.dart';
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import '../viewmodel/ChatViewModel.dart';
 import 'ChatLayoutMetrics.dart';
 import 'ChatMessageExtent.dart';
@@ -249,7 +249,7 @@ class _ChatAreaState extends State<ChatArea>
   Widget _buildTranscript(BuildContext context) {
     // 消息列表两侧留白来自主题设置（默认 16dp），两段 sliver 用同一个值，
     // 保证向上滚动时左右边界不跳变。
-    final themeSnapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final themeSnapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final horizontalInset = themeSnapshot.chatContentHorizontalPadding;
     final hasThemeBackground =
         themeSnapshot.useBackgroundImage &&
@@ -1185,7 +1185,7 @@ class _ChatAreaState extends State<ChatArea>
     );
     final selectionMode = widget.isMultiSelectMode;
     final isStreaming = _isStreamingMessage(messageIndex);
-    final themePreferenceSnapshot = OperitTheme.of(
+    final themePreferenceSnapshot = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot;
     final colorScheme = Theme.of(context).colorScheme;
@@ -1589,7 +1589,7 @@ class _ChatAreaContentColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themePreferenceSnapshot = OperitTheme.of(
+    final themePreferenceSnapshot = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot;
     final maxWidth = themePreferenceSnapshot.bubbleWideLayoutEnabled
@@ -1877,10 +1877,10 @@ class _EmptyChatArea extends StatelessWidget {
     }
     return Center(
       child: Text(
-        'Operit',
+        'Anima-Bot',
         style: theme.textTheme.displaySmall?.copyWith(
           color: theme.colorScheme.primary.withValues(alpha: 0.38),
-          fontWeight: OperitFontWeight.bold,
+          fontWeight: AnimaBotFontWeight.bold,
         ),
       ),
     );

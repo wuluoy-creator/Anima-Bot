@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.office",
+  "toolpkg_id": "com.animabot.office",
   "version": "0.1.8",
   "api_version": "2.0.1",
   "main": "dist/main.js",

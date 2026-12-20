@@ -79,4 +79,4 @@ class StudioProcessor extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('operit-wasm-studio',StudioProcessor);
+registerProcessor('animabot-wasm-studio',StudioProcessor);

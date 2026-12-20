@@ -4,7 +4,7 @@ using System.Linq;
 using System.Web.Script.Serialization;
 using WixToolset.Dtf.WindowsInstaller;
 
-namespace Operit.Installer
+namespace AnimaBot.Installer
 {
     public static class CleanupActions
     {
@@ -16,7 +16,7 @@ namespace Operit.Installer
             {
                 var resources = session.Database.ExecuteStringQuery("SELECT `File` FROM `File`")
                     .Select(id => session.Format("[#" + id + "]")).ToList();
-                string previous = session["OPERIT_PREVIOUS_INSTALLFOLDER"];
+                string previous = session["ANIMABOT_PREVIOUS_INSTALLFOLDER"];
                 string selected = UserDataCleanup.Normalize(session["INSTALLFOLDER"]);
                 if (!string.IsNullOrEmpty(previous)
                     && !string.Equals(UserDataCleanup.Normalize(previous), selected, StringComparison.OrdinalIgnoreCase))
@@ -34,14 +34,14 @@ namespace Operit.Installer
         {
             try
             {
-                if (session["OPERIT_DELETE_USER_DATA"] == "1")
+                if (session["ANIMABOT_DELETE_USER_DATA"] == "1")
                 {
                     var cleanup = new UserDataCleanup(session["INSTALLFOLDER"]);
                     var json = new JavaScriptSerializer();
-                    var plan = session["OPERIT_CLEANUP_INTERACTIVE"] == "1"
-                        ? json.Deserialize<CleanupPlan>(session["OPERIT_CLEANUP_PLAN"]) : cleanup.CreatePlan();
+                    var plan = session["ANIMABOT_CLEANUP_INTERACTIVE"] == "1"
+                        ? json.Deserialize<CleanupPlan>(session["ANIMABOT_CLEANUP_PLAN"]) : cleanup.CreatePlan();
                     cleanup.ValidatePlan(plan);
-                    session["OPERIT_CLEANUP_PLAN"] = json.Serialize(plan);
+                    session["ANIMABOT_CLEANUP_PLAN"] = json.Serialize(plan);
                 }
                 return ActionResult.Success;
             }
@@ -55,14 +55,14 @@ namespace Operit.Installer
             try
             {
                 UserDataCleanup.RemoveShellEntries(session["INSTALLFOLDER"], session["ProductCode"]);
-                if (session["OPERIT_DELETE_USER_DATA"] == "1")
+                if (session["ANIMABOT_DELETE_USER_DATA"] == "1")
                     new UserDataCleanup(session["INSTALLFOLDER"]).DeleteData(
-                        new JavaScriptSerializer().Deserialize<CleanupPlan>(session["OPERIT_CLEANUP_PLAN"]));
+                        new JavaScriptSerializer().Deserialize<CleanupPlan>(session["ANIMABOT_CLEANUP_PLAN"]));
                 return ActionResult.Success;
             }
             catch (Exception error)
             {
-                session["OPERIT_CLEANUP_FAILED"] = "1";
+                session["ANIMABOT_CLEANUP_FAILED"] = "1";
                 return ReportFailure(session, new InvalidOperationException(
                     "应用已移除，但清理未全部完成。已删除的数据无法恢复。请使用独立清理工具重试。\n" + error.Message));
             }

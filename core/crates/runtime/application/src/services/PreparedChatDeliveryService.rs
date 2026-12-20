@@ -1,21 +1,21 @@
 //! Durable scheduled assistant messages. All platform policy stays inside the host.
 #![allow(non_snake_case)]
 use crate::core::chat::{ChatRuntimeHolder::ChatRuntimeHolder, ChatRuntimeSlot::ChatRuntimeSlot};
-use operit_host_api::{
+use animabot_host_api::{
     HostManager::HostManager, RuntimeStorageHost, SystemNotificationActivation,
     SystemNotificationRequest, TimeUtils::currentTimeMillis,
 };
-use operit_plugin_sdk::js_sdk::chat::{
+use animabot_plugin_sdk::js_sdk::chat::{
     validatePreparedNotificationId, ChatPreparedMessageRequest, ChatScheduledMessageRequest,
 };
-use operit_plugin_sdk::js_sdk::results::{
+use animabot_plugin_sdk::js_sdk::results::{
     ChatCancelScheduledMessageResultData, ChatPreparedDeliveryResultData,
     ChatScheduleMessageResultData, ChatScheduledMessage, ChatScheduledMessagesResultData,
     JsNullable,
 };
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
-use operit_model::ChatMessage::ChatMessage;
-use operit_providers::chat::EnhancedAIService::{EnhancedAIService, SendMessageCallbacks, SendMessageOptions};
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_providers::chat::EnhancedAIService::{EnhancedAIService, SendMessageCallbacks, SendMessageOptions};
 use crate::core::chat::AIMessageManager::AIMessageManager;
 use serde::{Deserialize, Serialize};
 use std::sync::{
@@ -28,7 +28,7 @@ const MAX_PENDING: usize = 60;
 
 /// Forwards provider retry notices while a scheduled reply is being prepared.
 struct PreparedReplyCallbacks {
-    errors: operit_store::PreferencesDataStore::MutableStateFlow<Option<String>>,
+    errors: animabot_store::PreferencesDataStore::MutableStateFlow<Option<String>>,
 }
 
 impl SendMessageCallbacks for PreparedReplyCallbacks {
@@ -142,7 +142,7 @@ impl PreparedChatDeliveryService {
         holder: &Arc<tokio::sync::Mutex<ChatRuntimeHolder>>,
         request: ChatPreparedMessageRequest,
     ) -> Result<ChatPreparedDeliveryResultData, String> {
-        operit_plugin_sdk::js_sdk::chat::validatePreparedMessageRequest(
+        animabot_plugin_sdk::js_sdk::chat::validatePreparedMessageRequest(
             &request,
             currentTimeMillis(),
         )?;
@@ -151,7 +151,7 @@ impl PreparedChatDeliveryService {
             .await
             .commitPreparedAssistantMessage(&request.chatId, Self::textMessage(&request.text, request.timestamp))?;
         let error = if request.notify && !duplicate {
-            send(host, &request.chatId, "Operit", &request.text).await.err()
+            send(host, &request.chatId, "Anima-Bot", &request.text).await.err()
         } else {
             None
         };
@@ -191,7 +191,7 @@ impl PreparedChatDeliveryService {
                 message: entry.receipt(),
             });
         }
-        operit_plugin_sdk::js_sdk::chat::validateChatScheduledMessageRequest(
+        animabot_plugin_sdk::js_sdk::chat::validateChatScheduledMessageRequest(
             &request,
             currentTimeMillis(),
         )?;
@@ -471,7 +471,7 @@ fn fingerprint(value: &impl Serialize) -> Result<String, String> {
 
 /// Requires the selected configuration owner to resolve the reply instead of accepting a substituted native profile.
 async fn resolveConfiguration(service: &EnhancedAIService, options: &SendMessageOptions)
-    -> Result<operit_providers::runtime_support::ChatConfigurationResult, String> {
+    -> Result<animabot_providers::runtime_support::ChatConfigurationResult, String> {
     let api = crate::services::ProviderRuntimeSupportService::ChatConfigurationApi::ready(&service.tool_handler).await;
     let configuration = service.resolveChatConfigurationForOptions(options).await.map_err(|e| e.to_string())?;
     if configuration.extensionOwner != api.extensionOwner() {

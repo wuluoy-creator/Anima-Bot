@@ -24,13 +24,15 @@ jobs:
         with:
           workspaces: core
       - name: Verify portable deltas, bounded I/O, cancellation and native container codecs
-        run: cargo test --locked --manifest-path core/Cargo.toml -p operit-util --test incremental_updates
+        run: cargo test --locked --manifest-path core/Cargo.toml -p animabot-util --test incremental_updates
 
   progress-ui:
     runs-on: windows-2025
     timeout-minutes: 45
     env:
       RUSTUP_TOOLCHAIN: '1.95.0'
+      ANIMABOT_FLUTTER_SDK_URL: ${{ vars.ANIMABOT_FLUTTER_SDK_URL }}
+      ANIMABOT_FLUTTER_SDK_REF: ${{ vars.ANIMABOT_FLUTTER_SDK_REF }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,12 +54,12 @@ jobs:
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          python tools/build_scripts/common.py --prepare-fvm
           python -c "import sys; sys.path.insert(0, 'tools/build_scripts'); import common; common.prepare_plugin_assets(flutter_assets=True); common.generate_dart_proxy_artifacts()"
       - name: Verify update progress and user actions
         working-directory: apps/flutter/app
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          fvm install --skip-pub-get
-          fvm flutter pub get --enforce-lockfile
-          fvm flutter test --no-pub test/update/core_app_update_backend_test.dart test/update/app_update_test.dart test/update/app_update_base_prompt_test.dart
+          & ./.fvm/flutter_sdk/bin/flutter.bat pub get --enforce-lockfile
+          & ./.fvm/flutter_sdk/bin/flutter.bat test --no-pub test/update/core_app_update_backend_test.dart test/update/app_update_test.dart test/update/app_update_base_prompt_test.dart

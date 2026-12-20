@@ -75,8 +75,8 @@ test("transaction failures preserve original errors and authoritative database r
   disk.failNext("storage.preferences.edit", failure);
   await assert.rejects(owner.run(session => session.updateCharacter({ ...card("Rejected name"), id: "default" })), error => error === failure);
   assert.deepEqual(disk.stateBytes(), before);
-  assert.equal((await owner.run(session => session.listCharacters()))[0].name, "Operit");
-  const reopened = await open(disk); assert.equal((await reopened.run(session => session.getCharacter("default"))).name, "Operit");
+  assert.equal((await owner.run(session => session.listCharacters()))[0].name, "Anima-Bot");
+  const reopened = await open(disk); assert.equal((await reopened.run(session => session.getCharacter("default"))).name, "Anima-Bot");
 });
 
 test("interrupted migration metadata prevents plugin operations and is never replaced with defaults", async t => {
@@ -112,7 +112,7 @@ test("profile publication failure remains explicit after its record commit", asy
   const disk = await createDiskHarness(t, { legacyIdentity: "default" }), owner = await open(disk);
   const failure = new Error("USER.md rename rejected"); disk.failNext("move", failure);
   await assert.rejects(owner.run(session => session.writeUser("character:default", "Pending profile")), error => error === failure);
-  assert.equal((await owner.run(session => session.listCharacters()))[0].name, "Operit");
+  assert.equal((await owner.run(session => session.listCharacters()))[0].name, "Anima-Bot");
   const reopened = await open(disk);
   assert.equal((await reopened.run(session => session.readUser("character:default"))).content, "");
 });

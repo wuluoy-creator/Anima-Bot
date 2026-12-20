@@ -939,8 +939,8 @@ mod tests {
     #[test]
     fn fixed_builtin_fonts_pass_the_same_l4_walk_as_imported_fonts() {
         for (path, bytes) in [
-            ("assets/fonts/cascadia-mono.ttf", include_bytes!("../../../../../apps/flutter/packages/operit_ui/assets/fonts/cascadia-mono.ttf").as_slice()),
-            ("assets/fonts/noto-sans-sc.ttf", include_bytes!("../../../../../apps/flutter/packages/operit_ui/assets/fonts/noto-sans-sc.ttf").as_slice()),
+            ("assets/fonts/cascadia-mono.ttf", include_bytes!("../../../../../apps/flutter/packages/animabot_ui/assets/fonts/cascadia-mono.ttf").as_slice()),
+            ("assets/fonts/noto-sans-sc.ttf", include_bytes!("../../../../../apps/flutter/packages/animabot_ui/assets/fonts/noto-sans-sc.ttf").as_slice()),
         ] {
             let summary = validate_true_type(path, bytes).unwrap();
             assert!(summary.tables <= MAX_FONT_TABLES);

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/EnhancedCodeBlock.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/EnhancedCodeBlock.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/semantic_markdown_fixture.dart';
 
@@ -106,7 +106,7 @@ void main() {
   }
 }
 
-Widget _surface(String source, [Stream<Object>? stream]) => OperitTheme(
+Widget _surface(String source, [Stream<Object>? stream]) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,

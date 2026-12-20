@@ -108,7 +108,7 @@ export function createLiveControl(host: LiveControlHost) {
       if(!Number.isFinite(beat)||beat<0||beat>=p.bars*p.beatsPerBar)throw Error('乐段位置超出当前工程');
       host.view(input.type,input.trackId,beat);return { ...version(p),...input };
     },
-    async exportProject() { const p=await host.read();return { ...version(p),filename:`${p.id}_r${p.revision}.operitmusic.json`,json:JSON.stringify(p,null,2) }; },
+    async exportProject() { const p=await host.read();return { ...version(p),filename:`${p.id}_r${p.revision}.animabotmusic.json`,json:JSON.stringify(p,null,2) }; },
   };
   return Object.freeze(api);
 }

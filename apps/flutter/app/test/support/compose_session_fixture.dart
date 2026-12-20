@@ -1,11 +1,11 @@
 import 'compose_buffer_writer.dart';
-import 'package:operit2/core/compose/compose_program_buffer.dart'
+import 'package:animabot/core/compose/compose_program_buffer.dart'
     as compose_buffer;
 import 'dart:async';
 
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
 
 /// Exercises the production retained session transport with explicit test renderers.
 class ComposeSessionFixture {
@@ -66,9 +66,9 @@ class ComposeSessionFixture {
           if (session.revision == 0) {
             session.state = Map<String, Object?>.from(options['state'] as Map);
           }
-          if (options['__operit_update_inputs'] == true) {
+          if (options['__animabot_update_inputs'] == true) {
             session.state.addAll(
-              Map<String, Object?>.from(options['__operit_input_state'] as Map),
+              Map<String, Object?>.from(options['__animabot_input_state'] as Map),
             );
           }
           update = composeFixtureUpdate(

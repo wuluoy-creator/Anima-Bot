@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/attachments/AttachmentViewerDialog.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatAttachmentImagePreview.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/attachments/AttachmentViewerDialog.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatAttachmentImagePreview.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -16,8 +16,8 @@ void main() {
     'attachment previews use the same VFS reader for workspace, output and historical files',
     () async {
       for (final path in [
-        '/operitapp/workspaces/project/.operit/attachments/id/photo.png',
-        '/operitapp/outputs/family/.operit/attachments/id/photo.png',
+        '/animabot/workspaces/project/.animabot/attachments/id/photo.png',
+        '/animabot/outputs/family/.animabot/attachments/id/photo.png',
         '/app/data/data/chat_attachments/old/id/photo.png',
       ]) {
         final bridge = _FileBridge();
@@ -38,7 +38,7 @@ void main() {
     'missing synchronized attachments use their recorded source without reinterpreting native paths',
     () async {
       final bridge = _FileBridge(missingLocal: true);
-      const path = '/operitapp/outputs/family/.operit/attachments/id/photo.png';
+      const path = '/animabot/outputs/family/.animabot/attachments/id/photo.png';
       expect(
         await readChatAttachmentFileBytes(
           path,
@@ -64,7 +64,7 @@ void main() {
   test(
     'automatic thumbnails never fetch missing files from another device',
     () async {
-      const path = '/operitapp/outputs/family/.operit/attachments/id/photo.png';
+      const path = '/animabot/outputs/family/.animabot/attachments/id/photo.png';
       final bridge = _FileBridge(missingLocal: true);
       final clients = GeneratedCoreProxyClients(bridge);
       for (final address in [path, 'origin:$path']) {
@@ -113,7 +113,7 @@ void main() {
       ),
     );
     const location =
-        'origin:/operitapp/outputs/family/.operit/attachments/id/report.pdf';
+        'origin:/animabot/outputs/family/.animabot/attachments/id/report.pdf';
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -123,9 +123,9 @@ void main() {
           body: AttachmentViewerDialog(
             visible: true,
             attachment: const ChatAttachment(
-              id: '/operitapp/outputs/family/.operit/attachments/id/report.pdf',
+              id: '/animabot/outputs/family/.animabot/attachments/id/report.pdf',
               path:
-                  '/operitapp/outputs/family/.operit/attachments/id/report.pdf',
+                  '/animabot/outputs/family/.animabot/attachments/id/report.pdf',
               nodeId: 'origin',
               filename: 'report.pdf',
               mimeType: 'application/pdf',
@@ -158,15 +158,15 @@ void main() {
         filename: 'image',
         mimeType: 'image/png',
         mediaPoolType: 'image',
-        path: '/operitapp/outputs/family/photo.png',
+        path: '/animabot/outputs/family/photo.png',
         nodeId: 'origin',
       ).fileLocation,
-      'origin:/operitapp/outputs/family/photo.png',
+      'origin:/animabot/outputs/family/photo.png',
     );
   });
 }
 
-class _FileBridge extends OperitRuntimeBridge {
+class _FileBridge extends AnimaBotRuntimeBridge {
   _FileBridge({this.missingLocal = false});
   final bool missingLocal;
   final paths = <String>[];

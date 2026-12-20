@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/settings/data/UsageTimelineCurve.dart';
+import 'package:animabot/ui/features/settings/data/UsageTimelineCurve.dart';
 
 void main() {
   test('smooth spikes stay within local values and keep idle spans flat', () {

@@ -1,5 +1,5 @@
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
 use std::collections::VecDeque;
 use tokio::sync::Mutex;
 

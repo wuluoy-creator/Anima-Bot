@@ -2,7 +2,7 @@
   "manifest": {
     "schema": 2,
     "version": "2.0.0-preview.2",
-    "assetName": "operit2-app-android-arm64-v8a-2.0.0-preview.2.apk",
+    "assetName": "animabot-app-android-arm64-v8a-2.0.0-preview.2.apk",
     "sha256": "d726de2d8e28042144aafb171b54041784f5965476e2bc2d43b255a74ebf3f90",
     "size": 80027,
     "patches": [
@@ -10,8 +10,8 @@
         "baseVersion": "2.0.0-preview.1",
         "baseSha256": "82385937699e386bf157e868085ac0544f9ffcf14069c8890d6e629250ddeea3",
         "baseSize": 80004,
-        "assetName": "operit2-app-android-arm64-v8a-2.0.0-preview.2.apk.from-82385937699e386bf157e868085ac0544f9ffcf14069c8890d6e629250ddeea3.patch.gz",
-        "sha256": "ccbd0a41183cd04ff22c4e17b16a964c6a6f3a18ccd480124b89e3c9ab9798a7",
+        "assetName": "animabot-app-android-arm64-v8a-2.0.0-preview.2.apk.from-82385937699e386bf157e868085ac0544f9ffcf14069c8890d6e629250ddeea3.patch.gz",
+        "sha256": "9fa1612a1d3ccad8fecd015545380198b9a61cbb2cbe2c4a25baf3929be9a2eb",
         "size": 368
       }
     ]
@@ -342,5 +342,5 @@
       115
     ]
   ],
-  "patch": "H4sIAAAAAAAC/+3TIUsDcRjA4b860GK+YDmLWFZWvKYyg8ktnIhrpx7zmByCol1WLCIGi6DBIBjNgka/gUmDySQsmDSIcH4Fw3ie8r7pDS/8Wo32YtpcboR+MhJ+XVTzKFmfKy6T3mDtfXui85i2rr4HC8XT8WS5cdZ++bh+nnmtn8zWppduv6KptBb1P8/Tg7f7evNu9WblYf50LFT+Dv+X8QAMNZGDyAGRAyIHRA6IHBA5IHIQOSByQOSAyAGRAyIHRA4iB0QOiBwQOSByQOSAyAGRg8gBkQMiB0QOiBwQOSByEDkgckDkgMgBkQMiB0QOIgdEDogcEDkgckDkgMgBkYPIAZEDIgdEDogcEDkgchA5IHJA5IDIAZEDIgdEDiL3AhA5IHJA5IDIAZEDIgdEDiIHRA6IHBA5IHJA5IDIQeSAyAGRAyIHRA4MZeSjUbWU+WG8V3TLfCvezTZ7WTeP97NiJ/wAvhF6lQ85AQA="
+  "patch": "H4sIAAAAAAACA+3ToS+EcRjA8R9uo8hvUF7FlCuKt3FOkLjwmp324t15d/bOxuh2RTETFBtBsImyjeg/kAiSZLsgEcz2+heE2+dTnic94dm+jYVWI20uzYReMhR+XVTzKGnPFpdJt7/2vj22/piuXH3354un4/Fy46z18nH9PPVaP5muTS7efkUTaS3qfZ6nB2/39ebd6s3yw9zpSKj8Hf4vowEYaCIHkQMiB0QOiBwQOSByQOQgckDkgMgBkQMiB0QOiBxEDogcEDkgckDkgMgBkQMiB5EDIgdEDogcEDkgckDkIHJA5IDIAZEDIgdEDogcRA6IHBA5IHJA5IDIAZEDIgeRAyIHRA6IHBA5IHJA5CByQOSAyAGRAyIHRA6IHETuBSByQOSAyAGRAyIHRA6IHEQOiBwQOSByQOSAyAGRg8gBkQMiB0QOiBwYyMiHo2op88N4r+iU+Va8m212s04e72fFTvgBOoynUQ85AQA="
 }

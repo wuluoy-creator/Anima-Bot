@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/theme/PluginThemeSnapshot.dart';
+import 'package:animabot/core/theme/PluginThemeSnapshot.dart';
 
 /// Verifies exact UI colors and alpha across the public theme boundary.
 void main() {

@@ -7,9 +7,9 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../common/components/OperitDialog.dart';
-import '../../../theme/OperitFormStyles.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../common/components/AnimaBotDialog.dart';
+import '../../../theme/AnimaBotFormStyles.dart';
 
 /// Keeps connection settings and their single save action in the same dialog.
 class PeerListenerSettingsDialog extends StatefulWidget {
@@ -53,7 +53,7 @@ class _PeerListenerSettingsDialogState
     final l10n = context.l10n;
     return PopScope(
       canPop: !_busy,
-      child: OperitDialogScaffold(
+      child: AnimaBotDialogScaffold(
         title: l10n.deviceSpaceConnectionSettings,
         icon: const Icon(Icons.tune_rounded),
         maxWidth: 488,
@@ -426,7 +426,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
               ),
           ],
         ),
-        OperitFormStyles.dropdownButtonFormField<PeerHostPortMode>(
+        AnimaBotFormStyles.dropdownButtonFormField<PeerHostPortMode>(
           context,
           initialValue: _portMode,
           isExpanded: true,

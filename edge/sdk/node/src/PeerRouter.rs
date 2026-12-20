@@ -1,18 +1,18 @@
 #![allow(non_snake_case)]
 
 use crate::EdgeNode;
-use operit_edge_contract::EDGE_WATCH_PET_OBJECT_ID;
+use animabot_edge_contract::EDGE_WATCH_PET_OBJECT_ID;
 use async_trait::async_trait;
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkError,
     CoreLinkPushSession, CoreLinkSharedClient, CoreWatchRequest, RoutedCoreRequest,
     RoutedCoreRequestKind,
 };
-use operit_node_runtime::NodeSpaceService::{
+use animabot_node_runtime::NodeSpaceService::{
     acceptSpaceControlCall, NodeSpaceContext, NodeSpaceService, NODE_SPACE_APPROVAL_TARGET,
     NODE_SPACE_CONTROL_TARGET, NODE_SPACE_TARGET,
 };
-use operit_node_runtime::PeerRouter::PeerRouter;
+use animabot_node_runtime::PeerRouter::PeerRouter;
 use std::sync::{Arc, OnceLock};
 
 /// The Edge adapter uses the shared authenticated session engine and only
@@ -84,7 +84,7 @@ impl EdgePeerRouter {
 #[async_trait(?Send)]
 impl PeerRouter for EdgePeerRouter {
     /// Lightweight endpoints select member candidates through their admitted Core entries.
-    fn spaceConnectionCandidates(&self) -> Result<Vec<operit_node_runtime::PeerRouter::SpaceConnectionCandidate>, CoreLinkError> {
+    fn spaceConnectionCandidates(&self) -> Result<Vec<animabot_node_runtime::PeerRouter::SpaceConnectionCandidate>, CoreLinkError> {
         let Some(space) = self.space.get() else { return Ok(Vec::new()); };
         let peers = space.peers().map_err(CoreLinkError::internal)?;
         if peers.activePeerNodeIds()?.is_empty() { return Ok(Vec::new()); }
@@ -92,14 +92,14 @@ impl PeerRouter for EdgePeerRouter {
         let mut candidates = Vec::new();
         for node in current.members {
             if self.spaceChannelScope(&node)?.is_some() {
-                candidates.push(operit_node_runtime::PeerRouter::SpaceConnectionCandidate { nodeId: node, hops: 2 });
+                candidates.push(animabot_node_runtime::PeerRouter::SpaceConnectionCandidate { nodeId: node, hops: 2 });
             }
         }
         Ok(candidates)
     }
 
     /// Sends the same Space connection request through an existing admitted entry.
-    async fn requestSpaceConnection(&self, node: &str) -> Result<operit_node_runtime::PeerRouter::SpaceConnectionOffer, CoreLinkError> {
+    async fn requestSpaceConnection(&self, node: &str) -> Result<animabot_node_runtime::PeerRouter::SpaceConnectionOffer, CoreLinkError> {
         let space = self.space.get().ok_or_else(|| CoreLinkError::internal("Edge Space services are not installed"))?;
         let peers = space.peers().map_err(CoreLinkError::internal)?;
         let current = space.spaceStore().space().map_err(CoreLinkError::internal)?;
@@ -111,15 +111,15 @@ impl PeerRouter for EdgePeerRouter {
         let ttl = u32::try_from(current.members.len()).map_err(|e| CoreLinkError::internal(e.to_string()))?;
         let request = RoutedCoreRequest { spaceId: current.spaceId, originNodeId: self.nodeId.clone(),
             targetNodeId: node.into(), ttl, routeKind: RoutedCoreRequestKind::Target,
-            payload: CoreCallRequest::new(operit_link::nextCoreRouteRequestId("edge-space-connection"),
-                operit_node_runtime::PeerRouter::SPACE_CONNECTION_TARGET, "offer", operit_link::CoreValue::Null) };
+            payload: CoreCallRequest::new(animabot_link::nextCoreRouteRequestId("edge-space-connection"),
+                animabot_node_runtime::PeerRouter::SPACE_CONNECTION_TARGET, "offer", animabot_link::CoreValue::Null) };
         let response = peers.call(&entry, request).await;
-        operit_link::fromCoreValue(response.result?).map_err(|e| CoreLinkError::internal(e.to_string()))
+        animabot_link::fromCoreValue(response.result?).map_err(|e| CoreLinkError::internal(e.to_string()))
     }
     /// Edge permission reads use the node-local authority installed by NodeSpaceService.
     fn nodeLocalControlProjection(&self) -> bool { true }
     fn peerConnectionRevoked(
-        &self, _storage: Arc<dyn operit_host_api::RuntimeStorageHost>, node: &str,
+        &self, _storage: Arc<dyn animabot_host_api::RuntimeStorageHost>, node: &str,
     ) -> Result<bool, String> {
         self.space.get().ok_or("Edge Space services are not installed")?
             .networkControlStore().nodeIsDisconnected(node)
@@ -136,16 +136,16 @@ impl PeerRouter for EdgePeerRouter {
         if let Err(e) = self.check(&request) {
             return CoreCallResponse::err(id, e);
         }
-        if request.payload.target == operit_node_runtime::PeerRouter::SPACE_CONNECTION_TARGET {
+        if request.payload.target == animabot_node_runtime::PeerRouter::SPACE_CONNECTION_TARGET {
             let result = async {
-                if request.payload.methodName != "offer" || request.payload.args != operit_link::CoreValue::Null
+                if request.payload.methodName != "offer" || request.payload.args != animabot_link::CoreValue::Null
                     || self.spaceChannelScope(&previous)?.as_ref() != Some(&request.spaceId)
                     || self.spaceChannelScope(&request.originNodeId)?.as_ref() != Some(&request.spaceId) {
                     return Err(CoreLinkError::new("SPACE_CONNECTION_INVALID_REQUEST", "Connection negotiation requires admitted Space members"));
                 }
                 let space = self.space.get().ok_or_else(|| CoreLinkError::internal("Edge Space services are not installed"))?;
                 let peers = space.peers().map_err(CoreLinkError::internal)?;
-                operit_link::toCoreValue(peers.issueSpaceConnection(&request.originNodeId).await?)
+                animabot_link::toCoreValue(peers.issueSpaceConnection(&request.originNodeId).await?)
                     .map_err(|e| CoreLinkError::internal(e.to_string()))
             }.await;
             return CoreCallResponse { requestId: id, result };
@@ -200,7 +200,7 @@ impl PeerRouter for EdgePeerRouter {
                     .acceptSpaceApprovalCall(&previous, request.payload)
                     .await
             }
-            .map_err(operit_node_runtime::NodeSpaceService::spaceCallError);
+            .map_err(animabot_node_runtime::NodeSpaceService::spaceCallError);
             return CoreCallResponse {
                 requestId: id,
                 result,
@@ -220,14 +220,14 @@ impl PeerRouter for EdgePeerRouter {
         };
         let result = match prepare() {
             Ok(space) => space.encodePeerSpaceSnapshotReply(previous, &request.payload.requestId).map_err(CoreLinkError::internal),
-            Err(error) => operit_link::encodeLink(operit_link::CoreLinkResponse::Call(CoreCallResponse::err(request.payload.requestId.clone(), error)))
+            Err(error) => animabot_link::encodeLink(animabot_link::CoreLinkResponse::Call(CoreCallResponse::err(request.payload.requestId.clone(), error)))
                 .map_err(|error| CoreLinkError::internal(error.to_string())),
         };
         Some(result)
     }
     /// Dispatches authenticated Space payloads directly to their typed command decoder.
     fn prepareEncodedCall(&self, previous: &str, bytes: &mut Vec<u8>) -> Option<Result<Vec<u8>, CoreLinkError>> {
-        let (id, request) = operit_node_runtime::NodeSpaceService::encodedSpaceCallHeader(bytes)?;
+        let (id, request) = animabot_node_runtime::NodeSpaceService::encodedSpaceCallHeader(bytes)?;
         let control = request.payload.target == NODE_SPACE_CONTROL_TARGET
             && matches!(request.payload.methodName.as_str(), "exchange" | "exchangeBounded");
         let bounded = request.payload.methodName == "exchangeBounded";
@@ -250,7 +250,7 @@ impl PeerRouter for EdgePeerRouter {
                 else { space.encodePeerSpaceControlReply(previous, bytes, id) }
             } else if applicant { space.encodePeerSpaceJoinReply(previous, bytes, id, &request.payload.methodName) }
             else { space.encodePeerSpaceObservationReply(previous, bytes, id) }.map_err(CoreLinkError::internal),
-            Err(error) => operit_link::encodeLink(operit_link::CoreLinkResponse::Call(CoreCallResponse::err(id, error)))
+            Err(error) => animabot_link::encodeLink(animabot_link::CoreLinkResponse::Call(CoreCallResponse::err(id, error)))
                 .map_err(|error| CoreLinkError::internal(error.to_string())),
         })
     }
@@ -273,7 +273,7 @@ impl PeerRouter for EdgePeerRouter {
     async fn routedOpenPush(
         &self,
         _previous: String,
-        request: RoutedCoreRequest<operit_link::CorePushRequest>,
+        request: RoutedCoreRequest<animabot_link::CorePushRequest>,
     ) -> Result<Box<dyn CoreLinkPushSession>, CoreLinkError> {
         self.check(&request)?;
         self.node()?.openPush(request.payload).await

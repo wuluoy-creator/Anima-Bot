@@ -1,13 +1,13 @@
 //! Portable plugin format rules share native migration and deterministic contract resolution.
-use operit_host_api::PluginStorage::{StoragePreferencesSchema, StoragePreferencesMigrationRule as Step};
+use animabot_host_api::PluginStorage::{StoragePreferencesSchema, StoragePreferencesMigrationRule as Step};
 use crate::{PreferencesDataStore::{PreferencesDataStore, PreferencesDataStoreError as Error, stringPreferencesKey}, Transaction::{Rule, Form}};
 use crate::{SyncOperationStore::SyncOperation, Transaction::compaction::Initialization};
 
-pub(crate) const KEY: &str = "__operit_preferences_schema";
+pub(crate) const KEY: &str = "__animabot_preferences_schema";
 
 fn failure(message: impl Into<String>) -> Error { Error::Message(message.into()) }
 
-pub(crate) fn reserved(key: &str) -> bool { key.starts_with("__operit_preferences_") }
+pub(crate) fn reserved(key: &str) -> bool { key.starts_with("__animabot_preferences_") }
 
 pub(crate) fn validate(schema: &StoragePreferencesSchema) -> Result<(), Error> {
     if schema.version as usize != schema.steps.len() || schema.steps.len() > 256

@@ -25,7 +25,7 @@
 await Tools.Chat.scheduleMessage({
   id: "unique-message-id",
   chatId,
-  title: "Operit",
+  title: "Anima-Bot",
   text: "",
   generation: { instruction: "根据最近对话自然地延续话题，只输出主动消息正文。" },
   timestamp: dueAt, // Unix 毫秒，未来 1 秒至 30 天
@@ -72,8 +72,8 @@ node plugins/packages/buildin/workflow/node_modules/typescript/bin/tsc --project
 node --test plugins/packages/external/proactive_messages/tests/*.test.mjs
 node --test core/crates/plugin/javascript-bridge/tests/storage-preferences.test.mjs
 node --test core/crates/plugin/javascript-bridge/tests/chat-prepared-delivery.test.mjs
-cargo test --manifest-path core/Cargo.toml -p operit-plugin-sdk prepared_delivery_tests
-cargo test --manifest-path core/Cargo.toml -p operit-runtime --test prepared_chat_delivery --features operit-host-native-scheduler/javascript
+cargo test --manifest-path core/Cargo.toml -p animabot-plugin-sdk prepared_delivery_tests
+cargo test --manifest-path core/Cargo.toml -p animabot-runtime --test prepared_chat_delivery --features animabot-host-native-scheduler/javascript
 ```
 
 插件测试直接读取当前 TypeScript 源码，在内存中转译执行，无需预先生成 `dist`。存储使用生产 SDK 的 DataStore facade，保留深度只读快照和显式编辑语义；仅模拟宿主持久化和聊天预约。设置页测试运行实际 Compose 渲染、动作分发和 `withContext`，覆盖重启后的页面加载、编辑保存、删除及预约撤销。其他用例验证概率与间隔、存储失败、预约响应丢失、前后台切换、撤销、升级、重启和计划上限。

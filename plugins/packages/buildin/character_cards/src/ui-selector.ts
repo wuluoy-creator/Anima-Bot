@@ -73,7 +73,7 @@ export async function readSelectorData(input: SelectorInput): Promise<SelectorDa
 /** Resolves image references separately from the authoritative selector records. */
 export async function loadSelectorAvatars(data: SelectorData): Promise<SelectorData> {
   if (!data.options.some(option => option.avatar.type === "resource" && option.avatar.path === null || option.avatar.type === "group" && option.avatar.portrait.uri === null && option.avatar.portrait.members.some(member => member.avatarUri === null))) return data;
-  const path = await ToolPkg.readResource("character_default_avatar", "operit-avatar.png");
+  const path = await ToolPkg.readResource("character_default_avatar", "animabot-avatar.png");
   if (path.trim() === "") throw new Error("Declared character default-avatar resource did not resolve");
   return { ...data, options: data.options.map(option => option.avatar.type === "resource" && option.avatar.path === null
     ? { ...option, avatar: { type: "resource", path } } : option.avatar.type === "group" ? { ...option, avatar: { ...option.avatar, defaultAvatar: path } } : option) };

@@ -4,7 +4,7 @@ import type { Mode, ModeContext } from "../mode.js";
 import type { Settings } from "../api.js";
 import { emotionNames, format, list, text } from "../lang.js";
 
-/** Recreates the role-bound Operit1 settings with native cards and direct manipulation. */
+/** Recreates the role-bound legacy v1 settings with native cards and direct manipulation. */
 export default function screen(ctx: ComposeDslContext): ComposeNode {
   const [context, setContext] = ctx.useState<ModeContext | null>("context", null);
   const current = ctx.useRef<ModeContext | null>("current", null);

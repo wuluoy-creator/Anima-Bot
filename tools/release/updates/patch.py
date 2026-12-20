@@ -1,4 +1,4 @@
-"""Generate and verify portable, byte-exact Operit2 package deltas."""
+"""Generate and verify portable, byte-exact Anima-Bot package deltas."""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,7 @@ from hdiff import executable
 import msi
 import apk
 
-MAGIC = b"O2PATCH2\0"
+MAGIC = b"ABPATCH2\0"
 BUFFER = 1024 * 1024
 
 
@@ -92,7 +92,7 @@ def build_binary(base: Path, target: Path, output: Path) -> dict:
     # The suffix index needs approximately oldSize * 5 + newSize bytes of builder memory.
     if base_size * 5 + target_size <= 2 * 1024 ** 3:
         profiles.append(["-m-0", "-block-0"])
-    with tempfile.TemporaryDirectory(prefix="operit-hdiff-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="animabot-hdiff-") as temporary:
         candidates = []
         for index, profile in enumerate(profiles):
             delta, candidate = [Path(temporary) / f"{index}.{suffix}" for suffix in ("diff", "gz")]
@@ -117,7 +117,7 @@ def build(base: Path, target: Path, output: Path) -> dict:
         raise ValueError("Patch output must be a new file")
     codec = apk if target.suffix == ".apk" else msi
     metadata = apk.recipes(base, target) if codec is apk else (None, None)
-    with tempfile.TemporaryDirectory(prefix="operit-package-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="animabot-package-") as temporary:
         old, new, delta = [Path(temporary) / name for name in ("old", "new", "delta")]
         codec.decode(base, old, metadata[0])
         codec.decode(target, new, metadata[1])
@@ -127,7 +127,7 @@ def build(base: Path, target: Path, output: Path) -> dict:
                 gzip.GzipFile(filename="", fileobj=destination, mode="wb", mtime=0) as patch:
             if exact(instructions, 9) != MAGIC:
                 raise ValueError("Invalid nested patch")
-            patch.write((b"O2PATCH4\0" if codec is apk else b"O2PATCH3\0")
+            patch.write((b"ABPATCH4\0" if codec is apk else b"ABPATCH3\0")
                         + struct.pack("<QQ", base.stat().st_size, target.stat().st_size))
             patch.write(bytes.fromhex(sha256(base)) + bytes.fromhex(sha256(target)))
             with old.open("rb") as expanded:
@@ -157,19 +157,19 @@ def apply(base: Path, patch: Path, output: Path) -> None:
     try:
         with gzip.open(patch, "rb") as source, base.open("rb") as old:
             magic = exact(source, 9)
-            if magic not in (b"O2PATCH1\0", MAGIC, b"O2PATCH3\0", b"O2PATCH4\0"):
+            if magic not in (b"ABPATCH1\0", MAGIC, b"ABPATCH3\0", b"ABPATCH4\0"):
                 raise ValueError("Unsupported patch format")
             old_size, new_size = struct.unpack("<QQ", exact(source, 16))
             old_hash, new_hash = exact(source, 32).hex(), exact(source, 32).hex()
             if base.stat().st_size != old_size or sha256(base) != old_hash:
                 raise ValueError("Base package does not match patch")
-            if magic in (b"O2PATCH3\0", b"O2PATCH4\0"):
-                codec = apk if magic == b"O2PATCH4\0" else msi
+            if magic in (b"ABPATCH3\0", b"ABPATCH4\0"):
+                codec = apk if magic == b"ABPATCH4\0" else msi
                 length, = struct.unpack("<I", exact(source, 4))
                 if length > 4 * BUFFER:
                     raise ValueError("Package recipe exceeds limit")
                 metadata = exact(source, length)
-                with tempfile.TemporaryDirectory(prefix="operit-msi-") as temporary:
+                with tempfile.TemporaryDirectory(prefix="animabot-msi-") as temporary:
                     old, new, restored = [Path(temporary) / name for name in ("old", "new", "restored")]
                     codec.decode(base, old, metadata)
                     with old.open("rb") as expanded:

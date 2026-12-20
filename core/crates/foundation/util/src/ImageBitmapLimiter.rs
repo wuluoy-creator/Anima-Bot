@@ -10,7 +10,7 @@ use crate::ImagePoolManager::{
     ImageOutputFormat, ImageRegistrationOptions, DEFAULT_JPEG_QUALITY, DEFAULT_MAX_LONG_EDGE,
     DEFAULT_SCALE_PERCENT,
 };
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
 use tokio::sync::{oneshot, Semaphore};
 
 pub(crate) const MAX_SOURCE_BYTES: usize = 32 * 1024 * 1024;

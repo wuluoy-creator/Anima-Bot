@@ -1068,7 +1068,7 @@
     "typography"
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:operit2:theme-visual:1",
+  "$id": "urn:animabot:theme-visual:1",
   "$defs": {
     "bubbleImage": {
       "type": [

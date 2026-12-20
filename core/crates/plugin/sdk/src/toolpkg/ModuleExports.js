@@ -1,6 +1,6 @@
 /** Owns function lookup and durable references for every ToolPkg CommonJS module. */
 (function(root) {
-  if (root.OperitToolPkgExports) return;
+  if (root.AnimaBotToolPkgExports) return;
   var own = Object.prototype.hasOwnProperty;
   function isNamespace(value) { return value !== null && (typeof value === 'object' || typeof value === 'function'); }
   /** Resolves only an actual module export; a callable CommonJS module is its default export. */
@@ -28,17 +28,17 @@
   /** Tags callable modules and namespace members with the same module/export identity. */
   function tag(path, namespace) {
     if (!isNamespace(namespace)) return;
-    namespace.__operit_toolpkg_module_path = path;
+    namespace.__animabot_toolpkg_module_path = path;
     names(namespace).forEach(function(name) {
       var fn = get(namespace, name);
-      fn.__operit_toolpkg_module_path = path;
-      fn.__operit_toolpkg_export_name = name;
+      fn.__animabot_toolpkg_module_path = path;
+      fn.__animabot_toolpkg_export_name = name;
     });
   }
   function reference(value, label) {
     var fn = typeof value === 'function' ? value : get(value, 'default');
-    var path = fn && fn.__operit_toolpkg_module_path;
-    var name = fn && fn.__operit_toolpkg_export_name;
+    var path = fn && fn.__animabot_toolpkg_module_path;
+    var name = fn && fn.__animabot_toolpkg_export_name;
     if (typeof path !== 'string' || !path.trim() || typeof name !== 'string' || !name.trim()) {
       throw new Error(label + ' requires an exported ToolPkg function reference; export the handler from its module (e.g. exports.onX = onX) and pass that exported function, not a local or inline one');
     }
@@ -50,8 +50,8 @@
     function exported(name) {
       if (!own.call(exports, name)) {
         var fn = function() { throw new Error('Registration screen references cannot be executed'); };
-        fn.__operit_toolpkg_module_path = path;
-        fn.__operit_toolpkg_export_name = name;
+        fn.__animabot_toolpkg_module_path = path;
+        fn.__animabot_toolpkg_export_name = name;
         exports[name] = fn;
       }
       return exports[name];
@@ -62,5 +62,5 @@
       return typeof name === 'string' ? exported(name) : undefined;
     } });
   }
-  root.OperitToolPkgExports = { get: get, require: requireFunction, names: names, nameOf: nameOf, tag: tag, reference: reference, placeholder: placeholder };
+  root.AnimaBotToolPkgExports = { get: get, require: requireFunction, names: names, nameOf: nameOf, tag: tag, reference: reference, placeholder: placeholder };
 })(globalThis);

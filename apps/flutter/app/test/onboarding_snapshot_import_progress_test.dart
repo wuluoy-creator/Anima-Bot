@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/ui/features/onboarding/OnboardingStartupRoute.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/features/onboarding/OnboardingStartupRoute.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
 
 void main() {
   testWidgets('upload progress is visible before the preview is available', (
@@ -187,8 +187,8 @@ Future<void> _pumpImportPage(
   WidgetTester tester, {
   bool reading = false,
   bool importing = false,
-  core.Operit1SnapshotPreview? snapshot,
-  core.Operit1SnapshotImportProgress? progress,
+  core.LegacyV1SnapshotPreview? snapshot,
+  core.LegacyV1SnapshotImportProgress? progress,
   String? errorText,
   Set<String> sections = const {},
   ValueChanged<Set<String>>? onSectionsChanged,
@@ -223,11 +223,11 @@ LinearProgressIndicator _indicator(WidgetTester tester) => tester
 FilledButton _pickButton(WidgetTester tester) =>
     tester.widget<FilledButton>(find.byType(FilledButton));
 
-core.Operit1SnapshotImportProgress _progress(
+core.LegacyV1SnapshotImportProgress _progress(
   String stage,
   String title,
   double value,
-) => core.Operit1SnapshotImportProgress(
+) => core.LegacyV1SnapshotImportProgress(
   stage: stage,
   title: title,
   detail: 'Snapshot progress details',
@@ -235,13 +235,13 @@ core.Operit1SnapshotImportProgress _progress(
   active: true,
 );
 
-const _preview = core.Operit1SnapshotPreview(
+const _preview = core.LegacyV1SnapshotPreview(
   formatVersion: 1,
-  packageName: 'operit1',
+  packageName: 'legacy_v1',
   createdAt: 0,
-  modelConfig: core.Operit1ModelConfigSnapshotPreview(
+  modelConfig: core.LegacyV1ModelConfigSnapshotPreview(
     formatVersion: 1,
-    packageName: 'operit1',
+    packageName: 'legacy_v1',
     createdAt: 0,
     configs: [],
     chatConfigId: null,

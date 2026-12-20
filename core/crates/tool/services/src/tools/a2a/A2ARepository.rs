@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
-use operit_host_api::{HostManager::HostManager, HttpHost, HttpRequestData, HttpResponseHead};
-use operit_plugin_sdk::package::{LocalizedText, PackageTool, PackageToolParameter, ToolPackage};
-use operit_store::ExtensionStore::{ExtensionRecord, ExtensionStore};
+use animabot_host_api::{HostManager::HostManager, HttpHost, HttpRequestData, HttpResponseHead};
+use animabot_plugin_sdk::package::{LocalizedText, PackageTool, PackageToolParameter, ToolPackage};
+use animabot_store::ExtensionStore::{ExtensionRecord, ExtensionStore};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use url::Url;
@@ -422,7 +422,7 @@ pub fn is_a2a_package(package: &ToolPackage) -> bool {
         && package
             .tools
             .first()
-            .is_some_and(|tool| tool.script == "/* Operit A2A connection */")
+            .is_some_and(|tool| tool.script == "/* Anima-Bot A2A connection */")
 }
 
 fn localized(text: &str) -> LocalizedText {
@@ -442,7 +442,7 @@ pub fn tool_package(id: &str, config: &A2AConfig) -> ToolPackage {
         name: name.into(),
         description: localized(description),
         parameters,
-        script: "/* Operit A2A connection */".into(),
+        script: "/* Anima-Bot A2A connection */".into(),
         ..PackageTool::default()
     };
     let skills = config.card["skills"]

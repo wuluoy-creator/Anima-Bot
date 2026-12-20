@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../common/components/OperitDialog.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../common/components/AnimaBotDialog.dart';
 import '../../../theme/DeviceFontService.dart';
 
 /// Opens device font access from a user gesture, including browser permission requests.
@@ -98,7 +98,7 @@ class _DeviceFontPickerState extends State<DeviceFontPicker> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.settingsAppearanceDeviceFonts,
       maxWidth: 580,
       showCloseButton: true,

@@ -46,7 +46,7 @@ impl GatedHttpHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for GatedHttpHost {
     /// Retains the real Host's image-delivery capability.
     fn imageDelivery(&self) -> HttpImageDelivery {

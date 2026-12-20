@@ -1,6 +1,6 @@
 //! Clocked HTTP writes with one immutable batch in flight and one bounded pending buffer.
 use super::inbox::Inbox;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
 use std::sync::{Arc, Mutex};
 use tokio::sync::Notify;
 

@@ -23,7 +23,7 @@ import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../data/preferences/UserPreferencesManager.dart';
 import '../../../../data/preferences/VoiceInputPreferences.dart';
 import '../components/ChatCompactionMessage.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/contributions/ChatAttachmentResult.dart';
 import '../../../common/contributions/EmbeddedContributionDialog.dart';
 import '../../../common/contributions/ContributionPresentationResult.dart';
@@ -1150,7 +1150,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       final safeId = chatId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
       final savedPath = await FileSaveService.saveBytes(
         bytes: Uint8List.fromList(utf8.encode(formattedJson)),
-        name: 'operit-chat-$safeId.json',
+        name: 'animabot-chat-$safeId.json',
         mimeType: 'application/json',
         acceptedTypeGroups: const <XTypeGroup>[
           XTypeGroup(label: 'JSON', extensions: <String>['json']),

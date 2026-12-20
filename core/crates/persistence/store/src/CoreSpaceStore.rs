@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_util::RuntimeStorageLayout::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_util::RuntimeStorageLayout::{
     RUNTIME_SPACE_DEVICE_PRESENCE_DIR_PATH, RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH,
     RUNTIME_SPACE_MEMBERS_DIR_PATH, RUNTIME_SPACE_TOPOLOGY_DIR_PATH,
 };
@@ -426,14 +426,14 @@ impl CoreSpaceStore {
             .delete().map_err(|error| error.to_string())?;
         self.writeMemberRecord(&member)?;
         if let Err(error) = self.writeDeviceProfile(&profile) {
-            operit_util::AppLogger::AppLogger::w("CoreSpaceStore", &format!("Exit Space: local profile: {error}"));
+            animabot_util::AppLogger::AppLogger::w("CoreSpaceStore", &format!("Exit Space: local profile: {error}"));
         }
         for directory in [RUNTIME_SPACE_MEMBERS_DIR_PATH, RUNTIME_SPACE_TOPOLOGY_DIR_PATH,
             RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH, RUNTIME_SPACE_DEVICE_PRESENCE_DIR_PATH] {
             let entries = match self.storage.list(directory) {
                 Ok(entries) => entries,
                 Err(error) => {
-                    operit_util::AppLogger::AppLogger::w("CoreSpaceStore", &format!("Exit Space: list {directory}: {error}"));
+                    animabot_util::AppLogger::AppLogger::w("CoreSpaceStore", &format!("Exit Space: list {directory}: {error}"));
                     continue;
                 }
             };
@@ -443,7 +443,7 @@ impl CoreSpaceStore {
                     continue;
                 }
                 if let Err(error) = CoreNodeStateStore::newWithStorage(self.storage.clone(), entry.path.clone()).delete() {
-                    operit_util::AppLogger::AppLogger::w("CoreSpaceStore", &format!("Exit Space: delete {}: {error}", entry.path));
+                    animabot_util::AppLogger::AppLogger::w("CoreSpaceStore", &format!("Exit Space: delete {}: {error}", entry.path));
                 }
             }
         }
@@ -1266,7 +1266,7 @@ impl CoreSpaceStore {
                 Err(error) => {
                     let error = format!("Space record {}: {error}", entry.path);
                     if localPath.as_deref() == Some(entry.path.as_str()) { return Err(error); }
-                    operit_util::AppLogger::AppLogger::w("CoreSpaceStore", &error);
+                    animabot_util::AppLogger::AppLogger::w("CoreSpaceStore", &error);
                 }
             }
         }
@@ -1394,7 +1394,7 @@ impl CoreSpaceStore {
             })();
             match record {
                 Ok(record) => { records.insert(record.nodeId.clone(), record); },
-                Err(error) => { operit_util::AppLogger::AppLogger::w("CoreSpaceStore", &format!("Space record {}: {error}", entry.path)); },
+                Err(error) => { animabot_util::AppLogger::AppLogger::w("CoreSpaceStore", &format!("Space record {}: {error}", entry.path)); },
             }
         }
         Ok(records)
@@ -1673,7 +1673,7 @@ fn validateDeviceProfileField(fieldName: &str, value: &str) -> Result<(), String
 /// Returns the initial display name assigned to a newly created Space.
 #[allow(non_snake_case)]
 fn defaultSpaceName() -> String {
-    "Operit".to_string()
+    "Anima-Bot".to_string()
 }
 
 /// Creates a new identity for a device space created after leaving another space.
@@ -1811,8 +1811,8 @@ mod tests {
     use std::collections::BTreeMap;
     use std::sync::{Arc, Mutex};
 
-    use operit_host_api::{HostError, RuntimeStorageEntry, RuntimeStorageHost};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_host_api::{HostError, RuntimeStorageEntry, RuntimeStorageHost};
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 
     use crate::NetworkControlStore::{
         NetworkControlCommand, NetworkControlCommandRecord, NetworkControlIdentityAssignment,
@@ -1829,7 +1829,7 @@ mod tests {
             "spaceRevision":12,"nodeId":"old-peer","joinedAt":1,"updatedAt":2});
         let path = format!("{RUNTIME_SPACE_MEMBERS_DIR_PATH}/old-peer.preferences.json");
         let corrupted = serde_json::json!({"record":record.to_string(),
-            "__operit_preferences_schema_version":2});
+            "__animabot_preferences_schema_version":2});
         host.writeBytesAtomically(&path, &serde_json::to_vec(&corrupted).unwrap()).unwrap();
         for _ in 0..2 {
             let store = CoreSpaceStore::new(host.clone());
@@ -1837,7 +1837,7 @@ mod tests {
             assert_eq!(serde_json::to_value(&store.memberRecords().unwrap()["old-peer"]).unwrap(), record);
             assert_eq!(store.recordStore(&path).schemaVersion().unwrap(), CORE_SPACE_RECORD_VERSION);
         }
-        let malformed = serde_json::json!({"record":"broken-json","__operit_preferences_schema_version":2});
+        let malformed = serde_json::json!({"record":"broken-json","__animabot_preferences_schema_version":2});
         let badPath = format!("{RUNTIME_SPACE_MEMBERS_DIR_PATH}/broken-peer.preferences.json");
         let bytes = serde_json::to_vec(&malformed).unwrap();
         host.writeBytesAtomically(&badPath, &bytes).unwrap();
@@ -1878,14 +1878,14 @@ mod tests {
     }
 
     impl RuntimeStorageHost for MemoryStorageHost {
-    fn openTransactionDatabase(&self, path: &str) -> operit_host_api::HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> {
+    fn openTransactionDatabase(&self, path: &str) -> animabot_host_api::HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> {
         self.journalHost.open(path)
     }
 
         /// Confirms synchronous in-memory publication without copying or rewriting bytes.
-        fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+        fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
             if !self.exists(path)? {
-                return Err(operit_host_api::HostError::new("runtime storage entry not found"));
+                return Err(animabot_host_api::HostError::new("runtime storage entry not found"));
             }
             Ok(())
         }
@@ -1901,7 +1901,7 @@ mod tests {
         }
 
         /// Reads one exact virtual file from the in-memory test host.
-        fn readBytes(&self, path: &str) -> operit_host_api::HostResult<Vec<u8>> {
+        fn readBytes(&self, path: &str) -> animabot_host_api::HostResult<Vec<u8>> {
             self.files
                 .lock()
                 .map_err(|error| HostError::new(error.to_string()))?
@@ -1916,7 +1916,7 @@ mod tests {
             path: &str,
             offset: u64,
             length: usize,
-        ) -> operit_host_api::HostResult<Vec<u8>> {
+        ) -> animabot_host_api::HostResult<Vec<u8>> {
             let content = self.readBytes(path)?;
             let start = usize::try_from(offset)
                 .map_err(|_| HostError::new("runtime storage offset does not fit usize"))?;
@@ -1931,12 +1931,12 @@ mod tests {
         }
 
         /// Atomically publishes one complete in-memory test entry.
-        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
             self.writeBytes(path, content)
         }
 
         /// Writes one complete virtual file to the in-memory test host.
-        fn writeBytes(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+        fn writeBytes(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
             let mut files = self.files.lock().map_err(|error| HostError::new(error.to_string()))?;
             let size = files.values().map(Vec::len).sum::<usize>()
                 - files.get(path).map_or(0, Vec::len) + content.len();
@@ -1948,7 +1948,7 @@ mod tests {
         }
 
         /// Appends bytes to one virtual file in the in-memory test host.
-        fn appendBytes(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+        fn appendBytes(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
             self.files
                 .lock()
                 .map_err(|error| HostError::new(error.to_string()))?
@@ -1959,7 +1959,7 @@ mod tests {
         }
 
         /// Deletes one virtual file from the in-memory test host.
-        fn delete(&self, path: &str, _recursive: bool) -> operit_host_api::HostResult<()> {
+        fn delete(&self, path: &str, _recursive: bool) -> animabot_host_api::HostResult<()> {
             if self.failedDeletes.lock().unwrap().contains(path) {
                 return Err(HostError::new("injected cleanup failure"));
             }
@@ -1977,7 +1977,7 @@ mod tests {
         }
 
         /// Reports whether one virtual file exists in the in-memory test host.
-        fn exists(&self, path: &str) -> operit_host_api::HostResult<bool> {
+        fn exists(&self, path: &str) -> animabot_host_api::HostResult<bool> {
             Ok(self
                 .files
                 .lock()
@@ -1986,7 +1986,7 @@ mod tests {
         }
 
         /// Lists virtual files stored under one prefix in the in-memory test host.
-        fn list(&self, prefix: &str) -> operit_host_api::HostResult<Vec<RuntimeStorageEntry>> {
+        fn list(&self, prefix: &str) -> animabot_host_api::HostResult<Vec<RuntimeStorageEntry>> {
             if self.failedLists.lock().unwrap().contains(prefix) {
                 return Err(HostError::new("injected listing failure"));
             }
@@ -2149,7 +2149,7 @@ mod tests {
         let host = Arc::new(MemoryStorageHost::default());
         let path = format!("{RUNTIME_SPACE_TOPOLOGY_DIR_PATH}/broken-node.preferences.json");
         let bytes = serde_json::to_vec(&serde_json::json!({
-            "__operit_preferences_schema_version": CORE_SPACE_RECORD_VERSION,
+            "__animabot_preferences_schema_version": CORE_SPACE_RECORD_VERSION,
         })).unwrap();
         host.writeBytes(&path, &bytes).unwrap();
         assert!(CoreSpaceStore::new(host.clone()).topologyRecords().unwrap().is_empty());
@@ -2199,7 +2199,7 @@ mod tests {
                 "spaceId":"", "spaceName":"broken", "spaceRevision": i64::MAX,
                 "nodeId": local, "joinedAt":1, "updatedAt":1,
             }));
-            preferences.set(&stringPreferencesKey("__operit_preferences_schema_version"), serde_json::json!(CORE_SPACE_RECORD_VERSION));
+            preferences.set(&stringPreferencesKey("__animabot_preferences_schema_version"), serde_json::json!(CORE_SPACE_RECORD_VERSION));
             CoreNodeStateStore::newWithStorage(host.clone(), format!("{RUNTIME_SPACE_MEMBERS_DIR_PATH}/{local}.preferences.json"))
                 .replace(preferences).unwrap();
             host.writeBytes(&format!("{RUNTIME_SPACE_MEMBERS_DIR_PATH}/broken-peer.preferences.json"), b"invalid").unwrap();
@@ -2826,12 +2826,12 @@ mod tests {
         let legacyPolicy = NetworkControlStore::new(host.clone()).unwrap();
         legacyPolicy.initializeCurrentSpace().unwrap();
         let original = legacyPolicy.currentState().unwrap();
-        let identity = host.readBytes(operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH);
+        let identity = host.readBytes(animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH);
         let endpoint = NetworkControlStore::newNodeLocal(host.clone()).unwrap();
         endpoint.migrateNodeLocalProjection(host.as_ref()).unwrap();
         assert!(host.list(RUNTIME_SYNC_DIR_PATH).unwrap().is_empty());
         assert_eq!(NetworkControlStore::newNodeLocal(host.clone()).unwrap().currentState().unwrap(), original);
-        assert_eq!(host.readBytes(operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH).ok(), identity.ok());
+        assert_eq!(host.readBytes(animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH).ok(), identity.ok());
     }
 
     #[test]

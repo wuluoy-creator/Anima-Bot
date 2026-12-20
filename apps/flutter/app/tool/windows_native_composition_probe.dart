@@ -29,7 +29,7 @@ class _NativeCompositionProbeState extends State<NativeCompositionProbe> {
   @override
   void initState() {
     super.initState();
-    developer.registerExtension('ext.operit.probe', (method, parameters) async {
+    developer.registerExtension('ext.animabot.probe', (method, parameters) async {
       switch (parameters['action']) {
         case 'dialog':
           unawaited(openDialog());

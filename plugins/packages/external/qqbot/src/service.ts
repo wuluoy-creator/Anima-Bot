@@ -251,7 +251,7 @@ class QQBotService {
       if(session.chatId)return session;
       const retained=this.config.bindings[`${session.scene}:${session.conversationId}`];
       if(retained)return this.sessions.bind(key,retained);
-      const config=this.config.autoReply, input=config.characterSelection===""?null:{"com.operit.character_cards":{version:1,selection:config.characterSelection}};
+      const config=this.config.autoReply, input=config.characterSelection===""?null:{"com.animabot.character_cards":{version:1,selection:config.characterSelection}};
       const chatId=(await Tools.Chat.createNew({setAsCurrentChat:false,input})).chatId;
       // Publish the identity before presentation updates, so a failed title update cannot create duplicates.
       this.config.bindings={...this.config.bindings,[`${session.scene}:${session.conversationId}`]:chatId};
@@ -679,8 +679,8 @@ class QQBotService {
       }
       case "reply_roles": {
         const [cards, groups] = await Promise.all([
-          ToolPkg.callDependency<Record<string, never>, { id: string; name: string }[]>("com.operit.character_cards", "character.list", {}),
-          ToolPkg.callDependency<Record<string, never>, { id: string; name: string }[]>("com.operit.character_cards", "group.list", {}),
+          ToolPkg.callDependency<Record<string, never>, { id: string; name: string }[]>("com.animabot.character_cards", "character.list", {}),
+          ToolPkg.callDependency<Record<string, never>, { id: string; name: string }[]>("com.animabot.character_cards", "group.list", {}),
         ]);
         const roles: ReplyRole[] = [
           ...cards.map(card => ({ selection: `card:${card.id}`, name: card.name })),
@@ -721,7 +721,7 @@ async function preferWaifu(profile: string): Promise<boolean> {
   if (profile === "native") return false;
   try { await waifuSettings(profile); return true; }
   catch (error) {
-    if (/(?:ToolPkg (?:container not found|(?:package|extension owner|public API owner) is disabled)|Dependency version mismatch): com\.operit\.waifu\b/i.test(errorText(error))) return false;
+    if (/(?:ToolPkg (?:container not found|(?:package|extension owner|public API owner) is disabled)|Dependency version mismatch): com\.animabot\.waifu\b/i.test(errorText(error))) return false;
     throw error;
   }
 }

@@ -1,4 +1,4 @@
-// Modified by Operit: owner-only publication, shell identity and Android 17 enumeration.
+// Modified for the embedded runtime: owner-only publication, shell identity and Android 17 enumeration.
 package rikka.shizuku.server;
 
 import static rikka.shizuku.ShizukuApiConstants.ATTACH_APPLICATION_API_VERSION;
@@ -37,14 +37,14 @@ import rikka.shizuku.server.api.IContentProviderUtils;
 import rikka.shizuku.server.util.HandlerUtil;
 import rikka.shizuku.server.util.OsUtils;
 import rikka.shizuku.server.util.UserHandleCompat;
-import app.operit.embeddedshizuku.SystemUsers;
+import com.animabot.embeddedshizuku.SystemUsers;
 
 public class ShizukuService extends Service<ShizukuUserServiceManager> {
 
     public static void main(String[] args) {
         if (android.system.Os.getuid() != 2000 || android.system.Os.getgid() != 2000)
             throw new SecurityException("Embedded shell must start as uid/gid 2000");
-        DdmHandleAppName.setAppName("operit_shell", 0);
+        DdmHandleAppName.setAppName("animabot_shell", 0);
 
         Looper.prepareMainLooper();
         new ShizukuService();

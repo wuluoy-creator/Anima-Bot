@@ -1,11 +1,11 @@
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use std::backtrace::Backtrace;
 use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, Once, OnceLock};
 
 use chrono::{DateTime, Local, Utc};
-use operit_host_api::{FileAppendHandle};
+use animabot_host_api::{FileAppendHandle};
 use serde::{Deserialize, Serialize};
 
 /// Compile-time policy; selected only by the product, never by node role.
@@ -164,7 +164,7 @@ fn state() -> &'static Mutex<LoggerState> {
 /// Connects host diagnostics to AppLogger once per process.
 fn install_host_log_sink_once() {
     HOST_LOG_SINK_INIT.call_once(|| {
-        operit_host_api::setHostLogSink(std::sync::Arc::new(|tag, message| {
+        animabot_host_api::setHostLogSink(std::sync::Arc::new(|tag, message| {
             AppLogger::e(tag, message);
         }));
     });
@@ -507,7 +507,7 @@ fn write_entry(
     throwable: Option<String>,
 ) -> Result<(), ()> {
     if !COMPILED { return Ok(()); }
-    let timestamp_ms = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let timestamp_ms = animabot_host_api::TimeUtils::currentTimeMillisU128();
     let entry = LogEntry {
         priority,
         verbose_level,
@@ -563,7 +563,7 @@ fn write_entry(
             console_max_verbose_level,
         )
     {
-        if !operit_host_api::tryLogHostConsole(priority, tag, &line) {
+        if !animabot_host_api::tryLogHostConsole(priority, tag, &line) {
             use std::io::Write as _;
             match priority {
                 ERROR | ASSERT => {
@@ -678,7 +678,7 @@ fn rotate_log_file(file_system_host: &Arc<VisualFileSystem>, path: &str) -> Resu
 fn report_log_io_error(action: &str, path: &str, message: &str) {
     use std::io::Write as _;
     let line = format!("AppLogger: failed to {action} '{path}': {message}\n");
-    let _ = operit_host_api::tryLogHostConsole(ERROR, "AppLogger", &line);
+    let _ = animabot_host_api::tryLogHostConsole(ERROR, "AppLogger", &line);
     let _ = std::io::stderr().write_all(line.as_bytes());
 }
 
@@ -713,7 +713,7 @@ fn evict_log_file_oldest(
     };
     let mut trimmed = format!(
         "{} I/AppLogger: log file exceeded the size limit; oldest records evicted\n",
-        format_timestamp_ms(operit_host_api::TimeUtils::currentTimeMillisU128())
+        format_timestamp_ms(animabot_host_api::TimeUtils::currentTimeMillisU128())
     );
     trimmed.push_str(&kept);
     file_system_host

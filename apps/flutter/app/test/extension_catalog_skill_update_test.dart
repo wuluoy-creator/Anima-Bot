@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/features/packages/model/ExtensionCatalogController.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/features/packages/model/ExtensionCatalogController.dart';
 
 void main() {
   test(
@@ -67,12 +67,12 @@ void main() {
     expect(controller.updatableEntries(), isEmpty);
     expect(
       controller.findEntry('skill', 'PackageBuilder')!.displayName,
-      'Operit 插件开发套件',
+      'Anima-Bot 插件开发套件',
     );
   });
 }
 
-class _SkillUpdateBridge extends OperitRuntimeBridge {
+class _SkillUpdateBridge extends AnimaBotRuntimeBridge {
   bool updateAvailable = false;
   ExtensionCatalogEntry? legacyImport;
   bool updated = false;
@@ -84,7 +84,7 @@ class _SkillUpdateBridge extends OperitRuntimeBridge {
     id: 'PackageBuilder',
     kind: 'skill',
     source: 'builtin',
-    displayName: updated ? 'Operit 插件开发套件' : 'PackageBuilder',
+    displayName: updated ? 'Anima-Bot 插件开发套件' : 'PackageBuilder',
     description: 'Plugin development skill',
     version: '',
     authors: const [],
@@ -127,9 +127,9 @@ class _SkillUpdateBridge extends OperitRuntimeBridge {
           name: 'PackageBuilder',
           description: 'Plugin development skill',
           directory:
-              '/operitapp/data/runtime/extensions/device/skills/PackageBuilder',
+              '/animabot/data/runtime/extensions/device/skills/PackageBuilder',
           skillFile:
-              '/operitapp/data/runtime/extensions/device/skills/PackageBuilder/SKILL.md',
+              '/animabot/data/runtime/extensions/device/skills/PackageBuilder/SKILL.md',
         ).toJson();
       default:
         throw UnsupportedError('Unexpected Core call: ${request.methodName}');

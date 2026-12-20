@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/features/chat/components/ChatRuntimeScope.dart';
-import 'package:operit2/ui/features/chat/components/part/CustomXmlRenderer.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/features/chat/components/ChatRuntimeScope.dart';
+import 'package:animabot/ui/features/chat/components/part/CustomXmlRenderer.dart';
 
 /// Verifies committed hook changes refresh XML that is already mounted in chat.
 void main() {
@@ -20,14 +20,14 @@ void main() {
     addTearDown(bridge.dispose);
     bridge.result = const <String, Object?>{
       'kind': 'composeDsl',
-      'containerPackageName': 'com.operit.image_workbench',
+      'containerPackageName': 'com.animabot.image_workbench',
       'screen': 'dist/ui/chat.ui.js',
       'state': <String, Object?>{'taskId': '1000-example'},
       'memo': <String, Object?>{},
     };
     await tester.pumpWidget(_surface(bridge));
     await tester.pumpAndSettle();
-    expect(bridge.resolvedOwners, ['com.operit.image_workbench']);
+    expect(bridge.resolvedOwners, ['com.animabot.image_workbench']);
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });
@@ -227,7 +227,7 @@ Future<List<MarkdownStreamEvent>> _splitText(String content) async {
 }
 
 /// Models a runtime registry stream and controllable asynchronous XML render calls.
-class _XmlBridge extends OperitRuntimeBridge {
+class _XmlBridge extends AnimaBotRuntimeBridge {
   final events = StreamController<CoreEvent>.broadcast(sync: true);
   late final clients = GeneratedCoreProxyClients(this);
   late CoreWatchRequest watch;

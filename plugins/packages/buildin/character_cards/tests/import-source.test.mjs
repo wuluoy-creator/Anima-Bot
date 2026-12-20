@@ -39,7 +39,7 @@ test("malformed JSON that starts like a document remains inline", () => {
 test("file imports use the shared file API and strip a UTF-8 BOM", async () => {
   const paths = [
     "/app/data/backup.json",
-    "/operitapp/data/backup.json",
+    "/animabot/data/backup.json",
     "/mnt/shared/backup.json",
     "/virtual/shared/backup.json",
   ];

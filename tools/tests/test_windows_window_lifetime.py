@@ -16,13 +16,13 @@ class WindowsWindowLifetimeTests(unittest.TestCase):
     def test_secondary_windows_unregister_before_engine_teardown(self):
         self.assertTrue((FLUTTER / "flutter_windows.dll.lib").is_file(),
                         "Run FVM Flutter Windows setup to prepare engine headers and libraries")
-        with tempfile.TemporaryDirectory(prefix="operit-window-lifetime-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="animabot-window-lifetime-") as temporary:
             build = Path(temporary)
             fixture = Path(__file__).parent / "fixtures/windows_window_lifetime"
             commands = [
                 ["cmake", "-S", str(fixture), "-B", str(build),
                  "-G", "Visual Studio 17 2022", "-A", "x64",
-                 f"-DOPERIT_REPO_ROOT={REPO_ROOT.as_posix()}"],
+                 f"-DANIMABOT_REPO_ROOT={REPO_ROOT.as_posix()}"],
                 ["cmake", "--build", str(build), "--config", "Release"],
                 [str(build / "Release/window_lifetime_test.exe")],
                 [str(build / "Release/keyboard_message_test.exe")],

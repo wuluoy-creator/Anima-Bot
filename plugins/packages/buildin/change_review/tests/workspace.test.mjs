@@ -7,7 +7,7 @@ const review = { path: 'src/a.ts', diffContent: '@@ -3 +3 @@\n-old\n+new', addit
 /** Invokes any callback through its real compiled action address. */
 async function dispatch(page, node, property, payload) {
   assert.ok(node?.props[property]?.__actionId, `Missing ${property} on ${node?.type}`);
-  await page.context.__operit_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId, payload });
+  await page.context.__animabot_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId, payload });
   await page.settle();
 }
 
@@ -26,9 +26,9 @@ function splitter(page, key) {
 /** Sends pointer deltas through the plugin's actual compiled callback. */
 async function drag(page, key, deltaX, start = true) {
   if (start) {
-    await page.context.__operit_dispatch_compose_dsl_action({ actionId: splitter(page, key).onDragStart.__actionId, payload: { x: 6, y: 100 } });
+    await page.context.__animabot_dispatch_compose_dsl_action({ actionId: splitter(page, key).onDragStart.__actionId, payload: { x: 6, y: 100 } });
   }
-  await page.context.__operit_dispatch_compose_dsl_action({ actionId: splitter(page, key).onDrag.__actionId, payload: { deltaX, deltaY: 0, x: 6 + deltaX, y: 100 } });
+  await page.context.__animabot_dispatch_compose_dsl_action({ actionId: splitter(page, key).onDrag.__actionId, payload: { deltaX, deltaY: 0, x: 6 + deltaX, y: 100 } });
   await page.settle();
 }
 
@@ -91,7 +91,7 @@ test('equal filenames from different mounts retain distinct selections and branc
 });
 
 test('a node-qualified Linux workspace loads Git, untracked content and external opens on its owner', async () => {
-  const workspace = 'core-linux://virtual/linux/home/harmoon/projects/Operit2', calls = [], reads = [];
+  const workspace = 'core-linux://virtual/linux/home/harmoon/projects/Anima-Bot', calls = [], reads = [];
   const native = host();
   const tools = {
     Files: {
@@ -112,12 +112,12 @@ test('a node-qualified Linux workspace loads Git, untracked content and external
         calls.push(Array.from(args));
         if (args[2] === 'resolve-path') {
           assert.equal(args.at(-1), args.includes('--native')
-            ? '/home/harmoon/projects/Operit2/new.ts' : '/virtual/linux/home/harmoon/projects/Operit2/new.ts');
-          return JSON.stringify({ vfsPath: '/virtual/linux/home/harmoon/projects/Operit2/new.ts' });
+            ? '/home/harmoon/projects/Anima-Bot/new.ts' : '/virtual/linux/home/harmoon/projects/Anima-Bot/new.ts');
+          return JSON.stringify({ vfsPath: '/virtual/linux/home/harmoon/projects/Anima-Bot/new.ts' });
         }
         if (args[2] === 'open-path') return JSON.stringify({ opened: true });
-        assert.equal(args[3], '/virtual/linux/home/harmoon/projects/Operit2');
-        if (args.includes('--show-toplevel')) return JSON.stringify({ exitCode: 0, stdout: '/home/harmoon/projects/Operit2\n', stderr: '' });
+        assert.equal(args[3], '/virtual/linux/home/harmoon/projects/Anima-Bot');
+        if (args.includes('--show-toplevel')) return JSON.stringify({ exitCode: 0, stdout: '/home/harmoon/projects/Anima-Bot\n', stderr: '' });
         if (args.includes('status')) return JSON.stringify({ exitCode: 0, stdout: '?? new.ts\0', stderr: '' });
         return native.tools.SoftwareSettings.exec(args);
       } } };
@@ -129,7 +129,7 @@ test('a node-qualified Linux workspace loads Git, untracked content and external
   assert.equal(reads.length, 1);
   assert.ok(!page.nodes().some(node => node.props.text === '无法加载文件变更'));
   await dispatch(page, page.nodes().find(node => node.type === 'MenuAnchor' && node.props.tooltip === '选择打开方式'), 'onSelect', 2);
-  assert.deepEqual(calls.at(-1), ['--json', 'workspace', 'open-path', '/virtual/linux/home/harmoon/projects/Operit2/new.ts', 'program', 'code', '-g']);
+  assert.deepEqual(calls.at(-1), ['--json', 'workspace', 'open-path', '/virtual/linux/home/harmoon/projects/Anima-Bot/new.ts', 'program', 'code', '-g']);
   assert.deepEqual(page.errors, []);
 });
 
@@ -204,7 +204,7 @@ test('ten thousand diff lines materialize only a bounded variable-height JS wind
   const list = page.nodes().find(node => node.type === 'LazyColumn' && node.props.viewport);
   const viewport = list.props.viewport;
   assert.equal(viewport.variableExtent, true);
-  await page.context.__operit_dispatch_compose_dsl_action({ actionId: viewport.onRangeChanged.__actionId, payload: { firstIndex: 5000, lastIndex: 5040 } });
+  await page.context.__animabot_dispatch_compose_dsl_action({ actionId: viewport.onRangeChanged.__actionId, payload: { firstIndex: 5000, lastIndex: 5040 } });
   assert.equal(page.nodes().filter(node => node.type === 'CodeText' && node.props.filePath !== '').length, 40);
   assert.ok(page.nodes().some(node => node.type === 'CodeText' && node.props.text === 'line-4999'));
 });
@@ -317,8 +317,8 @@ test('sidebar header constraints stay valid through zero-width layout and recove
 test('rapid sidebar pointer updates accumulate before the next host render', async () => {
   const page = await screen('../src/ui/workspace.ui.ts', { input: { files: [review] } });
   const gesture = splitter(page, 'sidebar-splitter');
-  await page.context.__operit_dispatch_compose_dsl_action({ actionId: gesture.onDragStart.__actionId, payload: { x: 6, y: 100 } });
-  await Promise.all([30, 40, 30].map(deltaX => page.context.__operit_dispatch_compose_dsl_action({
+  await page.context.__animabot_dispatch_compose_dsl_action({ actionId: gesture.onDragStart.__actionId, payload: { x: 6, y: 100 } });
+  await Promise.all([30, 40, 30].map(deltaX => page.context.__animabot_dispatch_compose_dsl_action({
     actionId: gesture.onDrag.__actionId, payload: { deltaX, deltaY: 0, x: 6, y: 100 },
   })));
   await page.settle();
@@ -334,7 +334,7 @@ test('split comparison uses proportional columns and the measured editor width f
   assert.deepEqual(fractions(), [0.5, 0.5]);
   const body = page.nodes().find(node => node.props.key === 'diff-body');
   const sizeAction = body.props.modifier.__modifierOps.find(op => op.name === 'onSizeChanged').args[0];
-  await page.context.__operit_dispatch_compose_dsl_action({ actionId: sizeAction.__actionId, payload: { width: 401, height: 600 } });
+  await page.context.__animabot_dispatch_compose_dsl_action({ actionId: sizeAction.__actionId, payload: { width: 401, height: 600 } });
   await drag(page, 'diff-splitter', 80);
   assert.deepEqual(fractions(), [0.7, 0.30000000000000004]);
   assert.ok(page.nodes().some(node => node.type === 'CodeText' && node.props.text === 'old'));

@@ -64,9 +64,9 @@ test('Rust regression cases cover picker paths and repeated normalization', () =
     '/sdcard',
     '/storage/emulated/0',
     '/storage/emulated/0/Download',
-    '/sdcard/Download/Operit/project',
-    '/sdcard/Download/Operit/plugins/project',
-    '/virtual/android/sdcard/Download/Operit/project',
+    '/sdcard/Download/Anima-Bot/project',
+    '/sdcard/Download/Anima-Bot/plugins/project',
+    '/virtual/android/sdcard/Download/Anima-Bot/project',
   ]) {
     assert.ok(regression.indexOf(`"${path}"`) >= 0, `Missing regression path: ${path}`);
   }

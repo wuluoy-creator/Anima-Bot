@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/settings/data/UsageFormatters.dart';
+import 'package:animabot/ui/features/settings/data/UsageFormatters.dart';
 
 void main() {
   test('credit counts are grouped with at most two decimals and their unit', () {

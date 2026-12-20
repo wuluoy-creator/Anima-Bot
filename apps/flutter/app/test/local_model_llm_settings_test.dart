@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/local_models/LocalModelSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/local_models/LocalModelSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
 
 void main() {
   setUp(ClientLogger.initialize);
@@ -26,7 +26,7 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         final bridge = _Bridge();
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeIsReady: false,
@@ -450,7 +450,7 @@ Future<AppLocalizations> _pumpCatalog(
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -493,7 +493,7 @@ List<core.LocalModelCatalogStatus> _catalog() => [
     ),
 ];
 
-class _Bridge extends OperitRuntimeBridge {
+class _Bridge extends AnimaBotRuntimeBridge {
   List<core.LocalModelCatalogStatus>? catalog;
   List<core.LocalModelInstallStatus> installStatuses = [];
   List<core.LocalEngineKind> importEngines = const [
@@ -521,9 +521,9 @@ class _Bridge extends OperitRuntimeBridge {
       core.LocalModelSource(
         id: 'hf',
         kind: core.LocalModelSourceKind.huggingFace,
-        repository: 'operit/tiny',
+        repository: 'animabot/tiny',
         revision: 'v1',
-        baseUrl: 'https://huggingface.co/operit/tiny/resolve/v1',
+        baseUrl: 'https://huggingface.co/animabot/tiny/resolve/v1',
       ),
     ],
     installSource: core.LocalModelInstallSource.files(),
@@ -699,9 +699,9 @@ class _ImportSink implements CorePushSink {
 
 /// Substitutes and restores the registered picker for this widget test.
 void _useFilePicker(List<List<SelectedFileInput>> picks) {
-  final original = OperitFolderAccessPlatform.instance;
-  OperitFolderAccessPlatform.instance = _ModelFilePicker(picks);
-  addTearDown(() => OperitFolderAccessPlatform.instance = original);
+  final original = AnimaBotFolderAccessPlatform.instance;
+  AnimaBotFolderAccessPlatform.instance = _ModelFilePicker(picks);
+  addTearDown(() => AnimaBotFolderAccessPlatform.instance = original);
 }
 
 /// Supplies selected metadata and bytes without opening a system dialog.
@@ -730,7 +730,7 @@ class _ModelInput extends SelectedFileInput {
   Future<void> close() async {}
 }
 
-class _ModelFilePicker extends OperitFolderAccessPlatform {
+class _ModelFilePicker extends AnimaBotFolderAccessPlatform {
   /// Returns one selection per picker invocation.
   _ModelFilePicker(this.picks);
 

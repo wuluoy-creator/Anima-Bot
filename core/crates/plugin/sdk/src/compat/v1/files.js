@@ -9,7 +9,7 @@
  * @param {string} path
  * @param {import('../../../../../../../plugins/types/v100/files').FileEnvironment} environment
  */
-function __operitV1FileAddress(path, environment) {
+function __animabotV1FileAddress(path, environment) {
     if (typeof path !== 'string' || path[0] !== '/' || path.indexOf('\\') !== -1) {
         throw new Error('ToolPkg v1 Files requires an absolute slash-separated path.');
     }
@@ -28,7 +28,7 @@ function __operitV1FileAddress(path, environment) {
     }
     var normalized = '/' + segments.join('/');
     // Paths returned by the current resource/config APIs are already VFS addresses.
-    if (segments[0] === 'app' || segments[0] === 'operitapp' || segments[0] === 'mnt' || segments[0] === 'virtual') return normalized;
+    if (segments[0] === 'app' || segments[0] === 'animabot' || segments[0] === 'mnt' || segments[0] === 'virtual') return normalized;
     if (environment === 'linux') return '/virtual/linux' + (normalized === '/' ? '' : normalized);
     if (segments[0] === 'sdcard' || segments[0] === 'data') return normalized;
     if (segments[0] === 'storage' && segments[1] === 'emulated' && segments[2] === '0') {
@@ -37,14 +37,14 @@ function __operitV1FileAddress(path, environment) {
     throw new Error('ToolPkg v1 Android path has no VFS mapping: ' + normalized);
 }
 
-function __operitCreateV1Files(current) {
+function __animabotCreateV1Files(current) {
     /**
      * Converts a legacy environment/path pair to a host-owned VFS address.
      * @param {string} path
      * @param {import('../../../../../../../plugins/types/v100/files').FileEnvironment} environment
      */
     function address(path, environment) {
-        return __operitV1FileAddress(path, environment);
+        return __animabotV1FileAddress(path, environment);
     }
 
     /**

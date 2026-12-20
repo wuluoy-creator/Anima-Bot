@@ -1,8 +1,8 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
@@ -152,7 +152,7 @@ class _DialogSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(fontWeight: OperitFontWeight.bold),
+      style: const TextStyle(fontWeight: AnimaBotFontWeight.bold),
     );
   }
 }

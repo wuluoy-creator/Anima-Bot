@@ -1,6 +1,6 @@
-# operit-tools
+# animabot-tools
 
-`operit-tools` owns the Operit2 tool system. Built-in tools, ToolPkg, MCP,
+`animabot-tools` owns the Anima-Bot tool system. Built-in tools, ToolPkg, MCP,
 skill packages, permission metadata, tool result data, and package execution
 surfaces live here.
 
@@ -38,7 +38,7 @@ surfaces live here.
   access checks.
 - `src/ConversationMarkupManager.rs`: parses and renders assistant/tool markup.
 - `src/runtime_support.rs`: tool-side contract implemented by
-  `operit-runtime`.
+  `animabot-runtime`.
 - `src/tools/AIToolHandler.rs`: tool registry and tool invocation path.
 - `src/tools/ToolRegistration.rs`: built-in public and internal tool
   registration.
@@ -54,7 +54,7 @@ surfaces live here.
 ## Runtime Support
 
 When tool code needs runtime-owned behavior, the interface is declared in this
-crate and implemented by `operit-runtime`. Examples include character-card tool
+crate and implemented by `animabot-runtime`. Examples include character-card tool
 access, bundled assets, environment variables, skill visibility, MCP
 description generation, chat operations, memory bindings, and structured file
 edits.
@@ -62,8 +62,8 @@ edits.
 ## Boundary
 
 MCP and skill are part of this crate. Provider APIs are not tools and belong in
-`operit-providers`. The concrete JavaScript engine belongs in
-`operit-js-bridge`. This crate implements the SDK `JsExecutionHost` contract;
+`animabot-providers`. The concrete JavaScript engine belongs in
+`animabot-js-bridge`. This crate implements the SDK `JsExecutionHost` contract;
 the top-level runtime injects an SDK `JsExecutionProvider`.
 
 See `core/CRATE_BOUNDARIES.md` for the full dependency direction.

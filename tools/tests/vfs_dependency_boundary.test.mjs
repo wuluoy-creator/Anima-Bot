@@ -9,18 +9,18 @@ function source(path) {
   return readFileSync(new URL(path, root), 'utf8');
 }
 
-/** Extracts direct Operit dependencies before development-only dependencies. */
+/** Extracts direct Anima-Bot dependencies before development-only dependencies. */
 function dependencies(path) {
   return [...source(path).split(/\[target\.[^\n]+\.dev-dependencies\]/)[0]
-    .matchAll(/^(operit-[\w-]+)\s*=/gm)].map(match => match[1]).sort();
+    .matchAll(/^(animabot-[\w-]+)\s*=/gm)].map(match => match[1]).sort();
 }
 
 test('VFS depends only on platform contracts and host assembly composes both layers', () => {
   assert.deepEqual(dependencies('core/crates/foundation/host-contract/Cargo.toml'), []);
-  assert.deepEqual(dependencies('core/crates/foundation/vfs/Cargo.toml'), ['operit-host-contract']);
-  assert.deepEqual(dependencies('core/crates/foundation/host-api/Cargo.toml'), ['operit-host-contract', 'operit-vfs']);
+  assert.deepEqual(dependencies('core/crates/foundation/vfs/Cargo.toml'), ['animabot-host-contract']);
+  assert.deepEqual(dependencies('core/crates/foundation/host-api/Cargo.toml'), ['animabot-host-contract', 'animabot-vfs']);
   for (const backend of ['filesystem', 'storage']) {
-    assert.deepEqual(dependencies(`hosts/common/operit-host-native-${backend}/Cargo.toml`), ['operit-host-contract']);
+    assert.deepEqual(dependencies(`hosts/common/animabot-host-native-${backend}/Cargo.toml`), ['animabot-host-contract']);
   }
 });
 
@@ -75,7 +75,7 @@ test('native resolver and physical storage roots are unavailable to Core consume
 
 test('native local inference and generated audio stay within platform hosts', () => {
   assert.equal(existsSync(new URL('core/crates/provider/local-model/build.rs', root)), false);
-  assert.equal(existsSync(new URL('hosts/common/operit-host-local-inference/native/inference.cpp', root)), true);
+  assert.equal(existsSync(new URL('hosts/common/animabot-host-local-inference/native/inference.cpp', root)), true);
   const provider = source('core/crates/provider/local-model/src/LocalModelProvider.rs');
   assert.doesNotMatch(provider, /std::process|Command::|runtimeRootDir\(|workspaceRootDir\(/);
   assert.match(provider, /VfsPath::joinVfsPath/);

@@ -60,9 +60,9 @@ final class PluginSdkIpcConnection {
   final Map<String, Completer<void>> _pushCloses = <String, Completer<void>>{};
   int _nextRequest = 1;
 
-  /// Activates Operit and opens the platform carrier supplied with the SDK.
+  /// Activates Anima-Bot and opens the platform carrier supplied with the SDK.
   static Future<PluginSdkIpcConnection> connect({
-    String nativeLibraryPath = 'liboperit_plugin_sdk.so',
+    String nativeLibraryPath = 'libanimabot_plugin_sdk.so',
   }) async {
     return PluginSdkIpcConnection._(
       await PluginSdkHost.connect(nativeLibraryPath),

@@ -1,24 +1,24 @@
 use super::{JsEngineState, JsIntermediateCallback};
 use crate::javascript::TestJsToolsHost::{expect_js_output, register_test_runtime_storage};
-use operit_host_api::HostManager::{
+use animabot_host_api::HostManager::{
     setDefaultHostJavaScriptRuntimeHost, setDefaultHostRuntimeTaskSchedulerHost,
 };
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostJavaScriptRuntimeHost, HostResult, RuntimeStorageEntry, RuntimeStorageHost,
 };
-use operit_host_native_scheduler::{
+use animabot_host_native_scheduler::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
 };
-use operit_plugin_sdk::execution_result::JsExecutionErrorKind;
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::execution_result::JsExecutionErrorKind;
+use animabot_plugin_sdk::javascript::{
     JsExecutionHost, JsToolCallRequest, JsToolCallResult, JsToolCallResultData,
     JsToolNameResolutionRequest, JsToolPkgIpcRequest,
     JsToolPkgResourceRequest, JsToolPkgWasmRequest, JsToolPkgWasmResult, ToolPkgConfigScope,
     ToolPkgExecutionContext, ToolPkgTextResourceHost,
 };
-use operit_plugin_sdk::JsPackageLoader::JsPackageLoader;
-use operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
+use animabot_plugin_sdk::JsPackageLoader::JsPackageLoader;
+use animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
 
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -42,7 +42,7 @@ async fn standalone_metadata_selects_api_contract_for_each_execution() {
     ensure_test_runtime_root();
     let engine = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
     for (declaration, version) in [("", "1.0.0"), (r#", api_version: "2.0.0""#, "2.0.0"), (r#", api_version: "1.0.1""#, "1.0.1")] {
-        let script = format!("/* METADATA {{name: direct{declaration}}} */ exports.run = async function() {{ await Promise.resolve(); return __operitToolPkgApi.currentVersion(); }};");
+        let script = format!("/* METADATA {{name: direct{declaration}}} */ exports.run = async function() {{ await Promise.resolve(); return __animabotToolPkgApi.currentVersion(); }};");
         let result = engine.execute_script_function(&script, "run", &testParams(), &BTreeMap::new(), None, true, None).await.unwrap().unwrap();
         assert_eq!(serde_json::from_str::<String>(&result).unwrap(), version);
     }
@@ -51,7 +51,7 @@ async fn standalone_metadata_selects_api_contract_for_each_execution() {
     assert!(error.to_string().contains("not supported"));
     engine.destroy();
     let bound = newTestIpcEngine(Arc::new(TestPluginConfigExecutionHost::default()));
-    let result = bound.execute_script_function("/* METADATA {name: legacy} */ exports.run = function() { return __operitToolPkgApi.currentVersion(); };", "run", &testParams(), &BTreeMap::new(), None, true, None).await.unwrap().unwrap();
+    let result = bound.execute_script_function("/* METADATA {name: legacy} */ exports.run = function() { return __animabotToolPkgApi.currentVersion(); };", "run", &testParams(), &BTreeMap::new(), None, true, None).await.unwrap().unwrap();
     assert_eq!(result, "\"2.0.0\"");
     bound.destroy();
 }
@@ -69,8 +69,8 @@ struct AssertionGraph {
 
 impl AssertionGraph {
     /// Applies the binary arena before projecting only the fields needed by assertions.
-    fn accept(&mut self, envelope: operit_host_api::HostJavaScriptValue) -> (bool, Value) {
-        let operit_host_api::HostJavaScriptValue::Buffer(bytes) = envelope else { panic!("Expected Compose buffer") };
+    fn accept(&mut self, envelope: animabot_host_api::HostJavaScriptValue) -> (bool, Value) {
+        let animabot_host_api::HostJavaScriptValue::Buffer(bytes) = envelope else { panic!("Expected Compose buffer") };
         let arena = ToolPkgComposeDslProtocol::ComposeBuffer::new(&bytes).unwrap();
         let mut response = serde_json::json!({"navigationCommands": arena.navigation().unwrap()});
         if let Some(result) = arena.action_result().unwrap() { response["actionResult"] = result; }
@@ -116,33 +116,33 @@ fn assertionGraph(engine: &super::JsEngine) -> Arc<Mutex<AssertionGraph>> {
 
 impl super::JsEngine {
     /// Renders through the sole production stream API and projects its response for assertions.
-    fn renderForAssertions(&self, script: &str, options: &BTreeMap<String, Value>, env: &BTreeMap<String, String>, resources: Arc<BTreeMap<String, String>>) -> operit_plugin_sdk::javascript::JsExecutionFuture<operit_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
+    fn renderForAssertions(&self, script: &str, options: &BTreeMap<String, Value>, env: &BTreeMap<String, String>, resources: Arc<BTreeMap<String, String>>) -> animabot_plugin_sdk::javascript::JsExecutionFuture<animabot_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
         self.assertionCommand(Some(script.into()), None, None, options.clone(), env.clone(), Some(resources), None)
     }
 
     /// Adapts owned test arguments without introducing another production execution path.
-    fn renderForAssertionsAsync(&self, script: String, options: BTreeMap<String, Value>, env: BTreeMap<String, String>, resources: Arc<BTreeMap<String, String>>) -> operit_plugin_sdk::javascript::JsExecutionFuture<operit_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
+    fn renderForAssertionsAsync(&self, script: String, options: BTreeMap<String, Value>, env: BTreeMap<String, String>, resources: Arc<BTreeMap<String, String>>) -> animabot_plugin_sdk::javascript::JsExecutionFuture<animabot_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
         self.assertionCommand(Some(script), None, None, options, env, Some(resources), None)
     }
 
     /// Dispatches through the sole production action stream and projects the response for assertions.
-    fn actionForAssertions(&self, id: &str, payload: Option<Value>, options: &BTreeMap<String, Value>, env: &BTreeMap<String, String>, intermediate: Option<Arc<dyn Fn(Value) + Send + Sync>>) -> operit_plugin_sdk::javascript::JsExecutionFuture<operit_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
+    fn actionForAssertions(&self, id: &str, payload: Option<Value>, options: &BTreeMap<String, Value>, env: &BTreeMap<String, String>, intermediate: Option<Arc<dyn Fn(Value) + Send + Sync>>) -> animabot_plugin_sdk::javascript::JsExecutionFuture<animabot_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
         self.assertionCommand(None, Some(id.into()), payload, options.clone(), env.clone(), None, intermediate)
     }
 
     /// Adapts owned action test arguments to the same assertion capture.
-    fn actionForAssertionsAsync(&self, id: String, payload: Option<Value>, options: BTreeMap<String, Value>, env: BTreeMap<String, String>, intermediate: Option<Arc<dyn Fn(Value) + Send + Sync>>) -> operit_plugin_sdk::javascript::JsExecutionFuture<operit_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
+    fn actionForAssertionsAsync(&self, id: String, payload: Option<Value>, options: BTreeMap<String, Value>, env: BTreeMap<String, String>, intermediate: Option<Arc<dyn Fn(Value) + Send + Sync>>) -> animabot_plugin_sdk::javascript::JsExecutionFuture<animabot_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
         self.assertionCommand(None, Some(id), payload, options, env, None, intermediate)
     }
 
     /// Captures real synchronous stream responses and inspects JS storage only when a test asks for it.
-    fn assertionCommand(&self, script: Option<String>, id: Option<String>, payload: Option<Value>, mut options: BTreeMap<String, Value>, env: BTreeMap<String, String>, resources: Option<Arc<BTreeMap<String, String>>>, intermediate: Option<Arc<dyn Fn(Value) + Send + Sync>>) -> operit_plugin_sdk::javascript::JsExecutionFuture<operit_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
+    fn assertionCommand(&self, script: Option<String>, id: Option<String>, payload: Option<Value>, mut options: BTreeMap<String, Value>, env: BTreeMap<String, String>, resources: Option<Arc<BTreeMap<String, String>>>, intermediate: Option<Arc<dyn Fn(Value) + Send + Sync>>) -> animabot_plugin_sdk::javascript::JsExecutionFuture<animabot_plugin_sdk::execution_result::JsExecutionResult<Option<Value>>> {
         let engine = self.clone();
         let retained_only = options.remove("__test_retained_response") == Some(Value::Bool(true));
         let graph = assertionGraph(self);
         let final_response = Arc::new(Mutex::new(None));
         let capture = final_response.clone();
-        let sink = Arc::new(move |envelope: operit_host_api::HostJavaScriptValue| {
+        let sink = Arc::new(move |envelope: animabot_host_api::HostJavaScriptValue| {
             let (is_final, response) = graph.lock().unwrap().accept(envelope);
             if is_final { *capture.lock().unwrap() = Some(response); }
             else if let Some(callback) = &intermediate { callback(response); }
@@ -156,7 +156,7 @@ impl super::JsEngine {
             let mut response = final_response.lock().unwrap().take().expect("Command must publish a final response");
             if !retained_only {
                 let storage = engine.execute_script_function(
-                    "exports.inspectComposeStorage = function() { const bundle = globalThis.__operit_compose_bundle; return { state: bundle.stateStore, memo: bundle.memoStore }; };",
+                    "exports.inspectComposeStorage = function() { const bundle = globalThis.__animabot_compose_bundle; return { state: bundle.stateStore, memo: bundle.memoStore }; };",
                     "inspectComposeStorage", &options, &env, None, true, None,
                 ).await?.unwrap();
                 let storage: Value = serde_json::from_str(&storage).unwrap();
@@ -228,12 +228,12 @@ async fn hook_caller_getters_use_native_snapshot_in_v1_and_v2() {
             text_resource_host: Arc::new(StaticToolPkgTextResourceHost { resources: BTreeMap::new() }),
         }).unwrap();
         *host.callerContext.lock().unwrap() = Some(serde_json::json!({
-            "chatId":"chat-a", "participantId":"participant-a", "extensionOwner":"com.operit.character_cards",
+            "chatId":"chat-a", "participantId":"participant-a", "extensionOwner":"com.animabot.character_cards",
         }));
         let params = BTreeMap::from([
-            ("__operit_package_chat_id".into(), serde_json::json!("stale-chat")),
-            ("__operit_package_caller_participant_id".into(), serde_json::json!("stale-participant")),
-            ("__operit_package_caller_owner".into(), serde_json::json!("foreign.provider")),
+            ("__animabot_package_chat_id".into(), serde_json::json!("stale-chat")),
+            ("__animabot_package_caller_participant_id".into(), serde_json::json!("stale-participant")),
+            ("__animabot_package_caller_owner".into(), serde_json::json!("foreign.provider")),
             ("eventPayload".into(), serde_json::json!({"metadata":{"executionContext":{"chatId":"forged-chat", "participantId":"forged-participant"}}})),
         ]);
         let pending = engine.execute_script_function(SCRIPT, "inspect", &params, &BTreeMap::new(), None, true, None);
@@ -274,10 +274,10 @@ async fn package_runtime_metadata_is_detached_before_forwarding_business_argumen
     let engine = newTestIpcEngine(host);
     let params = BTreeMap::from([
         ("text".into(), serde_json::json!("性能")),
-        ("nested".into(), serde_json::json!({"__operit_environment_owner": "authored data"})),
+        ("nested".into(), serde_json::json!({"__animabot_environment_owner": "authored data"})),
         ("toolPkgId".into(), serde_json::json!("test.package")),
         ("containerPackageName".into(), serde_json::json!("test.package")),
-        ("__operit_toolpkg_runtime_kind".into(), serde_json::json!("sandbox")),
+        ("__animabot_toolpkg_runtime_kind".into(), serde_json::json!("sandbox")),
     ]);
     let script = r#"
         exports.forward = async function(input) {
@@ -289,7 +289,7 @@ async fn package_runtime_metadata_is_detached_before_forwarding_business_argumen
     "#;
     let result = engine.execute_script_function(script, "forward", &params, &BTreeMap::new(), None, true, None).await.unwrap().unwrap();
     let result: Value = serde_json::from_str(&result).unwrap();
-    let business = serde_json::json!({"text": "性能", "nested": {"__operit_environment_owner": "authored data"}});
+    let business = serde_json::json!({"text": "性能", "nested": {"__animabot_environment_owner": "authored data"}});
     assert_eq!(result, serde_json::json!({
         "input": business, "forwarded": business, "participant": "native-participant",
         "chat": "native-chat", "caller": "Native caller",
@@ -327,7 +327,7 @@ pub(super) fn newTestJsEngineState(
         executionHost,
         None,
         Arc::new(Mutex::new(None)),
-        operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
+        animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
         Arc::default(),
     )
         .expect("test JavaScript state must initialize")
@@ -348,7 +348,7 @@ struct TestPluginConfigExecutionHost {
     toolPkgContextBindings: Arc<AtomicUsize>,
     packageManagerLock: Arc<Mutex<()>>,
     environment: Arc<Mutex<BTreeMap<String, String>>>,
-    environmentOwners: Arc<Mutex<Vec<operit_plugin_sdk::javascript::JsEnvironmentOwner>>>,
+    environmentOwners: Arc<Mutex<Vec<animabot_plugin_sdk::javascript::JsEnvironmentOwner>>>,
     toolCatalogError: Arc<Mutex<Option<String>>>,
     callerContext: Arc<Mutex<Option<Value>>>,
     capturedCallerContext: Option<Value>,
@@ -381,36 +381,36 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     fn should_route_toolpkg(&self, binding: String, _streaming: bool) -> Result<bool, String> { Ok(binding == "remote") }
 
     /// Captures the private native envelope produced by an ordinary decorated call.
-    fn call_core_route(&self, target: String, method: String, args: Value) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+    fn call_core_route(&self, target: String, method: String, args: Value) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         self.routedPluginCalls.lock().unwrap().push(serde_json::json!({"target":target, "method":method, "args":args}));
         Box::pin(async { Ok(serde_json::json!({"chatId":"remote", "count":42})) })
     }
 
     /// Opens a deterministic host-owned output stream for native bridge verification.
-    fn open_core_route_watch(&self, target: String, method: String, args: Value) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+    fn open_core_route_watch(&self, target: String, method: String, args: Value) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         self.routedPluginCalls.lock().unwrap().push(serde_json::json!({"target":target, "method":method, "args":args}));
         Box::pin(async { Ok(serde_json::json!({"subscriptionId":"native-route-watch"})) })
     }
 
     /// Returns one standard iterator value through the asynchronous native callback.
-    fn next_core_route_watch(&self, _id: String) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+    fn next_core_route_watch(&self, _id: String) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         Box::pin(async { Ok(serde_json::json!({"done":false,"value":"native-stream-value"})) })
     }
 
     /// Opens the private Push transport underneath an ordinary async iterable input.
-    fn open_toolpkg_route_push(&self, method: String, args: Value) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+    fn open_toolpkg_route_push(&self, method: String, args: Value) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         self.routedPluginCalls.lock().unwrap().push(serde_json::json!({"reverse":method,"args":args}));
         Box::pin(async {Ok(serde_json::json!({"subscriptionId":"native-input"}))})
     }
 
     /// Records one ordered value accepted by the existing native input transport.
-    fn send_toolpkg_route_push(&self, id: String, value: Value) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+    fn send_toolpkg_route_push(&self, id: String, value: Value) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         self.routedPluginCalls.lock().unwrap().push(serde_json::json!({"input":id,"value":value}));
         Box::pin(async {Ok(Value::Null)})
     }
 
     /// Records completion or cancellation of an input collector.
-    fn close_toolpkg_route_push(&self, id: String, abort: bool) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+    fn close_toolpkg_route_push(&self, id: String, abort: bool) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         self.routedPluginCalls.lock().unwrap().push(serde_json::json!({"inputClosed":id,"abort":abort}));
         Box::pin(async {Ok(Value::Null)})
     }
@@ -455,7 +455,7 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     fn execute_tool_call(
         &self,
         request: JsToolCallRequest,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<JsToolCallResult> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<JsToolCallResult> {
         if matches!(request.tool_name.as_str(), "create_terminal_session" | "execute_in_terminal_session" | "close_terminal_session" | "get_terminal_session_screen") {
             self.legacyShellCalls.lock().unwrap().push(serde_json::json!({
                 "tool": request.tool_name, "params": request.parameters,
@@ -494,7 +494,7 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
         let gatedToolStarted = self.gatedToolStarted.clone();
         let edgePortCalls = self.edgePortCalls.clone();
         Box::pin(async move {
-            if request.device.as_ref().is_some_and(|device| device.action != operit_plugin_sdk::javascript::JsDeviceToolAction::Port) {
+            if request.device.as_ref().is_some_and(|device| device.action != animabot_plugin_sdk::javascript::JsDeviceToolAction::Port) {
                 return JsToolCallResult {success:true, data:JsToolCallResultData::Value(serde_json::to_value(request).unwrap()), error:None};
             }
             if matches!(request.tool_name.as_str(),"edge_execute"|"io_execute") {
@@ -567,7 +567,7 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
                 .and_then(Value::as_u64)
                 .expect("System.sleep must forward duration_ms to the host");
             let (sender, receiver) = tokio::sync::oneshot::channel();
-            operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+            animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
                 .scheduleDelayedHostRuntimeTask(
                     "test-tool-delay",
                     requestedMs,
@@ -596,7 +596,7 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     }
 
     /// Prepares registration values inside test-owned state before any module code runs.
-    fn prepare_environment(&self, owner: &operit_plugin_sdk::javascript::JsEnvironmentOwner, declared_names: &[String]) -> Result<(), String> {
+    fn prepare_environment(&self, owner: &animabot_plugin_sdk::javascript::JsEnvironmentOwner, declared_names: &[String]) -> Result<(), String> {
         self.environmentOwners.lock().unwrap().push(owner.clone());
         for name in declared_names {
             self.environment.lock().unwrap().insert(name.clone(), "prepared".into());
@@ -605,13 +605,13 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     }
 
     /// Keeps environment state isolated from the application's actual preferences.
-    fn read_environment_variable(&self, owner: &operit_plugin_sdk::javascript::JsEnvironmentOwner, key: &str) -> Result<Option<String>, String> {
+    fn read_environment_variable(&self, owner: &animabot_plugin_sdk::javascript::JsEnvironmentOwner, key: &str) -> Result<Option<String>, String> {
         self.environmentOwners.lock().unwrap().push(owner.clone());
         Ok(self.environment.lock().unwrap().get(key).cloned())
     }
 
     /// Supports call-context tests without writing application configuration.
-    fn write_environment_variable(&self, owner: &operit_plugin_sdk::javascript::JsEnvironmentOwner, key: &str, value: &str) -> Result<(), String> {
+    fn write_environment_variable(&self, owner: &animabot_plugin_sdk::javascript::JsEnvironmentOwner, key: &str, value: &str) -> Result<(), String> {
         self.environmentOwners.lock().unwrap().push(owner.clone());
         self.environment
             .lock()
@@ -624,7 +624,7 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     fn plugin_config_dir(&self, plugin_id: &str) -> Result<String, String> {
         let safeBaseName = plugin_id.trim().replace(':', "_");
         Ok(format!(
-            "/operitapp/data/extensions/device/plugins/configs/{safeBaseName}"
+            "/animabot/data/extensions/device/plugins/configs/{safeBaseName}"
         ))
     }
 
@@ -645,18 +645,18 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
         scope: ToolPkgConfigScope,
     ) -> Result<String, String> {
         self.registrationConfigReads.fetch_add(1, Ordering::Relaxed);
-        let root = operit_store::ExtensionStore::ExtensionStore::configPathForScope(
+        let root = animabot_store::ExtensionStore::ExtensionStore::configPathForScope(
             owner_id,
             scope.as_str(),
         )?;
         let path = if plugin_id == owner_id {
             root
         } else {
-            let name = operit_util::OperitPaths::pluginConfigDirName(plugin_id)?;
+            let name = animabot_util::AnimaBotPaths::pluginConfigDirName(plugin_id)?;
             format!("{root}/namespaces/{name}")
         };
         Ok(format!(
-            "/operitapp/data/{}",
+            "/animabot/data/{}",
             path.strip_prefix("runtime/")
                 .ok_or("invalid test config path")?
         ))
@@ -664,8 +664,8 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
 
     /// Returns actual Host-visible local data without acquiring the package manager lock.
     fn plugin_local_data_dir(&self, owner_id: &str) -> Result<String, String> {
-        let path = operit_store::ExtensionStore::ExtensionStore::localDataPath(owner_id)?;
-        Ok(format!("/operitapp/data/{}", path.strip_prefix("runtime/").ok_or("invalid local data path")?))
+        let path = animabot_store::ExtensionStore::ExtensionStore::localDataPath(owner_id)?;
+        Ok(format!("/animabot/data/{}", path.strip_prefix("runtime/").ok_or("invalid local data path")?))
     }
 
     /// Creates registration-local paths independently of the selected installation scope.
@@ -675,8 +675,8 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
 
     /// Returns shared data independently of the installed package scope.
     fn plugin_space_data_dir(&self, owner_id: &str) -> Result<String, String> {
-        let path = operit_store::ExtensionStore::ExtensionStore::spaceDataPath(owner_id)?;
-        Ok(format!("/operitapp/data/{}", path.strip_prefix("runtime/").ok_or("invalid shared data path")?))
+        let path = animabot_store::ExtensionStore::ExtensionStore::spaceDataPath(owner_id)?;
+        Ok(format!("/animabot/data/{}", path.strip_prefix("runtime/").ok_or("invalid shared data path")?))
     }
 
     /// Creates registration-shared paths without consulting installed state.
@@ -703,11 +703,11 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
         panic!("ToolPkg resources are not part of the plugin config test")
     }
 
-    fn load_toolpkg_wasm(&self, target: &str, module_id: &str) -> Result<operit_plugin_sdk::javascript::JsToolPkgWasmModule, String> {
+    fn load_toolpkg_wasm(&self, target: &str, module_id: &str) -> Result<animabot_plugin_sdk::javascript::JsToolPkgWasmModule, String> {
         self.wasmModuleReads.fetch_add(1, Ordering::Relaxed);
         let (bytes, exports) = self.wasmModules.lock().unwrap().get(&format!("{target}/{module_id}"))
             .cloned().ok_or_else(|| "Undeclared test WASM module".to_string())?;
-        Ok(operit_plugin_sdk::javascript::JsToolPkgWasmModule { bytes, exports })
+        Ok(animabot_plugin_sdk::javascript::JsToolPkgWasmModule { bytes, exports })
     }
 
     /// Rejects unexpected ToolPkg WASM calls.
@@ -722,7 +722,7 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     fn handle_compose_webview_controller_command(
         &self,
         _payload: serde_json::Value,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
         Box::pin(async { panic!("Compose DSL WebView control is not part of the plugin config test") })
     }
 
@@ -730,12 +730,12 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     fn open_compose_file_picker(
         &self,
         _payload: serde_json::Value,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
         Box::pin(async { panic!("Compose DSL file picking is not part of the plugin config test") })
     }
 
     /// Rejects unexpected Compose DSL file-save requests.
-    fn save_compose_file(&self, _payload: serde_json::Value) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+    fn save_compose_file(&self, _payload: serde_json::Value) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
         Box::pin(async { panic!("Compose DSL file saving is not part of the plugin config test") })
     }
 
@@ -745,7 +745,7 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     }
 
     /// Rejects unexpected package import.
-    fn import_package(&self, _package_name: &str) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<String, String>> {
+    fn import_package(&self, _package_name: &str) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<String, String>> {
         Box::pin(async { panic!("Package import is not part of the plugin config test") })
     }
 
@@ -773,7 +773,7 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
     fn invoke_toolpkg_ipc(
         &self,
         request: JsToolPkgIpcRequest,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let threadName = self.toolPkgIpcThreadName.clone();
         let target = self.toolPkgIpcTarget.lock().expect("test IPC target lock").clone();
         Box::pin(async move {
@@ -784,13 +784,13 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
             if let Some((engine, mainScript)) = target {
                 let mut params = testParams();
                 for (name, value) in [
-                    ("__operit_ui_package_name", request.package_target.clone()),
-                    ("__operit_execution_context_key", format!("toolpkg_main:{}", request.package_target)),
-                    ("__operit_toolpkg_runtime_kind", "main".to_string()),
-                    ("__operit_script_screen", "dist/main.js".to_string()),
-                    ("__operit_inline_function_name", "__test_ipc_dispatch__".to_string()),
-                    ("__operit_inline_function_source", r#"async function(params) {
-                        return await globalThis.__operitInvokeToolPkgIpcLocal(params.channel, params.payload, params.callerContextKey);
+                    ("__animabot_ui_package_name", request.package_target.clone()),
+                    ("__animabot_execution_context_key", format!("toolpkg_main:{}", request.package_target)),
+                    ("__animabot_toolpkg_runtime_kind", "main".to_string()),
+                    ("__animabot_script_screen", "dist/main.js".to_string()),
+                    ("__animabot_inline_function_name", "__test_ipc_dispatch__".to_string()),
+                    ("__animabot_inline_function_source", r#"async function(params) {
+                        return await globalThis.__animabotInvokeToolPkgIpcLocal(params.channel, params.payload, params.callerContextKey);
                     }"#.to_string()),
                 ] { params.insert(name.to_string(), Value::String(value)); }
                 params.insert("channel".to_string(), Value::String(request.channel));
@@ -801,11 +801,11 @@ impl JsExecutionHost for TestPluginConfigExecutionHost {
                     BTreeMap::new(), None, true, None,
                 ).await;
                 return output.map_err(|error| error.to_string()).and_then(|output| {
-                    operit_plugin_sdk::execution_result::decode_js_execution_result_value(output.as_deref())
+                    animabot_plugin_sdk::execution_result::decode_js_execution_result_value(output.as_deref())
                         .map_err(|error| error.to_string())
                 });
             }
-            let valueSource = if request.channel == "operit.context.run" {
+            let valueSource = if request.channel == "animabot.context.run" {
                 request.payload.get("envs")
             } else {
                 Some(&request.payload)
@@ -857,7 +857,7 @@ async fn structured_tool_failure_rejects_with_message() {
 fn testParams() -> BTreeMap<String, Value> {
     let mut params = BTreeMap::new();
     params.insert(
-        "__operit_package_lang".to_string(),
+        "__animabot_package_lang".to_string(),
         Value::String("zh-CN".to_string()),
     );
     params
@@ -1099,7 +1099,7 @@ async fn detached_call_preparation_accepts_boolean_result() {
     let mut state = newTestJsEngineState(None);
     state
         .evalJavaScriptVoid(
-            "var call = __operitRegisterCallSession('detached-call', {}); call.detached = true; call.pendingReferences = 1; JSON.parse = JSON.stringify = function() { throw Error('JSON transport used'); };",
+            "var call = __animabotRegisterCallSession('detached-call', {}); call.detached = true; call.pendingReferences = 1; JSON.parse = JSON.stringify = function() { throw Error('JSON transport used'); };",
         )
         .expect("detached JavaScript call must initialize");
 
@@ -1146,13 +1146,13 @@ fn clearing_timer_from_another_call_releases_timer_owner_reference() {
     let result = state
         .evalJavaScriptString(
             r#"(function() {
-                globalThis.__operitNativeScheduleJavaScriptTimer = function() { return new Promise(function() {}); };
-                var owner = __operitRegisterCallSession('timer-owner', {});
-                globalThis.__operitCurrentCallId = 'timer-owner';
+                globalThis.__animabotNativeScheduleJavaScriptTimer = function() { return new Promise(function() {}); };
+                var owner = __animabotRegisterCallSession('timer-owner', {});
+                globalThis.__animabotCurrentCallId = 'timer-owner';
                 var timerId = setInterval(function() {}, 60000);
                 var ownerPendingBeforeClear = owner.pendingReferences;
-                var clearer = __operitRegisterCallSession('timer-clearer', {});
-                globalThis.__operitCurrentCallId = 'timer-clearer';
+                var clearer = __animabotRegisterCallSession('timer-clearer', {});
+                globalThis.__animabotCurrentCallId = 'timer-clearer';
                 clearInterval(timerId);
                 return JSON.stringify({
                     ownerPendingBeforeClear: ownerPendingBeforeClear,
@@ -1260,7 +1260,7 @@ impl TestRuntimeStorageHost {
 
 impl RuntimeStorageHost for TestRuntimeStorageHost {
     /// Flushes the existing test file through its backing filesystem.
-    fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+    fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
         std::fs::OpenOptions::new().write(true).open(self.resolve(path)?)?.sync_all()?;
         Ok(())
     }
@@ -1281,7 +1281,7 @@ impl RuntimeStorageHost for TestRuntimeStorageHost {
     }
 
     /// Atomically publishes one complete in-memory test entry.
-    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         self.writeBytes(path, content)
     }
 
@@ -1360,7 +1360,7 @@ impl RuntimeStorageHost for TestRuntimeStorageHost {
 
 /// Registers process-wide test runtime storage roots.
 pub(super) fn ensure_test_runtime_root() {
-    let root = std::env::temp_dir().join("operit-runtime-js-engine-tests");
+    let root = std::env::temp_dir().join("animabot-runtime-js-engine-tests");
     let runtime_root = root.join(RUNTIME_ROOT_DIR_PATH);
     let workspace_root = root.join(WORKSPACE_DIR_PATH);
     std::fs::create_dir_all(&runtime_root).expect("test runtime root");
@@ -1380,13 +1380,13 @@ fn registered_script_hot_calls_transfer_only_handles_without_hashing() {
     state.evalJavaScriptVoid(r#"
         globalThis.__sourceRegistrations = 0;
         globalThis.__sourceInvocations = 0;
-        const registerSource = __operitRegisterScriptSource;
-        __operitRegisterScriptSource = function(id, text) {
+        const registerSource = __animabotRegisterScriptSource;
+        __animabotRegisterScriptSource = function(id, text) {
             globalThis.__sourceRegistrations += 1;
             return registerSource(id, text);
         };
-        const invokeSource = __operitExecuteScriptFunction;
-        __operitExecuteScriptFunction = function() {
+        const invokeSource = __animabotExecuteScriptFunction;
+        __animabotExecuteScriptFunction = function() {
             if (typeof arguments[2] !== 'string' || arguments[2].length > 32) {
                 throw new Error('Invocation transferred source text instead of its handle');
             }
@@ -1403,7 +1403,7 @@ fn registered_script_hot_calls_transfer_only_handles_without_hashing() {
         assert_eq!(expect_js_output(output, "registered source counter"), index.to_string());
         if index == 1 {
             state.evalJavaScriptVoid(r#"
-                __operitNativeHashText = function() { throw new Error('Hot call rescanned source'); };
+                __animabotNativeHashText = function() { throw new Error('Hot call rescanned source'); };
             "#).unwrap();
         }
     }
@@ -1434,10 +1434,10 @@ fn registered_script_replacement_preserves_exact_source_identity() {
 fn execute_promise_script_repeatedly_on_same_engine() {
     let mut state = newTestJsEngineState(None);
     let script = r#"
-        globalThis.__operit_cached_async_echo = globalThis.__operit_cached_async_echo || function(params) {
+        globalThis.__animabot_cached_async_echo = globalThis.__animabot_cached_async_echo || function(params) {
             return Promise.resolve("ASYNC_ECHO:" + params.text);
         };
-        exports.async_echo = globalThis.__operit_cached_async_echo;
+        exports.async_echo = globalThis.__animabot_cached_async_echo;
     "#;
 
     for index in 0..16 {
@@ -1499,11 +1499,11 @@ fn execute_function_with_active_module_context() {
     let script = r#"
         exports.marker = "root-marker";
         exports.inspect_context = function(_params) {
-            return String(__operitGetActiveModuleExports() === exports) +
+            return String(__animabotGetActiveModuleExports() === exports) +
                 ":" +
-                String(globalThis.__operitActiveModule && globalThis.__operitActiveModule.exports === exports) +
+                String(globalThis.__animabotActiveModule && globalThis.__animabotActiveModule.exports === exports) +
                 ":" +
-                __operitGetActiveModuleExports().marker;
+                __animabotGetActiveModuleExports().marker;
         };
     "#;
     let params = testParams();
@@ -1532,10 +1532,10 @@ fn bootstrap_initializes_internal_v1_runtime_with_generated_tools() {
     let mut state = newTestJsEngineState(None);
     let output = state.evalJavaScriptString(r#"
         JSON.stringify({
-            internal: typeof globalThis.__operitV1InternalRuntime.create_session,
-            canonical: typeof __operitCanonicalTools.System.terminal.create,
+            internal: typeof globalThis.__animabotV1InternalRuntime.create_session,
+            canonical: typeof __animabotCanonicalTools.System.terminal.create,
             public: typeof Tools.System.terminal.create,
-            installed: Tools.System.terminal.create !== __operitCanonicalTools.System.terminal.create
+            installed: Tools.System.terminal.create !== __animabotCanonicalTools.System.terminal.create
         })
     "#).expect("complete bootstrap must initialize without duplicate declarations");
     let output: Value = serde_json::from_str(&output).unwrap();
@@ -1599,7 +1599,7 @@ fn plugin_console_uses_shared_diagnostic_depths() {
     let script = r#"
         /** Exercises console forwarding, diagnostic depths, and strict validation. */
         exports.verify_logging = function() {
-            const callId = String(globalThis.__operitCurrentCallId);
+            const callId = String(globalThis.__animabotCurrentCallId);
             for (let level = 1; level <= 6; level++) console.verbose(level, 'log-policy-v' + level);
             console.debug('log-policy-debug');
             console.log('log-policy-log');
@@ -1612,7 +1612,7 @@ fn plugin_console_uses_shared_diagnostic_depths() {
                 catch (error) { if (error instanceof RangeError) rejected++; }
             }
             let nativeRejected = false;
-            try { __operitNativeLogVerbose(7, callId, 'invalid-native-policy'); }
+            try { __animabotNativeLogVerbose(7, callId, 'invalid-native-policy'); }
             catch (_) { nativeRejected = true; }
             return { callId, rejected, nativeRejected };
         };
@@ -1633,22 +1633,22 @@ fn plugin_console_uses_shared_diagnostic_depths() {
     assert_eq!(result["rejected"], 5);
     assert_eq!(result["nativeRejected"], true);
     let call_id = result["callId"].as_str().unwrap();
-    let entries = operit_util::AppLogger::AppLogger::entries();
+    let entries = animabot_util::AppLogger::AppLogger::entries();
     for level in 1..=6 {
         let message = format!("[{call_id}] log-policy-v{level}");
         let entry = entries
             .iter()
             .find(|entry| entry.tag == "ToolPkg" && entry.message == message)
             .unwrap();
-        assert_eq!(entry.priority, operit_util::AppLogger::VERBOSE);
+        assert_eq!(entry.priority, animabot_util::AppLogger::VERBOSE);
         assert_eq!(entry.verbose_level, Some(level));
     }
     for (label, priority) in [
-        ("debug", operit_util::AppLogger::DEBUG),
-        ("log", operit_util::AppLogger::INFO),
-        ("info", operit_util::AppLogger::INFO),
-        ("warn", operit_util::AppLogger::WARN),
-        ("error", operit_util::AppLogger::ERROR),
+        ("debug", animabot_util::AppLogger::DEBUG),
+        ("log", animabot_util::AppLogger::INFO),
+        ("info", animabot_util::AppLogger::INFO),
+        ("warn", animabot_util::AppLogger::WARN),
+        ("error", animabot_util::AppLogger::ERROR),
     ] {
         let message = format!("[{call_id}] log-policy-{label}");
         let entry = entries
@@ -1808,15 +1808,15 @@ async fn toolpkg_ipc_cross_runtime_dispatch_is_asynchronous() {
     "#;
     let mut params = testParams();
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("test.package".to_string()),
     );
     params.insert(
-        "__operit_execution_context_key".to_string(),
+        "__animabot_execution_context_key".to_string(),
         Value::String("toolpkg_compose_dsl:test.package:test".to_string()),
     );
     params.insert(
-        "__operit_toolpkg_runtime_kind".to_string(),
+        "__animabot_toolpkg_runtime_kind".to_string(),
         Value::String("ui".to_string()),
     );
 
@@ -1840,7 +1840,7 @@ async fn toolpkg_ipc_cross_runtime_dispatch_is_asynchronous() {
         host.toolPkgIpcThreadName
             .lock()
             .expect("ToolPkg IPC thread-name mutex poisoned")
-            .as_deref().map(|name| name.starts_with("operit-w-")),
+            .as_deref().map(|name| name.starts_with("animabot-w-")),
         Some(true)
     );
     engine.destroy();
@@ -1863,10 +1863,10 @@ async fn toolpkg_ipc_retains_ui_target_after_overlapping_render() {
         };
     "#;
     let mut params = testParams();
-    params.insert("__operit_ui_package_name".into(), Value::String("test.package".into()));
-    params.insert("__operit_toolpkg_runtime_kind".into(), Value::String("ui".into()));
+    params.insert("__animabot_ui_package_name".into(), Value::String("test.package".into()));
+    params.insert("__animabot_toolpkg_runtime_kind".into(), Value::String("ui".into()));
     params.insert("executionContextKey".into(), Value::String("toolpkg_compose_dsl:test.package:test".into()));
-    params.insert("__operit_compose_execution_context_key".into(), Value::String("toolpkg_compose_dsl:test.package:test".into()));
+    params.insert("__animabot_compose_execution_context_key".into(), Value::String("toolpkg_compose_dsl:test.package:test".into()));
     let initial = expect_js_output(engine.renderForAssertions(script, &params, &BTreeMap::new(), Arc::new(BTreeMap::new())).await, "initial IPC page");
     let action_id = assertionNodes(&initial).iter().find_map(|node| node["props"]["onClick"]["__actionId"].as_str()).unwrap().to_owned();
     let action = engine.actionForAssertionsAsync(action_id, None, params.clone(), BTreeMap::new(), None);
@@ -1879,7 +1879,7 @@ async fn toolpkg_ipc_retains_ui_target_after_overlapping_render() {
     finishGatedTool(&host);
     let result = expect_js_output(action.await, "IPC after overlapping render");
     assert_eq!(result["actionResult"], serde_json::json!({"explicit": {"value": 42}, "implicit": {"value": 43}}));
-    assert_eq!(host.toolPkgIpcThreadName.lock().unwrap().as_deref().map(|name| name.starts_with("operit-w-")), Some(true));
+    assert_eq!(host.toolPkgIpcThreadName.lock().unwrap().as_deref().map(|name| name.starts_with("animabot-w-")), Some(true));
     engine.destroy();
 }
 
@@ -1904,14 +1904,14 @@ async fn toolpkg_ipc_cached_method_uses_active_runtime() {
         exports.local = async function() { return await call('test.local'); };
     "#;
     let mut params = testParams();
-    params.insert("__operit_ui_package_name".into(), Value::String("test.package".into()));
-    params.insert("__operit_execution_context_key".into(), Value::String("toolpkg_main:test.package".into()));
-    params.insert("__operit_toolpkg_runtime_kind".into(), Value::String("main".into()));
+    params.insert("__animabot_ui_package_name".into(), Value::String("test.package".into()));
+    params.insert("__animabot_execution_context_key".into(), Value::String("toolpkg_main:test.package".into()));
+    params.insert("__animabot_toolpkg_runtime_kind".into(), Value::String("main".into()));
     expect_js_output(engine.execute_script_function(script, "warm", &params, &BTreeMap::new(), None, true, None).await, "capture main IPC method");
-    params.insert("__operit_toolpkg_runtime_kind".into(), Value::String("sandbox".into()));
+    params.insert("__animabot_toolpkg_runtime_kind".into(), Value::String("sandbox".into()));
     let remote = expect_js_output(engine.execute_script_function(script, "remote", &params, &BTreeMap::new(), None, true, None).await, "cached IPC in sandbox");
     assert_eq!(serde_json::from_str::<Value>(&remote).unwrap(), serde_json::json!({"value": 42}));
-    params.insert("__operit_toolpkg_runtime_kind".into(), Value::String("main".into()));
+    params.insert("__animabot_toolpkg_runtime_kind".into(), Value::String("main".into()));
     let local = expect_js_output(engine.execute_script_function(script, "local", &params, &BTreeMap::new(), None, true, None).await, "cached IPC in main");
     assert_eq!(serde_json::from_str::<Value>(&local).unwrap(), serde_json::json!("main"));
     engine.destroy();
@@ -1937,11 +1937,11 @@ async fn toolpkg_ipc_owns_stable_api_and_uses_native_identity() {
             };
         };
         exports.withoutContext = async function() {
-            const owner = globalThis.__operitCurrentCallId;
-            globalThis.__operitRestoreCallContext('');
+            const owner = globalThis.__animabotCurrentCallId;
+            globalThis.__animabotRestoreCallContext('');
             try { return await call('test.identity'); }
             catch (error) { return error.message; }
-            finally { globalThis.__operitActivateCall(owner); }
+            finally { globalThis.__animabotActivateCall(owner); }
         };
     "#;
     let mut params = testParams();
@@ -1953,8 +1953,8 @@ async fn toolpkg_ipc_owns_stable_api_and_uses_native_identity() {
             "callerContextKey": "toolpkg_compose_dsl:test.package:test",
             "currentContextKey": "toolpkg_compose_dsl:test.package:test"
         }}));
-        params.insert("__operit_ui_package_name".into(), Value::String("forged.package".into()));
-        params.insert("__operit_execution_context_key".into(), Value::String("toolpkg_main:forged.package".into()));
+        params.insert("__animabot_ui_package_name".into(), Value::String("forged.package".into()));
+        params.insert("__animabot_execution_context_key".into(), Value::String("toolpkg_main:forged.package".into()));
     }
     let output = expect_js_output(engine.execute_script_function(script, "withoutContext", &params, &BTreeMap::new(), None, true, None).await, "missing IPC context");
     assert_eq!(serde_json::from_str::<Value>(&output).unwrap(), "ToolPkg.ipc requires an active execution context");
@@ -2017,14 +2017,14 @@ fn workflowIpcFixture() -> (
     *host.toolPkgIpcTarget.lock().unwrap() = Some((engine.clone(), main));
     let mut params = testParams();
     for (key, value) in [
-        ("__operit_ui_package_name", package.to_string()),
+        ("__animabot_ui_package_name", package.to_string()),
         (
-            "__operit_execution_context_key",
+            "__animabot_execution_context_key",
             format!("toolpkg_main:{package}"),
         ),
-        ("__operit_toolpkg_runtime_kind", "sandbox".to_string()),
-        ("__operit_toolpkg_subpackage_id", "workflow".to_string()),
-        ("__operit_script_screen", "dist/tools.js".to_string()),
+        ("__animabot_toolpkg_runtime_kind", "sandbox".to_string()),
+        ("__animabot_toolpkg_subpackage_id", "workflow".to_string()),
+        ("__animabot_script_screen", "dist/tools.js".to_string()),
     ] {
         params.insert(key.to_string(), Value::String(value));
     }
@@ -2110,9 +2110,9 @@ async fn pending_call_releases_state_and_preserves_call_context() {
     let first = tokio::spawn(waiting.execute_script_function(
         r#"exports.first = async function() {
             globalThis.firstFinished = false;
-            __operitSendIntermediateResult(globalThis.__operitCurrentCallId, 'waiting');
+            __animabotSendIntermediateResult(globalThis.__animabotCurrentCallId, 'waiting');
             await Tools.System.sleep(200);
-            __operitSendIntermediateResult(globalThis.__operitCurrentCallId, getEnv('CALL_OWNER'));
+            __animabotSendIntermediateResult(globalThis.__animabotCurrentCallId, getEnv('CALL_OWNER'));
             globalThis.firstFinished = true;
             return getEnv('CALL_OWNER');
         };"#,
@@ -2152,12 +2152,12 @@ async fn successive_host_completions_resume_concurrent_resident_calls() {
         calls.push(tokio::spawn(worker.execute_script_function(
             r#"globalThis.sharedSweepQueue = globalThis.sharedSweepQueue || Promise.resolve();
             exports.sweep = function() {
-                const owner = globalThis.__operitCurrentCallId;
+                const owner = globalThis.__animabotCurrentCallId;
                 const result = globalThis.sharedSweepQueue.then(async function() {
                 for (let index = 0; index < 256; index++) {
                     const screen = await toolCall('echo', { index: index });
                     if (screen.index !== index) throw new Error('Host result crossed calls');
-                    if (globalThis.__operitCurrentCallId !== owner) throw new Error('Host continuation lost owner');
+                    if (globalThis.__animabotCurrentCallId !== owner) throw new Error('Host continuation lost owner');
                     await toolCall('echo', { closed: index });
                 }
                 return getEnv('CALL_OWNER');
@@ -2188,8 +2188,8 @@ async fn super_admin_resident_idle_sweeps_resume_host_completions() {
     testJavaScriptRuntimeHost();
     register_test_runtime_storage("js-engine-tests");
     let engine = super::JsEngine::new_toolpkg_execution_engine(host.clone(), ToolPkgExecutionContext {
-        context_key: "toolpkg_main:com.operit.super_admin".into(),
-        container_package_name: "com.operit.super_admin".into(), api_version: "2.0.0".into(),
+        context_key: "toolpkg_main:com.animabot.super_admin".into(),
+        container_package_name: "com.animabot.super_admin".into(), api_version: "2.0.0".into(),
         text_resource_host: Arc::new(StaticToolPkgTextResourceHost { resources }),
     }).unwrap();
     let script = r#"
@@ -2207,9 +2207,9 @@ async fn super_admin_resident_idle_sweeps_resume_host_completions() {
         };
     "#;
     let mut params = testParams();
-    params.insert("__operit_ui_package_name".into(), "com.operit.super_admin".into());
-    params.insert("__operit_script_screen".into(), "dist/main.js".into());
-    params.insert("__operit_toolpkg_runtime_kind".into(), "main".into());
+    params.insert("__animabot_ui_package_name".into(), "com.animabot.super_admin".into());
+    params.insert("__animabot_script_screen".into(), "dist/main.js".into());
+    params.insert("__animabot_toolpkg_runtime_kind".into(), "main".into());
     tokio::time::timeout(Duration::from_secs(10), async {
         for round in 0..32 {
             for profile in ["proot", "shell"] {
@@ -2260,12 +2260,12 @@ async fn blocking_host_call_leaves_other_package_runtime_responsive() {
 async fn call_environment_updates_survive_state_turns() {
     let engine = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
     let mut params = testParams();
-    params.insert("__operit_package_name".into(), Value::String("test.package".into()));
+    params.insert("__animabot_package_name".into(), Value::String("test.package".into()));
     let output = engine
         .execute_script_function(
             r#"exports.update = async function() {
-            __operitNativeSetEnv(String(globalThis.__operitCurrentCallId), 'CALL_OWNER', 'updated');
-            __operitNativeSetEnvs(String(globalThis.__operitCurrentCallId), { SECOND: 'second' });
+            __animabotNativeSetEnv(String(globalThis.__animabotCurrentCallId), 'CALL_OWNER', 'updated');
+            __animabotNativeSetEnvs(String(globalThis.__animabotCurrentCallId), { SECOND: 'second' });
             await Tools.System.sleep(5);
             return { owner: getEnv('CALL_OWNER'), second: getEnv('SECOND') };
         };"#,
@@ -2310,7 +2310,7 @@ fn abandoned_async_request_cancels_affine_session() {
                     exports.wait = async function() {
                     globalThis.cancelledCleanupCount = 0;
                     try {
-                        __operitSendIntermediateResult(globalThis.__operitCurrentCallId, 'started');
+                        __animabotSendIntermediateResult(globalThis.__animabotCurrentCallId, 'started');
                         return await toolCall('gate', {});
                     } finally {
                         globalThis.cancelledCleanupCount++;
@@ -2347,7 +2347,7 @@ fn abandoned_async_request_cancels_affine_session() {
             .worker
             .runtimeHost
             .executeHostJavaScriptRuntimeStateTask(
-                engine.worker.stateHandle, operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
+                engine.worker.stateHandle, animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
                 Box::new(|state, _| {
                     let state = state.downcast_mut::<JsEngineState>().unwrap();
                     let cleanup = state.runtime.evaluateHostJavaScriptString(
@@ -2376,10 +2376,10 @@ fn cancellation_cleanup_deadline_does_not_limit_another_call() {
     testJavaScriptRuntimeHost();
     register_test_runtime_storage("js-engine-tests");
     let mut state = newTestJsEngineState(None);
-    let cleanup = operit_host_api::HostJavaScriptExecutionInterrupt::new(20).unwrap();
+    let cleanup = animabot_host_api::HostJavaScriptExecutionInterrupt::new(20).unwrap();
     let scope = super::ExecutionScope::enter(&state, Some(cleanup.clone()));
     super::CURRENT_CLEANUP_OWNER.with(|owner| *owner.borrow_mut() = Some(("retired".into(), cleanup)));
-    super::selectScriptExecution(Some(("other".into(), operit_host_api::HostJavaScriptExecutionInterrupt::unlimited())));
+    super::selectScriptExecution(Some(("other".into(), animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited())));
     state.evalJavaScriptVoid("var started = Date.now(); while (Date.now() - started < 80) {}")
         .expect("an unrelated continuation must retain its unlimited execution budget");
     drop(scope);
@@ -2428,15 +2428,15 @@ fn runtime_context_cross_runtime_dispatch_is_asynchronous() {
     "#;
     let mut params = testParams();
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("test.package".to_string()),
     );
     params.insert(
-        "__operit_execution_context_key".to_string(),
+        "__animabot_execution_context_key".to_string(),
         Value::String("toolpkg_compose_dsl:test.package:test".to_string()),
     );
     params.insert(
-        "__operit_toolpkg_runtime_kind".to_string(),
+        "__animabot_toolpkg_runtime_kind".to_string(),
         Value::String("ui".to_string()),
     );
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -2460,7 +2460,7 @@ fn runtime_context_cross_runtime_dispatch_is_asynchronous() {
         host.toolPkgIpcThreadName
             .lock()
             .expect("ToolPkg IPC thread-name mutex poisoned")
-            .as_deref().map(|name| name.starts_with("operit-w-")),
+            .as_deref().map(|name| name.starts_with("animabot-w-")),
         Some(true)
     );
     engine.destroy();
@@ -2474,13 +2474,13 @@ fn execute_inline_hook_function_source() {
     "#;
     let mut params = testParams();
     params.insert(
-        "__operit_inline_function_name".to_string(),
-        Value::String("__operit_inline_test".to_string()),
+        "__animabot_inline_function_name".to_string(),
+        Value::String("__animabot_inline_test".to_string()),
     );
     params.insert(
-        "__operit_inline_function_source".to_string(),
+        "__animabot_inline_function_source".to_string(),
         Value::String(
-            r#"function(_params) { return __operitGetActiveModuleExports().marker; }"#
+            r#"function(_params) { return __animabotGetActiveModuleExports().marker; }"#
                 .to_string(),
         ),
     );
@@ -2488,7 +2488,7 @@ fn execute_inline_hook_function_source() {
     let output = state.execute_script_function_on_current_thread(
         super::JsTextResourceSource::ExecutionHost,
         script,
-        "__operit_inline_test",
+        "__animabot_inline_test",
         &params,
         &BTreeMap::new(),
         None,
@@ -2566,7 +2566,7 @@ async fn compose_dsl_registered_commonjs_screen_exports() {
     ] {
         let engine = newTestToolPkgRegistrationEngine();
         let marker = entry_name.map(|name| format!(
-            "Object.defineProperty(module.exports, '__operit_compose_entry_export', {{value: {}}});",
+            "Object.defineProperty(module.exports, '__animabot_compose_entry_export', {{value: {}}});",
             serde_json::to_string(name).unwrap(),
         )).unwrap_or_default();
         let script = format!(r#"
@@ -2598,7 +2598,7 @@ async fn compose_dsl_registered_missing_named_export_rejects() {
         let script = format!(r#"
             function Screen(ctx) {{ return ctx.UI.Text({{text: 'wrong entry'}}); }}
             {export_source}
-            Object.defineProperty(module.exports, '__operit_compose_entry_export', {{value: 'Missing'}});
+            Object.defineProperty(module.exports, '__animabot_compose_entry_export', {{value: 'Missing'}});
         "#);
         let error = engine.renderForAssertions(
             &script, &testParams(), &BTreeMap::new(), Arc::new(BTreeMap::new()),
@@ -2627,11 +2627,11 @@ async fn compose_dsl_resource_snapshot_avoids_host_reentry_for_render_and_action
     "#;
     let mut params = testParams();
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("compose_snapshot_test".to_string()),
     );
     params.insert(
-        "__operit_script_screen".to_string(),
+        "__animabot_script_screen".to_string(),
         Value::String("dist/ui/index.ui.js".to_string()),
     );
     params.insert(
@@ -2863,7 +2863,7 @@ async fn compose_dsl_action_can_access_bootstrap_globals() {
     "#;
     let mut params = testParams();
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("compose_test".to_string()),
     );
     params.insert(
@@ -2993,9 +2993,9 @@ async fn registered_commonjs_callbacks_survive_module_reload() {
         ("dist/data.js".into(), "module.exports = null;".into())]));
     let mut params = testParams();
     params.insert("toolPkgId".into(), Value::String("test.exports".into()));
-    params.insert("__operit_ui_package_name".into(), Value::String("test.exports".into()));
-    params.insert("__operit_script_screen".into(), Value::String("dist/main.js".into()));
-    params.insert("__operit_registration_config_scope".into(), Value::String("device".into()));
+    params.insert("__animabot_ui_package_name".into(), Value::String("test.exports".into()));
+    params.insert("__animabot_script_screen".into(), Value::String("dist/main.js".into()));
+    params.insert("__animabot_registration_config_scope".into(), Value::String("device".into()));
     let registration = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
     let capture = registration.execute_toolpkg_main_registration_function_with_text_resources(
         main, "registerToolPkg", &params, Some(resources.clone()),
@@ -3015,8 +3015,8 @@ async fn registered_commonjs_callbacks_survive_module_reload() {
     ).unwrap();
     for definition in definitions {
         let name = definition["function"].as_str().unwrap();
-        params.insert("__operit_inline_function_name".into(), Value::String(name.into()));
-        params.insert("__operit_inline_function_source".into(), definition["function_source"].clone());
+        params.insert("__animabot_inline_function_name".into(), Value::String(name.into()));
+        params.insert("__animabot_inline_function_source".into(), definition["function_source"].clone());
         params.insert("value".into(), serde_json::json!(41));
         let output = expect_js_output(engine.execute_script_function(
             main, name, &params, &BTreeMap::new(), None, true, None,
@@ -3029,8 +3029,8 @@ async fn registered_commonjs_callbacks_survive_module_reload() {
 /// Registration preserves named UI exports without executing their module in the capture realm.
 #[tokio::test(flavor = "current_thread")]
 async fn registration_preserves_named_lazy_module_exports() {
-    use operit_plugin_sdk::toolpkg::ToolPkgMainRegistrationScriptParser::ToolPkgMainRegistrationScriptParser;
-    use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgMainRegistrationParseResult;
+    use animabot_plugin_sdk::toolpkg::ToolPkgMainRegistrationScriptParser::ToolPkgMainRegistrationScriptParser;
+    use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgMainRegistrationParseResult;
     let engine = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
     let source = r#"
         const screens = require('./ui/screen.ui.js');
@@ -3072,8 +3072,8 @@ async fn compose_result_preserves_named_screen_export() {
         },
     ).unwrap();
     let mut params = testParams();
-    params.insert("__operit_ui_package_name".into(), Value::String("test.exports".into()));
-    params.insert("__operit_script_screen".into(), Value::String("dist/main.js".into()));
+    params.insert("__animabot_ui_package_name".into(), Value::String("test.exports".into()));
+    params.insert("__animabot_script_screen".into(), Value::String("dist/main.js".into()));
     let output = expect_js_output(engine.execute_script_function(
         "exports.renderXml = function() { return {composeDsl: {screen: require('./screen.js').Named, moduleSpec: {custom: 42, screenExport: 'wrong'}}}; };",
         "renderXml", &params, &BTreeMap::new(), None, true, None,
@@ -3083,7 +3083,7 @@ async fn compose_result_preserves_named_screen_export() {
     assert_eq!(result["composeDsl"]["moduleSpec"]["custom"], 42);
     assert_eq!(result["composeDsl"]["moduleSpec"]["screenExport"], "Named");
     params.insert("moduleSpec".into(), result["composeDsl"]["moduleSpec"].clone());
-    params.insert("__operit_script_screen".into(), Value::String("dist/screen.js".into()));
+    params.insert("__animabot_script_screen".into(), Value::String("dist/screen.js".into()));
     let rendered = expect_js_output(engine.renderForAssertions(
         screen, &params, &BTreeMap::new(), resources,
     ).await, "named XML screen");
@@ -3156,15 +3156,15 @@ async fn register_message_insert_toolpkg_main() {
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_registration_config_scope".to_string(),
+        "__animabot_registration_config_scope".to_string(),
         Value::String("device".to_string()),
     );
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_script_screen".to_string(),
+        "__animabot_script_screen".to_string(),
         Value::String("dist/main.js".to_string()),
     );
 
@@ -3210,11 +3210,11 @@ fn execute_message_insert_shared_module_loads() {
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_script_screen".to_string(),
+        "__animabot_script_screen".to_string(),
         Value::String("dist/main.js".to_string()),
     );
     let mut state = newTestJsEngineState(None);
@@ -3251,11 +3251,11 @@ fn execute_message_insert_input_menu_hook_from_main_entry() {
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_script_screen".to_string(),
+        "__animabot_script_screen".to_string(),
         Value::String("dist/main.js".to_string()),
     );
     params.insert(
@@ -3293,11 +3293,11 @@ fn toolpkg_ipc_main_request_uses_bound_resource_host() {
     "#;
     let mut params = testParams();
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_script_screen".to_string(),
+        "__animabot_script_screen".to_string(),
         Value::String("dist/main.js".to_string()),
     );
     testJavaScriptRuntimeHost();
@@ -3354,18 +3354,18 @@ fn render_planask_through_async_compose_host() {
     let mut params = testParams();
     params.insert(
         "packageName".into(),
-        serde_json::json!("com.operit.plan_mode_bundle"),
+        serde_json::json!("com.animabot.plan_mode_bundle"),
     );
     params.insert(
         "toolPkgId".into(),
-        serde_json::json!("com.operit.plan_mode_bundle"),
+        serde_json::json!("com.animabot.plan_mode_bundle"),
     );
     params.insert(
-        "__operit_toolpkg_runtime_kind".into(),
+        "__animabot_toolpkg_runtime_kind".into(),
         serde_json::json!("ui"),
     );
     params.insert(
-        "__operit_script_screen".into(),
+        "__animabot_script_screen".into(),
         serde_json::json!("dist/ui/planask/index.ui.js"),
     );
     params.insert("routeInstanceId".into(), serde_json::json!("test-planask"));
@@ -3522,11 +3522,11 @@ async fn render_message_insert_compose_dsl_screen() {
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_script_screen".to_string(),
+        "__animabot_script_screen".to_string(),
         Value::String("dist/ui/index.ui.js".to_string()),
     );
     let engine = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
@@ -3555,19 +3555,19 @@ async fn message_insert_compose_master_switch_updates_before_async_persistence()
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String("message_insert".to_string()),
     );
     params.insert(
-        "__operit_script_screen".to_string(),
+        "__animabot_script_screen".to_string(),
         Value::String("dist/ui/index.ui.js".to_string()),
     );
     params.insert(
-        "__operit_toolpkg_runtime_kind".to_string(),
+        "__animabot_toolpkg_runtime_kind".to_string(),
         Value::String("ui".to_string()),
     );
     params.insert(
-        "__operit_execution_context_key".to_string(),
+        "__animabot_execution_context_key".to_string(),
         Value::String("toolpkg_compose_dsl:message_insert:message_insert_settings".to_string()),
     );
     let engine = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
@@ -3792,7 +3792,7 @@ async fn registration_mode_uses_ui_module_placeholder() {
     let mut params = testParams();
     params.insert("toolPkgId".to_string(), Value::String("ui_pkg".to_string()));
     params.insert(
-        "__operit_registration_config_scope".to_string(),
+        "__animabot_registration_config_scope".to_string(),
         Value::String("device".to_string()),
     );
 
@@ -3866,7 +3866,7 @@ async fn registration_config_directory_works_before_installation_without_reenter
             Value::String("first_import".to_string()),
         );
         params.insert(
-            "__operit_registration_config_scope".to_string(),
+            "__animabot_registration_config_scope".to_string(),
             Value::String(scope.as_str().to_string()),
         );
         let script = r#"
@@ -3893,14 +3893,14 @@ async fn registration_config_directory_works_before_installation_without_reenter
             .await.expect("registration must resolve paths while its caller holds the manager lock");
         let entry: Value = serde_json::from_str(&capture.navigationEntries[0]).unwrap();
         let root = format!(
-            "/operitapp/data/extensions/{}/plugins/configs/first_import",
+            "/animabot/data/extensions/{}/plugins/configs/first_import",
             scope.as_str()
         );
         assert_eq!(entry["directory"], root);
         assert_eq!(entry["legacyDirectory"], entry["directory"]);
-        assert_eq!(entry["localDirectory"], "/operitapp/data/plugin_data/device/first_import");
+        assert_eq!(entry["localDirectory"], "/animabot/data/plugin_data/device/first_import");
         assert_eq!(entry["localAgain"], entry["localDirectory"]);
-        assert_eq!(entry["sharedDirectory"], "/operitapp/data/plugin_data/space/first_import");
+        assert_eq!(entry["sharedDirectory"], "/animabot/data/plugin_data/space/first_import");
         assert_eq!(
             entry["aliasDirectory"],
             format!("{root}/namespaces/named_alias")
@@ -3920,7 +3920,7 @@ async fn registration_config_context_does_not_leak_into_runtime_execution() {
         Value::String("first_import".to_string()),
     );
     params.insert(
-        "__operit_registration_config_scope".to_string(),
+        "__animabot_registration_config_scope".to_string(),
         Value::String("space".to_string()),
     );
     engine.execute_toolpkg_main_registration_function(
@@ -3942,7 +3942,7 @@ async fn registration_config_context_does_not_leak_into_runtime_execution() {
         .expect("runtime configuration result");
     assert_eq!(
         serde_json::from_str::<String>(&output).unwrap(),
-        "/operitapp/data/extensions/device/plugins/configs/first_import"
+        "/animabot/data/extensions/device/plugins/configs/first_import"
     );
     assert_eq!(host.registrationConfigReads.load(Ordering::Relaxed), 1);
 }
@@ -3954,7 +3954,7 @@ async fn local_data_directory_is_stable_across_registration_and_runtime() {
     let engine = newTestJsEngine(host.clone());
     let mut params = testParams();
     params.insert("toolPkgId".into(), Value::String("first_import".into()));
-    params.insert("__operit_registration_config_scope".into(), Value::String("space".into()));
+    params.insert("__animabot_registration_config_scope".into(), Value::String("space".into()));
     engine.execute_toolpkg_main_registration_function(
         "const local = ToolPkg.getLocalDataDir(); exports.registerToolPkg = function() { return true; };",
         "registerToolPkg", &params,
@@ -3963,7 +3963,7 @@ async fn local_data_directory_is_stable_across_registration_and_runtime() {
         "exports.local_data = function() { return {local:ToolPkg.getLocalDataDir(),shared:ToolPkg.getSpaceDataDir()}; };",
         "local_data", &params, &BTreeMap::new(), None, true, None,
     ).await.expect("local runtime directory").expect("local directory output");
-    assert_eq!(serde_json::from_str::<Value>(&output).unwrap(), serde_json::json!({"local":"/operitapp/data/plugin_data/device/first_import","shared":"/operitapp/data/plugin_data/space/first_import"}));
+    assert_eq!(serde_json::from_str::<Value>(&output).unwrap(), serde_json::json!({"local":"/animabot/data/plugin_data/device/first_import","shared":"/animabot/data/plugin_data/space/first_import"}));
 }
 
 /// Rejects an unspecified registration scope instead of choosing an arbitrary storage location.
@@ -3994,7 +3994,7 @@ fn scoped_config_directory_throws_host_failure() {
     let script = r#"
         exports.read_config = function() {
             try {
-                __operitNativeGetScopedPluginConfigDir('missing', 'missing');
+                __animabotNativeGetScopedPluginConfigDir('missing', 'missing');
                 return 'unexpected success';
             } catch (error) {
                 return error.message;
@@ -4023,11 +4023,11 @@ fn scoped_config_directory_throws_host_failure() {
 #[test]
 fn native_interface_reads_env_override_for_call() {
     ensure_test_runtime_root();
-    let key = "OPERIT_JS_NATIVE_ENV_TEST";
+    let key = "ANIMABOT_JS_NATIVE_ENV_TEST";
     let mut state = newTestJsEngineState(None);
     let script = r#"
         exports.read_env = function(_params) {
-            return getEnv("OPERIT_JS_NATIVE_ENV_TEST");
+            return getEnv("ANIMABOT_JS_NATIVE_ENV_TEST");
         };
     "#;
     let params = testParams();
@@ -4083,7 +4083,7 @@ fn native_interface_resolves_plugin_config_dir() {
 
     assert_eq!(
         path,
-        "/operitapp/data/extensions/device/plugins/configs/plugin_name"
+        "/animabot/data/extensions/device/plugins/configs/plugin_name"
     );
 }
 
@@ -4131,7 +4131,7 @@ async fn executionSessionCounts(engine: &super::JsEngine) -> (usize, usize) {
         .worker
         .runtimeHost
         .executeHostJavaScriptRuntimeStateAsyncTask(
-            engine.worker.stateHandle, operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
+            engine.worker.stateHandle, animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
             Box::new(|state, _interrupt| {
                 Box::pin(async move {
                     let state = state
@@ -4141,7 +4141,7 @@ async fn executionSessionCounts(engine: &super::JsEngine) -> (usize, usize) {
                         state.pendingScriptExecutions.len(),
                         state.detachedCallContexts.len(),
                     ))
-                        as operit_host_api::HostJavaScriptRuntimeStateOutput)
+                        as animabot_host_api::HostJavaScriptRuntimeStateOutput)
                 })
             }),
         )
@@ -4169,7 +4169,7 @@ fn finishGatedTool(host: &TestPluginConfigExecutionHost) {
 /// Checks that the Host dropped the tool future without receiving a tool result.
 async fn assertGatedToolCancelled(host: &TestPluginConfigExecutionHost) {
     let mut pending = host.gatedToolCalls.lock().unwrap().pop().expect("one gated tool must be pending");
-    let clock = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
+    let clock = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
     tokio::select! {
         _ = pending.closed() => {},
         _ = clock.waitForHostRuntimeDelay(2_000) => panic!("abandoned Host tool future leaked"),
@@ -4183,7 +4183,7 @@ async fn completion_retains_detached_promise_context_until_host_event() {
     let engine = newTestJsEngine(host.clone());
     let (sender, mut progress) = tokio::sync::mpsc::unbounded_channel();
     let mut params = testParams();
-    params.insert("__operit_package_name".into(), Value::String("workflow".into()));
+    params.insert("__animabot_package_name".into(), Value::String("workflow".into()));
     params.insert(
         "toolPkgId".to_string(),
         Value::String("workflow".to_string()),
@@ -4191,13 +4191,13 @@ async fn completion_retains_detached_promise_context_until_host_event() {
     let output = engine
         .execute_script_function(
             r#"exports.main = function() {
-            globalThis.__operitIsCallDetached = function() {
+            globalThis.__animabotIsCallDetached = function() {
                 throw new Error('completed calls must not query the realm');
             };
             globalThis.detachedRuns = 0;
             toolCall('gate', {}).then(function() {
                 globalThis.detachedRuns++;
-                __operitNativeSetEnv(String(globalThis.__operitCurrentCallId), 'DETACHED_HOST_OWNER', 'original');
+                __animabotNativeSetEnv(String(globalThis.__animabotCurrentCallId), 'DETACHED_HOST_OWNER', 'original');
                 sendIntermediateResult({
                     owner: getEnv('CALL_OWNER'),
                     runs: globalThis.detachedRuns,
@@ -4246,7 +4246,7 @@ async fn completion_retains_detached_promise_context_until_host_event() {
         resumed,
         serde_json::json!({
             "owner": "original", "runs": 1,
-            "config": "/operitapp/data/extensions/device/plugins/configs/workflow",
+            "config": "/animabot/data/extensions/device/plugins/configs/workflow",
         })
     );
     assert_eq!(
@@ -4360,7 +4360,7 @@ async fn promise_jobs_restore_execution_host_for_native_calls() {
     let host = Arc::new(TestPluginConfigExecutionHost::default());
     let engine = newTestJsEngine(host.clone());
     let mut params = testParams();
-    params.insert("__operit_package_name".into(), Value::String("workflow".into()));
+    params.insert("__animabot_package_name".into(), Value::String("workflow".into()));
     params.insert(
         "toolPkgId".to_string(),
         Value::String("workflow".to_string()),
@@ -4370,7 +4370,7 @@ async fn promise_jobs_restore_execution_host_for_native_calls() {
             r#"exports.main = async function() {
             await Promise.resolve();
             var config = ToolPkg.getConfigDir();
-            __operitNativeSetEnv(String(globalThis.__operitCurrentCallId), 'CONTINUATION_OWNER', 'workflow');
+            __animabotNativeSetEnv(String(globalThis.__animabotCurrentCallId), 'CONTINUATION_OWNER', 'workflow');
             return { config: config, owner: getEnv('CONTINUATION_OWNER') };
         };"#,
             "main",
@@ -4386,7 +4386,7 @@ async fn promise_jobs_restore_execution_host_for_native_calls() {
     assert_eq!(
         value,
         serde_json::json!({
-            "config": "/operitapp/data/extensions/device/plugins/configs/workflow",
+            "config": "/animabot/data/extensions/device/plugins/configs/workflow",
             "owner": "workflow",
         })
     );
@@ -4519,7 +4519,7 @@ async fn structured_tool_calls_recover_from_invalid_parameters_and_preserve_bina
 #[tokio::test(flavor = "current_thread")]
 #[ignore = "manual release bridge benchmark"]
 async fn bridge_roundtrip_benchmark() {
-    let sizes = std::env::var("OPERIT_JS_BRIDGE_BENCH_SIZES")
+    let sizes = std::env::var("ANIMABOT_JS_BRIDGE_BENCH_SIZES")
         .map(|sizes| {
             sizes
                 .split(',')
@@ -4530,10 +4530,10 @@ async fn bridge_roundtrip_benchmark() {
                 })
                 .collect::<Vec<_>>()
         })
-        .expect("OPERIT_JS_BRIDGE_BENCH_SIZES must explicitly specify payload sizes");
-    let iterations = std::env::var("OPERIT_JS_BRIDGE_BENCH_ITERATIONS")
+        .expect("ANIMABOT_JS_BRIDGE_BENCH_SIZES must explicitly specify payload sizes");
+    let iterations = std::env::var("ANIMABOT_JS_BRIDGE_BENCH_ITERATIONS")
         .map(|value| value.parse::<usize>().expect("benchmark iterations"))
-        .expect("OPERIT_JS_BRIDGE_BENCH_ITERATIONS must explicitly specify iteration count");
+        .expect("ANIMABOT_JS_BRIDGE_BENCH_ITERATIONS must explicitly specify iteration count");
     assert!(iterations > 0, "benchmark iterations must be positive");
     for size in sizes {
         let engine = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
@@ -4594,8 +4594,8 @@ async fn bridge_roundtrip_benchmark() {
 #[tokio::test]
 #[ignore = "manual release bridge payload benchmark"]
 async fn bridge_payload_benchmark() {
-    let iterations: usize = std::env::var("OPERIT_JS_BRIDGE_BENCH_ITERATIONS")
-        .expect("set OPERIT_JS_BRIDGE_BENCH_ITERATIONS")
+    let iterations: usize = std::env::var("ANIMABOT_JS_BRIDGE_BENCH_ITERATIONS")
+        .expect("set ANIMABOT_JS_BRIDGE_BENCH_ITERATIONS")
         .parse().expect("positive iteration count");
     assert!(iterations > 0);
     let engine = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
@@ -4605,8 +4605,8 @@ async fn bridge_payload_benchmark() {
             data.rows.push({id: row, name: 'role-' + row, enabled: true,
                 settings: {prompt: 'x'.repeat(64), tags: ['a', 'b', 'c']}});
         for (var i = 0; i < params.iterations; i++) {
-            if (params.mode === 'input') { __operitHostSnapshotJsonObject(data); result = data; }
-            else if (params.mode === 'snapshot') result = __operitSnapshotJsonObject(data);
+            if (params.mode === 'input') { __animabotHostSnapshotJsonObject(data); result = data; }
+            else if (params.mode === 'snapshot') result = __animabotSnapshotJsonObject(data);
             else if (params.mode === 'promise') result = await Promise.resolve(data);
             else result = await toolCall(params.mode === 'hostOwned' || params.mode === 'hostReadAll' ? 'echo_owned' : 'echo', data);
             if (params.mode === 'hostReadAll') {
@@ -4626,9 +4626,9 @@ async fn bridge_payload_benchmark() {
         }
         return result.rows.length;
     };"#;
-    let rows: Vec<usize> = std::env::var("OPERIT_JS_BRIDGE_BENCH_ROWS").unwrap_or_else(|_| "0,1,32,256".into())
+    let rows: Vec<usize> = std::env::var("ANIMABOT_JS_BRIDGE_BENCH_ROWS").unwrap_or_else(|_| "0,1,32,256".into())
         .split(',').map(|value| value.parse().expect("row count")).collect();
-    let modes = std::env::var("OPERIT_JS_BRIDGE_BENCH_MODES").unwrap_or_else(|_| "promise,snapshot,input,host,hostOwned,hostReadAll".into());
+    let modes = std::env::var("ANIMABOT_JS_BRIDGE_BENCH_MODES").unwrap_or_else(|_| "promise,snapshot,input,host,hostOwned,hostReadAll".into());
     for rows in rows {
         for mode in modes.split(',') {
             let params = BTreeMap::from([
@@ -4718,7 +4718,7 @@ fn chat_extension_owner_requires_real_execution_context() {
 #[tokio::test(flavor = "current_thread")]
 async fn shared_initialization_promise_preserves_each_waiting_call_context() {
     assert_shared_initialization_context(r#"exports.useService = async function() {
-        const owner = globalThis.__operitCurrentCallId;
+        const owner = globalThis.__animabotCurrentCallId;
         sendIntermediateResult('awaiting-initialization');
         async function* serviceOwners() {
             await globalThis.sharedInitialization;
@@ -4728,7 +4728,7 @@ async fn shared_initialization_promise_preserves_each_waiting_call_context() {
             if (value !== 'consumer') throw new Error('Async iterator resumed under a different execution call');
         }
         await Promise.resolve();
-        if (globalThis.__operitCurrentCallId !== owner) throw new Error('Shared Promise resumed under a different execution call');
+        if (globalThis.__animabotCurrentCallId !== owner) throw new Error('Shared Promise resumed under a different execution call');
         return getEnv('CALL_OWNER');
     };"#).await;
 }
@@ -4756,11 +4756,11 @@ async fn legacy_async_helpers_preserve_context_with_native_await() {
         let script = format!(r#"{helper}
             var babelHelpers = {{ tag: 'legacy' }};
             function* consume() {{
-                const owner = globalThis.__operitCurrentCallId;
+                const owner = globalThis.__animabotCurrentCallId;
                 sendIntermediateResult('awaiting-initialization');
                 yield globalThis.sharedInitialization;
                 yield Promise.resolve();
-                if (globalThis.__operitCurrentCallId !== owner || babelHelpers.tag !== 'legacy') throw new Error('Legacy helper lost its owner or authored binding');
+                if (globalThis.__animabotCurrentCallId !== owner || babelHelpers.tag !== 'legacy') throw new Error('Legacy helper lost its owner or authored binding');
                 return getEnv('CALL_OWNER');
             }}
             exports.useService = function() {{ return {invocation}; }};
@@ -4776,10 +4776,10 @@ async fn assert_shared_initialization_context(consumer_source: &str) {
     let first_engine = engine.clone();
     let first = tokio::spawn(first_engine.execute_script_function(
         r#"exports.initialize = async function() {
-            const owner = globalThis.__operitCurrentCallId;
+            const owner = globalThis.__animabotCurrentCallId;
             globalThis.sharedInitialization = toolCall('gate', {});
             await globalThis.sharedInitialization;
-            if (globalThis.__operitCurrentCallId !== owner) throw new Error('Shared Promise resumed under a different execution call');
+            if (globalThis.__animabotCurrentCallId !== owner) throw new Error('Shared Promise resumed under a different execution call');
             return getEnv('CALL_OWNER');
         };"#,
         "initialize", &testParams(),
@@ -4824,8 +4824,8 @@ fn waifu_merge_fixture() -> (super::JsEngine, Arc<TestPluginConfigExecutionHost>
     let source = std::fs::read_to_string(testRepositoryRoot().join("plugins/packages/external/waifu/dist/merge.js")).unwrap();
     let script = format!("{source}\nexports.submit = function(event) {{ sendIntermediateResult('submitted'); return exports.mergeInput(event); }}; exports.inspect = function() {{ return globalThis.waifuOwners; }};");
     let mut params = testParams();
-    params.insert("__operit_ui_package_name".into(), serde_json::json!("test.waifu"));
-    params.insert("__operit_script_screen".into(), serde_json::json!("dist/merge.js"));
+    params.insert("__animabot_ui_package_name".into(), serde_json::json!("test.waifu"));
+    params.insert("__animabot_script_screen".into(), serde_json::json!("dist/merge.js"));
     params.insert("event".into(), serde_json::json!("submit_requested"));
     params.insert("eventPayload".into(), serde_json::json!({"chatId":"same-chat","source":"User"}));
     (engine, host, script, params)
@@ -4909,10 +4909,10 @@ async fn completed_async_call_keeps_a_suspended_call_context_alive() {
             .execute_script_function(
                 r#"exports.awaiter = async function() {
                     await new Promise(function(resolve) { setTimeout(resolve, 100); });
-                    var callId = String(globalThis.__operitCurrentCallId || '');
+                    var callId = String(globalThis.__animabotCurrentCallId || '');
                     return JSON.stringify({
                         callId: callId,
-                        callStateAvailable: !!(callId && globalThis.__operitGetCallState(callId))
+                        callStateAvailable: !!(callId && globalThis.__animabotGetCallState(callId))
                     });
                 };"#,
                 "awaiter",
@@ -4980,14 +4980,14 @@ async fn completed_hook_restores_a_concurrently_suspended_call() {
         probe_engine
             .execute_script_function(
                 r#"exports.probe = async function() {
-                    var owner = String(globalThis.__operitCurrentCallId || '');
+                    var owner = String(globalThis.__animabotCurrentCallId || '');
                     await new Promise(function(resolve) { setTimeout(resolve, 100); });
-                    var current = String(globalThis.__operitCurrentCallId || '');
+                    var current = String(globalThis.__animabotCurrentCallId || '');
                     return JSON.stringify({
                         owner: owner,
                         current: current,
                         sameOwner: current === owner,
-                        callStateAvailable: !!(current && globalThis.__operitGetCallState(current))
+                        callStateAvailable: !!(current && globalThis.__animabotGetCallState(current))
                     });
                 };"#,
                 "probe",
@@ -5023,30 +5023,30 @@ async fn completed_hook_restores_a_concurrently_suspended_call() {
 /// Holds explicitly installed real Host storage for the native JavaScript integration test.
 #[derive(Clone)]
 struct StorageTestFixture {
-    host: Arc<operit_host_native_storage::NativeRuntimeStorageHost>,
-    session: operit_store::PluginStorage::PluginStorageSession,
+    host: Arc<animabot_host_native_storage::NativeRuntimeStorageHost>,
+    session: animabot_store::PluginStorage::PluginStorageSession,
 }
 
 /// Routes only the explicitly installed storage fixture through its authenticated session.
 #[allow(non_snake_case)]
-fn storageTestRequest(host: &TestPluginConfigExecutionHost, request: operit_plugin_sdk::js_sdk::storage::StorageRequest) -> operit_plugin_sdk::js_sdk::JsFuture<Value> {
+fn storageTestRequest(host: &TestPluginConfigExecutionHost, request: animabot_plugin_sdk::js_sdk::storage::StorageRequest) -> animabot_plugin_sdk::js_sdk::JsFuture<Value> {
     let fixture = host.storage.clone();
     Box::pin(async move {
-        let fixture = fixture.ok_or_else(|| operit_plugin_sdk::js_sdk::JsHostError::new("Storage fixture is not installed"))?;
+        let fixture = fixture.ok_or_else(|| animabot_plugin_sdk::js_sdk::JsHostError::new("Storage fixture is not installed"))?;
         let response = fixture.session.request(fixture.host.clone(), fixture.host, request, "native-js-test")
-            .map_err(|error| operit_plugin_sdk::js_sdk::JsHostError::new(error.to_string()))?;
-        serde_json::to_value(operit_plugin_sdk::js_sdk::results::ToolResultData::StorageRequestResultData(response.into()))
-            .map_err(|error| operit_plugin_sdk::js_sdk::JsHostError::new(error.to_string()))
+            .map_err(|error| animabot_plugin_sdk::js_sdk::JsHostError::new(error.to_string()))?;
+        serde_json::to_value(animabot_plugin_sdk::js_sdk::results::ToolResultData::StorageRequestResultData(response.into()))
+            .map_err(|error| animabot_plugin_sdk::js_sdk::JsHostError::new(error.to_string()))
     })
 }
 
 /// Exercises structured callbacks against real SQLite and native JSON preferences with text codecs disabled.
 #[tokio::test(flavor = "current_thread")]
 async fn storage_structured_promise_roundtrips_real_sqlite_and_record_proxies() {
-    let root = std::env::temp_dir().join(format!("operit-js-storage-{}",uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-js-storage-{}",uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&root).unwrap();
-    let host=Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"),root.join("workspaces")));
-    let config=operit_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap();
+    let host=Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"),root.join("workspaces")));
+    let config=animabot_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap();
     let fixture=StorageTestFixture {host,session:Default::default()};
     let execution=TestPluginConfigExecutionHost {storage:Some(fixture),..Default::default()};
     let engine=newTestJsEngine(Arc::new(execution));
@@ -5059,12 +5059,12 @@ async fn storage_structured_promise_roundtrips_real_sqlite_and_record_proxies() 
                 JSON.parse=function(){throw new Error('Storage unexpectedly decoded JSON text');};
                 try {return action();} finally {JSON.stringify=stringify;JSON.parse=parse;}
             }
-            const originalRequest=__operitStorageRequest;
+            const originalRequest=__animabotStorageRequest;
             /** Verifies request conversion remains structured while unrelated engine bookkeeping runs normally. */
-            __operitStorageRequest=function(request){return withoutTextCodecs(()=>originalRequest(request));};
-            const native=__operitNativeCallToolStructured;
+            __animabotStorageRequest=function(request){return withoutTextCodecs(()=>originalRequest(request));};
+            const native=__animabotNativeCallToolStructured;
             /** Requires a real host-owned Promise, rather than a JS callback identity. */
-            __operitNativeCallToolStructured=function(scope,type,name,parameters,callId) {
+            __animabotNativeCallToolStructured=function(scope,type,name,parameters,callId) {
                 const promise=withoutTextCodecs(()=>native(scope,type,name,parameters,callId));
                 if (!promise || typeof promise.then !== 'function') throw new Error('Storage requires a host Promise');
                 return promise;
@@ -5190,9 +5190,9 @@ async fn compose_dsl_retained_state_stays_in_native_js_session() {
     assert_eq!(next["actionResult"]["sameRef"], true);
     assert_eq!(next["actionResult"]["ref"], 3);
     assert_eq!(next["actionResult"]["count"], 2);
-    params.insert("__operit_update_inputs".into(), Value::Bool(true));
+    params.insert("__animabot_update_inputs".into(), Value::Bool(true));
     params.insert(
-        "__operit_input_state".into(),
+        "__animabot_input_state".into(),
         serde_json::json!({"label": "host"}),
     );
     let input = expect_js_output(
@@ -5214,8 +5214,8 @@ async fn compose_dsl_retained_state_stays_in_native_js_session() {
         .is_err());
     drop(engine);
     let reopened = newTestToolPkgRegistrationEngine();
-    params.remove("__operit_update_inputs");
-    params.remove("__operit_input_state");
+    params.remove("__animabot_update_inputs");
+    params.remove("__animabot_input_state");
     let fresh = expect_js_output(
         reopened
             .renderForAssertions(
@@ -5252,7 +5252,7 @@ async fn compose_dsl_retained_state_stays_in_native_js_session() {
 async fn compose_dsl_webview_interface_actions_survive_retained_commits() {
     let engine = newTestToolPkgRegistrationEngine();
     let script = r#"
-        __operitNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
+        __animabotNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
             globalThis.lastWebViewCommand = command;
             return {success: true, data: null};
         };
@@ -5264,7 +5264,7 @@ async fn compose_dsl_webview_interface_actions_survive_retained_commits() {
                 const id = globalThis.lastWebViewCommand.payload.object.currentTheme.__actionId;
                 setReady(true);
                 return id;
-            }}, ready ? ctx.UI.WebView({controller, url:'https://characters.operit.local/'}) : ctx.UI.Text({text:'loading'}));
+            }}, ready ? ctx.UI.WebView({controller, url:'https://characters.animabot.local/'}) : ctx.UI.Text({text:'loading'}));
         };
     "#;
     let mut params = testParams();
@@ -5288,7 +5288,7 @@ async fn compose_dsl_character_card_webview_interface_survives_native_commits() 
     let engine = newTestToolPkgRegistrationEngine();
     let source = std::fs::read_to_string(testRepositoryRoot().join("plugins/packages/buildin/character_cards/dist/ui/main/index.ui.js")).unwrap();
     let script = format!(r#"
-        __operitNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {{
+        __animabotNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {{
             globalThis.characterWebViewCommand = command;
             return {{success: true, data: null}};
         }};
@@ -5400,9 +5400,9 @@ async fn prepared_engine_binds_once_and_uses_bound_ipc_host() {
     }).await.unwrap();
     assert_eq!(host.toolPkgContextBindings.load(Ordering::SeqCst), 1);
     let mut params = testParams();
-    params.insert("__operit_ui_package_name".into(), Value::String("test.package".into()));
-    params.insert("__operit_execution_context_key".into(), Value::String("prepared-ipc-test".into()));
-    params.insert("__operit_toolpkg_runtime_kind".into(), Value::String("ui".into()));
+    params.insert("__animabot_ui_package_name".into(), Value::String("test.package".into()));
+    params.insert("__animabot_execution_context_key".into(), Value::String("prepared-ipc-test".into()));
+    params.insert("__animabot_toolpkg_runtime_kind".into(), Value::String("ui".into()));
     let output = expect_js_output(engine.execute_script_function(
         "exports.probe = async function() { return await ToolPkg.ipc.call('test.async', {value:41}, {targetRuntime:'main'}); };",
         "probe", &params, &BTreeMap::new(), None, false, None,
@@ -5414,7 +5414,7 @@ async fn prepared_engine_binds_once_and_uses_bound_ipc_host() {
 /// Consecutive acquisitions consume replenished pristine runtimes rather than a previous page's globals.
 #[tokio::test(flavor = "current_thread")]
 async fn prepared_provider_replenishes_without_reusing_page_state() {
-    use operit_plugin_sdk::javascript::JsExecutionProvider as _;
+    use animabot_plugin_sdk::javascript::JsExecutionProvider as _;
     testJavaScriptRuntimeHost();
     register_test_runtime_storage("js-engine-tests");
     let host = Arc::new(TestPluginConfigExecutionHost::default());
@@ -5479,7 +5479,7 @@ fn last_engine_owner_destroys_runtime() {
     drop(clone);
     assert!(!alive.load(Ordering::Acquire));
     assert!(host.executeHostJavaScriptRuntimeStateTask(handle,
-        operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
+        animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
         Box::new(|_, _| Ok(Box::new(()))),
     ).is_err());
 }
@@ -5501,7 +5501,7 @@ fn catalog_initialization_failure_returns_error_without_killing_host_worker() {
     testJavaScriptRuntimeHost();
     register_test_runtime_storage("js-engine-tests");
     let host = Arc::new(TestPluginConfigExecutionHost::default());
-    let reason = "A ToolPkg package with name 'com.operit.daily_life' is already registered";
+    let reason = "A ToolPkg package with name 'com.animabot.daily_life' is already registered";
     *host.toolCatalogError.lock().unwrap() = Some(reason.into());
     let create = || super::JsEngine::new_toolpkg_execution_engine(host.clone(), ToolPkgExecutionContext {
         context_key: "duplicate-catalog-test".into(), container_package_name: "test.package".into(),
@@ -5538,7 +5538,7 @@ async fn registration_failure_result_survives_the_ordinary_text_adapter() {
 /// Provides trusted parser bytes explicitly for SDK-only tests without an application host.
 fn testComposeParserSourceProvider() -> String {
     format!("function() {{ return {}; }}", serde_json::to_string(
-        operit_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::readComposeDslParserSource()).unwrap())
+        animabot_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::readComposeDslParserSource()).unwrap())
 }
 
 /// Exercises the real SDK bootstrap in QuickJS, not a Node-only approximation of laziness.
@@ -5551,16 +5551,16 @@ fn native_compose_compiler_defers_parser_until_first_source_compilation() {
         globalThis.Function = function(...args) { parserInitializations++; return originalFunction(...args); };
     "#).unwrap();
     runtime.evaluateHostJavaScriptVoid("compose-bootstrap",
-        &operit_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::buildComposeDslCompilerDefinition(&testComposeParserSourceProvider())).unwrap();
+        &animabot_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::buildComposeDslCompilerDefinition(&testComposeParserSourceProvider())).unwrap();
     let result = runtime.evaluateHostJavaScriptString("probe-lazy-parser", r#"JSON.stringify((function() {
         var startup = parserInitializations;
-        var artifact = '// @operit-compose-artifact 4\nexports.default = ctx => ctx.UI.Text({text:"artifact"});';
-        OperitComposeCompiler.prepare(artifact, 'artifact');
+        var artifact = '// @animabot-compose-artifact 4\nexports.default = ctx => ctx.UI.Text({text:"artifact"});';
+        AnimaBotComposeCompiler.prepare(artifact, 'artifact');
         var afterArtifact = parserInitializations;
-        OperitComposeCompiler.prepare('exports.default = ctx => ctx.UI.Text({text:"source"});', 'first');
+        AnimaBotComposeCompiler.prepare('exports.default = ctx => ctx.UI.Text({text:"source"});', 'first');
         var afterSource = parserInitializations;
-        try { OperitComposeCompiler.prepare('function {', 'bad'); } catch (_) {}
-        OperitComposeCompiler.prepare('exports.default = ctx => ctx.UI.Text({text:"changed"});', 'second');
+        try { AnimaBotComposeCompiler.prepare('function {', 'bad'); } catch (_) {}
+        AnimaBotComposeCompiler.prepare('exports.default = ctx => ctx.UI.Text({text:"changed"});', 'second');
         return [startup, afterArtifact, afterSource, parserInitializations];
     })())"#).unwrap();
     assert_eq!(serde_json::from_str::<Value>(&result).unwrap(), serde_json::json!([0, 0, 1, 1]));
@@ -5570,7 +5570,7 @@ fn native_compose_compiler_defers_parser_until_first_source_compilation() {
 #[test]
 fn native_compose_parser_rejects_after_interrupted_initialization() {
     let mut runtime = testJavaScriptRuntimeHost().createHostJavaScriptRuntime().unwrap();
-    let interrupt = operit_host_api::HostJavaScriptExecutionInterrupt::unlimited();
+    let interrupt = animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited();
     let signal = interrupt.clone();
     runtime.registerHostJavaScriptFunction("__armParserInterrupt", Arc::new(move |_| {
         signal.interrupt();
@@ -5587,12 +5587,12 @@ fn native_compose_parser_rejects_after_interrupted_initialization() {
         {}
     "#, std::fs::read_to_string(sdk.join("vendor/acorn.js")).unwrap());
     let loader = std::fs::read_to_string(sdk.join("compose/Parser.js")).unwrap()
-        .replace("__OPERIT_COMPOSE_PARSER_SOURCE__", &format!("function() {{ return {}; }}", serde_json::to_string(&parser).unwrap()));
+        .replace("__ANIMABOT_COMPOSE_PARSER_SOURCE__", &format!("function() {{ return {}; }}", serde_json::to_string(&parser).unwrap()));
     runtime.evaluateHostJavaScriptVoid("lazy-parser", &loader).unwrap();
     runtime.interruptController().replace(vec![interrupt]);
-    assert!(runtime.evaluateHostJavaScriptVoid("interrupted-parse", "__operitAcorn.parse('let value = 1;', {ecmaVersion:2022});").is_err());
+    assert!(runtime.evaluateHostJavaScriptVoid("interrupted-parse", "__animabotAcorn.parse('let value = 1;', {ecmaVersion:2022});").is_err());
     runtime.interruptController().replace(Vec::new());
-    assert!(runtime.evaluateHostJavaScriptVoid("rejected-parse", "__operitAcorn.parse('let value = 1;', {ecmaVersion:2022});").is_err());
+    assert!(runtime.evaluateHostJavaScriptVoid("rejected-parse", "__animabotAcorn.parse('let value = 1;', {ecmaVersion:2022});").is_err());
     assert_eq!(runtime.evaluateHostJavaScriptString("one-parser-attempt", "String(parserAttempts)").unwrap(), "1");
     assert_eq!(runtime.evaluateHostJavaScriptString("no-parser-global-leak", "[typeof exports, typeof module, typeof acorn].join(',')").unwrap(), "undefined,undefined,undefined");
 }
@@ -5603,8 +5603,8 @@ fn native_bootstrap_libraries_preserve_globals_and_initialize_once() {
     let mut state = newTestJsEngineState(None);
     let output = state.evalJavaScriptString(r#"
         var libraryReads = [];
-        var originalLibrarySource = __operitNativeReadBootstrapLibrary;
-        __operitNativeReadBootstrapLibrary = function(name) {
+        var originalLibrarySource = __animabotNativeReadBootstrapLibrary;
+        __animabotNativeReadBootstrapLibrary = function(name) {
             libraryReads.push(name);
             return originalLibrarySource(name);
         };
@@ -5661,10 +5661,10 @@ async fn register_wechat_bot_toolpkg_main() {
     collect_message_insert_text_resources(&dist, &dist, &mut resources);
     let mut params = testParams();
     for (key, value) in [
-        ("toolPkgId", "com.operit.wechat_bot"),
-        ("__operit_registration_config_scope", "device"),
-        ("__operit_ui_package_name", "com.operit.wechat_bot"),
-        ("__operit_script_screen", "dist/main.js"),
+        ("toolPkgId", "com.animabot.wechat_bot"),
+        ("__animabot_registration_config_scope", "device"),
+        ("__animabot_ui_package_name", "com.animabot.wechat_bot"),
+        ("__animabot_script_screen", "dist/main.js"),
     ] {
         params.insert(key.into(), Value::String(value.into()));
     }
@@ -5685,7 +5685,7 @@ async fn register_wechat_bot_toolpkg_main() {
 #[ignore = "Run explicitly to measure native bootstrap bytecode reuse"]
 fn native_bootstrap_bytecode_probe() {
     use crate::javascript::JsLibraries::{buildEagerLibraryProbeSource, buildLazyLibraryBootstrapScript};
-    use operit_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::buildComposeDslContextBridgeDefinition;
+    use animabot_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::buildComposeDslContextBridgeDefinition;
     let host = NativeHostJavaScriptRuntimeHost::new();
     let source = crate::javascript::JsLibraries::buildRuntimeBootstrapScript();
     let eager_libraries = buildEagerLibraryProbeSource();
@@ -5705,7 +5705,7 @@ fn native_bootstrap_bytecode_probe() {
             let mut runtime = host.createHostJavaScriptRuntime().unwrap();
             let start = Instant::now();
             if name == "shared-bytecode" { runtime.evaluateHostJavaScriptBootstrap(source).unwrap(); }
-            else { runtime.evaluateHostJavaScriptVoid("operit.bootstrap.js", script).unwrap(); }
+            else { runtime.evaluateHostJavaScriptVoid("animabot.bootstrap.js", script).unwrap(); }
             let elapsed = start.elapsed().as_secs_f64() * 1000.0;
             if index >= 2 { samples.push(elapsed); }
             if index == 0 && name == "shared-bytecode" {
@@ -5727,11 +5727,11 @@ fn native_bootstrap_bytecode_probe() {
 
 /// Compares only compiler ownership in otherwise identical fresh production page engines.
 #[tokio::test(flavor = "current_thread")]
-#[ignore = "Set OPERIT_DSL_PROBE_SCRIPT to measure an explicit script without reading user state"]
+#[ignore = "Set ANIMABOT_DSL_PROBE_SCRIPT to measure an explicit script without reading user state"]
 async fn native_compose_page_load_probe() {
-    let path = std::env::var("OPERIT_DSL_PROBE_SCRIPT").expect("Explicit DSL probe script required");
+    let path = std::env::var("ANIMABOT_DSL_PROBE_SCRIPT").expect("Explicit DSL probe script required");
     let source = std::fs::read_to_string(path).unwrap();
-    let isolated_compiler = operit_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::buildComposeDslCompilerDefinition(&testComposeParserSourceProvider());
+    let isolated_compiler = animabot_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::buildComposeDslCompilerDefinition(&testComposeParserSourceProvider());
     let mut samples = Vec::new();
     for index in 0..14 {
         for mode in ["page-compiler", "shared-compiler"] {
@@ -5740,15 +5740,15 @@ async fn native_compose_page_load_probe() {
             let engine = super::JsEngine::new_toolpkg_registration_engine().unwrap();
             let bootstrap_ms = bootstrap.elapsed().as_secs_f64() * 1000.0;
             let setup = format!("exports.install = function() {{ {} return true; }};", if mode == "page-compiler" {
-                format!("{isolated_compiler}\n__operitNativePrepareComposeModule = function(source, identity) {{ return OperitComposeCompiler.prepare(source, identity); }};")
+                format!("{isolated_compiler}\n__animabotNativePrepareComposeModule = function(source, identity) {{ return AnimaBotComposeCompiler.prepare(source, identity); }};")
             } else { String::new() });
             let options = BTreeMap::from([
                 ("executionContextKey".into(), Value::String("compiler-comparison".into())),
-                ("__operit_package_lang".into(), Value::String("en".into())),
+                ("__animabot_package_lang".into(), Value::String("en".into())),
                 ("theme".into(), serde_json::json!({"brightness":"dark", "colors":{"primary":"#ff102030"}})),
             ]);
             engine.execute_script_function(&setup, "install", &options, &BTreeMap::new(), None, false, None).await.unwrap();
-            let updates = Arc::new(Mutex::new(Vec::<operit_host_api::HostJavaScriptValue>::new()));
+            let updates = Arc::new(Mutex::new(Vec::<animabot_host_api::HostJavaScriptValue>::new()));
             let sink = updates.clone();
             let started = Instant::now();
             let result = engine.execute_compose_dsl_script_stream_async(
@@ -5758,7 +5758,7 @@ async fn native_compose_page_load_probe() {
             let render_ms = started.elapsed().as_secs_f64() * 1000.0;
             assert_eq!(result, Some(Value::Null));
             let nodes: usize = updates.lock().unwrap().iter().map(|event| {
-                let operit_host_api::HostJavaScriptValue::Buffer(bytes) = event else { panic!("Expected Compose buffer") };
+                let animabot_host_api::HostJavaScriptValue::Buffer(bytes) = event else { panic!("Expected Compose buffer") };
                 ToolPkgComposeDslProtocol::ComposeBuffer::new(bytes).unwrap().transaction().unwrap().instances.len()
             }).sum();
             assert!(nodes > 0, "Page must publish a real retained tree");
@@ -5798,7 +5798,7 @@ async fn device_tools_cross_native_bridge_without_leaking_target_into_parameters
     ensure_test_runtime_root();
     let engine = newTestJsEngine(Arc::new(TestPluginConfigExecutionHost::default()));
     let mut params = testParams();
-    params.insert("__operit_toolpkg_api_version".into(), Value::String("2.0.0".into()));
+    params.insert("__animabot_toolpkg_api_version".into(), Value::String("2.0.0".into()));
     let output = engine.execute_script_function(
         r#"exports.run = async function() {
             return await Promise.all([
@@ -5868,10 +5868,10 @@ async fn implemented_toolpkg_reverse_stream_uses_native_transport_and_actual_con
         exports.run=async function(){
             async function* input(){yield 2;yield 3;}
             await ExampleService.consume('remote',input());
-            const id=await __operitInvokeToolPkgRouteLocal({op:'pushOpen',methodName:'ExampleService.consume',bindingKey:'local',arguments:['local',null],inputIndex:1});
-            await __operitInvokeToolPkgRouteLocal({op:'pushItem',id,value:4});
-            await __operitInvokeToolPkgRouteLocal({op:'pushItem',id,value:5});
-            await __operitInvokeToolPkgRouteLocal({op:'pushClose',id});
+            const id=await __animabotInvokeToolPkgRouteLocal({op:'pushOpen',methodName:'ExampleService.consume',bindingKey:'local',arguments:['local',null],inputIndex:1});
+            await __animabotInvokeToolPkgRouteLocal({op:'pushItem',id,value:4});
+            await __animabotInvokeToolPkgRouteLocal({op:'pushItem',id,value:5});
+            await __animabotInvokeToolPkgRouteLocal({op:'pushClose',id});
             return await ExampleService.read('local',0);
         };
     "#);
@@ -5896,9 +5896,9 @@ async fn collector_owned_execution_has_no_wall_deadline_and_cancels_cleanly() {
         _=tokio::time::sleep(Duration::from_millis(120))=>{},
     }
     let output=engine.worker.runtimeHost.executeHostJavaScriptRuntimeStateAsyncTask(
-        engine.worker.stateHandle, operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),Box::new(|state,_|Box::pin(async move {
+        engine.worker.stateHandle, animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),Box::new(|state,_|Box::pin(async move {
             let state=state.downcast_mut::<JsEngineState>().unwrap();
-            Ok(Box::new(state.pendingScriptExecutions.len()==1 && state.pendingScriptExecutions.values().all(|pending|pending.context.interrupt.deadlineMillis().is_none())) as operit_host_api::HostJavaScriptRuntimeStateOutput)
+            Ok(Box::new(state.pendingScriptExecutions.len()==1 && state.pendingScriptExecutions.values().all(|pending|pending.context.interrupt.deadlineMillis().is_none())) as animabot_host_api::HostJavaScriptRuntimeStateOutput)
         })),
     ).await.unwrap();assert!(*output.downcast::<bool>().unwrap());
     drop(waiting);
@@ -5914,41 +5914,41 @@ async fn collector_owned_execution_has_no_wall_deadline_and_cancels_cleanly() {
 fn host_notification_queue_preserves_affinity_and_order() {
     let host = NativeHostJavaScriptRuntimeHost::new();
     let (owner_sender, owner_receiver) = std::sync::mpsc::channel();
-    let handle = host.createHostJavaScriptRuntimeState("notification-test", operit_host_api::HostJavaScriptRuntimeStateKind::Execution, Box::new(move || {
+    let handle = host.createHostJavaScriptRuntimeState("notification-test", animabot_host_api::HostJavaScriptRuntimeStateKind::Execution, Box::new(move || {
         owner_sender.send(std::thread::current().id()).unwrap();
         Ok(Box::new(Vec::<usize>::new()))
     })).unwrap();
     let owner = owner_receiver.recv_timeout(Duration::from_secs(5)).unwrap();
     let (started_sender, started_receiver) = std::sync::mpsc::channel();
     let (release_sender, release_receiver) = std::sync::mpsc::channel();
-    host.enqueueHostJavaScriptRuntimeStateTask(handle, operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(), Box::new(move |state, _| Box::pin(async move {
+    host.enqueueHostJavaScriptRuntimeStateTask(handle, animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(), Box::new(move |state, _| Box::pin(async move {
         assert_eq!(std::thread::current().id(), owner);
         started_sender.send(()).unwrap();
         release_receiver.recv_timeout(Duration::from_secs(5)).unwrap();
         state.downcast_mut::<Vec<usize>>().unwrap().push(1);
-        Ok(Box::new(()) as operit_host_api::HostJavaScriptRuntimeStateOutput)
+        Ok(Box::new(()) as animabot_host_api::HostJavaScriptRuntimeStateOutput)
     }))).unwrap();
     started_receiver.recv_timeout(Duration::from_secs(5)).unwrap();
-    host.enqueueHostJavaScriptRuntimeStateTask(handle, operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(), Box::new(move |state, _| Box::pin(async move {
+    host.enqueueHostJavaScriptRuntimeStateTask(handle, animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(), Box::new(move |state, _| Box::pin(async move {
         assert_eq!(std::thread::current().id(), owner);
         state.downcast_mut::<Vec<usize>>().unwrap().push(2);
-        Ok(Box::new(()) as operit_host_api::HostJavaScriptRuntimeStateOutput)
+        Ok(Box::new(()) as animabot_host_api::HostJavaScriptRuntimeStateOutput)
     }))).unwrap();
     release_sender.send(()).unwrap();
-    let result = host.executeHostJavaScriptRuntimeStateTask(handle, operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(), Box::new(move |state, _| {
+    let result = host.executeHostJavaScriptRuntimeStateTask(handle, animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(), Box::new(move |state, _| {
         assert_eq!(std::thread::current().id(), owner);
         Ok(Box::new(state.downcast_ref::<Vec<usize>>().unwrap().clone()))
     })).unwrap();
     assert_eq!(*result.downcast::<Vec<usize>>().unwrap(), [1, 2]);
     host.destroyHostJavaScriptRuntimeState(handle).unwrap();
-    assert!(host.enqueueHostJavaScriptRuntimeStateTask(handle, operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(), Box::new(|_, _| Box::pin(async { Ok(Box::new(()) as operit_host_api::HostJavaScriptRuntimeStateOutput) }))).is_err());
+    assert!(host.enqueueHostJavaScriptRuntimeStateTask(handle, animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(), Box::new(|_, _| Box::pin(async { Ok(Box::new(()) as animabot_host_api::HostJavaScriptRuntimeStateOutput) }))).is_err());
 }
 
 
 /// Completes an owner-lifetime call when its Host discards the queued start before execution.
 #[tokio::test(flavor = "current_thread")]
 async fn discarded_queued_start_finishes_without_a_wall_deadline() {
-    use operit_host_api::{
+    use animabot_host_api::{
         HostJavaScriptRuntime, HostJavaScriptRuntimeStateFactory,
         HostJavaScriptRuntimeStateHandle, HostJavaScriptRuntimeStateTask,
         HostJavaScriptRuntimeStateOutput, HostJavaScriptRuntimeStateAsyncTask,
@@ -5963,20 +5963,20 @@ async fn discarded_queued_start_finishes_without_a_wall_deadline() {
             self.0.createHostJavaScriptRuntime()
         }
         /// Keeps state creation on the real native Host.
-        fn createHostJavaScriptRuntimeState(&self, name: &str, kind: operit_host_api::HostJavaScriptRuntimeStateKind, factory: HostJavaScriptRuntimeStateFactory) -> HostResult<HostJavaScriptRuntimeStateHandle> {
+        fn createHostJavaScriptRuntimeState(&self, name: &str, kind: animabot_host_api::HostJavaScriptRuntimeStateKind, factory: HostJavaScriptRuntimeStateFactory) -> HostResult<HostJavaScriptRuntimeStateHandle> {
             self.0.createHostJavaScriptRuntimeState(name, kind, factory)
         }
         /// Preserves synchronous lifecycle operations on the existing state.
-        fn executeHostJavaScriptRuntimeStateTask(&self, handle: HostJavaScriptRuntimeStateHandle, timeout: operit_host_api::HostJavaScriptExecutionInterrupt, task: HostJavaScriptRuntimeStateTask) -> HostResult<HostJavaScriptRuntimeStateOutput> {
+        fn executeHostJavaScriptRuntimeStateTask(&self, handle: HostJavaScriptRuntimeStateHandle, timeout: animabot_host_api::HostJavaScriptExecutionInterrupt, task: HostJavaScriptRuntimeStateTask) -> HostResult<HostJavaScriptRuntimeStateOutput> {
             self.0.executeHostJavaScriptRuntimeStateTask(handle, timeout, task)
         }
         /// Models destruction after admission but before the owner runs the queued start.
-        fn enqueueHostJavaScriptRuntimeStateTask(&self, _: HostJavaScriptRuntimeStateHandle, _: operit_host_api::HostJavaScriptExecutionInterrupt, task: HostJavaScriptRuntimeStateAsyncTask) -> HostResult<()> {
+        fn enqueueHostJavaScriptRuntimeStateTask(&self, _: HostJavaScriptRuntimeStateHandle, _: animabot_host_api::HostJavaScriptExecutionInterrupt, task: HostJavaScriptRuntimeStateAsyncTask) -> HostResult<()> {
             drop(task);
             Ok(())
         }
         /// Preserves real cancellation and cleanup operations.
-        fn executeHostJavaScriptRuntimeStateAsyncTask(&self, handle: HostJavaScriptRuntimeStateHandle, timeout: operit_host_api::HostJavaScriptExecutionInterrupt, task: HostJavaScriptRuntimeStateAsyncTask) -> HostJavaScriptRuntimeStateOutputFuture {
+        fn executeHostJavaScriptRuntimeStateAsyncTask(&self, handle: HostJavaScriptRuntimeStateHandle, timeout: animabot_host_api::HostJavaScriptExecutionInterrupt, task: HostJavaScriptRuntimeStateAsyncTask) -> HostJavaScriptRuntimeStateOutputFuture {
             self.0.executeHostJavaScriptRuntimeStateAsyncTask(handle, timeout, task)
         }
         /// Releases the same native state during cleanup.
@@ -6119,11 +6119,11 @@ async fn environment_owner_is_bound_to_the_engine_across_async_callbacks() {
         .insert("TOKEN".into(), "package-token".into());
     let mut params = testParams();
     params.insert(
-        "__operit_package_name".into(),
+        "__animabot_package_name".into(),
         Value::String("wrong-owner".into()),
     );
     let result = engine.execute_script_function(
-    "exports.main = async function() { await Promise.resolve(); var value = getEnv('TOKEN'); __operitNativeSetEnv(String(globalThis.__operitCurrentCallId), 'UPDATED', value); return value; };",
+    "exports.main = async function() { await Promise.resolve(); var value = getEnv('TOKEN'); __animabotNativeSetEnv(String(globalThis.__animabotCurrentCallId), 'UPDATED', value); return value; };",
     "main", &params, &BTreeMap::new(), None, true, None,
 ).await;
     assert_eq!(
@@ -6133,7 +6133,7 @@ async fn environment_owner_is_bound_to_the_engine_across_async_callbacks() {
     let owners = host.environmentOwners.lock().unwrap();
     assert_eq!(owners.len(), 2);
     assert!(owners.iter().all(|owner| owner
-        == &operit_plugin_sdk::javascript::JsEnvironmentOwner::Package("test.package".into())));
+        == &animabot_plugin_sdk::javascript::JsEnvironmentOwner::Package("test.package".into())));
 }
 
 /// Registration environment calls carry the explicit scope before an installation record exists.
@@ -6145,15 +6145,15 @@ async fn registration_environment_uses_the_native_owner_and_scope() {
         let mut params = testParams();
         params.insert("toolPkgId".into(), Value::String("first_import".into()));
         params.insert(
-            "__operit_registration_config_scope".into(),
+            "__animabot_registration_config_scope".into(),
             Value::String(scope.as_str().into()),
         );
         params.insert(
-            "__operit_registration_environment_names".into(),
+            "__animabot_registration_environment_names".into(),
             serde_json::json!(["TOKEN"]),
         );
         let capture = engine.execute_toolpkg_main_registration_function_with_text_resources(
-        "const value = getEnv('TOKEN'); exports.registerToolPkg = function() { __operitNativeSetEnv(String(globalThis.__operitCurrentCallId), 'TOKEN', 'registered'); ToolPkg.registerNavigationEntry({id: 'environment', surface: 'toolbox', value: value}); return true; };",
+        "const value = getEnv('TOKEN'); exports.registerToolPkg = function() { __animabotNativeSetEnv(String(globalThis.__animabotCurrentCallId), 'TOKEN', 'registered'); ToolPkg.registerNavigationEntry({id: 'environment', surface: 'toolbox', value: value}); return true; };",
         "registerToolPkg", &params, None,
     ).await.expect("registration environment access");
         let entry: Value = serde_json::from_str(&capture.navigationEntries[0]).unwrap();
@@ -6161,7 +6161,7 @@ async fn registration_environment_uses_the_native_owner_and_scope() {
         let owners = host.environmentOwners.lock().unwrap();
         assert_eq!(owners.len(), 3);
         assert!(owners.iter().all(|owner| owner
-            == &operit_plugin_sdk::javascript::JsEnvironmentOwner::Registration {
+            == &animabot_plugin_sdk::javascript::JsEnvironmentOwner::Registration {
                 id: "first_import".into(),
                 scope
             }));
@@ -6178,7 +6178,7 @@ async fn wasm_instances_retain_state_and_transfer_binary_memory() {
     ));
     let engine = newTestJsEngine(host.clone());
     let mut params = testParams();
-    params.insert("__operit_ui_package_name".into(), serde_json::json!("test.package"));
+    params.insert("__animabot_ui_package_name".into(), serde_json::json!("test.package"));
     let script = r#"
         exports.probe = async function() {
             const next = await ToolPkg.wasm.call('state', 'next');
@@ -6225,8 +6225,8 @@ async fn wasm_usearch_indexes_searches_deletes_and_restores_real_vectors() {
     ));
     let engine = newTestJsEngine(host.clone());
     let mut params = testParams();
-    params.insert("__operit_ui_package_name".into(), serde_json::json!("test.package"));
-    for (parameter, variable, default) in [("count", "OPERIT_USEARCH_COUNT", 2000), ("dimensions", "OPERIT_USEARCH_DIMENSIONS", 128), ("queries", "OPERIT_USEARCH_QUERIES", 20)] {
+    params.insert("__animabot_ui_package_name".into(), serde_json::json!("test.package"));
+    for (parameter, variable, default) in [("count", "ANIMABOT_USEARCH_COUNT", 2000), ("dimensions", "ANIMABOT_USEARCH_DIMENSIONS", 128), ("queries", "ANIMABOT_USEARCH_QUERIES", 20)] {
         let value = std::env::var(variable).ok().map(|value| value.parse::<u32>().unwrap()).unwrap_or(default);
         params.insert(parameter.into(), serde_json::json!(value));
     }
@@ -6256,7 +6256,7 @@ async fn v1_android_shell_uses_native_system_terminal_and_cleans_up() {
             api_version: version.into(), text_resource_host: Arc::new(StaticToolPkgTextResourceHost { resources:BTreeMap::new() }),
         }).unwrap();
         let mut params = testParams();
-        params.insert("__operit_package_state".into(), Value::String("android".into()));
+        params.insert("__animabot_package_state".into(), Value::String("android".into()));
         let script = r#"
             exports.run = async function() {
                 var receipt = await Tools.System.shell('dumpsys usagestats');
@@ -6316,16 +6316,16 @@ async fn v1_shared_preferences_use_existing_environment_host() {
         assert_eq!(expect_js_output(wrote, "v1 preference config write"), "true");
         engine.destroy();
         assert_eq!(host.environment.lock().unwrap().len(), 1);
-        assert!(host.environment.lock().unwrap().keys().all(|key| key.starts_with("__OPERIT_V1_PREFS_")));
+        assert!(host.environment.lock().unwrap().keys().all(|key| key.starts_with("__ANIMABOT_V1_PREFS_")));
         let engine = make_engine();
         let fallback = "exports.bridge_status = function() { var p=Java.getApplicationContext().getSharedPreferences('toolpkg_messenger',0); return {global_enabled:p.getBoolean('bridge_enabled',false),bridge_count:JSON.parse(p.getString('bridges_json','[]')).length}; };";
-        let source = std::env::var("OPERIT_MARKET_MESSENGER_CORE").ok().map(|path| std::fs::read_to_string(path).unwrap()).unwrap_or_else(|| fallback.into());
+        let source = std::env::var("ANIMABOT_MARKET_MESSENGER_CORE").ok().map(|path| std::fs::read_to_string(path).unwrap()).unwrap_or_else(|| fallback.into());
         let read = engine.execute_script_function(&source, "bridge_status", &testParams(), &BTreeMap::new(), None, true, None).await;
         let read: Value = serde_json::from_str(&expect_js_output(read, "reopened v1 preference config")).unwrap();
         assert_eq!(read["global_enabled"], true);
         assert_eq!(read["bridge_count"], 1);
         assert!(host.environmentOwners.lock().unwrap().iter().all(|owner| owner ==
-            &operit_plugin_sdk::javascript::JsEnvironmentOwner::Package("com.raineiris.messenger".into())));
+            &animabot_plugin_sdk::javascript::JsEnvironmentOwner::Package("com.raineiris.messenger".into())));
         engine.destroy();
     }
 }

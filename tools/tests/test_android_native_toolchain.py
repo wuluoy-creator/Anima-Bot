@@ -17,14 +17,14 @@ class AndroidNativeToolchainTests(unittest.TestCase):
     def test_cargo_uses_sdk_cmake_and_ninja(self):
         """Require CMake and Ninja from one explicit SDK package in Cargo's environment."""
         gradle = (REPO_ROOT / "apps/flutter/app/android/app/build.gradle.kts").read_text()
-        self.assertIn('val operitCmakeBin = android.sdkDirectory.resolve("cmake/3.22.1/bin")', gradle)
-        cargo = gradle.split('tasks.register<Exec>("cargoBuildOperitFlutterBridge', 1)[1]
+        self.assertIn('val animabotCmakeBin = android.sdkDirectory.resolve("cmake/3.22.1/bin")', gradle)
+        cargo = gradle.split('tasks.register<Exec>("cargoBuildAnimaBotFlutterBridge', 1)[1]
         self.assertIn(
-            'environment("CMAKE", operitCmakeBin.resolve("cmake${if (operitIsWindows) ".exe" else ""}").absolutePath)',
+            'environment("CMAKE", animabotCmakeBin.resolve("cmake${if (animabotIsWindows) ".exe" else ""}").absolutePath)',
             cargo,
         )
         self.assertIn(
-            'environment("PATH", "${operitCmakeBin.absolutePath}${File.pathSeparator}${System.getenv("PATH")}")',
+            'environment("PATH", "${animabotCmakeBin.absolutePath}${File.pathSeparator}${System.getenv("PATH")}")',
             cargo,
         )
         self.assertIn('environment("CMAKE_GENERATOR_$ccEnvTarget", "Ninja")', cargo)
@@ -45,18 +45,18 @@ class AndroidNativeToolchainTests(unittest.TestCase):
 
     def test_native_cmake_work_directory_is_short_and_cargo_isolated(self):
         """Shorten native builds without relocating Cargo's packaged shared libraries."""
-        build = (REPO_ROOT / "hosts/common/operit-host-local-inference/build.rs").read_text()
+        build = (REPO_ROOT / "hosts/common/animabot-host-local-inference/build.rs").read_text()
         self.assertIn('std::hash::Hash::hash(&out_dir, &mut build_id)', build)
         self.assertIn('config.out_dir(', build)
         self.assertIn('.join("target/local-llm")', build)
         self.assertIn('std::hash::Hasher::finish(&build_id)', build)
-        self.assertIn('config.define("OPERIT_LOCAL_LLM_RUNTIME_DIR", profile_dir)', build)
+        self.assertIn('config.define("ANIMABOT_LOCAL_LLM_RUNTIME_DIR", profile_dir)', build)
         self.assertIn('let path = profile_dir.join(&file)', build)
 
     @unittest.skipUnless(shutil.which("rustc"), "Rust is required for the build-path probe")
     def test_rust_build_path_is_stable_and_isolates_cargo_configurations(self):
         """Execute the production path-selection code without building inference engines."""
-        build = (REPO_ROOT / "hosts/common/operit-host-local-inference/build.rs").read_text()
+        build = (REPO_ROOT / "hosts/common/animabot-host-local-inference/build.rs").read_text()
         selection = build.split('let mut build_id =', 1)[1].split('let profile_dir =', 1)[0]
         probe = '''
 use std::path::{Path, PathBuf};
@@ -73,21 +73,21 @@ fn main() {
     println!("{}", config.output.display());
 }
 '''
-        with tempfile.TemporaryDirectory(prefix="operit native path ") as temporary:
+        with tempfile.TemporaryDirectory(prefix="animabot native path ") as temporary:
             source = Path(temporary) / "probe.rs"
             binary = Path(temporary) / ("probe.exe" if os.name == "nt" else "probe")
             source.write_text(probe)
             subprocess.run(["rustc", "--edition=2021", str(source), "-o", str(binary)],
                            check=True, capture_output=True, text=True)
             env = dict(os.environ, CARGO_MANIFEST_DIR=str(
-                REPO_ROOT / "hosts/common/operit-host-local-inference"))
-            base = REPO_ROOT / "apps/flutter/native/operit-flutter-bridge/target"
+                REPO_ROOT / "hosts/common/animabot-host-local-inference"))
+            base = REPO_ROOT / "apps/flutter/native/animabot-flutter-bridge/target"
             configurations = [
-                base / "aarch64-linux-android/debug/build/operit-local-models-1111/out",
-                base / "aarch64-linux-android/release/build/operit-local-models-1111/out",
-                base / "x86_64-linux-android/debug/build/operit-local-models-1111/out",
-                base / "aarch64-linux-android/debug/build/operit-local-models-2222/out",
-                REPO_ROOT / "other-worktree/target/debug/build/operit-local-models-1111/out",
+                base / "aarch64-linux-android/debug/build/animabot-local-models-1111/out",
+                base / "aarch64-linux-android/release/build/animabot-local-models-1111/out",
+                base / "x86_64-linux-android/debug/build/animabot-local-models-1111/out",
+                base / "aarch64-linux-android/debug/build/animabot-local-models-2222/out",
+                REPO_ROOT / "other-worktree/target/debug/build/animabot-local-models-1111/out",
             ]
             results = []
             for out_dir in configurations + configurations[:1]:

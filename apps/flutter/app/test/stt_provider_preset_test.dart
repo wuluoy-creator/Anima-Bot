@@ -3,16 +3,16 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/tts/TtsSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/tts/TtsSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Exercises creation of a file-only speech recognition preset through settings.
 void main() {
@@ -173,7 +173,7 @@ Future<ValueNotifier<bool>> _pumpSection(
   final visible = ValueNotifier<bool>(true);
   addTearDown(visible.dispose);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -197,7 +197,7 @@ Future<ValueNotifier<bool>> _pumpSection(
   return visible;
 }
 
-class _SttPresetBridge extends OperitRuntimeBridge {
+class _SttPresetBridge extends AnimaBotRuntimeBridge {
   final methods = <String>[];
   core.SttConfig? saved;
   Completer<void>? saveCompletion;

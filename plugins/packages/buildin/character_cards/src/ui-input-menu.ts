@@ -62,7 +62,7 @@ export function renderChatInputMenu(ctx: ComposeDslContext): ComposeNode {
         const defaultOption = resolved.options.find(candidate => candidate.avatar.type === "resource");
         const unboundAvatar = option === null
           ? defaultOption?.avatar.type === "resource" && defaultOption.avatar.path !== null
-            ? defaultOption.avatar.path : await ToolPkg.readResource("character_default_avatar", "operit-avatar.png")
+            ? defaultOption.avatar.path : await ToolPkg.readResource("character_default_avatar", "animabot-avatar.png")
           : null;
         if (unboundAvatar !== null && unboundAvatar.trim() === "") return;
         assertOwner(); setState({ data: resolved, unboundAvatar, error: "" });

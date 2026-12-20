@@ -57,7 +57,7 @@ mod tests {
 
     /// Verifies legacy locale objects resolve Chinese and English values.
     #[test]
-    fn parses_operit1_locale_object() {
+    fn parses_legacy_v1_locale_object() {
         let text: LocalizedText =
             serde_json::from_str(r#"{"zh":"每日生活","en":"Daily Life"}"#).unwrap();
         assert_eq!(text.resolve(false), "每日生活");

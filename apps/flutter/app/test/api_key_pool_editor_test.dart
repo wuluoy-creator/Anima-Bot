@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/model/ApiKeyPoolEditor.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/model/ApiKeyPoolEditor.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Builds an imported entry with usage history that editing must preserve.
 core.ApiKeyInfo _entry(String id) => core.ApiKeyInfo(
@@ -178,7 +178,7 @@ class _HarnessState extends State<_Harness> {
 
   /// Hosts the production account widget with localization and form validation.
   @override
-  Widget build(BuildContext context) => OperitTheme(
+  Widget build(BuildContext context) => AnimaBotTheme(
     initialThemePreferenceSnapshot:
         UserPreferencesManager.defaultThemePreferenceSnapshot,
     initialThemeIsReady: false,

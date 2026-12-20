@@ -5,7 +5,7 @@ use serde_json::{json, Map, Value};
 use uuid::Uuid;
 
 use crate::tools::mcp_runtime::plugins::MCPBridge::{MCPBridge, ServiceInfo};
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 
 pub struct MCPBridgeClient {
     context: HostManager,

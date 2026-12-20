@@ -647,11 +647,11 @@ mod serde_struct_field_tests {
     /// Keeps manually serialized binary buffers available to generated calls and streams.
     #[test]
     fn shared_binary_buffers_cross_link_without_derive_annotations() {
-        let file = syn::parse_file("use operit_link::CoreBuffer;").unwrap();
+        let file = syn::parse_file("use animabot_link::CoreBuffer;").unwrap();
         let resolver = TypeResolver::from_file(
             &file, "example", "example", HashSet::new(), HashSet::new(), TypeRegistry::default(),
         );
-        for ty in ["CoreBuffer", "operit_link::CoreBuffer", "Option<operit_link::CoreBuffer>"] {
+        for ty in ["CoreBuffer", "animabot_link::CoreBuffer", "Option<animabot_link::CoreBuffer>"] {
             assert!(is_supported_arg_type(ty, &resolver), "argument {ty}");
             assert!(is_supported_return_type(ty, &resolver), "return {ty}");
         }
@@ -912,7 +912,7 @@ pub fn is_supported_arg_type(ty: &str, resolver: &TypeResolver) -> bool {
     }
     if is_primitive_link_value_type(ty)
         || ty == "serde_json::Value"
-        || matches!(ty, "CoreBuffer" | "operit_link::CoreBuffer")
+        || matches!(ty, "CoreBuffer" | "animabot_link::CoreBuffer")
         || is_deserializable_named_value_type(ty, resolver)
         || is_tuple_arg_type(ty, resolver)
     {
@@ -954,7 +954,7 @@ pub fn is_supported_return_type(ty: &str, resolver: &TypeResolver) -> bool {
     }
     if is_primitive_link_value_type(ty)
         || ty == "serde_json::Value"
-        || matches!(ty, "CoreBuffer" | "operit_link::CoreBuffer")
+        || matches!(ty, "CoreBuffer" | "animabot_link::CoreBuffer")
         || is_serializable_named_value_type(ty, resolver)
         || is_tuple_value_type(ty, resolver)
     {

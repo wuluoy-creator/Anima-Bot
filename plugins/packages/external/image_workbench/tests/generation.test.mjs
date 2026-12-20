@@ -21,7 +21,7 @@ for (const [provider, responses] of [
     assert.equal(output.data.kind, 'image');
     assert.equal(output.data.assets.length, 1);
     assert.equal(io.writes.length, 1);
-    assert.match(output.data.assets[0].uri, new RegExp(`^/operitapp/data/plugin_data/space/com.operit.image_workbench/generations/${provider}/`));
+    assert.match(output.data.assets[0].uri, new RegExp(`^/animabot/data/plugin_data/space/com.animabot.image_workbench/generations/${provider}/`));
     assert.deepEqual(JSON.parse([...io.files.values()][0]), output.data);
     assert.equal(output.data.markdown, `![生成的图片](${io.writes[0].path})`);
     assert.ok(!JSON.stringify(output).includes('-secret'));

@@ -1,11 +1,11 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../theme/OperitGlassSurface.dart';
-import '../../../../theme/OperitTheme.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../theme/AnimaBotGlassSurface.dart';
+import '../../../../theme/AnimaBotTheme.dart';
 import '../../../../main/layout/SidebarDockController.dart';
 import 'WorkspaceLayoutMetrics.dart';
 import 'WorkspaceTabModels.dart';
@@ -262,7 +262,7 @@ class _TermuxWorkspaceTabStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final transparentSurface =
-        OperitTheme.of(
+        AnimaBotTheme.of(
           context,
         ).themePreferenceSnapshot.surfaceStyleFor(ThemeSurfaceRegion.panel) !=
         ThemeSurfaceStyle.normal;
@@ -275,9 +275,9 @@ class _TermuxWorkspaceTabStrip extends StatelessWidget {
     final tabBorderColor = transparentSurface
         ? colorScheme.outlineVariant.withValues(alpha: 0.34)
         : colorScheme.outlineVariant.withValues(alpha: 0.72);
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: backgroundColor,
-      layer: OperitGlassSurfaceLayer.panel,
+      layer: AnimaBotGlassSurfaceLayer.panel,
       transparentAlpha: 0.03,
       borderRadius: BorderRadius.zero,
       clip: false,
@@ -422,7 +422,7 @@ class _TermuxWorkspaceTabButton extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                         height: 1.0,
                         letterSpacing: 0,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         color: textColor,
                       ),
                     ),
@@ -520,8 +520,8 @@ class _WorkspaceTabButton extends StatelessWidget {
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: contentColor,
                     fontWeight: selected
-                        ? OperitFontWeight.bold
-                        : OperitFontWeight.medium,
+                        ? AnimaBotFontWeight.bold
+                        : AnimaBotFontWeight.medium,
                     fontSize: 11.5,
                   ),
                 ),

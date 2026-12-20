@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:operit2/ui/features/chat/voice_input/ChatVoiceInputSession.dart';
+import 'package:animabot/ui/features/chat/voice_input/ChatVoiceInputSession.dart';
 
 /// Creates a voice session that stays idle because nothing drives it.
 ChatVoiceInputSession createIdleVoiceInputSession() => ChatVoiceInputSession(

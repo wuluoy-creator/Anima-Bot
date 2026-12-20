@@ -37,7 +37,7 @@ class CliSession:
         self.lines = queue.Queue()
         self.process = subprocess.Popen([
             str(binary), "cli", "--json", "link", "session", "tcp", "--bind", "127.0.0.1:0",
-        ], env=dict(os.environ, OPERIT_CLI_CONFIG_DIR=str(config), OPERIT_CLI_SECRET_STORE="file"),
+        ], env=dict(os.environ, ANIMABOT_CLI_CONFIG_DIR=str(config), ANIMABOT_CLI_SECRET_STORE="file"),
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.stderr,
             text=True, encoding="utf-8")
         threading.Thread(target=self.read_stdout, daemon=True).start()
@@ -231,24 +231,24 @@ def main():
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--scenario", choices=("wait", "lifecycle"), default="lifecycle", help="Select the explicit integration scenario; lifecycle includes follow-up, interruption and closure")
     args = parser.parse_args()
-    root = Path(tempfile.mkdtemp(prefix="operit-subagents-goal-cli-"))
+    root = Path(tempfile.mkdtemp(prefix="animabot-subagents-goal-cli-"))
     print("Diagnostics:", root, flush=True)
     cli = None
     fixture = ModelFixture(root)
     try:
         cli = CliSession(args.binary.resolve(), root, fixture.failures)
         package = repo / "plugins/packages/external/subagents/dist/subagents.toolpkg"
-        assert cli.core("plugin", "import", str(package))["result"]["packageName"] == "com.operit.subagents"
-        cli.core("plugin", "enable", "com.operit.subagents")
-        plugin = cli.core("plugin", "show", "com.operit.subagents")
+        assert cli.core("plugin", "import", str(package))["result"]["packageName"] == "com.animabot.subagents"
+        cli.core("plugin", "enable", "com.animabot.subagents")
+        plugin = cli.core("plugin", "show", "com.animabot.subagents")
         assert plugin["enabled"] and plugin["sourceType"] == "EXTERNAL", plugin
         assert plugin["subpackages"][0]["toolCount"] == 5
-        cli.core("plugin", "enable", "com.operit.goal_mode_bundle")
+        cli.core("plugin", "enable", "com.animabot.goal_mode_bundle")
         runtimes = cli.command("call", "application.packageManager", "getEnabledToolPkgContainerRuntimes", "{}")
         slots = {runtime["packageName"]: runtime["chatComposerSlots"] for runtime in runtimes
-                 if runtime["packageName"] in ("com.operit.subagents", "com.operit.goal_mode_bundle")}
+                 if runtime["packageName"] in ("com.animabot.subagents", "com.animabot.goal_mode_bundle")}
         assert len(slots) == 2 and all(len(value) == 1 and value[0]["slot"] == "above_input" for value in slots.values()), slots
-        assert slots["com.operit.goal_mode_bundle"][0]["order"] < slots["com.operit.subagents"][0]["order"]
+        assert slots["com.animabot.goal_mode_bundle"][0]["order"] < slots["com.animabot.subagents"][0]["order"]
         (root / "composer-slots.json").write_text(json.dumps(slots, indent=2), encoding="utf-8")
         cli.core("package", "use", "subagents")
         cli.core("approval", "full")

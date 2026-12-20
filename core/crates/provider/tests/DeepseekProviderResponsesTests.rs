@@ -5,22 +5,22 @@ use super::DeepseekResponsesPayloadAdapter;
 use crate::chat::llmprovider::AIService::SendMessageRequest;
 use crate::chat::llmprovider::OpenAIResponsesProvider::OpenAIResponsesPayloadAdapter;
 use crate::chat::llmprovider::ThinkingDialect::RequestThinking;
-use operit_model::ModelThinking::ModelThinkingSpec;
+use animabot_model::ModelThinking::ModelThinkingSpec;
 use crate::chat::llmprovider::ProviderMediaTestSupport::test_runtime_context;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::ToolPrompt;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::ToolPrompt;
 
 /// Both tool protocols replay typed thinking in DeepSeek's required field without parsing prose.
 #[test]
 fn chat_reasoning_replays_with_native_and_xml_tools() {
-    use operit_model::MessagePart::MessagePart;
+    use animabot_model::MessagePart::MessagePart;
     let reasoning = "reasoning <think>literal</think> 中文";
     let prose = "<think>ordinary prose</think>";
     let parts = vec![
         MessagePart::thinking("thinking".into(), 0, reasoning.into()),
         MessagePart::markdown("text".into(), 1, prose.into()),
         MessagePart { sequence: 2, ..MessagePart::nativeToolCall("call".into(), "call-id".into(), "read_file".into(),
-            operit_model::MessagePartData::ToolCallArguments::from_provider(json!({"path":"a"})).unwrap()) },
+            animabot_model::MessagePartData::ToolCallArguments::from_provider(json!({"path":"a"})).unwrap()) },
         MessagePart::toolResult("result".into(), 3, Some("call-id".into()), "read_file".into(), "success".into(), "file".into()),
     ];
     for native in [false, true] {
@@ -50,7 +50,7 @@ fn chat_reasoning_replays_with_native_and_xml_tools() {
 fn parallel_results_are_contiguous_in_chat_requests() {
     use crate::chat::llmprovider::ProviderMediaTestSupport::send_request;
     use crate::chat::llmprovider::ProviderResponse::{prepare_history, validate_history};
-    use operit_model::MessagePart::MessagePart;
+    use animabot_model::MessagePart::MessagePart;
 
     let provider = DeepseekProvider::new(
         "https://fixture.invalid/chat/completions".into(), String::new().into(), "test".into(),
@@ -105,11 +105,11 @@ fn paused_deepseek_reads_active_parent_usage() {
 }
 
 /// Builds a continuation directly from ordered semantic events.
-fn continuation(events: Vec<operit_model::AiResponseStream::AiResponseEvent>, id: &str) -> Value {
-    use operit_model::MessagePart::MessagePart;
+fn continuation(events: Vec<animabot_model::AiResponseStream::AiResponseEvent>, id: &str) -> Value {
+    use animabot_model::MessagePart::MessagePart;
     use crate::chat::llmprovider::StructuredToolCallBridge::StructuredToolCallBridge;
     let mut parts = crate::chat::llmprovider::ProviderResponse::response_parts(events);
-    parts.push(MessagePart::nativeToolCall("call".into(), id.into(), "list_files".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(json!({"path":"/workspace"})).unwrap()));
+    parts.push(MessagePart::nativeToolCall("call".into(), id.into(), "list_files".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(json!({"path":"/workspace"})).unwrap()));
     parts.push(MessagePart::toolResult("result".into(), 9, Some(id.into()), "list_files".into(), "success".into(), "workspace result".into()));
     let history = [PromptTurn::from_parts(PromptTurnKind::ASSISTANT, parts)];
     let messages = StructuredToolCallBridge::buildResponsesMessages(
@@ -152,7 +152,7 @@ fn commentary_replays_as_reasoning_text() {
 /// Search metadata cannot consume or reinterpret independently typed thinking or literal prose.
 #[test]
 fn web_search_metadata_does_not_remove_thinking_content() {
-    use operit_model::AiResponseStream::AiResponseEvent;
+    use animabot_model::AiResponseStream::AiResponseEvent;
     let body = continuation(vec![AiResponseEvent::thinking("raw thinking"), AiResponseEvent::text("<think>visible</think>"), OpenAIResponsesPayloadAdapter::create_output_item_metadata_tag(&json!({"type":"web_search_call","id":"search"})).unwrap().unwrap()], "call-id");
     assert_eq!(body["input"][0], json!({"type":"reasoning","content":[{"type":"reasoning_text","text":"raw thinking"}]}));
     assert_eq!(body["input"][1]["type"], "web_search_call");
@@ -163,7 +163,7 @@ fn web_search_metadata_does_not_remove_thinking_content() {
 #[test]
 fn responses_xml_tool_history_keeps_reasoning_separate() {
     use crate::chat::llmprovider::ProviderMediaTestSupport::send_request;
-    use operit_model::MessagePart::MessagePart;
+    use animabot_model::MessagePart::MessagePart;
     let provider = DeepseekProvider::new(
         "https://fixture.invalid/responses".into(), String::new().into(), "test".into(),
         "DEEPSEEK".into(), Vec::new(), false, false, false, Vec::new(), false, test_runtime_context(),
@@ -189,7 +189,7 @@ fn responses_xml_tool_history_keeps_reasoning_separate() {
 fn responses_replay_each_turn_once_with_default_settings() {
     use crate::chat::llmprovider::ProviderMediaTestSupport::send_request;
     use crate::chat::llmprovider::ProviderResponse::response_parts;
-    use operit_model::AiResponseStream::AiResponseEvent;
+    use animabot_model::AiResponseStream::AiResponseEvent;
     let item = json!({"type":"reasoning","id":"rs_1","content":[{"type":"reasoning_text","text":"first"}]});
     let parsed = DeepseekResponsesPayloadAdapter::parse_non_streaming_response(&json!({"output":[
         item, {"type":"web_search_call","id":"ws_1"},
@@ -226,8 +226,8 @@ fn responses_replay_each_turn_once_with_default_settings() {
 async fn tool_round_estimates_use_only_the_selected_protocol_input() {
     use crate::chat::llmprovider::AIService::AIService;
     use crate::chat::llmprovider::ProviderMediaTestSupport::send_request;
-    use operit_model::MessagePart::MessagePart;
-    use operit_util::ChatUtils::ChatUtils;
+    use animabot_model::MessagePart::MessagePart;
+    use animabot_util::ChatUtils::ChatUtils;
 
     let mut history = vec![PromptTurn::new(PromptTurnKind::USER, "inspect")];
     for index in 0..20 {
@@ -267,7 +267,7 @@ async fn tool_round_estimates_use_only_the_selected_protocol_input() {
             let mut replay = send_request(noisy.clone());
             replay.available_tools = tools.clone();
             assert_eq!(provider.create_request_body(&replay).unwrap(), expected);
-            assert!(!expected.to_string().contains("operit_provider_data"));
+            assert!(!expected.to_string().contains("animabot_provider_data"));
             assert_eq!(provider.input_token_count(), 0);
             if native {
                 let declarations = ChatUtils::estimate_token_count(&expected["tools"].to_string());

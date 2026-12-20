@@ -1,5 +1,5 @@
 /// Validates immutable host theme snapshots and delivers changes.
-var OperitComposeTheme = function () {
+var AnimaBotComposeTheme = function () {
   function makeColorToken(name, alpha) {
     var token = { __colorToken: name, alpha: alpha };
     // Methods are local helpers, not enumerable UI data or mounted callbacks.
@@ -38,11 +38,11 @@ var OperitComposeTheme = function () {
     }
     if (options.theme !== undefined) themeSnapshot = readThemeSnapshot(options.theme);
     /** Delivers host theme changes through the existing UI action lifecycle. */
-    runtime.actions.set("__operit_theme_changed", async function (value) {
+    runtime.actions.set("__animabot_theme_changed", async function (value) {
       var next = readThemeSnapshot(value);
       if (JSON.stringify(next) === JSON.stringify(themeSnapshot)) return;
       themeSnapshot = next;
-      OperitComposeReactive.invalidateRoot(runtime.ctx);
+      AnimaBotComposeReactive.invalidateRoot(runtime.ctx);
       for (var listener of Array.from(themeListeners)) await listener(next);
     });
     return {

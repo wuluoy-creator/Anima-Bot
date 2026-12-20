@@ -76,7 +76,7 @@ class WindowsBashTests(unittest.TestCase):
                     bash.prepare_windows_bash(root / "package", arch)
                 bash.verify_bash_runtime(target)
                 self.assertEqual((target / "usr/share/licenses/bash/COPYING").read_bytes(), b"usr/share/licenses/bash/COPYING")
-                self.assertIn(digest, (target / "operit-bundle.json").read_text())
+                self.assertIn(digest, (target / "animabot-bundle.json").read_text())
 
     def test_missing_transitive_dll_is_rejected(self):
         """Fail packaging rather than silently ship a shell with unresolved MSYS imports."""

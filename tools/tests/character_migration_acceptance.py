@@ -15,7 +15,7 @@ from urllib.parse import quote
 from uuid import UUID
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-PLUGIN = "com.operit.character_cards"
+PLUGIN = "com.animabot.character_cards"
 
 
 def read_json(path: Path):
@@ -63,8 +63,8 @@ def copy_encryption_secret(destination: Path):
                                  ctypes.POINTER(ctypes.POINTER(Credential))]
     library.CredReadW.restype = wintypes.BOOL
     library.CredFree.argtypes = [ctypes.c_void_p]
-    key = "operit.preferences.encryption_key.v1"
-    if not library.CredReadW("Operit2:" + key, 1, 0, ctypes.byref(pointer)):
+    key = "animabot.preferences.encryption_key.v1"
+    if not library.CredReadW("Anima-Bot:" + key, 1, 0, ctypes.byref(pointer)):
         raise ctypes.WinError(ctypes.get_last_error())
     try:
         content = ctypes.string_at(pointer.contents.blob, pointer.contents.size)
@@ -104,7 +104,7 @@ def prepare(recovery: Path, root: Path):
     workspace_source = source.parents[2] / "workspaces" / "identities" / identity
     shutil.copytree(workspace_source, root / "workspaces" / "identities" / identity)
     assert inventory(runtime) == baseline, "Acceptance copy differs from its restored source"
-    before = core_snapshot(runtime / "data/database/operit2.sqlite")
+    before = core_snapshot(runtime / "data/database/animabot.sqlite")
     assert before["version"] == 27, "This acceptance requires the restored v27 input"
     write_json(root / "source-inventory.json", baseline)
     write_json(root / "core-before.json", before)
@@ -123,10 +123,10 @@ def prepare(recovery: Path, root: Path):
 
 def run_production(root: Path, phase: int):
     """Execute native startup and genuine plugin commands without starting remote peer services."""
-    environment = dict(os.environ, RUSTFLAGS="-Awarnings", OPERIT_CLI_CONFIG_DIR=str(root / "config"),
-        APPDATA=str(root / "appdata"), OPERIT_CLI_SECRET_STORE="file",
-        OPERIT_MIGRATION_ACCEPTANCE_ROOT=str(root),
-        OPERIT_MIGRATION_ACCEPTANCE_REPORT=f"commands-{phase}.json")
+    environment = dict(os.environ, RUSTFLAGS="-Awarnings", ANIMABOT_CLI_CONFIG_DIR=str(root / "config"),
+        APPDATA=str(root / "appdata"), ANIMABOT_CLI_SECRET_STORE="file",
+        ANIMABOT_MIGRATION_ACCEPTANCE_ROOT=str(root),
+        ANIMABOT_MIGRATION_ACCEPTANCE_REPORT=f"commands-{phase}.json")
     command = ["cargo", "test", "--offline", "--manifest-path", "apps/cli/Cargo.toml",
         "restored_profile_migration_acceptance", "--", "--ignored", "--nocapture", "--test-threads=1"]
     print("RUNNING: current production startup and plugin reads, phase", phase, flush=True)
@@ -168,7 +168,7 @@ def verify_migration(root: Path) -> dict:
     expected = read_json(root / "expected-records.json")
     restored = read_json(root / "restoration-report.json")
     before = read_json(root / "core-before.json")
-    after = core_snapshot(runtime / "data/database/operit2.sqlite")
+    after = core_snapshot(runtime / "data/database/animabot.sqlite")
     assert after["version"] == 28, "Core SQLite schema was not upgraded"
     for table, rows in before["tables"].items():
         migrated = after["tables"][table]
@@ -178,7 +178,7 @@ def verify_migration(root: Path) -> dict:
             assert {k: current[k] for k in original if k not in retired} == {
                 k: v for k, v in original.items() if k not in retired}, "Core content changed: " + table
             assert not retired.intersection(current), "Legacy Core role columns remain"
-    with readonly(runtime / "data/database/operit2.sqlite") as database:
+    with readonly(runtime / "data/database/animabot.sqlite") as database:
         assert database.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
         assert not database.execute("PRAGMA foreign_key_check").fetchall()
         assert not database.execute("SELECT 1 FROM sync_sql_operations WHERE domain='chat' AND schemaVersion!=8").fetchall()
@@ -190,11 +190,11 @@ def verify_migration(root: Path) -> dict:
                    for file in plugin.glob("*.preferences.json")}
     metadata = preferences["meta"]
     state = metadata["state"]
-    assert metadata["__operit_preferences_schema_version"] == 1
+    assert metadata["__animabot_preferences_schema_version"] == 1
     assert state["version"] == 1 and state["migrationStatus"] == "complete"
     assert "legacyImportPending" not in state and "plan" not in preferences["migration"]
-    assert metadata["import_operit2-v27"]["complete"] is True
-    assert metadata["import_operit2-v27:themes"]["complete"] is True
+    assert metadata["import_animabot-v27"]["complete"] is True
+    assert metadata["import_animabot-v27:themes"]["complete"] is True
     cards = [v for k, v in preferences["cards"].items() if k.startswith("record_")]
     assert len(cards) == len(expected["cards"])
     identities = {}
@@ -242,7 +242,7 @@ def verify_migration(root: Path) -> dict:
     with readonly(plugin / "memory.sqlite") as database:
         assert database.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
         assert not database.execute("PRAGMA foreign_key_check").fetchall()
-        for collection, key, value in database.execute("SELECT collection,key,value FROM _operit_values ORDER BY collection,key"):
+        for collection, key, value in database.execute("SELECT collection,key,value FROM _animabot_values ORDER BY collection,key"):
             collections.setdefault(collection, {})[key] = json.loads(value)
     assert len(collections["owners"]) == len(expected["owners"])
     counts = {name: 0 for name in ["memories", "links", "chunks", "candidates", "embeddings"]}

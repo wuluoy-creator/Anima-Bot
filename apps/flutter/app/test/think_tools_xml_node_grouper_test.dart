@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRendererState.dart';
-import 'package:operit2/ui/features/chat/components/part/ThinkToolsXmlNodeGrouper.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolDisplayComponents.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolCallResultMergeRender.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRendererState.dart';
+import 'package:animabot/ui/features/chat/components/part/ThinkToolsXmlNodeGrouper.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolDisplayComponents.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolCallResultMergeRender.dart';
 
 void main() {
   testWidgets('collapsed tool groups never prepare their detail bodies', (

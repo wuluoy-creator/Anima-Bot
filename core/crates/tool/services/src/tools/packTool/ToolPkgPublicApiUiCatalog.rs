@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
 use serde::{Deserialize, Serialize};
 
 /// Identifies one enabled package that actually registered the requested public API.
@@ -106,7 +106,7 @@ pub(super) fn discover_public_api_owners(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook;
+    use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook;
 
     /// Creates only pure catalog metadata using the SDK's actual registration record type.
     fn runtime(package: &str, api: &str) -> ToolPkgContainerRuntime {

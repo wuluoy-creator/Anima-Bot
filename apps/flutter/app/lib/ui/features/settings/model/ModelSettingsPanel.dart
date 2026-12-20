@@ -5,13 +5,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/link/CoreLinkProtocol.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/components/CommonNetworkErrorView.dart';
 import '../../../common/ApiErrorText.dart';
 import '../../../common/ThinkingLevelText.dart';
@@ -2956,8 +2956,8 @@ class _SliderOptionItem extends StatelessWidget {
             curve: Curves.easeInOut,
             style: textTheme.labelMedium!.copyWith(
               fontWeight: selected
-                  ? OperitFontWeight.bold
-                  : OperitFontWeight.medium,
+                  ? AnimaBotFontWeight.bold
+                  : AnimaBotFontWeight.medium,
               color: selected
                   ? colorScheme.onPrimaryContainer
                   : colorScheme.onSurfaceVariant,
@@ -3199,7 +3199,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.titleMedium?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                   ),
@@ -3353,7 +3353,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                                       color: allFilteredSelected
                                           ? colorScheme.error
                                           : colorScheme.primary,
-                                      fontWeight: OperitFontWeight.bold,
+                                      fontWeight: AnimaBotFontWeight.bold,
                                     ),
                                   ),
                                 ],
@@ -3433,7 +3433,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                       ),
                     ),
                   ),
@@ -3540,7 +3540,7 @@ class _AvailableModelItemCard extends StatelessWidget {
                           listedName: model.listed?.name,
                         ),
                         style: textTheme.bodyMedium?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                           color: selected
                               ? colorScheme.primary
                               : colorScheme.onSurface,
@@ -3570,7 +3570,7 @@ class _AvailableModelItemCard extends StatelessWidget {
                                 contextLengthText,
                                 style: textTheme.labelSmall?.copyWith(
                                   color: colorScheme.primary,
-                                  fontWeight: OperitFontWeight.bold,
+                                  fontWeight: AnimaBotFontWeight.bold,
                                   fontSize: 11,
                                 ),
                               ),
@@ -3927,7 +3927,7 @@ class _ProviderCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(fontWeight: OperitFontWeight.bold),
+                                ?.copyWith(fontWeight: AnimaBotFontWeight.bold),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -4006,7 +4006,7 @@ class _ProviderInfoBadge extends StatelessWidget {
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: colorScheme.onSurfaceVariant,
-          fontWeight: OperitFontWeight.bold,
+          fontWeight: AnimaBotFontWeight.bold,
         ),
       ),
     );
@@ -4060,7 +4060,7 @@ class _ProviderHeaderCapsule extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
           ),
@@ -4156,7 +4156,7 @@ class _CapsuleActionButton extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: foregroundColor,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),
@@ -5314,7 +5314,7 @@ class _ModelListToolbar extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final labelStyle = theme.textTheme.labelLarge?.copyWith(
-      fontWeight: OperitFontWeight.bold,
+      fontWeight: AnimaBotFontWeight.bold,
       fontSize: 12.5,
       color: colorScheme.onSurfaceVariant,
     );
@@ -5551,7 +5551,7 @@ class _DialogToastState extends State<_DialogToast> {
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onInverseSurface,
                               fontSize: 12.5,
-                              fontWeight: OperitFontWeight.medium,
+                              fontWeight: AnimaBotFontWeight.medium,
                             ),
                           ),
                         ),
@@ -5989,7 +5989,7 @@ class _ProviderModelTile extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: OperitFontWeight.bold,
+                                fontWeight: AnimaBotFontWeight.bold,
                                 color: colorScheme.onSurface,
                               ),
                             ),
@@ -6478,7 +6478,7 @@ class _TestResultBubbleState extends State<_TestResultBubble> {
                         title,
                         style: theme.textTheme.labelLarge?.copyWith(
                           fontSize: 12.5,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                           color: colorScheme.onSurface,
                         ),
                       ),
@@ -7454,7 +7454,7 @@ class _SettingsRowLabel extends StatelessWidget {
       style: theme.textTheme.labelMedium?.copyWith(
         fontSize: 12,
         height: 16 / 12,
-        fontWeight: OperitFontWeight.bold,
+        fontWeight: AnimaBotFontWeight.bold,
         color: theme.colorScheme.onSurfaceVariant,
       ),
     );
@@ -7645,7 +7645,7 @@ class _ModelThinkingControl extends StatelessWidget {
                   minimumSize: const Size(0, 28),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   textStyle: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 child: Text(l10n.settingsModelThinkingDescribe),
@@ -7809,8 +7809,8 @@ class _ThinkingSegment extends StatelessWidget {
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontSize: 11.5,
                       fontWeight: selected
-                          ? OperitFontWeight.bold
-                          : OperitFontWeight.medium,
+                          ? AnimaBotFontWeight.bold
+                          : AnimaBotFontWeight.medium,
                       color: color,
                     ),
                   ),
@@ -7895,8 +7895,8 @@ class _ThinkingLevelPill extends StatelessWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: 11.5,
                   fontWeight: selected
-                      ? OperitFontWeight.bold
-                      : OperitFontWeight.medium,
+                      ? AnimaBotFontWeight.bold
+                      : AnimaBotFontWeight.medium,
                   color: textColor,
                 ),
               ),
@@ -8217,8 +8217,8 @@ class _ThinkingKindOption extends StatelessWidget {
                 label,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: selected
-                      ? OperitFontWeight.bold
-                      : OperitFontWeight.regular,
+                      ? AnimaBotFontWeight.bold
+                      : AnimaBotFontWeight.regular,
                 ),
               ),
             ),
@@ -8348,8 +8348,8 @@ class _CapabilityToggleChip extends StatelessWidget {
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontSize: 12,
                         fontWeight: checked
-                            ? OperitFontWeight.bold
-                            : OperitFontWeight.medium,
+                            ? AnimaBotFontWeight.bold
+                            : AnimaBotFontWeight.medium,
                         color: checked
                             ? colorScheme.onSurface
                             : colorScheme.onSurfaceVariant,
@@ -8411,7 +8411,7 @@ class _ModernNumberField extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       style: theme.textTheme.bodyMedium?.copyWith(
-        fontWeight: OperitFontWeight.bold,
+        fontWeight: AnimaBotFontWeight.bold,
         fontSize: 12.5,
         height: 18 / 12.5,
         color: colorScheme.onSurface,
@@ -8432,7 +8432,7 @@ class _ModernNumberField extends StatelessWidget {
         suffixText: suffix,
         suffixStyle: theme.textTheme.labelSmall?.copyWith(
           color: colorScheme.onSurfaceVariant,
-          fontWeight: OperitFontWeight.bold,
+          fontWeight: AnimaBotFontWeight.bold,
           fontSize: 10.5,
         ),
         enabledBorder: idle,
@@ -8493,7 +8493,7 @@ class _TestModelPillButton extends StatelessWidget {
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                   color: colorScheme.primary,
                   fontSize: 11,
                 ),
@@ -8669,7 +8669,7 @@ class _CapabilityCapsule extends StatelessWidget {
           label,
           style: theme.textTheme.labelSmall?.copyWith(
             fontSize: 10,
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
             color: textColor,
             height: 1.2,
           ),
@@ -8760,7 +8760,7 @@ class _FunctionMappingGroupsState extends State<_FunctionMappingGroups> {
                   ),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),
@@ -8820,7 +8820,7 @@ class _FunctionMappingGroupsState extends State<_FunctionMappingGroups> {
                     ),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   if (customAdvancedCount > 0) ...<Widget>[
@@ -8843,7 +8843,7 @@ class _FunctionMappingGroupsState extends State<_FunctionMappingGroups> {
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: colorScheme.primary,
                           fontSize: 10,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -8946,7 +8946,7 @@ class _FunctionMappingRow extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(fontWeight: OperitFontWeight.bold),
+                                  ?.copyWith(fontWeight: AnimaBotFontWeight.bold),
                             ),
                           ),
                           if (followsChat) ...<Widget>[
@@ -9043,7 +9043,7 @@ class _FollowChatBadge extends StatelessWidget {
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: colorScheme.primary,
               fontSize: 10,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
         ],
@@ -9311,7 +9311,7 @@ class _FollowChatQuickOption extends StatelessWidget {
                     Text(
                       l10n.settingsModelFunctionFollowChat,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -9371,7 +9371,7 @@ class _FunctionModelGroupHeader extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
           ),

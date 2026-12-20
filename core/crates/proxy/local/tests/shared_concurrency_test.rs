@@ -4,29 +4,29 @@ use std::time::Duration;
 
 static SHARED_CONCURRENCY_TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{
     BrowserSessionCommand, BrowserSessionCommandResult, BrowserSessionHost, BrowserSessionInfo,
     BrowserSessionSnapshot, HostResult, HostRuntimeTaskSchedulerHost, HostSecretStore,
     RuntimeSqliteConnection, RuntimeSqliteHost, RuntimeStorageEntry, RuntimeStorageHost,
 };
-use operit_host_native_common::{
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost,
     PosixFileSystemHost,
 };
-use operit_link::{
+use animabot_link::{
     fromCoreValue, toCoreValue, CoreCallRequest, CoreEvent, CoreEventKind, CoreEventStream,
     CoreLinkSharedClient, CoreStream, CoreStreamSource, CoreValue, CoreWatchRequest,
     CORE_STREAM_TARGET,
 };
-use operit_model::ChatMessage::ChatMessage;
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::services::RuntimeHostInteractionService::{
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::services::RuntimeHostInteractionService::{
     requestOwnerBrowserSessionAsync, RuntimeHostInteractionBrowserSessionPayload,
 };
-use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
-use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
+use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
+use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
 
 use serde_json::{json, Value};
 
@@ -57,7 +57,7 @@ impl RuntimeStorageHost for TestRuntimeStorageHost {
     }
 
     /// Delegates durability to the real storage host without rewriting the file.
-    fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+    fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
         self.inner.flushFile(path)
     }
 
@@ -87,7 +87,7 @@ impl RuntimeStorageHost for TestRuntimeStorageHost {
     }
 
     /// Atomically publishes one complete in-memory test entry.
-    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         self.writeBytes(path, content)
     }
 
@@ -242,7 +242,7 @@ fn register_test_runtime_roots() -> Arc<TestRuntimeStorageHost> {
     static NEXT_ROOT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let id = NEXT_ROOT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let root = std::env::temp_dir().join(format!(
-        "operit-proxy-local-shared-concurrency-{}-{id}",
+        "animabot-proxy-local-shared-concurrency-{}-{id}",
         std::process::id()
     ));
     let runtime_root = root.join(RUNTIME_ROOT_DIR_PATH);
@@ -256,7 +256,7 @@ fn register_test_runtime_roots() -> Arc<TestRuntimeStorageHost> {
 /// Loads the real configuration provider required by chat creation in stream tests.
 fn proxy_with_loaded_packages(mut hosts: HostManager) -> LocalCoreProxy {
     ui_resource_tests::configure_package_hosts(&mut hosts);
-    let app = OperitApplication::newWithContext(hosts.clone());
+    let app = AnimaBotApplication::newWithContext(hosts.clone());
     let packages = app.packageManager();
     let mut manager = packages.lock().unwrap();
     manager.loadAvailablePackages();
@@ -324,8 +324,8 @@ async fn receive_proxy_test_event(stream: &mut CoreEventStream) -> CoreEvent {
 async fn generated_proxy_blob_presence_preserves_batch_results() {
     let _test_guard = SHARED_CONCURRENCY_TEST_LOCK.lock().await;
     tokio::task::LocalSet::new().run_until(async {
-        use operit_store::RuntimeFileSyncStore::{RuntimeFileSyncReference, RuntimeFileSyncStore};
-        use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+        use animabot_store::RuntimeFileSyncStore::{RuntimeFileSyncReference, RuntimeFileSyncStore};
+        use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 
         let storage = register_test_runtime_roots();
         let store = RuntimeFileSyncStore::new(storage.clone(), RUNTIME_SYNC_DIR_PATH);
@@ -340,7 +340,7 @@ async fn generated_proxy_blob_presence_preserves_batch_results() {
         hosts.hostSecretStore = Some(Arc::new(TestSecretStore::default()));
         hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
         hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-        let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(hosts));
+        let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(hosts));
 
         let response = CoreLinkSharedClient::call(&proxy, CoreCallRequest::new(
             "blob-presence", "core/application", "syncBlobExists",
@@ -375,7 +375,7 @@ async fn generated_proxy_blob_presence_preserves_batch_results() {
 async fn reset_transactions_preserves_plugin_definitions_and_replay() {
     let _guard = SHARED_CONCURRENCY_TEST_LOCK.lock().await;
     tokio::task::LocalSet::new().run_until(async {
-        use operit_store::{PluginStorage::{self, PluginStorageSession}, SyncOperationStore::SyncClock};
+        use animabot_store::{PluginStorage::{self, PluginStorageSession}, SyncOperationStore::SyncClock};
         let peer = register_test_runtime_roots();
         let storage = register_test_runtime_roots();
         let mut hosts = HostManager::withFileSystemHost(Arc::new(PosixFileSystemHost::new()));
@@ -384,7 +384,7 @@ async fn reset_transactions_preserves_plugin_definitions_and_replay() {
         hosts.hostSecretStore = Some(Arc::new(TestSecretStore::default()));
         hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
         hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-        let app = OperitApplication::newWithContext(hosts);
+        let app = AnimaBotApplication::newWithContext(hosts);
         let session = PluginStorageSession::default();
         let call = |request: Value| {
             serde_json::to_value(session.request(storage.clone(), storage.clone(),
@@ -420,7 +420,7 @@ async fn reset_transactions_preserves_plugin_definitions_and_replay() {
             let exported = PluginStorage::operationsSince(storage.clone(), &SyncClock::empty(), &[], 100).unwrap();
             assert_eq!(exported.len(), captured.len());
             for operation in &exported {
-                let initialization = operit_store::Transaction::compaction::Initialization::decode(operation).unwrap().unwrap();
+                let initialization = animabot_store::Transaction::compaction::Initialization::decode(operation).unwrap().unwrap();
                 let (_, data, definition) = captured.iter().find(|(path,_,_)|path == &initialization.data.owner.path).unwrap();
                 assert_eq!(&initialization.data, data);
                 assert_eq!(initialization.definition.as_ref(), Some(definition));
@@ -440,7 +440,7 @@ async fn reset_transactions_preserves_plugin_definitions_and_replay() {
 async fn skipped_file_states_recover_without_structured_initialization() {
     let _guard = SHARED_CONCURRENCY_TEST_LOCK.lock().await;
     tokio::task::LocalSet::new().run_until(async {
-        use operit_store::{RuntimeFileSyncStore::RuntimeFileSyncStore, SyncOperationStore::SyncOperationStore};
+        use animabot_store::{RuntimeFileSyncStore::RuntimeFileSyncStore, SyncOperationStore::SyncOperationStore};
         let source = register_test_runtime_roots();
         let path = "workspaces/project/recovery.txt";
         let files = RuntimeFileSyncStore::new(source.clone(), "runtime/sync");
@@ -462,7 +462,7 @@ async fn skipped_file_states_recover_without_structured_initialization() {
         hosts.hostSecretStore = Some(Arc::new(TestSecretStore::default()));
         hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
         hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-        let app = OperitApplication::newWithContext(hosts);
+        let app = AnimaBotApplication::newWithContext(hosts);
         let clock = app.syncClock().unwrap();
         assert_eq!(clock["pending"], 2);
         assert_eq!(clock["pendingBlobs"].as_array().unwrap().len(), 1);
@@ -502,7 +502,7 @@ async fn preferences_watch_bypasses_unrelated_resolved_holder() {
                 Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
             host_manager.hostRuntimeTaskSchedulerHost =
                 Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-            let application = OperitApplication::newWithContext(host_manager);
+            let application = AnimaBotApplication::newWithContext(host_manager);
             let holder = application.chatRuntimeHolder.clone();
             let proxy = LocalCoreProxy::new(application);
             let _holderGuard = holder.lock().await;
@@ -548,7 +548,7 @@ async fn shared_core_accepts_nested_owner_response() {
                 Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
             host_manager.hostRuntimeTaskSchedulerHost =
                 Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-            let proxy = Arc::new(LocalCoreProxy::new(OperitApplication::newWithContext(
+            let proxy = Arc::new(LocalCoreProxy::new(AnimaBotApplication::newWithContext(
                 host_manager,
             )));
             let runtime_host_interaction_service_id =
@@ -677,7 +677,7 @@ async fn generated_proxy_chat_messages_flow_opens_local_flow() {
                 Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
             host_manager.hostRuntimeTaskSchedulerHost =
                 Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-            let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(host_manager));
+            let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(host_manager));
             let chat_object_id = LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain")
                 .expect("chatRuntimeHolderMain object id must be generated");
             let mut messages_stream = CoreLinkSharedClient::watch(
@@ -744,11 +744,11 @@ async fn child_chat_creation_preserves_parent_without_cloning_history() {
 /// A persisted model choice must not prevent an empty chat from being created after its package is removed.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn chat_creation_survives_removing_its_model_provider_package() {
-    use operit_model::FunctionType::FunctionType;
-    use operit_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
-    use operit_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
-    use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
-    use operit_store::ExtensionStore::ExtensionStore;
+    use animabot_model::FunctionType::FunctionType;
+    use animabot_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
+    use animabot_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
+    use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
+    use animabot_store::ExtensionStore::ExtensionStore;
 
     let _testGuard = SHARED_CONCURRENCY_TEST_LOCK.lock().await;
     tokio::task::LocalSet::new().run_until(async {
@@ -764,7 +764,7 @@ async fn chat_creation_survives_removing_its_model_provider_package() {
         let package = "com.example.removed-provider";
         let file_name = "provider.toolpkg";
         let root = ExtensionStore::root("package", "device").unwrap();
-        operit_host_api::RuntimeStorageHost::writeBytes(&*storage, &format!("{root}/{file_name}"), b"fixture").unwrap();
+        animabot_host_api::RuntimeStorageHost::writeBytes(&*storage, &format!("{root}/{file_name}"), b"fixture").unwrap();
         packages.registerDevice("package", package, file_name, json!({
             "members": [package], "builtin": false, "enabledNames": [], "disabledNames": [],
             "subpackageStates": {}, "order": 0, "installationId": "0123456789abcdef0123456789abcdef",
@@ -1116,7 +1116,7 @@ async fn local_chat_messages_flow_update_inside_async_capture_opens_embedded_str
             message.contentStream =
                 Some(CoreStream::fromSourceWithId(stream_id.to_string(), source));
 
-            let ((), outer_attachments) = operit_link::withCoreStreamCapture(async {
+            let ((), outer_attachments) = animabot_link::withCoreStreamCapture(async {
                 {
                     let holder = proxy.chatRuntimeHolder();
                     let mut holder = holder.lock().await;
@@ -1177,7 +1177,7 @@ async fn shared_core_handles_concurrent_application_child_access() {
                 Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
             host_manager.hostRuntimeTaskSchedulerHost =
                 Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-            let proxy = Arc::new(LocalCoreProxy::new(OperitApplication::newWithContext(
+            let proxy = Arc::new(LocalCoreProxy::new(AnimaBotApplication::newWithContext(
                 host_manager,
             )));
             let package_manager_id =
@@ -1234,7 +1234,7 @@ async fn owned_package_call_releases_locks_while_registry_is_loading() {
     hosts.hostSecretStore = Some(Arc::new(TestSecretStore::default()));
     hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-    let application = OperitApplication::newWithContext(hosts);
+    let application = AnimaBotApplication::newWithContext(hosts);
     let manager = application.packageManager();
     let readiness = manager.lock().unwrap().packageRegistryReadiness();
     assert!(readiness.claim_initial_load().unwrap());
@@ -1270,7 +1270,7 @@ async fn owned_core_command_releases_application_while_registry_is_loading() {
     hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
     ui_resource_tests::configure_package_hosts(&mut hosts);
-    let application = OperitApplication::newWithContext(hosts);
+    let application = AnimaBotApplication::newWithContext(hosts);
     let readiness = application.packageManager().lock().unwrap().packageRegistryReadiness();
     assert!(readiness.claim_initial_load().unwrap());
     let proxy = LocalCoreProxy::new(application);
@@ -1279,7 +1279,7 @@ async fn owned_core_command_releases_application_while_registry_is_loading() {
         toCoreValue(json!({"args": ["--json"]})).unwrap());
     let mut pending = Box::pin(CoreLinkSharedClient::call(&proxy, request));
     assert!(tokio::time::timeout(Duration::from_millis(100), &mut pending).await.is_err());
-    let scheduler = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
+    let scheduler = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
     let stream_request = CoreWatchRequest::new("owned-command-stream", app_target,
         "runCoreCommandStream", toCoreValue(json!({"args": ["--json"]})).unwrap());
     let mut command_stream = tokio::select! {
@@ -1298,8 +1298,8 @@ async fn owned_core_command_releases_application_while_registry_is_loading() {
         _ = scheduler.waitForHostRuntimeDelay(2000) => panic!("command stream must retain the startup failure"),
     };
     assert_eq!(event.kind, CoreEventKind::Completed);
-    assert_eq!(fromCoreValue::<operit_command_core::progress::CoreCommandEvent>(event.value).unwrap(),
-        operit_command_core::progress::CoreCommandEvent::Failed { error: "core command startup error".into() });
+    assert_eq!(fromCoreValue::<animabot_command_core::progress::CoreCommandEvent>(event.value).unwrap(),
+        animabot_command_core::progress::CoreCommandEvent::Failed { error: "core command startup error".into() });
     assert!(command_stream.recv().await.is_none());
     let method = "getExtensionCatalogSnapshot";
     let response = tokio::time::timeout(Duration::from_secs(2), CoreLinkSharedClient::call(
@@ -1311,7 +1311,7 @@ async fn owned_core_command_releases_application_while_registry_is_loading() {
 /// Covers the local-proxy to annotation-route boundary used by Flutter chat pages.
 mod annotated_route_tests {
     use super::*;
-    use operit_link::{CoreCallResponse, CoreLinkError, CoreRouteRuntime, CORE_INTERNAL_TARGET};
+    use animabot_link::{CoreCallResponse, CoreLinkError, CoreRouteRuntime, CORE_INTERNAL_TARGET};
     use std::future::Future;
     use std::pin::Pin;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -1337,7 +1337,7 @@ mod annotated_route_tests {
             request: CoreCallRequest,
         ) -> Pin<Box<dyn Future<Output = CoreCallResponse>>> {
             Box::pin(async move {
-                let route = operit_node_runtime::generated_space_call_route(&request)
+                let route = animabot_node_runtime::generated_space_call_route(&request)
                     .expect("proxy calls must use the annotation route namespace");
                 assert_eq!(request.target, CORE_INTERNAL_TARGET);
                 assert_eq!(route.bindingKey(&request.args).unwrap(), "proxy-route-chat");
@@ -1353,12 +1353,12 @@ mod annotated_route_tests {
             let closed_watches = self.closed_watches.clone();
             Box::pin(async move {
                 if request.target == CORE_STREAM_TARGET {
-                    let args = operit_rslink_runtime::object_args(request.args.clone())?;
+                    let args = animabot_rslink_runtime::object_args(request.args.clone())?;
                     assert_eq!(
-                        args.get(operit_link::CORE_ROUTE_STREAM_SOURCE_METHOD_ARGUMENT),
+                        args.get(animabot_link::CORE_ROUTE_STREAM_SOURCE_METHOD_ARGUMENT),
                         Some(&CoreValue::String("chatMessagesFlow".into()))
                     );
-                    assert_eq!(args.get(operit_link::CORE_ROUTE_STREAM_SOURCE_ARGS_ARGUMENT).unwrap().clone(), toCoreValue(json!({"chatId":"proxy-route-chat", "__core_instance_id":"detached-route-slot"})).unwrap());
+                    assert_eq!(args.get(animabot_link::CORE_ROUTE_STREAM_SOURCE_ARGS_ARGUMENT).unwrap().clone(), toCoreValue(json!({"chatId":"proxy-route-chat", "__core_instance_id":"detached-route-slot"})).unwrap());
                     let (sender, stream) = CoreEventStream::channel();
                     sender
                         .send(CoreEvent {
@@ -1371,7 +1371,7 @@ mod annotated_route_tests {
                         .unwrap();
                     return Ok(stream);
                 }
-                let route = operit_node_runtime::generated_space_watch_route(&request)
+                let route = animabot_node_runtime::generated_space_watch_route(&request)
                     .expect("proxy watches must use the annotation route namespace");
                 assert_eq!(request.target, CORE_INTERNAL_TARGET);
                 assert_eq!(route.bindingKey(&request.args).unwrap(), "proxy-route-chat");
@@ -1408,8 +1408,8 @@ mod annotated_route_tests {
     impl RouteRuntimeScope {
         /// Installs the test runtime and saves the exact previous registration.
         fn new(runtime: Arc<dyn CoreRouteRuntime>) -> Self {
-            let previous = operit_link::coreRouteRuntime();
-            operit_link::installCoreRouteRuntime(runtime);
+            let previous = animabot_link::coreRouteRuntime();
+            animabot_link::installCoreRouteRuntime(runtime);
             Self(previous)
         }
     }
@@ -1418,8 +1418,8 @@ mod annotated_route_tests {
         /// Restores the registration owned by the surrounding test environment.
         fn drop(&mut self) {
             match self.0.take() {
-                Some(runtime) => operit_link::installCoreRouteRuntime(runtime),
-                None => operit_link::clearCoreRouteRuntime(),
+                Some(runtime) => animabot_link::installCoreRouteRuntime(runtime),
+                None => animabot_link::clearCoreRouteRuntime(),
             }
         }
     }
@@ -1461,7 +1461,7 @@ mod annotated_route_tests {
                     Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
                 host_manager.hostRuntimeTaskSchedulerHost =
                     Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-                let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(host_manager));
+                let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(host_manager));
                 let object_id = LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain")
                     .expect("chat proxy object must be registered");
                 assert_ne!(object_id, CORE_INTERNAL_TARGET);

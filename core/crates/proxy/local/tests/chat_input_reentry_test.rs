@@ -1,15 +1,15 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
     NativeRuntimeStorageHost, PosixFileSystemHost,
 };
-use operit_link::{toCoreValue, CoreCallRequest, CoreLinkSharedClient};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::plugins::toolpkg::{
+use animabot_link::{toCoreValue, CoreCallRequest, CoreLinkSharedClient};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::plugins::toolpkg::{
     ToolPkgChatInputHookBridge::ToolPkgChatInputHookBridge,
     ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime,
 };
@@ -19,7 +19,7 @@ use serde_json::json;
 /// A widget submit waiting for plugins must release Holder so the plugin's native send can reenter it.
 #[tokio::test(flavor = "current_thread")]
 async fn pending_widget_submit_releases_holder_and_preserves_registry_failure() {
-    let root = std::env::temp_dir().join(format!("operit-chat-input-reentry-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("animabot-chat-input-reentry-{}", std::process::id()));
     let runtime = root.join("runtime");
     let workspace = root.join("workspace");
     std::fs::create_dir_all(&runtime).unwrap();
@@ -31,7 +31,7 @@ async fn pending_widget_submit_releases_holder_and_preserves_registry_failure() 
     hosts.runtimeSqliteHost = Some(storage);
     hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-    let application = OperitApplication::newWithContext(hosts.clone());
+    let application = AnimaBotApplication::newWithContext(hosts.clone());
     ToolPkgChatInputHookBridge::register(ToolPkgBridgeRuntime::new(application.aiToolHandler(), hosts));
     let packages = application.packageManager();
     let readiness = packages.lock().unwrap().packageRegistryReadiness();

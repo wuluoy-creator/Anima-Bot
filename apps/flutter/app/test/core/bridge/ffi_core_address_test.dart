@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:ffi';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/FfiCoreAddress.dart';
+import 'package:animabot/core/bridge/FfiCoreAddress.dart';
 
 /// Verifies unsigned host addresses retain every bit through JSON and Dart FFI.
 void main() {

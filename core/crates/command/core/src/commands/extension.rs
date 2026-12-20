@@ -1,9 +1,9 @@
 use crate::output::CoreCommandOutput;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_store::ExtensionStore::{ExtensionRecord, ExtensionStore};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_store::ExtensionStore::{ExtensionRecord, ExtensionStore};
 use serde_json::{json, Value};
 
-const USAGE: &str = "usage: operit2 extension <list [package|plugin|skill|mcp] [--scope device|space|builtin]|show <kind> <id>|move <kind> <id> <device|space> --yes>";
+const USAGE: &str = "usage: animabot extension <list [package|plugin|skill|mcp] [--scope device|space|builtin]|show <kind> <id>|move <kind> <id> <device|space> --yes>";
 
 #[derive(Debug, PartialEq)]
 enum Command {
@@ -90,13 +90,13 @@ fn parse(args: &[String]) -> Result<Command, String> {
 
 /// Manages extension ownership through the same application facade used by Flutter.
 pub fn run_extension_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let command = parse(args)?;
     if command == Command::Help {
-        let lines = [USAGE, "plugin is an alias for package (ToolPkg containers and their subpackages share one scope).", "Moving to space shares content, settings and secrets with the device space.", "Moving to device removes the shared installation from the other devices.", "Changes require --yes; use --json for machine-readable output.", "Aliases: operit2 <plugin|package|skill|mcp> scope <id> [device|space --yes]"];
+        let lines = [USAGE, "plugin is an alias for package (ToolPkg containers and their subpackages share one scope).", "Moving to space shares content, settings and secrets with the device space.", "Moving to device removes the shared installation from the other devices.", "Changes require --yes; use --json for machine-readable output.", "Aliases: animabot <plugin|package|skill|mcp> scope <id> [device|space --yes]"];
         for line in lines {
             output.push_stdout_line(line);
         }
@@ -192,7 +192,7 @@ pub fn run_extension_command(
 }
 
 fn find_record(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     store: &ExtensionStore,
     kind: &str,
     id: &str,
@@ -259,7 +259,7 @@ fn summary(record: &ExtensionRecord) -> Value {
 
 /// Adds a discoverable shortcut to the existing plugin/package/skill/MCP command families.
 pub fn run_scope_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     family: &str,
     args: &[String],
     output: &mut CoreCommandOutput,
@@ -269,7 +269,7 @@ pub fn run_scope_command(
         2 | 3 => vec!["move".into(), family.into()],
         _ => {
             return Err(format!(
-                "usage: operit2 {family} scope <id> [device|space --yes]"
+                "usage: animabot {family} scope <id> [device|space --yes]"
             ))
         }
     };

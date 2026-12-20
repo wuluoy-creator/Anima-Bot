@@ -1,7 +1,7 @@
 //! Exercises actual Host-backed SQLite and record synchronization with isolated runtime roots.
-use operit_host_api::{PluginStorage::StorageRequest, RuntimeStorageHost};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::{PluginStorage::StorageRequest, RuntimeStorageHost};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     PluginStorage::{self, PluginStorageSession},
     RuntimeFileSyncStore::RuntimeFileSyncStore,
     SqliteStore::SqliteStore,
@@ -27,13 +27,13 @@ impl Fixture {
     /// Opens an isolated database under the explicitly selected registered ownership scope.
     fn withScope(device: &'static str, scope: &str) -> Self {
         let root =
-            std::env::temp_dir().join(format!("operit-plugin-storage-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-plugin-storage-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let host = Arc::new(NativeRuntimeStorageHost::new(
             root.join("runtime"),
             root.join("workspaces"),
         ));
-        let config = operit_store::ExtensionStore::ExtensionStore::dataPathForScope(
+        let config = animabot_store::ExtensionStore::ExtensionStore::dataPathForScope(
             "storage_test",
             scope,
         )
@@ -43,7 +43,7 @@ impl Fixture {
             root,
             host,
             session: PluginStorageSession::default(),
-            roots: vec![config, operit_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap()],
+            roots: vec![config, animabot_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap()],
             path,
             device,
         }
@@ -82,7 +82,7 @@ impl Fixture {
         PluginStorage::applyOperations(self.host.clone(), self.host.clone(), operations, &Default::default()).unwrap();
     }
     /// Applies the source's complete declaration and baseline through the production recovery path.
-    fn repair(&self, source: &Fixture, expected: &str, snapshot: &operit_store::Transaction::Snapshot) -> Result<bool, String> {
+    fn repair(&self, source: &Fixture, expected: &str, snapshot: &animabot_store::Transaction::Snapshot) -> Result<bool, String> {
         let definition = PluginStorage::snapshotDefinition(source.host.clone(), &source.path).unwrap();
         if !self.host.exists(&self.path).unwrap() { PluginStorage::provisionSnapshotDatabase(self.host.clone(), self.host.clone(), &self.path, definition.clone()).unwrap(); }
         PluginStorage::repairSyncedSnapshot(self.host.clone(), expected, snapshot, self.device, &definition)
@@ -101,10 +101,10 @@ fn put(key: &str, value: Value) -> Value {
 }
 
 /// Routes originals through the production lifecycle and the actual plugin SQL owner.
-fn sql_registry(fixture: &Fixture, operations: &[SyncOperation]) -> operit_store::Transaction::kernel::Registry<'static> {
-    use operit_store::Transaction::{kernel::{Participant, Registry, Source}, Snapshot};
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-        operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+fn sql_registry(fixture: &Fixture, operations: &[SyncOperation]) -> animabot_store::Transaction::kernel::Registry<'static> {
+    use animabot_store::Transaction::{kernel::{Participant, Registry, Source}, Snapshot};
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+        animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
     let mut registry = Registry {
         journal: SyncOperationStore::new(fixture.host.clone(), "runtime/sync"),
         domains: ["plugin_storage".to_owned()].into(),
@@ -162,7 +162,7 @@ fn sql_reception_uses_only_the_business_database_and_checks_redelivery() {
     assert!(errors.is_empty());
     for operation in &operations { assert!(receipt.containsSequence(&operation.originDeviceId,operation.sequence)); }
     let shared = SqliteStore::openWithHost(target.host.clone(),"runtime/sync/transactions.sqlite").unwrap();
-    for table in ["originals","_operit_compacted"] {
+    for table in ["originals","_animabot_compacted"] {
         assert_eq!(shared.queryRows(&format!("SELECT COUNT(*) FROM {table}"),vec![])
             .unwrap()[0].get::<_,i64>(0).unwrap(),0);
     }
@@ -182,7 +182,7 @@ fn sql_reception_uses_only_the_business_database_and_checks_redelivery() {
 /// A failing SQL owner runs once, preserves other commits and leaves no automatic replay work.
 #[test]
 fn sql_failure_does_not_replay_or_block_independent_owners() {
-    use operit_store::Transaction::kernel::ApplyError;
+    use animabot_store::Transaction::kernel::ApplyError;
     use std::sync::atomic::{AtomicUsize,Ordering};
     for legacy in [false,true] {
         let mut source = Fixture::new("failed-source");
@@ -279,7 +279,7 @@ fn storage_ownership_selects_replication_without_open_options() {
 #[test]
 fn plugins_share_local_databases_by_path_without_replication() {
     let mut f = Fixture::new("first");
-    let local = operit_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap();
+    let local = animabot_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap();
     f.path = format!("{local}/cache.sqlite");
     let handle = f.open("objects");
     f.call(json!({"op":"commit","handle":handle,"mutations":[put("cached",json!(1))]})).unwrap();
@@ -289,15 +289,15 @@ fn plugins_share_local_databases_by_path_without_replication() {
         .trackChanges(&f.roots, || f.host.writeBytes(&format!("{local}/cache.txt"), b"local").map_err(|error| error.to_string()))
         .unwrap();
     assert!(SyncOperationStore::new(f.host.clone(), "runtime/sync").operationsSince(&SyncClock::empty(), &[], 100).unwrap().is_empty());
-    let other = operit_store::ExtensionStore::ExtensionStore::localDataPath("another_plugin").unwrap();
+    let other = animabot_store::ExtensionStore::ExtensionStore::localDataPath("another_plugin").unwrap();
     let otherOpened = f.call(json!({"op":"open","path":format!("{other}/cache.sqlite"),"kind":"objects"})).unwrap();
     assert!(otherOpened["handle"].is_string());
     let otherSession = PluginStorageSession::default();
     let reopened = otherSession.request(f.host.clone(), f.host.clone(), serde_json::from_value(json!({"op":"open","path":f.path,"kind":"objects"})).unwrap(), "second-script").unwrap();
-    let operit_host_api::PluginStorage::StorageResponse::Open(reopened) = reopened else { panic!("Expected storage open result") };
+    let animabot_host_api::PluginStorage::StorageResponse::Open(reopened) = reopened else { panic!("Expected storage open result") };
     let otherHandle = &reopened.handle;
     let stored = otherSession.request(f.host.clone(), f.host.clone(), serde_json::from_value(json!({"op":"get","handle":otherHandle,"collection":"keys","key":"cached"})).unwrap(), "second-script").unwrap();
-    let operit_host_api::PluginStorage::StorageResponse::Get(Some(stored)) = stored else { panic!("Expected stored value") };
+    let animabot_host_api::PluginStorage::StorageResponse::Get(Some(stored)) = stored else { panic!("Expected stored value") };
     assert_eq!(stored.value, 1);
     otherSession.request(f.host.clone(), f.host.clone(), serde_json::from_value(json!({"op":"commit","handle":otherHandle,"mutations":[put("cached",json!(2))]})).unwrap(), "second-script").unwrap();
     assert_eq!(f.get(&handle, "cached")["value"], 2);
@@ -432,10 +432,10 @@ fn sqlite_repeated_upserts_sync_after_legacy_trigger_upgrade() {
         f.call(json!({"op":"close","handle":handle})).unwrap();
         if legacy {
             let store = SqliteStore::openWithHost(f.host.clone(), &f.path).unwrap();
-            store.executeBatch("DROP TRIGGER _operit_track_records_update;
-                CREATE TRIGGER _operit_track_records_update AFTER UPDATE ON records BEGIN
-                INSERT OR REPLACE INTO _operit_dirty VALUES('records',OLD.id,1);
-                INSERT OR REPLACE INTO _operit_dirty VALUES('records',NEW.id,0); END;").unwrap();
+            store.executeBatch("DROP TRIGGER _animabot_track_records_update;
+                CREATE TRIGGER _animabot_track_records_update AFTER UPDATE ON records BEGIN
+                INSERT OR REPLACE INTO _animabot_dirty VALUES('records',OLD.id,1);
+                INSERT OR REPLACE INTO _animabot_dirty VALUES('records',NEW.id,0); END;").unwrap();
         }
         let handle = f.open("sqlite");
         let statements = (1..=3).map(|value| json!({
@@ -485,17 +485,17 @@ fn sql_cannot_reach_private_tables_or_external_functions() {
     let f = Fixture::withScope("first", "device");
     let handle = f.open("sqlite");
     for sql in [
-        "SELECT * FROM _operit_log",
-        "SELECT * FROM '_operit_log'",
-        "SELECT * FROM main.\"_operit_log\"",
-        "SELECT * FROM [_OPERIT_log]",
-        "SELECT * FROM `_operit_log`",
+        "SELECT * FROM _animabot_log",
+        "SELECT * FROM '_animabot_log'",
+        "SELECT * FROM main.\"_animabot_log\"",
+        "SELECT * FROM [_ANIMABOT_log]",
+        "SELECT * FROM `_animabot_log`",
         "SELECT * FROM pragma_table_info('records')",
         "SELECT readfile('secret')",
         "SELECT * FROM sqlite_master",
         "SELECT 1 IS NOT CASE WHEN 1 THEN readfile('secret') ELSE NULL END",
-        "SELECT 1 IS CASE WHEN 1 THEN (SELECT sequence FROM '_operit_log') END",
-        "WITH hidden AS (SELECT * FROM main.[_operit_log]) SELECT * FROM hidden",
+        "SELECT 1 IS CASE WHEN 1 THEN (SELECT sequence FROM '_animabot_log') END",
+        "WITH hidden AS (SELECT * FROM main.[_animabot_log]) SELECT * FROM hidden",
         "SELECT count(*) FILTER (WHERE eval('secret') IS NOT NULL) OVER ()",
         "SELECT 1 IN pragma_table_info('records')",
         "SELECT 1 ORDER BY writefile('secret','data')",
@@ -505,8 +505,8 @@ fn sql_cannot_reach_private_tables_or_external_functions() {
             .unwrap_err();
         assert!(error.contains("protected storage capability"), "{sql}: {error}");
     }
-    let rows=f.call(json!({"op":"query","handle":handle,"statement":{"sql":"SELECT '_operit_log' AS literal","params":[]}})).unwrap();
-    assert_eq!(rows[0]["values"][0]["value"], "_operit_log");
+    let rows=f.call(json!({"op":"query","handle":handle,"statement":{"sql":"SELECT '_animabot_log' AS literal","params":[]}})).unwrap();
+    assert_eq!(rows[0]["values"][0]["value"], "_animabot_log");
     f.dispose();
 }
 
@@ -526,7 +526,7 @@ fn sql_parser_preserves_storage_statement_restrictions() {
         "EXPLAIN SELECT 1",
         "EXPLAIN QUERY PLAN SELECT 1",
         "CREATE TABLE forbidden(id TEXT)",
-        "DELETE FROM _operit_log",
+        "DELETE FROM _animabot_log",
     ] {
         assert!(f.call(json!({"op":"query","handle":handle,"statement":{"sql":sql,"params":[]}})).is_err(), "{sql}");
     }
@@ -599,7 +599,7 @@ fn existing_unowned_databases_are_not_modified() {
         f.call(json!({"op":"open","path":f.path,"kind":"sqlite"}))
             .is_err()
     );
-    assert!(!store.tableExists("_operit_manifest").unwrap());
+    assert!(!store.tableExists("_animabot_manifest").unwrap());
     assert!(store.tableExists("unrelated").unwrap());
     drop(store);
     f.dispose();
@@ -727,13 +727,13 @@ fn copied_markers_do_not_register_files_outside_the_live_storage_namespace() {
         "runtime/plugin_data/device-copy/demo",
     ] {
         let database = format!("{root}/identities/old/runtime/plugin_data/space/demo/records.sqlite");
-        let marker = format!("{database}.operit-storage.json");
+        let marker = format!("{database}.animabot-storage.json");
         for stored_path in ["runtime/plugin_data/space/demo/records.sqlite", &database] {
             let metadata = serde_json::to_vec(&json!({
                 "path": stored_path, "owner": "demo", "kind": "sqlite", "sync": true,
             })).unwrap();
             f.host.writeBytes(&marker, &metadata).unwrap();
-            for suffix in ["", ".operit-storage.json", "-wal", "-shm", "-journal"] {
+            for suffix in ["", ".animabot-storage.json", "-wal", "-shm", "-journal"] {
                 let path = format!("{database}{suffix}");
                 assert!(!PluginStorage::ownsFile(f.host.clone(), &path).unwrap(), "{path}");
             }
@@ -752,7 +752,7 @@ fn copied_markers_do_not_register_files_outside_the_live_storage_namespace() {
 fn active_marker_mismatch_remains_an_error_with_the_storage_paths() {
     let f = Fixture::new("first");
     f.open("objects");
-    let marker = format!("{}.operit-storage.json", f.path);
+    let marker = format!("{}.animabot-storage.json", f.path);
     let old_path = "runtime/plugin_data/space/other/old.sqlite";
     let mut metadata: serde_json::Value = serde_json::from_slice(&f.host.readBytes(&marker).unwrap()).unwrap();
     metadata["path"] = json!(old_path);
@@ -770,7 +770,7 @@ fn file_sync_excludes_database_and_sidecars_but_keeps_ordinary_files() {
     let handle = f.open("objects");
     let files = RuntimeFileSyncStore::new(f.host.clone(), "runtime/sync");
     assert!(files.writeBytes(&f.path, b"corrupt").is_err());
-    for suffix in ["", ".operit-storage.json", "-wal", "-shm", "-journal"] {
+    for suffix in ["", ".animabot-storage.json", "-wal", "-shm", "-journal"] {
         assert!(PluginStorage::ownsFile(f.host.clone(), &format!("{}{suffix}", f.path)).unwrap());
     }
     files
@@ -806,7 +806,7 @@ fn recreated_database_does_not_reuse_old_sync_operation_ids() {
     PluginStorage::unregisterDatabase(f.host.clone(), &f.path).unwrap();
     f.host.delete(&f.path, false).unwrap();
     f.host
-        .delete(&format!("{}.operit-storage.json", f.path), false)
+        .delete(&format!("{}.animabot-storage.json", f.path), false)
         .unwrap();
     let handle = f.open("objects");
     f.call(json!({"op":"commit","handle":handle,"mutations":[put("key",json!(2))]}))
@@ -841,12 +841,12 @@ fn row_transactions_carry_only_their_required_schema() {
 #[test]
 fn plugin_scope_moves_preserve_data_scopes_and_database_handles() {
     let f = Fixture::new("first");
-    let extensions = operit_store::ExtensionStore::ExtensionStore::new(f.host.clone());
+    let extensions = animabot_store::ExtensionStore::ExtensionStore::new(f.host.clone());
     let settings = json!({"members":["storage_test"],"enabledNames":["storage_test"],"disabledNames":[],"subpackageStates":{},"order":0,"builtin":false,"installationId":"0123456789abcdef0123456789abcdef"});
     extensions.registerDevice("package", "storage_test", "", settings).unwrap();
-    let config = operit_store::ExtensionStore::ExtensionStore::configPathForScope("storage_test", "device").unwrap();
+    let config = animabot_store::ExtensionStore::ExtensionStore::configPathForScope("storage_test", "device").unwrap();
     f.host.writeBytes(&format!("{config}/settings.txt"), b"configuration").unwrap();
-    let local = operit_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap();
+    let local = animabot_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap();
     let localPath = format!("{local}/cache.sqlite");
     let localHandle = f.call(json!({"op":"open","path":localPath,"kind":"objects"})).unwrap()["handle"].as_str().unwrap().to_string();
     f.call(json!({"op":"commit","handle":localHandle,"mutations":[put("cache",json!(7))]})).unwrap();
@@ -862,7 +862,7 @@ fn plugin_scope_moves_preserve_data_scopes_and_database_handles() {
         assert_eq!(f.get(&localHandle, "cache")["value"], 7);
         assert_eq!(f.get(&sharedHandle, "memory")["value"], 9);
         assert_eq!(f.export().iter().map(|operation| &operation.opId).collect::<Vec<_>>(), before.iter().map(|operation| &operation.opId).collect::<Vec<_>>());
-        let config = operit_store::ExtensionStore::ExtensionStore::configPathForScope("storage_test", scope).unwrap();
+        let config = animabot_store::ExtensionStore::ExtensionStore::configPathForScope("storage_test", scope).unwrap();
         assert_eq!(f.host.readBytes(&format!("{config}/settings.txt")).unwrap(), b"configuration");
         assert!(!f.host.exists(&format!("{config}/cache.sqlite")).unwrap());
         assert!(!f.host.exists(&format!("{config}/records.sqlite")).unwrap());
@@ -892,7 +892,7 @@ fn malformed_remote_transactions_leave_no_database_or_catalog_entry() {
     assert!(!b.host.exists(&b.path).unwrap());
     assert!(
         !b.host
-            .exists(&format!("{}.operit-storage.json", b.path))
+            .exists(&format!("{}.animabot-storage.json", b.path))
             .unwrap()
     );
     assert!(b.export().is_empty());
@@ -918,7 +918,7 @@ fn bootstrap_excludes_only_preexisting_local_operations() {
     let (ids, errors) = PluginStorage::operationIdsSince(b.host.clone(), &SyncClock::empty()).unwrap();
     assert!(errors.is_empty());
     assert_eq!(ids, std::collections::BTreeSet::from([a.export()[0].opId.clone()]));
-    let mut receipt = operit_store::SyncOperationStore::SyncReceipt::default();
+    let mut receipt = animabot_store::SyncOperationStore::SyncReceipt::default();
     receipt.observe(&a.export()[0].originDeviceId, a.export()[0].sequence);
     assert!(PluginStorage::operationIdsSince(b.host.clone(), &receipt).unwrap().0.is_empty());
     PluginStorage::prepareSpaceJoin(b.host.clone()).unwrap();
@@ -931,12 +931,12 @@ fn bootstrap_excludes_only_preexisting_local_operations() {
 #[test]
 fn plugin_uninstall_preserves_independent_local_and_shared_databases() {
     let f = Fixture::new("first");
-    let extensions = operit_store::ExtensionStore::ExtensionStore::new(f.host.clone());
+    let extensions = animabot_store::ExtensionStore::ExtensionStore::new(f.host.clone());
     extensions.registerDevice("package","storage_test","",json!({"members":["storage_test"],"enabledNames":["storage_test"],"disabledNames":[],"subpackageStates":{},"order":0,"builtin":false,"installationId":"0123456789abcdef0123456789abcdef"})).unwrap();
     extensions.moveScope("package", "storage_test", "space", f.host.clone()).unwrap();
     let sharedHandle = f.open("objects");
     f.call(json!({"op":"commit","handle":sharedHandle,"mutations":[put("memory",json!(1))]})).unwrap();
-    let local = operit_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap();
+    let local = animabot_store::ExtensionStore::ExtensionStore::localDataPath("storage_test").unwrap();
     let localPath = format!("{local}/cache.sqlite");
     let localHandle = f.call(json!({"op":"open","path":localPath,"kind":"objects"})).unwrap()["handle"].as_str().unwrap().to_string();
     f.call(json!({"op":"commit","handle":localHandle,"mutations":[put("cached",json!(9))]})).unwrap();
@@ -986,7 +986,7 @@ fn additive_schema_projects_historical_rows_and_preserves_new_fields() {
     assert_eq!(rows[0]["values"][1], json!({"kind":"text","value":"exact-owner"}));
     target.call(json!({"op":"define_table","handle":target_handle,"table":table()})).unwrap();
     let store = SqliteStore::openWithHost(target.host.clone(), &target.path).unwrap();
-    let definition = store.queryOne("SELECT definition FROM _operit_tables WHERE name='records'", Vec::new()).unwrap().unwrap();
+    let definition = store.queryOne("SELECT definition FROM _animabot_tables WHERE name='records'", Vec::new()).unwrap().unwrap();
     assert_eq!(serde_json::from_str::<Value>(&definition.values[0].asString().unwrap()).unwrap(), extended);
     drop(store);
     source.dispose();
@@ -1137,7 +1137,7 @@ impl std::task::Wake for ChangeWake {
 #[test]
 fn record_watch_emits_only_the_selected_record_and_tracks_absence() {
     use std::{future::Future, task::{Context, Poll, Waker}};
-    use operit_host_api::PluginStorage::StorageRecordWatchState;
+    use animabot_host_api::PluginStorage::StorageRecordWatchState;
     let f = Fixture::new("record-local");
     let handle = f.open("objects");
     let waker = Waker::from(Arc::new(ChangeWake::default()));
@@ -1166,7 +1166,7 @@ fn record_watch_emits_only_the_selected_record_and_tracks_absence() {
 #[test]
 fn record_watch_receives_remote_changes_and_isolates_database_handles() {
     use std::{future::Future, task::{Context, Poll, Waker}};
-    use operit_host_api::PluginStorage::StorageRecordWatchState;
+    use animabot_host_api::PluginStorage::StorageRecordWatchState;
     let source=Fixture::new("record-source"); let peer=Fixture::new("record-peer");
     let local=source.open("objects"); let handle=peer.open("objects");
     let waker=Waker::from(Arc::new(ChangeWake::default()));let mut context=Context::from_waker(&waker);
@@ -1186,7 +1186,7 @@ fn record_watch_receives_remote_changes_and_isolates_database_handles() {
 #[test]
 fn record_watch_supports_device_storage_and_releases_pending_waits() {
     use std::{future::Future, task::{Context, Poll, Waker}};
-    use operit_host_api::PluginStorage::StorageRecordWatchState;
+    use animabot_host_api::PluginStorage::StorageRecordWatchState;
     let f=Fixture::withScope("record-device","device");let handle=f.open("objects");
     let counter=Arc::new(ChangeWake::default());let waker=Waker::from(counter.clone());let mut context=Context::from_waker(&waker);
     let mut wait=Box::pin(f.session.waitForRecord(handle.clone(),"keys".into(),"local".into(),Some(StorageRecordWatchState{version:None})));
@@ -1208,7 +1208,7 @@ fn record_watch_supports_device_storage_and_releases_pending_waits() {
 #[test]
 #[ignore = "Manual native storage benchmark with real files and SQLite"]
 fn storage_query_roundtrip_benchmark() {
-    use operit_store::SqliteStore::SqliteRowGet;
+    use animabot_store::SqliteStore::SqliteRowGet;
     /// Returns the median time of a fixed number of successful real host operations.
     fn median_micros(mut operation: impl FnMut(), iterations: usize) -> f64 {
         for _ in 0..10 { operation(); }
@@ -1255,7 +1255,7 @@ fn sql_query_does_not_reserve_the_writer() {
     writer.transaction(|_| {
         let rows = fixture.call(json!({"op":"query","handle":handle,"statement":{
             "sql":"SELECT id FROM records", "params":[],
-        }})).map_err(operit_store::SqliteStore::SqliteStoreError::Message)?;
+        }})).map_err(animabot_store::SqliteStore::SqliteStoreError::Message)?;
         assert_eq!(rows, json!([]));
         Ok(())
     }).unwrap();
@@ -1423,7 +1423,7 @@ fn character_memory_contract_uses_native_preference_owner_aliases() {
     ]})).unwrap();
     let history = serde_json::to_value(fixture.export()).unwrap();
     let references = std::collections::BTreeMap::from([(
-        format!("runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json\u{001f}{old}"), canonical.to_owned()
+        format!("runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json\u{001f}{old}"), canonical.to_owned()
     )]);
     PluginStorage::reconcilePreferenceReferences(fixture.host.clone(), &fixture.path, &references).unwrap();
     let owners = fixture.call(json!({"op":"list","handle":handle,"collection":"owners","limit":100})).unwrap();
@@ -1729,8 +1729,8 @@ fn obsolete_catalog_contract_does_not_block_history_export() {
         .execute(
             "UPDATE plugin_databases SET merge=?1 WHERE path=?2",
             vec![
-                operit_host_api::SqliteValue::Text(invalid.to_string()),
-                operit_host_api::SqliteValue::Text(source.path.clone()),
+                animabot_host_api::SqliteValue::Text(invalid.to_string()),
+                animabot_host_api::SqliteValue::Text(source.path.clone()),
             ],
         )
         .unwrap();
@@ -1803,11 +1803,11 @@ fn historical_key_reference_payload_replays_without_mutating_operation_identity(
         }
         store
             .execute(
-                "UPDATE _operit_log SET payload=?1 WHERE origin=?2 AND sequence=?3",
+                "UPDATE _animabot_log SET payload=?1 WHERE origin=?2 AND sequence=?3",
                 vec![
-                    operit_host_api::SqliteValue::Text(operation.payload.to_string()),
-                    operit_host_api::SqliteValue::Text(operation.originDeviceId),
-                    operit_host_api::SqliteValue::Integer(operation.sequence),
+                    animabot_host_api::SqliteValue::Text(operation.payload.to_string()),
+                    animabot_host_api::SqliteValue::Text(operation.originDeviceId),
+                    animabot_host_api::SqliteValue::Integer(operation.sequence),
                 ],
             )
             .unwrap();
@@ -1829,7 +1829,7 @@ fn historical_key_reference_payload_replays_without_mutating_operation_identity(
 /// Reports a broken database while exporting healthy databases in the same page.
 #[test]
 fn unavailable_database_does_not_block_healthy_database_export() {
-    use operit_store::SyncOperationStore::SyncReceipt;
+    use animabot_store::SyncOperationStore::SyncReceipt;
     let source = Fixture::new("independent-databases");
     let handle = source.open("objects");
     source
@@ -1843,7 +1843,7 @@ fn unavailable_database_does_not_block_healthy_database_export() {
     .unwrap();
     let brokenPath = format!("{}/broken.sqlite", source.roots[0]);
     SqliteStore::openWithHost(source.host.clone(), &brokenPath).unwrap().executeBatch("CREATE TABLE unrelated(id INTEGER)").unwrap();
-    catalog.execute("INSERT INTO plugin_databases(path,owner,kind,sync,merge) VALUES(?1,'storage_test','objects',1,NULL)", vec![operit_host_api::SqliteValue::Text(brokenPath.clone())]).unwrap();
+    catalog.execute("INSERT INTO plugin_databases(path,owner,kind,sync,merge) VALUES(?1,'storage_test','objects',1,NULL)", vec![animabot_host_api::SqliteValue::Text(brokenPath.clone())]).unwrap();
     let (operations, errors) = PluginStorage::exportWithBudget(
         source.host.clone(),
         &SyncReceipt::default(),
@@ -1909,10 +1909,10 @@ fn object_queries_rank_vectors_after_sync_replay() {
         assert_eq!(rows, second.call(json!({"op":"query","handle":other,"statement":{"sql":sql,"params":params}})).unwrap());
     }
     for statement in [
-        "SELECT * FROM _operit_log",
+        "SELECT * FROM _animabot_log",
         "DELETE FROM plugin_objects",
         "SELECT * FROM sqlite_master",
-        "WITH hidden AS (SELECT * FROM _operit_log) SELECT * FROM hidden",
+        "WITH hidden AS (SELECT * FROM _animabot_log) SELECT * FROM hidden",
         "WITH hidden AS (SELECT * FROM sqlite_master) SELECT * FROM hidden",
         "WITH keys AS (SELECT key FROM plugin_objects) DELETE FROM plugin_objects WHERE key IN (SELECT key FROM keys)",
     ] {
@@ -1990,7 +1990,7 @@ fn object_change_pages_include_sync_and_merged_identities() {
 /// A recreated database and a consumer falling behind bounded retention require a fresh snapshot.
 #[test]
 fn object_change_pages_reset_for_foreign_and_trimmed_cursors() {
-    use operit_host_api::RuntimeSqliteHost;
+    use animabot_host_api::RuntimeSqliteHost;
     let f = Fixture::new("first");
     let handle = f.open("objects");
     let initial = f.call(json!({"op":"changes","handle":handle,"after":null,"limit":10})).unwrap();
@@ -1998,7 +1998,7 @@ fn object_change_pages_reset_for_foreign_and_trimmed_cursors() {
     assert_eq!(foreign["reset"],true);
     // Feed a real transaction through the production triggers without 66k bridge round trips.
     let mut connection = f.host.openSqliteDatabase(&f.path).unwrap();
-    connection.executeBatch("BEGIN; WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<66560) INSERT INTO _operit_changes(collection,key) SELECT 'keys',CAST(i AS TEXT) FROM n; COMMIT;").unwrap();
+    connection.executeBatch("BEGIN; WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<66560) INSERT INTO _animabot_changes(collection,key) SELECT 'keys',CAST(i AS TEXT) FROM n; COMMIT;").unwrap();
     drop(connection);
     let page = f.call(json!({"op":"changes","handle":handle,"after":initial["cursor"],"limit":10})).unwrap();
     assert_eq!(page["reset"],true);
@@ -2103,18 +2103,18 @@ fn complete_file_correction_restores_plugin_schema_and_history() {
             if populated && existing == "extra" {
                 let definition = PluginStorage::snapshotDefinition(target.host.clone(), &target.path).unwrap();
                 let store = SqliteStore::openWithHost(target.host.clone(), &target.path).unwrap();
-                store.executeBatch("CREATE TRIGGER stop_retirement BEFORE UPDATE OF retired ON _operit_compacted BEGIN SELECT RAISE(ABORT,'injected retirement failure'); END").unwrap();
+                store.executeBatch("CREATE TRIGGER stop_retirement BEFORE UPDATE OF retired ON _animabot_compacted BEGIN SELECT RAISE(ABORT,'injected retirement failure'); END").unwrap();
                 assert!(target.repair(&source, &capture, &file).is_err());
                 assert_eq!(PluginStorage::syncSnapshot(target.host.clone(), &target.path, target.device).unwrap().token().unwrap(), capture);
                 assert_eq!(PluginStorage::snapshotDefinition(target.host.clone(), &target.path).unwrap(), definition);
                 assert_eq!(target.export(), history);
-                store.executeBatch("DROP TRIGGER stop_retirement; UPDATE _operit_log SET payload='{invalid'").unwrap();
+                store.executeBatch("DROP TRIGGER stop_retirement; UPDATE _animabot_log SET payload='{invalid'").unwrap();
             }
             assert!(target.repair(&source, &capture, &file).unwrap());
             assert!(!target.repair(&source, &capture, &file).unwrap());
             assert_eq!(PluginStorage::syncSnapshot(target.host.clone(), &target.path, target.device).unwrap().data, file.data);
             let initialized = target.export(); assert_eq!(initialized.len(), 1);
-            assert_eq!(operit_store::Transaction::compaction::Initialization::decode(&initialized[0]).unwrap().unwrap().definition,
+            assert_eq!(animabot_store::Transaction::compaction::Initialization::decode(&initialized[0]).unwrap().unwrap().definition,
                 Some(PluginStorage::snapshotDefinition(source.host.clone(), &source.path).unwrap()));
             let offline = Fixture::new("offline"); offline.replay(&history); offline.replay(&initialized);
             offline.replay(&source.export()); target.replay(&source.export());
@@ -2140,13 +2140,13 @@ fn damaged_plugin_structures_accept_complete_correction_and_forward_the_baseline
         }
         let store = SqliteStore::openWithHost(target.host.clone(), &target.path).unwrap();
         store.executeBatch(match damage {
-            "missing-internal" => "DROP TABLE _operit_merge_map; DROP TABLE _operit_merge_names",
+            "missing-internal" => "DROP TABLE _animabot_merge_map; DROP TABLE _animabot_merge_names",
             "missing-business" => "DROP TABLE records",
-            "missing-declarations" => "DROP TABLE _operit_tables",
-            "wrong-internal" => "DROP TABLE _operit_merge_map; CREATE TABLE _operit_merge_map(broken TEXT)",
+            "missing-declarations" => "DROP TABLE _animabot_tables",
+            "wrong-internal" => "DROP TABLE _animabot_merge_map; CREATE TABLE _animabot_merge_map(broken TEXT)",
             "wrong-business" => "DROP TABLE records; CREATE TABLE records(id TEXT PRIMARY KEY)",
-            "invalid-declaration" => "UPDATE _operit_tables SET definition='{invalid'",
-            "invalid-initialization" => "UPDATE _operit_transaction_initialization SET original='{invalid'",
+            "invalid-declaration" => "UPDATE _animabot_tables SET definition='{invalid'",
+            "invalid-initialization" => "UPDATE _animabot_transaction_initialization SET original='{invalid'",
             _ => unreachable!(),
         }).unwrap();
         let capture = PluginStorage::syncSnapshot(target.host.clone(), &target.path, target.device).unwrap();
@@ -2202,17 +2202,17 @@ fn incremental_object_merge_bookkeeping_does_not_require_a_full_snapshot() {
     a.data=serde_json::from_slice(&serde_json::to_vec(&a.data).unwrap()).unwrap();
     b.data=serde_json::from_slice(&serde_json::to_vec(&b.data).unwrap()).unwrap();
     assert_eq!(a.data.revision, b.data.revision);
-    assert_ne!(a.data.values["_operit_merge_map"], b.data.values["_operit_merge_map"]);
+    assert_ne!(a.data.values["_animabot_merge_map"], b.data.values["_animabot_merge_map"]);
     assert_eq!(PluginStorage::snapshotContentSummary(&a).unwrap(), PluginStorage::snapshotContentSummary(&b).unwrap());
     let mut local_cas = b.clone();
-    let values = local_cas.data.values.get_mut("_operit_values").unwrap();
+    let values = local_cas.data.values.get_mut("_animabot_values").unwrap();
     let version = values["columns"].as_array().unwrap().iter().position(|column| column == "version").unwrap();
     values["rows"][0][version] = json!({"Text":"another-local-cas-token"});
     assert_eq!(PluginStorage::snapshotContentSummary(&a).unwrap(), PluginStorage::snapshotContentSummary(&local_cas).unwrap());
     assert_ne!(b.token().unwrap(), local_cas.token().unwrap());
     // Two peers holding identical records still record different last writers; that is not content drift.
     let mut last_writer = b.clone();
-    let versions = last_writer.data.values.get_mut("_operit_versions").unwrap();
+    let versions = last_writer.data.values.get_mut("_animabot_versions").unwrap();
     let columns = versions["columns"].as_array().unwrap().clone();
     let created = columns.iter().position(|column| column == "created_at").unwrap();
     let origin = columns.iter().position(|column| column == "origin").unwrap();
@@ -2227,15 +2227,15 @@ fn incremental_object_merge_bookkeeping_does_not_require_a_full_snapshot() {
     assert_ne!(b.token().unwrap(), last_writer.token().unwrap());
     // The covered identities themselves remain comparable: a differing record set is real drift.
     let mut fewer = b.clone();
-    let versions = fewer.data.values.get_mut("_operit_versions").unwrap();
+    let versions = fewer.data.values.get_mut("_animabot_versions").unwrap();
     versions["rows"].as_array_mut().unwrap().pop();
     assert_ne!(PluginStorage::snapshotContentSummary(&a).unwrap(), PluginStorage::snapshotContentSummary(&fewer).unwrap());
-    let map = local_cas.data.values.get_mut("_operit_merge_map").unwrap();
+    let map = local_cas.data.values.get_mut("_animabot_merge_map").unwrap();
     let canonical = map["columns"].as_array().unwrap().iter().position(|column| column == "canonical_key").unwrap();
     map["rows"][0][canonical] = json!({"Text":"different-canonical-card"});
     assert_ne!(PluginStorage::snapshotContentSummary(&a).unwrap(), PluginStorage::snapshotContentSummary(&local_cas).unwrap());
     let mut changed = b.clone();
-    let values = changed.data.values.get_mut("_operit_values").unwrap();
+    let values = changed.data.values.get_mut("_animabot_values").unwrap();
     let value = values["columns"].as_array().unwrap().iter().position(|column| column == "value").unwrap();
     values["rows"][0][value] = json!({"Text":"changed business content"});
     assert_ne!(PluginStorage::snapshotContentSummary(&a).unwrap(), PluginStorage::snapshotContentSummary(&changed).unwrap());
@@ -2248,13 +2248,13 @@ fn merge_alias_chain_depth_is_not_business_content() {
     let fixture = Fixture::new("alias-closure");
     let _handle = open_object_merge_fixture(&fixture);
     let store = SqliteStore::openWithHost(fixture.host.clone(), &fixture.path).unwrap();
-    let text = |value: &str| operit_host_api::SqliteValue::Text(value.to_owned());
+    let text = |value: &str| animabot_host_api::SqliteValue::Text(value.to_owned());
     // Returns both summary paths: the stored one streams from disk, the decoded one compares values,
     // so a rule that only holds in one of them cannot pass unnoticed.
     let summary = |rows: &[(&str, &str, &str)]| {
-        store.executeBatch("DELETE FROM _operit_merge_map").unwrap();
+        store.executeBatch("DELETE FROM _animabot_merge_map").unwrap();
         for (origin, (collection, remote, canonical)) in rows.iter().enumerate() {
-            store.execute("INSERT INTO _operit_merge_map VALUES(?1,?2,?3,?4)",
+            store.execute("INSERT INTO _animabot_merge_map VALUES(?1,?2,?3,?4)",
                 vec![text(collection), text(&origin.to_string()), text(remote), text(canonical)]).unwrap();
         }
         let snapshot = PluginStorage::syncSnapshot(fixture.host.clone(), &fixture.path, fixture.device).unwrap();
@@ -2318,10 +2318,10 @@ fn corrected_plugin_logs_collapse_on_both_peers_and_initialize_an_offline_peer()
         assert!(f.repair(&source,&snapshot.token().unwrap(),&authority).unwrap());
         let retained = f.export();
         assert_eq!(retained.len(),1);
-        assert!(operit_store::Transaction::compaction::Initialization::decode(&retained[0]).unwrap().is_some());
+        assert!(animabot_store::Transaction::compaction::Initialization::decode(&retained[0]).unwrap().is_some());
         let store = SqliteStore::openWithHost(f.host.clone(),&f.path).unwrap();
-        use operit_store::SqliteRowGet;
-        assert_eq!(store.queryOne("SELECT count(*) FROM _operit_log",vec![]).unwrap().unwrap().get::<_,i64>(0).unwrap(),0);
+        use animabot_store::SqliteRowGet;
+        assert_eq!(store.queryOne("SELECT count(*) FROM _animabot_log",vec![]).unwrap().unwrap().get::<_,i64>(0).unwrap(),0);
     }
     assert_eq!(source.export(),target.export());
     let offline = Fixture::new("compaction-offline");
@@ -2341,7 +2341,7 @@ fn corrected_plugin_logs_collapse_on_both_peers_and_initialize_an_offline_peer()
 
 #[test]
 fn opening_a_legacy_plugin_log_backfills_the_index_and_physically_compacts_old_payloads() {
-    use operit_store::{SqliteRowGet,SqliteStore::SqliteValue};
+    use animabot_store::{SqliteRowGet,SqliteStore::SqliteValue};
     let f = Fixture::new("legacy-compaction"); let handle = f.open("objects");
     let mut originals = Vec::new();
     for i in 0..20 {
@@ -2350,19 +2350,19 @@ fn opening_a_legacy_plugin_log_backfills_the_index_and_physically_compacts_old_p
     }
     let store = SqliteStore::openWithHost(f.host.clone(),&f.path).unwrap();
     store.transaction(|tx| {
-        tx.execute("DELETE FROM _operit_compaction_progress",vec![])?;
-        tx.execute("DELETE FROM _operit_compaction_scopes",vec![])?;
-        tx.execute("DELETE FROM _operit_compacted",vec![])?;
+        tx.execute("DELETE FROM _animabot_compaction_progress",vec![])?;
+        tx.execute("DELETE FROM _animabot_compaction_scopes",vec![])?;
+        tx.execute("DELETE FROM _animabot_compacted",vec![])?;
         for op in &originals {
-            tx.execute("INSERT OR IGNORE INTO _operit_log(origin,sequence,created_at,payload,outgoing) VALUES(?1,?2,?3,?4,1)",
+            tx.execute("INSERT OR IGNORE INTO _animabot_log(origin,sequence,created_at,payload,outgoing) VALUES(?1,?2,?3,?4,1)",
                 vec![SqliteValue::Text(op.originDeviceId.clone()),SqliteValue::Integer(op.sequence),SqliteValue::Integer(op.createdAt),SqliteValue::Text(serde_json::to_string(&op.payload).unwrap())])?;
         }
         Ok(())
     }).unwrap();
-    assert_eq!(store.queryOne("SELECT count(*) FROM _operit_log",vec![]).unwrap().unwrap().get::<_,i64>(0).unwrap(),20);
+    assert_eq!(store.queryOne("SELECT count(*) FROM _animabot_log",vec![]).unwrap().unwrap().get::<_,i64>(0).unwrap(),20);
     let reopened = f.open("objects");
     assert_eq!(f.export(),vec![originals.pop().unwrap()]);
-    assert_eq!(store.queryOne("SELECT count(*) FROM _operit_log",vec![]).unwrap().unwrap().get::<_,i64>(0).unwrap(),1);
+    assert_eq!(store.queryOne("SELECT count(*) FROM _animabot_log",vec![]).unwrap().unwrap().get::<_,i64>(0).unwrap(),1);
     assert_eq!(f.get(&reopened,"x")["value"],json!(19));
     f.call(json!({"op":"commit","handle":reopened,"mutations":[put("x",json!(20))]})).unwrap();
     assert!(f.export()[0].sequence > 20);
@@ -2373,7 +2373,7 @@ fn opening_a_legacy_plugin_log_backfills_the_index_and_physically_compacts_old_p
 /// A re-sealed checkpoint only ships when the receiver cannot rebuild it from records.
 #[test]
 fn initialization_export_waits_for_history_the_peer_cannot_rebuild() {
-    use operit_store::SyncOperationStore::SyncReceipt;
+    use animabot_store::SyncOperationStore::SyncReceipt;
     let source = Fixture::new("init-source");
     let handle = source.open("objects");
     source.call(json!({"op":"commit","handle":handle,"mutations":[put("a",json!(1))]})).unwrap();

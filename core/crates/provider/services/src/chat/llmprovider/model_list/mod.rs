@@ -8,7 +8,7 @@ mod response;
 #[cfg(test)]
 mod tests;
 
-use operit_model::ModelConfigData::{
+use animabot_model::ModelConfigData::{
     ApiProviderType, AvailableProviderModel, ProviderOperationSpec, ProviderProfile,
 };
 use serde_json::Value;
@@ -103,8 +103,8 @@ impl DiscoveryProtocol {
 
 /// Projects the account catalog and exposes the advertised Fast tier as a local model alias.
 fn parse_codex_items(items: &[Value], operation: &ProviderOperationSpec) -> Result<Vec<AvailableProviderModel>, String> {
-    use operit_model::ModelConfigData::ModelListedSpec;
-    use operit_model::ModelThinking::{ModelThinkingSpec, ThinkingLevel};
+    use animabot_model::ModelConfigData::ModelListedSpec;
+    use animabot_model::ModelThinking::{ModelThinkingSpec, ThinkingLevel};
     let mut models = Vec::new();
     for item in items.iter().filter(|item| item["visibility"] == "list") {
         let mut model = response::parse_item(item, operation)?;

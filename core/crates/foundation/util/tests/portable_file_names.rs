@@ -1,9 +1,9 @@
-use operit_util::FileUtils::FileUtils;
+use animabot_util::FileUtils::FileUtils;
 
 /// Portable names exclude dot-only components while retaining ordinary hidden files.
 #[test]
 fn names_and_each_directory_component_must_be_portable() {
-    for name in ["photo.jpg", "中文 图片.png", ".gitignore", ".operit", "..notes", "...txt", "COM0.txt", "COM10.txt", "console", "auxiliary.txt"] {
+    for name in ["photo.jpg", "中文 图片.png", ".gitignore", ".animabot", "..notes", "...txt", "COM0.txt", "COM10.txt", "console", "auxiliary.txt"] {
         assert!(FileUtils::isPortableFileName(name), "{name}");
     }
     for name in ["", ".", "..", "...", "....", "query?.jpg", "a*b", "a:b", "a<b", "a>b", "a|b", "a\"b", "a/b", "a\\b", "a\0b", "a\nb", "trailing.", "trailing ", "CON", "con.txt", "NUL.txt", "aux .txt", "prn", "CONIN$", "conout$.txt", "COM1.txt", "Lpt9", "COM¹.txt", "lpt²", "COM³"] {

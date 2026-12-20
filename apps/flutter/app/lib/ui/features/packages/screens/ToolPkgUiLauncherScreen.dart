@@ -11,11 +11,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart'
     show listEquals, debugPrintSynchronously;
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart'
+import 'package:animabot_ui/animabot_ui.dart'
     show
-        OperitFontWeight,
-        operitDesignBridgeEnabled,
-        OperitDesignSource,
+        AnimaBotFontWeight,
+        animabotDesignBridgeEnabled,
+        AnimaBotDesignSource,
         ThemeSidebarButtonSurface;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -30,7 +30,7 @@ import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../../common/components/AdaptiveSidePanel.dart';
 import '../../../common/contributions/PluginWorkspacePresentation.dart';
 import '../../chat/components/WorkspaceShell.dart';
-import '../../../theme/OperitGlassSurface.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
 import '../../../main/components/NavigationDrawerAppearance.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
 import '../../../common/icons/MaterialIconNameResolver.dart';
@@ -42,8 +42,8 @@ import 'ToolPkgComposeDslWebView.dart';
 import 'compose_dsl/fill_layout.dart';
 import 'compose_dsl/automation_cursor.dart';
 import 'compose_dsl/glow_border.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditor.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorText.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditor.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorText.dart';
 import 'compose_dsl/lazy_viewport.dart';
 import 'compose_dsl/action_scheduler.dart';
 import 'compose_dsl/execution_owner.dart';
@@ -148,7 +148,7 @@ class _ToolPkgUiLoadTiming {
     bool firstLoad = false,
     int? queueWaitMicros,
     int? startedAfterMicros,
-  }) : _watch = const bool.fromEnvironment('OPERIT_PROFILE_PLUGIN_UI')
+  }) : _watch = const bool.fromEnvironment('ANIMABOT_PROFILE_PLUGIN_UI')
            ? (Stopwatch()..start())
            : null {
     if (_watch != null && queueWaitMicros != null) {
@@ -239,7 +239,7 @@ class _ToolPkgUiLauncherScreenState extends State<ToolPkgUiLauncherScreen> {
   @override
   void initState() {
     super.initState();
-    if (const bool.fromEnvironment('OPERIT_PROFILE_PLUGIN_UI')) {
+    if (const bool.fromEnvironment('ANIMABOT_PROFILE_PLUGIN_UI')) {
       _firstTreeWatch.start();
     }
     widget.sessionController?._close = _closeSession;
@@ -353,7 +353,7 @@ class _ToolPkgUiLauncherScreenState extends State<ToolPkgUiLauncherScreen> {
     try {
       await _dispatchAction(
         _actionOwnerGeneration,
-        '__operit_theme_changed',
+        '__animabot_theme_changed',
         pluginThemeSnapshot(scheme),
       );
       ClientLogger.v(
@@ -592,7 +592,7 @@ class _ToolPkgUiLauncherScreenState extends State<ToolPkgUiLauncherScreen> {
   /// Measures first committed DSL-tree frame, including any initial render queue.
   /// A prewarmed sidebar can complete this while its presentation is hidden.
   void _reportFirstTreeFrame() {
-    if (!const bool.fromEnvironment('OPERIT_PROFILE_PLUGIN_UI')) return;
+    if (!const bool.fromEnvironment('ANIMABOT_PROFILE_PLUGIN_UI')) return;
     if (_firstTreeFrameReported || _firstTreeFrameScheduled) return;
     _firstTreeFrameScheduled = true;
     final treeReadyMicros = _firstTreeWatch.elapsedMicroseconds;
@@ -721,7 +721,7 @@ class _ToolPkgUiLauncherScreenState extends State<ToolPkgUiLauncherScreen> {
     final oldRoot = _renderResult?.tree;
     final update = event.update;
     if (update != null) {
-      final watch = const bool.fromEnvironment('OPERIT_PROFILE_COMPOSE_STAGES')
+      final watch = const bool.fromEnvironment('ANIMABOT_PROFILE_COMPOSE_STAGES')
           ? (Stopwatch()..start())
           : null;
       _programStore.apply(update);
@@ -1041,27 +1041,27 @@ class _ToolPkgUiLauncherScreenState extends State<ToolPkgUiLauncherScreen> {
     bool initializeState = false,
   }) {
     return <String, Object?>{
-      if (updateInputs) '__operit_update_inputs': true,
-      if (updateInputs) '__operit_input_state': widget.initialState,
-      if (const bool.fromEnvironment('OPERIT_PROFILE_COMPOSE_STAGES'))
-        '__operit_profile_compose_stages': true,
+      if (updateInputs) '__animabot_update_inputs': true,
+      if (updateInputs) '__animabot_input_state': widget.initialState,
+      if (const bool.fromEnvironment('ANIMABOT_PROFILE_COMPOSE_STAGES'))
+        '__animabot_profile_compose_stages': true,
       'packageName': widget.plugin.packageName,
       'theme': pluginThemeSnapshot(_themeScheme!),
       'containerPackageName': widget.plugin.packageName,
       'toolPkgId': widget.plugin.packageName,
-      '__operit_ui_package_name': widget.plugin.packageName,
-      '__operit_ui_toolpkg_id': widget.plugin.packageName,
+      '__animabot_ui_package_name': widget.plugin.packageName,
+      '__animabot_ui_toolpkg_id': widget.plugin.packageName,
       'uiModuleId': uiModuleId,
-      '__operit_ui_module_id': uiModuleId,
-      '__operit_toolpkg_runtime_kind': 'ui',
+      '__animabot_ui_module_id': uiModuleId,
+      '__animabot_toolpkg_runtime_kind': 'ui',
       if (initializeState) 'state': widget.initialState,
       if (initializeState) 'memo': widget.initialMemo,
       'routeInstanceId': routeInstanceId,
-      '__operit_route_instance_id': routeInstanceId,
+      '__animabot_route_instance_id': routeInstanceId,
       'executionContextKey': executionContextKey,
-      '__operit_compose_execution_context_key': executionContextKey,
-      '__operit_package_lang': _currentLanguage(),
-      '__operit_script_screen': _scriptScreenPath ?? '',
+      '__animabot_compose_execution_context_key': executionContextKey,
+      '__animabot_package_lang': _currentLanguage(),
+      '__animabot_script_screen': _scriptScreenPath ?? '',
       'moduleSpec': _moduleSpec(uiModuleId),
     };
   }

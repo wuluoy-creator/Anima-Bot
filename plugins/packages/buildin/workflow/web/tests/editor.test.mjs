@@ -87,8 +87,8 @@ test(
     let browser;
     try {
       browser = await chromium.launch({
-        ...(process.env.OPERIT_TEST_BROWSER_CHANNEL
-          ? { channel: process.env.OPERIT_TEST_BROWSER_CHANNEL } : {}),
+        ...(process.env.ANIMABOT_TEST_BROWSER_CHANNEL
+          ? { channel: process.env.ANIMABOT_TEST_BROWSER_CHANNEL } : {}),
         headless: true,
       });
       const page = await browser.newPage({
@@ -135,7 +135,7 @@ test(
         return window.themeTestDocument;
       });
       await page.waitForFunction(() => getComputedStyle(document.documentElement)
-        .getPropertyValue("--operit-primary").trim() === "#008800");
+        .getPropertyValue("--animabot-primary").trim() === "#008800");
       assert.equal(await page.getByLabel("名称", { exact: true }).inputValue(), "浏览器验证");
       assert.equal(await page.evaluate(() => window.themeTestDocument), documentId);
       assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgba(0, 0, 0, 0)");

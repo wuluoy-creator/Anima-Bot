@@ -1,6 +1,6 @@
 //! Stable registry/Appx IDs and exact executable paths for Windows package tools.
 use super::{parse_app_operation_data, ps_string_literal, run_powershell_json};
-use operit_host_api::{AppListData, AppOperationData, HostError, HostResult};
+use animabot_host_api::{AppListData, AppOperationData, HostError, HostResult};
 const CATALOG: &str = r#"
 $ErrorActionPreference = 'Stop'
 function Read-Apps {

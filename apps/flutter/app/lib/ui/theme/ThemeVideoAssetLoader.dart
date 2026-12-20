@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:fvp/fvp.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/logging/ClientLogger.dart';

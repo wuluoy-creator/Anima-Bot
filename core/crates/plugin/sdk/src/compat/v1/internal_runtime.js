@@ -6,12 +6,12 @@ const v1RuntimeStates = {
  * @param {string} key
  */
 function v1CallValue(key) {
-    const state = globalThis.__operitGetCallState(globalThis.__operitCurrentCallId);
+    const state = globalThis.__animabotGetCallState(globalThis.__animabotCurrentCallId);
     return state && state.params ? state.params[key] : undefined;
 }
 /** Resolves exactly the conditional state selected by the Rust package manager. */
 function v1RuntimeState() {
-    const id = v1CallValue('__operit_package_state');
+    const id = v1CallValue('__animabot_package_state');
     if (id === undefined || !Object.prototype.hasOwnProperty.call(v1RuntimeStates, id))
         throw new Error("V1 runtime requires a supported package state");
     return v1RuntimeStates[id];
@@ -74,13 +74,13 @@ esac
 async function v1InitializeSession(session, state) {
     if (state.packages !== "apk")
         return;
-    const script = 'mkdir -p "$HOME/.operit-v1/bin" && ' +
-        "printf '%s' " + v1ShellQuote(v1ApkShim) + ' > "$HOME/.operit-v1/bin/apt" && ' +
-        'cp "$HOME/.operit-v1/bin/apt" "$HOME/.operit-v1/bin/apt-get" && ' +
-        'chmod 700 "$HOME/.operit-v1/bin/apt" "$HOME/.operit-v1/bin/apt-get" && ' +
-        "printf '%s\\n' " + v1ShellQuote('case ":$PATH:" in *":$HOME/.operit-v1/bin:"*) ;; *) export PATH="$HOME/.operit-v1/bin:$PATH" ;; esac') + ' > "$HOME/.operit-v1/environment.sh" && ' +
-        'export BASH_ENV="$HOME/.operit-v1/environment.sh" && . "$BASH_ENV"';
-    const result = await __operitV1CanonicalTools.System.terminal.exec(session.sessionId, script, 15000);
+    const script = 'mkdir -p "$HOME/.animabot-v1/bin" && ' +
+        "printf '%s' " + v1ShellQuote(v1ApkShim) + ' > "$HOME/.animabot-v1/bin/apt" && ' +
+        'cp "$HOME/.animabot-v1/bin/apt" "$HOME/.animabot-v1/bin/apt-get" && ' +
+        'chmod 700 "$HOME/.animabot-v1/bin/apt" "$HOME/.animabot-v1/bin/apt-get" && ' +
+        "printf '%s\\n' " + v1ShellQuote('case ":$PATH:" in *":$HOME/.animabot-v1/bin:"*) ;; *) export PATH="$HOME/.animabot-v1/bin:$PATH" ;; esac') + ' > "$HOME/.animabot-v1/environment.sh" && ' +
+        'export BASH_ENV="$HOME/.animabot-v1/environment.sh" && . "$BASH_ENV"';
+    const result = await __animabotV1CanonicalTools.System.terminal.exec(session.sessionId, script, 15000);
     v1RequireCompleted(result);
 }
 /** Rejects failed or interrupted subprocesses with their actual host diagnostics. */
@@ -94,7 +94,7 @@ function v1RequireCompleted(result) {
 async function v1CreateSession(params) {
     const state = v1RuntimeState();
     const name = v1RequiredText(params.sessionName, "sessionName");
-    const session = await __operitV1CanonicalTools.System.terminal.create("v1_" + v1CallValue('__operit_package_caller_name') + "_" + name, state.type);
+    const session = await __animabotV1CanonicalTools.System.terminal.create("v1_" + v1CallValue('__animabot_package_caller_name') + "_" + name, state.type);
     await v1InitializeSession(session, state);
     return session;
 }
@@ -103,9 +103,9 @@ async function v1Execute(params) {
     v1RuntimeState();
     const command = v1RequiredText(params.command, "command");
     const sessionId = params.sessionId === ""
-        ? (await v1CreateSession({ sessionName: "default_" + v1CallValue('__operit_package_chat_id') })).sessionId
+        ? (await v1CreateSession({ sessionName: "default_" + v1CallValue('__animabot_package_chat_id') })).sessionId
         : v1RequiredText(params.sessionId, "sessionId");
-    return __operitV1CanonicalTools.System.terminal.exec(sessionId, command, v1Timeout(params.timeoutMs, 15000));
+    return __animabotV1CanonicalTools.System.terminal.exec(sessionId, command, v1Timeout(params.timeoutMs, 15000));
 }
 /** Preserves the legacy terminal result and keeps foreground sessions isolated by caller and chat. */
 async function v1Terminal(params) {
@@ -113,10 +113,10 @@ async function v1Terminal(params) {
     if (params.background !== undefined && params.background !== "true" && params.background !== "false")
         throw new Error("background must be 'true' or 'false'");
     const background = params.background === "true";
-    const name = "terminal_" + v1CallValue('__operit_package_chat_id') + (background ? "_background_" + Date.now() : "");
+    const name = "terminal_" + v1CallValue('__animabot_package_chat_id') + (background ? "_background_" + Date.now() : "");
     const session = await v1CreateSession({ sessionName: name });
     if (background) {
-        const pending = __operitV1CanonicalTools.System.terminal.exec(session.sessionId, command, v1Timeout(params.timeoutMs, 0));
+        const pending = __animabotV1CanonicalTools.System.terminal.exec(session.sessionId, command, v1Timeout(params.timeoutMs, 0));
         pending.catch(v1ReportBackgroundError);
         return { command, background: true, started: true, sessionId: session.sessionId, platform: session.platform, terminal: session.terminal, terminalType: session.terminalType };
     }
@@ -129,7 +129,7 @@ function v1ReportBackgroundError(error) {
 }
 /** Executes one installed runtime program and preserves its real output and exit status. */
 async function v1Program(command, timeoutMs) {
-    const session = await v1CreateSession({ sessionName: "program_" + v1CallValue('__operit_package_chat_id') });
+    const session = await v1CreateSession({ sessionName: "program_" + v1CallValue('__animabot_package_chat_id') });
     const result = await v1Execute({ command, sessionId: session.sessionId, timeoutMs: v1Timeout(timeoutMs, 60000) });
     v1RequireCompleted(result);
     return result;
@@ -149,13 +149,13 @@ function v1Utf8Hex(value) {
 /** Runs Node source as one quoted argument without changing embedded shell or JavaScript strings. */
 async function v1RunNode(params) {
     const state = v1RuntimeState();
-    const session = await __operitV1CanonicalTools.System.terminal.create("v1_node_" + v1CallValue('__operit_package_caller_name') + "_" + v1CallValue('__operit_package_chat_id'), state.programType);
+    const session = await __animabotV1CanonicalTools.System.terminal.create("v1_node_" + v1CallValue('__animabot_package_caller_name') + "_" + v1CallValue('__animabot_package_chat_id'), state.programType);
     const script = v1RequiredText(params.script, "script");
     const launcher = "eval(Buffer.from('" + v1Utf8Hex(script) + "','hex').toString('utf8'))";
     const command = state.programType === "powershell"
         ? "& node -e '" + launcher.replace(/'/g, "''") + "'"
         : "node -e " + v1ShellQuote(launcher);
-    const result = await __operitV1CanonicalTools.System.terminal.exec(session.sessionId, command, v1Timeout(params.timeoutMs, 60000));
+    const result = await __animabotV1CanonicalTools.System.terminal.exec(session.sessionId, command, v1Timeout(params.timeoutMs, 60000));
     v1RequireCompleted(result);
     return result;
 }
@@ -168,13 +168,13 @@ command=re.sub(r'\s+2>&1(?:\s*\|\|\s*true)?\s*$','',command)
 args=shlex.split(command)
 files=[]
 for index,value in enumerate(args):
-    if re.match(r'^/(?:sdcard|storage/emulated/0|app|operitapp|mnt|virtual|data)(?:/|$)',value):
+    if re.match(r'^/(?:sdcard|storage/emulated/0|app|animabot|mnt|virtual|data)(?:/|$)',value):
         if '%' in value and re.search(r'%[0-9]*d',value):
             raise ValueError('V1 FFmpeg virtual file sequences require explicit files')
         files.append({'index':index,'path':value,'input':index>0 and args[index-1]=='-i'})
 if any(value in (';','&&','||','|','>','<','&','2>&1') for value in args):
     raise ValueError('V1 FFmpeg accepts arguments, not shell commands')
-directory=tempfile.mkdtemp(prefix='operit-v1-ffmpeg-')
+directory=tempfile.mkdtemp(prefix='animabot-v1-ffmpeg-')
 for entry in files:
     entry['staged']=str(pathlib.Path(directory)/(str(entry['index'])+pathlib.PurePosixPath(entry['path']).suffix))
     args[entry['index']]=entry['staged']
@@ -192,17 +192,17 @@ print(json.dumps({'output':result.stdout.decode('utf-8',errors='replace'),'exitC
 `;
 /** Keeps explicit Linux mounts in the v1 managed filesystem, just like the Files adapter. */
 async function v1FfmpegFile(operation, path, contentBase64) {
-    path = __operitV1FileAddress(path, 'android');
+    path = __animabotV1FileAddress(path, 'android');
     const linux = path.match(/^\/(?:virtual|mnt)\/linux(?:\/(.*))?$/);
     if (linux) return v1File({ operation, args: { path: '/' + (linux[1] || ''), contentBase64 } });
-    if (operation === 'writeBinary') return __operitV1CanonicalTools.Files.writeBinary(path, contentBase64);
-    return __operitV1CanonicalTools.Files[operation](path);
+    if (operation === 'writeBinary') return __animabotV1CanonicalTools.Files.writeBinary(path, contentBase64);
+    return __animabotV1CanonicalTools.Files[operation](path);
 }
 const v1FfmpegReadiness = new Map();
 /** Makes the historical built-in media capability available in existing Alpine runtimes too. */
 async function v1EnsureFfmpeg(state) {
     if (state.packages !== 'apk') return;
-    const key = v1CallValue('__operit_package_state');
+    const key = v1CallValue('__animabot_package_state');
     let ready = v1FfmpegReadiness.get(key);
     if (!ready) {
         ready = v1Program('command -v ffmpeg >/dev/null 2>&1 || apk add --no-cache ffmpeg', 120000);
@@ -218,7 +218,7 @@ async function v1FfmpegExecute(params) {
     const state = v1RuntimeState();
     await v1EnsureFfmpeg(state);
     let result;
-    if (!/\/(?:sdcard|storage\/emulated\/0|app|operitapp|mnt|virtual|data)(?:\/|["'\s]|$)/.test(command)) {
+    if (!/\/(?:sdcard|storage\/emulated\/0|app|animabot|mnt|virtual|data)(?:\/|["'\s]|$)/.test(command)) {
         result = await v1Program("ffmpeg " + command, params.timeoutMs);
     } else {
         const planned = await v1Program(state.python + " -c " + v1ShellQuote(v1FfmpegPlanProgram) + " " + v1ShellQuote(command) + " " + v1ShellQuote(state.paths), params.timeoutMs);
@@ -347,7 +347,7 @@ async function v1FileRequest(operation, args) {
 }
 
 // The installer supplies the canonical terminal namespace for this internal module.
-globalThis.__operitV1InternalRuntime = Object.freeze({
+globalThis.__animabotV1InternalRuntime = Object.freeze({
     create_session: v1CreateSession,
     execute: v1Execute,
     terminal: v1Terminal,

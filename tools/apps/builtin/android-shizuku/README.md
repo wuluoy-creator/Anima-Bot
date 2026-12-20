@@ -1,4 +1,4 @@
-# Embedded Operit shell service
+# Embedded Anima-Bot shell service
 
 This is an embedded, owner-only Shizuku fork. The Android Host uses the existing
 Shizuku Binder API 13 and UserService protocol. It does not install a second manager
@@ -12,11 +12,11 @@ Vendored upstream sources:
 - RikkaApps/Shizuku-API `a27f6e4151ba7b39965ca47edb2bf0aeed7102e5`, MIT:
   Binder server protocol and UserService transport from server-shared.
 
-Licenses ship in Android assets. Modified upstream files carry an Operit notice.
+Licenses ship in Android assets. Modified upstream files carry an Anima-Bot notice.
 Stellar (MPL-2.0) and ShizukuX (Apache-2.0) were reviewed for lifecycle behavior;
 their code is not incorporated. Brevent is not incorporated.
 
-Operit changes: explicit private backend selection; shell identity established
+Anima-Bot changes: explicit private backend selection; shell identity established
 before ART starts, including Root activation; detached native supervisor; separate
 Android 17 user enumeration; owner-only Binder publication;
 in-app activation and saved ADB credentials. Reboot recovery reactivates a service;
@@ -36,10 +36,10 @@ exit or owner APK replacement. It never changes another Shizuku installation.
 
 This directory is an Android library consumed only by `:app`; it has no application,
 independent manager manifest, publishing plugin or separate APK build. The app's
-management UI and lifecycle components are grouped under `app.operit.shizuku`.
+management UI and lifecycle components are grouped under `com.animabot.shizuku`.
 Standalone-manager app lists, third-party authorization/configuration storage,
 legacy client protocol handling and the unused rish CLI/native library are removed.
-The library retains its UserService implementation for compatibility, but Operit does
+The library retains its UserService implementation for compatibility, but Anima-Bot does
 not bind it. Interactive terminals launch directly with `IShizukuService.newProcess`
 and publish a nonce-bound Binder to the owning app provider. One-shot commands also
 use the direct process API. Neither path calls the external manager provider.
@@ -54,7 +54,7 @@ port, global process-killer setting or third-party watchdog code is included.
 
 `upstream/manager-ui/res` retains the original card and guide XML. Unused manager
 resources and strings have been removed. The original Material theme
-generator configuration is in `ui-theme.gradle`. The Host UI opens inside Operit;
+generator configuration is in `ui-theme.gradle`. The Host UI opens inside Anima-Bot;
 wireless pairing discovers the pairing port and accepts the six-digit code directly
 in the notification while Android's pairing dialog remains visible. There is no
 second manager APK or a manual port/code form in the home screen.

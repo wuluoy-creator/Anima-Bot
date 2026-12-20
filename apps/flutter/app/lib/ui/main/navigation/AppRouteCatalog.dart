@@ -3,9 +3,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../common/icons/MaterialIconNameResolver.dart';
-import '../screens/OperitScreens.dart';
+import '../screens/AnimaBotScreens.dart';
 import '../screens/ScreenRouteRegistry.dart';
 import 'AppNavigationModels.dart';
 
@@ -86,7 +86,7 @@ class AppRouteCatalog {
     );
   }
 
-  static OperitScreen resolveScreen(
+  static AnimaBotScreen resolveScreen(
     AppNavigationModel model,
     RouteEntry entry,
   ) {
@@ -121,7 +121,7 @@ class AppRouteCatalog {
   }
 
   static RouteEntry toEntry({
-    required OperitScreen screen,
+    required AnimaBotScreen screen,
     RouteEntrySource source = RouteEntrySource.defaultSource,
   }) {
     return ScreenRouteRegistry.toEntry(screen: screen, source: source);

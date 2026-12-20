@@ -5,7 +5,7 @@
 #include <shellapi.h>
 
 /// Echoes the native process arguments, App root, and redirected input through the CLI ABI.
-extern "C" __declspec(dllexport) int operit_desktop_cli_main(const char* root) {
+extern "C" __declspec(dllexport) int animabot_desktop_cli_main(const char* root) {
   std::cout << root << '\n';
   int argc = 0;
   wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);

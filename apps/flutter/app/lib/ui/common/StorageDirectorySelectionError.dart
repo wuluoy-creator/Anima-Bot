@@ -2,10 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
 
 import '../../core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Picks one storage root and keeps the previous value when it conflicts.
 Future<void> pickStorageRoot({
@@ -16,7 +16,7 @@ Future<void> pickStorageRoot({
   required ValueChanged<String?> showError,
 }) async {
   try {
-    final selected = (await OperitFolderAccess.pickDirectory())?.trim();
+    final selected = (await AnimaBotFolderAccess.pickDirectory())?.trim();
     if (!context.mounted || selected == null || selected.isEmpty) return;
 
     final runtimeRoot = selectingRuntime ? selected : runtime.text.trim();

@@ -1,7 +1,7 @@
 import type { ComposeDslContext, ComposeNode } from "../../../../types/v200/compose-dsl";
 
-const CONTROL_ROUTE = "toolpkg:com.operit.floating_window_demo:ui:control";
-const PET_ROUTE = "toolpkg:com.operit.floating_window_demo:ui:pet";
+const CONTROL_ROUTE = "toolpkg:com.animabot.floating_window_demo:ui:control";
+const PET_ROUTE = "toolpkg:com.animabot.floating_window_demo:ui:pet";
 
 /** A live, transparent route; its state survives hide/show and window updates. */
 export function pet(ctx: ComposeDslContext): ComposeNode {

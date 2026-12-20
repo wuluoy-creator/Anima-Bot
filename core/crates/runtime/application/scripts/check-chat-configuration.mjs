@@ -44,7 +44,7 @@ for (const [name, text] of [["history", history], ["coordinator", coordinator], 
 const ready = section(support, "pub async fn ready(", "pub fn extensionOwner(");
 verify((ready.match(/RuntimePackageManager::readySnapshot\(/g) ?? []).length === 1, "Configuration readiness must resolve one canonical snapshot");
 verify(/getEnabledToolPkgContainerRuntimes\(\)/.test(ready) && /runtime\s*\.publicApis/.test(ready), "Owner selection must inspect actual enabled public API registrations");
-verify(!/com\.operit\.character_cards|character_cards|HostProvider|PluginStore|callDependency/.test(support), "Native configuration calls must not name a plugin or withdrawn framework");
+verify(!/com\.animabot\.character_cards|character_cards|HostProvider|PluginStore|callDependency/.test(support), "Native configuration calls must not name a plugin or withdrawn framework");
 verify(/match candidates\.len\(\)/.test(support) && /Duplicate chat\.configuration\.resolve/.test(support), "Duplicate registered owners must be explicit errors");
 verify(/0 => Ok\(MODEL_CONFIGURATION_OWNER\.to_string\(\)\)/.test(support), "An empty enabled catalog must select ordinary native model conversations");
 verify(/fn nativeModelExecution\(/.test(support) && /fn modelDisplay\(/.test(support) && /validateModelExecutionData/.test(support), "Standalone model display, execution and current runtime data must be owned by the native runtime");
@@ -144,7 +144,7 @@ verify(/chatConfiguration: ChatConfigurationResult/.test(processor) && /sendMess
 verify(/stage: "build_tool_prompt"/.test(source(provider + "chat/config/SystemToolPrompts.rs")), "System tool prompts must invoke registered policy with their actual catalog");
 verify(!/build_active_prompt_hook_metadata|"activePrompt"/.test(source(provider + "chat/enhance/InputProcessor.rs")), "Input prompt hooks must not classify generic participants as native characters");
 verify(!/memorySearchConfig|memoryOwnerKeyForCharacterCard|memoryAutoSaveMessages|ProviderMemoryAutoSaveMessage/.test(runtime), "The provider trait must not expose withdrawn native memory business methods");
-verify(!/enqueueAutoSaveCandidate|MemoryLibrary/.test(enhanced) && !/MemoryAutoSaveScheduler|MemoryManagementService::new/.test(source(application + "core/application/OperitApplication.rs")), "Old background memory runtime consumers must actually be removed");
+verify(!/enqueueAutoSaveCandidate|MemoryLibrary/.test(enhanced) && !/MemoryAutoSaveScheduler|MemoryManagementService::new/.test(source(application + "core/application/AnimaBotApplication.rs")), "Old background memory runtime consumers must actually be removed");
 verify(!/pub mod ChatMemoryOwnerResolver/.test(source(application + "services/core/mod.rs")) && !/pub mod MemoryManagementService/.test(source(application + "services/mod.rs")) && !/pub mod library/.test(source(provider + "chat/mod.rs")), "Withdrawn old algorithms must not remain mounted");
 verify(/pub fn speakWithConfig/.test(source(application + "services/TtsPlaybackService.rs")) && /pub fn synthesizeWithConfig/.test(source(application + "services/TtsSynthesisService.rs")), "TTS production services must accept explicit resolved configuration identities");
 const inputDispatch = section(inputBridge, "pub async fn dispatchChatInputHooks(", "/// Requires the process-owned runtime");

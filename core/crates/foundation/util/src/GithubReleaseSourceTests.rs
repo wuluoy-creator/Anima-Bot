@@ -136,7 +136,7 @@ impl HttpStreamHost for SourcesHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for SourcesHost {
     /// Keeps test data in memory.
     fn imageDelivery(&self) -> HttpImageDelivery {

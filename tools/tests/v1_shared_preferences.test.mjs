@@ -14,25 +14,25 @@ function engine(version = '1.0.0', disk = new Map(), owner = 'messenger') {
   let fail = false;
   const calls = [];
   const context = vm.createContext({
-    __operitNativeGetEnvForCall(callId, key) {
+    __animabotNativeGetEnvForCall(callId, key) {
       calls.push({op: 'read', callId, key});
       return disk.get(JSON.stringify([owner, key])) ?? null;
     },
-    __operitNativeSetEnv(callId, key, value) {
+    __animabotNativeSetEnv(callId, key, value) {
       if (fail) throw new Error('disk unavailable');
       calls.push({op: 'write', callId, key, value});
       disk.set(JSON.stringify([owner, key]), value);
     },
-    __operitNativeJavaClassExists: () => false,
-    __operitNativeJavaGetApplicationContext: () => ({__javaClass: 'android.app.Application', __javaHandle: 'context'}),
-    __operitNativeJavaGetCurrentActivity: () => null,
-    __operitNativeJavaCallInstance: (_, method) => {
+    __animabotNativeJavaClassExists: () => false,
+    __animabotNativeJavaGetApplicationContext: () => ({__javaClass: 'android.app.Application', __javaHandle: 'context'}),
+    __animabotNativeJavaGetCurrentActivity: () => null,
+    __animabotNativeJavaCallInstance: (_, method) => {
       if (method === 'toString') return '[ApplicationContext]';
       if (method === 'getApplicationContext') return {__javaClass: 'android.app.Application', __javaHandle: 'context'};
       throw new Error('Unsupported native Java context method');
     },
-    __operitNativeJavaNewInstance: () => {}, __operitNativeJavaCallStatic: () => {},
-    __operitNativeJavaCallStaticSuspend: () => {}, __operitNativeJavaGetStaticField: () => {}, __operitNativeJavaSetStaticField: () => {},
+    __animabotNativeJavaNewInstance: () => {}, __animabotNativeJavaCallStatic: () => {},
+    __animabotNativeJavaCallStaticSuspend: () => {}, __animabotNativeJavaGetStaticField: () => {}, __animabotNativeJavaSetStaticField: () => {},
   });
   const registry = installScopedHostRuntime(context);
   vm.runInContext('globalThis.window = globalThis', context);
@@ -58,7 +58,7 @@ for (const version of ['1.0.0', '1.0.1']) {
     assert.equal(writes.length, 2);
     assert.equal(Object.keys(JSON.parse(writes[0].value).values).length, 3);
     assert.ok(h.calls.every(c => c.callId === 'owner'));
-    assert.ok(writes.every(c => c.key.startsWith('__OPERIT_V1_PREFS_')));
+    assert.ok(writes.every(c => c.key.startsWith('__ANIMABOT_V1_PREFS_')));
   });
 }
 
@@ -150,21 +150,21 @@ test('encoded preference names stay distinct and unrelated configuration survive
 });
 
 /** Runs the exact downloaded market package when supplied, without checking external plugin code into the repo. */
-test('unmodified marketplace Messenger saves settings, toggles and injects source messages', {skip: !process.env.OPERIT_MARKET_MESSENGER_DIR}, async () => {
+test('unmodified marketplace Messenger saves settings, toggles and injects source messages', {skip: !process.env.ANIMABOT_MARKET_MESSENGER_DIR}, async () => {
   const h = engine();
   const handlers = new Map();
   h.context.ToolPkg = {ipc: {on(name, fn) { handlers.set(name, fn); }}};
   h.context.getChatId = () => 'target-chat';
   let messageTimestamp = 1780000000000;
   const toolCalls = [];
-  h.context.__operitNativeCallToolStructured = h.registry.binding((requestId, type, name, params) => {
+  h.context.__animabotNativeCallToolStructured = h.registry.binding((requestId, type, name, params) => {
     toolCalls.push({name, params});
     assert.equal(name, 'get_chat_messages');
     queueMicrotask(() => h.registry.settle(requestId, {success: true, data: {
       chatId: 'source-chat', messages: [{sender: 'user', content: 'Market original message', timestamp: messageTimestamp}],
     }}, false));
   });
-  const directory = process.env.OPERIT_MARKET_MESSENGER_DIR;
+  const directory = process.env.ANIMABOT_MARKET_MESSENGER_DIR;
   h.context.require = path => {
     assert.equal(path, './ui/settings.ui.js');
     const ui = readFileSync(join(directory, 'dist/ui/settings.ui.js'), 'utf8');

@@ -3,9 +3,9 @@ import { CHANNELS, PACKAGE, type Channel, type Connector, type ChannelStatus, ty
 import type { Storage } from "../../../../types/v200/storage.js";
 
 export const IPC = "connector-hub.console";
-const providers: Record<Channel, string> = { qq: "com.operit.qqbot_bundle", wechat: "com.operit.wechat_bot", feishu: "com.operit.feishu_bot" };
+const providers: Record<Channel, string> = { qq: "com.animabot.qqbot_bundle", wechat: "com.animabot.wechat_bot", feishu: "com.animabot.feishu_bot" };
 const labels = { qq: "QQ Bot", wechat: "微信 Bot", feishu: "飞书 Bot" };
-const maintenance = "com.operit.project_maintenance";
+const maintenance = "com.animabot.project_maintenance";
 const routeActions = new Set(["status", "conversations", "open_chat", "history", "active_context", "subscribe", "peek", "ack", "configure", "reply", "send"]);
 export type Manage = { action: "manage"; channel: Channel } & (
   | { command: "start" | "stop" | "test"; autoReply?: boolean }

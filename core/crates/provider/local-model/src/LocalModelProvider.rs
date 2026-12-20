@@ -1,9 +1,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_util::AppLogger::AppLogger;
-use operit_util::RuntimeStorageLayout::RUNTIME_ROOT_PATH_PREFIX;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::RuntimeStorageLayout::RUNTIME_ROOT_PATH_PREFIX;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
@@ -147,7 +147,7 @@ impl LocalModelProvider {
             relative => relative,
         };
         let engineRuntimeDirectory =
-            operit_vfs::VfsPath::joinVfsPath(&engineDirectory, archiveRoot)
+            animabot_vfs::VfsPath::joinVfsPath(&engineDirectory, archiveRoot)
                 .map_err(LocalModelProviderError::Storage)?;
         Ok(ResolvedLocalModelRuntime {
             model,
@@ -160,7 +160,7 @@ impl LocalModelProvider {
 
     /// Returns the virtual address of a declared runtime storage entry.
     fn runtimeLayoutPath(&self, storagePath: &str) -> Result<String, LocalModelProviderError> {
-        operit_vfs::VfsPath::runtimeDataPath(storagePath).map_err(LocalModelProviderError::Storage)
+        animabot_vfs::VfsPath::runtimeDataPath(storagePath).map_err(LocalModelProviderError::Storage)
     }
 }
 
@@ -218,7 +218,7 @@ mod tests {
         archiveRoot: &str,
     ) -> Result<ResolvedLocalModelRuntime, LocalModelProviderError> {
         let root = std::env::temp_dir().join(format!(
-            "operit-local-provider-{}-{}",
+            "animabot-local-provider-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -287,7 +287,7 @@ mod tests {
             assert_eq!(archiveRoot, ".");
             let runtime = resolveInstalledRuntime(model, engine, &archiveRoot).unwrap();
             assert_eq!(runtime.engineRuntimeDirectory, runtime.engineDirectory);
-            assert!(runtime.modelDirectory.starts_with("/operitapp/data/"));
+            assert!(runtime.modelDirectory.starts_with("/animabot/data/"));
         }
     }
 

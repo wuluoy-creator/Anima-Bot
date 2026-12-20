@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "api_version": "2.0.0",
-  "toolpkg_id": "com.operit.context_limiter",
+  "toolpkg_id": "com.animabot.context_limiter",
   "version": "1.0.0",
   "main": "dist/main.js",
   "display_name": {"zh": "楼层限制器", "ru": "Ограничитель контекста"},

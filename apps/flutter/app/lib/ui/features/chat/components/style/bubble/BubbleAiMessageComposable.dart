@@ -3,12 +3,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     show MessagePartKind;
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit_ui/operit_ui.dart'
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot_ui/animabot_ui.dart'
     show
-        OperitFontWeight,
+        AnimaBotFontWeight,
         resolveThemeBubbleMaxWidth,
         themeBubbleAvatarGap,
         themeBubbleAvatarSize;
@@ -19,7 +19,7 @@ import '../../../../../common/markdown/MarkdownNodeGrouper.dart';
 import '../../../../../common/markdown/StreamMarkdownRenderer.dart';
 import '../../../../../common/markdown/StreamMarkdownRendererState.dart';
 import '../../../../../../data/preferences/UserPreferencesManager.dart';
-import '../../../../../theme/OperitTheme.dart';
+import '../../../../../theme/AnimaBotTheme.dart';
 import '../../part/StructuredMessagePartRenderer.dart';
 import '../../part/ThinkToolsXmlNodeGrouper.dart';
 import '../../part/ToolCallResultMergeRender.dart';
@@ -127,7 +127,7 @@ class _BubbleAiMessageComposableState extends State<BubbleAiMessageComposable> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final backgroundColor = widget.backgroundColor;
     final textColor = widget.textColor;
     final showThinkingProcess =
@@ -140,8 +140,8 @@ class _BubbleAiMessageComposableState extends State<BubbleAiMessageComposable> {
       l10n: l10n,
     );
     final avatarImagePath = widget.avatarImagePath;
-    final messageFontFamily = operitMessageFontFamily(snapshot, isUser: false);
-    final messageFontFamilyFallback = operitMessageFontFamilyFallback(
+    final messageFontFamily = animabotMessageFontFamily(snapshot, isUser: false);
+    final messageFontFamilyFallback = animabotMessageFontFamilyFallback(
       snapshot,
       isUser: false,
     );
@@ -410,7 +410,7 @@ class _WideAiBubbleLayout extends StatelessWidget {
                             softWrap: true,
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
-                                  fontWeight: OperitFontWeight.bold,
+                                  fontWeight: AnimaBotFontWeight.bold,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,

@@ -1,13 +1,13 @@
 //! Exercises the generated Flutter routes, canonical extension ownership and real package dispatch.
-use operit_host_api::{HostManager::HostManager, *};
-use operit_host_native_common::{
+use animabot_host_api::{HostManager::HostManager, *};
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost,
     PosixFileSystemHost,
 };
-use operit_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_store::ExtensionStore::ExtensionStore;
+use animabot_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_store::ExtensionStore::ExtensionStore;
 
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
@@ -87,7 +87,7 @@ impl HttpStreamHost for AgentHost {
         Ok(())
     }
 }
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for AgentHost {
     fn imageDelivery(&self) -> HttpImageDelivery {
         HttpImageDelivery::Bytes
@@ -137,13 +137,13 @@ async fn invoke(proxy: &LocalCoreProxy, operation: &str, args: Value) -> Value {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a2a_is_a_managed_package_with_resumable_tasks_and_local_catalog_metadata() {
     tokio::task::LocalSet::new().run_until(async {
-        let root = std::env::temp_dir().join(format!("operit-a2a-{}",std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let root = std::env::temp_dir().join(format!("animabot-a2a-{}",std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         let runtime = root.join("runtime"); let workspace = root.join("workspace");
         std::fs::create_dir_all(&runtime).unwrap(); std::fs::create_dir_all(&workspace).unwrap();
 
         let storage = Arc::new(NativeRuntimeStorageHost::new(runtime.clone(),workspace));
         let http = Arc::new(AgentHost::default());
-        let application = OperitApplication::newWithContext(HostManager {
+        let application = AnimaBotApplication::newWithContext(HostManager {
             fileSystemHost:Some(Arc::new(PosixFileSystemHost::new())),
             runtimeStorageHost:Some(storage.clone()),runtimeSqliteHost:Some(storage.clone()),httpHost:Some(http.clone()),
             hostJavaScriptRuntimeHost:Some(Arc::new(NativeHostJavaScriptRuntimeHost::new())),

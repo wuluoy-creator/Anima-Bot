@@ -1,4 +1,4 @@
-package app.operit.core.tools.system
+package com.animabot.core.tools.system
 
 import android.app.Activity
 import android.app.Notification
@@ -33,7 +33,7 @@ import org.json.JSONArray
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import app.operit.windowserver.IUiServer
+import com.animabot.windowserver.IUiServer
 
 /** Exercises production projection/GPU/codec classes without rebuilding or replacing the user's app. */
 class VideoSmokeActivity : Activity(), SurfaceHolder.Callback {
@@ -48,7 +48,7 @@ class VideoSmokeActivity : Activity(), SurfaceHolder.Callback {
         /** Moves a normal progress indicator on a fixed background without flashing colors. */
         override fun run() {
             ++ticks
-            if (ticks % 20 == 1) status.text = "Operit hardware video test\nVideo connection active · ${ticks / 20}s"
+            if (ticks % 20 == 1) status.text = "Anima-Bot hardware video test\nVideo connection active · ${ticks / 20}s"
             progress.progress = ticks % 200
             handler.postDelayed(this, 50)
         }
@@ -138,7 +138,7 @@ class MirrorSourceActivity : Activity() {
         super.onCreate(state)
         text = TextView(this).apply {
             textSize = 26f; setTextColor(Color.DKGRAY); setPadding(24, 48, 24, 24)
-            text = "Operit window video\nConnected to this device"
+            text = "Anima-Bot window video\nConnected to this device"
         }
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 200 }
         setContentView(LinearLayout(this).apply {
@@ -158,7 +158,7 @@ class VideoSmokeService : Service() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("video", "Hardware video test", NotificationManager.IMPORTANCE_LOW))
         startForeground(1, Notification.Builder(this, "video").setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setContentTitle("Operit video test").build())
+            .setContentTitle("Anima-Bot video test").build())
     }
 
     /** Runs capture and decode away from Android's main thread and persists measured results. */
@@ -187,7 +187,7 @@ private object VideoSmoke {
     /** Verifies the production exact-display mirror without replacing its original Surface. */
     fun runMirror(context: Context, server: IUiServer) {
         val response = JSONObject(server.execute(JSONObject().put("operation", "launch")
-            .put("component", "app.operit.videosmoke/app.operit.core.tools.system.MirrorSourceActivity").toString()))
+            .put("component", "com.animabot.videosmoke/com.animabot.core.tools.system.MirrorSourceActivity").toString()))
         check(response.getBoolean("success")) { response.toString() }
         val window = response.getJSONObject("data")
         val id = window.getString("windowId")

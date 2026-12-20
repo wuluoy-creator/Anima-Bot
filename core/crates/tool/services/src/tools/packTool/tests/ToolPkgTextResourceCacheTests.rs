@@ -1,5 +1,5 @@
 use super::*;
-use operit_host_api::{FileSystemHost,
+use animabot_host_api::{FileSystemHost,
     FileEntry, FileExistence, FileInfo, FindFilesRequest, GrepCodeRequest, GrepCodeResult,
     HostEnvironmentDescriptor, HostResult,
 };
@@ -116,7 +116,7 @@ struct ResourceHost {
     corrupt_protection: bool,
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl FileSystemHost for ResourceHost {
     fn envLabel(&self) -> &str {
         "test"
@@ -163,7 +163,7 @@ impl FileSystemHost for ResourceHost {
         let path = normalized.as_str();
         self.reads.lock().unwrap().push(path.into());
         if self.fail {
-            return Err(operit_host_api::HostError::new("read failed"));
+            return Err(animabot_host_api::HostError::new("read failed"));
         }
         Ok(match path {
             "/cache/dist/Screen.js" => b"exports.default = Screen;".to_vec(),
@@ -237,13 +237,13 @@ fn prepared_directory_reads_each_file_once_and_preserves_protected_resources() {
     let cache = ToolPkgTextResourceCache::default();
     let (resources, hit) = cache
         .get_or_load("roles", "v1", || {
-            read_text_resources(&operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/operitapp/data/cache"))
+            read_text_resources(&animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/animabot/data/cache"))
         })
         .unwrap();
     assert!(!hit);
     let (reopened, hit) = cache
         .get_or_load("roles", "v1", || {
-            read_text_resources(&operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/operitapp/data/cache"))
+            read_text_resources(&animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/animabot/data/cache"))
         })
         .unwrap();
     assert!(hit);
@@ -260,7 +260,7 @@ fn unreadable_resource_fails_snapshot_instead_of_publishing_incomplete_modules()
         fail: true,
         ..Default::default()
     });
-    assert!(read_text_resources(&operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/operitapp/data/cache"))
+    assert!(read_text_resources(&animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/animabot/data/cache"))
         .unwrap_err()
         .contains("read failed"));
 }
@@ -271,7 +271,7 @@ fn malformed_protected_resource_fails_the_snapshot() {
         corrupt_protection: true,
         ..Default::default()
     });
-    assert!(read_text_resources(&operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/operitapp/data/cache"))
+    assert!(read_text_resources(&animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/animabot/data/cache"))
         .unwrap_err()
         .contains("Cannot decrypt"));
 }
@@ -282,7 +282,7 @@ fn directory_entries_cannot_escape_the_validated_resource_root() {
         invalid_name: true,
         ..Default::default()
     });
-    assert!(read_text_resources(&operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/operitapp/data/cache"))
+    assert!(read_text_resources(&animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host.clone(), "/".into(), "/workspaces".into()), Path::new("/animabot/data/cache"))
         .unwrap_err()
         .contains("Invalid ToolPkg resource name"));
     assert!(host.reads.lock().unwrap().is_empty());

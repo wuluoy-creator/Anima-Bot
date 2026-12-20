@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/MentionSuggestionPanel.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/MentionSuggestionPanel.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 void main() {
   testWidgets('unbound chat lists and selects its output files', (tester) async {
     final model = _ChatModel();
     String? selected;
-    await tester.pumpWidget(OperitTheme(
+    await tester.pumpWidget(AnimaBotTheme(
       initialThemePreferenceSnapshot: UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
       unconfiguredChildEnabled: true,
@@ -43,13 +43,13 @@ class _ChatModel extends ChatViewModel {
   Future<List<WorkspaceFileEntry>> listMentionWorkspaceSuggestions(String query) async {
     queries.add(query);
     return const [WorkspaceFileEntry(
-      name: 'report.md', path: '/operitapp/outputs/chat/report.md',
+      name: 'report.md', path: '/animabot/outputs/chat/report.md',
       relativePath: 'report.md', isDirectory: false, size: 12, lastModified: '',
     )];
   }
 }
 
-class _Bridge extends OperitRuntimeBridge {
+class _Bridge extends AnimaBotRuntimeBridge {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

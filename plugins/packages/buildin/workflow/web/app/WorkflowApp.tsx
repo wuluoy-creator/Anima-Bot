@@ -254,7 +254,7 @@ function App() {
         if (typeof window.WorkflowHost?.request === "function") return;
         await new Promise<void>((resolve) => {
           window.addEventListener(
-            "operitComposeDslInterfacesReady",
+            "animabotComposeDslInterfacesReady",
             () => resolve(),
             { once: true },
           );
@@ -375,7 +375,7 @@ function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <GlobalStyles styles={{ ":root": Object.fromEntries(
-        Object.entries(hostTheme.colors).map(([role, color]) => [`--operit-${role}`, color]),
+        Object.entries(hostTheme.colors).map(([role, color]) => [`--animabot-${role}`, color]),
       ) }} />
       <Box className="app">
         <AppBar position="static" color="transparent" elevation={0}>

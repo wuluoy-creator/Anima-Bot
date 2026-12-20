@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 /// Shared Bento dashboard styling, tabular typography, and micro-interaction
 /// primitives used across the Token Usage and Provider Quota sections.
@@ -407,8 +407,8 @@ class _BentoSegmentItemState<T> extends State<_BentoSegmentItem<T>> {
                               ?.copyWith(
                                 color: fg,
                                 fontWeight: selected
-                                    ? OperitFontWeight.bold
-                                    : OperitFontWeight.medium,
+                                    ? AnimaBotFontWeight.bold
+                                    : AnimaBotFontWeight.medium,
                               ) ??
                           TextStyle(color: fg),
                       child: Text(
@@ -434,7 +434,7 @@ class _BentoSegmentItemState<T> extends State<_BentoSegmentItem<T>> {
                           text.labelSmall?.copyWith(
                             fontSize: 10,
                             color: colors.primary,
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                           ),
                         ),
                       ),
@@ -554,7 +554,7 @@ class _BentoInteractivePillState extends State<BentoInteractivePill> {
                       text.labelSmall?.copyWith(
                         fontSize: widget.compact ? 11.2 : 12.0,
                         color: fg,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                   ),
@@ -773,7 +773,7 @@ class BentoDeltaBadge extends StatelessWidget {
               text.labelSmall?.copyWith(
                 fontSize: 10.5,
                 color: color,
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
           ),

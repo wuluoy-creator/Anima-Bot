@@ -1,4 +1,4 @@
-pub const ACTION_EXECUTE_JS: &str = "com.ai.assistance.operit.EXECUTE_JS";
+pub const ACTION_EXECUTE_JS: &str = "com.animabot.EXECUTE_JS";
 pub const EXTRA_EXECUTION_MODE: &str = "execution_mode";
 pub const EXTRA_FILE_PATH: &str = "file_path";
 pub const EXTRA_CODE_TEXT: &str = "code_text";

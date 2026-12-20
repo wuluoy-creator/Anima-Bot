@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/common/components/AdaptiveSidePanel.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTopBarButton.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/common/components/AdaptiveSidePanel.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTopBarButton.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Checks workspace attachment above the toolbar without recreating the chat.
 void main() {
@@ -66,7 +66,7 @@ void main() {
       addTearDown(router.dispose);
       addTearDown(open.dispose);
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -157,7 +157,7 @@ void main() {
   }
 }
 
-class _ChatRoute extends OperitScreen {
+class _ChatRoute extends AnimaBotScreen {
   /// Creates a chat fixture that owns its bottom system inset.
   const _ChatRoute()
     : super(routeTypeName: 'Chat', handlesBottomSafeArea: true);

@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../../../core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../../common/PeerErrorText.dart';
 import 'TopologyDisclosureRow.dart';
 
@@ -120,7 +120,7 @@ class SyncRouteMarker extends StatelessWidget {
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: color,
                         fontSize: 10,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     )

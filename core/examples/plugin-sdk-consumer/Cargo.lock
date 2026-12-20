@@ -529,7 +529,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 
 [[package]]
-name = "operit-host-api"
+name = "animabot-host-api"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -543,16 +543,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-plugin-sdk"
+name = "animabot-plugin-sdk"
 version = "2.0.0-preview.17"
 dependencies = [
  "chacha20poly1305",
  "chrono",
  "json5",
- "operit-host-api",
- "operit-plugin-sdk-codegen",
- "operit-plugin-sdk-macros",
- "operit-plugin-theme",
+ "animabot-host-api",
+ "animabot-plugin-sdk-codegen",
+ "animabot-plugin-sdk-macros",
+ "animabot-plugin-theme",
  "regex",
  "serde",
  "serde_bytes",
@@ -565,10 +565,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-plugin-sdk-codegen"
+name = "animabot-plugin-sdk-codegen"
 version = "2.0.0-preview.17"
 dependencies = [
- "operit-rslink-codegen",
+ "animabot-rslink-codegen",
  "quote",
  "syn 2.0.118",
  "tree-sitter",
@@ -576,17 +576,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-plugin-sdk-example"
+name = "animabot-plugin-sdk-example"
 version = "0.1.0"
 dependencies = [
- "operit-host-api",
- "operit-plugin-sdk",
- "operit-vfs",
+ "animabot-host-api",
+ "animabot-plugin-sdk",
+ "animabot-vfs",
  "serde_json",
 ]
 
 [[package]]
-name = "operit-plugin-sdk-macros"
+name = "animabot-plugin-sdk-macros"
 version = "2.0.0-preview.17"
 dependencies = [
  "quote",
@@ -594,7 +594,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-plugin-theme"
+name = "animabot-plugin-theme"
 version = "0.1.0"
 dependencies = [
  "crc32fast",
@@ -609,7 +609,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-rslink-codegen"
+name = "animabot-rslink-codegen"
 version = "0.1.0"
 dependencies = [
  "quote",

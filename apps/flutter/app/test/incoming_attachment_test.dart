@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
-import 'package:operit2/core/host/IncomingAttachmentService.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
+import 'package:animabot/core/host/IncomingAttachmentService.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 
 import 'streamed_file_attachment_test.dart' show UploadBridge;
 
@@ -38,7 +38,7 @@ Future<void> nativeFiles(Object files) async {
   final completed = Completer<void>();
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .handlePlatformMessage(
-        'operit/incoming_files',
+        'animabot/incoming_files',
         const StandardMethodCodec().encodeMethodCall(
           MethodCall('files', files),
         ),
@@ -114,11 +114,11 @@ void main() {
   );
 
   {
-    final adapter = OperitFolderAccessAndroid();
+    final adapter = AnimaBotFolderAccessAndroid();
     test(
       '${adapter.runtimeType} attaches startup and warm files through the drop upload API',
       () async {
-        const channel = MethodChannel('operit/incoming_files');
+        const channel = MethodChannel('animabot/incoming_files');
         final closed = <String>[];
         final reads = <String, int>{};
         final messenger =

@@ -1,5 +1,5 @@
 use super::*;
-use operit_host_api::*;
+use animabot_host_api::*;
 use super::flutter_system_operation::{FlutterSystemBindings, FlutterSystemOperationBridge};
 
 /// Assembles the production Android system host behind the same Flutter decorator used by the app.
@@ -15,7 +15,7 @@ pub(super) fn application_host(path: String) -> Arc<dyn SystemOperationHost> {
             "install_app" => {
                 assert!(std::path::Path::new(params["path"].as_str().unwrap()).is_file());
                 Ok(serde_json::json!({
-                    "operationType": "install_app", "packageName": "app.operit",
+                    "operationType": "install_app", "packageName": "com.animabot",
                     "success": true, "details": "Installer opened by fixture owner",
                     "installState": "installer_opened",
                 }))
@@ -65,7 +65,7 @@ fn fixture() -> Fixture {
 /// The production Android codec forwards all local phases through the Flutter decorator.
 #[tokio::test]
 async fn apk_update_reports_expansion_and_recompression_progress() {
-    use operit_util::GithubReleaseUtil::UpdatePreparationPhase::*;
+    use animabot_util::GithubReleaseUtil::UpdatePreparationPhase::*;
     super::preparation_progress::phases(fixture(), &[
         VerifyingBase, VerifyingPatch, ExpandingBase, VerifyingExpandedBase,
         ApplyingPatch, RestoringPackage, VerifyingPackage, SavingPackage,
@@ -110,7 +110,7 @@ async fn apk_patch_only_update_reaches_installer_through_flutter_bridge() {
     let path = executeUpdate(plan, &fixture.context, control, |_| {}).await.unwrap();
     assert_eq!(fixture.context.runtimeStorageHost.as_ref().unwrap().readBytes(&path).unwrap(), fixture.target);
     assert!(!http.requests.lock().unwrap().contains(&release.downloadUrl));
-    let source = fixture.context.vfs().unwrap().file(&operit_vfs::VisualFileSystem::VisualFileSystem::runtimePath(&path).unwrap()).unwrap();
+    let source = fixture.context.vfs().unwrap().file(&animabot_vfs::VisualFileSystem::VisualFileSystem::runtimePath(&path).unwrap()).unwrap();
     let result = fixture.context.systemOperationHost.as_ref().unwrap().installApp(&source, target.installTiming).await.unwrap();
     assert!(result.success);
     assert_eq!(result.installState, Some(AppInstallState::InstallerOpened));
@@ -121,7 +121,7 @@ async fn apk_patch_only_update_reaches_installer_through_flutter_bridge() {
 fn apk_flutter_bridge_preserves_transform_failures_and_cancellation() {
     let fixture = fixture();
     let host = fixture.context.systemOperationHost.as_ref().unwrap();
-    let target = fixture.context.vfs().unwrap().file("/operitapp/data/temp/application_updates/test/rejected").unwrap();
+    let target = fixture.context.vfs().unwrap().file("/animabot/data/temp/application_updates/test/rejected").unwrap();
     let target_path = FileTarget::nativePath(&target).unwrap();
     let control = HttpDownloadControl::new();
     control.cancel();
@@ -138,7 +138,7 @@ fn apk_flutter_bridge_preserves_transform_failures_and_cancellation() {
 #[test]
 fn apk_host_rejects_invalid_recipe_without_retaining_output() {
     let fixture = fixture();
-    let target = fixture.context.vfs().unwrap().file("/operitapp/data/temp/application_updates/test/invalid-expanded").unwrap();
+    let target = fixture.context.vfs().unwrap().file("/animabot/data/temp/application_updates/test/invalid-expanded").unwrap();
     let target_path = FileTarget::nativePath(&target).unwrap();
     for recipe in [
         serde_json::json!({"size": 100, "entries": [{"offset": 99,"compressed": 2,"size": 1,"level":6}]}),
@@ -180,16 +180,16 @@ fn apk_format_is_bound_to_its_manifest_and_cancellation() {
 async fn apk_real_release_round_trip() {
     let mut fixture = fixture();
     fixture.manifest = serde_json::from_slice(
-        &std::fs::read(std::env::var("OPERIT_APK_TEST_MANIFEST").unwrap()).unwrap(),
+        &std::fs::read(std::env::var("ANIMABOT_APK_TEST_MANIFEST").unwrap()).unwrap(),
     )
     .unwrap();
     std::fs::copy(
-        std::env::var("OPERIT_APK_TEST_BASE").unwrap(),
+        std::env::var("ANIMABOT_APK_TEST_BASE").unwrap(),
         FileSource::nativePath(&fixture.base).unwrap(),
     )
     .unwrap();
     std::fs::copy(
-        std::env::var("OPERIT_APK_TEST_PATCH").unwrap(),
+        std::env::var("ANIMABOT_APK_TEST_PATCH").unwrap(),
         FileSource::nativePath(&fixture.patch).unwrap(),
     )
     .unwrap();
@@ -202,6 +202,6 @@ async fn apk_real_release_round_trip() {
         &fixture.context, "runtime/temp/application_updates/test/output.apk", &HttpDownloadControl::new()).unwrap();
     assert_eq!(
         fixture.output(),
-        std::fs::read(std::env::var("OPERIT_APK_TEST_TARGET").unwrap()).unwrap()
+        std::fs::read(std::env::var("ANIMABOT_APK_TEST_TARGET").unwrap()).unwrap()
     );
 }

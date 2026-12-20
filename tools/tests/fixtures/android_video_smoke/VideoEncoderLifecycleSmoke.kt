@@ -1,4 +1,4 @@
-package app.operit.core.tools.system
+package com.animabot.core.tools.system
 
 import android.content.Context
 import android.graphics.Color

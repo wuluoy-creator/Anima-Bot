@@ -6,15 +6,15 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:operit2/core/bridge/CoreProxy.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/core/browser/BrowserSessions.dart';
-import 'package:operit2/ui/features/chat/components/workspace/terminal/WorkspaceTerminalSessions.dart';
+import 'package:animabot/core/bridge/CoreProxy.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/browser/BrowserSessions.dart';
+import 'package:animabot/ui/features/chat/components/workspace/terminal/WorkspaceTerminalSessions.dart';
 
 /// Verifies generated reverse-stream clients serialize structured item values.
 void main() {
@@ -255,7 +255,7 @@ void main() {
 }
 
 /// Records the values a generated Core client submits to its Link bridge.
-class _RecordingBridge extends OperitRuntimeBridge {
+class _RecordingBridge extends AnimaBotRuntimeBridge {
   final _RecordingPushSink sink = _RecordingPushSink();
   CorePushRequest? pushRequest;
 
@@ -436,7 +436,7 @@ class _DeviceSpaceBridge extends _GeneratedFlowBridge {
   }
 }
 
-class _GeneratedFlowBridge extends OperitRuntimeBridge {
+class _GeneratedFlowBridge extends AnimaBotRuntimeBridge {
   CoreWatchRequest? watchRequest;
   final openedStreamIds = <String>[];
 

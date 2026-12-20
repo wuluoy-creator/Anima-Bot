@@ -67,9 +67,9 @@ function fixture(persisted = null) {
 }
 
 /** Constructs the system-composition hook payload with authoritative VFS roots. */
-function event(chatId = 'chat-a', workspace = '/operitapp/workspaces/project') {
+function event(chatId = 'chat-a', workspace = '/animabot/workspaces/project') {
   return { eventName: 'compose_system_prompt_sections', eventPayload: { stage: 'compose_system_prompt_sections',
-    promptFunctionType: 'CHAT', chatId, metadata: { workspacePath: workspace, outputPath: '/operitapp/outputs/family' },
+    promptFunctionType: 'CHAT', chatId, metadata: { workspacePath: workspace, outputPath: '/animabot/outputs/family' },
     systemPrompt: 'Host prompt' } };
 }
 
@@ -86,9 +86,9 @@ async function reply(f, timestamp = 200, variant = 0) {
 
 test('fresh AGENTS.md and plain prompt edits appear without reading the timeline', async () => {
   const f = fixture();
-  const path = '/operitapp/workspaces/project/AGENTS.md';
+  const path = '/animabot/workspaces/project/AGENTS.md';
   f.files.set(path, 'Use Host APIs.');
-  f.files.set('/operitapp/workspaces/project/.operit/coding-memory.md', 'PRIVATE OLD MEMORY');
+  f.files.set('/animabot/workspaces/project/.animabot/coding-memory.md', 'PRIVATE OLD MEMORY');
   let result = await f.send();
   assert.match(result.systemPrompt, /Use Host APIs/);
   assert.match(result.systemPrompt, /Project timeline:/);
@@ -111,12 +111,12 @@ test('send and independent estimates compose the same single system prompt witho
   await compose.function(event('estimate-only'));
   assert.equal(f.state.settings.bindings['estimate-only'], undefined);
   const first = await f.send();
-  const secondEvent = event('chat-a', '/operitapp/workspaces/estimate');
+  const secondEvent = event('chat-a', '/animabot/workspaces/estimate');
   const second = await compose.function(secondEvent);
   assert.equal(second.systemPrompt, first.systemPrompt);
   assert.equal(second.preparedHistory, undefined);
   assert.equal(secondEvent.eventPayload.systemPrompt, 'Host prompt');
-  assert.equal(f.state.settings.bindings['chat-a'].workspace, '/operitapp/workspaces/project');
+  assert.equal(f.state.settings.bindings['chat-a'].workspace, '/animabot/workspaces/project');
 });
 
 test('time is persisted as an input attachment and never regenerated at send time', async () => {
@@ -147,18 +147,18 @@ test('unbound chats use the actual inherited output directory; switching project
   const f = fixture();
   let result = await f.send(event('chat-a', null));
   assert.doesNotMatch(result.systemPrompt, /Project timeline:/);
-  const file = '/operitapp/outputs/family/.operit/coding-memory.md';
+  const file = '/animabot/outputs/family/.animabot/coding-memory.md';
   f.files.set(file, 'Previous decisions');
   result = await f.send(event('chat-a', null));
-  assert.match(result.systemPrompt, /\/operitapp\/outputs\/family\/\.operit\/coding-memory.md/);
+  assert.match(result.systemPrompt, /\/animabot\/outputs\/family\/\.animabot\/coding-memory.md/);
   assert.deepEqual(f.reads, []);
   f.files.delete(file);
   const input = event('chat-a', null);
   result = await f.main.onCodingPrompt(input);
   assert.doesNotMatch(result.systemPrompt, /Project timeline:/);
-  await f.send(event('chat-a', '/operitapp/workspaces/second'));
+  await f.send(event('chat-a', '/animabot/workspaces/second'));
   await reply(f);
-  assert.equal(f.state.settings.jobs[0].path, '/operitapp/workspaces/second/.operit/coding-memory.md');
+  assert.equal(f.state.settings.jobs[0].path, '/animabot/workspaces/second/.animabot/coding-memory.md');
 });
 
 test('missing output identity is an explicit error instead of inventing a folder', async () => {
@@ -188,7 +188,7 @@ test('reply persistence queues work without making a model call; Host clock appe
 
 test('append preserves existing history, and projects share one file across conversations', async () => {
   const f = fixture();
-  const file = '/operitapp/workspaces/project/.operit/coding-memory.md';
+  const file = '/animabot/workspaces/project/.animabot/coding-memory.md';
   f.files.set(file, '# Historical entry\n');
   await f.send(); await reply(f); await f.main.onCodingClock();
   assert.ok(f.files.get(file).startsWith('# Historical entry\n'));

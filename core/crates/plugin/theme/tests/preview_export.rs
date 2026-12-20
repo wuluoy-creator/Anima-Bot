@@ -1,4 +1,4 @@
-use operit_plugin_theme::*;
+use animabot_plugin_theme::*;
 use serde_json::json;
 use std::io::Cursor;
 
@@ -13,7 +13,7 @@ fn png(width: u32, height: u32) -> Vec<u8> {
 /// Supplies the ToolPkg metadata and the agreement text referenced by its manifest.
 fn metadata() -> serde_json::Value {
     json!({
-        "toolpkgId": "dev.operit.binary", "version": "1.0.0", "displayName": "Binary",
+        "toolpkgId": "dev.animabot.binary", "version": "1.0.0", "displayName": "Binary",
         "authorName": "Example Author", "agreementText": "Example agreement", "description": null,
     })
 }
@@ -250,7 +250,7 @@ fn binary_export_is_deterministic_and_round_trips_through_import() {
 #[test]
 fn export_supports_real_fonts_without_a_json_integer_array_budget() {
     let font = include_bytes!(
-        "../../../../../apps/flutter/packages/operit_ui/assets/fonts/noto-sans-sc.ttf"
+        "../../../../../apps/flutter/packages/animabot_ui/assets/fonts/noto-sans-sc.ttf"
     );
     assert!(font.len() > 2 * 1024 * 1024);
     let theme = br#"{"typography":{"global":"assets/fonts/custom.ttf"}}"#;
@@ -302,7 +302,7 @@ fn theme_export_rejects_removed_protocol_and_compatibility_fields() {
 fn final_archive_validation_accepts_nested_manifest_and_ordinary_id() {
     use std::io::Read;
     let mut meta = metadata();
-    meta["toolpkgId"] = json!("com.operit.character_cards");
+    meta["toolpkgId"] = json!("com.animabot.character_cards");
     meta["displayName"] = json!("");
     meta["authorName"] = json!("");
     let bytes = export_toolpkg_from_theme_transfer(
@@ -321,7 +321,7 @@ fn final_archive_validation_accepts_nested_manifest_and_ordinary_id() {
     let archive = output.finish().unwrap().into_inner();
     let templates = validate_authored_toolpkg_theme_templates(&archive,"bundle/manifest.hjson").unwrap();
     assert_eq!(templates.len(),1);
-    assert_eq!(templates[0].metadata().package_id,"com.operit.character_cards");
+    assert_eq!(templates[0].metadata().package_id,"com.animabot.character_cards");
 }
 
 /// Requires untouched contributions to remain valid before returning the merged archive to Studio.

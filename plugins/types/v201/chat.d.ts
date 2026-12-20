@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 import type { JsonObject } from "./core";
 import type { AgentStatusResultData, ChatCallResultData, ChatCancelResultData, ChatCancelScheduledMessageResultData, ChatCommittedMessage, ChatCreationResultData, ChatDeleteExtensionResultData, ChatDeleteResultData, ChatFindResultData, ChatListResultData, ChatMessagesResultData, ChatPreparedDeliveryResultData, ChatReadExtensionResultData, ChatScheduleMessageResultData, ChatScheduledMessagesResultData, ChatSendMessageResultData, ChatServiceStartResultData, ChatSwitchResultData, ChatTitleUpdateResultData, ChatWriteExtensionResultData, MessageSendResultData } from "./results";

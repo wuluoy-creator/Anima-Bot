@@ -1,4 +1,4 @@
-use operit_plugin_theme::*;
+use animabot_plugin_theme::*;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::io::{Cursor, Write};
@@ -6,7 +6,7 @@ use zip::write::SimpleFileOptions;
 use zip::CompressionMethod;
 
 const FIXTURE: &[u8] =
-    include_bytes!("../../../../../apps/flutter/packages/operit_ui/assets/fixtures/theme-v1.json");
+    include_bytes!("../../../../../apps/flutter/packages/animabot_ui/assets/fixtures/theme-v1.json");
 
 #[test]
 fn defaults_equal_renderer_fixture() {
@@ -98,7 +98,7 @@ fn files() -> BTreeMap<String, Vec<u8>> {
         })
         .collect();
     let manifest = json!({"schema_version":1,"api_version":"2.0.0",
-        "toolpkg_id":"dev.operit.example","version":"1.0.0","display_name":"Example",
+        "toolpkg_id":"dev.animabot.example","version":"1.0.0","display_name":"Example",
         "author":["Example Author"],"license":"licenses/theme.txt",
         "themes":[{"id":"default","path":"theme.json","preview":"preview.png","files":entries}]});
     files.insert(
@@ -114,8 +114,8 @@ fn check_files(
 ) -> Result<ContractCheckedTheme, ThemeValidationError> {
     let value: Value = serde_json::from_slice(&files["manifest.json"]).unwrap();
     let metadata = ThemeTemplateMetadata {
-        theme_id: "dev.operit.example:default".into(),
-        package_id: "dev.operit.example".into(),
+        theme_id: "dev.animabot.example:default".into(),
+        package_id: "dev.animabot.example".into(),
         template_id: "default".into(),
         path: "theme.json".into(),
         preview: "preview.png".into(),
@@ -157,7 +157,7 @@ fn themes_use_only_toolpkg_metadata_and_license_reference() {
     let fixture = complete_files(png_preview());
     let template = validate_toolpkg_theme_template(
         &archive_from_files(&fixture),
-        "dev.operit.example:default",
+        "dev.animabot.example:default",
     )
     .unwrap();
     assert_eq!(
@@ -271,7 +271,7 @@ fn complete_files(preview: Vec<u8>) -> BTreeMap<String, Vec<u8>> {
         .collect();
     let manifest = json!({"schema_version":1,"api_version":"2.0.0",
 
-        "toolpkg_id":"dev.operit.example",
+        "toolpkg_id":"dev.animabot.example",
         "version":"1.0.0",
         "display_name":"Example",
         "author":["Example Author"],
@@ -303,9 +303,9 @@ fn archive_from_files(files: &BTreeMap<String, Vec<u8>>) -> Vec<u8> {
 fn complete_package_runs_l4_and_returns_non_installing_receipt() {
     let files = complete_files(png_preview());
     let archive = archive_from_files(&files);
-    let package = validate_toolpkg_theme_template(&archive, "dev.operit.example:default").unwrap();
+    let package = validate_toolpkg_theme_template(&archive, "dev.animabot.example:default").unwrap();
     assert_eq!(package.archive_sha256(), sha256_hex(&archive));
-    assert_eq!(package.metadata().package_id, "dev.operit.example");
+    assert_eq!(package.metadata().package_id, "dev.animabot.example");
     assert_eq!(package.receipt().trust, ThemeTemplateTrust::Untrusted);
     assert_eq!(
         package.file_bytes("preview.png").unwrap().len(),
@@ -318,7 +318,7 @@ fn complete_package_rejects_invalid_media() {
     let files = complete_files(b"not a PNG".to_vec());
     let archive = archive_from_files(&files);
     let error =
-        validate_toolpkg_theme_template(&archive, "dev.operit.example:default").unwrap_err();
+        validate_toolpkg_theme_template(&archive, "dev.animabot.example:default").unwrap_err();
     assert_eq!(error.code, "theme-media-invalid");
     assert_eq!(error.stage, ValidationStage::Media);
 }
@@ -326,7 +326,7 @@ fn complete_package_rejects_invalid_media() {
 #[test]
 fn exporter_is_deterministic_and_exports_a_package_that_import_accepts() {
     let draft = ThemeExportDraft {
-        toolpkg_id: "dev.operit.example".into(),
+        toolpkg_id: "dev.animabot.example".into(),
         version: "1.0.0".into(),
         display_name: "Example".into(),
         author_name: "Example Author".into(),
@@ -340,7 +340,7 @@ fn exporter_is_deterministic_and_exports_a_package_that_import_accepts() {
     let first = export_toolpkg_from_theme(&draft).unwrap();
     let second = export_toolpkg_from_theme(&draft).unwrap();
     assert_eq!(first, second);
-    let package = validate_toolpkg_theme_template(&first, "dev.operit.example:default").unwrap();
+    let package = validate_toolpkg_theme_template(&first, "dev.animabot.example:default").unwrap();
     assert_eq!(package.metadata().package_id, draft.toolpkg_id);
 }
 
@@ -373,10 +373,10 @@ fn mixed_toolpkg_contributes_multiple_templates() {
     let bytes = archive_from_files(&files);
     let templates = validate_toolpkg_theme_templates(&bytes).unwrap();
     assert_eq!(templates.len(), 2);
-    assert_eq!(templates[1].metadata().theme_id, "dev.operit.example:dark");
+    assert_eq!(templates[1].metadata().theme_id, "dev.animabot.example:dark");
     assert_eq!(templates[1].metadata().version, "1");
     assert!(templates[1].file_bytes("scripts/main.js").is_none());
-    assert!(validate_toolpkg_theme_template(&bytes, "dev.operit.example:missing").is_err());
+    assert!(validate_toolpkg_theme_template(&bytes, "dev.animabot.example:missing").is_err());
 }
 
 /// Empty contribution lists are ordinary ToolPkgs and do not need theme resources.
@@ -385,7 +385,7 @@ fn toolpkg_without_theme_declarations_has_no_theme_templates() {
     let archive = zip_with(&[
         (
             "manifest.json",
-            br#"{"toolpkg_id":"dev.operit.tools","main":"main.js"}"#,
+            br#"{"toolpkg_id":"dev.animabot.tools","main":"main.js"}"#,
         ),
         ("main.js", b"export default {}"),
     ]);

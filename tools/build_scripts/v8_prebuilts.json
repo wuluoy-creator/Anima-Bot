@@ -1,6 +1,5 @@
 {
   "schema": 1,
-  "repository": "AAswordman/OperitNativePrebuilts",
   "artifacts": {
     "90f7f99180ef708a829dad6998be2014616fcbe006a8d08601ed6e150d5147d4": {
       "configuration": {
@@ -25,7 +24,6 @@
           "android_static_analysis": "off"
         }
       },
-      "url": "https://github.com/AAswordman/OperitNativePrebuilts/releases/download/rusty-v8-152.2.0-android-r1/rusty-v8-152.2.0-aarch64-linux-android-90f7f99180ef708a.tar.gz",
       "sha256": "f7e47dad11cc27ae5b210f4fad7a1016793e8c32518a50a738a2a92babc09343",
       "size": 93836516
     }

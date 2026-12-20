@@ -1,6 +1,6 @@
 use super::*;
 use crate::SqliteStore::{SqliteRowGet, SqliteStore, SqliteStoreError};
-use operit_host_native_storage::NativeRuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
 use serde_json::json;
 use std::sync::Arc;
 
@@ -10,7 +10,7 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("operit-compaction-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-compaction-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(
             root.join("runtime"),
             root.join("workspaces"),
@@ -563,7 +563,7 @@ impl RuntimeSqliteTransaction for CountingTransaction<'_> {
     fn execute(&mut self, sql: &str, params: Vec<SqliteValue>) -> HostResult<usize> {
         self.inner.execute(sql, params)
     }
-    fn query(&mut self, sql: &str, params: Vec<SqliteValue>) -> HostResult<Vec<operit_host_api::SqliteRow>> {
+    fn query(&mut self, sql: &str, params: Vec<SqliteValue>) -> HostResult<Vec<animabot_host_api::SqliteRow>> {
         assert!(!sql.contains("originals") && !sql.contains("payloads"), "compaction read a business payload: {sql}");
         let rows = self.inner.query(sql, params)?;
         if sql.starts_with("SELECT s.scope,s.id") { self.scope_rows += rows.len(); }
@@ -610,8 +610,8 @@ fn local_index_visits_only_changed_scopes_and_forgets_covered_partial_effects() 
     // Both range and exact lookups start at the scope primary key, then seek IDs.
     for predicate in ["s.scope>=?1 AND s.scope<?2", "s.scope=?1 AND ?2=?2"] {
         let plan = fixture.store.queryRows(&format!(
-            "EXPLAIN QUERY PLAN SELECT s.scope,s.id FROM _operit_compaction_scopes s
-             CROSS JOIN _operit_compacted c ON c.id=s.id WHERE {predicate} AND c.origin=?3 AND c.sequence<?4"),
+            "EXPLAIN QUERY PLAN SELECT s.scope,s.id FROM _animabot_compaction_scopes s
+             CROSS JOIN _animabot_compacted c ON c.id=s.id WHERE {predicate} AND c.origin=?3 AND c.sequence<?4"),
             vec![text("preference/"), text("preference/g"), text("local"), SqliteValue::Integer(999)])
             .unwrap().iter().map(|row| row.get::<_, String>(3).unwrap()).collect::<Vec<_>>().join("\n");
         assert!(plan.contains("SEARCH s USING COVERING INDEX"), "{plan}");
@@ -732,18 +732,18 @@ fn disk_initializers_preserve_bytes_migrate_old_text_and_reject_changed_envelope
         journal.receiveOperations(&[wire.clone()]).unwrap();
         assert!(journal.pendingOperations().unwrap().is_empty(), "SQL owners retain their own received originals");
         if checkpoint {
-            fixture.store.executeBatch("CREATE TABLE _operit_transaction_checkpoint(id INTEGER PRIMARY KEY,snapshot TEXT)").unwrap();
-            fixture.store.execute("INSERT INTO _operit_transaction_checkpoint VALUES(1,?1)",vec![text(&serde_json::to_string(&eager).unwrap())]).unwrap();
+            fixture.store.executeBatch("CREATE TABLE _animabot_transaction_checkpoint(id INTEGER PRIMARY KEY,snapshot TEXT)").unwrap();
+            fixture.store.execute("INSERT INTO _animabot_transaction_checkpoint VALUES(1,?1)",vec![text(&serde_json::to_string(&eager).unwrap())]).unwrap();
         } else {
             fixture.store.transaction(|tx| save_initialization(tx,&original,&eager.covered,&eager.data)).unwrap();
-            fixture.store.executeBatch("DELETE FROM _operit_initialization_metadata; UPDATE _operit_compacted SET fingerprint='corrupt'").unwrap();
+            fixture.store.executeBatch("DELETE FROM _animabot_initialization_metadata; UPDATE _animabot_compacted SET fingerprint='corrupt'").unwrap();
             assert!(owner.snapshot().is_err());
-            fixture.store.execute("UPDATE _operit_compacted SET fingerprint=?1",vec![text(&digest(&original).unwrap())]).unwrap();
+            fixture.store.execute("UPDATE _animabot_compacted SET fingerprint=?1",vec![text(&digest(&original).unwrap())]).unwrap();
         }
         assert_eq!(owner.snapshot().unwrap().data,eager.data);
         let migrated = owner.initialization().unwrap().unwrap();
         assert_eq!(migrated,wire);
-        assert!(fixture.store.queryOne("SELECT 1 FROM sqlite_master WHERE name='_operit_transaction_checkpoint'",vec![]).unwrap().is_none());
+        assert!(fixture.store.queryOne("SELECT 1 FROM sqlite_master WHERE name='_animabot_transaction_checkpoint'",vec![]).unwrap().is_none());
         drop(snapshot);
         assert!(fixture.store.storage.as_ref().unwrap().list("runtime/sync/staging").unwrap().is_empty());
     }

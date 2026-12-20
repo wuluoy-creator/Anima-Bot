@@ -1,4 +1,4 @@
-use operit_edge_sdk::agent::*;
+use animabot_edge_sdk::agent::*;
 use std::{
     future::Future,
     pin::pin,

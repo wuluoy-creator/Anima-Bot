@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:operit2/ui/common/code_editor/CodeEditorSurface.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorSurface.dart';
 
 /// Reserves a zoom-scaled gutter for logical lines, not soft-wrapped rows.
 class CodeEditorLineNumbers extends SingleChildRenderObjectWidget {

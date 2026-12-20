@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/layout/ApplicationZoom.dart';
+import 'package:animabot/ui/common/layout/ApplicationZoom.dart';
 import 'package:webview_all/webview_all.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 

@@ -1,12 +1,12 @@
 //! Stable output ownership and historical relative links across chat lifecycle changes.
-use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::{
+use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::{
     ChatHistory::ChatHistory, ChatMessage::ChatMessage, Workspace::WorkspaceFolder,
 };
-use operit_store::{
+use animabot_store::{
     repository::ChatHistoryManager::ChatHistoryManager,
     ChatOutputStore::ChatOutputStore,
     CoreNodeIdentityStore::CoreNodeIdentityStore,
@@ -18,7 +18,7 @@ use std::sync::Arc;
 /// Prepares the same conversation directory on another device before its binding arrives.
 #[test]
 fn remote_output_preparation_preserves_directory_and_existing_files() {
-    let root = std::env::temp_dir().join(format!("operit-remote-outputs-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-remote-outputs-{}", uuid::Uuid::new_v4()));
     let source = Arc::new(NativeRuntimeStorageHost::new(
         root.join("source/runtime"), root.join("source/workspaces"),
     ));
@@ -33,16 +33,16 @@ fn remote_output_preparation_preserves_directory_and_existing_files() {
     assert!(!target.exists(&storage).unwrap());
 
     remote.prepareDirectory(&directory).unwrap();
-    assert!(target.exists(&format!("{storage}/.operit/sync.json")).unwrap());
+    assert!(target.exists(&format!("{storage}/.animabot/sync.json")).unwrap());
     assert!(remote.directory("remote-terminal").unwrap().is_none());
     target.writeBytes(&format!("{storage}/report.txt"), b"keep output").unwrap();
     let policy = br#"{"version":1,"exclude":["private/"]}"#;
-    target.writeBytes(&format!("{storage}/.operit/sync.json"), policy).unwrap();
+    target.writeBytes(&format!("{storage}/.animabot/sync.json"), policy).unwrap();
     remote.prepareDirectory(&directory).unwrap();
     assert_eq!(target.readBytes(&format!("{storage}/report.txt")).unwrap(), b"keep output");
-    assert_eq!(target.readBytes(&format!("{storage}/.operit/sync.json")).unwrap(), policy);
+    assert_eq!(target.readBytes(&format!("{storage}/.animabot/sync.json")).unwrap(), policy);
     assert!(!root.join("target/workspaces").exists());
-    for invalid in ["/operitapp/workspaces", "/operitapp/outputs/", "/operitapp/outputs/../other"] {
+    for invalid in ["/animabot/workspaces", "/animabot/outputs/", "/animabot/outputs/../other"] {
         assert!(remote.prepareDirectory(invalid).is_err());
     }
     std::fs::remove_dir_all(root).unwrap();
@@ -71,7 +71,7 @@ fn draft(
 #[test]
 fn output_bindings_survive_branches_promotion_deletion_and_workspace_changes() {
     let root =
-        std::env::temp_dir().join(format!("operit-output-bindings-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("animabot-output-bindings-{}", uuid::Uuid::new_v4()));
     let host = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
         root.join("workspaces"),
@@ -83,18 +83,18 @@ fn output_bindings_survive_branches_promotion_deletion_and_workspace_changes() {
         .writeNodeId("output-source".into())
         .unwrap();
     setDefaultHostRuntimeTaskSchedulerHost(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-    let manager = ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
+    let manager = ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
     let outputs = ChatOutputStore::new(host.clone());
     let time = 1793740800123;
     let parent = manager
         .commitChatDraft(draft(&manager, "parent", time, None), None)
         .unwrap();
     let base = manager.fileDirectoryForChat(&parent.id).unwrap();
-    assert!(base.starts_with("/operitapp/outputs/"));
+    assert!(base.starts_with("/animabot/outputs/"));
     assert!(manager.getWorkspaceForChat(&parent.id).unwrap().is_none());
     let storage_base = ChatOutputStore::storagePath(&base).unwrap();
     assert!(host
-        .exists(&format!("{storage_base}/.operit/sync.json"))
+        .exists(&format!("{storage_base}/.animabot/sync.json"))
         .unwrap());
     host.writeBytes(&format!("{storage_base}/report.md"), b"persistent output")
         .unwrap();
@@ -135,7 +135,7 @@ fn output_bindings_survive_branches_promotion_deletion_and_workspace_changes() {
 
     // Terminal assistant commits receive fresh stream parts, without the saved attributes.
     let terminal = ChatMessage::new_with_markdown_timestamp(
-        "ai".into(), "![](operit_art.jpg)".into(), first.timestamp,
+        "ai".into(), "![](animabot_art.jpg)".into(), first.timestamp,
     );
     manager.commitAssistantMessageSegment(parent.id.clone(), terminal, None).unwrap();
     let committed = manager.loadChatMessageVariant(&parent.id, first.timestamp, 0).unwrap();
@@ -159,7 +159,7 @@ fn output_bindings_survive_branches_promotion_deletion_and_workspace_changes() {
             "project".into(),
             vec![WorkspaceFolder {
                 name: "project".into(),
-                path: "another-core://operitapp/workspaces/project".into(),
+                path: "another-core://animabot/workspaces/project".into(),
             }],
         )
         .unwrap();
@@ -168,7 +168,7 @@ fn output_bindings_survive_branches_promotion_deletion_and_workspace_changes() {
         .unwrap();
     assert_eq!(
         manager.fileDirectoryForChat(&parent.id).unwrap(),
-        "/operitapp/workspaces/project"
+        "/animabot/workspaces/project"
     );
     let edited = manager
         .addMessage(
@@ -192,7 +192,7 @@ fn output_bindings_survive_branches_promotion_deletion_and_workspace_changes() {
         .unwrap();
     assert_eq!(
         next.parts[0].attributes["file_base_path"],
-        "/operitapp/workspaces/project"
+        "/animabot/workspaces/project"
     );
     manager
         .updateChatWorkspaceId(parent.id.clone(), None)

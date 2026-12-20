@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::Cursor;
 
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -859,7 +859,7 @@ pub struct ToolPkgManifestTheme {
     pub path: String,
     pub preview: String,
     #[serde(default)]
-    pub files: Vec<operit_plugin_theme::ManifestFile>,
+    pub files: Vec<animabot_plugin_theme::ManifestFile>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -1088,13 +1088,13 @@ impl ToolPkgArchiveParser {
 
     /// Resolves ordinary ToolPkg metadata once and validates its declared theme templates.
     #[allow(non_snake_case)]
-    pub fn readThemeTemplates(archiveBytes: &[u8]) -> Result<Vec<operit_plugin_theme::ValidatedThemeTemplate>, String> {
+    pub fn readThemeTemplates(archiveBytes: &[u8]) -> Result<Vec<animabot_plugin_theme::ValidatedThemeTemplate>, String> {
         let mut archive = zip::ZipArchive::new(std::io::Cursor::new(archiveBytes)).map_err(|error| error.to_string())?;
         let index = Self::buildZipEntryIndex(&mut archive);
         let preview = Self::readToolPkgManifestPreview(&mut archive, &index).ok_or("ToolPkg manifest is missing or invalid")?;
         let text = Self::readZipEntryText(&mut archive, &index, &preview.entryName).ok_or("Cannot read ToolPkg manifest")?;
         let value = parseToolPkgManifestValue(&text, &preview.entryName)?;
-        operit_plugin_theme::validate_declared_theme_templates(archiveBytes, &preview.entryName, text.as_bytes(), &value)
+        animabot_plugin_theme::validate_declared_theme_templates(archiveBytes, &preview.entryName, text.as_bytes(), &value)
             .map_err(|error| error.to_string())
     }
 
@@ -2734,11 +2734,11 @@ fn normalizeRequirements(
 }
 
 /// Identifies the workflow provider required by admitted v1 contracts.
-const V1_WORKFLOW_PREREQUISITE: &str = "com.operit.workflow";
+const V1_WORKFLOW_PREREQUISITE: &str = "com.animabot.workflow";
 /// Identifies the first workflow release exposing the compatibility API.
 const V1_WORKFLOW_MIN_VERSION: &str = "0.2.0";
 /// Identifies the role and memory provider required by admitted v1 contracts.
-const V1_CHARACTER_PREREQUISITE: &str = "com.operit.character_cards";
+const V1_CHARACTER_PREREQUISITE: &str = "com.animabot.character_cards";
 /// Identifies the role provider release exposing the domain APIs used by v1.
 const V1_CHARACTER_MIN_VERSION: &str = "0.1.0";
 
@@ -3328,7 +3328,7 @@ mod api_compatibility_tests {
         let version = ToolPkgApiVersion::parse("1.0.0").unwrap();
         for (declared, effective) in [(None, "0.1.0"), (Some("0.0.1"), "0.1.0"), (Some("0.3.0"), "0.3.0")] {
             let mut requirements = vec![ToolPkgManifestRequirement {
-                id: "COM.OPERIT.CHARACTER_CARDS".to_string(),
+                id: "COM.ANIMABOT.CHARACTER_CARDS".to_string(),
                 description: "Author role requirement".to_string(),
                 minVersion: declared.map(str::to_string),
                 maxVersion: Some("0.4.0".to_string()),
@@ -3431,8 +3431,8 @@ mod api_compatibility_tests {
         let mut preview = Cursor::new(Vec::new());
         image::RgbaImage::from_pixel(1280, 800, image::Rgba([1, 2, 3, 255]))
             .write_to(&mut preview, image::ImageFormat::Png).unwrap();
-        let authored = operit_plugin_theme::export_toolpkg_from_theme(&operit_plugin_theme::ThemeExportDraft {
-            toolpkg_id: "org.operit.mixed".into(), version: "1".into(), display_name: "Mixed".into(),
+        let authored = animabot_plugin_theme::export_toolpkg_from_theme(&animabot_plugin_theme::ThemeExportDraft {
+            toolpkg_id: "org.animabot.mixed".into(), version: "1".into(), display_name: "Mixed".into(),
             author_name: "Creator".into(), theme_json: b"{}".to_vec(), preview_png: preview.into_inner(),
             agreement_text: String::new(), description: None, assets: Vec::new(),
         }).unwrap();
@@ -3461,7 +3461,7 @@ mod api_compatibility_tests {
         writer.finish().unwrap();
         let templates = ToolPkgArchiveParser::readThemeTemplates(&output).unwrap();
         assert_eq!(templates.len(), 1);
-        assert_eq!(templates[0].metadata().theme_id, "org.operit.mixed:default");
+        assert_eq!(templates[0].metadata().theme_id, "org.animabot.mixed:default");
         assert_eq!(templates[0].metadata().version, "1");
         assert!(templates[0].file_bytes("main.js").is_none());
     }

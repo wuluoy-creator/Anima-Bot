@@ -4,10 +4,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/code_editor/CodeTextLayout.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorInput.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorSurface.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorScrollController.dart';
+import 'package:animabot/ui/common/code_editor/CodeTextLayout.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorInput.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorSurface.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorScrollController.dart';
 
 /// Exercises viewport-bounded paragraphs, incremental indexing, and native input.
 void main() {

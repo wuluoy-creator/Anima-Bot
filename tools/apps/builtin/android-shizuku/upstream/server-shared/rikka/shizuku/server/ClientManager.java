@@ -1,4 +1,4 @@
-// Modified by Operit: track attached owner processes without third-party permission records.
+// Modified for the embedded runtime: track attached owner processes without third-party permission records.
 package rikka.shizuku.server;
 
 import android.os.IBinder;

@@ -4,7 +4,7 @@ import 'dart:ui' show Brightness;
 
 import 'package:flutter/painting.dart';
 
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
 
 /// Supplies color-only token styles so highlighting cannot alter wrapping.
 class CodeSyntaxPalette {

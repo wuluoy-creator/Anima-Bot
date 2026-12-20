@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceSession.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceSessionStore.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileAccess.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceSession.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceSessionStore.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileAccess.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
 
 /// Covers local workspace switching, retained drafts, and asynchronous ownership.
 void main() {

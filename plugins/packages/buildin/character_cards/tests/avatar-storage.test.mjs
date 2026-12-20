@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createDiskHarness } from "./disk-files.mjs";
 import { loadModule, plain, runtimeConsole } from "./runtime.mjs";
 
-const image = await readFile(new URL("../resources/operit-avatar.png", import.meta.url));
+const image = await readFile(new URL("../resources/animabot-avatar.png", import.meta.url));
 
 /** Seeds a released configuration-directory avatar alongside its genuine saved character record. */
 async function environment(testContext) {

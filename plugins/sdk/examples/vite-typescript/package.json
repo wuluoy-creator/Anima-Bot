@@ -1,5 +1,5 @@
 {
-  "name": "@operit/plugin-sdk-vite-example",
+  "name": "@animabot/plugin-sdk-vite-example",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "build:sdk": "npm --prefix ../../clients/typescript run build"
   },
   "dependencies": {
-    "@operit/plugin-sdk": "file:../../clients/typescript"
+    "@animabot/plugin-sdk": "file:../../clients/typescript"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

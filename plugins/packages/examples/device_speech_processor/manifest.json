@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.device_speech_processor",
+  "toolpkg_id": "com.animabot.device_speech_processor",
   "version": "0.1.0",
   "main": "dist/main.js",
   "display_name": {"zh": "设备语音处理", "ru": "Обработка речи на устройстве"},

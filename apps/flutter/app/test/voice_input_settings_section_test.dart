@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/components/SettingsSatinControls.dart';
-import 'package:operit2/ui/features/settings/global_behavior/GlobalBehaviorSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/components/SettingsSatinControls.dart';
+import 'package:animabot/ui/features/settings/global_behavior/GlobalBehaviorSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 import 'support/preferences_bridge.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/VoiceInputPreferences.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/VoiceInputPreferences.dart';
 
 const _secondsKey = ValueKey('settings.voiceInputSilenceSeconds');
 
@@ -17,7 +17,7 @@ Widget _app(PreferenceBridge bridge) => MaterialApp(
   locale: const Locale('en'),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
-  home: OperitTheme(
+  home: AnimaBotTheme(
     initialThemePreferenceSnapshot:
         UserPreferencesManager.defaultThemePreferenceSnapshot,
     initialThemeIsReady: false,

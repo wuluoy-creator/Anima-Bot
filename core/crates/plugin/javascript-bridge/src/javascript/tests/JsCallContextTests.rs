@@ -3,7 +3,7 @@ use super::*;
 
 /// Bounds assertions with the timer owned by the configured runtime Host.
 async fn with_host_timeout<T>(future: impl std::future::Future<Output = T>) -> T {
-    let scheduler = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
+    let scheduler = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
     tokio::select! {
         result = future => result,
         result = scheduler.waitForHostRuntimeDelay(2_000) => {
@@ -16,7 +16,7 @@ async fn with_host_timeout<T>(future: impl std::future::Future<Output = T>) -> T
 /// Builds an independently owned native context for capability-boundary assertions.
 fn native_context(host: Arc<dyn JsExecutionHost>, owner: &str) -> engine::JsCallContext {
     engine::JsCallContext {
-        interrupt: operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
+        interrupt: animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
         executionHost: Some(host),
         runtimeKind: None,
         intermediateCallback: engine::JsIntermediateCallback::Text(None),
@@ -31,16 +31,16 @@ fn native_context(host: Arc<dyn JsExecutionHost>, owner: &str) -> engine::JsCall
 /// Activates the production native boundary with an exact call identity.
 fn activate(call_id: &str, cancelled: bool) {
     engine::executeHostOperation(
-        "__operitNativeActivateCall",
+        "__animabotNativeActivateCall",
         vec![Value::String(call_id.into()), Value::Bool(cancelled)],
     )
     .unwrap();
 }
 
 /// Reads through the real module capability rather than inspecting its thread-local representation.
-fn read_cold_module() -> operit_host_api::HostResult<Value> {
+fn read_cold_module() -> animabot_host_api::HostResult<Value> {
     engine::executeHostOperation(
-        "__operitNativeReadToolPkgTextResource",
+        "__animabotNativeReadToolPkgTextResource",
         vec![
             Value::String("test.resource.owner".into()),
             Value::String("dist/cold.js".into()),
@@ -143,11 +143,11 @@ fn page_resources(owner: &str) -> Arc<BTreeMap<String, String>> {
 fn page_params() -> BTreeMap<String, Value> {
     let mut params = testParams();
     params.insert(
-        "__operit_ui_package_name".into(),
+        "__animabot_ui_package_name".into(),
         Value::String("test.resource.owner".into()),
     );
     params.insert(
-        "__operit_script_screen".into(),
+        "__animabot_script_screen".into(),
         Value::String("dist/ui/index.ui.js".into()),
     );
     params.insert(
@@ -285,7 +285,7 @@ async fn theme_effect_reads_its_page_resources_after_await() {
         "theme subscription page",
     );
     let action = engine.actionForAssertionsAsync(
-        "__operit_theme_changed".into(),
+        "__animabot_theme_changed".into(),
         Some(serde_json::json!({"brightness":"dark", "colors":{}})),
         params,
         BTreeMap::new(),
@@ -324,7 +324,7 @@ async fn webview_callback_reads_its_page_resources_after_await() {
     let engine = newTestJsEngine(host.clone());
     let params = page_params();
     let script = r#"
-        __operitNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
+        __animabotNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
             globalThis.resourceInterfaceCommand = command;
             return {success: true, data: null};
         };
@@ -398,7 +398,7 @@ async fn detached_callback_reads_its_package_resources() {
     .unwrap();
     let mut params = page_params();
     params.insert(
-        "__operit_script_screen".into(),
+        "__animabot_script_screen".into(),
         Value::String("dist/main.js".into()),
     );
     let (sender, mut progress) = tokio::sync::mpsc::unbounded_channel();
@@ -451,7 +451,7 @@ async fn cancelled_action_reads_its_snapshot_during_cleanup() {
     let script = r#"
         exports.default = function(ctx) {
             return ctx.UI.Button({text: 'Load', onClick: async function() {
-                globalThis.__operit_call_runtime_ref.onCleanup(function() {
+                globalThis.__animabot_call_runtime_ref.onCleanup(function() {
                     globalThis.subscriptionResourceOwner = require('../cold').owner;
                 });
                 try { await toolCall('gate', {}); }

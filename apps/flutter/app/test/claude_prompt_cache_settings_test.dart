@@ -3,16 +3,16 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/features/settings/components/SettingsSatinControls.dart';
-import 'package:operit2/ui/features/settings/model/ModelSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/features/settings/components/SettingsSatinControls.dart';
+import 'package:animabot/ui/features/settings/model/ModelSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 void main() {
   test('request settings decode the resolved cache policy', () {
@@ -41,7 +41,7 @@ void main() {
       final bridge = _ClaudeSettingsBridge(providerType);
       final panelKey = GlobalKey<ModelSettingsPanelState>();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -154,7 +154,7 @@ void main() {
   }
 }
 
-class _ClaudeSettingsBridge extends OperitRuntimeBridge {
+class _ClaudeSettingsBridge extends AnimaBotRuntimeBridge {
   /// Closes the provider update stream after the settings test.
   _ClaudeSettingsBridge(this.providerType) {
     addTearDown(_profileChanges.close);

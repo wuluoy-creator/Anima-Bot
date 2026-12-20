@@ -10,7 +10,7 @@ fn plugin_config_proxy_persists_and_reads_values() {
         exports.plugin_config_roundtrip = async function(_params) {
             var files = Object.create(null);
             var writeCount = 0;
-            globalThis.__operit_call_runtime_ref.getPluginConfigDir = function() {
+            globalThis.__animabot_call_runtime_ref.getPluginConfigDir = function() {
                 return '/plugin-config-test';
             };
             Tools.Files = {
@@ -51,7 +51,7 @@ fn plugin_config_proxy_persists_and_reads_values() {
     "#;
     let mut params = BTreeMap::new();
     params.insert(
-        "__operit_package_lang".to_string(),
+        "__animabot_package_lang".to_string(),
         serde_json::Value::String("zh-CN".to_string()),
     );
 

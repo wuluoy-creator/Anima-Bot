@@ -3,15 +3,15 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../data/preferences/UserPreferencesManager.dart';
-import 'package:operit_keep_alive/operit_keep_alive.dart';
+import 'package:animabot_keep_alive/animabot_keep_alive.dart';
 
 import '../bridge/ProxyCoreRuntimeBridge.dart';
 import '../logging/ClientLogger.dart';
 import '../notifications/NotificationActivationService.dart';
 import '../proxy/generated/CoreProxyClients.g.dart';
-import 'OperitBuildIdentity.dart';
+import 'AnimaBotBuildIdentity.dart';
 
 /// Connects process work information to native system surfaces.
 class WorkActivityPresentationService with WidgetsBindingObserver {
@@ -32,9 +32,9 @@ class WorkActivityPresentationService with WidgetsBindingObserver {
   static KeepAliveMenuLabels get trayLabels {
     final text = AppLocalizationContext.current;
     return (
-      openLabel: text.trayOpenApp(operitAppDisplayName),
+      openLabel: text.trayOpenApp(animabotAppDisplayName),
       exitKeepCoreLabel: text.trayExitKeepCore,
-      exitLabel: text.trayExitApp(operitAppDisplayName),
+      exitLabel: text.trayExitApp(animabotAppDisplayName),
     );
   }
 
@@ -86,7 +86,7 @@ class WorkActivityPresentationService with WidgetsBindingObserver {
         host.updatesOwner == WorkUpdatesOwner.client &&
         host.surface != WorkSystemSurface.none) {
       unawaited(
-        OperitKeepAlive.instance.publishWork(current, labels).catchError((
+        AnimaBotKeepAlive.instance.publishWork(current, labels).catchError((
           Object cause,
           StackTrace stackTrace,
         ) {
@@ -100,7 +100,7 @@ class WorkActivityPresentationService with WidgetsBindingObserver {
   void _refreshTrayLabels() {
     if (capabilities.value?.surface != WorkSystemSurface.tray) return;
     unawaited(
-      OperitKeepAlive.instance
+      AnimaBotKeepAlive.instance
           .updateMenuLabels(trayLabels)
           .catchError(_reportError),
     );
@@ -123,20 +123,20 @@ class WorkActivityPresentationService with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     UserPreferencesManager.appLanguage.addListener(_refreshLanguage);
     _refreshLanguage();
-    capabilities.value = await OperitKeepAlive.instance
+    capabilities.value = await AnimaBotKeepAlive.instance
         .workPresentationCapabilities();
     _refreshTrayLabels();
-    _presentationErrors = OperitKeepAlive.instance.workErrors.listen((message) {
+    _presentationErrors = AnimaBotKeepAlive.instance.workErrors.listen((message) {
       _reportError(StateError(message), StackTrace.current);
     });
-    _actions = OperitKeepAlive.instance.workActions
+    _actions = AnimaBotKeepAlive.instance.workActions
         .asyncMap(_handleAction)
         .listen((_) {}, onError: _reportError);
     _updates = _clients.servicesWorkActivityService
         .workUpdatesFlow()
         .asyncMap(_receive)
         .listen((_) {}, onError: _reportError);
-    await OperitKeepAlive.instance.enableWorkActions();
+    await AnimaBotKeepAlive.instance.enableWorkActions();
   }
 
   /// Applies complete revisions in order and lets the declared owner render system information.
@@ -153,7 +153,7 @@ class WorkActivityPresentationService with WidgetsBindingObserver {
     }
     if (host.updatesOwner == WorkUpdatesOwner.client &&
         host.surface != WorkSystemSurface.none) {
-      await OperitKeepAlive.instance.publishWork(next, labels);
+      await AnimaBotKeepAlive.instance.publishWork(next, labels);
       error.value = null;
     }
   }
@@ -178,14 +178,14 @@ class WorkActivityPresentationService with WidgetsBindingObserver {
   Future<void> refreshCapabilities() async {
     if (_initialization == null) return;
     await _initialization;
-    capabilities.value = await OperitKeepAlive.instance
+    capabilities.value = await AnimaBotKeepAlive.instance
         .workPresentationCapabilities();
     final current = snapshot.value;
     final host = capabilities.value!;
     if (current != null &&
         host.updatesOwner == WorkUpdatesOwner.client &&
         host.surface != WorkSystemSurface.none) {
-      await OperitKeepAlive.instance.publishWork(current, labels);
+      await AnimaBotKeepAlive.instance.publishWork(current, labels);
     }
   }
 

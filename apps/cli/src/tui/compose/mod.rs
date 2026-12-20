@@ -1,10 +1,10 @@
 mod renderer;
 
-use super::{app::OperitTui, i18n::TuiText, link_proxy_rs::TuiCore};
-use operit_link::{CoreEventKind, CoreEventStream};
-use operit_tools::tools::packTool::ToolPkgComposeDslSession::{ToolPkgComposeDslCommand, ToolPkgComposeDslEvent};
-use operit_tools::tools::packTool::ToolPkgComposeDslProgramStore::ToolPkgComposeDslProgramStore;
-use operit_util::stream::ReverseStream::{ReverseStream, ReverseStreamSender};
+use super::{app::AnimaBotTui, i18n::TuiText, link_proxy_rs::TuiCore};
+use animabot_link::{CoreEventKind, CoreEventStream};
+use animabot_tools::tools::packTool::ToolPkgComposeDslSession::{ToolPkgComposeDslCommand, ToolPkgComposeDslEvent};
+use animabot_tools::tools::packTool::ToolPkgComposeDslProgramStore::ToolPkgComposeDslProgramStore;
+use animabot_util::stream::ReverseStream::{ReverseStream, ReverseStreamSender};
 use futures_util::{future::LocalBoxFuture, FutureExt};
 use std::task::{Context, Poll};
 use ratatui::text::Line;
@@ -35,7 +35,7 @@ struct Session {
     error: Option<String>,
     stream: Option<CoreEventStream>,
     sender: ReverseStreamSender<ToolPkgComposeDslCommand>,
-    submission: Option<LocalBoxFuture<'static, Result<(), operit_link::CoreLinkError>>>,
+    submission: Option<LocalBoxFuture<'static, Result<(), animabot_link::CoreLinkError>>>,
     store: ToolPkgComposeDslProgramStore,
     pending: HashSet<String>,
     next_request: u64,
@@ -75,7 +75,7 @@ fn required(value: &Value, name: &str) -> Result<String, String> {
 
 impl Session {
     /// Rebuilds the terminal renderer input directly from retained records without a JSON tree codec.
-    fn tree_node(&self, reference: &operit_tools::tools::packTool::ToolPkgComposeDslProtocol::ToolPkgComposeDslReference) -> Result<Node, String> {
+    fn tree_node(&self, reference: &animabot_tools::tools::packTool::ToolPkgComposeDslProtocol::ToolPkgComposeDslReference) -> Result<Node, String> {
         let record = self.store.view(reference)?;
         Ok(Node {
             kind: record.node_type.clone(), props: record.props.clone().into_iter().collect(),
@@ -128,7 +128,7 @@ impl Session {
                 Err(tokio::sync::mpsc::error::TryRecvError::Disconnected) => return Err("Compose update stream disconnected".into()),
             };
             if event.kind == CoreEventKind::Completed { return Err("Compose update stream completed unexpectedly".into()); }
-            let response: ToolPkgComposeDslEvent = operit_link::fromCoreValue(event.value).map_err(|error| error.to_string())?;
+            let response: ToolPkgComposeDslEvent = animabot_link::fromCoreValue(event.value).map_err(|error| error.to_string())?;
             if let Some(error) = response.error { return Err(error); }
             if !response.navigationCommands.is_empty() { return Err("Navigation is not supported in an embedded terminal Compose surface".into()); }
             if let Some(update) = response.update {
@@ -309,10 +309,10 @@ impl ComposeHost {
                             ("containerPackageName".into(), json!(package)),
                             ("toolPkgId".into(), json!(package)),
                             ("uiModuleId".into(), json!(module)),
-                            ("__operit_toolpkg_runtime_kind".into(), json!("ui")),
+                            ("__animabot_toolpkg_runtime_kind".into(), json!("ui")),
                             ("routeInstanceId".into(), json!(context)),
                             ("executionContextKey".into(), json!(context)),
-                            ("__operit_script_screen".into(), json!(screen)),
+                            ("__animabot_script_screen".into(), json!(screen)),
                             (
                                 "moduleSpec".into(),
                                 rendered.get("moduleSpec").cloned().unwrap_or(Value::Null),
@@ -344,8 +344,8 @@ impl ComposeHost {
                 } else {
                     options.remove("state");
                     options.remove("memo");
-                    options.insert("__operit_update_inputs".into(), Value::Bool(true));
-                    options.insert("__operit_input_state".into(), Value::Object(state.clone()));
+                    options.insert("__animabot_update_inputs".into(), Value::Bool(true));
+                    options.insert("__animabot_input_state".into(), Value::Object(state.clone()));
                 }
                 session.submit(ToolPkgComposeDslCommand {
                     requestId: String::new(), operation: "render".into(), script: Some(session.script.clone()),
@@ -515,7 +515,7 @@ impl ComposeHost {
     }
 }
 
-impl OperitTui {
+impl AnimaBotTui {
     /// Advances plugin UI state independently of synchronous terminal painting.
     pub(super) async fn sync_compose_surfaces(&mut self) -> Result<(), String> {
         self.compose

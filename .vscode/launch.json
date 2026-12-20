@@ -11,8 +11,8 @@
             "request": "launch",
             "type": "dart",
             "toolArgs": [
-                "--dart-define=OPERIT_DESIGN_BRIDGE=true",
-                "--vmservice-out-file=${workspaceFolder}/apps/flutter/app/.dart_tool/operit-design-vm.txt"
+                "--dart-define=ANIMABOT_DESIGN_BRIDGE=true",
+                "--vmservice-out-file=${workspaceFolder}/apps/flutter/app/.dart_tool/animabot-design-vm.txt"
             ]
         },
         {

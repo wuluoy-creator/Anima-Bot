@@ -1,5 +1,5 @@
 [package]
-name = "operit-peer-link"
+name = "animabot-peer-link"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -7,9 +7,9 @@ publish.workspace = true
 
 [dependencies]
 async-trait.workspace = true
-operit-host-api = { path = "../../foundation/host-api" }
-operit-link = { path = "../../foundation/link" }
-operit-relay-protocol = { path = "../relay-protocol" }
+animabot-host-api = { path = "../../foundation/host-api" }
+animabot-link = { path = "../../foundation/link" }
+animabot-relay-protocol = { path = "../relay-protocol" }
 serde_json.workspace = true
 serde.workspace = true
 tokio = { workspace = true, features = ["sync", "macros", "time"] }
@@ -24,8 +24,8 @@ http-body = "1"
 url = "2"
 
 [dev-dependencies]
-operit-relay = { path = "../../../../tools/apps/external/relay" }
+animabot-relay = { path = "../../../../tools/apps/external/relay" }
 axum = { version = "0.7", features = ["ws"] }
-operit-host-native-common = { path = "../../../../hosts/common/operit-host-native-common", default-features = false, features = ["tcp"] }
-operit-host-native-http = { path = "../../../../hosts/common/operit-host-native-http" }
+animabot-host-native-common = { path = "../../../../hosts/common/animabot-host-native-common", default-features = false, features = ["tcp"] }
+animabot-host-native-http = { path = "../../../../hosts/common/animabot-host-native-http" }
 tokio = { workspace = true, features = ["rt", "macros", "time", "net"] }

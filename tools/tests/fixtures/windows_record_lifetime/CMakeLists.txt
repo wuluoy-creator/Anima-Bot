@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.23)
 project(record_lifetime_test LANGUAGES CXX)
 
-set(plugin "${OPERIT_REPO_ROOT}/apps/flutter/thirdparty/record_windows/windows")
-set(flutter "${OPERIT_REPO_ROOT}/apps/flutter/app/windows/flutter/ephemeral")
+set(plugin "${ANIMABOT_REPO_ROOT}/apps/flutter/thirdparty/record_windows/windows")
+set(flutter "${ANIMABOT_REPO_ROOT}/apps/flutter/app/windows/flutter/ephemeral")
 set(wrapper "${flutter}/cpp_client_wrapper")
 add_executable(record_lifetime_test
   record_lifetime_test.cpp

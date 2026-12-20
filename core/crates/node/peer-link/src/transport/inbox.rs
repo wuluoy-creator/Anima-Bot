@@ -1,5 +1,5 @@
 //! Bounded byte-stream buffering between synchronous Host callbacks and async readers.
-use operit_host_api::{HostResult, HostRuntimeTaskSchedulerHost};
+use animabot_host_api::{HostResult, HostRuntimeTaskSchedulerHost};
 use std::sync::{Arc, Mutex as StdMutex};
 use tokio::sync::{oneshot, Mutex, Notify};
 

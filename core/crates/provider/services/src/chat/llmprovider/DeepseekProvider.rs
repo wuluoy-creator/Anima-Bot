@@ -1,6 +1,6 @@
-use operit_model::MessagePartData::{MessageProviderData, ResponseReasoning, ResponseOutputItem, ResponseText};
+use animabot_model::MessagePartData::{MessageProviderData, ResponseReasoning, ResponseOutputItem, ResponseText};
 use super::ProviderResponse::{decode_metadata, provider_data};
-use operit_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
+use animabot_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
 use super::ApiKeyProvider::KeyGetter;
 use super::ProviderHttp::KeyAuthentication;
 use async_trait::async_trait;
@@ -23,16 +23,16 @@ use crate::chat::llmprovider::AIService::{
     SendMessageRequest, TokenCounts, parse_extended_usage_counts,
 };
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_model::ModelConfigData::{BuiltinToolRequestFormat, ModelBuiltinTool};
-use operit_model::ModelParameter::ModelParameter;
-use operit_model::ModelParameter::ParameterValueType;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::ToolPrompt;
-use operit_util::stream::RevisableTextStream::TerminalFailureState;
-use operit_util::stream::Stream::{FnStream, Stream};
-use operit_util::AppLogger::AppLogger;
-use operit_util::ChatUtils::ChatUtils;
-use operit_util::TokenCacheManager::TokenCacheManager;
+use animabot_model::ModelConfigData::{BuiltinToolRequestFormat, ModelBuiltinTool};
+use animabot_model::ModelParameter::ModelParameter;
+use animabot_model::ModelParameter::ParameterValueType;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::ToolPrompt;
+use animabot_util::stream::RevisableTextStream::TerminalFailureState;
+use animabot_util::stream::Stream::{FnStream, Stream};
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::ChatUtils::ChatUtils;
+use animabot_util::TokenCacheManager::TokenCacheManager;
 
 const PROVIDER_TRANSPORT_LOG_TAG: &str = "ProviderTransport";
 
@@ -200,7 +200,7 @@ pub struct DeepseekProvider {
 
 #[derive(Default)]
 struct DeepseekProviderState {
-    reportedUsage: Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
+    reportedUsage: Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
     inputTokenCount: i64,
     cachedInputTokenCount: i64,
     cacheWriteInputTokenCount: i64,
@@ -271,7 +271,7 @@ impl DeepseekProvider {
                 result.collect(&mut |event| {
                     if decodingError.is_some() { return; }
                     match event {
-                        AiResponseEvent::Text { kind: operit_model::MessagePart::MessagePartKind::Markdown, text } if !provider.enable_tool_call => {
+                        AiResponseEvent::Text { kind: animabot_model::MessagePart::MessagePartKind::Markdown, text } if !provider.enable_tool_call => {
                             match decoder.push(&text) {
                                 Ok(events) => for event in events { emit(event); },
                                 Err(error) => { decodingError = Some(error.to_string()); parent.cancel_streaming(); }
@@ -307,7 +307,7 @@ impl DeepseekProvider {
                         parent.cached_input_token_count(),
                         parent.output_token_count(),
                     ),
-                    operit_util::AppLogger::VERBOSE_LEVEL_3,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_3,
                 );
                 provider.finishActiveParent(activeParentGeneration, TokenCounts {
                     input: parent.input_token_count(),
@@ -316,7 +316,7 @@ impl DeepseekProvider {
                 });
             })
         });
-        Box::new(operit_model::AiResponseStream::ColdAiResponseStream::new(cold_stream, terminalFailure))
+        Box::new(animabot_model::AiResponseStream::ColdAiResponseStream::new(cold_stream, terminalFailure))
     }
 
     fn apply_token_counts(&self, token_counts: TokenCounts) {
@@ -432,8 +432,8 @@ impl DeepseekProvider {
 
     /// Keeps Responses continuation data separate from the XML tool transcript.
     fn xml_responses_messages(&self, history: &[PromptTurn]) -> Value {
-        use operit_model::MessagePart::MessagePartKind;
-        use operit_model::MessagePartCodec::MessagePartCodec;
+        use animabot_model::MessagePart::MessagePartKind;
+        use animabot_model::MessagePartCodec::MessagePartCodec;
         let mut history = StructuredToolCallBridge::compileHistoryForProvider(history, false);
         for turn in &mut history {
             if turn.kind == PromptTurnKind::TOOL_RESULT { turn.kind = PromptTurnKind::USER; }
@@ -619,7 +619,7 @@ impl DeepseekProvider {
             let mut decoder = DeepseekDsmlDecoder::default();
             for event in parsed.events {
                 match event {
-                    AiResponseEvent::Text { kind: operit_model::MessagePart::MessagePartKind::Markdown, text } if !self.enable_tool_call => chunks.extend(decoder.push(&text)?),
+                    AiResponseEvent::Text { kind: animabot_model::MessagePart::MessagePartKind::Markdown, text } if !self.enable_tool_call => chunks.extend(decoder.push(&text)?),
                     event => chunks.push(event),
                 }
             }
@@ -675,7 +675,7 @@ mod responses_tests;
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for DeepseekProvider {
     /// Reads the current transport's server report and retains it after settlement.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         let state = self.state.lock().expect("DeepseekProvider state mutex poisoned");
         match &state.activeParent {
             Some(parent) => parent.reported_token_usage(),
@@ -754,7 +754,7 @@ impl AIService for DeepseekProvider {
                     "provider.deepseek.parent.create providerModel={} stream=true",
                     self.provider_model(),
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
             let mut parent = self.open_ai_parent(self.uses_responses_protocol()?);
             let mut result = parent.send_prepared_request(request, request_body).await?;
@@ -764,7 +764,7 @@ impl AIService for DeepseekProvider {
                     "provider.deepseek.parent.stream.ready providerModel={}",
                     self.provider_model(),
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
             return Ok(self.decode_parent_stream(parent, result));
         }
@@ -945,7 +945,7 @@ fn is_partial_dsml_opening(text: &str, namespace: &str, name: &str) -> bool {
             .is_some_and(|tail| tail.trim_start().is_empty())
 }
 
-/// Converts DeepSeek content into Operit markup without exposing partial DSML blocks.
+/// Converts DeepSeek content into Anima-Bot markup without exposing partial DSML blocks.
 #[derive(Clone, Default)]
 struct DeepseekDsmlDecoder {
     pending: String,
@@ -1178,14 +1178,14 @@ fn invalid_dsml(message: &str) -> AiServiceError {
 
 #[cfg(test)]
 mod dsml_tests {
-    use operit_model::AiResponseStream::AiResponseEvent;
+    use animabot_model::AiResponseStream::AiResponseEvent;
     use serde_json::{json, Value};
 
     use super::DeepseekProvider;
     use super::{parse_calls, DeepseekDsmlDecoder, CONTAINERS};
     use crate::chat::llmprovider::ProviderMediaTestSupport::test_runtime_context;
     use crate::chat::llmprovider::StructuredToolCallBridge::StructuredToolCallBridge;
-    use operit_util::ChatMarkupRegex::ChatMarkupRegex;
+    use animabot_util::ChatMarkupRegex::ChatMarkupRegex;
 
     const SCREENSHOT_CALL: &str = concat!(
         "<｜｜DSML｜｜calls>\n",
@@ -1206,7 +1206,7 @@ mod dsml_tests {
         "<｜｜DSML｜｜ invoke name=\"system_tools:get_device_location\">\n",
         "<｜｜DSML｜｜ parameter name=\"timeout\">10</｜｜DSML｜｜ parameter>\n",
         "</｜｜DSML｜｜ invoke>\n",
-        "<｜｜DSML｜｜ invoke name=\"operit_editor:operit_editor\">\n",
+        "<｜｜DSML｜｜ invoke name=\"animabot_editor:animabot_editor\">\n",
         "<｜｜DSML｜｜ parameter name=\"args\">[\"prefs\",\"show\"]</｜｜DSML｜｜ parameter>\n",
         "</｜｜DSML｜｜ invoke>\n",
         "</｜｜DSML｜｜ calls>"
@@ -1215,7 +1215,7 @@ mod dsml_tests {
     /// Restores the semantic response and provider parser together when retrying an interrupted call.
     #[tokio::test]
     async fn retry_discards_an_abandoned_partial_tool() {
-        use operit_model::AiResponseStream::{AiResponseState, SharedAiResponseStream};
+        use animabot_model::AiResponseStream::{AiResponseState, SharedAiResponseStream};
         let provider = DeepseekProvider::new("https://fixture.invalid/chat/completions".into(), "".into(), "deepseek".into(), "DEEPSEEK".into(), vec![], false, false, false, vec![], false, test_runtime_context());
         let parent = SharedAiResponseStream::new();
         parent.emit(AiResponseEvent::Checkpoint("attempt".into()));
@@ -1234,13 +1234,13 @@ mod dsml_tests {
     /// Reads typed DSML output through the same production reducer used by message persistence.
     fn decoded_calls(events: &[AiResponseEvent]) -> (String, Vec<Value>) {
         let parts = crate::chat::llmprovider::ProviderResponse::response_parts(events.to_vec());
-        let calls = parts.iter().filter(|part| part.kind == operit_model::MessagePart::MessagePartKind::ToolCall).map(|part| json!({"function":{"name":part.toolName,"arguments":part.arguments.as_ref().unwrap().to_provider().to_string()}})).collect();
-        (operit_model::MessagePartCodec::MessagePartCodec::visibleText(&parts), calls)
+        let calls = parts.iter().filter(|part| part.kind == animabot_model::MessagePart::MessagePartKind::ToolCall).map(|part| json!({"function":{"name":part.toolName,"arguments":part.arguments.as_ref().unwrap().to_provider().to_string()}})).collect();
+        (animabot_model::MessagePartCodec::MessagePartCodec::visibleText(&parts), calls)
     }
 
     /// Verifies the exact DSML call shown in the user's screenshot becomes executable markup.
     #[test]
-    fn screenshot_dsml_converts_to_operit_tool_markup() {
+    fn screenshot_dsml_converts_to_animabot_tool_markup() {
         let output = DeepseekDsmlDecoder::decode([SCREENSHOT_CALL]).unwrap();
         let (visible, calls) = decoded_calls(&output);
         assert!(visible.is_empty());
@@ -1264,7 +1264,7 @@ mod dsml_tests {
                 json!({"include_system_apps": false}),
             ),
             ("system_tools:get_device_location", json!({"timeout": 10})),
-            ("operit_editor:operit_editor", json!({"args": ["prefs", "show"]})),
+            ("animabot_editor:animabot_editor", json!({"args": ["prefs", "show"]})),
         ];
         let body = UNANNOTATED_SCREENSHOT_CALLS
             .strip_prefix("<｜｜DSML｜｜ calls>\n")
@@ -1570,7 +1570,7 @@ mod dsml_tests {
             .char_indices()
             .map(|(offset, ch)| &source[offset..offset + ch.len_utf8()]);
         let output = DeepseekDsmlDecoder::decode(pieces).unwrap();
-        assert!(crate::chat::llmprovider::ProviderResponse::response_parts(output.clone()).iter().any(|part| part.kind == operit_model::MessagePart::MessagePartKind::Thinking && part.content == SCREENSHOT_CALL));
+        assert!(crate::chat::llmprovider::ProviderResponse::response_parts(output.clone()).iter().any(|part| part.kind == animabot_model::MessagePart::MessagePartKind::Thinking && part.content == SCREENSHOT_CALL));
         assert_eq!(decoded_calls(&output).1.len(), 1);
     }
 
@@ -1644,10 +1644,10 @@ mod dsml_tests {
                 "browser:evaluate",
                 "system_tools:list_installed_apps",
                 "system_tools:get_device_location",
-                "operit_editor:operit_editor",
+                "animabot_editor:animabot_editor",
                 "native_call",
             ]);
-            assert!(crate::chat::llmprovider::ProviderResponse::response_parts(output).iter().any(|part| part.kind == operit_model::MessagePart::MessagePartKind::Thinking && part.content == reasoning));
+            assert!(crate::chat::llmprovider::ProviderResponse::response_parts(output).iter().any(|part| part.kind == animabot_model::MessagePart::MessagePartKind::Thinking && part.content == reasoning));
             assert_eq!(
                 (
                     provider.input_token_count(),

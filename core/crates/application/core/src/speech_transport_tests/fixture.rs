@@ -1,11 +1,11 @@
-use operit_edge_sdk::device::{EdgePushHandler, EdgeWatchHandler};
-use operit_link::{
+use animabot_edge_sdk::device::{EdgePushHandler, EdgeWatchHandler};
+use animabot_link::{
     CoreEvent, CoreEventKind, CoreEventStream, CoreLinkError, CoreLinkPushSession, CoreValue,
 };
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-const TARGET: &str = "operit.device.speech";
+const TARGET: &str = "animabot.device.speech";
 const REQUESTS: &str = "requests";
 
 type Packet = BTreeMap<String, CoreValue>;

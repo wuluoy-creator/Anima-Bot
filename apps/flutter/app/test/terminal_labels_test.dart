@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/l10n/generated/app_localizations_en.dart';
-import 'package:operit2/l10n/generated/app_localizations_zh.dart';
-import 'package:operit2/ui/common/TerminalLabels.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/l10n/generated/app_localizations_en.dart';
+import 'package:animabot/l10n/generated/app_localizations_zh.dart';
+import 'package:animabot/ui/common/TerminalLabels.dart';
 
 void main() {
   final zh = AppLocalizationsZh();

@@ -3,15 +3,15 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/settings/components/SettingsCategoryList.dart';
-import 'package:operit2/ui/features/settings/components/SettingsDetailView.dart';
-import 'package:operit2/ui/features/settings/models/SettingsModels.dart';
-import 'package:operit2/ui/features/settings/screens/SettingsScreen.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/theme/OperitGlassSurface.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/settings/components/SettingsCategoryList.dart';
+import 'package:animabot/ui/features/settings/components/SettingsDetailView.dart';
+import 'package:animabot/ui/features/settings/models/SettingsModels.dart';
+import 'package:animabot/ui/features/settings/screens/SettingsScreen.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/theme/AnimaBotGlassSurface.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies settings cards blur the actual background throughout navigation.
 void main() {
@@ -26,7 +26,7 @@ void main() {
     final topBar = TopBarController();
     addTearDown(topBar.dispose);
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
           ...UserPreferencesManager.defaultThemePreferenceSnapshot.toJson(),
           'transparentSurfaceEnabled': true,
@@ -85,7 +85,7 @@ void main() {
     for (final elapsed in <int>[16, 64, 80]) {
       await tester.pump(Duration(milliseconds: elapsed));
       final card = find
-          .descendant(of: detail, matching: find.byType(OperitGlassSurface))
+          .descendant(of: detail, matching: find.byType(AnimaBotGlassSurface))
           .first;
       final rect = tester.getRect(card);
       // The left padding has no text and the outgoing page has no card here.
@@ -95,7 +95,7 @@ void main() {
     expect(tester.getTopLeft(detail).dx, lessThan(initialX));
     await tester.pumpAndSettle();
     final card = find
-        .descendant(of: detail, matching: find.byType(OperitGlassSurface))
+        .descendant(of: detail, matching: find.byType(AnimaBotGlassSurface))
         .first;
     final rect = tester.getRect(card);
     await _expectBlurredPixel(
@@ -186,7 +186,7 @@ Future<void> _pumpPhoneSettings(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
         ...UserPreferencesManager.defaultThemePreferenceSnapshot.toJson(),
         'transparentSurfaceEnabled': true,
@@ -223,7 +223,7 @@ Future<void> _expectVisiblePhoneFrost(
   GlobalKey captureKey,
 ) async {
   final viewport = tester.getRect(find.byKey(captureKey)).deflate(24);
-  for (final element in find.byType(OperitGlassSurface).evaluate()) {
+  for (final element in find.byType(AnimaBotGlassSurface).evaluate()) {
     final surface = tester.getRect(find.byWidget(element.widget));
     final visible = surface.deflate(14).intersect(viewport);
     if (visible.width > 16 && visible.height > 4) {

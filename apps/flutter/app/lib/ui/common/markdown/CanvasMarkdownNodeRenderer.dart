@@ -442,7 +442,7 @@ class _MarkdownHeading extends StatelessWidget {
     final effectiveLevel = headerLevel ?? 1;
     final style = _markdownHeaderStyle(theme, effectiveLevel)?.copyWith(
       color: color,
-      fontWeight: OperitFontWeight.bold,
+      fontWeight: AnimaBotFontWeight.bold,
       height: markdownLineHeight,
       letterSpacing: markdownLetterSpacing,
     );

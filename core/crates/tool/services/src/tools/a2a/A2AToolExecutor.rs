@@ -5,7 +5,7 @@ use crate::ToolExecutionManager::{
     AITool, AsyncToolExecutor, ToolAccessSpec, ToolBoundary, ToolEffect, ToolInvocationContext,
     ToolInvocationFuture, ToolValidationResult,
 };
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 use serde_json::Value;
 
 pub struct A2AToolExecutor {

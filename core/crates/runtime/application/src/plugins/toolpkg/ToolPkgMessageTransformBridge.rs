@@ -1,13 +1,13 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::MessagePart::MessagePartKind;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{TOOLPKG_EVENT_MESSAGE_TRANSFORM, TOOLPKG_EVENT_MESSAGE_STREAM_TRANSFORM};
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatMessageHookRegistration;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_store::PreferencesDataStore::{MutableStateFlow, StateFlow};
-use operit_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::MessagePart::MessagePartKind;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{TOOLPKG_EVENT_MESSAGE_TRANSFORM, TOOLPKG_EVENT_MESSAGE_STREAM_TRANSFORM};
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatMessageHookRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_store::PreferencesDataStore::{MutableStateFlow, StateFlow};
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
 use serde_json::{json, Value};
 use serde::Serialize;
 
@@ -22,7 +22,7 @@ struct MessageTransformState {
     streamHooks: Mutex<Vec<ToolPkgChatMessageHookRegistration>>,
     revision: MutableStateFlow<i64>,
     prepared: Mutex<PreparedDisplayCache>,
-    fileChanges: Mutex<Vec<operit_vfs::FileChanges::FileChangeSubscription>>,
+    fileChanges: Mutex<Vec<animabot_vfs::FileChanges::FileChangeSubscription>>,
 }
 
 static STATES: OnceLock<Mutex<HashMap<usize, Arc<MessageTransformState>>>> = OnceLock::new();
@@ -94,7 +94,7 @@ impl ToolPkgMessageTransformBridge {
         for scope in ["device", "space"] {
             let watcherState = watcherState.clone();
             subscriptions.push(files.watchChanges(
-                &format!("/operitapp/data/extensions/{scope}/plugins"),
+                &format!("/animabot/data/extensions/{scope}/plugins"),
                 Arc::new(move || {
                     if let Some(state) = watcherState.upgrade() {
                         Self::invalidateState(&state);
@@ -276,9 +276,9 @@ async fn transformPreparedWithHooks(
             decodeReplacement(raw)
         }).await?;
     }
-    let presentationKey = operit_model::ChatMessagePresentation::PRESENTATION_EXTENSION;
+    let presentationKey = animabot_model::ChatMessagePresentation::PRESENTATION_EXTENSION;
     if let Some(value) = message.pluginExtensions.remove(presentationKey) {
-        let mut presentation: operit_model::ChatMessagePresentation::ChatMessagePresentation =
+        let mut presentation: animabot_model::ChatMessagePresentation::ChatMessagePresentation =
             serde_json::from_value(value).map_err(|error| error.to_string())?;
         for bubble in &mut presentation.bubbles {
             let mut bubbleMessage = message.clone();
@@ -353,7 +353,7 @@ mod tests {
     /// Applies the same native rules to completed parts and presentation bubbles without JavaScript display callbacks.
     #[tokio::test]
     async fn message_transform_native_display_preserves_canonical_structure() {
-        use operit_model::MessagePart::MessagePart;
+        use animabot_model::MessagePart::MessagePart;
         use super::super::NativeTextTransform::{TextTransformProgram, TextTransformRule};
         let program = CompiledTextTransformProgram::compile(&TextTransformProgram { rules: vec![TextTransformRule {
             pattern: "secret".into(), replacement: "public".into(), flags: "g".into(),
@@ -365,11 +365,11 @@ mod tests {
             MessagePart::toolCall("call".into(), 2, "call-id".into(), "secret".into(), Default::default()),
         ], 123);
         message.parts[0].attributes.insert("file_base_path".into(), "/workspace".into());
-        let presentation = operit_model::ChatMessagePresentation::ChatMessagePresentation {
+        let presentation = animabot_model::ChatMessagePresentation::ChatMessagePresentation {
             bubbles: vec![vec![MessagePart::markdown("bubble".into(), 0, "secret".into())]],
             ..Default::default()
         };
-        let key = operit_model::ChatMessagePresentation::PRESENTATION_EXTENSION;
+        let key = animabot_model::ChatMessagePresentation::PRESENTATION_EXTENSION;
         message.pluginExtensions.insert(key.into(), serde_json::to_value(presentation).unwrap());
         let original = message.clone();
         let projected = transformPreparedWithHooks(None, Vec::new(), "chat", message, "before_display", 0, false, &program).await.unwrap();
@@ -385,7 +385,7 @@ mod tests {
     /// Chains real text mutations while keeping structured tools and message identity intact.
     #[tokio::test]
     async fn message_transform_preserves_structure_and_chains_handlers() {
-        use operit_model::MessagePart::MessagePart;
+        use animabot_model::MessagePart::MessagePart;
         let mut message = ChatMessage::new_with_timestamp("ai".into(), vec![
             MessagePart::markdown("body".into(), 0, "original".into()),
             MessagePart::thinking("reason".into(), 1, "reason".into()),

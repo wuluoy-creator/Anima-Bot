@@ -5,7 +5,7 @@ pub struct FileUtils;
 impl FileUtils {
     /// Portable storage components use the common filename subset on all hosts.
     pub fn isPortableFileName(name: &str) -> bool {
-        operit_host_api::PortableFilePath::isPortableFileName(name)
+        animabot_host_api::PortableFilePath::isPortableFileName(name)
     }
 
     /// Storage paths are relative, slash-separated, and include directory names.

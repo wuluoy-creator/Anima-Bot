@@ -1,21 +1,21 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show ThemePreferenceSnapshot;
+import 'package:animabot_ui/animabot_ui.dart' show ThemePreferenceSnapshot;
 
-import '../../theme/OperitTheme.dart';
+import '../../theme/AnimaBotTheme.dart';
 
 /// The bundled Cascadia Mono face shared with the workspace terminal.
 ///
-/// Latin code uses Cascadia Mono while CJK uses the bundled OperitCodeMono
+/// Latin code uses Cascadia Mono while CJK uses the bundled AnimaBotCodeMono
 /// subset (Noto Sans Mono CJK SC), the first explicit fallback below. Both
 /// faces ship with the app, independent of installed system fonts. Keep an
 /// explicit primary family: generic 'monospace' can select serif CJK faces
 /// through fontconfig before the explicit CJK family is consulted.
-const String markdownCodeFontFamily = 'OperitTerminalMono';
+const String markdownCodeFontFamily = 'AnimaBotTerminalMono';
 
 const List<String> markdownCodeFontFamilyFallback = <String>[
-  'OperitCodeMono',
+  'AnimaBotCodeMono',
   'JetBrains Mono',
   'Consolas',
   'SF Mono',
@@ -38,9 +38,9 @@ const List<String> markdownCodeFontFamilyFallback = <String>[
 /// Resolves the configured code font family for the given theme state.
 ///
 /// User-selected fonts are runtime-registered families; uncovered CJK glyphs
-/// use the bundled OperitCodeMono family in the explicit fallback list.
+/// use the bundled AnimaBotCodeMono family in the explicit fallback list.
 /// Missing byte preparation falls back to the bundled face instead of throwing.
-String operitCodeFontFamily(ThemePreferenceSnapshot? snapshot) {
+String animabotCodeFontFamily(ThemePreferenceSnapshot? snapshot) {
   if (snapshot == null) {
     return markdownCodeFontFamily;
   }
@@ -56,8 +56,8 @@ String operitCodeFontFamily(ThemePreferenceSnapshot? snapshot) {
 /// Resolves the code font fallback chain, keeping the bundled face between a
 /// user-selected primary and the system fonts so uncovered glyphs (for
 /// example CJK in a Latin-only code font) stay on a sans mono/CJK face.
-List<String> operitCodeFontFamilyFallback(ThemePreferenceSnapshot? snapshot) {
-  final family = operitCodeFontFamily(snapshot);
+List<String> animabotCodeFontFamilyFallback(ThemePreferenceSnapshot? snapshot) {
+  final family = animabotCodeFontFamily(snapshot);
   if (family == markdownCodeFontFamily) {
     return markdownCodeFontFamilyFallback;
   }
@@ -65,25 +65,25 @@ List<String> operitCodeFontFamilyFallback(ThemePreferenceSnapshot? snapshot) {
 }
 
 /// Resolves the configured code font family for the given build context.
-String operitCodeFontFamilyOf(BuildContext context) =>
-    operitCodeFontFamily(_snapshotOf(context));
+String animabotCodeFontFamilyOf(BuildContext context) =>
+    animabotCodeFontFamily(_snapshotOf(context));
 
 /// Resolves the configured code font fallback chain for the given context.
-List<String> operitCodeFontFamilyFallbackOf(BuildContext context) =>
-    operitCodeFontFamilyFallback(_snapshotOf(context));
+List<String> animabotCodeFontFamilyFallbackOf(BuildContext context) =>
+    animabotCodeFontFamilyFallback(_snapshotOf(context));
 
 /// Builds the shared code text style, honoring the configured code font.
 TextStyle? markdownCodeTextStyle(BuildContext context, {Color? color}) {
   return Theme.of(context).textTheme.bodySmall?.copyWith(
     color: color,
-    fontFamily: operitCodeFontFamilyOf(context),
-    fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
+    fontFamily: animabotCodeFontFamilyOf(context),
+    fontFamilyFallback: animabotCodeFontFamilyFallbackOf(context),
     height: 1.4,
   );
 }
 
 ThemePreferenceSnapshot? _snapshotOf(BuildContext context) =>
-    OperitTheme.maybeOf(context)?.themePreferenceSnapshot;
+    AnimaBotTheme.maybeOf(context)?.themePreferenceSnapshot;
 
 bool _usesFontAsset(String fontType) =>
     fontType == 'file' || fontType == 'device';

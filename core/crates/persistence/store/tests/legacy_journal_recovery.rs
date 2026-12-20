@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
-use operit_store::SyncOperationStore::{SyncClock, SyncOperationKnowledge, SyncOperationStore};
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+use animabot_store::SyncOperationStore::{SyncClock, SyncOperationKnowledge, SyncOperationStore};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -13,7 +13,7 @@ const FILE: &str = "runtime/config/preferences/workspaces.preferences.json";
 struct Node(std::path::PathBuf);
 impl Node {
     fn new() -> Self {
-        Self(std::env::temp_dir().join(format!("operit-legacy-recovery-{}", uuid::Uuid::new_v4())))
+        Self(std::env::temp_dir().join(format!("animabot-legacy-recovery-{}", uuid::Uuid::new_v4())))
     }
     fn storage(&self) -> Arc<NativeRuntimeStorageHost> {
         Arc::new(NativeRuntimeStorageHost::new(

@@ -19,7 +19,7 @@ const native = read("../../../runtime/application/src/services/core/MessageProce
 
 /** Checks the command attaches to native parsing and retains the actual completion receipt. */
 test("chat command observes native semantic replacements and still awaits its receipt", () => {
-  assert.match(chat, /impl operit_model::ChatTurnOptions::ChatOutputObserver for ChatCommandObserver/u);
+  assert.match(chat, /impl animabot_model::ChatTurnOptions::ChatOutputObserver for ChatCommandObserver/u);
   assert.match(chat, /turnOptions\.outputObserver = Some\(/u);
   assert.match(chat, /CoreCommandProgress::ChatSnapshot\s*\{/u);
   assert.match(chat, /parts: parts\.to_vec\(\)/u);

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/compose_dsl/action_scheduler.dart';
+import 'package:animabot/ui/features/packages/screens/compose_dsl/action_scheduler.dart';
 
 /// Verifies text ordering and independent ordinary action completion.
 void main() {

@@ -1,4 +1,4 @@
-// Modified by Operit: owner-only Binder/UserService protocol; no manager configuration or rish.
+// Modified for the embedded runtime: owner-only Binder/UserService protocol; no manager configuration or rish.
 package rikka.shizuku.server;
 
 import android.os.Binder;

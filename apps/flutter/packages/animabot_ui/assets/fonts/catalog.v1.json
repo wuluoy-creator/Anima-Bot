@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "fonts": [
+    {
+      "id": "noto-sans-sc",
+      "asset": "assets/fonts/noto-sans-sc.ttf",
+      "bytes": 10596480,
+      "sha256": "18a3bfb6e93aae60d684d5f364390d49c8746f7452aa9e56f3815b662810e1ba",
+      "license": "OFL-1.1",
+      "licenseAsset": "assets/licenses/noto-sans-sc.txt",
+      "licenseSha256": "a7248e5284ee3f2a55d8f363e3426da81f83958955019413ba8ed2caba82f9b4",
+      "source": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf",
+      "sourceSha256": "d68bafcb48a2707749396aa12bbbd833cb70401f3a9a689fd2902c7e0d295964",
+      "sourceFontVersion": "Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
+      "recipe": {
+        "fontTools": "4.61.1",
+        "axes": {
+          "wght": 400
+        },
+        "family": "Anima-Bot Theme Sans SC"
+      }
+    },
+    {
+      "id": "cascadia-mono",
+      "asset": "assets/fonts/cascadia-mono.ttf",
+      "bytes": 218028,
+      "sha256": "e06ee6be677142e0b386fc165dd22d410a9c9091a7bea3a73affad9d9b8fb958",
+      "license": "OFL-1.1",
+      "licenseAsset": "assets/licenses/cascadia-mono.txt",
+      "licenseSha256": "2a14bca37675b1cf3c48aba9f0937b7c4fa3bf784045f39b58e802719f459ae2",
+      "source": "repository:apps/flutter/app/assets/fonts/CascadiaMono.ttf",
+      "sourceSha256": "0e141cb99609f6f10ad05313fd1807d5cc9e28658dcbb35ab162e52ff67dc718",
+      "sourceFontVersion": "Version 2102.025",
+      "recipe": {
+        "fontTools": "4.61.1",
+        "axes": {
+          "wght": 400
+        },
+        "family": "Anima-Bot Theme Mono"
+      }
+    }
+  ]
+}

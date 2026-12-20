@@ -5,7 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'style/MessageHeaderMetadata.dart';
 
 import '../../../../core/logging/ClientLogger.dart';

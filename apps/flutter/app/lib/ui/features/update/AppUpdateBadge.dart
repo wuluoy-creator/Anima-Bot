@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/update/AppUpdateController.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../core/update/AppUpdateModels.dart';
 import 'AppUpdateDialog.dart';
 

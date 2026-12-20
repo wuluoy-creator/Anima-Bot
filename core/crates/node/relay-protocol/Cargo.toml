@@ -1,5 +1,5 @@
 [package]
-name = "operit-relay-protocol"
+name = "animabot-relay-protocol"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"

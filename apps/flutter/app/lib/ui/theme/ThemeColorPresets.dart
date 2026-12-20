@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 class ThemeColorPreset {
   /// Defines the persisted identity and seed colors of a built-in preset.

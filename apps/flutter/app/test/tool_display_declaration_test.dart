@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     show MarkdownStreamEvent;
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
 import 'support/markdown_event_fixture.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolDisplayComponents.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolDisplayComponents.dart';
 
 void main() {
   const declaration = ToolDisplayDeclaration(

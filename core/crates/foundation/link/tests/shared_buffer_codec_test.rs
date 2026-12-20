@@ -1,5 +1,5 @@
-use operit_link::{CoreBytes, CoreValue, decodeLink, encodeLink};
-use operit_link::codec::{captureLinkBuffers, withLinkBuffers};
+use animabot_link::{CoreBytes, CoreValue, decodeLink, encodeLink};
+use animabot_link::codec::{captureLinkBuffers, withLinkBuffers};
 
 /// Keeps both wire size and binary ownership independent of the payload length.
 #[test]
@@ -61,14 +61,14 @@ fn nested_capture_and_unwinding_do_not_leak_transport_context() {
 #[test]
 fn typed_binary_fields_preserve_shared_ownership_through_proxy_conversion() {
     #[derive(serde::Serialize)]
-    struct Event { buffer: operit_link::CoreBuffer }
-    let bytes: operit_link::CoreBytes = vec![17u8; 1_048_576].into();
+    struct Event { buffer: animabot_link::CoreBuffer }
+    let bytes: animabot_link::CoreBytes = vec![17u8; 1_048_576].into();
     let pointer = bytes.as_ptr();
-    let value = operit_link::toCoreValue(Event { buffer: bytes.into() }).unwrap();
-    let operit_link::CoreValue::Map(fields) = &value else { panic!("Expected event map") };
-    let operit_link::CoreValue::Bytes(bytes) = &fields["buffer"] else { panic!("Expected retained bytes") };
+    let value = animabot_link::toCoreValue(Event { buffer: bytes.into() }).unwrap();
+    let animabot_link::CoreValue::Map(fields) = &value else { panic!("Expected event map") };
+    let animabot_link::CoreValue::Bytes(bytes) = &fields["buffer"] else { panic!("Expected retained bytes") };
     assert_eq!(bytes.as_ptr(), pointer);
-    let (frame, attachments) = operit_link::codec::captureLinkBuffers(|| operit_link::encodeLink(&value).unwrap());
+    let (frame, attachments) = animabot_link::codec::captureLinkBuffers(|| animabot_link::encodeLink(&value).unwrap());
     assert!(frame.len() < 128);
     assert_eq!(attachments.len(), 1);
     assert_eq!(attachments[0].as_ptr(), pointer);

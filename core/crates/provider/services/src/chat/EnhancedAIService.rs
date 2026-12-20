@@ -3,8 +3,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::sync::Mutex;
 
-use operit_store::PreferencesDataStore::mutableStateFlow;
-use operit_store::PreferencesDataStore::MutableStateFlow;
+use animabot_store::PreferencesDataStore::mutableStateFlow;
+use animabot_store::PreferencesDataStore::MutableStateFlow;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -30,44 +30,44 @@ use crate::runtime_support::{
     ChatConfigurationPurpose, ChatConfigurationRequest, ChatConfigurationResult, ProviderFunctionModelBinding,
     ProviderRuntimeContext, ProviderRuntimeSupport,
 };
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_link::CoreValue;
-use operit_model::ContextWindowBreakdown::ContextWindowBreakdown;
-use operit_model::FunctionType::FunctionType;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_model::ModelConfigData::ResolvedModelConfig;
-use operit_model::ModelParameter::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_link::CoreValue;
+use animabot_model::ContextWindowBreakdown::ContextWindowBreakdown;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_model::ModelConfigData::ResolvedModelConfig;
+use animabot_model::ModelParameter::{
     ModelParameter, ParameterCategory, ParameterValueType,
 };
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::{ToolParameterSchema, ToolPrompt};
-use operit_model::ProviderQuota::{mask_api_key_fingerprint, UsageRequestStatus};
-use operit_store::repository::UsageStatisticsStore::UsageRequestSource;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::{ToolParameterSchema, ToolPrompt};
+use animabot_model::ProviderQuota::{mask_api_key_fingerprint, UsageRequestStatus};
+use animabot_store::repository::UsageStatisticsStore::UsageRequestSource;
 pub use super::TurnTokenUsage::TurnTokenSnapshot;
 use super::TurnTokenUsage::{RequestTokenUsage, TurnTokenUsage};
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use crate::chat::config::SystemPromptConfig::WorkspacePathMapping;
-use operit_tools::runtime_support::{CoreRouteResumeContext, ToolRuntimeSupport};
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::ToolPermissionSystem::AiPermissionMode;
-use operit_tools::ConversationMarkupManager::{
+use animabot_tools::runtime_support::{CoreRouteResumeContext, ToolRuntimeSupport};
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::ToolPermissionSystem::AiPermissionMode;
+use animabot_tools::ConversationMarkupManager::{
     ConversationMarkupManager, ToolResult, ENHANCED_EMPTY_RESPONSE_WARNING,
     ENHANCED_PURE_THINKING_ONLY_WARNING,
 };
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ToolExecutionManager::{
     AITool as RuntimeAITool, RouteChangeIntent, ToolExecutionBatch, ToolExecutionManager,
     ToolInvocation, ToolRuntimeContext,
 };
-use operit_model::AiResponseStream::{AiResponseEvent, AiResponseState};
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_util::stream::Stream::Stream;
-use operit_util::AppLogger::AppLogger;
-use operit_util::ChatMarkupRegex::ChatMarkupRegex;
-use operit_util::ChatUtils::ChatUtils;
-use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+use animabot_model::AiResponseStream::{AiResponseEvent, AiResponseState};
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_util::stream::Stream::Stream;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::ChatMarkupRegex::ChatMarkupRegex;
+use animabot_util::ChatUtils::ChatUtils;
+use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
 
 const TAG: &str = "EnhancedAIService";
 
@@ -770,17 +770,17 @@ impl SystemPromptComposer for RuntimeSystemPromptComposer {
                 && request.workspace_path.as_deref().filter(|p| !p.trim().is_empty()).is_none()
             {
                 match (context.runtimeStorageHost.as_ref(), request.chat_id.as_deref()) {
-                    (Some(storage), Some(chat)) => operit_store::ChatOutputStore::ChatOutputStore::new(storage.clone()).prepare(chat)?,
+                    (Some(storage), Some(chat)) => animabot_store::ChatOutputStore::ChatOutputStore::new(storage.clone()).prepare(chat)?,
                     _ => None,
                 }
             } else { None };
             let filesystem = context.runtimeStorageHost.as_ref().map(|_| context.vfs()).transpose()?;
             let qualified_folders = request.workspace_path.iter().chain(request.workspace_folders.iter())
-                .any(|path| operit_vfs::VfsPath::splitNodePath(path).is_some());
+                .any(|path| animabot_vfs::VfsPath::splitNodePath(path).is_some());
             let local_node_id = if qualified_folders {
                 let storage = context.runtimeStorageHost.clone()
                     .ok_or("Runtime storage is required for workspace ownership")?;
-                Some(operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage).identity()?.nodeId)
+                Some(animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage).identity()?.nodeId)
             } else { None };
             let (workspace_path, workspace_folders) = normalize_workspace_prompt_paths(
                 request.workspace_path.as_deref(), &request.workspace_folders, local_node_id.as_deref(),
@@ -791,8 +791,8 @@ impl SystemPromptComposer for RuntimeSystemPromptComposer {
             }).unwrap_or_default();
             let mut mount_names = HashMap::new();
             if let Some(storage) = &context.runtimeStorageHost {
-                if workspace_folders.iter().any(|path| operit_vfs::VfsPath::workspaceFolderSharing(path).is_none()) {
-                    for mount in operit_vfs::MountRegistry::MountRegistry::withStorage(storage.clone()).list()? {
+                if workspace_folders.iter().any(|path| animabot_vfs::VfsPath::workspaceFolderSharing(path).is_none()) {
+                    for mount in animabot_vfs::MountRegistry::MountRegistry::withStorage(storage.clone()).list()? {
                         mount_names.insert(mount.vfsPath(), mount.name);
                     }
                 }
@@ -1040,7 +1040,7 @@ impl EnhancedAIService {
         let context = self.tool_handler.getContext();
         let outputPath = match (permissionMode, context.runtimeStorageHost.as_ref(), chatId.as_deref()) {
             (AiPermissionMode::Disabled, _, _) => None,
-            (_, Some(storage), Some(chat)) => operit_store::ChatOutputStore::ChatOutputStore::new(storage.clone())
+            (_, Some(storage), Some(chat)) => animabot_store::ChatOutputStore::ChatOutputStore::new(storage.clone())
                 .directory(chat).map_err(AiServiceError::RequestFailed)?,
             _ => None,
         };
@@ -1194,7 +1194,7 @@ impl EnhancedAIService {
         &mut self,
         options: SendMessageOptions,
         configuration: ChatConfigurationResult,
-    ) -> Result<operit_model::ChatMessage::ChatMessage, AiServiceError> {
+    ) -> Result<animabot_model::ChatMessage::ChatMessage, AiServiceError> {
         let mut service = self.clone();
         let (sender, receiver) = tokio::sync::oneshot::channel();
         defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask("prepare-scheduled-reply", Box::new(move || Box::pin(async move {
@@ -1208,7 +1208,7 @@ impl EnhancedAIService {
         &mut self,
         mut options: SendMessageOptions,
         configuration: ChatConfigurationResult,
-    ) -> Result<operit_model::ChatMessage::ChatMessage, AiServiceError> {
+    ) -> Result<animabot_model::ChatMessage::ChatMessage, AiServiceError> {
         options.message = crate::chat::enhance::InputProcessor::InputProcessor::process_user_input(
             self.provider_runtime_context.prompt_hooks(),
             crate::chat::enhance::InputProcessor::ProcessUserInputRequest {
@@ -1225,11 +1225,11 @@ impl EnhancedAIService {
         }).await;
         if let Some(error) = response.terminal_failure() { return Err(AiServiceError::RequestFailed(error)); }
         let parts = response.current_parts();
-        let text = operit_model::MessagePartCodec::MessagePartCodec::visibleText(&parts).trim().to_string();
+        let text = animabot_model::MessagePartCodec::MessagePartCodec::visibleText(&parts).trim().to_string();
         if text.is_empty() || text.len() > 65536 { return Err(AiServiceError::RequestFailed("Scheduled reply is empty or too long".into())); }
         let identity = self.getLastTurnModelIdentity().ok_or_else(|| AiServiceError::RequestFailed("Scheduled reply has no model identity".into()))?;
         let tokens = self.captureCurrentTurnTokenSnapshot();
-        let mut message = operit_model::ChatMessage::ChatMessage::new_with_markdown("ai".into(), text);
+        let mut message = animabot_model::ChatMessage::ChatMessage::new_with_markdown("ai".into(), text);
         message.provider = identity.providerName;
         message.modelName = identity.modelName;
         message.roleName = configuration.profile.name;
@@ -1263,7 +1263,7 @@ impl EnhancedAIService {
         AppLogger::v_with_level(TAG, &format!(
             "chat.summary.context chatId={} participantId={} reusedPreparedContext={} sourceTurns={}",
             chatId, configuration.profile.id, prepared.is_some(), messages.len(),
-        ), operit_util::AppLogger::VERBOSE_LEVEL_2);
+        ), animabot_util::AppLogger::VERBOSE_LEVEL_2);
         let prepared = match prepared {
             Some(context) => context.as_ref().clone(),
             None => self.prepareSummaryConversation(messages, &chatId, configuration, &options).await?,
@@ -1612,7 +1612,7 @@ impl EnhancedAIService {
                 "执行上下文已失效: id={}, reason={}",
                 context.executionId, reason
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         context.isConversationActive = false;
         context.executionCancellation.cancel();
@@ -1626,7 +1626,7 @@ impl EnhancedAIService {
     }
 
     pub fn invalidateAllExecutionContexts(&mut self, reason: String) {
-        AppLogger::v_with_level(TAG, &format!("准备失效全部执行上下文: reason={}", reason), operit_util::AppLogger::VERBOSE_LEVEL_2);
+        AppLogger::v_with_level(TAG, &format!("准备失效全部执行上下文: reason={}", reason), animabot_util::AppLogger::VERBOSE_LEVEL_2);
         self.shared_state().invalidateExecutionContexts();
     }
 
@@ -1872,10 +1872,10 @@ impl EnhancedAIService {
             context
         };
         let schedulingContext = execContext.clone();
-        operit_util::AppLogger::AppLogger::v_with_level(
+        animabot_util::AppLogger::AppLogger::v_with_level(
             "CoreSend",
             "provider response task schedule start",
-            operit_util::AppLogger::VERBOSE_LEVEL_5,
+            animabot_util::AppLogger::VERBOSE_LEVEL_5,
         );
         let responseStream = SharedAiResponseStream::timed();
         let toolRuntimeContext = toolRuntimeContextForConfiguration(
@@ -1891,10 +1891,10 @@ impl EnhancedAIService {
                 "enhanced-ai-response",
                 Box::new(move || {
                     Box::pin(async move {
-                        operit_util::AppLogger::AppLogger::v_with_level(
+                        animabot_util::AppLogger::AppLogger::v_with_level(
                             "CoreSend",
                             "provider response task entered",
-                            operit_util::AppLogger::VERBOSE_LEVEL_5,
+                            animabot_util::AppLogger::VERBOSE_LEVEL_5,
                         );
                         let cancellationToken = execContext.cancellationToken.clone();
                         let cancelled = execContext.cancelled();
@@ -1931,10 +1931,10 @@ impl EnhancedAIService {
                             }
                         }
                         producerStream.close();
-                        operit_util::AppLogger::AppLogger::v_with_level(
+                        animabot_util::AppLogger::AppLogger::v_with_level(
                             "CoreSend",
                             "provider response task closed output streams",
-                            operit_util::AppLogger::VERBOSE_LEVEL_5,
+                            animabot_util::AppLogger::VERBOSE_LEVEL_5,
                         );
                     })
                 }),
@@ -1943,10 +1943,10 @@ impl EnhancedAIService {
                 self.unregisterExecutionContext(&schedulingContext);
                 AiServiceError::RequestFailed(error.to_string())
             })?;
-        operit_util::AppLogger::AppLogger::v_with_level(
+        animabot_util::AppLogger::AppLogger::v_with_level(
             "CoreSend",
             "provider response task scheduled",
-            operit_util::AppLogger::VERBOSE_LEVEL_5,
+            animabot_util::AppLogger::VERBOSE_LEVEL_5,
         );
         Ok(responseStream)
     }
@@ -2000,7 +2000,7 @@ impl EnhancedAIService {
                 function_type_name(&functionType),
                 prompt_function_type_name(&promptFunctionType)
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         {
@@ -2047,7 +2047,7 @@ impl EnhancedAIService {
                     .startedAtMs
                     .saturating_sub(startTime.startedAtMs)
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         lifecycle.push(SendMessageLifecycleStage::SyncPreparedHistoryToExecutionContext);
         execContext.conversationHistory.clear();
@@ -2083,7 +2083,7 @@ impl EnhancedAIService {
                     .startedAtMs
                     .saturating_sub(tAfterPrepareHistory.startedAtMs)
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         lifecycle.push(SendMessageLifecycleStage::GetAvailableToolsForFunction);
         let availableTools = self.composeAvailableTools(
@@ -2099,7 +2099,7 @@ impl EnhancedAIService {
                     .startedAtMs
                     .saturating_sub(tAfterModelParams.startedAtMs)
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         lifecycle.push(SendMessageLifecycleStage::GetAIServiceForFunction);
         let serviceForFunction = self.getAIServiceForFunction(
@@ -2117,7 +2117,7 @@ impl EnhancedAIService {
                     .startedAtMs
                     .saturating_sub(tAfterGetTools.startedAtMs)
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         let mut finalProcessedInput = message.clone();
         let mut finalPreparedHistory = preparedHistory;
@@ -2224,7 +2224,7 @@ impl EnhancedAIService {
                     .saturating_sub(startTime.startedAtMs),
                 stream
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         let requestStartTime = runtimeSupport.messageTimingNow();
         let _ = requestWindowSize;
@@ -2240,7 +2240,7 @@ impl EnhancedAIService {
                 "provider send_message begin chatId={} providerModel={}",
                 logChatId, providerModel
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         let providerOnNonFatalError = provider_error_callback(onNonFatalError, callbacks.clone());
         let (turnUsage, tokenRequest);
@@ -2371,7 +2371,7 @@ impl EnhancedAIService {
                 accumulatedOutputTokenCount,
                 accumulatedCachedInputTokenCount
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         runtimeSupport.logMessageTiming(
             "enhanced.sendMessage.streamComplete",
@@ -2425,7 +2425,7 @@ impl EnhancedAIService {
                 "response completion processing done chatId={} executionId={}",
                 logChatId, execContext.executionId
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         if !self.isExecutionContextActive(&execContext) {
@@ -2435,7 +2435,7 @@ impl EnhancedAIService {
                     "response completion inactive chatId={} executionId={}",
                     logChatId, execContext.executionId
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_2,
+                animabot_util::AppLogger::VERBOSE_LEVEL_2,
             );
             self.unregisterExecutionContext(&execContext);
             return Ok(());
@@ -2479,7 +2479,7 @@ impl EnhancedAIService {
             runtimeSupport.messageTimingNow().startedAtMs.saturating_sub(contextWindowStart.startedAtMs),
             completedContextWindow.is_some(),
         ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         AppLogger::v_with_level(
             TAG,
@@ -2487,7 +2487,7 @@ impl EnhancedAIService {
                 "response post-processing done chatId={} executionId={}",
                 logChatId, execContext.executionId
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         lifecycle.push(SendMessageLifecycleStage::UnregisterExecutionContext);
@@ -2510,7 +2510,7 @@ impl EnhancedAIService {
                 "response stream closed chatId={} executionId={}",
                 logChatId, execContext.executionId
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         Ok(())
     }
@@ -2520,7 +2520,7 @@ impl EnhancedAIService {
     async fn processToolResults(
         &mut self,
         collector: &SharedAiResponseStream,
-        results: Vec<operit_tools::ConversationMarkupManager::ToolResult>,
+        results: Vec<animabot_tools::ConversationMarkupManager::ToolResult>,
         context: &mut MessageExecutionContext,
         functionType: FunctionType,
         promptFunctionType: PromptFunctionType,
@@ -2569,7 +2569,7 @@ impl EnhancedAIService {
                 toolResultMessageLen,
                 context.conversationHistory.len()
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         if !self.isExecutionContextActive(context) {
@@ -2599,7 +2599,7 @@ impl EnhancedAIService {
                 context.conversationHistory.len(),
                 toolResultMessageLen
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         if context
             .guidanceInbox
@@ -2623,7 +2623,7 @@ impl EnhancedAIService {
                 "chat.response.round_started executionId={} round={} reason=tool_result tools=[{}]",
                 context.executionId, context.roundManager.roundIndex, displayToolNames
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         self.refreshRequestModel(
@@ -2714,7 +2714,7 @@ impl EnhancedAIService {
                 availableTools.len(),
                 stream
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         let (turnUsage, tokenRequest);
         let responseResult = {
@@ -2817,7 +2817,7 @@ impl EnhancedAIService {
                 chunkCount,
                 totalChars
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         let (inputTokens, cachedInputTokens, outputTokens) =
@@ -2840,7 +2840,7 @@ impl EnhancedAIService {
                 context.roundManager.roundIndex,
                 displayToolNames
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         Ok(true)
@@ -2973,7 +2973,7 @@ impl EnhancedAIService {
     async fn handleToolInvocation(
         &mut self,
         collector: &SharedAiResponseStream,
-        mut toolInvocations: Vec<operit_tools::ToolExecutionManager::ToolInvocation>,
+        mut toolInvocations: Vec<animabot_tools::ToolExecutionManager::ToolInvocation>,
         context: &mut MessageExecutionContext,
         isSubTask: bool,
         participantName: Option<String>,
@@ -3027,7 +3027,7 @@ impl EnhancedAIService {
                 toolNames,
                 context.conversationHistory.len()
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         for invocation in &toolInvocations {
@@ -3083,7 +3083,7 @@ impl EnhancedAIService {
                 allToolResults.len(),
                 toolResultParts.iter().map(|part| part.content.len()).sum::<usize>()
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         if !self.isExecutionContextActive(context) {
@@ -3122,14 +3122,14 @@ impl EnhancedAIService {
             .finishCurrentRequest(self.provider_runtime_context.support()).await;
         self.input_processing_state
             .set_value(InputProcessingState::Idle);
-        AppLogger::v_with_level(TAG, "Conversation canceled", operit_util::AppLogger::VERBOSE_LEVEL_2);
+        AppLogger::v_with_level(TAG, "Conversation canceled", animabot_util::AppLogger::VERBOSE_LEVEL_2);
         {
             let mut shared = self.shared_state();
             shared.last_turn_context_window = None;
             shared.current_response_callback_registered = false;
             shared.current_complete_callback_registered = false;
         }
-        AppLogger::v_with_level(TAG, "Conversation cancellation complete", operit_util::AppLogger::VERBOSE_LEVEL_2);
+        AppLogger::v_with_level(TAG, "Conversation cancellation complete", animabot_util::AppLogger::VERBOSE_LEVEL_2);
         Ok(())
     }
 
@@ -3534,7 +3534,7 @@ fn parse_prompt_hook_parameter_category(value: &str) -> Result<ParameterCategory
 #[cfg(test)]
 mod prompt_hook_model_parameter_tests {
     use super::{deserialize_prompt_hook_model_parameters, serializePromptHookModelParameters};
-    use operit_model::ModelParameter::{
+    use animabot_model::ModelParameter::{
         ModelParameter, ParameterCategory, ParameterValueType,
     };
     use serde_json::{json, Value};
@@ -3708,12 +3708,12 @@ fn configureModelFileRead(
     for (name, value) in [
         ("direct_image", directImage), ("direct_audio", directAudio), ("direct_video", directVideo),
     ] {
-        tool.parameters.push(operit_tools::ToolExecutionManager::ToolParameter {
+        tool.parameters.push(animabot_tools::ToolExecutionManager::ToolParameter {
             name: name.into(), value: value.to_string(),
         });
     }
     if let Some(intent) = recognitionIntent {
-        tool.parameters.push(operit_tools::ToolExecutionManager::ToolParameter {
+        tool.parameters.push(animabot_tools::ToolExecutionManager::ToolParameter {
             name: "intent".into(), value: intent.into(),
         });
     }
@@ -3722,7 +3722,7 @@ fn configureModelFileRead(
 #[cfg(test)]
 mod model_file_read_tests {
     use super::*;
-    use operit_tools::ToolExecutionManager::ToolParameter;
+    use animabot_tools::ToolExecutionManager::ToolParameter;
 
     /// Uses captured model capabilities while keeping SDK full/part reads unchanged.
     #[test]
@@ -3819,7 +3819,7 @@ fn value_to_btree_map(source: HashMap<String, Value>) -> BTreeMap<String, String
 fn normalize_workspace_prompt_paths(
     primary: Option<&str>, folders: &[String], local_node_id: Option<&str>,
 ) -> Result<(Option<String>, Vec<String>), String> {
-    let normalize = |path: &str| operit_vfs::VfsPath::addressOnNode(path, local_node_id);
+    let normalize = |path: &str| animabot_vfs::VfsPath::addressOnNode(path, local_node_id);
     let primary = primary.filter(|path| !path.trim().is_empty()).map(normalize).transpose()?;
     let normalized_folders = folders.iter().filter(|path| !path.trim().is_empty())
         .map(|path| normalize(path)).collect::<Result<Vec<_>, _>>()?;
@@ -3833,7 +3833,7 @@ fn workspace_prompt_directories<'a>(primary: Option<&'a str>, folders: &'a [Stri
     let mut directories: Vec<&str> = Vec::new();
     for path in primary.into_iter().chain(folders.iter().map(String::as_str)).filter(|path| !path.trim().is_empty()) {
         if directories.iter().any(|existing| *existing == path
-            || operit_vfs::VfsPath::relativeFileToolPath(existing, path).is_ok_and(|relative| relative == ".")) {
+            || animabot_vfs::VfsPath::relativeFileToolPath(existing, path).is_ok_and(|relative| relative == ".")) {
             continue;
         }
         directories.push(path);
@@ -3848,7 +3848,7 @@ fn resolve_workspace_path_mappings(
     workspace_folders: &[String],
 ) -> Vec<WorkspacePathMapping> {
     workspace_prompt_directories(workspace_path, workspace_folders).into_iter()
-        .filter_map(|path| filesystem.validatePath(path, "workspace").ok().and_then(|_| operit_vfs::VfsPath::canonicalizeVfsPath(path).ok()))
+        .filter_map(|path| filesystem.validatePath(path, "workspace").ok().and_then(|_| animabot_vfs::VfsPath::canonicalizeVfsPath(path).ok()))
         .map(|vfsPath| WorkspacePathMapping { vfsPath })
         .collect()
 }
@@ -3961,7 +3961,7 @@ mod provider_error_callback_tests {
 #[cfg(test)]
 mod completed_request_window_tests {
     use super::PreparedRequestWindow;
-    use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
+    use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
     use std::collections::HashMap;
 
     fn turn(kind: PromptTurnKind, content: &str) -> PromptTurn {
@@ -3988,7 +3988,7 @@ mod completed_request_window_tests {
     fn pure_thinking_completion_is_included_once_when_normal_history_append_was_skipped() {
         let mut history = vec![turn(PromptTurnKind::USER, "question")];
         let request = PreparedRequestWindow { historyLength: 1, ..Default::default() };
-        request.completeHistory(&mut history, || vec![operit_model::MessagePart::MessagePart::thinking("thinking".into(), 0, "thinking only".into())]);
+        request.completeHistory(&mut history, || vec![animabot_model::MessagePart::MessagePart::thinking("thinking".into(), 0, "thinking only".into())]);
         request.completeHistory(&mut history, || panic!("response must be included only once"));
         assert_eq!(history.len(), 2);
         assert_eq!(history[1].kind, PromptTurnKind::ASSISTANT);
@@ -4010,7 +4010,7 @@ mod completed_request_window_tests {
             turn(PromptTurnKind::TOOL_RESULT, "tool result"),
         ];
         let request = PreparedRequestWindow { historyLength: 3, ..Default::default() };
-        request.completeHistory(&mut history, || vec![operit_model::MessagePart::MessagePart::markdown("reply".into(), 0, "reply after tool result".into())]);
+        request.completeHistory(&mut history, || vec![animabot_model::MessagePart::MessagePart::markdown("reply".into(), 0, "reply after tool result".into())]);
         request.completeHistory(&mut history, || panic!("last round must not be duplicated"));
         assert_eq!(history.len(), 4);
         assert_eq!(history[2].kind, PromptTurnKind::TOOL_RESULT);
@@ -4109,45 +4109,45 @@ mod estimate_hook_tests {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod workspace_path_tests {
     use super::{normalize_workspace_prompt_paths, resolve_workspace_path_mappings, workspace_prompt_directories};
-    use operit_vfs::VisualFileSystem::VisualFileSystem;
+    use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
     /// Keeps prompt workspace identities portable across backend roots and workspace switches.
     #[test]
     fn workspace_prompt_paths_remain_virtual() {
-        let root = std::env::temp_dir().join("Operit workspace paths");
+        let root = std::env::temp_dir().join("Anima-Bot workspace paths");
         let files = VisualFileSystem::builtinOnly(
-            std::sync::Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new()),
+            std::sync::Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new()),
             root.join("runtime"), root.join("workspaces"),
         );
-        let mappings = resolve_workspace_path_mappings(&files, Some("/operitapp/workspaces/main"), &[
-            "/app/workspaces/main/".into(), "/operitapp/workspaces/other".into(), "/unknown/project".into(),
+        let mappings = resolve_workspace_path_mappings(&files, Some("/animabot/workspaces/main"), &[
+            "/app/workspaces/main/".into(), "/animabot/workspaces/other".into(), "/unknown/project".into(),
         ]);
         assert_eq!(mappings.iter().map(|item| item.vfsPath.as_str()).collect::<Vec<_>>(),
-            ["/operitapp/workspaces/main", "/operitapp/workspaces/other"]);
-        let next = resolve_workspace_path_mappings(&files, Some("/operitapp/workspaces/next"), &[]);
-        assert_eq!(next[0].vfsPath, "/operitapp/workspaces/next");
-        assert_eq!(workspace_prompt_directories(Some("/operitapp/workspaces/main"), &[
-            "/app/workspaces/main/".into(), "core-remote://operitapp/workspaces/main".into(),
-            "core-other://operitapp/workspaces/main".into(),
-        ]), ["/operitapp/workspaces/main", "core-remote://operitapp/workspaces/main", "core-other://operitapp/workspaces/main"]);
+            ["/animabot/workspaces/main", "/animabot/workspaces/other"]);
+        let next = resolve_workspace_path_mappings(&files, Some("/animabot/workspaces/next"), &[]);
+        assert_eq!(next[0].vfsPath, "/animabot/workspaces/next");
+        assert_eq!(workspace_prompt_directories(Some("/animabot/workspaces/main"), &[
+            "/app/workspaces/main/".into(), "core-remote://animabot/workspaces/main".into(),
+            "core-other://animabot/workspaces/main".into(),
+        ]), ["/animabot/workspaces/main", "core-remote://animabot/workspaces/main", "core-other://animabot/workspaces/main"]);
     }
 
     /// Keeps the file-tool folder contract in the Rust prompt and leaves terminal mappings to its plugin.
     #[tokio::test(flavor = "current_thread")]
     async fn qualified_local_folders_share_the_primary_prompt_namespace() {
         use crate::chat::config::SystemPromptConfig::{SystemPromptConfig, SystemPromptOptions};
-        use operit_host_api::FileSource;
-        let root = std::env::temp_dir().join("Operit qualified workspace paths");
+        use animabot_host_api::FileSource;
+        let root = std::env::temp_dir().join("Anima-Bot qualified workspace paths");
         let files = VisualFileSystem::builtinOnly(
-            std::sync::Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new()),
+            std::sync::Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new()),
             root.join("runtime"), root.join("workspaces"),
         );
-        let (primary, folders) = normalize_workspace_prompt_paths(Some("/operitapp/workspaces/main"), &[
-            "core-local://operitapp/workspaces/main".into(),
-            "/operitapp/workspaces/main/".into(),
-            "core-local://operitapp/workspaces/library".into(),
+        let (primary, folders) = normalize_workspace_prompt_paths(Some("/animabot/workspaces/main"), &[
+            "core-local://animabot/workspaces/main".into(),
+            "/animabot/workspaces/main/".into(),
+            "core-local://animabot/workspaces/library".into(),
         ], Some("core-local")).unwrap();
-        assert_eq!(folders, ["/operitapp/workspaces/main", "/operitapp/workspaces/library"]);
+        assert_eq!(folders, ["/animabot/workspaces/main", "/animabot/workspaces/library"]);
         let mappings = resolve_workspace_path_mappings(&files, primary.as_deref(), &folders);
         assert_eq!(mappings.len(), 2, "qualified local folders must not disappear from file mappings");
         for use_english in [false, true] {
@@ -4168,21 +4168,21 @@ mod workspace_path_tests {
     #[test]
     fn explicit_node_addresses_are_not_reinterpreted_as_local_files() {
         let (primary, folders) = normalize_workspace_prompt_paths(
-            Some("core-source://operitapp/workspaces/main"),
-            &["core-source://operitapp/workspaces/main".into(), "core-source://virtual/local/project".into()],
+            Some("core-source://animabot/workspaces/main"),
+            &["core-source://animabot/workspaces/main".into(), "core-source://virtual/local/project".into()],
             Some("core-target")).unwrap();
-        assert_eq!(primary.as_deref(), Some("core-source://operitapp/workspaces/main"));
-        assert_eq!(folders, ["core-source://operitapp/workspaces/main", "core-source://virtual/local/project"]);
+        assert_eq!(primary.as_deref(), Some("core-source://animabot/workspaces/main"));
+        assert_eq!(folders, ["core-source://animabot/workspaces/main", "core-source://virtual/local/project"]);
     }
 
     /// Keeps other devices qualified and requires an explicit identity before stripping any owner.
     #[test]
     fn workspace_ownership_is_not_inferred_from_path_syntax() {
         let remote = "core-remote://virtual/local/library";
-        let (primary, folders) = normalize_workspace_prompt_paths(Some("core-local://operitapp/workspaces/main"), &[
-            remote.into(), "core-local://operitapp/workspaces/main".into(),
+        let (primary, folders) = normalize_workspace_prompt_paths(Some("core-local://animabot/workspaces/main"), &[
+            remote.into(), "core-local://animabot/workspaces/main".into(),
         ], Some("core-local")).unwrap();
-        assert_eq!(primary.as_deref(), Some("/operitapp/workspaces/main"));
+        assert_eq!(primary.as_deref(), Some("/animabot/workspaces/main"));
         assert_eq!(folders[0], remote);
         assert_eq!(normalize_workspace_prompt_paths(None, &[remote.into()], None).unwrap().1, [remote]);
         let (primary, _) = normalize_workspace_prompt_paths(Some(remote), &[], Some("core-local")).unwrap();
@@ -4192,7 +4192,7 @@ mod workspace_path_tests {
 #[cfg(test)]
 mod model_identity_tests {
     use super::{EnhancedAISharedState, TurnModelIdentity, TurnTokenSnapshot};
-    use operit_model::ModelConfigData::{ApiProviderType, ResolvedModelConfig};
+    use animabot_model::ModelConfigData::{ApiProviderType, ResolvedModelConfig};
 
     /// Keeps earlier request accounting when a continuation uses a different model.
     #[test]
@@ -4709,8 +4709,8 @@ fn estimate_user_turn_file_and_text_tokens(content: &str) -> (i64, i64) {
 #[cfg(test)]
 mod context_window_breakdown_tests {
     use super::{calculate_context_window_breakdown, ChatUtils, MessagePart, PreparedRequestWindow};
-    use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-    use operit_model::ToolPrompt::ToolPrompt;
+    use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+    use animabot_model::ToolPrompt::ToolPrompt;
 
     /// Provider overhead must not change any category estimate.
     #[test]

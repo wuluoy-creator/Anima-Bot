@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::sync::Arc;
 use base64::{Engine, engine::general_purpose::STANDARD};
-use operit_host_api::ArchiveStagingHost;
+use animabot_host_api::ArchiveStagingHost;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -156,7 +156,7 @@ impl DataRescue {
 
     /// Rechecks persisted staged payloads through the Host before resuming publication.
     pub fn verify_storage_manifest(&self, manifest: &RescueManifest) -> Result<(), String> {
-        if manifest.format != "operit.data-rescue" || manifest.version != 1 || manifest.layout != self.host.layout() {
+        if manifest.format != "animabot.data-rescue" || manifest.version != 1 || manifest.layout != self.host.layout() {
             return Err("Unsupported staged rescue manifest".into());
         }
         validate_files(&manifest.files)?;

@@ -1,4 +1,4 @@
-// Modified by Operit: enumerate all users using the current framework signature.
+// Modified for the embedded runtime: enumerate all users using the current framework signature.
 package rikka.shizuku.server;
 
 import android.content.pm.PackageInfo;
@@ -12,7 +12,7 @@ import java.util.Map;
 
 import moe.shizuku.starter.ServiceStarter;
 import rikka.hidden.compat.PackageManagerApis;
-import app.operit.embeddedshizuku.SystemUsers;
+import com.animabot.embeddedshizuku.SystemUsers;
 
 public class ShizukuUserServiceManager extends UserServiceManager {
 

@@ -1,15 +1,15 @@
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 use std::sync::Arc;
 
 use crate::runtime_support::ToolRuntimeSupport;
-use operit_tools::tools::defaultTool::standard::StandardBluetoothTools::StandardBluetoothTools;
-use operit_tools::tools::defaultTool::standard::StandardBrowserAutomationTools::StandardBrowserAutomationTools;
-use operit_tools::tools::defaultTool::standard::StandardFileSystemTools::StandardFileSystemTools;
-use operit_tools::tools::defaultTool::standard::StandardHttpTools::StandardHttpTools;
-use operit_tools::tools::defaultTool::standard::StandardMusicTools::StandardMusicTools;
-use operit_tools::tools::defaultTool::standard::StandardSystemOperationTools::StandardSystemOperationTools;
-use operit_tools::tools::defaultTool::standard::StandardTerminalTools::StandardTerminalTools;
-use operit_tools::tools::defaultTool::standard::StandardWebVisitTool::StandardWebVisitTool;
+use animabot_tools::tools::defaultTool::standard::StandardBluetoothTools::StandardBluetoothTools;
+use animabot_tools::tools::defaultTool::standard::StandardBrowserAutomationTools::StandardBrowserAutomationTools;
+use animabot_tools::tools::defaultTool::standard::StandardFileSystemTools::StandardFileSystemTools;
+use animabot_tools::tools::defaultTool::standard::StandardHttpTools::StandardHttpTools;
+use animabot_tools::tools::defaultTool::standard::StandardMusicTools::StandardMusicTools;
+use animabot_tools::tools::defaultTool::standard::StandardSystemOperationTools::StandardSystemOperationTools;
+use animabot_tools::tools::defaultTool::standard::StandardTerminalTools::StandardTerminalTools;
+use animabot_tools::tools::defaultTool::standard::StandardWebVisitTool::StandardWebVisitTool;
 
 /// Builds standard tool groups from the host capabilities present in an application context.
 pub struct ToolGetter;
@@ -61,7 +61,7 @@ impl ToolGetter {
 
     /// Binds file consumers to the owning runtime's VFS and registered mounts.
     #[allow(non_snake_case)]
-    fn getVirtualFileSystem(context: &HostManager) -> operit_vfs::VisualFileSystem::VisualFileSystem {
+    fn getVirtualFileSystem(context: &HostManager) -> animabot_vfs::VisualFileSystem::VisualFileSystem {
         (context).vfs()
             .expect("Runtime VFS must be configured before registering file consumers")
     }

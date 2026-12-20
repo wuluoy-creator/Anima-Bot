@@ -1,5 +1,5 @@
 use super::*;
-use operit_host_api::*;
+use animabot_host_api::*;
 use std::future::Future;
 use std::sync::atomic::AtomicBool;
 use std::task::{Context, Waker};
@@ -80,7 +80,7 @@ impl HttpStreamHost for ControlledHttpHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for ControlledHttpHost {
     /// Selects byte delivery for the fixture.
     fn imageDelivery(&self) -> HttpImageDelivery {

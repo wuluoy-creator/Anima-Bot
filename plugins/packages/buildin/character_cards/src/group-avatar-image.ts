@@ -21,7 +21,7 @@ async function composePortrait(portrait: GroupPortrait): Promise<string> {
   const canvas = await Jimp.create(size, size);
   try {
     const defaultAvatar = portrait.members.some(member => member.avatarUri === null)
-      ? await ToolPkg.readResource("character_default_avatar", "operit-avatar.png") : null;
+      ? await ToolPkg.readResource("character_default_avatar", "animabot-avatar.png") : null;
     let index = 0;
     for (const row of layout.rows) for (let column = 0; column < row.count; column++) {
       const member = portrait.members[index++], uri = member.avatarUri ?? defaultAvatar!;

@@ -49,5 +49,5 @@ fi
 
 # Loads only trusted host code as root; native code drops identity before guest exec.
 export CLASSPATH=$classpath LD_LIBRARY_PATH=$native_library_dir
-exec /system/bin/app_process / app.operit.AndroidChrootProcess \
-    "$native_library_dir/liboperit_flutter_bridge.so" "$rootfs" "$request"
+exec /system/bin/app_process / com.animabot.AndroidChrootProcess \
+    "$native_library_dir/libanimabot_flutter_bridge.so" "$rootfs" "$request"

@@ -148,7 +148,7 @@ test('group replies require an exact Bot mention, stay threaded, and can be stop
       return {op:'close'};
     },
   },Chat:{
-    async createNew(){return {chatId:started.length ? 'operit-peer' : 'operit-group'};},async updateTitle(){},
+    async createNew(){return {chatId:started.length ? 'animabot-peer' : 'animabot-group'};},async updateTitle(){},
     async cancel(id){cancelled.push(id);},
     async *sendMessageStreaming(request){
       started.push(request);
@@ -188,8 +188,8 @@ test('group replies require an exact Bot mention, stay threaded, and can be stop
     await service.request({action:'manage',command:'group_auto_reply',enabled:false});
     await service.request({action:'manage',command:'group_auto_reply',enabled:true});
     releaseLate();
-    await awaitState(async()=>await service.request({action:'active_context',chatId:'operit-group'})===null);
-    assert.deepEqual(cancelled,['operit-group']);
+    await awaitState(async()=>await service.request({action:'active_context',chatId:'animabot-group'})===null);
+    assert.deepEqual(cancelled,['animabot-group']);
     assert.equal(replies.length,1);
     assert.equal(identityRequests,2);
 
@@ -200,11 +200,11 @@ test('group replies require an exact Bot mention, stay threaded, and can be stop
     emit('ordinary-during-reply',group('om_ordinary2'));
     emit('peer',event('text',{text:'另一个会话'}));
     await awaitState(()=>acks.includes('peer') && replies.length===2);
-    assert.deepEqual(cancelled,['operit-group']);
+    assert.deepEqual(cancelled,['animabot-group']);
     emit('intermediate',group('om_intermediate','ou_self'));
     emit('latest',group('om_latest','ou_self'));
     await awaitState(()=>acks.includes('latest') && cancelled.length===2);
-    assert.deepEqual(cancelled,['operit-group','operit-group']);
+    assert.deepEqual(cancelled,['animabot-group','animabot-group']);
     assert.equal(started.length,4);
     releaseSuperseded();
     await awaitState(()=>replies.length===3);

@@ -5,13 +5,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../../../../../../core/application/PluginHotReload.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../viewmodel/ChatViewModel.dart';
 import '../../../../../../common/contributions/ContributionPresentationResult.dart';
 import '../../../../../../common/contributions/EmbeddedContributionDialog.dart';
@@ -768,7 +768,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontSize: 10.5,
-          fontWeight: OperitFontWeight.bold,
+          fontWeight: AnimaBotFontWeight.bold,
           letterSpacing: 0.35,
           color: colorScheme.onSurfaceVariant.withValues(alpha: 0.72),
         ),
@@ -847,7 +847,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 12.5,
-                          fontWeight: OperitFontWeight.medium,
+                          fontWeight: AnimaBotFontWeight.medium,
                           color: textColor,
                         ),
                       ),
@@ -881,7 +881,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
                       badgeText,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 10,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         color: colorScheme.primary,
                       ),
                     ),
@@ -1094,7 +1094,7 @@ class _QuickInputTileCardState extends State<_QuickInputTileCard>
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 11.5,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                             color: colorScheme.onSurface,
                           ),
                         ),
@@ -1434,7 +1434,7 @@ class _SubpageHeader extends StatelessWidget {
                     context.l10n.back,
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontSize: 12,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                       color: colorScheme.primary,
                     ),
                   ),
@@ -1452,7 +1452,7 @@ class _SubpageHeader extends StatelessWidget {
             textAlign: TextAlign.right,
             style: theme.textTheme.labelMedium?.copyWith(
               fontSize: 12,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
               color: colorScheme.onSurface,
             ),
           ),
@@ -1469,7 +1469,7 @@ class _SubpageHeader extends StatelessWidget {
               badgeText!,
               style: theme.textTheme.labelSmall?.copyWith(
                 fontSize: 10,
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
                 color: colorScheme.primary,
               ),
             ),
@@ -1613,7 +1613,7 @@ class _PackageOptionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontSize: 12,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         color: colorScheme.onSurface,
                       ),
                     ),
@@ -1643,7 +1643,7 @@ class _PackageOptionRow extends StatelessWidget {
                   kindLabel,
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontSize: 9.5,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                     color: accentColor,
                   ),
                 ),
@@ -1711,7 +1711,7 @@ class _WorkspaceFileRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontSize: 12,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         color: colorScheme.onSurface,
                       ),
                     ),

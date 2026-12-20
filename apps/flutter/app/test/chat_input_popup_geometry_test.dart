@@ -3,20 +3,20 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/common/components/RetainedPage.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentModelSelectorPopup.dart';
-import 'package:operit2/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatComposerSlotHost.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatPendingMessageQueuePanel.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/common/components/RetainedPage.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentModelSelectorPopup.dart';
+import 'package:animabot/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatComposerSlotHost.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatPendingMessageQueuePanel.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 import 'support/chat_voice_input_session.dart';
 
 /// Verifies real composer popups against root and constrained page overlays.
@@ -49,7 +49,7 @@ void main() {
         late StateSetter update;
         var onRight = false;
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeIsReady: false,
@@ -122,7 +122,7 @@ void main() {
         late StateSetter update;
         var showComposer = true;
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeIsReady: false,
@@ -197,7 +197,7 @@ void main() {
         var active = true;
         var pageSize = const Size(340, 500);
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeIsReady: false,
@@ -290,7 +290,7 @@ void main() {
         late StateSetter update;
         var showSuggestions = true;
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeIsReady: false,
@@ -364,7 +364,7 @@ void main() {
           addTearDown(controller.dispose);
           addTearDown(focus.dispose);
           await tester.pumpWidget(
-            OperitTheme(
+            AnimaBotTheme(
               initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
                 ...UserPreferencesManager.defaultThemePreferenceSnapshot
                     .toJson(),
@@ -423,7 +423,7 @@ void main() {
           addTearDown(controller.dispose);
           addTearDown(focus.dispose);
           await tester.pumpWidget(
-            OperitTheme(
+            AnimaBotTheme(
               initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
                 ...UserPreferencesManager.defaultThemePreferenceSnapshot
                     .toJson(),
@@ -510,7 +510,7 @@ void main() {
             child: composer,
           );
           await tester.pumpWidget(
-            OperitTheme(
+            AnimaBotTheme(
               initialThemePreferenceSnapshot:
                   UserPreferencesManager.defaultThemePreferenceSnapshot,
               initialThemeIsReady: false,
@@ -611,7 +611,7 @@ Widget _composer({
         voiceInput: createIdleVoiceInputSession(),
       );
 
-class _PendingModelBridge extends OperitRuntimeBridge {
+class _PendingModelBridge extends AnimaBotRuntimeBridge {
   final _pending = Completer<Uint8List>();
 
   /// Keeps model loading pending so geometry tests do not depend on backend data.

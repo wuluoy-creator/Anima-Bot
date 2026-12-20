@@ -1,4 +1,4 @@
-use operit_host_api::{
+use animabot_host_api::{
     HostResult, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
     HttpDownloadResult, HttpHost, HttpRequestData, HttpStreamChunkCallback,
     HttpStreamClosedCallback, HttpStreamHost, HttpStreamOpenedCallback, HttpStreamResponseCallback,
@@ -8,7 +8,7 @@ use operit_host_api::{
 
 #[derive(Clone, Debug, Default)]
 pub struct AndroidHttpHost {
-    inner: operit_host_native_common::NativeHttpHost,
+    inner: animabot_host_native_common::NativeHttpHost,
 }
 
 impl HttpStreamHost for AndroidHttpHost {
@@ -51,14 +51,14 @@ impl AndroidHttpHost {
     /// Creates the Android HTTP host.
     pub fn new() -> Self {
         Self {
-            inner: operit_host_native_common::NativeHttpHost::new(),
+            inner: animabot_host_native_common::NativeHttpHost::new(),
         }
     }
 }
 
 impl HttpHost for AndroidHttpHost {
     /// Declares the image delivery supported by this HTTP host.
-    fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery {
+    fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery {
         self.inner.imageDelivery()
     }
 
@@ -67,8 +67,8 @@ impl HttpHost for AndroidHttpHost {
     fn downloadToFile(
         &self,
         request: HttpRequestData,
-        target: &dyn operit_host_api::FileTarget,
-    ) -> HostResult<operit_host_api::HttpFileDownloadResult> {
+        target: &dyn animabot_host_api::FileTarget,
+    ) -> HostResult<animabot_host_api::HttpFileDownloadResult> {
         self.inner.downloadToFile(request, target)
     }
 

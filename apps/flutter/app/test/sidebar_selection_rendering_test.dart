@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/ui/features/settings/components/SettingsCategoryList.dart';
-import 'package:operit2/ui/features/settings/models/SettingsModels.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/ui/features/settings/components/SettingsCategoryList.dart';
+import 'package:animabot/ui/features/settings/models/SettingsModels.dart';
 
 /// Preserves the original conversation selection in recent and grouped lists.
 void main() {
@@ -17,7 +17,7 @@ void main() {
   setUpAll(() async {
     if (const bool.fromEnvironment('THEME_DESIGN_CAPTURE')) {
       await (FontLoader('Aptos')..addFont(
-            rootBundle.load('packages/operit_ui/assets/fonts/noto-sans-sc.ttf'),
+            rootBundle.load('packages/animabot_ui/assets/fonts/noto-sans-sc.ttf'),
           ))
           .load();
       await (FontLoader(
@@ -45,14 +45,14 @@ void main() {
                 ..['customSecondaryColor'] = secondary
                 ..['transparentSurfaceEnabled'] = transparent,
             );
-            final scheme = operitColorScheme(brightness, snapshot);
+            final scheme = animabotColorScheme(brightness, snapshot);
             final palette = ThemeDrawerPalette.fromScheme(
               scheme,
               transparentSurface: transparent,
             );
             final boundary = GlobalKey();
             await tester.pumpWidget(
-              OperitTheme(
+              AnimaBotTheme(
                 initialThemePreferenceSnapshot: snapshot,
                 initialThemeIsReady: false,
                 unconfiguredChildEnabled: true,
@@ -142,7 +142,7 @@ void main() {
       tester.view.physicalSize = const Size(960, 420);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
-      final scheme = operitColorScheme(
+      final scheme = animabotColorScheme(
         brightness,
         ThemePreferenceDefaults.snapshot,
       );
@@ -272,7 +272,7 @@ Future<void> _capture(
                 as RenderRepaintBoundary)
             .toImage(pixelRatio: 2);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    final folder = Platform.environment['OPERIT_THEME_RENDER_DIR']!;
+    final folder = Platform.environment['ANIMABOT_THEME_RENDER_DIR']!;
     await Directory(folder).create(recursive: true);
     await File('$folder/$name.png').writeAsBytes(bytes!.buffer.asUint8List());
     image.dispose();

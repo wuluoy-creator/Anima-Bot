@@ -2065,17 +2065,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 
 [[package]]
-name = "operit-host-android-native"
+name = "animabot-host-android-native"
 version = "0.1.0"
 dependencies = [
  "base64",
  "flate2",
  "jni",
  "libc",
- "operit-host-api",
- "operit-host-local-inference",
- "operit-host-native-common",
- "operit-host-native-plugin-sdk-ipc",
+ "animabot-host-api",
+ "animabot-host-local-inference",
+ "animabot-host-native-common",
+ "animabot-host-native-plugin-sdk-ipc",
  "serde",
  "serde_json",
  "tempfile",
@@ -2084,15 +2084,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-host-api"
+name = "animabot-host-api"
 version = "0.1.0"
 dependencies = [
- "operit-host-contract",
- "operit-vfs",
+ "animabot-host-contract",
+ "animabot-vfs",
 ]
 
 [[package]]
-name = "operit-host-contract"
+name = "animabot-host-contract"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -2107,18 +2107,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-host-local-inference"
+name = "animabot-host-local-inference"
 version = "0.1.0"
 dependencies = [
  "cmake",
- "operit-host-contract",
- "operit-local-models",
- "operit-util",
+ "animabot-host-contract",
+ "animabot-local-models",
+ "animabot-util",
  "serde_json",
 ]
 
 [[package]]
-name = "operit-host-native-common"
+name = "animabot-host-native-common"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -2129,13 +2129,13 @@ dependencies = [
  "libc",
  "lzma-rust2",
  "mdns-sd",
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-host-native-http",
- "operit-host-native-ice",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
- "operit-util",
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-host-native-http",
+ "animabot-host-native-ice",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
+ "animabot-util",
  "serial2",
  "sha2",
  "tar",
@@ -2145,19 +2145,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-host-native-filesystem"
+name = "animabot-host-native-filesystem"
 version = "0.1.0"
 dependencies = [
  "globset",
  "grep-regex",
  "grep-searcher",
  "ignore",
- "operit-host-contract",
+ "animabot-host-contract",
  "zip",
 ]
 
 [[package]]
-name = "operit-host-native-http"
+name = "animabot-host-native-http"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -2166,8 +2166,8 @@ dependencies = [
  "http-body-util",
  "hyper",
  "hyper-util",
- "operit-host-api",
- "operit-host-native-scheduler",
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
  "reqwest",
  "tokio",
  "tokio-tungstenite",
@@ -2175,55 +2175,55 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-host-native-ice"
+name = "animabot-host-native-ice"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "bytes",
- "operit-host-api",
+ "animabot-host-api",
  "tokio",
  "webrtc",
 ]
 
 [[package]]
-name = "operit-host-native-plugin-sdk-ipc"
+name = "animabot-host-native-plugin-sdk-ipc"
 version = "0.1.0"
 dependencies = [
- "operit-host-api",
- "operit-host-native-scheduler",
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
 ]
 
 [[package]]
-name = "operit-host-native-scheduler"
+name = "animabot-host-native-scheduler"
 version = "0.1.0"
 dependencies = [
  "bytes",
  "libc",
- "operit-host-api",
+ "animabot-host-api",
  "serde_json",
  "tokio",
  "v8",
 ]
 
 [[package]]
-name = "operit-host-native-storage"
+name = "animabot-host-native-storage"
 version = "0.1.0"
 dependencies = [
  "fs2",
- "operit-host-contract",
+ "animabot-host-contract",
  "rusqlite",
  "uuid",
  "windows-sys 0.59.0",
 ]
 
 [[package]]
-name = "operit-local-models"
+name = "animabot-local-models"
 version = "2.0.0-preview.17"
 dependencies = [
  "bzip2-rs",
- "operit-host-api",
- "operit-util",
- "operit-vfs",
+ "animabot-host-api",
+ "animabot-util",
+ "animabot-vfs",
  "serde",
  "serde_bytes",
  "serde_json",
@@ -2233,7 +2233,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-util"
+name = "animabot-util"
 version = "2.0.0-preview.17"
 dependencies = [
  "base64",
@@ -2242,8 +2242,8 @@ dependencies = [
  "futures-util",
  "heic-rs",
  "image",
- "operit-host-api",
- "operit-vfs",
+ "animabot-host-api",
+ "animabot-vfs",
  "regex",
  "serde",
  "serde_json",
@@ -2254,10 +2254,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-vfs"
+name = "animabot-vfs"
 version = "0.1.0"
 dependencies = [
- "operit-host-contract",
+ "animabot-host-contract",
  "serde",
  "serde_json",
  "uuid",

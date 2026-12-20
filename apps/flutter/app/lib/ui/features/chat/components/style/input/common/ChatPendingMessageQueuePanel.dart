@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../../../theme/OperitTheme.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../../../theme/AnimaBotTheme.dart';
 import 'PendingQueueMessageItem.dart';
 
 /// Displays the shared pending queue as a folder-ear tab / drawer above chat input.
@@ -39,7 +39,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
-    final floating = OperitTheme.of(
+    final floating = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot.chatInputFloating;
 
@@ -79,7 +79,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
                     l10n.chatPendingQueueTitle(queuedMessages.length),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                       fontSize: 11.5,
                     ),
                   ),
@@ -137,7 +137,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
                         l10n.chatPendingQueueTitle(queuedMessages.length),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurface,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                           fontSize: 11.5,
                         ),
                       ),

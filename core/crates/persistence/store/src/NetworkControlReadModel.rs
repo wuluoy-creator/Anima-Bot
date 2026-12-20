@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, Weak};
 
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 
 use crate::NetworkControlStore::{
     decodeControlOperation, emptyControlState, replayControlCommands, NetworkControlState,
@@ -173,7 +173,7 @@ impl NetworkControlReadModel {
                     }
                     // An undecodable operation grants no authority. Keep its
                     // diagnostic, but do not make unrelated Spaces unreadable.
-                    operit_util::AppLogger::AppLogger::w("NetworkControlReadModel", &error);
+                    animabot_util::AppLogger::AppLogger::w("NetworkControlReadModel", &error);
                 }
             }
         }

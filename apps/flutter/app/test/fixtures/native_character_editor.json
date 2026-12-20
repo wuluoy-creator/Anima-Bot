@@ -323,7 +323,7 @@
                                           "type": "Image",
                                           "props": {
                                             "key": "entity-edit-avatar",
-                                            "path": "/Users/ylvira/Documents/Operit2/plugins/packages/buildin/character_cards/resources/operit-avatar.png",
+                                            "path": "/Users/ylvira/Documents/Anima-Bot/plugins/packages/buildin/character_cards/resources/animabot-avatar.png",
                                             "width": 44,
                                             "height": 44,
                                             "contentScale": "crop",

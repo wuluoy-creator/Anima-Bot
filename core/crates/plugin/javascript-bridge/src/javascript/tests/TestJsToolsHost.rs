@@ -1,8 +1,8 @@
-use operit_host_api::{HostError, HostResult, RuntimeStorageEntry, RuntimeStorageHost};
-use operit_plugin_sdk::execution_result::JsExecutionResult;
-use operit_plugin_sdk::js_sdk::{JsFuture, JsHostError};
-use operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
+use animabot_host_api::{HostError, HostResult, RuntimeStorageEntry, RuntimeStorageHost};
+use animabot_plugin_sdk::execution_result::JsExecutionResult;
+use animabot_plugin_sdk::js_sdk::{JsFuture, JsHostError};
+use animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
 
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
@@ -50,7 +50,7 @@ impl TestRuntimeStorageHost {
 
 impl RuntimeStorageHost for TestRuntimeStorageHost {
     /// Flushes the existing test file through its backing filesystem.
-    fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+    fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
         std::fs::OpenOptions::new().write(true).open(self.resolve(path)?)?.sync_all()?;
         Ok(())
     }
@@ -71,7 +71,7 @@ impl RuntimeStorageHost for TestRuntimeStorageHost {
     }
 
     /// Atomically publishes one complete in-memory test entry.
-    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         self.writeBytes(path, content)
     }
 
@@ -150,7 +150,7 @@ impl RuntimeStorageHost for TestRuntimeStorageHost {
 
 /// Registers process-wide test runtime storage roots.
 pub fn register_test_runtime_storage(label: &str) {
-    let root = std::env::temp_dir().join(format!("operit-runtime-{label}"));
+    let root = std::env::temp_dir().join(format!("animabot-runtime-{label}"));
     let runtime_root = root.join(RUNTIME_ROOT_DIR_PATH);
     let workspace_root = root.join(WORKSPACE_DIR_PATH);
     std::fs::create_dir_all(&runtime_root).expect("test runtime root");

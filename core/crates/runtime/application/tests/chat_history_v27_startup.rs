@@ -1,13 +1,13 @@
 use std::fs;
 use std::sync::Arc;
 
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::PluginExtensionTarget::PluginExtensionTarget;
-use operit_runtime::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
-use operit_store::db::AppDatabase::{AppDatabase, DATABASE_VERSION};
-use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
-use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
+use animabot_runtime::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
+use animabot_store::db::AppDatabase::{AppDatabase, DATABASE_VERSION};
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 
 const VERSION_27_FIXTURE: &str =
@@ -17,7 +17,7 @@ const VERSION_27_FIXTURE: &str =
 #[test]
 fn version27_selected_unbound_history_starts_and_remains_browsable() {
     let root = std::env::temp_dir().join(format!(
-        "operit-history-v27-startup-{}",
+        "animabot-history-v27-startup-{}",
         uuid::Uuid::new_v4()
     ));
     let runtimeRoot = root.join("runtime");
@@ -45,7 +45,7 @@ fn version27_selected_unbound_history_starts_and_remains_browsable() {
         27
     );
     drop(old);
-    let preferences = PreferencesDataStore::newWithStoragePath(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), paths.current_chat_id_preferences_path());
+    let preferences = PreferencesDataStore::newWithStoragePath(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), paths.current_chat_id_preferences_path());
     let currentKey = stringPreferencesKey("current_chat_id");
     let untouchedKey = stringPreferencesKey("startup-fixture-pref");
     preferences
@@ -55,14 +55,14 @@ fn version27_selected_unbound_history_starts_and_remains_browsable() {
         })
         .unwrap();
     let preferenceBytes = fs::read(&preferencesPath).unwrap();
-    let journal = operit_store::SyncOperationStore::SyncOperationStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::runtimeStoragePath(&paths.clone().sync_dir()));
+    let journal = animabot_store::SyncOperationStore::SyncOperationStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::runtimeStoragePath(&paths.clone().sync_dir()));
     let selectionHistory = || journal.preferenceHistory().unwrap().into_iter()
-        .filter(|operation| operation.payload["storagePath"] == operit_util::RuntimeStorageLayout::CURRENT_CHAT_ID_PREFERENCES_PATH)
+        .filter(|operation| operation.payload["storagePath"] == animabot_util::RuntimeStorageLayout::CURRENT_CHAT_ID_PREFERENCES_PATH)
         .collect::<Vec<_>>();
     let originalSelectionHistory = selectionHistory();
 
     // This integration test process installs no plugin API, hook or AI runtime; startup must only read real history.
-    let mut delegate = ChatHistoryDelegate::withManager(ChatSelectionMode::FOLLOW_GLOBAL, operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
+    let mut delegate = ChatHistoryDelegate::withManager(ChatSelectionMode::FOLLOW_GLOBAL, animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
     delegate.initialize().unwrap();
     assert!(delegate.isInitialized);
     assert_eq!(
@@ -74,7 +74,7 @@ fn version27_selected_unbound_history_starts_and_remains_browsable() {
         fs::read(&preferencesPath).unwrap(),
         preferenceBytes
     );
-    let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), paths.clone()).unwrap();
+    let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), paths.clone()).unwrap();
     assert_eq!(database.store().getUserVersion().unwrap(), DATABASE_VERSION);
     let history = delegate
         .chatHistoryManager
@@ -86,7 +86,7 @@ fn version27_selected_unbound_history_starts_and_remains_browsable() {
     assert_eq!(delegate.chatHistoryManager.loadChatHistory("v27-second".to_string()).unwrap().unwrap().group.as_deref(), Some("old-folder"));
     assert_eq!(history.workspaceId.as_deref(), Some("workspace-kept"));
     assert_eq!(
-        history.pluginExtensions.get("com.operit.character_cards.migration"),
+        history.pluginExtensions.get("com.animabot.character_cards.migration"),
         Some(&serde_json::json!({
             "characterCardName": "legacy-card",
             "characterGroupId": "legacy-role-group",

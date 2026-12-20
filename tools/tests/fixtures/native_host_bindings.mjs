@@ -1,5 +1,5 @@
 export function installHostSnapshot(context) {
-  context.__operitHostSnapshotJsonObject = value => context.__operitSnapshotJsonObject(value);
+  context.__animabotHostSnapshotJsonObject = value => context.__animabotSnapshotJsonObject(value);
 }
 
 // Node runs the SDK here; the Rust host owns the actual value conversion and Promise handles.

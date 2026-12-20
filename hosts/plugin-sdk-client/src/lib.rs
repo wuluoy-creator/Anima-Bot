@@ -1,7 +1,7 @@
 #![cfg(any(windows, target_os = "android"))]
 #![allow(non_snake_case)]
 
-use operit_host_api::{HostResult, PluginSdkIpcHost};
+use animabot_host_api::{HostResult, PluginSdkIpcHost};
 use std::sync::Arc;
 
 #[cfg(target_os = "windows")]
@@ -29,7 +29,7 @@ pub fn registerAndroidClient(vm: jni::JavaVM, client: jni::objects::GlobalRef) -
 /// Rejects Android context registration on a non-Android host.
 #[cfg(windows)]
 pub fn registerAndroidClient(_vm: jni::JavaVM, _client: jni::objects::GlobalRef) -> HostResult<()> {
-    Err(operit_host_api::HostError::new(
+    Err(animabot_host_api::HostError::new(
         "Android SDK context registration requires Android",
     ))
 }

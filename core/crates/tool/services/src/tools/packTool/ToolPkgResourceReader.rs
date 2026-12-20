@@ -2,12 +2,12 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::{
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::{
     ToolPkgArchiveParser, ToolPkgContainerRuntime, ToolPkgSourceType,
 };
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_util::AppLogger::AppLogger;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_util::AppLogger::AppLogger;
 
 use super::text_resource_cache::{read_text_resources, ToolPkgTextResourceCache};
 use super::{bundledPluginAssetByName, vfsPathString, javaStringHashCodeHex};
@@ -30,17 +30,17 @@ pub(super) struct ToolPkgResourceReader {
 struct RegistrationResources {
     filesystem: Arc<VisualFileSystem>,
     root: PathBuf,
-    index: operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgEntryIndex,
+    index: animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgEntryIndex,
     package: String,
 }
 
-impl operit_plugin_sdk::javascript::ToolPkgTextResourceHost for RegistrationResources {
+impl animabot_plugin_sdk::javascript::ToolPkgTextResourceHost for RegistrationResources {
     /// Resolves archive spelling before reading and decrypting one cached text entry.
     fn read_toolpkg_text_resource(&self, package: &str, path: &str) -> Result<Option<String>, String> {
         if package != self.package { return Err("Registration resource owner mismatch".into()); }
         let Some(entry) = self.index.resolveEntryName(path) else { return Ok(None); };
         let bytes = self.filesystem.readFileBytes(&vfsPathString(&self.root.join(entry)))?;
-        operit_plugin_sdk::toolpkg::ToolPkgProtection::decodeUtf8(&bytes).map(Some)
+        animabot_plugin_sdk::toolpkg::ToolPkgProtection::decodeUtf8(&bytes).map(Some)
     }
 }
 
@@ -48,7 +48,7 @@ impl ToolPkgResourceReader {
     /// Reuses the normal extracted cache instead of building a registration-only text snapshot.
     pub(super) fn registrationResources(
         &self, runtime: &ToolPkgContainerRuntime, bytes: &[u8],
-    ) -> Result<Arc<dyn operit_plugin_sdk::javascript::ToolPkgTextResourceHost>, String> {
+    ) -> Result<Arc<dyn animabot_plugin_sdk::javascript::ToolPkgTextResourceHost>, String> {
         let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|error| error.to_string())?;
         let index = ToolPkgArchiveParser::buildZipEntryIndex(&mut archive);
         let signature = self.buildToolPkgCacheSignatureForRuntime(runtime)
@@ -407,7 +407,7 @@ impl ToolPkgResourceReader {
             self.ensureToolPkgCacheLocked(runtime).ok_or("ToolPkg resource cache is unavailable")?
         };
         let bytes = self.filesystem.readFileBytes(&vfsPathString(&directory.join(path)))?;
-        operit_plugin_sdk::toolpkg::ToolPkgProtection::decodeUtf8(&bytes)
+        animabot_plugin_sdk::toolpkg::ToolPkgProtection::decodeUtf8(&bytes)
     }
 
     /// Resolves a normalized resource path inside the validated cache.
@@ -469,6 +469,6 @@ impl ToolPkgResourceReader {
             .filesystem
             .readFileBytes(&vfsPathString(&resourceFile))
             .ok()?;
-        operit_plugin_sdk::toolpkg::ToolPkgProtection::decryptIfNeeded(&bytes).ok()
+        animabot_plugin_sdk::toolpkg::ToolPkgProtection::decryptIfNeeded(&bytes).ok()
     }
 }

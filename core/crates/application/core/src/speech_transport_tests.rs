@@ -1,12 +1,12 @@
 //! Real JavaScript host -> configured providers -> authenticated TCP -> native device.
 use super::*;
-use operit_host_api::*;
-use operit_host_native_common::{NativeHttpHost, NativeRuntimeStorageHost};
-use operit_link::CoreValue;
-use operit_node_runtime::NodeServices::{NodeServices, PeerEndpoint, PeerTransport};
-use operit_node_runtime::PeerStateStore::{PeerHostConfig, PeerHostPortMode, PeerStateStore};
-use operit_node_runtime::RuntimePeerService::RuntimePeerService;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_host_api::*;
+use animabot_host_native_common::{NativeHttpHost, NativeRuntimeStorageHost};
+use animabot_link::CoreValue;
+use animabot_node_runtime::NodeServices::{NodeServices, PeerEndpoint, PeerTransport};
+use animabot_node_runtime::PeerStateStore::{PeerHostConfig, PeerHostPortMode, PeerStateStore};
+use animabot_node_runtime::RuntimePeerService::RuntimePeerService;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -34,7 +34,7 @@ impl HttpStreamHost for SpeechHttp {
         NativeHttpHost::new().closeHttpByteStream(id)
     }
 }
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for SpeechHttp {
     fn imageDelivery(&self) -> HttpImageDelivery {
         HttpImageDelivery::Bytes
@@ -74,8 +74,8 @@ impl HttpHost for SpeechHttp {
         NativeHttpHost::new().downloadFiles(request, control, progress)
     }
 }
-fn profile(nodeId: String) -> operit_store::CoreSpaceStore::CoreSpaceDeviceProfile {
-    operit_store::CoreSpaceStore::CoreSpaceDeviceProfile {
+fn profile(nodeId: String) -> animabot_store::CoreSpaceStore::CoreSpaceDeviceProfile {
+    animabot_store::CoreSpaceStore::CoreSpaceDeviceProfile {
         protocolVersion: None,
         nodeId,
         displayName: "Speech device".into(),
@@ -112,7 +112,7 @@ pub(super) async fn verify(
         .clone()
         .unwrap();
     listener(core_storage);
-    let peer = operit_node_runtime::HostRuntimePeerService::HostRuntimePeerService::new(
+    let peer = animabot_node_runtime::HostRuntimePeerService::HostRuntimePeerService::new(
         Arc::new(core.localClient().hostManager().clone()),
         &core.nodeRouter,
         core.deviceInfo().clone(),
@@ -126,24 +126,24 @@ pub(super) async fn verify(
         root.join("speech-edge/workspaces"),
     ));
     listener(storage.clone());
-    let id = operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone())
+    let id = animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone())
         .initialize()
         .unwrap()
         .nodeId;
-    let edge_router = operit_node_edge::PeerRouter::EdgePeerRouter::new(id.clone());
+    let edge_router = animabot_node_edge::PeerRouter::EdgePeerRouter::new(id.clone());
     let host = core
         .localClient()
         .hostManager()
         .clone()
         .withRuntimeStorageHost(storage.clone());
-    let edge_peer = operit_node_edge::peer::createPeerService(
+    let edge_peer = animabot_node_edge::peer::createPeerService(
         Arc::new(host.clone()),
         &edge_router,
         core.deviceInfo().clone(),
-        operit_node_runtime::HostRuntimePeerService::PeerRuntimeLimits::default(),
+        animabot_node_runtime::HostRuntimePeerService::PeerRuntimeLimits::default(),
     )
     .unwrap();
-    let space = operit_node_runtime::NodeSpaceService::NodeSpaceService::new(
+    let space = animabot_node_runtime::NodeSpaceService::NodeSpaceService::new(
         storage.clone(),
         edge_peer.clone(),
     )
@@ -154,7 +154,7 @@ pub(super) async fn verify(
     let (output, input) = speech.handlers();
     edge_router
         .install(Arc::new(
-            operit_node_edge::EdgeNode::fromHostManager(host)
+            animabot_node_edge::EdgeNode::fromHostManager(host)
                 .withNodeServices(NodeServices::new(edge_peer.clone()))
                 .withStreamHandlers(output, input),
         ))
@@ -191,15 +191,15 @@ pub(super) async fn verify(
     access.refreshDeviceSpaceJoin(join.requestId).await.unwrap();
     // Both SDK operations resolve the actual configured provider services.
     let tts_manager =
-        operit_runtime::data::preferences::TtsConfigManager::TtsConfigManager::newWithStorage(operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
-    let tts: operit_runtime::data::preferences::TtsConfigManager::TtsConfigManager = tts_manager;
-    let config:operit_model::TtsConfig::TtsConfig=serde_json::from_value(serde_json::json!({
+        animabot_runtime::data::preferences::TtsConfigManager::TtsConfigManager::newWithStorage(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let tts: animabot_runtime::data::preferences::TtsConfigManager::TtsConfigManager = tts_manager;
+    let config:animabot_model::TtsConfig::TtsConfig=serde_json::from_value(serde_json::json!({
         "id":"","name":"Speech TTS","providerType":"HTTP_TTS","endpoint":"https://speech.test/tts","apiKey":"",
         "model":"test","voice":"test","responseFormat":"wav","speed":1.0,"httpMethod":"POST",
         "requestBody":"{\"input\":\"{text}\"}","contentType":"application/json","headers":[],"responsePipeline":[],"createdAt":0,"updatedAt":0})).unwrap();
     let config = tts.createTtsConfig(config).unwrap();
     tts.setCurrentTtsConfigId(&config.id).unwrap();
-    let stt = operit_runtime::data::preferences::SttConfigManager::SttConfigManager::newWithStorage(operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let stt = animabot_runtime::data::preferences::SttConfigManager::SttConfigManager::newWithStorage(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let config=serde_json::from_value(serde_json::json!({"id":"","name":"Speech STT","providerType":"OPENAI_COMPATIBLE",
         "endpoint":"https://speech.test/stt","apiKey":"","model":"test","fileFieldName":"file","modelFieldName":"model",
         "languageFieldName":"language","responseTextJsonPath":"$.text","headers":[],"createdAt":0,"updatedAt":0})).unwrap();
@@ -218,7 +218,7 @@ pub(super) async fn verify(
         r#"{processor}
 exports.run=async function(params) {{
     const channel=await Tools.device(params.node,{{timeoutMs:1000}}).transport.open({{
-        target:'operit.device.speech',method:'results',property:'requests',args:{{session:'native-test'}}}});
+        target:'animabot.device.speech',method:'results',property:'requests',args:{{session:'native-test'}}}});
     const adapter={{[Symbol.asyncIterator]:()=>channel,
         send:async value=>{{await channel.send(value);if(value.type==='tts.end')await channel.close();}},close:()=>channel.close()}};
     await exports.processSpeech(adapter,{{
@@ -229,7 +229,7 @@ exports.run=async function(params) {{
     );
     let mut params = std::collections::BTreeMap::new();
     params.insert("node".into(), id.clone().into());
-    params.insert("__operit_toolpkg_api_version".into(), "2.0.0".into());
+    params.insert("__animabot_toolpkg_api_version".into(), "2.0.0".into());
     let execution = async {
         let result = engine
             .execute_script_function_async(
@@ -324,9 +324,9 @@ async fn verify_package(
     node: &str,
     http: Arc<SpeechHttp>,
 ) {
-    use operit_tools::ToolExecutionManager::{AITool, ToolParameter};
+    use animabot_tools::ToolExecutionManager::{AITool, ToolParameter};
     use std::io::Write;
-    let package = "/operitapp/data/speech-processor.toolpkg";
+    let package = "/animabot/data/speech-processor.toolpkg";
     let mut archive = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     for file in [
         "manifest.json",
@@ -344,11 +344,11 @@ async fn verify_package(
     let bytes = archive.finish().unwrap().into_inner();
     handler.getContext().vfs().unwrap().writeFileBytes(package, &bytes).unwrap();
     let manager = handler.getOrCreatePackageManager();
-    operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager::reloadRegistry(manager.clone()).await.unwrap();
+    animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager::reloadRegistry(manager.clone()).await.unwrap();
     let imported = manager.lock().unwrap()
         .addPackageFileFromExternalStorageResult(package);
     imported.await.unwrap();
-    let enabled = manager.lock().unwrap().enableToolPkgContainer("com.operit.device_speech_processor");
+    let enabled = manager.lock().unwrap().enableToolPkgContainer("com.animabot.device_speech_processor");
     let enabled = enabled.await;
     assert!(!enabled.contains("not found"), "{enabled}");
     let mut handler = handler.clone();

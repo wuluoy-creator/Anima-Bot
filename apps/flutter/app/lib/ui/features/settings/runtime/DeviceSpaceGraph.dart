@@ -3,10 +3,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as generated;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/PeerErrorText.dart';
 import '../../../common/device/DeviceSphere.dart';
 import 'DeviceSpaceConnectionLabels.dart';
@@ -215,7 +215,7 @@ class _DeviceSpaceGraphState extends State<DeviceSpaceGraph>
                                 key: ValueKey(_topologyMode),
                                 style: Theme.of(context).textTheme.titleSmall
                                     ?.copyWith(
-                                      fontWeight: OperitFontWeight.bold,
+                                      fontWeight: AnimaBotFontWeight.bold,
                                     ),
                               ),
                             ),
@@ -939,7 +939,7 @@ class _GraphDeviceDetails extends StatelessWidget {
                           ? '${l10n.settingsRuntimeCurrentDevice} · ${device.deviceName}'
                           : device.deviceName,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     Text(

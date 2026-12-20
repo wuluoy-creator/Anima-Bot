@@ -120,11 +120,11 @@ async fn cancellation_records_a_tombstone_before_delayed_submission_arrives() {
                 "delayed-submission",
                 crate::RuntimeRemoteLinkService::NODE_SPACE_TARGET,
                 "requestJoin",
-                operit_link::toCoreValue(delayed).unwrap(),
+                animabot_link::toCoreValue(delayed).unwrap(),
             ),
         )
         .unwrap();
-    let record: serde_json::Value = operit_link::fromCoreValue(response).unwrap();
+    let record: serde_json::Value = animabot_link::fromCoreValue(response).unwrap();
     assert_eq!(record["request"]["status"], "cancelled");
     assert!(receiver
         .incomingDeviceSpaceJoins()

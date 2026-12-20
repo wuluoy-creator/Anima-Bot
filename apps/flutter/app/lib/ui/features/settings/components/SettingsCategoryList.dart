@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../theme/OperitGlassSurface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
 import '../models/SettingsModels.dart';
 
 class SettingsCategoryList extends StatelessWidget {
@@ -75,7 +75,7 @@ class SettingsCategoryList extends StatelessWidget {
                 groupEntry.value.title,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                   letterSpacing: 0.6,
                 ),
               ),
@@ -127,9 +127,9 @@ class SettingsCategoryTile extends StatelessWidget {
         : colorScheme.onSurface;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: OperitGlassSurface(
+      child: AnimaBotGlassSurface(
         color: background,
-        layer: OperitGlassSurfaceLayer.control,
+        layer: AnimaBotGlassSurfaceLayer.control,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: selected
@@ -171,7 +171,7 @@ class SettingsCategoryTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: foreground,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 3),

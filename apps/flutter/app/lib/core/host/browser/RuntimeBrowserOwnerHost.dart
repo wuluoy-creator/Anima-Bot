@@ -4,16 +4,16 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:operit2/core/browser/BrowserAutomationBridge.dart';
-import 'package:operit2/core/browser/BrowserAutomationModels.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserOwnerSurfaceHost.dart';
+import 'package:animabot/core/browser/BrowserAutomationBridge.dart';
+import 'package:animabot/core/browser/BrowserAutomationModels.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserOwnerSurfaceHost.dart';
 import 'package:webview_all/webview_all.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
-import 'package:operit2/ui/features/chat/components/workspace/browser/chrome/WorkspaceBrowserExternalNavigationDialog.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/chrome/WorkspaceBrowserJavaScriptDialogs.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/permissions/WorkspaceBrowserPermissionDialog.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/tabs/WorkspaceBrowserTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/chrome/WorkspaceBrowserExternalNavigationDialog.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/chrome/WorkspaceBrowserJavaScriptDialogs.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/permissions/WorkspaceBrowserPermissionDialog.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/tabs/WorkspaceBrowserTabModels.dart';
 
 import 'RuntimeBrowserAutomationController.dart';
 import 'RuntimeBrowserOwner.dart';

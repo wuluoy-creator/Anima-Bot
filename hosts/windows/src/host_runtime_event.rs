@@ -1,6 +1,6 @@
 #![allow(non_snake_case)]
 
-use operit_host_native_common::{scheduleNativeServiceTask, NativeTaskHandle as JoinHandle};
+use animabot_host_native_common::{scheduleNativeServiceTask, NativeTaskHandle as JoinHandle};
 use std::collections::BTreeMap;
 use std::ffi::c_void;
 use std::mem::{size_of, zeroed};
@@ -8,7 +8,7 @@ use std::ptr::{addr_of_mut, null, null_mut};
 use std::sync::mpsc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use operit_host_api::{
+use animabot_host_api::{
     logHostError, HostError, HostResult, HostRuntimeEventHost, HostRuntimeEventRegistration,
     HostRuntimeEventSink,
 };
@@ -124,7 +124,7 @@ impl HostRuntimeEventHost for WindowsHostRuntimeEventHost {
         sink: HostRuntimeEventSink,
     ) -> HostResult<Box<dyn HostRuntimeEventRegistration>> {
         let (sender, receiver) = mpsc::channel::<Result<isize, String>>();
-        let worker = scheduleNativeServiceTask("operit-windows-host-runtime-event", move || {
+        let worker = scheduleNativeServiceTask("animabot-windows-host-runtime-event", move || {
             run_windows_event_loop(sink, sender)
         })
         .map_err(|error| {

@@ -3,12 +3,12 @@ use std::path::PathBuf;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
-use operit_providers::chat::llmprovider::ApiKeyProvider::{ApiKeyOutcome, ApiKeyPoolState};
+use animabot_providers::chat::llmprovider::ApiKeyProvider::{ApiKeyOutcome, ApiKeyPoolState};
 
-type PoolStateRegistry = Vec<(Weak<dyn operit_host_api::RuntimeStorageHost>, Arc<Mutex<ApiKeyPoolState>>)>;
+type PoolStateRegistry = Vec<(Weak<dyn animabot_host_api::RuntimeStorageHost>, Arc<Mutex<ApiKeyPoolState>>)>;
 
 /// Shares node-local key health between managers using the same storage host.
-fn keyPoolState(storage: &Arc<dyn operit_host_api::RuntimeStorageHost>) -> Arc<Mutex<ApiKeyPoolState>> {
+fn keyPoolState(storage: &Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Arc<Mutex<ApiKeyPoolState>> {
     static REGISTRY: OnceLock<Mutex<PoolStateRegistry>> = OnceLock::new();
     let mut registry = REGISTRY.get_or_init(|| Mutex::new(Vec::new())).lock().expect("key health registry mutex poisoned");
     registry.retain(|(owner, _)| owner.strong_count() > 0);
@@ -31,11 +31,11 @@ use crate::plugins::toolpkg::ToolPkgAiProviderRegistry::{
 };
 use crate::services::ModelCatalogService;
 use crate::services::ToolPkgProviderAuthService::ToolPkgProviderAuthService;
-use operit_local_models::LocalEngineManifest::LocalPlatformTarget;
-use operit_local_models::LocalModelManifest::LocalModelKind;
-use operit_local_models::LocalModelRegistryStore::LocalModelRegistryStore;
-use operit_model::ModelCatalog::ModelCatalog;
-use operit_model::ModelConfigData::{
+use animabot_local_models::LocalEngineManifest::LocalPlatformTarget;
+use animabot_local_models::LocalModelManifest::LocalModelKind;
+use animabot_local_models::LocalModelRegistryStore::LocalModelRegistryStore;
+use animabot_model::ModelCatalog::ModelCatalog;
+use animabot_model::ModelConfigData::{
     default_deepseek_model, default_deepseek_provider, ApiProviderType,
     AvailableProviderModel, AvailableProviderModelSource, ModelBindingAdjustment,
     ModelCapabilities, ModelCapabilityOverrides, ModelCatalogStatus, ModelConfigDefaults,
@@ -43,23 +43,23 @@ use operit_model::ModelConfigData::{
     ProviderCatalogEntry, ProviderModelSummary, ProviderModelSyncResult, ProviderProfile,
     ResolvedModelConfig,
 };
-use operit_model::ModelParameter::ModelParameter;
-use operit_model::ModelThinking::{
+use animabot_model::ModelParameter::ModelParameter;
+use animabot_model::ModelThinking::{
     ModelThinkingSettings, ModelThinkingSpec, ThinkingLevel, ThinkingLevelOption,
 };
-use operit_providers::chat::llmprovider::ModelConfigConnectionTester::{
+use animabot_providers::chat::llmprovider::ModelConfigConnectionTester::{
     ModelConfigConnectionTester, ModelConnectionTestReport,
 };
-use operit_providers::chat::enhance::MultiServiceManager::MultiServiceManager;
-use operit_providers::chat::llmprovider::AIService::AIService;
-use operit_providers::chat::llmprovider::ModelListFetcher::ModelListFetcher;
-use operit_providers::chat::llmprovider::ThinkingDialect::ThinkingDialect;
-use operit_providers::runtime_support::ProviderRuntimeContext;
-use operit_store::PreferencesDataStore::{
+use animabot_providers::chat::enhance::MultiServiceManager::MultiServiceManager;
+use animabot_providers::chat::llmprovider::AIService::AIService;
+use animabot_providers::chat::llmprovider::ModelListFetcher::ModelListFetcher;
+use animabot_providers::chat::llmprovider::ThinkingDialect::ThinkingDialect;
+use animabot_providers::runtime_support::ProviderRuntimeContext;
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, CoreNodeStateStore, Flow, Preferences, PreferencesDataStore,
     PreferencesDataStoreError,
 };
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 /// Error surface for provider and model configuration operations.
 #[derive(Debug, Error)]
@@ -148,7 +148,7 @@ struct StoredModelConnectionTest {
 /// Stores provider profiles, model profiles, and resolved model configuration.
 #[derive(Clone)]
 pub struct ModelConfigManager {
-    pub(crate) storage: Arc<dyn operit_host_api::RuntimeStorageHost>,
+    pub(crate) storage: Arc<dyn animabot_host_api::RuntimeStorageHost>,
     modelConfigDataStore: PreferencesDataStore,
     connectionTestDataStore: CoreNodeStateStore,
     keyPoolState: Arc<Mutex<ApiKeyPoolState>>,
@@ -157,18 +157,18 @@ pub struct ModelConfigManager {
 impl ModelConfigManager {
     /// Returns the runtime storage host this manager is bound to, so callers
     /// can rebuild related managers against the same identity root.
-    pub(crate) fn storageHost(&self) -> Arc<dyn operit_host_api::RuntimeStorageHost> {
+    pub(crate) fn storageHost(&self) -> Arc<dyn animabot_host_api::RuntimeStorageHost> {
         self.storage.clone()
     }
     /// Opens this owner's versioned store through the supplied runtime storage host.
     pub(crate) fn preferenceStore(
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
         path: impl Into<String>,
     ) -> PreferencesDataStore {
         PreferencesDataStore::newWithStorage(storage, path)
             .withMigration(Self::PREFERENCES_VERSION, |from,context| {
                 if from == 3 {
-                    operit_store::Transaction::Rule::DropKey {key:"provider_list".into()}.apply(context).map_err(PreferencesDataStoreError::Message)?;
+                    animabot_store::Transaction::Rule::DropKey {key:"provider_list".into()}.apply(context).map_err(PreferencesDataStoreError::Message)?;
                 }
                 context.map_preferences(from,&Self::migratePreferences)
             })
@@ -179,17 +179,17 @@ impl ModelConfigManager {
     pub const DEFAULT_MODEL_ID: &'static str = ModelConfigDefaults::DEFAULT_MODEL_ID;
 
     /// Returns the preference key storing provider profile order.
-    pub fn PROVIDER_LIST_KEY() -> operit_store::PreferencesDataStore::PreferencesKey {
+    pub fn PROVIDER_LIST_KEY() -> animabot_store::PreferencesDataStore::PreferencesKey {
         stringPreferencesKey("provider_list")
     }
 
     /// Opens model configuration backed by an explicit runtime storage host.
-    pub fn withStorage(storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>) -> Self {
+    pub fn withStorage(storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Self {
         ModelCatalogService::bindCatalogStorage(storage.clone());
         Self {
             keyPoolState: keyPoolState(&storage),
-            modelConfigDataStore: Self::preferenceStore(storage.clone(), operit_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH),
-            connectionTestDataStore: CoreNodeStateStore::newWithStorage(storage.clone(), operit_util::RuntimeStorageLayout::RUNTIME_MODEL_CONNECTION_TESTS_PATH),
+            modelConfigDataStore: Self::preferenceStore(storage.clone(), animabot_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH),
+            connectionTestDataStore: CoreNodeStateStore::newWithStorage(storage.clone(), animabot_util::RuntimeStorageLayout::RUNTIME_MODEL_CONNECTION_TESTS_PATH),
             storage,
         }
     }
@@ -299,7 +299,7 @@ impl ModelConfigManager {
             let resolver = ModelSpecResolver::new(&provider)?;
             for model in &provider.models {
                 let resolved = resolver.resolve(model);
-                let effectivePricing = operit_model::ProviderQuota::resolve_effective_model_pricing(
+                let effectivePricing = animabot_model::ProviderQuota::resolve_effective_model_pricing(
                     resolved.pricing.as_ref(),
                     resolved.pricingFromOverride,
                     provider.priceRate,
@@ -411,7 +411,7 @@ impl ModelConfigManager {
         });
         if let Err(error) = persisted {
             if requiresGatewayBinding {
-                let cleanup = operit_store::CoreNodeBindingStore::CoreNodeBindingStore::new(
+                let cleanup = animabot_store::CoreNodeBindingStore::CoreNodeBindingStore::new(
                     self.storage.clone(),
                 )
                 .and_then(|store| store.delete(&provider.id));
@@ -463,7 +463,7 @@ impl ModelConfigManager {
                 ));
             }
         }
-        operit_model::ProviderQuota::validate_rate_windows(&provider.rateWindows)
+        animabot_model::ProviderQuota::validate_rate_windows(&provider.rateWindows)
             .map_err(ModelConfigError::InvalidBillingConfig)?;
         Ok(())
     }
@@ -496,7 +496,7 @@ impl ModelConfigManager {
                 }
             }
             if provider.providerType == ApiProviderType::LOCAL_GATEWAY {
-                operit_providers::chat::llmprovider::LocalGatewayTransport::protocol(&provider.endpoint)
+                animabot_providers::chat::llmprovider::LocalGatewayTransport::protocol(&provider.endpoint)
                     .map_err(ModelConfigError::LocalGateway)?;
                 if current.providerType != ApiProviderType::LOCAL_GATEWAY {
                     crate::services::LocalGatewayService::createBinding(self.storage.clone(), &provider)
@@ -549,7 +549,7 @@ impl ModelConfigManager {
         self.modelConfigDataStore.try_edit_result(|preferences| {
             let mut provider = self.readProviderFromPreferences(preferences, providerId)?;
             let key = self.keyPoolState.lock().expect("key health mutex poisoned")
-                .reserve(&mut provider, operit_host_api::TimeUtils::currentTimeMillis())
+                .reserve(&mut provider, animabot_host_api::TimeUtils::currentTimeMillis())
                 .map_err(ModelConfigError::ApiKeyPool)?;
             Self::writeProvider(preferences, &provider)?;
             Ok(key)
@@ -561,7 +561,7 @@ impl ModelConfigManager {
         self.modelConfigDataStore.try_edit_result(|preferences| {
             let mut provider = self.readProviderFromPreferences(preferences, providerId)?;
             self.keyPoolState.lock().expect("key health mutex poisoned").report(
-                &mut provider, key, startedAt, outcome, operit_host_api::TimeUtils::currentTimeMillis(),
+                &mut provider, key, startedAt, outcome, animabot_host_api::TimeUtils::currentTimeMillis(),
             );
             if outcome != ApiKeyOutcome::Success { Self::writeProvider(preferences, &provider)?; }
             Ok(())
@@ -660,7 +660,7 @@ impl ModelConfigManager {
                 if !primary.is_empty() {
                     provider.apiKeyPool.insert(
                         0,
-                        operit_model::ApiKeyInfo::ApiKeyInfo::new(
+                        animabot_model::ApiKeyInfo::ApiKeyInfo::new(
                             uuid::Uuid::new_v4().to_string(),
                             primary,
                         ),
@@ -669,7 +669,7 @@ impl ModelConfigManager {
                 provider.useMultipleApiKeys = true;
                 provider.currentKeyIndex = 0;
             }
-            provider.apiKeyPool.push(operit_model::ApiKeyInfo::ApiKeyInfo::new(
+            provider.apiKeyPool.push(animabot_model::ApiKeyInfo::ApiKeyInfo::new(
                 uuid::Uuid::new_v4().to_string(),
                 apiKey,
             ));
@@ -721,7 +721,7 @@ impl ModelConfigManager {
                 ));
             }
             if provider.providerType == ApiProviderType::LOCAL_GATEWAY {
-                return operit_providers::chat::llmprovider::LocalGatewayTransport::call(
+                return animabot_providers::chat::llmprovider::LocalGatewayTransport::call(
                     "listLocalGatewayModels", serde_json::json!({"bindingKey": provider.id}),
                 ).await.map_err(ModelConfigError::ModelListFetch);
             }
@@ -875,12 +875,12 @@ impl ModelConfigManager {
             token.into()
         } else {
             if provider.providerType == ApiProviderType::LOCAL_GATEWAY {
-                discoveryProvider.providerType = operit_providers::chat::llmprovider::LocalGatewayTransport::protocol(&provider.endpoint)
+                discoveryProvider.providerType = animabot_providers::chat::llmprovider::LocalGatewayTransport::protocol(&provider.endpoint)
                     .map_err(ModelConfigError::ModelListFetch)?;
             }
             let (reserve, report) = (self.clone(), self.clone());
             let (reserveId, reportId) = (provider.id.clone(), provider.id.clone());
-            operit_providers::chat::llmprovider::ApiKeyProvider::KeyGetter::from_callbacks(
+            animabot_providers::chat::llmprovider::ApiKeyProvider::KeyGetter::from_callbacks(
                 Arc::new(move || reserve.reserveProviderApiKey(&reserveId).map_err(|e| e.to_string())),
                 Arc::new(move |key, started, outcome| report.reportProviderApiKey(&reportId, key, started, outcome).map_err(|e| e.to_string())),
             )
@@ -1178,7 +1178,7 @@ impl ModelConfigManager {
         &self,
         providerId: &str,
         modelId: &str,
-        builtinTools: Vec<operit_model::ModelConfigData::ModelBuiltinTool>,
+        builtinTools: Vec<animabot_model::ModelConfigData::ModelBuiltinTool>,
     ) -> Result<ModelProfile, ModelConfigError> {
         let mut model = self.getModelProfile(providerId, modelId)?;
         model.builtinToolsOverride = Some(builtinTools);
@@ -1216,7 +1216,7 @@ impl ModelConfigManager {
         &self,
         providerId: &str,
         modelId: &str,
-        pricing: Option<operit_model::ModelConfigData::ModelPricing>,
+        pricing: Option<animabot_model::ModelConfigData::ModelPricing>,
     ) -> Result<ModelProfile, ModelConfigError> {
         let mut model = self.getModelProfile(providerId, modelId)?;
         model.pricingOverride = pricing;
@@ -1457,14 +1457,14 @@ impl ModelConfigManager {
         provider: ProviderProfile,
         keyId: &str,
         providerRuntimeContext: ProviderRuntimeContext,
-    ) -> Result<operit_model::ApiKeyInfo::ApiKeyInfo, ModelConfigError> {
+    ) -> Result<animabot_model::ApiKeyInfo::ApiKeyInfo, ModelConfigError> {
         self.validateDynamicProfile(&provider)?;
         let entry = provider.apiKeyPool.iter().find(|entry| entry.id == keyId)
             .ok_or_else(|| ModelConfigError::ApiKeyPool("API key entry not found".to_string()))?.clone();
         if entry.key.trim().is_empty() { return Err(ModelConfigError::ApiKeyPool("API key is empty".to_string())); }
         let model = provider.models.first().ok_or_else(|| ModelConfigError::ApiKeyPool("Configure a model before testing API keys".to_string()))?;
         let config = self.resolveFromProfiles(&provider, model)?;
-        Ok(operit_providers::chat::llmprovider::ApiKeyPoolAvailabilityTester::test_pool_entry(entry, config, providerRuntimeContext).await)
+        Ok(animabot_providers::chat::llmprovider::ApiKeyPoolAvailabilityTester::test_pool_entry(entry, config, providerRuntimeContext).await)
     }
 
     /// Exports all provider profiles as formatted JSON.
@@ -1668,7 +1668,7 @@ impl ModelConfigManager {
     }
 
     /// Returns the preference key holding the thinking level the user set last, on any model.
-    fn RECENT_THINKING_LEVEL_KEY() -> operit_store::PreferencesDataStore::PreferencesKey {
+    fn RECENT_THINKING_LEVEL_KEY() -> animabot_store::PreferencesDataStore::PreferencesKey {
         stringPreferencesKey("thinking_recent_level")
     }
 
@@ -2201,11 +2201,11 @@ impl ModelConfigManager {
         }
         let storage = self.storage.clone();
         let identity =
-            operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone())
+            animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone())
                 .initialize()
                 .map_err(ModelConfigError::ModelListFetch)?;
         let bindings =
-            operit_store::CoreNodeBindingStore::CoreNodeBindingStore::new(storage.clone())
+            animabot_store::CoreNodeBindingStore::CoreNodeBindingStore::new(storage.clone())
                 .map_err(ModelConfigError::ModelListFetch)?;
         let mut saved = provider
             .models
@@ -2283,7 +2283,7 @@ impl ModelConfigManager {
         )))
     }
 
-    fn providerKey(&self, providerId: &str) -> operit_store::PreferencesDataStore::PreferencesKey {
+    fn providerKey(&self, providerId: &str) -> animabot_store::PreferencesDataStore::PreferencesKey {
         stringPreferencesKey(&format!("provider_{providerId}"))
     }
 
@@ -2296,10 +2296,10 @@ impl ModelConfigManager {
 #[cfg(test)]
 mod tests {
     use super::{FunctionalConfigManager, ModelConfigError, ModelConfigManager};
-    use operit_host_api::{HostError, HostResult, RuntimeStorageEntry, RuntimeStorageHost};
-    use operit_model::ModelConfigData::{ApiProviderType, ModelConfigDefaults};
-    use operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
-    use operit_util::RuntimeStorageLayout::WORKSPACE_DIR_PATH;
+    use animabot_host_api::{HostError, HostResult, RuntimeStorageEntry, RuntimeStorageHost};
+    use animabot_model::ModelConfigData::{ApiProviderType, ModelConfigDefaults};
+    use animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
+    use animabot_util::RuntimeStorageLayout::WORKSPACE_DIR_PATH;
 
     use std::fs;
     use std::path::{Component, Path, PathBuf};
@@ -2308,16 +2308,16 @@ mod tests {
 
     #[test]
     fn completed_connection_tests_survive_reopen_and_follow_model_lifecycle() {
-        use operit_model::FunctionType::FunctionType;
-        use operit_model::ModelConfigData::{ModelProfile, ProviderProfile};
-        use operit_providers::chat::llmprovider::ModelConfigConnectionTester::{
+        use animabot_model::FunctionType::FunctionType;
+        use animabot_model::ModelConfigData::{ModelProfile, ProviderProfile};
+        use animabot_providers::chat::llmprovider::ModelConfigConnectionTester::{
             ModelConnectionTestItem, ModelConnectionTestReport, ModelConnectionTestType,
         };
 
         let root = unique_test_root("connection_results");
         setup_test_runtime(root.clone());
         {
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let mut provider = ProviderProfile::new(
                 "provider-a".into(),
                 "Provider A".into(),
@@ -2375,13 +2375,13 @@ mod tests {
                 });
             });
             let encoded = fs::read_to_string(
-                root.join(operit_util::RuntimeStorageLayout::RUNTIME_MODEL_CONNECTION_TESTS_PATH),
+                root.join(animabot_util::RuntimeStorageLayout::RUNTIME_MODEL_CONNECTION_TESTS_PATH),
             )
             .unwrap();
             assert!(!encoded.contains(&provider.apiKey));
             drop(manager);
 
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let results = manager
                 .getModelConnectionTestResults(&provider.id)
                 .unwrap();
@@ -2397,7 +2397,7 @@ mod tests {
                 Some(failed),
             );
 
-            let preferences = super::ApiPreferences::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let preferences = super::ApiPreferences::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             assert!(manager.connectionTestStreamOutput().unwrap());
             preferences.saveDisableStreamOutput(true).unwrap();
             assert!(!manager.connectionTestStreamOutput().unwrap());
@@ -2467,8 +2467,8 @@ mod tests {
 
     #[test]
     fn connection_test_identity_ignores_key_usage_and_applied_capabilities() {
-        use operit_model::ApiKeyInfo::{ApiKeyAvailabilityStatus, ApiKeyInfo};
-        use operit_model::ModelConfigData::{ModelProfile, ProviderProfile};
+        use animabot_model::ApiKeyInfo::{ApiKeyAvailabilityStatus, ApiKeyInfo};
+        use animabot_model::ModelConfigData::{ModelProfile, ProviderProfile};
 
         let mut provider = ProviderProfile::new(
             "provider".into(),
@@ -2478,7 +2478,7 @@ mod tests {
         );
         provider.apiKeyPool = vec![ApiKeyInfo::new("key-id".into(), "secret".into())];
         let mut model = ModelProfile::new("model".into());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let original = manager.connectionTestFingerprint(&provider, &model, true).unwrap();
         assert_ne!(
             original,
@@ -2516,8 +2516,8 @@ mod tests {
     /// Starts a persisted version-three file at its appended migration and preserves unindexed providers.
     #[test]
     fn schema_three_migration_does_not_execute_initialization() {
-        use operit_model::ModelConfigData::ProviderProfile;
-        use operit_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
+        use animabot_model::ModelConfigData::ProviderProfile;
+        use animabot_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
         let root = unique_test_root("schema_three_native_json");
         let host: Arc<dyn RuntimeStorageHost> =
             Arc::new(TestRuntimeStorageHost { root: root.clone() });
@@ -2535,7 +2535,7 @@ mod tests {
             "https://example.test".into(),
         );
         let legacy = serde_json::json!({
-            "__operit_preferences_schema_version": "3",
+            "__animabot_preferences_schema_version": "3",
             "provider_list": "[\"first\"]",
             "provider_first": serde_json::to_string(&first).unwrap(),
             "provider_unindexed": serde_json::to_string(&second).unwrap()
@@ -2577,8 +2577,8 @@ mod tests {
     /// Rewrites a persisted iFlow provider to the OpenAI-compatible catch-all so the list stays readable.
     #[test]
     fn iflow_provider_migrates_to_other_provider_type() {
-        use operit_model::ModelConfigData::ProviderProfile;
-        use operit_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
+        use animabot_model::ModelConfigData::ProviderProfile;
+        use animabot_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
         let root = unique_test_root("schema_four_iflow");
         let host: Arc<dyn RuntimeStorageHost> =
             Arc::new(TestRuntimeStorageHost { root: root.clone() });
@@ -2599,7 +2599,7 @@ mod tests {
             "https://api.openai.com/v1/chat/completions".into(),
         );
         let legacy = serde_json::json!({
-            "__operit_preferences_schema_version": "4",
+            "__animabot_preferences_schema_version": "4",
             "provider_iflow": record,
             "provider_openai": serde_json::to_value(&openai).unwrap()
         });
@@ -2643,8 +2643,8 @@ mod tests {
     /// Cleans an iFlow record on an older file whose arms still parse full provider profiles.
     #[test]
     fn iflow_provider_migrates_from_schema_three() {
-        use operit_model::ModelConfigData::ProviderProfile;
-        use operit_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
+        use animabot_model::ModelConfigData::ProviderProfile;
+        use animabot_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
         let root = unique_test_root("schema_three_iflow");
         let host: Arc<dyn RuntimeStorageHost> =
             Arc::new(TestRuntimeStorageHost { root: root.clone() });
@@ -2659,7 +2659,7 @@ mod tests {
         record["providerTypeId"] = serde_json::json!("IFLOW");
         record["providerType"] = serde_json::json!("IFLOW");
         let legacy = serde_json::json!({
-            "__operit_preferences_schema_version": "3",
+            "__animabot_preferences_schema_version": "3",
             "provider_list": "[\"iflow\"]",
             "provider_iflow": serde_json::to_string(&record).unwrap()
         });
@@ -2704,16 +2704,16 @@ mod tests {
 
     #[test]
     fn local_llm_settings_and_remote_inference_references_survive_hydration() {
-        use operit_local_models::{
+        use animabot_local_models::{
             LocalModelCatalog::LocalModelCatalog,
             LocalModelRegistry::{InstalledLocalModel, LocalModelRegistrySnapshot},
             LocalModelRegistryStore::LocalModelRegistryStore,
         };
-        use operit_model::ModelConfigData::ModelProfile;
+        use animabot_model::ModelConfigData::ModelProfile;
         let root = unique_test_root("local_llm_settings");
         setup_test_runtime(root.clone());
         {
-            let storage = operit_store::RuntimeStorageHost::defaultRuntimeStorageHost();
+            let storage = animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost();
             let registry_store = LocalModelRegistryStore::forRuntimeStorage(storage.clone());
             let manifest = LocalModelCatalog::qwen3LlamaCpp();
             let model_id = manifest.registryKey();
@@ -2726,7 +2726,7 @@ mod tests {
                 verifiedAtMs: Some(1),
             });
             registry_store.write(&registry).unwrap();
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let provider_id = local_provider(&manager);
             let mut model = manager.getModelProfile(&provider_id, &model_id).unwrap();
             assert_eq!(model.listed.as_ref().unwrap().name.as_ref(), Some(&model_name));
@@ -2747,7 +2747,7 @@ mod tests {
                 model.localRuntime
             );
             assert_eq!(manager.getModelProfile(&provider_id, &model_id).unwrap().capabilitiesOverride.toolCall, Some(false));
-            operit_store::CoreNodeBindingStore::CoreNodeBindingStore::new(storage)
+            animabot_store::CoreNodeBindingStore::CoreNodeBindingStore::new(storage)
                 .unwrap()
                 .create("remote-llm", "model-device")
                 .unwrap();
@@ -2766,7 +2766,7 @@ mod tests {
 
     #[test]
     fn local_model_installation_preserves_an_explicit_remote_inference_binding() {
-        use operit_local_models::{
+        use animabot_local_models::{
             LocalModelCatalog::LocalModelCatalog,
             LocalModelRegistry::{InstalledLocalModel, LocalModelRegistrySnapshot},
             LocalModelRegistryStore::LocalModelRegistryStore,
@@ -2774,7 +2774,7 @@ mod tests {
         let root = unique_test_root("local_remote_model_collision");
         setup_test_runtime(root.clone());
         {
-            let storage = operit_store::RuntimeStorageHost::defaultRuntimeStorageHost();
+            let storage = animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost();
             let registry_store = LocalModelRegistryStore::forRuntimeStorage(storage.clone());
             let manifest = LocalModelCatalog::qwen3LlamaCpp();
             let model_id = manifest.registryKey();
@@ -2786,11 +2786,11 @@ mod tests {
                 verifiedAtMs: Some(1),
             });
             registry_store.write(&registry).unwrap();
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let provider_id = local_provider(&manager);
             let local = manager.getModelProfile(&provider_id, &model_id).unwrap();
             assert!(!local.localRuntime.inferenceBindingKey.is_empty());
-            operit_store::CoreNodeBindingStore::CoreNodeBindingStore::new(storage)
+            animabot_store::CoreNodeBindingStore::CoreNodeBindingStore::new(storage)
                 .unwrap()
                 .create("remote-same-model", "remote-model-device")
                 .unwrap();
@@ -2803,7 +2803,7 @@ mod tests {
                 .unwrap();
 
             // A fresh read must preserve the selected device even with identical local weights.
-            let reloaded = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let reloaded = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             assert_eq!(
                 reloaded.getModelProfile(&provider_id, &model_id).unwrap(),
                 remote
@@ -2844,7 +2844,7 @@ mod tests {
             .build()
             .expect("build Tokio runtime");
         runtime.block_on(async {
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let provider_id = local_provider(&manager);
             let providers = manager.getProviderProfiles().expect("provider profiles");
             assert!(providers.iter().any(|provider| provider.id == provider_id));
@@ -2857,7 +2857,7 @@ mod tests {
         let root = unique_test_root("create_local_provider_with_empty_endpoint");
         setup_test_runtime(root.clone());
         {
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             // A fresh install lists no local models until the user adds the provider.
             assert!(manager
                 .getProviderProfiles()
@@ -2889,7 +2889,7 @@ mod tests {
         let root = unique_test_root("delete_and_recreate_local_provider");
         setup_test_runtime(root.clone());
         {
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let original_id = local_provider(&manager);
             manager
                 .deleteProvider(&original_id)
@@ -2899,7 +2899,7 @@ mod tests {
                 Err(ModelConfigError::ProviderNotFound(_))
             ));
 
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             assert!(!manager
                 .getProviderIds()
                 .expect("provider ids after reload")
@@ -2911,7 +2911,7 @@ mod tests {
                     String::new(),
                 )
                 .expect("recreate local provider");
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let provider = manager
                 .getProviderProfile(&provider_id)
                 .expect("recreated local provider after reload");
@@ -2936,10 +2936,10 @@ mod tests {
     /// Verifies concurrent requests retain affinity and stale drafts preserve fault-driven selection.
     #[test]
     fn api_key_pool_reservations_are_atomic_and_survive_editor_save() {
-        use operit_model::ApiKeyInfo::ApiKeyInfo;
+        use animabot_model::ApiKeyInfo::ApiKeyInfo;
         let root = unique_test_root("api_key_pool_atomic");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let id = ModelConfigManager::DEFAULT_PROVIDER_ID;
         let mut provider = manager.getProviderProfile(id).unwrap();
         provider.useMultipleApiKeys = true;
@@ -2965,7 +2965,7 @@ mod tests {
         edited.apiKeyPool[2].isEnabled = false;
         edited.apiKeyPool.insert(0, ApiKeyInfo::new("new".into(), "fixture-new".into()));
         manager.updateProviderProfile(edited).unwrap();
-        let another_manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let another_manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         assert_eq!(another_manager.reserveProviderApiKey(id).unwrap(), "fixture-1");
         assert_eq!(another_manager.getProviderProfile(id).unwrap().currentKeyIndex, 2);
         another_manager.reportProviderApiKey(id, "fixture-1", 0, super::ApiKeyOutcome::Authentication).unwrap();
@@ -2977,7 +2977,7 @@ mod tests {
     fn provider_model_update_keeps_existing_api_key() {
         let root = unique_test_root("provider_internal_update_keeps_latest_api_key");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
 
         let mut provider = manager
             .getProviderProfile(ModelConfigManager::DEFAULT_PROVIDER_ID)
@@ -3007,7 +3007,7 @@ mod tests {
     fn import_all_providers_normalizes_retired_types_only() {
         let root = unique_test_root("import_retired_provider");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let mut provider = manager.getProviderProfile(ModelConfigManager::DEFAULT_PROVIDER_ID).unwrap();
         provider.id = "restored-iflow".into();
         let mut backup = serde_json::to_value(vec![provider]).unwrap();
@@ -3023,10 +3023,10 @@ mod tests {
     /// Verifies exported provider JSON restores a new provider with its API key.
     #[test]
     fn import_all_providers_from_backup_content_restores_provider() {
-        use operit_model::ModelConfigData::{ModelSummarySettings, ProviderProfile};
+        use animabot_model::ModelConfigData::{ModelSummarySettings, ProviderProfile};
         let root = unique_test_root("import_all_providers_from_backup_content_restores_provider");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let mut provider = manager
             .getProviderProfile(ModelConfigManager::DEFAULT_PROVIDER_ID)
             .expect("default provider");
@@ -3077,7 +3077,7 @@ mod tests {
     fn import_all_providers_assigns_numeric_suffixes_to_duplicate_names() {
         let root = unique_test_root("import_provider_name_collisions");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let template = manager.getProviderProfile(ModelConfigManager::DEFAULT_PROVIDER_ID).unwrap();
         let retainedId = manager.createProvider(
             "Shared".to_string(), "OPENAI".to_string(), "https://retained.invalid/v1".to_string(),
@@ -3121,7 +3121,7 @@ mod tests {
     fn import_all_providers_rejects_duplicate_ids_before_writing() {
         let root = unique_test_root("import_provider_duplicate_ids");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let provider = manager.getProviderProfile(ModelConfigManager::DEFAULT_PROVIDER_ID).unwrap();
         let beforeImport = manager.exportAllProviders().unwrap();
         let backup = serde_json::to_string(&vec![provider.clone(), provider]).unwrap();
@@ -3134,7 +3134,7 @@ mod tests {
     fn create_provider_rejects_duplicate_name() {
         let root = unique_test_root("create_provider_rejects_duplicate_name");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
 
         let providerId = manager
             .createProvider(
@@ -3164,7 +3164,7 @@ mod tests {
     fn update_provider_profile_rejects_duplicate_name() {
         let root = unique_test_root("update_provider_profile_rejects_duplicate_name");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
 
         let providerId = manager
             .createProvider(
@@ -3201,7 +3201,7 @@ mod tests {
     fn new_model_defaults_apply_to_manual_models() {
         let root = unique_test_root("new_model_defaults_manual");
         setup_test_runtime(root);
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let providerId = manager
             .createProvider(
                 "Codex defaults".into(),
@@ -3235,10 +3235,10 @@ mod tests {
     /// Covers context boundaries, whole-percent rounding, and explicit provider tool capabilities.
     #[test]
     fn new_model_defaults_apply_to_available_models() {
-        use operit_model::ModelConfigData::{ModelCapabilities, ModelContextSpec, ModelListedSpec};
+        use animabot_model::ModelConfigData::{ModelCapabilities, ModelContextSpec, ModelListedSpec};
         let root = unique_test_root("new_model_defaults_available");
         setup_test_runtime(root);
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let providerId = ModelConfigManager::DEFAULT_PROVIDER_ID;
         for (index, (context, expectedThreshold)) in [
             (128_000, 0.85),
@@ -3303,7 +3303,7 @@ mod tests {
     fn create_provider_model_rejects_existing_model_id() {
         let root = unique_test_root("create_provider_model_rejects_existing_model_id");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
 
         let error = manager
             .createProviderModel(
@@ -3330,7 +3330,7 @@ mod tests {
     fn add_provider_model_from_available_rejects_existing_model_id() {
         let root = unique_test_root("add_provider_model_from_available_rejects_existing_model_id");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
 
         let error = manager
             .addProviderModelFromAvailable(
@@ -3356,10 +3356,10 @@ mod tests {
     /// Keeps only the capability values that differ from what the provider list said.
     #[test]
     fn capability_updates_keep_only_values_that_differ_from_inherited() {
-        use operit_model::ModelConfigData::{ModelCapabilities, ModelListedSpec};
+        use animabot_model::ModelConfigData::{ModelCapabilities, ModelListedSpec};
         let root = unique_test_root("capability_updates_keep_only_differing_values");
         setup_test_runtime(root.clone());
-        let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let listed = ModelListedSpec {
             capabilities: Some(ModelCapabilities {
                 directImage: true,
@@ -3406,8 +3406,8 @@ mod tests {
     /// Drops the spec values earlier builds copied from the catalog and keeps the prompt-cache choice.
     #[test]
     fn schema_five_migration_drops_copied_model_specs() {
-        use operit_model::ModelConfigData::ProviderProfile;
-        use operit_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
+        use animabot_model::ModelConfigData::ProviderProfile;
+        use animabot_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
         let root = unique_test_root("schema_five_model_specs");
         let host: Arc<dyn RuntimeStorageHost> =
             Arc::new(TestRuntimeStorageHost { root: root.clone() });
@@ -3428,14 +3428,14 @@ mod tests {
             "requestOverride": {"supportsStructuredTools": false, "enableClaude1hPromptCache": true},
             "parameters": [],
             "summary": serde_json::to_value(
-                operit_model::ModelConfigData::ModelSummarySettings::default()
+                animabot_model::ModelConfigData::ModelSummarySettings::default()
             ).unwrap(),
             "localRuntime": serde_json::to_value(
-                operit_model::ModelConfigData::LocalModelRuntimeSettings::default()
+                animabot_model::ModelConfigData::LocalModelRuntimeSettings::default()
             ).unwrap()
         }]);
         let legacy = serde_json::json!({
-            "__operit_preferences_schema_version": "5",
+            "__animabot_preferences_schema_version": "5",
             "provider_anthropic": record
         });
         host.writeBytes(path, &serde_json::to_vec(&legacy).unwrap())
@@ -3460,7 +3460,7 @@ mod tests {
         let provider: ProviderProfile = serde_json::from_value(record.clone()).unwrap();
         let model = &provider.models[0];
         assert!(model.hasSpecOverrides());
-        assert_eq!(model.requestOverride.anthropicPromptCachePolicy, Some(operit_model::ModelConfigData::AnthropicPromptCachePolicy::OneHour));
+        assert_eq!(model.requestOverride.anthropicPromptCachePolicy, Some(animabot_model::ModelConfigData::AnthropicPromptCachePolicy::OneHour));
         assert_eq!(store.schemaVersion().unwrap(), 6);
         let _ = fs::remove_dir_all(root);
     }
@@ -3468,10 +3468,10 @@ mod tests {
     /// Context windows saved as decimal kilo-tokens become exact tokens once.
     #[test]
     fn schema_nine_migration_rewrites_context_windows_as_tokens() {
-        use operit_model::ModelConfigData::{
+        use animabot_model::ModelConfigData::{
             ModelContextSpec, ModelListedSpec, ModelProfile, ProviderProfile,
         };
-        use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+        use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
         let root = unique_test_root("schema_nine_context_tokens");
         let host: Arc<dyn RuntimeStorageHost> =
             Arc::new(TestRuntimeStorageHost { root: root.clone() });
@@ -3510,7 +3510,7 @@ mod tests {
         to_kilo(model.get_mut("contextOverride").unwrap());
         to_kilo(model.get_mut("listed").unwrap().get_mut("context").unwrap());
         let legacy = serde_json::json!({
-            "__operit_preferences_schema_version": "9",
+            "__animabot_preferences_schema_version": "9",
             "provider_p": record
         });
         host.writeBytes(path, &serde_json::to_vec(&legacy).unwrap())
@@ -3547,7 +3547,7 @@ mod tests {
     /// Tests the historical summary cleanup independently of later model resets.
     #[test]
     fn schema_seven_migration_removes_retired_summary_controls() {
-        use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+        use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
         let root = unique_test_root("schema_seven_summary_controls");
         let host: Arc<dyn RuntimeStorageHost> =
             Arc::new(TestRuntimeStorageHost { root: root.clone() });
@@ -3568,7 +3568,7 @@ mod tests {
             ]
         });
         let legacy = serde_json::json!({
-            "__operit_preferences_schema_version": "7",
+            "__animabot_preferences_schema_version": "7",
             "provider_custom": provider,
             "provider_unindexed": provider.to_string(),
             "unrelated_preference": "preserved"
@@ -3608,11 +3608,11 @@ mod tests {
 
     fn available_model(
         modelId: &str,
-        listed: Option<operit_model::ModelConfigData::ModelListedSpec>,
-    ) -> operit_model::ModelConfigData::AvailableProviderModel {
-        operit_model::ModelConfigData::AvailableProviderModel {
+        listed: Option<animabot_model::ModelConfigData::ModelListedSpec>,
+    ) -> animabot_model::ModelConfigData::AvailableProviderModel {
+        animabot_model::ModelConfigData::AvailableProviderModel {
             modelId: modelId.to_string(),
-            source: operit_model::ModelConfigData::AvailableProviderModelSource::Remote,
+            source: animabot_model::ModelConfigData::AvailableProviderModelSource::Remote,
             catalogModelId: None,
             pricing: None,
             context: None,
@@ -3636,11 +3636,11 @@ mod tests {
 
     #[test]
     fn thinking_levels_stay_per_model_and_carry_to_unset_models() {
-        use operit_model::ModelThinking::{ModelThinkingSpec, ThinkingLevel::*, ThinkingSpecSource};
+        use animabot_model::ModelThinking::{ModelThinkingSpec, ThinkingLevel::*, ThinkingSpecSource};
         let root = unique_test_root("thinking_levels_per_model");
         setup_test_runtime(root.clone());
         {
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let provider = ModelConfigManager::DEFAULT_PROVIDER_ID;
             let graded = ModelConfigManager::DEFAULT_MODEL_ID;
             let switch = manager
@@ -3716,8 +3716,8 @@ mod tests {
 
     #[test]
     fn local_models_switch_thinking_on_and_off() {
-        use operit_model::ModelConfigData::{ModelProfile, ProviderProfile};
-        use operit_model::ModelThinking::{ThinkingLevel::*, ThinkingSpecSource};
+        use animabot_model::ModelConfigData::{ModelProfile, ProviderProfile};
+        use animabot_model::ModelThinking::{ThinkingLevel::*, ThinkingSpecSource};
         let provider = ProviderProfile::new(
             "local".to_string(),
             "Local Models".to_string(),
@@ -3738,13 +3738,13 @@ mod tests {
 
     #[test]
     fn sync_provider_models_replaces_stale_keeps_custom_and_preserves_overrides() {
-        use operit_model::ModelConfigData::{ModelContextSpec, ModelListedSpec, ModelProfile};
-        use operit_model::ModelThinking::ThinkingLevel;
+        use animabot_model::ModelConfigData::{ModelContextSpec, ModelListedSpec, ModelProfile};
+        use animabot_model::ModelThinking::ThinkingLevel;
 
         let root = unique_test_root("sync_replaces_stale_keeps_custom");
         setup_test_runtime(root.clone());
         {
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let providerId = manager
                 .createProvider(
                     "Sync Test Provider".to_string(),
@@ -3880,13 +3880,13 @@ mod tests {
 
     #[test]
     fn sync_provider_models_reconciles_chat_and_function_bindings() {
-        use operit_model::FunctionType::FunctionType;
-        use operit_model::ModelConfigData::ModelProfile;
+        use animabot_model::FunctionType::FunctionType;
+        use animabot_model::ModelConfigData::ModelProfile;
 
         let root = unique_test_root("sync_reconciles_bindings");
         setup_test_runtime(root.clone());
         {
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let functional = FunctionalConfigManager::forModelConfig(manager.clone());
             let providerId = manager
                 .createProvider(
@@ -3983,7 +3983,7 @@ mod tests {
         let root = unique_test_root("sync_codex_and_rejects_unsupported");
         setup_test_runtime(root.clone());
         {
-            let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+            let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
             let localId = local_provider(&manager);
             assert!(matches!(
                 manager.syncProviderModels(&localId).await,
@@ -4054,13 +4054,13 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .expect("system time")
             .as_nanos();
-        std::env::temp_dir().join(format!("operit_model_config_test_{name}_{now}"))
+        std::env::temp_dir().join(format!("animabot_model_config_test_{name}_{now}"))
     }
 
     /// Seeds a downloaded catalog so configuration tests never depend on network access.
     fn setup_test_runtime(root: PathBuf) {
         let catalogDir = root.join(
-            operit_util::RuntimeStorageLayout::RUNTIME_MODELS_DEV_CACHE_DIR_PATH,
+            animabot_util::RuntimeStorageLayout::RUNTIME_MODELS_DEV_CACHE_DIR_PATH,
         );
         fs::create_dir_all(&catalogDir).unwrap();
         fs::write(catalogDir.join("api.json"), br#"{"fixture":{"models":{}}}"#).unwrap();
@@ -4101,13 +4101,13 @@ mod tests {
     }
 
     impl RuntimeStorageHost for TestRuntimeStorageHost {
-        fn openTransactionDatabase(&self, path: &str) -> HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> {
-            operit_host_native_storage::NativeRuntimeStorageHost::new(self.root.join("runtime"), self.root.join(WORKSPACE_DIR_PATH))
+        fn openTransactionDatabase(&self, path: &str) -> HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> {
+            animabot_host_native_storage::NativeRuntimeStorageHost::new(self.root.join("runtime"), self.root.join(WORKSPACE_DIR_PATH))
                 .openTransactionDatabase(path)
         }
 
         /// Flushes the existing test file through its backing filesystem.
-        fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+        fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
             std::fs::OpenOptions::new().write(true).open(self.resolve(path)?)?.sync_all()?;
             Ok(())
         }
@@ -4127,7 +4127,7 @@ mod tests {
         }
 
         /// Atomically publishes one complete in-memory test entry.
-        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
             self.writeBytes(path, content)
         }
 

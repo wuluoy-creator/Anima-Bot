@@ -2,31 +2,31 @@ use std::collections::BTreeMap;
 
 use crate::commands::util::read_content_arg;
 use crate::output::CoreCommandOutput;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::data::preferences::PreferenceStorageManager::PreferenceStorageManager;
-use operit_runtime::data::preferences::ThemeConfigManager::ThemeConfigManager;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::data::preferences::PreferenceStorageManager::PreferenceStorageManager;
+use animabot_runtime::data::preferences::ThemeConfigManager::ThemeConfigManager;
 use serde_json::{json, Value};
 
 /// Manages saved appearance through its transactional owner, including active-theme updates.
 pub fn run_theme_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     if args.is_empty() {
         let usage = [
-            "operit2 theme list",
-            "operit2 theme show <id>",
-            "operit2 theme active",
-            "operit2 theme create <name> <snapshot-json|@vfs-file>",
-            "operit2 theme update <id> <name> <snapshot-json|@vfs-file>",
-            "operit2 theme rename <id> <name>",
-            "operit2 theme delete <id>",
-            "operit2 theme apply <id>",
-            "operit2 theme appearance",
-            "operit2 theme appearance-save <snapshot-json|@vfs-file>",
-            "operit2 theme appearance-patch <initial-snapshot-json|@vfs-file> <preference-values-json|@vfs-file> [remove-keys-json]",
-            "operit2 theme custom <snapshot-json|@vfs-file>",
+            "animabot theme list",
+            "animabot theme show <id>",
+            "animabot theme active",
+            "animabot theme create <name> <snapshot-json|@vfs-file>",
+            "animabot theme update <id> <name> <snapshot-json|@vfs-file>",
+            "animabot theme rename <id> <name>",
+            "animabot theme delete <id>",
+            "animabot theme apply <id>",
+            "animabot theme appearance",
+            "animabot theme appearance-save <snapshot-json|@vfs-file>",
+            "animabot theme appearance-patch <initial-snapshot-json|@vfs-file> <preference-values-json|@vfs-file> [remove-keys-json]",
+            "animabot theme custom <snapshot-json|@vfs-file>",
         ];
         for line in usage {
             output.push_stdout_line(line);
@@ -100,7 +100,7 @@ pub fn run_theme_command(
                 .map_err(|error| error.to_string())?;
             json!({"customAppearance": true})
         }
-        _ => return Err("Invalid theme arguments; use 'operit2 theme'".into()),
+        _ => return Err("Invalid theme arguments; use 'animabot theme'".into()),
     };
     output
         .push_stdout_line(serde_json::to_string_pretty(&value).map_err(|error| error.to_string())?);
@@ -110,7 +110,7 @@ pub fn run_theme_command(
 
 /// Decodes an explicit JSON object through the invocation's VFS file reader.
 fn snapshot(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     input: &str,
 ) -> Result<BTreeMap<String, Value>, String> {
     serde_json::from_str(&read_content_arg(&application.hostManager, input)?)

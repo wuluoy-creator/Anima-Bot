@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/errors/UnhandledErrorReporter.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/errors/UnhandledErrorReporter.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies error dialogs preserve the application's state and navigation.
 void main() {
@@ -18,7 +18,7 @@ void main() {
     'pending report uses the existing Material root without native UI',
     (tester) async {
       final nativeCalls = <MethodCall>[];
-      const crashChannel = MethodChannel('operit/crash');
+      const crashChannel = MethodChannel('animabot/crash');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         crashChannel,
         (call) async {
@@ -43,8 +43,8 @@ void main() {
 
       expect(find.byType(MaterialApp), findsOneWidget);
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text('Operit2 encountered an error'), findsOneWidget);
-      expect(find.text('Operit2 has stopped'), findsNothing);
+      expect(find.text('Anima-Bot encountered an error'), findsOneWidget);
+      expect(find.text('Anima-Bot has stopped'), findsNothing);
       expect(find.textContaining('test stack trace'), findsOneWidget);
       expect(nativeCalls, isEmpty);
       expect(tester.takeException(), isNull);
@@ -208,7 +208,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const OperitTheme(
+      const AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeMode: ThemeMode.dark,
@@ -245,7 +245,7 @@ void main() {
       await tester.pumpWidget(const StartupErrorApplication());
       await tester.pumpAndSettle();
 
-      expect(find.text('Operit2 could not start'), findsOneWidget);
+      expect(find.text('Anima-Bot could not start'), findsOneWidget);
       expect(find.textContaining('startup failed'), findsOneWidget);
       expect(find.text('Continue using app'), findsNothing);
       expect(tester.takeException(), isNull);

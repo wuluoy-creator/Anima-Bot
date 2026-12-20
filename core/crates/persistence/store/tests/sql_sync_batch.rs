@@ -1,8 +1,8 @@
 //! Received SQL pages commit atomically and notify observers after the committed batch.
 use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::ChatEntity::ChatEntity;
-use operit_store::{
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::ChatEntity::ChatEntity;
+use animabot_store::{
     db::AppDatabase::AppDatabase,
     CoreNodeIdentityStore::CoreNodeIdentityStore,
     RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost},
@@ -27,14 +27,14 @@ fn operation(sequence: i64, chat: &str) -> SyncOperation {
 
 #[test]
 fn sql_batch_commits_once_replays_and_rolls_back_conflicts_with_initialization_barriers() {
-    let root = std::env::temp_dir().join(format!("operit-sql-batch-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-sql-batch-{}", uuid::Uuid::new_v4()));
     let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
     setDefaultRuntimeStorageHost(host.clone());
     setDefaultRuntimeSqliteHost(host.clone());
     CoreNodeIdentityStore::new(host).writeNodeId("batch-local".into()).unwrap();
-    let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
-    let sync = SqlChatSyncStore::newWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), RuntimeStorePaths::default(), &database).unwrap();
-    use operit_store::SqliteStore::SqliteRowGet;
+    let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
+    let sync = SqlChatSyncStore::newWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), RuntimeStorePaths::default(), &database).unwrap();
+    use animabot_store::SqliteStore::SqliteRowGet;
     let plan = database.store().queryRows("EXPLAIN QUERY PLAN SELECT createdAt,origin,sequence FROM sync_sql_versions WHERE chatId='first'", vec![]).unwrap();
     assert!(plan.iter().any(|row| row.get::<_, String>("detail").unwrap().contains("sync_sql_versions_chat")));
     let notifications = Arc::new(AtomicUsize::new(0));

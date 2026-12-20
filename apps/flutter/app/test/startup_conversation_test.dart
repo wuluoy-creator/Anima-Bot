@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/main/screens/OperitMainScreen.dart';
+import 'package:animabot/ui/main/screens/AnimaBotMainScreen.dart';
 
 void main() {
   test('an empty identity creates the default conversation', () {

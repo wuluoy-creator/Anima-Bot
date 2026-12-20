@@ -170,11 +170,11 @@ class _EnhancedCodeBlockState extends State<EnhancedCodeBlock> {
                                           color: const Color(0xFFAAAAAA),
                                           fontSize: 11,
                                           height: 1.0,
-                                          fontFamily: operitCodeFontFamilyOf(
+                                          fontFamily: animabotCodeFontFamilyOf(
                                             context,
                                           ),
                                           fontFamilyFallback:
-                                              operitCodeFontFamilyFallbackOf(
+                                              animabotCodeFontFamilyFallbackOf(
                                                 context,
                                               ),
                                         ),

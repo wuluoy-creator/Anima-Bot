@@ -1,9 +1,9 @@
 use super::*;
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     HostRuntimeTurnFuture,
 };
-use operit_peer_link::{PeerEndpoint, PeerTransport};
+use animabot_peer_link::{PeerEndpoint, PeerTransport};
 
 #[derive(Default)]
 struct RecordingScheduler {
@@ -77,7 +77,7 @@ fn channel(scheduler: Arc<RecordingScheduler>) -> Arc<MultiplexedChannel> {
         nodeId: "test".into(),
         address: "unused".into(),
     }));
-    let encrypted = Channel::new(raw, &[7; 32], b"test", true, operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
+    let encrypted = Channel::new(raw, &[7; 32], b"test", true, animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
     let side = super::super::dispatch::InboundSide::new(
         super::super::single_channel_tests::service(), "test".into(), "test".into(),
         super::super::dispatch::Authorization::Inbound);
@@ -91,7 +91,7 @@ fn watchCloseUsesTheOwningSchedulerWithoutAmbientTokio() {
     let channel = channel(scheduler.clone());
     let (_sender, receiver) = mpsc::unbounded_channel();
     let stream =
-        CoreEventStream::<operit_link::CoreEvent>::new(receiver).withOnClose(channel.watchCloseCallback("watch-1".into()));
+        CoreEventStream::<animabot_link::CoreEvent>::new(receiver).withOnClose(channel.watchCloseCallback("watch-1".into()));
     drop(stream);
     let names = scheduler
         .tasks
@@ -123,7 +123,7 @@ fn failedWatchCloseSchedulingIsReportedWithoutFallback() {
     scheduler.reject.store(true, Ordering::Relaxed);
     let (_sender, receiver) = mpsc::unbounded_channel();
     let stream =
-        CoreEventStream::<operit_link::CoreEvent>::new(receiver).withOnClose(channel.watchCloseCallback("watch-1".into()));
+        CoreEventStream::<animabot_link::CoreEvent>::new(receiver).withOnClose(channel.watchCloseCallback("watch-1".into()));
     drop(stream);
     assert!(channel.isFailed());
     assert!(matches!(response.try_recv(), Ok(Err(error)) if error.message.contains("scheduler unavailable")));
@@ -190,8 +190,8 @@ async fn delayed_watch_burst_yields_between_complete_messages() {
         endpoint: PeerEndpoint { nodeId: "peer".into(), address: "memory".into() },
         sent: StdMutex::default(), entered: tokio::sync::Notify::new(), release: tokio::sync::Semaphore::new(0),
     });
-    let sender = Channel::new(raw.clone(), &[7; 32], b"burst", true, operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
-    let receiver = Channel::new(raw.clone(), &[7; 32], b"burst", false, operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
+    let sender = Channel::new(raw.clone(), &[7; 32], b"burst", true, animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
+    let receiver = Channel::new(raw.clone(), &[7; 32], b"burst", false, animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
     let event = |id: &str| PeerMessage::Response(CoreLinkResponse::Watch {
         requestId: CoreRequestId::new("watch"), result: Ok(CoreLinkWatchResponse::Event(CoreEvent {
             requestId: None, target: "test".into(), propertyName: "state".into(),
@@ -289,7 +289,7 @@ async fn carrier_shutdown_is_not_an_authentication_failure() {
             endpoint: PeerEndpoint { nodeId: "peer".into(), address: "memory".into() }, readFailure,
         });
         let encrypted = Channel::new(raw, &[7; 32], b"shutdown", true,
-            operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
+            animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
         let side = super::super::dispatch::InboundSide::new(
             super::super::single_channel_tests::service(), "peer".into(), "pairing".into(),
             super::super::dispatch::Authorization::Inbound);
@@ -318,7 +318,7 @@ async fn carrier_write_failure_preserves_transport_provenance() {
         endpoint: PeerEndpoint { nodeId: "peer".into(), address: "memory".into() }, readFailure: false,
     });
     let channel = Channel::new(raw, &[7; 32], b"write-failure", true,
-        operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
+        animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
     let failure = channel.send(MultiplexedChannel::control("probe".into(), "ping")).await.unwrap_err();
     assert_eq!(failure.code, "PEER_SEND_FAILED");
     assert_eq!(failure.message, "socket write failed");

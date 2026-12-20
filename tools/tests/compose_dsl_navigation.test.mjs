@@ -15,14 +15,14 @@ function createRuntime(environment = {}) {
   const events = [];
   const context = vm.createContext({
     module: { exports: {} },
-    __operit_call_runtime_ref: {
+    __animabot_call_runtime_ref: {
       callId: 'owner',
       /** Reads host environment storage across independent route contexts. */
       getEnv(key) { return environment[key]; },
     },
-    __operitCurrentCallId: 'owner',
+    __animabotCurrentCallId: 'owner',
     /** Records the selected site through the structured host value contract. */
-    __operitNativeSetEnv(owner, key, value) { assert.equal(owner, 'owner'); environment[key] = value; },
+    __animabotNativeSetEnv(owner, key, value) { assert.equal(owner, 'owner'); environment[key] = value; },
     /** Captures every intermediate response to verify commands are emitted once. */
     sendIntermediateResult(value) { events.push(value); },
   });
@@ -46,9 +46,9 @@ function createRuntime(environment = {}) {
 
 test('clickable navigation survives an async callback with no return value', async () => {
   const { context, events, environment } = createRuntime();
-  const initial = await context.__operit_render_compose_dsl({});
+  const initial = await context.__animabot_render_compose_dsl({});
   const actionId = initial.tree.props.modifier.__modifierOps[1].args[0].__actionId;
-  const result = await context.__operit_dispatch_compose_dsl_action({ actionId });
+  const result = await context.__animabot_dispatch_compose_dsl_action({ actionId });
   assert.equal(environment.selected_site, 'doubao');
   assert.equal(result.actionResult, undefined);
   assert.ok(events.every(response => response.navigationCommands.length === 0));
@@ -56,7 +56,7 @@ test('clickable navigation survives an async callback with no return value', asy
   assert.deepEqual(JSON.parse(JSON.stringify(commands)), [{
     route: 'toolpkg:sites:ui:viewer', args: { id: 'doubao' },
   }]);
-  const rerendered = await context.__operit_render_compose_dsl({ __operit_update_inputs: true });
+  const rerendered = await context.__animabot_render_compose_dsl({ __animabot_update_inputs: true });
   assert.equal(rerendered.navigationCommands.length, 0);
 });
 
@@ -80,22 +80,22 @@ test('packaged site list selection reaches a fresh viewer context and WebView UR
   const list = createRuntime(environment).context;
   const base = new URL('../../plugins/packages/external/sidebar_model_sites/dist/', import.meta.url);
   list.module.exports = loadPackageModule(list, new URL('ui/model_sites_list/index.ui.js', base));
-  const rendered = await list.__operit_render_compose_dsl({});
+  const rendered = await list.__animabot_render_compose_dsl({});
   const card = descendants(rendered.tree).find(node => node.props.key === 'doubao');
   const click = card.props.modifier.__modifierOps.find(op => op.name === 'clickable');
-  const result = await list.__operit_dispatch_compose_dsl_action({ actionId: click.args[0].__actionId });
-  assert.equal(result.navigationCommands[0].route, 'toolpkg:com.operit.sidebar_model_sites:ui:model_sites_viewer');
+  const result = await list.__animabot_dispatch_compose_dsl_action({ actionId: click.args[0].__actionId });
+  assert.equal(result.navigationCommands[0].route, 'toolpkg:com.animabot.sidebar_model_sites:ui:model_sites_viewer');
   const viewer = createRuntime(environment).context;
   viewer.module.exports = loadPackageModule(viewer, new URL('ui/model_sites_viewer/index.ui.js', base));
-  const destination = await viewer.__operit_render_compose_dsl({});
+  const destination = await viewer.__animabot_render_compose_dsl({});
   const webView = descendants(destination.tree).find(node => node.type === 'WebView');
   assert.equal(webView.props.url, 'https://www.doubao.com/chat/');
 });
 
 test('DSL environment reads use the refreshed call runtime', () => {
   const { context } = createRuntime();
-  const runtime = context.OperitComposeDslRuntime.createContext({
-    __operit_call_runtime: { getEnv: key => `old:${key}` },
+  const runtime = context.AnimaBotComposeDslRuntime.createContext({
+    __animabot_call_runtime: { getEnv: key => `old:${key}` },
   });
   assert.equal(runtime.ctx.getEnv('site'), 'old:site');
   runtime.setCallRuntime({ getEnv: key => `new:${key}` });
@@ -104,14 +104,14 @@ test('DSL environment reads use the refreshed call runtime', () => {
 
 test('navigation preserves ordinary action results and no-render responses', async () => {
   const { context } = createRuntime();
-  await context.__operit_render_compose_dsl({});
-  const runtime = context.__operit_compose_bundle;
+  await context.__animabot_render_compose_dsl({});
+  const runtime = context.__animabot_compose_bundle;
   const actionId = runtime.actions.register(async () => {
     await runtime.ctx.navigate('first', { step: 1 });
     await runtime.ctx.navigate('second', { step: 2 });
     return { accepted: true };
   });
-  const result = await context.__operit_dispatch_compose_dsl_action({
+  const result = await context.__animabot_dispatch_compose_dsl_action({
     actionId, payload: { __no_render: true },
   });
   assert.equal(result.tree, undefined);
@@ -138,17 +138,17 @@ test('navigation from a mounted effect callback streams without an action or sta
       return ctx.UI.Text({ text: 'Mounted' });
     };
   `, context);
-  await context.__operit_render_compose_dsl({});
-  const before = JSON.stringify(context.__operit_compose_bundle.stateStore);
+  await context.__animabot_render_compose_dsl({});
+  const before = JSON.stringify(context.__animabot_compose_bundle.stateStore);
   await context.openWorkspace();
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(JSON.stringify(context.__operit_compose_bundle.stateStore), before);
+  assert.equal(JSON.stringify(context.__animabot_compose_bundle.stateStore), before);
   assert.deepEqual(fixture.errors, []);
   const commands = events.flatMap(event => event.navigationCommands);
   assert.deepEqual(JSON.parse(JSON.stringify(commands)), [{
     route: 'toolpkg:review:ui:workspace', args: { file: 'a.ts' },
   }]);
   assert.equal(events.find(event => event.navigationCommands.length > 0).update, undefined);
-  const refreshed = await context.__operit_render_compose_dsl({ __operit_update_inputs: true });
+  const refreshed = await context.__animabot_render_compose_dsl({ __animabot_update_inputs: true });
   assert.equal(refreshed.navigationCommands.length, 0);
 });

@@ -1,10 +1,10 @@
-# operit-edge-sdk
+# animabot-edge-sdk
 
-稳定的厂商入口是本目录的 `operit-edge-sdk` crate。接口手工维护，不要求厂商使用 Core 的生成客户端。
+稳定的厂商入口是本目录的 `animabot-edge-sdk` crate。接口手工维护，不要求厂商使用 Core 的生成客户端。
 
 ```toml
 [dependencies]
-operit-edge-sdk = { path = "../../sdk", features = ["space"] }
+animabot-edge-sdk = { path = "../../sdk", features = ["space"] }
 ```
 
 | 功能 | 用途 | 默认启用 |
@@ -48,5 +48,5 @@ python -X utf8 edge/tools/check-sdk-dependencies.py
 
 启用空间接入需要 Rust `std`、持久化、熵源和异步 Host。默认零依赖不意味着启用网络与认证也零成本。见 [厂商指南](../docs/manufacturer-guide.md)。
 
-Core 与 Edge 的运行时兼容性只按独立通信协议版本判断，与 Operit 软件版本及厂商固件版本无关。
+Core 与 Edge 的运行时兼容性只按独立通信协议版本判断，与 Anima-Bot 软件版本及厂商固件版本无关。
 协议源码指纹在构建时检查；变化后必须递增协议版本。

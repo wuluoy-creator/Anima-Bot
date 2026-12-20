@@ -146,10 +146,10 @@ class _CoreWorkerClient {
   /// Opens the native descriptor on the main platform channel and attaches it in the worker.
   static Future<_CoreWorkerClient> open() async {
     final descriptor = await const MethodChannel(
-      'operit/runtime',
+      'animabot/runtime',
     ).invokeMethod<String>('connectCoreFfi');
     if (descriptor == null) throw StateError('Host returned no FFI descriptor');
-    final replies = ReceivePort('operit-core-worker-results');
+    final replies = ReceivePort('animabot-core-worker-results');
     final client = _CoreWorkerClient(replies);
     replies.listen(client._receive);
     Isolate? isolate;
@@ -157,7 +157,7 @@ class _CoreWorkerClient {
       isolate = await Isolate.spawn(
         runCoreWorker,
         (descriptor, replies.sendPort, Isolate.current),
-        debugName: 'operit-core-bridge',
+        debugName: 'animabot-core-bridge',
         onError: replies.sendPort,
         onExit: replies.sendPort,
         errorsAreFatal: true,
@@ -411,7 +411,7 @@ Object _prepareCoreError(Object error, StackTrace stack) => switch (error) {
 @visibleForTesting
 void runCoreWorker((String, SendPort, Isolate) bootstrap) {
   final (descriptor, replies, owner) = bootstrap;
-  final commands = ReceivePort('operit-core-worker-commands');
+  final commands = ReceivePort('animabot-core-worker-commands');
   owner.addOnExitListener(commands.sendPort);
   late final FfiCoreTransport transport;
   try {

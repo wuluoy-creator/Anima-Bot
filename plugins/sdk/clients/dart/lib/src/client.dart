@@ -1,16 +1,16 @@
 import 'transport.dart';
 
 /// Concrete external Plugin SDK client backed by the built-in IPC connection.
-final class OperitPluginSdkClient {
-  const OperitPluginSdkClient._(this._connection);
+final class AnimaBotPluginSdkClient {
+  const AnimaBotPluginSdkClient._(this._connection);
 
   final PluginSdkIpcConnection _connection;
 
-  /// Activates Operit and connects through the SDK's packaged platform host.
-  static Future<OperitPluginSdkClient> connect({
-    String nativeLibraryPath = 'liboperit_plugin_sdk.so',
+  /// Activates Anima-Bot and connects through the SDK's packaged platform host.
+  static Future<AnimaBotPluginSdkClient> connect({
+    String nativeLibraryPath = 'libanimabot_plugin_sdk.so',
   }) async {
-    return OperitPluginSdkClient._(
+    return AnimaBotPluginSdkClient._(
       await PluginSdkIpcConnection.connect(
         nativeLibraryPath: nativeLibraryPath,
       ),

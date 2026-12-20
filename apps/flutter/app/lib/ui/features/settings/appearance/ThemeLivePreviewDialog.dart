@@ -1,13 +1,13 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../common/components/OperitDialog.dart';
-import '../../../common/OperitLogoMark.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../common/components/AnimaBotDialog.dart';
+import '../../../common/AnimaBotLogoMark.dart';
 import '../../../main/components/TopBarTitleText.dart';
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import 'ChatAppearancePreview.dart';
 
 /// Interactive live window showcase for inspecting a saved theme or template
@@ -77,7 +77,7 @@ class _ThemeLivePreviewDialogState extends State<ThemeLivePreviewDialog> {
 
     final effectiveMode = _overrideThemeMode ?? widget.snapshot.themeMode;
 
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: widget.title,
       maxWidth: 860,
       maxHeight: 620,
@@ -121,7 +121,7 @@ class _ThemeLivePreviewDialogState extends State<ThemeLivePreviewDialog> {
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: OperitThemePreview(
+            child: AnimaBotThemePreview(
               snapshot: _effectiveSnapshot,
               visual: widget.visual,
               assets: widget.assets,
@@ -204,7 +204,7 @@ class _ShowcaseControlStrip extends StatelessWidget {
                       l10n.settingsAppearanceThemeActive,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.primary,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                       ),
                     ),
                   ],
@@ -361,7 +361,7 @@ class _ShowcaseSegmentPill extends StatelessWidget {
                 label,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-                  fontWeight: OperitFontWeight.medium,
+                  fontWeight: AnimaBotFontWeight.medium,
                 ),
               ),
             ],
@@ -418,15 +418,15 @@ class ThemePreviewWindowFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     if (brightnessOverride == null) {
       return _buildScoped(context, snapshot);
     }
-    final overrideTheme = buildOperitThemeData(
-      operitColorScheme(brightnessOverride!, snapshot),
+    final overrideTheme = buildAnimaBotThemeData(
+      animabotColorScheme(brightnessOverride!, snapshot),
       snapshot,
-      fontFamily: operitThemeFontFamily(snapshot),
-      fontFamilyFallback: operitThemeFontFamilyFallback(snapshot),
+      fontFamily: animabotThemeFontFamily(snapshot),
+      fontFamilyFallback: animabotThemeFontFamilyFallback(snapshot),
     );
     return Theme(
       data: overrideTheme,
@@ -625,15 +625,15 @@ class _MiniDesktopSidebar extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const OperitLogoMark(size: 20),
+                    const AnimaBotLogoMark(size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Operit',
+                        'Anima-Bot',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -720,7 +720,7 @@ class _MiniSidebarRow extends StatelessWidget {
           color: selected
               ? scheme.onSecondaryContainer
               : scheme.onSurfaceVariant,
-          fontWeight: OperitFontWeight.medium,
+          fontWeight: AnimaBotFontWeight.medium,
         ),
       ),
     );

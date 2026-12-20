@@ -24,7 +24,7 @@ fn serialize_virtual_path<S: serde::Serializer>(
     serializer: S,
 ) -> Result<S::Ok, S::Error> {
     let path =
-        operit_vfs::VfsPath::new(&path.to_string_lossy()).map_err(serde::ser::Error::custom)?;
+        animabot_vfs::VfsPath::new(&path.to_string_lossy()).map_err(serde::ser::Error::custom)?;
     serializer.serialize_str(path.as_str())
 }
 
@@ -33,6 +33,6 @@ fn deserialize_virtual_path<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<PathBuf, D::Error> {
     let path = String::deserialize(deserializer)?;
-    let path = operit_vfs::VfsPath::new(&path).map_err(serde::de::Error::custom)?;
+    let path = animabot_vfs::VfsPath::new(&path).map_err(serde::de::Error::custom)?;
     Ok(PathBuf::from(path.as_str()))
 }

@@ -29,8 +29,8 @@ class RuntimeBrowserFileUpload {
     final payload = jsonEncode(files?.map((file) => file.toJson()).toList());
     return _controller.runJavaScript('''
 $_fileChooserRuntimeScript
-window.__operitBrowserFileChooser.run(() =>
-  window.__operitBrowserFileChooser.upload($payload));
+window.__animabotBrowserFileChooser.run(() =>
+  window.__animabotBrowserFileChooser.upload($payload));
 ''');
   }
 
@@ -43,7 +43,7 @@ window.__operitBrowserFileChooser.run(() =>
     final captureId = _nextCaptureId++;
     await _controller.runJavaScript('''
 $_fileChooserRuntimeScript
-window.__operitBrowserFileChooser.beginCapture($captureId);
+window.__animabotBrowserFileChooser.beginCapture($captureId);
 ''');
     var actionFailed = false;
     try {
@@ -54,7 +54,7 @@ window.__operitBrowserFileChooser.beginCapture($captureId);
     } finally {
       try {
         await _controller.runJavaScript(
-          'window.__operitBrowserFileChooser?.endCapture($captureId);',
+          'window.__animabotBrowserFileChooser?.endCapture($captureId);',
         );
       } catch (_) {
         // A navigation or disposed WebView must not hide the action's error.
@@ -108,7 +108,7 @@ class _BrowserUploadFile {
 /// Encapsulates chooser state, interception, and selection in one page runtime.
 const _fileChooserRuntimeScript = r'''
 (function() {
-  if (window.__operitBrowserFileChooser) return;
+  if (window.__animabotBrowserFileChooser) return;
 
   class BrowserFileChooser {
     /** Creates the lifecycle state for one page and its accessible frames. */
@@ -283,6 +283,6 @@ const _fileChooserRuntimeScript = r'''
     }
   }
 
-  window.__operitBrowserFileChooser = new BrowserFileChooser();
+  window.__animabotBrowserFileChooser = new BrowserFileChooser();
 })()
 ''';

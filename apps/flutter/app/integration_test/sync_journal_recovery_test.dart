@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:operit2/core/bridge/PlatformCoreProxy.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/bridge/PlatformCoreProxy.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
 
 /// Uses the real native Host and application API against a cold persisted journal.
 void main() {

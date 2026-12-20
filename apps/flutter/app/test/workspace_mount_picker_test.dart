@@ -2,12 +2,12 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceOverviewModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceOverviewModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies direct storage selection stays separate from system folder authorization.
 void main() {
@@ -33,7 +33,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     const synced = WorkspaceMountedFolder(
       name: 'notes',
-      path: '/operitapp/workspaces/notes',
+      path: '/animabot/workspaces/notes',
       relativePath: 'notes',
     );
     const external = WorkspaceMountedFolder(
@@ -62,7 +62,7 @@ Future<void> _mountWorkspacePicker(
   final sessions = ValueNotifier<int>(0);
   addTearDown(sessions.dispose);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,

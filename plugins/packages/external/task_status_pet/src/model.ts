@@ -1,6 +1,6 @@
 import { format, text, type Label } from "./lang.js";
 
-export const PACKAGE = "com.operit.task_status_pet";
+export const PACKAGE = "com.animabot.task_status_pet";
 export const CHANNEL = "task-status-pet";
 export const PET_ROUTE = `toolpkg:${PACKAGE}:ui:pet`;
 export const DETAILS_ROUTE = `toolpkg:${PACKAGE}:ui:details`;

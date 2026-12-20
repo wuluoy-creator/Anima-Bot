@@ -1,10 +1,10 @@
 use super::*;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::{
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::{
     ChatEntity::ChatEntity, ChatMessage::ChatMessage, MessageEntity::MessageEntity, MessagePart::MessagePart,
     MessagePartEntity::MessagePartEntity,
 };
-use operit_store::{
+use animabot_store::{
     db::AppDatabase::AppDatabase, sync::SqlChatSyncStore::SqlChatSyncStore,
     CoreNodeIdentityStore::CoreNodeIdentityStore, RuntimeFileSyncStore::RuntimeFileSyncStore,
     RuntimeStorePaths::RuntimeStorePaths,
@@ -12,7 +12,7 @@ use operit_store::{
 
 /// Opens independent host roots for each side of the live exchange.
 fn replica() -> (Arc<AppDatabase>, SqlChatSyncStore, RuntimeFileSyncStore) {
-    let root = std::env::temp_dir().join(format!("operit-chat-sync-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-chat-sync-{}", uuid::Uuid::new_v4()));
     let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
     CoreNodeIdentityStore::new(host.clone()).initialize().unwrap();
     let paths = RuntimeStorePaths::default();
@@ -29,10 +29,10 @@ fn live_chat_revisions_round_trip_through_sql_and_blob_transport() {
     let (sender, receiver) = (ChatMessageSync::default(), ChatMessageSync::default());
     db.chatDao().insertChat(ChatEntity::new("chat".into(), "Live".into(), 1)).unwrap();
     let mut msg = ChatMessage::new_with_markdown_timestamp("ai".into(), String::new(), 42);
-    msg.pluginExtensions.insert("host.chat.identity".into(), json!({"title":"Operit","avatarUri":null}));
+    msg.pluginExtensions.insert("host.chat.identity".into(), json!({"title":"Anima-Bot","avatarUri":null}));
     db.messageDao().insertMessage(MessageEntity::fromChatMessage("chat".into(), msg, 0, 0)).unwrap();
     let identity: String = db.store().queryScalar("SELECT pluginExtensions FROM messages WHERE timestamp=42", vec![]).unwrap();
-    assert_eq!(identity, r#"{"host.chat.identity":{"avatarUri":null,"title":"Operit"}}"#);
+    assert_eq!(identity, r#"{"host.chat.identity":{"avatarUri":null,"title":"Anima-Bot"}}"#);
     let (mut full, mut sent) = (0usize, 0usize);
     for n in 0..=12 {
         let mut parts = vec![MessagePart::thinking("reason".into(), 0, "想💡".repeat(4800 + 200 * n.min(8)))];

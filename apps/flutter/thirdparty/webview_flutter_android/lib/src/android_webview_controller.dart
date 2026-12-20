@@ -475,7 +475,7 @@ class AndroidWebViewController extends PlatformWebViewController {
   /// Registers native or lifecycle injection according to WebView provider support.
   @override
   Future<String> addUserScript(WebViewUserScript userScript) async {
-    final identifier = await const MethodChannel('operit/webview_user_scripts')
+    final identifier = await const MethodChannel('animabot/webview_user_scripts')
         .invokeMethod<String>('add', {
           'viewIdentifier': webViewIdentifier,
           'source': buildUserScriptSource(
@@ -492,7 +492,7 @@ class AndroidWebViewController extends PlatformWebViewController {
   /// Removes one script registration from the Android host.
   @override
   Future<void> removeUserScript(String identifier) =>
-      const MethodChannel('operit/webview_user_scripts').invokeMethod<void>(
+      const MethodChannel('animabot/webview_user_scripts').invokeMethod<void>(
         'remove',
         {'viewIdentifier': webViewIdentifier, 'identifier': identifier},
       );
@@ -500,7 +500,7 @@ class AndroidWebViewController extends PlatformWebViewController {
   /// Removes application scripts without touching Android JavaScript interfaces.
   @override
   Future<void> removeAllUserScripts() => const MethodChannel(
-    'operit/webview_user_scripts',
+    'animabot/webview_user_scripts',
   ).invokeMethod<void>('removeAll', {'viewIdentifier': webViewIdentifier});
 
   @override
@@ -524,7 +524,7 @@ class AndroidWebViewController extends PlatformWebViewController {
   @override
   Future<bool> openExternalApplication(String url) async {
     final opened = await const MethodChannel(
-      'operit/webview_external_navigation',
+      'animabot/webview_external_navigation',
     ).invokeMethod<bool>('open', url);
     if (opened == null) {
       throw StateError('Android did not return an application launch result');
@@ -771,7 +771,7 @@ class AndroidWebViewController extends PlatformWebViewController {
   @override
   Future<void> enableFileChooser() => setOnShowFileSelector((params) async {
     if (params.mode == FileSelectorMode.save) return const <String>[];
-    final uris = await const MethodChannel('operit/file_input')
+    final uris = await const MethodChannel('animabot/file_input')
         .invokeListMethod<String>('pickWebViewFiles', <String, Object>{
           'acceptTypes': params.acceptTypes,
           'multiple': params.mode == FileSelectorMode.openMultiple,
@@ -1269,7 +1269,7 @@ class AndroidWebViewWidgetCreationParams
   /// Whether the [WebView] will be displayed using the Hybrid Composition
   /// PlatformView implementation.
   ///
-  /// Defaults to true in the Operit fork so the native WebView participates in
+  /// Defaults to true in the Anima-Bot fork so the native WebView participates in
   /// Android view composition without rendering into a Flutter texture.
   /// Flutter overlays are composed above the native view by the engine.
   /// Hybrid Composition has its own performance costs. See

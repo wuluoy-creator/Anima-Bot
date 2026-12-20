@@ -1,10 +1,10 @@
 [package]
-name = "operit-edge-sdk"
+name = "animabot-edge-sdk"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
-description = "Handwritten manufacturer SDK for local agents and Operit device spaces."
+description = "Handwritten manufacturer SDK for local agents and Anima-Bot device spaces."
 
 [workspace]
 members = [".", "contract", "node", "proxy", "scene"]
@@ -27,22 +27,22 @@ uuid = { version = "1", features = ["v4"] }
 [features]
 default = ["directory"]
 # Products with only LAN discovery can omit the HTTP directory client/server.
-directory = ["operit-node-edge?/directory", "operit-node-runtime?/peer-directory"]
+directory = ["animabot-node-edge?/directory", "animabot-node-runtime?/peer-directory"]
 # Authenticated pairing, device space membership and typed remote services.
-space = ["dep:operit-node-edge", "dep:operit-node-runtime", "dep:operit-host-api", "dep:operit-link", "dep:operit-store", "dep:operit-edge-contract", "dep:operit-proxy-edge"]
+space = ["dep:animabot-node-edge", "dep:animabot-node-runtime", "dep:animabot-host-api", "dep:animabot-link", "dep:animabot-store", "dep:animabot-edge-contract", "dep:animabot-proxy-edge"]
 # Display products can opt into scene rendering; headless products do not link it.
-scene = ["dep:operit-edge-scene"]
+scene = ["dep:animabot-edge-scene"]
 # Bounded OpenAI-compatible tool calling, using the product's HTTP Host.
-http-agent = ["dep:operit-host-api", "dep:serde_json", "dep:tokio"]
+http-agent = ["dep:animabot-host-api", "dep:serde_json", "dep:tokio"]
 
 [dependencies]
 serde_json = { workspace = true, optional = true }
 tokio = { workspace = true, features = ["sync", "time"], optional = true }
-operit-node-edge = { path = "node", default-features = false, optional = true }
-operit-edge-contract = { path = "contract", optional = true }
-operit-proxy-edge = { path = "proxy", optional = true }
-operit-edge-scene = { path = "scene", optional = true }
-operit-node-runtime = { path = "../../core/crates/node/runtime", default-features = false, features = ["peer-runtime"], optional = true }
-operit-store = { path = "../../core/crates/persistence/store", default-features = false, features = ["node-state"], optional = true }
-operit-host-api = { path = "../../core/crates/foundation/host-api", optional = true }
-operit-link = { path = "../../core/crates/foundation/link", optional = true }
+animabot-node-edge = { path = "node", default-features = false, optional = true }
+animabot-edge-contract = { path = "contract", optional = true }
+animabot-proxy-edge = { path = "proxy", optional = true }
+animabot-edge-scene = { path = "scene", optional = true }
+animabot-node-runtime = { path = "../../core/crates/node/runtime", default-features = false, features = ["peer-runtime"], optional = true }
+animabot-store = { path = "../../core/crates/persistence/store", default-features = false, features = ["node-state"], optional = true }
+animabot-host-api = { path = "../../core/crates/foundation/host-api", optional = true }
+animabot-link = { path = "../../core/crates/foundation/link", optional = true }

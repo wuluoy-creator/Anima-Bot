@@ -1,6 +1,6 @@
 # Hosts
 
-`hosts` contains concrete implementations of `operit-host-api` traits. Runtime
+`hosts` contains concrete implementations of `animabot-host-api` traits. Runtime
 code consumes these implementations through `HostManager`, host capability
 traits, and owner-host interaction requests.
 
@@ -18,12 +18,12 @@ hosts/tests     Host contract fixtures
 
 `hosts/common` is for host capability implementations reused by multiple
 runtime owners. A crate in `hosts/common` must still be a host implementation
-behind `operit-host-api`; it is not a place for app UI, Access state, remote
+behind `animabot-host-api`; it is not a place for app UI, Access state, remote
 session management, or Link protocol ownership.
 
 ## Boundary Rules
 
-Host crates implement platform capabilities behind `operit-host-api`.
+Host crates implement platform capabilities behind `animabot-host-api`.
 Examples include file system, HTTP, terminal, managed runtime, storage, web
 visit, browser automation, and runtime event delivery.
 
@@ -37,9 +37,9 @@ Host crates must not own:
 ```text
 Access pairing, session, signing, or device trust
 Remote product state
-operit-link envelope semantics
+animabot-link envelope semantics
 Flutter UI state or WebView widgets
-Core business state owned by operit-runtime
+Core business state owned by animabot-runtime
 ```
 
 Those boundaries are defined in:
@@ -61,7 +61,7 @@ The command path is:
 
 ```text
 controller app (local workspace, paired app, or CLI)
-  -> CoreProxy and operit-link
+  -> CoreProxy and animabot-link
   -> RuntimeBrowserService
   -> BrowserSessionHost
   -> RuntimeHostInteractionService browser_session request
@@ -87,7 +87,7 @@ The display path is:
 runtime owner app WebView
   -> semantic DOM and session events
   -> RuntimeBrowserService.browserSessionEvents
-  -> operit-link watch stream
+  -> animabot-link watch stream
   -> controller app same-origin projection view
 ```
 

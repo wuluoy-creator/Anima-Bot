@@ -4,12 +4,12 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{List, ListItem};
 use ratatui::Frame;
 
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::{
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::{
     ModelBuiltinTool, ModelCapabilities, ModelContextSpec, ModelRequestSpec, ModelSummarySettings,
     ResolvedModelConfig,
 };
-use operit_model::ModelThinking::ThinkingLevel;
+use animabot_model::ModelThinking::ThinkingLevel;
 
 use super::super::i18n::TuiText;
 use super::super::theme;
@@ -66,7 +66,7 @@ pub(crate) struct EditorState {
 
     // Request
     pub(crate) supports_structured_tools: bool,
-    anthropic_cache_policy: operit_model::ModelConfigData::AnthropicPromptCachePolicy,
+    anthropic_cache_policy: animabot_model::ModelConfigData::AnthropicPromptCachePolicy,
 
     // Thinking: the levels the model offers and the one its requests use.
     pub(crate) thinking_levels: Vec<ThinkingLevel>,

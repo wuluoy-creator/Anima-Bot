@@ -4,7 +4,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd "$script_dir/../../.." && pwd)"
 asset_dir="$repo_dir/apps/flutter/app/android/app/src/main/assets/android-runtime"
-cache_dir="$HOME/.cache/operit-android-runtime/alpine"
+cache_dir="$HOME/.cache/animabot-android-runtime/alpine"
 downloads_dir="$cache_dir/downloads"
 work_dir="$cache_dir/work"
 apk_static_dir="$cache_dir/apk-static"
@@ -136,16 +136,16 @@ EOF
         "$root_dir/sdcard" \
         "$root_dir/storage" \
         "$root_dir/host-root" \
-        "$root_dir/home/operit" \
+        "$root_dir/home/animabot" \
         "$root_dir/etc/profile.d"
     chmod 1777 "$root_dir/tmp"
 
-    cat > "$root_dir/etc/profile.d/operit.sh" <<'EOF'
-export HOME=/home/operit
+    cat > "$root_dir/etc/profile.d/animabot.sh" <<'EOF'
+export HOME=/home/animabot
 export LANG=C.UTF-8
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 EOF
-    printf 'operit-android\n' > "$root_dir/etc/hostname"
+    printf 'animabot-android\n' > "$root_dir/etc/hostname"
     printf 'nameserver 223.5.5.5\n' > "$root_dir/etc/resolv.conf"
 }
 
@@ -199,8 +199,8 @@ build_rootfs_for_abi() {
 
     rm -rf "$root_dir/var/cache/apk"
     mkdir -p "$root_dir/var/cache/apk"
-    printf '%s\n' "$version" > "$root_dir/etc/operit-alpine-version"
-    printf '%s\n' "$abi" > "$root_dir/etc/operit-android-abi"
+    printf '%s\n' "$version" > "$root_dir/etc/animabot-alpine-version"
+    printf '%s\n' "$abi" > "$root_dir/etc/animabot-android-abi"
 
     tar --numeric-owner --sort=name --mtime='UTC 2026-01-01' -cf - -C "$root_dir" . | gzip -n > "$output_path"
     sha256sum "$output_path" > "$output_path.sha256"

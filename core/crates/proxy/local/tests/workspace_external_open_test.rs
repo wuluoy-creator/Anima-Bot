@@ -6,28 +6,28 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{
     FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
     GrepCodeResult, HostEnvironmentDescriptor, HostError, HostResult, HostRuntimeAsyncTask,
     HostRuntimeTask, HostRuntimeTaskSchedulerHost, HostRuntimeTurnFuture,
 };
-use operit_host_native_common::{
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost, NativeHttpHost,
     PosixFileSystemHost,
 };
-use operit_link::{
+use animabot_link::{
     fromCoreValue, toCoreValue, CoreCallRequest, CoreEventStream, CoreLinkSharedClient,
     CoreValue, CoreWatchRequest,
 };
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::services::RuntimeHostInteractionService::{
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::services::RuntimeHostInteractionService::{
     requestOwnerFileOpen, RuntimeHostInteractionRequest,
     RuntimeHostInteractionResponse, RuntimeHostInteractionFileOpenPayload,
     RuntimeHostInteractionFileOperationResponse,
 };
-use operit_runtime::services::WorkspaceService::{WorkspaceFileEntry, WorkspaceService};
+use animabot_runtime::services::WorkspaceService::{WorkspaceFileEntry, WorkspaceService};
 use serde_json::{json, Value};
 
 const SAMPLE_NAME: &str = "sample.zip";
@@ -70,7 +70,7 @@ macro_rules! delegate_filesystem {
     };
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl FileSystemHost for OwnerOpenFileSystem {
     /// Delegates file sharing to the underlying host.
     async fn shareFile(&self, path: &str, title: &str) -> HostResult<()> {
@@ -107,7 +107,7 @@ impl FileSystemHost for OwnerOpenFileSystem {
         );
         let payload = RuntimeHostInteractionFileOpenPayload { path: path.to_string() };
         let timeout = Duration::from_millis(self.timeoutMillis.load(Ordering::SeqCst));
-        let result = operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
+        let result = animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
             .runNetworkTask("test-owner-file-open", move || async move {
                 requestOwnerFileOpen(payload, timeout).await.map_err(HostError::new)
             });
@@ -249,8 +249,8 @@ async fn bound_chat(proxy: &LocalCoreProxy) -> String {
     let draft = manager.newChatDraft("External file open".into(), Default::default(), None, None).unwrap();
     let chat = manager.commitChatDraft(draft, None).unwrap();
     let workspace = manager.createWorkspace("External open project".into(), vec![
-        operit_model::Workspace::WorkspaceFolder {
-            name: "project".into(), path: "/operitapp/workspaces/project".into(),
+        animabot_model::Workspace::WorkspaceFolder {
+            name: "project".into(), path: "/animabot/workspaces/project".into(),
         },
     ]).unwrap();
     manager.updateChatWorkspaceId(chat.id.clone(), Some(workspace.id)).unwrap();
@@ -263,12 +263,12 @@ async fn bound_chat(proxy: &LocalCoreProxy) -> String {
 #[test]
 fn generated_workspace_open_releases_service_and_preserves_real_outcomes() {
     let root: PathBuf = std::env::temp_dir().join(format!(
-        "operit-workspace-open-{}-{}", std::process::id(),
+        "animabot-workspace-open-{}-{}", std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos(),
     ));
     let output = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "workspace_open_worker", "--ignored", "--nocapture"])
-        .env("OPERIT_WORKSPACE_OPEN_TEST_ROOT", &root)
+        .env("ANIMABOT_WORKSPACE_OPEN_TEST_ROOT", &root)
         .output().unwrap();
     assert!(output.status.success(), "workspace worker failed:\n{}\n{}",
         String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
@@ -282,7 +282,7 @@ fn generated_workspace_open_releases_service_and_preserves_real_outcomes() {
 #[tokio::test(flavor = "current_thread")]
 #[ignore = "Executed by the parent with an isolated storage directory"]
 async fn workspace_open_worker() {
-    let root = PathBuf::from(std::env::var_os("OPERIT_WORKSPACE_OPEN_TEST_ROOT")
+    let root = PathBuf::from(std::env::var_os("ANIMABOT_WORKSPACE_OPEN_TEST_ROOT")
         .expect("workspace worker requires its parent-owned storage directory"));
     let runtimeRoot = root.join("runtime");
     let workspaceRoot = root.join("workspaces");
@@ -305,7 +305,7 @@ async fn workspace_open_worker() {
             hostRuntimeTaskSchedulerHost: Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new())),
             ..HostManager::default()
         };
-        let application = OperitApplication::newWithContext(context.clone());
+        let application = AnimaBotApplication::newWithContext(context.clone());
         let handler = application.aiToolHandler();
         let proxy = Arc::new(LocalCoreProxy::new(application));
         let chatId = bound_chat(proxy.as_ref()).await;
@@ -328,7 +328,7 @@ async fn workspace_open_worker() {
         assert!(!pending.is_finished(), "open must await the actual owner response");
         assert_eq!(filesystem.openCalls.load(Ordering::SeqCst), 1);
         assert_eq!(filesystem.completedCalls.load(Ordering::SeqCst), 0);
-        assert!(filesystem.workerNames.lock().unwrap()[0].starts_with("operit-w-"));
+        assert!(filesystem.workerNames.lock().unwrap()[0].starts_with("animabot-w-"));
         let payload = owner.fileOpen.as_ref().unwrap();
         assert_eq!(Path::new(&payload.path), sample.as_path());
 

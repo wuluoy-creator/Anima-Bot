@@ -15,12 +15,12 @@ shared bootstrap gained the `global` alias.
 
 | Marketplace issue | Package | Archive version | Exercised behavior and result |
 | --- | --- | --- | --- |
-| 289 | `com.operit.sidebar_musicfree` | 0.4.6 | Two screens render. The original fresh-install branch now accepts `terminal.execStreaming`, receives live progress before the fixture process exits, and propagates its nonzero exit code. Actual dependency installation and service startup remain untested. |
-| 285 | `com.operit.wechat_ilink_bot` | 2.3.0 | Settings screen renders and its save button succeeds. Original set/get functions retain all four media paths across a fresh VM using real temporary JSON files. The marketplace advertises 2.3.2; the downloaded manifest says 2.3.0. |
-| 281 | `com.operit.openclaw` | 0.2.0 | Settings screen renders and its save button succeeds. Original configuration persists across a fresh VM; a loopback health check succeeds. Starting without a logged-in account is correctly rejected. |
-| 254 | `com.operit.memory_system` | 1.0.0 | Three screens render. Original todo save/toggle/load functions persist data across a fresh VM and reject an invalid index. |
-| 253 | `com.operit.telegram_bridge_market` | 0.1.0 | Settings screen renders. Original JS calls the archive's original Python HTTP handler: queue query, single-event consumption, retained history, persistence across a Python process restart, clear, and empty queue pass. |
-| 245 | `com.operit.ai_workflow_suite` | 0.1.0 | Entry and subpackage load. Inline execution reports `completed` for an unknown step without executing host tools; its source uses random results. File-path execution fails when the plugin parses the structured `Files.read` result directly. These observations are plugin failures, not successful workflow execution. |
+| 289 | `com.animabot.sidebar_musicfree` | 0.4.6 | Two screens render. The original fresh-install branch now accepts `terminal.execStreaming`, receives live progress before the fixture process exits, and propagates its nonzero exit code. Actual dependency installation and service startup remain untested. |
+| 285 | `com.animabot.wechat_ilink_bot` | 2.3.0 | Settings screen renders and its save button succeeds. Original set/get functions retain all four media paths across a fresh VM using real temporary JSON files. The marketplace advertises 2.3.2; the downloaded manifest says 2.3.0. |
+| 281 | `com.animabot.openclaw` | 0.2.0 | Settings screen renders and its save button succeeds. Original configuration persists across a fresh VM; a loopback health check succeeds. Starting without a logged-in account is correctly rejected. |
+| 254 | `com.animabot.memory_system` | 1.0.0 | Three screens render. Original todo save/toggle/load functions persist data across a fresh VM and reject an invalid index. |
+| 253 | `com.animabot.telegram_bridge_market` | 0.1.0 | Settings screen renders. Original JS calls the archive's original Python HTTP handler: queue query, single-event consumption, retained history, persistence across a Python process restart, clear, and empty queue pass. |
+| 245 | `com.animabot.ai_workflow_suite` | 0.1.0 | Entry and subpackage load. Inline execution reports `completed` for an unknown step without executing host tools; its source uses random results. File-path execution fails when the plugin parses the structured `Files.read` result directly. These observations are plugin failures, not successful workflow execution. |
 | 282 | `com.raineiris.xhsreader` | 1.0.0 | Settings screen renders and the subpackage loads. Real note retrieval and vision-model calls were not exercised. |
 
 ## Shared global alias
@@ -115,5 +115,5 @@ PTY tests and iOS simulator bridge test described above; no physical device
 end-to-end plugin run is claimed.
 
 Audit scripts, downloaded archives, and machine-readable results for this session
-are under `/tmp/operit-market-audit-20261022/`. These temporary artifacts are not
+are under `/tmp/animabot-market-audit-20261022/`. These temporary artifacts are not
 required by the application and are not committed to the repository.

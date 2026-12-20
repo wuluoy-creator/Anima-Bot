@@ -2,7 +2,7 @@
 
 import 'dart:async';
 
-import 'package:operit_folder_access/operit_folder_access.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
 
 import '../../l10n/AppLocalization.dart';
 import '../logging/ClientLogger.dart';
@@ -26,7 +26,7 @@ class IncomingAttachmentService {
     if (_initialized) return;
     _initialized = true;
     unawaited(
-      OperitFolderAccessPlatform.instance
+      AnimaBotFolderAccessPlatform.instance
           .receiveIncomingFiles(onFiles: receive, onError: _reportError)
           .catchError(_reportError),
     );

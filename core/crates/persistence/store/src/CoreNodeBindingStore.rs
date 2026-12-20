@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::RuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Serialize};
 
 use crate::CoreNodeIdentityStore::CoreNodeIdentityStore;

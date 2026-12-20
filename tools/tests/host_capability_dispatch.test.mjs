@@ -66,7 +66,7 @@ test('persistent path mappers require their storage Host at construction', () =>
     'core/crates/tool/services/src/tools/AIToolHandler.rs',
     'core/crates/tool/services/src/tools/defaultTool/standard/StandardFileSystemTools.rs',
     'core/crates/provider/services/src/chat/EnhancedAIService.rs',
-    'core/crates/runtime/application/src/core/application/OperitApplication.rs',
+    'core/crates/runtime/application/src/core/application/AnimaBotApplication.rs',
     'core/crates/runtime/application/src/services/WorkspaceService.rs',
     'core/crates/runtime/application/src/services/ChatServiceCore.rs',
     'core/crates/runtime/application/src/services/RuntimeTerminalService.rs',

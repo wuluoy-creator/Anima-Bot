@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserAutomationController.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserAutomationController.dart';
 import 'package:webview_all/webview_all.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 

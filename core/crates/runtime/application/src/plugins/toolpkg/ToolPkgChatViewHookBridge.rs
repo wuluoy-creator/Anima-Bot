@@ -4,12 +4,12 @@ use std::sync::{Arc, Mutex, OnceLock, Weak};
 use serde_json::Value;
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
-use operit_plugin_sdk::javascript::JsExecutionEngine;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_VIEW;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatViewHookRegistration;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_plugin_sdk::javascript::JsExecutionEngine;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_VIEW;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatViewHookRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 
 /// One chat view state per assembled application runtime, keyed by its tool handler.
 struct ChatViewHookState {
@@ -250,7 +250,7 @@ fn runChatViewHook(
     let hook = hook.to_owned();
     let eventName = eventName.to_owned();
     super::ToolPkgHookBridgeSupport::scheduleToolPkgNotification(
-        "operit-toolpkg-notification",
+        "animabot-toolpkg-notification",
         move || {
             Box::pin(async move {
                 let runtime = &runtime;
@@ -266,7 +266,7 @@ fn runChatViewHook(
                         ("hookId", hook.hookId.clone()),
                         ("function", hook.functionName.clone()),
                     ],
-                    operit_util::AppLogger::VERBOSE_LEVEL_3,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_3,
                 );
                 match manager
                     .runToolPkgMainHook(
@@ -306,7 +306,7 @@ fn runChatViewHook(
                                 ("package", hook.containerPackageName.clone()),
                                 ("hookId", hook.hookId.clone()),
                             ],
-                            operit_util::AppLogger::VERBOSE_LEVEL_3,
+                            animabot_util::AppLogger::VERBOSE_LEVEL_3,
                         );
                     }
                     Err(error) => ChainLogger::error(
@@ -380,7 +380,7 @@ mod tests {
 
     fn hook() -> ToolPkgChatViewHookRegistration {
         ToolPkgChatViewHookRegistration {
-            containerPackageName: "com.operit.plan_mode_bundle".to_string(),
+            containerPackageName: "com.animabot.plan_mode_bundle".to_string(),
             hookId: "plan_mode_chat_view".to_string(),
             functionName: "onChatViewEvent".to_string(),
             functionSource: None,

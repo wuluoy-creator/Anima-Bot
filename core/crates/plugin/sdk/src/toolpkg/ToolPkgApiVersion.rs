@@ -6,7 +6,7 @@ pub const TOOLPKG_API_VERSION_1_0_0: &str = "1.0.0";
 /// Identifies the legacy contract with chat model and runtime extensions.
 pub const TOOLPKG_API_VERSION_1_0_1: &str = "1.0.1";
 
-/// Identifies the Operit2 ToolPkg API contract.
+/// Identifies the Anima-Bot ToolPkg API contract.
 pub const TOOLPKG_API_VERSION_2_0_0: &str = "2.0.0";
 
 /// Identifies the ToolPkg contract with awaitable Compose WebView commands.
@@ -120,7 +120,7 @@ mod tests {
 
     /// Verifies both API families use an explicit supported contract set.
     #[test]
-    fn supports_operit2_toolpkg_api_version() {
+    fn supports_animabot_toolpkg_api_version() {
         assert_eq!(
             requireSupportedToolPkgApiVersion("2.0.0")
                 .unwrap()

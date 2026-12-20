@@ -19,13 +19,13 @@ function embedded(path) {
 function runtime(version) {
   const context = vm.createContext({
     version,
-    __operitCurrentCallId: 'test-call',
+    __animabotCurrentCallId: 'test-call',
     /** Returns the contract of the active call rather than the initial engine state. */
-    __operitGetCallState() {
-      return { params: { __operit_toolpkg_api_version: context.version } };
+    __animabotGetCallState() {
+      return { params: { __animabot_toolpkg_api_version: context.version } };
     },
     /** Publishes production runtime globals in this isolated context. */
-    __operitExpose(name, value) { context[name] = value; },
+    __animabotExpose(name, value) { context[name] = value; },
   });
   vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgApiRuntimeScript.rs'), context);
   return context;
@@ -35,8 +35,8 @@ function runtime(version) {
 test('between and since share one implementation without spanning another major family', () => {
   const context = runtime('1.0.1');
   vm.runInContext(`
-    var Api = __operitToolPkgApi.namespace('Test', {
-      call: __operitToolPkgApi.method()
+    var Api = __animabotToolPkgApi.namespace('Test', {
+      call: __animabotToolPkgApi.method()
         .between('1.0.1', '2.0.0')
         .since('2.0.0')
         /** Preserves arguments and the receiver across compatibility dispatch. */
@@ -59,8 +59,8 @@ test('between and since share one implementation without spanning another major 
 test('families can evolve with distinct adapters and explicit range boundaries', () => {
   const context = runtime('1.0.0');
   vm.runInContext(`
-    var Api = __operitToolPkgApi.namespace('Test', {
-      call: __operitToolPkgApi.method()
+    var Api = __animabotToolPkgApi.namespace('Test', {
+      call: __animabotToolPkgApi.method()
         .between('1.0.0', '1.0.1', function() { return 'v100'; })
         .between('1.0.1', '2.0.0', function() { return 'v101'; })
         .since('2.0.0', function() { return 'v2'; })
@@ -76,16 +76,16 @@ test('families can evolve with distinct adapters and explicit range boundaries',
 test('invalid dispatch declarations and unmatched versions are rejected', () => {
   const context = runtime('1.5.0');
   for (const expression of [
-    "__operitToolPkgApi.method().between('1.0.0', '2.0.0').build('Test.call')",
-    "__operitToolPkgApi.method().implement(function() {})",
-    "__operitToolPkgApi.method().since('1.0.0', 7)",
-    "__operitToolPkgApi.method().between('2.0.0', '1.0.0', function() {}).build('Test.call')",
-    "__operitToolPkgApi.method().between('1.0.0', '2.0.0', function() {}).between('1.5.0', '2.0.0', function() {}).build('Test.call')",
+    "__animabotToolPkgApi.method().between('1.0.0', '2.0.0').build('Test.call')",
+    "__animabotToolPkgApi.method().implement(function() {})",
+    "__animabotToolPkgApi.method().since('1.0.0', 7)",
+    "__animabotToolPkgApi.method().between('2.0.0', '1.0.0', function() {}).build('Test.call')",
+    "__animabotToolPkgApi.method().between('1.0.0', '2.0.0', function() {}).between('1.5.0', '2.0.0', function() {}).build('Test.call')",
   ]) {
     assert.throws(() => vm.runInContext(expression, context));
   }
   vm.runInContext(`
-    var call = __operitToolPkgApi.method()
+    var call = __animabotToolPkgApi.method()
       .between('1.0.0', '1.1.0', function() {})
       .since('2.0.0', function() {})
       .build('Test.call');
@@ -100,7 +100,7 @@ test('implementation errors and promise identity pass through unchanged', () => 
     var failure = new Error('adapter failed');
     var calls = 0;
     var result = Promise.resolve('ok');
-    var call = __operitToolPkgApi.method()
+    var call = __animabotToolPkgApi.method()
       .between('1.0.1', '2.0.0', function() { calls++; throw failure; })
       .since('2.0.0', function() { calls++; return result; })
       .build('Test.call');
@@ -118,7 +118,7 @@ test('namespaced registrations use current payloads and retain 1.0.1 gates', () 
     for (const version of ['1.0.0', '1.0.1', '2.0.0']) {
       const context = runtime(version);
       vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgRegistrationBridge.rs')
-        .replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', registrationOnly), context);
+        .replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', registrationOnly), context);
       vm.runInContext(`
         /** Handles a legacy message hook in the fixture module. */
         function onMessage() {}
@@ -127,14 +127,14 @@ test('namespaced registrations use current payloads and retain 1.0.1 gates', () 
         /** Handles a legacy message menu action in the fixture module. */
         function onMenu() {}
         /** Exposes durable callbacks using the production module-export protocol. */
-        globalThis.__operitGetActiveModuleExports = function() {
+        globalThis.__animabotGetActiveModuleExports = function() {
           return { onMessage: onMessage, onRuntime: onRuntime, onMenu: onMenu };
         };
         ToolPkg.registerChatMessageHook({ id: 'message', function: onMessage });
         ToolPkg.registerUiRoute({ id: 'screen', screen: 'ui/main.js', runtime: 'compose_dsl' });
       `, context);
-      assert.equal(context.__operitToolPkgRegistrationCapture.chatMessageHooks.length, 1);
-      assert.equal(context.__operitToolPkgRegistrationCapture.uiRoutes.length, 1);
+      assert.equal(context.__animabotToolPkgRegistrationCapture.chatMessageHooks.length, 1);
+      assert.equal(context.__animabotToolPkgRegistrationCapture.uiRoutes.length, 1);
       const registration = `
         ToolPkg.registerChatRuntimeHook({ id: 'runtime', function: onRuntime });
         ToolPkg.registerChatMessageMenuItem({
@@ -143,16 +143,16 @@ test('namespaced registrations use current payloads and retain 1.0.1 gates', () 
       `;
       if (version === '1.0.0') {
         assert.throws(() => vm.runInContext(registration, context), /requires/);
-        assert.equal(context.__operitToolPkgRegistrationCapture.chatRuntimeHooks.length, 0);
+        assert.equal(context.__animabotToolPkgRegistrationCapture.chatRuntimeHooks.length, 0);
         continue;
       }
       vm.runInContext(registration, context);
-      const capture = context.__operitToolPkgRegistrationCapture;
+      const capture = context.__animabotToolPkgRegistrationCapture;
       assert.equal(JSON.parse(capture.chatRuntimeHooks[0]).function, 'onRuntime');
       assert.deepEqual(JSON.parse(capture.chatMessageMenuItems[0]), {
         id: 'menu', function: 'onMenu', dialog: { screen: 'ui/dialog.js' },
       });
-      assert.equal(context.__operitToolPkgApi.currentVersion(), version);
+      assert.equal(context.__animabotToolPkgApi.currentVersion(), version);
     }
   }
 });
@@ -162,7 +162,7 @@ test('registration bridge exposes no standalone global registration aliases', ()
   for (const registrationOnly of ['true', 'false']) {
     const context = runtime('2.0.0');
     vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgRegistrationBridge.rs')
-      .replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', registrationOnly), context);
+      .replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', registrationOnly), context);
     const methods = Object.keys(context.ToolPkg).filter(name => /^register[A-Z]/.test(name));
     assert.ok(methods.length >= 28);
     for (const method of methods) {
@@ -195,7 +195,7 @@ test('generated chat model bindings declare disjoint legacy and current API rang
     ['1.0.1', 'Some("2.0.0")'], ['2.0.0', 'None'],
   ]);
   const context = runtime('1.0.0');
-  const builder = context.__operitToolPkgApi.method();
+  const builder = context.__animabotToolPkgApi.method();
   /** Stands in for the shared generated tool invocation without executing a model request. */
   const invoke = options => options;
   for (const match of variants) {
@@ -215,7 +215,7 @@ test('generated chat model bindings declare disjoint legacy and current API rang
 test('successive since declarations remain independent across major families', () => {
   const context = runtime('1.0.0');
   vm.runInContext(`
-    var call = __operitToolPkgApi.method()
+    var call = __animabotToolPkgApi.method()
       .since('1.0.0', function() { return 'v100'; })
       .since('1.0.1', function() { return 'v101'; })
       .since('2.0.0', function() { return 'v200'; })

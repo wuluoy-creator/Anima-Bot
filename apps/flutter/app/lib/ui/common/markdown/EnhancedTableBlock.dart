@@ -5,9 +5,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import '../../theme/OperitTheme.dart';
+import '../../theme/AnimaBotTheme.dart';
 import '../interactions/MessagePressShield.dart';
 import 'MarkdownInlineSpannable.dart';
 import 'MarkdownNodeGrouper.dart';
@@ -102,7 +102,7 @@ class _EnhancedTableBlockState extends State<EnhancedTableBlock> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final transparentSurface =
-        OperitTheme.of(
+        AnimaBotTheme.of(
           context,
         ).themePreferenceSnapshot.surfaceStyleFor(ThemeSurfaceRegion.card) !=
         ThemeSurfaceStyle.normal;
@@ -127,7 +127,7 @@ class _EnhancedTableBlockState extends State<EnhancedTableBlock> {
       height: tableLineHeight,
     );
     final headerTextStyle = bodyTextStyle?.copyWith(
-      fontWeight: OperitFontWeight.bold,
+      fontWeight: AnimaBotFontWeight.bold,
     );
     final maxColumns = rows.fold<int>(
       0,

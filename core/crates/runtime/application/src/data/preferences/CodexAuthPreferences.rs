@@ -1,7 +1,7 @@
-use operit_host_api::RuntimeStorageHost;
-use operit_providers::chat::llmprovider::CodexOAuth::CodexOAuthTokens;
-use operit_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeSecretStore, Preferences, PreferencesDataStoreError};
-use operit_util::OperitPaths;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_providers::chat::llmprovider::CodexOAuth::CodexOAuthTokens;
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeSecretStore, Preferences, PreferencesDataStoreError};
+use animabot_util::AnimaBotPaths;
 
 /// Stores the ChatGPT Codex OAuth session for one Core node.
 pub struct CodexAuthPreferences {
@@ -23,7 +23,7 @@ impl CodexAuthPreferences {
 
     /// Opens the Codex-owned encrypted preference store for one runtime storage host.
     pub(crate) fn store(storage: std::sync::Arc<dyn RuntimeStorageHost>) -> CoreNodeSecretStore {
-        CoreNodeSecretStore::newWithStorage(storage, OperitPaths::CODEX_AUTH_PREFERENCES_PATH)
+        CoreNodeSecretStore::newWithStorage(storage, AnimaBotPaths::CODEX_AUTH_PREFERENCES_PATH)
             .withSchema(2, |version, preferences| match version {
                 0 => Ok(()),
                 1 => {
@@ -39,7 +39,7 @@ impl CodexAuthPreferences {
     }
 
     /// Replaces the saved Codex OAuth session.
-    #[operit_route_macros::operit_core_internal]
+    #[animabot_route_macros::animabot_core_internal]
     pub fn save(&self, tokens: &CodexOAuthTokens) -> Result<(), String> {
         let encoded = serde_json::to_value(tokens).map_err(|error| error.to_string())?;
         self.dataStore
@@ -50,7 +50,7 @@ impl CodexAuthPreferences {
     }
 
     /// Returns the saved Codex OAuth session.
-    #[operit_route_macros::operit_core_internal]
+    #[animabot_route_macros::animabot_core_internal]
     pub fn load(&self) -> Result<Option<CodexOAuthTokens>, String> {
         let preferences = self
             .dataStore

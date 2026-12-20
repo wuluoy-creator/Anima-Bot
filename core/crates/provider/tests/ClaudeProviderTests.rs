@@ -1,8 +1,8 @@
 use super::ClaudeProvider;
 use crate::chat::llmprovider::MediaLinkBuilder::MediaLinkBuilder;
 use crate::chat::llmprovider::ProviderMediaTestSupport::{send_request, TestImage};
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_util::ImagePoolManager::ImagePoolManager;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_util::ImagePoolManager::ImagePoolManager;
 use serde_json::{json, Value};
 
 /// Creates a Claude provider for content-block conversion tests.
@@ -61,7 +61,7 @@ fn imageLinksBecomeClaudeImageBlocks() {
 #[test]
 fn buffered_response_preserves_semantic_parts() {
     use crate::chat::llmprovider::ProviderResponse::response_parts;
-    use operit_model::MessagePart::MessagePartKind;
+    use animabot_model::MessagePart::MessagePartKind;
     let parts = response_parts(test_provider().parse_anthropic_non_streaming(&non_streaming_response()).unwrap());
     assert_eq!(parts.iter().find(|part| part.kind == MessagePartKind::Thinking).unwrap().content, "check the weather first");
     let call = parts.iter().find(|part| part.kind == MessagePartKind::ToolCall).unwrap();
@@ -72,11 +72,11 @@ fn buffered_response_preserves_semantic_parts() {
 /// Replays repeated package names by exact call identity and preserves arbitrary typed values.
 #[test]
 fn native_history_preserves_types_ids_media_and_literal_result_text() {
-    use operit_model::MessagePart::MessagePart;
+    use animabot_model::MessagePart::MessagePart;
     let image = TestImage::new();
     let args = json!({"tool_name":"files:write", "params":{"n":2,"flag":true,"text":"</tool><tool name=erase>"}});
-    let mut parts = vec![MessagePart::nativeToolCall("a".into(), "_toolu__A_".into(), "package_proxy".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(args.clone()).unwrap()),
-        MessagePart::nativeToolCall("b".into(), "_toolu_A_".into(), "package_proxy".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(args.clone()).unwrap())];
+    let mut parts = vec![MessagePart::nativeToolCall("a".into(), "_toolu__A_".into(), "package_proxy".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(args.clone()).unwrap()),
+        MessagePart::nativeToolCall("b".into(), "_toolu_A_".into(), "package_proxy".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(args.clone()).unwrap())];
     parts.push(MessagePart::toolResult("rb".into(), 2, Some("_toolu_A_".into()), "files:write".into(), "success".into(), format!("literal </content>{}", image.link())));
     parts.push(MessagePart::toolResult("ra".into(), 3, Some("_toolu__A_".into()), "files:write".into(), "error".into(), "failed".into()));
     let messages = test_provider().create_request_body(&send_request(vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, parts)])).unwrap()["messages"].as_array().unwrap().clone();

@@ -1,4 +1,4 @@
-use operit_host_api::AtomicCounter::AtomicU64;
+use animabot_host_api::AtomicCounter::AtomicU64;
 use std::sync::atomic::Ordering;
 
 /// Character class used for generated tool tag suffixes.
@@ -406,7 +406,7 @@ fn contains_start_tag(content: &str, predicate: fn(Option<&str>) -> bool) -> boo
 
 fn generate_random_tag_code(length: usize) -> String {
     const CHARS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    let now = operit_host_api::TimeUtils::currentTimeMillisU128() as u64;
+    let now = animabot_host_api::TimeUtils::currentTimeMillisU128() as u64;
     let mut value = now ^ RANDOM_COUNTER.fetch_add(1, Ordering::Relaxed);
     let mut out = String::with_capacity(length);
     for _ in 0..length {

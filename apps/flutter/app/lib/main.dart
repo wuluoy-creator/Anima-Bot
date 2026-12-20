@@ -6,13 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:desktop_widgets/desktop_widgets.dart';
 import 'package:floating_windows/floating_windows.dart';
 import 'package:fvp/fvp.dart' as fvp;
-import 'package:operit_keep_alive/operit_keep_alive.dart';
-import 'package:operit_ui/operit_ui.dart'
-    show prepareLiquidGlass, OperitDesignCaptureScope;
+import 'package:animabot_keep_alive/animabot_keep_alive.dart';
+import 'package:animabot_ui/animabot_ui.dart'
+    show prepareLiquidGlass, AnimaBotDesignCaptureScope;
 
 import 'core/application/CoreApplicationService.dart';
 import 'core/application/WorkActivityPresentationService.dart';
-import 'core/application/OperitBuildIdentity.dart';
+import 'core/application/AnimaBotBuildIdentity.dart';
 import 'core/bridge/PlatformCoreProxy.dart';
 import 'ui/rescue/DataRescueApp.dart';
 import 'core/errors/UnhandledErrorReporter.dart';
@@ -20,12 +20,12 @@ import 'core/logging/ClientLogger.dart';
 import 'core/notifications/NotificationActivationService.dart';
 import 'core/host/IncomingAttachmentService.dart';
 import 'core/runtime/RuntimeBootstrapManager.dart';
-import 'ui/main/OperitApp.dart';
+import 'ui/main/AnimaBotApp.dart';
 import 'ui/window/DetachedChatWindowApp.dart';
 import 'ui/window/DesktopWidgetWindowApp.dart';
 import 'ui/window/FloatingWindowApp.dart';
-import 'ui/window/OperitWindowArguments.dart';
-import 'ui/window/OperitWindowPlatform.dart';
+import 'ui/window/AnimaBotWindowArguments.dart';
+import 'ui/window/AnimaBotWindowPlatform.dart';
 
 const String _appStartupLogTag = 'AppStartup';
 
@@ -49,8 +49,8 @@ void main(List<String> arguments) async {
         hostRequested: launch['rescue'] == true,
       )) {
         runApp(
-          OperitDesignCaptureScope(
-            name: 'Operit Data Rescue',
+          AnimaBotDesignCaptureScope(
+            name: 'Anima-Bot Data Rescue',
             child: DataRescueApp(
               canStopNormalProcess: launch['canStopNormalProcess'] == true,
               canManageFiles: launch['canManageFiles'] == true,
@@ -130,14 +130,14 @@ void main(List<String> arguments) async {
             arguments: arguments,
             widgetBuilder: (launch) {
               applicationStarted = true;
-              return OperitDesignCaptureScope(
-                name: 'Operit Desktop Widget',
+              return AnimaBotDesignCaptureScope(
+                name: 'Anima-Bot Desktop Widget',
                 child: DesktopWidgetWindowApp(launch: launch),
               );
             },
             application: () async {
               final windowStopwatch = Stopwatch()..start();
-              final windowArguments = await readOperitWindowArguments();
+              final windowArguments = await readAnimaBotWindowArguments();
               ClientLogger.v(
                 'window arguments read type=${windowArguments.runtimeType} elapsedMs=${windowStopwatch.elapsedMilliseconds}',
                 tag: _appStartupLogTag,
@@ -151,10 +151,10 @@ void main(List<String> arguments) async {
                     SystemUiMode.edgeToEdge,
                   );
                   if (!clientOnly) {
-                    await OperitKeepAlive.instance.initialize(
+                    await AnimaBotKeepAlive.instance.initialize(
                       KeepAliveOptions(
-                        applicationName: operitAppDisplayName,
-                        androidServiceClassName: 'app.operit.OperitCoreService',
+                        applicationName: animabotAppDisplayName,
+                        androidServiceClassName: 'com.animabot.AnimaBotCoreService',
                         menuLabels: WorkActivityPresentationService.trayLabels,
                       ),
                     );
@@ -200,8 +200,8 @@ void main(List<String> arguments) async {
         );
         if (!applicationStarted) {
           runApp(
-            const OperitDesignCaptureScope(
-              name: 'Operit Startup Error',
+            const AnimaBotDesignCaptureScope(
+              name: 'Anima-Bot Startup Error',
               child: StartupErrorApplication(),
             ),
           );
@@ -217,7 +217,7 @@ bool _startsDetachedChatWindow(List<String> arguments) {
     return false;
   }
   try {
-    return OperitWindowArguments.parse(arguments[2])
+    return AnimaBotWindowArguments.parse(arguments[2])
         is DetachedChatWindowArguments;
   } catch (_) {
     return false;
@@ -234,7 +234,7 @@ void _runMainWindow() {
   runApp(
     FloatingWindowsHost(
       windowBuilder: (launch) => FloatingWindowApp(launch: launch),
-      child: const OperitDesignCaptureScope(child: OperitApp()),
+      child: const AnimaBotDesignCaptureScope(child: AnimaBotApp()),
     ),
   );
 }
@@ -247,8 +247,8 @@ void _runDetachedChatWindow(DetachedChatWindowArguments arguments) {
     verboseLevel: VerboseLevel.level1,
   );
   runApp(
-    OperitDesignCaptureScope(
-      name: 'Operit Detached Chat',
+    AnimaBotDesignCaptureScope(
+      name: 'Anima-Bot Detached Chat',
       child: DetachedChatWindowApp(arguments: arguments),
     ),
   );

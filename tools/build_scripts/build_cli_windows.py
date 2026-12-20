@@ -7,7 +7,7 @@ from cli_common import CLI_ARCH_CHOICES, build_cli_platform
 
 # Parses command-line options for the Windows CLI build.
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build Operit2 CLI for Windows.")
+    parser = argparse.ArgumentParser(description="Build Anima-Bot CLI for Windows.")
     parser.add_argument("--arches", default="host", choices=CLI_ARCH_CHOICES)
     return parser.parse_args()
 

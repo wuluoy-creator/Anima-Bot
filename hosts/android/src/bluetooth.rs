@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     BluetoothBleCharacteristicAddress, BluetoothBleConnectRequest, BluetoothBleNotificationData,
     BluetoothBleServicesData, BluetoothBleSubscribeRequest, BluetoothBleWriteAndReadRequest,
     BluetoothBleWriteRequest, BluetoothBondedDevicesData, BluetoothClassicAcceptRequest,
@@ -11,7 +11,7 @@ use operit_host_api::{
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 
-pub type AndroidBluetoothController = Arc<dyn for<'a> Fn(&'a str, Value) -> operit_host_api::HostOperationFuture<'a, Value> + Send + Sync>;
+pub type AndroidBluetoothController = Arc<dyn for<'a> Fn(&'a str, Value) -> animabot_host_api::HostOperationFuture<'a, Value> + Send + Sync>;
 
 #[derive(Clone)]
 pub struct AndroidBluetoothHost {
@@ -40,7 +40,7 @@ impl AndroidBluetoothHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl BluetoothHost for AndroidBluetoothHost {
     /// Declares whether this Host implements inbound classic Bluetooth sessions.
     fn supportsClassicListening(&self) -> bool { true }

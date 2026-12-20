@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserSurface.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserSurfaceRegistry.dart';
-import 'package:operit2/ui/common/components/RetainedPage.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserSurface.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserSurfaceRegistry.dart';
+import 'package:animabot/ui/common/components/RetainedPage.dart';
 
 void main() {
   testWidgets(

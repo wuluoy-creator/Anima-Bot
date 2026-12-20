@@ -19,7 +19,7 @@ test('Russian character labels preserve the complete English placeholder sets', 
 });
 
 test('only the unchanged shipped caption is translated; no user text is rewritten', () => {
-  assert.equal(cardDescription('Operit', '系统默认的角色卡配置', 'ru'), 'Стандартная карточка персонажа Operit');
-  assert.equal(cardDescription('Operit', '我的描述', 'ru'), '我的描述');
+  assert.equal(cardDescription('Anima-Bot', '系统默认的角色卡配置', 'ru'), 'Стандартная карточка персонажа Anima-Bot');
+  assert.equal(cardDescription('Anima-Bot', '我的描述', 'ru'), '我的描述');
   assert.equal(cardDescription('自定义', '系统默认的角色卡配置', 'ru'), '系统默认的角色卡配置');
 });

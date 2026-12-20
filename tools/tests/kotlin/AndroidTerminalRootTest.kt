@@ -1,4 +1,4 @@
-package app.operit.core.tools.system
+package com.animabot.core.tools.system
 
 /** Supplies exact executable and UID results without launching a Root manager. */
 private class TerminalRootBackend : AndroidRootCommandBackend {

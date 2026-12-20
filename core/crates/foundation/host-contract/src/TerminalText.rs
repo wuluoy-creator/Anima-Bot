@@ -95,8 +95,8 @@ pub fn scanPtyOutput(
             index += 4;
             continue;
         }
-        if data[index..].starts_with(b"\x1b]133;OperitPrompt=") {
-            let payloadStart = index + b"\x1b]133;OperitPrompt=".len();
+        if data[index..].starts_with(b"\x1b]133;AnimaBotPrompt=") {
+            let payloadStart = index + b"\x1b]133;AnimaBotPrompt=".len();
             if let Some(relativeEnd) = data[payloadStart..].iter().position(|value| *value == 7) {
                 index = payloadStart + relativeEnd + 1;
                 continue;
@@ -137,7 +137,7 @@ pub fn scanPtyOutput(
 
 /// Removes complete shell protocol markers while preserving partial terminal frames.
 pub fn stripPtyPromptMarkers(raw: &[u8]) -> Vec<u8> {
-    const PREFIX: &[u8] = b"\x1b]133;OperitPrompt=";
+    const PREFIX: &[u8] = b"\x1b]133;AnimaBotPrompt=";
     let mut output = Vec::with_capacity(raw.len());
     let mut index = 0usize;
     while index < raw.len() {

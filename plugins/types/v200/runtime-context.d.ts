@@ -60,7 +60,7 @@ interface RuntimeContextApi {
     ): Promise<TResult>;
 }
 
-/** Runtime context helper API exposed by the Operit runtime. */
+/** Runtime context helper API exposed by the Anima-Bot runtime. */
 declare const RuntimeContext: RuntimeContextApi;
 
 /**

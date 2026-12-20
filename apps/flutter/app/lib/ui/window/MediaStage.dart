@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
@@ -6,14 +6,14 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show ResolvedThemeImage;
+import 'package:animabot_ui/animabot_ui.dart' show ResolvedThemeImage;
 
 import '../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../core/host/RuntimeWindowCamera.dart';
 import '../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../data/preferences/UserPreferencesManager.dart';
 import '../features/packages/screens/ComposeDslImageSource.dart';
-import '../theme/OperitThemeAssets.dart';
+import '../theme/AnimaBotThemeAssets.dart';
 import 'MediaParticipantGrid.dart';
 
 export 'MediaParticipantGrid.dart' show MediaStageParticipant;
@@ -394,7 +394,7 @@ class _MediaStageState extends State<MediaStage> {
                     if (avatar == null)
                       Center(
                         child: Text(
-                          (title?.isNotEmpty == true ? title! : 'Operit')
+                          (title?.isNotEmpty == true ? title! : 'Anima-Bot')
                               .characters
                               .first,
                           style: TextStyle(

@@ -1,12 +1,12 @@
-// GENERATED FILE. Source: operit-proxy-scan.
+// GENERATED FILE. Source: animabot-proxy-scan.
 
 import 'client.dart';
 import 'models.dart';
 
 /// Generated client for Core object `application`.
-final class OperitApplicationClient {
-  const OperitApplicationClient(this._client);
-  final OperitPluginSdkClient _client;
+final class AnimaBotApplicationClient {
+  const AnimaBotApplicationClient(this._client);
+  final AnimaBotPluginSdkClient _client;
   /// Watches `pluginLoadingProgressFlow` through the Core Link route.
   Stream<PluginLoadingProgress> pluginLoadingProgressFlow() => _client.watchTyped<PluginLoadingProgress>("core/application", 'pluginLoadingProgressFlow', <String, Object?>{}, (value) => PluginLoadingProgress.fromMessagePackValue(value as Map<String, Object?>));
   /// Calls `getExtensionCatalogSnapshot` through the Core Link route.
@@ -14,9 +14,9 @@ final class OperitApplicationClient {
 }
 
 /// Generated client for Core object `application.packageManager`.
-final class OperitApplicationPackageManagerClient {
-  const OperitApplicationPackageManagerClient(this._client);
-  final OperitPluginSdkClient _client;
+final class AnimaBotApplicationPackageManagerClient {
+  const AnimaBotApplicationPackageManagerClient(this._client);
+  final AnimaBotPluginSdkClient _client;
   /// Calls `activatePackage` through the Core Link route.
   Future<bool> activatePackage({required String packageName}) async { return await _client.callTyped<bool>("core/application.packageManager", 'activatePackage', <String, Object?>{'packageName': packageName}, (value) => value as bool); }
   /// Calls `isPackageActivated` through the Core Link route.

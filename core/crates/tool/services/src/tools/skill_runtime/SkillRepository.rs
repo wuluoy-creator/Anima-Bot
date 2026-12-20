@@ -1,4 +1,4 @@
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -6,9 +6,9 @@ use std::sync::Arc;
 use crate::runtime_support::ToolRuntimeSupport;
 use crate::tools::skill::SkillManager::{BundledExternalSkillCandidate, SkillManager};
 use crate::tools::skill::SkillPackage::SkillPackage;
-use operit_host_api::HostManager::defaultHttpHost;
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{HttpRequestData};
+use animabot_host_api::HostManager::defaultHttpHost;
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{HttpRequestData};
 use url::Url;
 
 pub struct SkillRepository {
@@ -87,7 +87,7 @@ impl SkillRepository {
 
     /// Returns whether the installed skill differs from the bundled update source.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_internal]
+    #[animabot_route_macros::animabot_core_internal]
     pub fn bundledSkillNeedsUpdate(&self, skill: &SkillPackage) -> Result<Option<bool>, String> {
         self.skillManager
             .bundledSkillNeedsUpdate(skill, self.runtimeSupport.as_ref())
@@ -508,7 +508,7 @@ async fn getGithubDefaultBranch(owner: &str, repoName: &str) -> Option<String> {
                     "Accept".to_string(),
                     "application/vnd.github.v3+json".to_string(),
                 ),
-                ("User-Agent".to_string(), "Operit".to_string()),
+                ("User-Agent".to_string(), "Anima-Bot".to_string()),
             ],
             body: Vec::new(),
             formFields: Vec::new(),

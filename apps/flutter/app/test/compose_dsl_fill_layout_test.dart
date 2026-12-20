@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/compose_dsl/fill_layout.dart';
+import 'package:animabot/ui/features/packages/screens/compose_dsl/fill_layout.dart';
 
 /// Checks fill measurement without turning an unbounded axis into a tight one.
 void main() {

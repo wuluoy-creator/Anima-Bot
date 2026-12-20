@@ -2,7 +2,7 @@
 
 import 'package:path/path.dart' as path;
 
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
 
 /// Lists explicit file grammars instead of guessing languages from source text.
 enum CodeSyntaxLanguage {

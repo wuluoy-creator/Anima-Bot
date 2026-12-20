@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-KOTLIN = ROOT / 'apps/flutter/app/android/app/src/main/kotlin/app/operit/core/tools/system'
+KOTLIN = ROOT / 'apps/flutter/app/android/app/src/main/kotlin/com/animabot/core/tools/system'
 
 
 class AndroidRootCommandsTest(unittest.TestCase):
@@ -30,11 +30,11 @@ class AndroidRootCommandsTest(unittest.TestCase):
         sources.extend(Path(__file__).parent / 'kotlin' / name for name in (
             'AndroidRootCommandsTest.kt', 'AndroidTerminalRootTest.kt', 'HostTaskScheduler.kt',
         ))
-        with tempfile.TemporaryDirectory(prefix='operit-root-tests-') as directory:
+        with tempfile.TemporaryDirectory(prefix='animabot-root-tests-') as directory:
             jar = str(Path(directory) / 'root-tests.jar')
             subprocess.run([compiler, *map(str, sources), '-jvm-target', '17', '-include-runtime', '-d', jar], check=True, timeout=120)
             for main in ('AndroidRootCommandsTestKt', 'AndroidTerminalRootTestKt'):
-                subprocess.run([java, '-cp', jar, f'app.operit.core.tools.system.{main}'], check=True, timeout=30)
+                subprocess.run([java, '-cp', jar, f'com.animabot.core.tools.system.{main}'], check=True, timeout=30)
 
 
 if __name__ == '__main__':

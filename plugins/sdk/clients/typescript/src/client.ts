@@ -2,7 +2,7 @@ import { PluginSdkHost } from './host.js';
 import { decode, encode } from '@msgpack/msgpack';
 
 /** One Core watch event returned through Plugin SDK IPC. */
-export interface OperitPluginSdkEvent {
+export interface AnimaBotPluginSdkEvent {
   readonly requestId: string | null;
   readonly target: string;
   readonly propertyName: string;
@@ -11,13 +11,13 @@ export interface OperitPluginSdkEvent {
 }
 
 /** One caller-owned Core push stream. */
-export interface OperitPluginSdkPushSink {
+export interface AnimaBotPluginSdkPushSink {
   add(value: unknown): Promise<void>;
   close(): Promise<void>;
 }
 
 /** Concrete Node.js Plugin SDK client with its IPC carrier built in. */
-export class OperitPluginSdkClient {
+export class AnimaBotPluginSdkClient {
   private constructor(private readonly host: PluginSdkHost) {
     host.on('message', (chunk) => this.onBytes(chunk));
     host.on('failure', (error) => this.fail(error));
@@ -25,13 +25,13 @@ export class OperitPluginSdkClient {
   }
 
   private readonly pending = new Map<string, (value: unknown, error?: Error) => void>();
-  private readonly watchQueues = new Map<string, AsyncQueue<OperitPluginSdkEvent>>();
+  private readonly watchQueues = new Map<string, AsyncQueue<AnimaBotPluginSdkEvent>>();
   private closed = false;
   private nextId = 1;
 
-  /** Activates Operit using the platform host packaged with this SDK. */
-  public static async connect(nativeLibraryPath?: string): Promise<OperitPluginSdkClient> {
-    return new OperitPluginSdkClient(await PluginSdkHost.connect(nativeLibraryPath));
+  /** Activates Anima-Bot using the platform host packaged with this SDK. */
+  public static async connect(nativeLibraryPath?: string): Promise<AnimaBotPluginSdkClient> {
+    return new AnimaBotPluginSdkClient(await PluginSdkHost.connect(nativeLibraryPath));
   }
 
   /** Closes the native session and fails outstanding operations. */
@@ -52,9 +52,9 @@ export class OperitPluginSdkClient {
   }
 
   /** Watches one generated Core property. */
-  public async *watch(target: string, propertyName: string, args?: unknown): AsyncIterable<OperitPluginSdkEvent> {
+  public async *watch(target: string, propertyName: string, args?: unknown): AsyncIterable<AnimaBotPluginSdkEvent> {
     const subscriptionId = this.requestId();
-    const queue = new AsyncQueue<OperitPluginSdkEvent>();
+    const queue = new AsyncQueue<AnimaBotPluginSdkEvent>();
     this.watchQueues.set(subscriptionId, queue);
     this.send({
       type: 'WatchOpen',
@@ -77,7 +77,7 @@ export class OperitPluginSdkClient {
   }
 
   /** Opens one generated caller-owned Core input stream. */
-  public async push(target: string, methodName: string, args?: unknown): Promise<OperitPluginSdkPushSink> {
+  public async push(target: string, methodName: string, args?: unknown): Promise<AnimaBotPluginSdkPushSink> {
     const pushId = this.requestId();
     await this.request(pushId, {
       type: 'PushOpen',
@@ -151,7 +151,7 @@ export class OperitPluginSdkClient {
   private error(value: unknown): Error { return new Error(String((value as { message?: unknown })?.message ?? value)); }
 
   /** Converts one serialized Core event. */
-  private event(value: unknown): OperitPluginSdkEvent {
+  private event(value: unknown): AnimaBotPluginSdkEvent {
     const event = value as Record<string, unknown>;
     return { requestId: event.requestId as string | null, target: event.target as string, propertyName: event.propertyName as string, kind: String(event.kind), value: event.value };
   }

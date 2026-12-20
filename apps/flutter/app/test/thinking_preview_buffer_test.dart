@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/part/ThinkingPreviewBuffer.dart';
+import 'package:animabot/ui/features/chat/components/part/ThinkingPreviewBuffer.dart';
 
 void main() {
   final examples = <String>[

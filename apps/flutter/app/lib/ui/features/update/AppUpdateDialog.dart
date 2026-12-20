@@ -3,12 +3,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../core/update/AppUpdateController.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../core/update/AppUpdateModels.dart';
-import '../../common/components/OperitDialog.dart';
+import '../../common/components/AnimaBotDialog.dart';
 
 bool _dialogOpen = false;
 
@@ -86,7 +86,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       if (phase == AppUpdatePhase.unavailable) {
         return PopScope(
           canPop: false,
-          child: OperitDialogScaffold(
+          child: AnimaBotDialogScaffold(
             title: l10n.appUpdateUnavailableTitle,
             icon: const Icon(Icons.info_outline),
             maxWidth: 480,
@@ -165,7 +165,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       };
       return PopScope(
         canPop: !preparing && !installing && !validatingBase,
-        child: OperitDialogScaffold(
+        child: AnimaBotDialogScaffold(
           title: l10n.appUpdateTitle,
           icon: Icon(
             failed
@@ -253,7 +253,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               Text(
                 l10n.appUpdateAvailableVersion(release.version),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
               const SizedBox(height: 6),
@@ -301,7 +301,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       child: Text(
                         status,
                         style: const TextStyle(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -463,7 +463,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     final colors = theme.colorScheme;
     final ready = widget.controller.phase == AppUpdatePhase.ready;
     final notes = release.releaseNotes.trim();
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.appUpdateAvailableTitle,
       icon: Container(
         padding: const EdgeInsets.all(10),
@@ -508,7 +508,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           Text(
             l10n.appUpdateAvailable,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
@@ -555,7 +555,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             Text(
               l10n.appUpdateReleaseNotes,
               style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
             const SizedBox(height: 10),
@@ -665,7 +665,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       final l10n = context.l10n;
       await showDialog<void>(
         context: context,
-        builder: (pickerContext) => OperitDialogScaffold(
+        builder: (pickerContext) => AnimaBotDialogScaffold(
           title: l10n.appUpdateDownloadSource,
           maxWidth: 440,
           actions: [
@@ -742,7 +742,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   /// Shows the external-download handoff without pretending the app can track browser progress.
   Widget _buildBrowserDownload(BuildContext context) {
     final l10n = context.l10n;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.appUpdateBrowserOpened,
       icon: const Icon(Icons.open_in_new),
       maxWidth: 480,
@@ -799,7 +799,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         Text(
           version,
           style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
             color: latest ? theme.colorScheme.primary : null,
           ),
         ),

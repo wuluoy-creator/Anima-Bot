@@ -3,10 +3,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 import 'package:flutter/rendering.dart' show ScrollDirection;
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 import '../../../../../util/ChatMarkupRegex.dart';
 import '../../../../common/interactions/ChainedScrollController.dart';
@@ -469,7 +469,7 @@ class _ThinkToolsXmlGroupState extends State<_ThinkToolsXmlGroup> {
                                           : widget.textColor.withValues(
                                               alpha: 0.7,
                                             ),
-                                      fontWeight: OperitFontWeight.medium,
+                                      fontWeight: AnimaBotFontWeight.medium,
                                     ),
                               ),
                             ),

@@ -1,13 +1,13 @@
 import type { CharacterState, MemorySpace, Card } from "../model";
 import { uuid } from "../identity";
-import { operitDefaultContent } from "../default-character";
+import { animabotDefaultContent } from "../default-character";
 import { createCharacterDraft } from "../drafts";
 import { assertEmbedding } from "../memory-jobs/embeddings";
 import { assertBoolean, assertInteger, assertMemory, assertMemoryChatMessage, assertMemorySettings, MEMORY_SETTINGS_DEFAULTS, assertNumber, assertObject, assertSearchConfig, assertString, requireId } from "../validation";
 
 /** Creates an ordinary installation card with its own UUID and editable template content. */
 export function createInstalledCharacter(now: number): Card {
-  return { ...createCharacterDraft(), ...operitDefaultContent, id: uuid(), createdAt: now, updatedAt: now };
+  return { ...createCharacterDraft(), ...animabotDefaultContent, id: uuid(), createdAt: now, updatedAt: now };
 }
 /** Resolves this plugin's real owner document path without permitting identity traversal. */
 export function userDocumentPath(ownerKey: string): string { return "owners/" + encodeURIComponent(ownerKey) + "/USER.md"; }

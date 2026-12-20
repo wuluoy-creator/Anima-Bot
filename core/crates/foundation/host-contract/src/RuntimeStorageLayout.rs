@@ -90,19 +90,19 @@ pub const SECURE_ROOT_DIR_PATH: &str = "secure";
 pub const SECURE_ROOT_PATH_PREFIX: &str = "secure/";
 
 /// Public VFS namespaces and the storage trees replicated between peers.
-pub const VFS_WORKSPACE_ROOT: &str = "/operitapp/workspaces";
-pub const VFS_OUTPUT_ROOT: &str = "/operitapp/outputs";
-pub const VFS_RUNTIME_ROOT: &str = "/operitapp/data";
+pub const VFS_WORKSPACE_ROOT: &str = "/animabot/workspaces";
+pub const VFS_OUTPUT_ROOT: &str = "/animabot/outputs";
+pub const VFS_RUNTIME_ROOT: &str = "/animabot/data";
 /// Owns persistent local project files separately from replicated workspace bodies.
 pub const LOCAL_WORKSPACES: RuntimeStoragePathDefinition = RuntimeStoragePathDefinition::tree(
     "runtime/data/local_workspaces", RuntimeStorageOwnership::CoreNode,
 );
 pub const LOCAL_WORKSPACES_DIR_PATH: &str = LOCAL_WORKSPACES.path;
-pub const VFS_LOCAL_WORKSPACES_ROOT: &str = "/operitapp/data/data/local_workspaces";
+pub const VFS_LOCAL_WORKSPACES_ROOT: &str = "/animabot/data/data/local_workspaces";
 pub const MANAGED_FILE_ROOTS: [(&str, &str); 3] = [
     (VFS_WORKSPACE_ROOT, WORKSPACE_DIR_PATH),
     (VFS_OUTPUT_ROOT, RUNTIME_CHAT_OUTPUTS_DIR_PATH),
-    ("/operitapp/data/data/chat_attachments", LEGACY_CHAT_ATTACHMENTS_DIR_PATH),
+    ("/animabot/data/data/chat_attachments", LEGACY_CHAT_ATTACHMENTS_DIR_PATH),
 ];
 
 pub const RUNTIME_CONFIG_DIR_PATH: &str = "runtime/config";
@@ -398,19 +398,19 @@ pub const RUNTIME_TOOLPKG_RESOURCE_EXPORTS_DIR_PATH: &str =
     "runtime/cache/toolpkg_resource_exports";
 pub const RUNTIME_TOOLPKG_RESOURCE_EXPORTS_INTERNAL_DIR_PATH: &str =
     "runtime/cache/toolpkg_resource_exports/internal";
-pub const RUNTIME_IMPORTED_OPERIT1_FILES: RuntimeStoragePathDefinition =
+pub const RUNTIME_IMPORTED_LEGACY_V1_FILES: RuntimeStoragePathDefinition =
     RuntimeStoragePathDefinition::tree(
-        "runtime/imported/operit1/files",
+        "runtime/imported/legacy_v1/files",
         RuntimeStorageOwnership::Space,
     );
-pub const RUNTIME_IMPORTED_OPERIT1_FILES_DIR_PATH: &str = RUNTIME_IMPORTED_OPERIT1_FILES.path;
-pub const RUNTIME_IMPORTED_OPERIT1_EXTERNAL_FILES: RuntimeStoragePathDefinition =
+pub const RUNTIME_IMPORTED_LEGACY_V1_FILES_DIR_PATH: &str = RUNTIME_IMPORTED_LEGACY_V1_FILES.path;
+pub const RUNTIME_IMPORTED_LEGACY_V1_EXTERNAL_FILES: RuntimeStoragePathDefinition =
     RuntimeStoragePathDefinition::tree(
-        "runtime/imported/operit1/external_files",
+        "runtime/imported/legacy_v1/external_files",
         RuntimeStorageOwnership::Space,
     );
-pub const RUNTIME_IMPORTED_OPERIT1_EXTERNAL_FILES_DIR_PATH: &str =
-    RUNTIME_IMPORTED_OPERIT1_EXTERNAL_FILES.path;
+pub const RUNTIME_IMPORTED_LEGACY_V1_EXTERNAL_FILES_DIR_PATH: &str =
+    RUNTIME_IMPORTED_LEGACY_V1_EXTERNAL_FILES.path;
 pub const RUNTIME_WEBSESSION_USERSCRIPTS_STATE: RuntimeStoragePathDefinition =
     RuntimeStoragePathDefinition::exact(
         "runtime/websession/userscripts/userscripts.json",
@@ -447,7 +447,7 @@ pub const RUNTIME_WEBSESSION_BROWSER_DOWNLOAD_FILES_DIR_PATH: &str =
     RUNTIME_WEBSESSION_BROWSER_DOWNLOAD_FILES.path;
 
 pub const EXPORTS_DIR_PATH: &str = "runtime/exports";
-pub const OPERIT_LOG_PATH: &str = "runtime/logs/operit.log";
+pub const ANIMABOT_LOG_PATH: &str = "runtime/logs/animabot.log";
 pub const TOOLPKG_LOG_PATH: &str = "runtime/logs/toolpkg.log";
 
 pub const USER_PREFERENCES_PATH: &str =
@@ -531,7 +531,7 @@ pub const PERSONA_CARD_CHAT_HISTORY_PREFERENCES_PATH: &str =
 pub const RUNTIME_STATE_DIR_PATH: &str = "runtime/state";
 pub const CURRENT_CHAT_ID_PREFERENCES_PATH: &str = "runtime/state/current_chat_id.preferences.json";
 pub const RUNTIME_DATABASE_DIR_PATH: &str = "runtime/data/database";
-pub const SQLITE_DATABASE_PATH: &str = "runtime/data/database/operit2.sqlite";
+pub const SQLITE_DATABASE_PATH: &str = "runtime/data/database/animabot.sqlite";
 
 /// Internal storage trees that general file tools must never mutate.
 pub const FILE_TOOL_PROTECTED_DIR_PATHS: &[&str] = &[
@@ -546,17 +546,17 @@ pub const FILE_TOOL_PROTECTED_DIR_PATHS: &[&str] = &[
 pub const MCP_CONFIG_PATH: &str = "runtime/extensions/device/mcp/mcp_config.json";
 pub const MCP_SERVER_STATUS_PATH: &str = "runtime/extensions/device/mcp/server_status.json";
 /// Active import databases must never be evicted by the file cache.
-pub const OPERIT1_STAGING: RuntimeStoragePathDefinition = RuntimeStoragePathDefinition::tree(
-    "runtime/temp/operit1_import", RuntimeStorageOwnership::Ephemeral,
+pub const LEGACY_V1_STAGING: RuntimeStoragePathDefinition = RuntimeStoragePathDefinition::tree(
+    "runtime/temp/legacy_v1_import", RuntimeStorageOwnership::Ephemeral,
 );
-pub const OPERIT1_SNAPSHOT_SQLITE_INSPECTION_PATH: &str =
-    "runtime/temp/operit1_import/operit1_snapshot_import.sqlite";
-pub const OPERIT1_SNAPSHOT_SQLITE_INSPECTION_WAL_PATH: &str =
-    "runtime/temp/operit1_import/operit1_snapshot_import.sqlite-wal";
-pub const OPERIT1_SNAPSHOT_SQLITE_INSPECTION_SHM_PATH: &str =
-    "runtime/temp/operit1_import/operit1_snapshot_import.sqlite-shm";
-pub const OPERIT1_SNAPSHOT_OBJECTBOX_IMPORT_PATH: &str =
-    "runtime/temp/operit1_import/operit1_snapshot_objectbox.mdb";
+pub const LEGACY_V1_SNAPSHOT_SQLITE_INSPECTION_PATH: &str =
+    "runtime/temp/legacy_v1_import/legacy_v1_snapshot_import.sqlite";
+pub const LEGACY_V1_SNAPSHOT_SQLITE_INSPECTION_WAL_PATH: &str =
+    "runtime/temp/legacy_v1_import/legacy_v1_snapshot_import.sqlite-wal";
+pub const LEGACY_V1_SNAPSHOT_SQLITE_INSPECTION_SHM_PATH: &str =
+    "runtime/temp/legacy_v1_import/legacy_v1_snapshot_import.sqlite-shm";
+pub const LEGACY_V1_SNAPSHOT_OBJECTBOX_IMPORT_PATH: &str =
+    "runtime/temp/legacy_v1_import/legacy_v1_snapshot_objectbox.mdb";
 
 /// Lists every runtime file path whose data ownership is explicitly declared.
 pub const RUNTIME_STORAGE_PATH_DEFINITIONS: &[RuntimeStoragePathDefinition] = &[
@@ -619,7 +619,7 @@ pub const RUNTIME_STORAGE_PATH_DEFINITIONS: &[RuntimeStoragePathDefinition] = &[
     EXTENSIONS_PLUGIN_CONFIGS,
     EXTENSIONS_PLUGIN_DATA,
     RUNTIME_CLEAN_ON_EXIT,
-    OPERIT1_STAGING,
+    LEGACY_V1_STAGING,
     FILE_CACHE_LIMIT,
     RUNTIME_APPLICATION_UPDATES,
     RUNTIME_APPLICATION_UPDATE_BASES,
@@ -629,8 +629,8 @@ pub const RUNTIME_STORAGE_PATH_DEFINITIONS: &[RuntimeStoragePathDefinition] = &[
     RuntimeStoragePathDefinition::tree(RUNTIME_CHAT_OUTPUTS_DIR_PATH, RuntimeStorageOwnership::Space),
     RuntimeStoragePathDefinition::tree(RUNTIME_CHAT_OUTPUT_BINDINGS_DIR_PATH, RuntimeStorageOwnership::Space),
     RUNTIME_SYNC,
-    RUNTIME_IMPORTED_OPERIT1_FILES,
-    RUNTIME_IMPORTED_OPERIT1_EXTERNAL_FILES,
+    RUNTIME_IMPORTED_LEGACY_V1_FILES,
+    RUNTIME_IMPORTED_LEGACY_V1_EXTERNAL_FILES,
     RUNTIME_WEBSESSION_USERSCRIPTS_STATE,
     RUNTIME_WEBSESSION_BROWSER_BOOKMARKS,
     RUNTIME_WEBSESSION_BROWSER_HISTORY,

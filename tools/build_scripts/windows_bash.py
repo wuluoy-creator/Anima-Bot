@@ -132,9 +132,9 @@ def generated_files(arch: str) -> dict[str, str]:
     """Keep launcher root detection and MSYS temporary files functional without Git."""
     prefix = {"x86_64": "ucrt64", "aarch64": "clangarm64"}[arch]
     return {
-        f"{prefix}/bin/README-Operit.txt": (
+        f"{prefix}/bin/README-Anima-Bot.txt": (
             "This directory identifies the portable root for the upstream Bash launcher.\n"
-            "Operit bundles Bash and Unix tools; Git and its GUI are not included.\n"
+            "Anima-Bot bundles Bash and Unix tools; Git and its GUI are not included.\n"
         ),
         "tmp/.keep": "Reserved for MSYS temporary files.\n",
     }
@@ -154,7 +154,7 @@ def prepare_windows_bash(destination: Path, arch: str = "x86_64") -> Path:
         "source": f"https://github.com/git-for-windows/git/releases/tag/{RELEASE}",
         "payload_revision": PAYLOAD_REVISION,
     }
-    manifest = target / "operit-bundle.json"
+    manifest = target / "animabot-bundle.json"
     generated = generated_files(arch)
     if manifest.is_file():
         installed = json.loads(manifest.read_text(encoding="utf-8"))

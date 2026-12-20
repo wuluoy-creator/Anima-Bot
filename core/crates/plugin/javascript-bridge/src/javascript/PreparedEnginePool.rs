@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::HostRuntimeTask;
+use animabot_host_api::HostRuntimeTask;
 use tokio::sync::oneshot;
 
 const READY_ENGINE_COUNT: usize = 4;

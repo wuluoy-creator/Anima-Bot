@@ -1,6 +1,6 @@
-# operit-plugin-sdk
+# animabot-plugin-sdk
 
-Public Rust contracts for Operit plugin developers.
+Public Rust contracts for Anima-Bot plugin developers.
 
 The crate owns the complete publishable plugin surface:
 
@@ -101,7 +101,7 @@ verdict or an automatic moderation decision.
 ## JavaScript Execution Contract
 
 JavaScript packages call the fixed `toolCall` interface. The JavaScript bridge converts that call
-into `JsToolCallRequest` without depending on Operit's internal tool types. The embedding
+into `JsToolCallRequest` without depending on Anima-Bot's internal tool types. The embedding
 application implements `JsExecutionHost` and owns permission checks, tool lookup, execution,
 environment access, plugin configuration paths, ToolPkg resources, package state, tool-name
 resolution, and ToolPkg IPC. Every method is required; hosts must provide the behavior explicitly.
@@ -146,11 +146,11 @@ engine lifetimes.
 ```rust
 use std::sync::Arc;
 
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::javascript::{
     JsExecutionEngine, JsPackageRuntime,
 };
-use operit_plugin_sdk::package::ToolPackage;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime;
+use animabot_plugin_sdk::package::ToolPackage;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime;
 
 struct ApplicationPackages;
 

@@ -9,7 +9,7 @@ function fixture(version = '2.0.0') {
   const sandbox = vm.createContext({});
   const registry = installScopedHostRuntime(sandbox);
   const calls = [];
-  sandbox.__operitNativeCallToolStructured = registry.binding((requestId, type, name, parameters) => {
+  sandbox.__animabotNativeCallToolStructured = registry.binding((requestId, type, name, parameters) => {
     calls.push({ requestId, type, name, parameters });
   });
   installGeneratedToolsRuntime(sandbox, version);

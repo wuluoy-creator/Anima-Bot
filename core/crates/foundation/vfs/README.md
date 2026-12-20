@@ -1,4 +1,4 @@
-# operit-vfs
+# animabot-vfs
 
 Shared filesystem mapping and runtime-bound file references, independent of tool
 execution and application services.

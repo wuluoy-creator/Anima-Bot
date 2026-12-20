@@ -5,12 +5,12 @@ use std::process::Command;
 #[test]
 fn routed_event_watches_preserve_binary_payload_and_completion() {
     let source = format!(
-        "{}\nasync fn open(request: operit_link::CoreWatchRequest) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {{\n{}\nunreachable!()\n}}\n",
+        "{}\nasync fn open(request: animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {{\n{}\nunreachable!()\n}}\n",
         FIXTURE,
         render_routed_watch_dispatch(&[], false),
     );
     let temp = std::env::temp_dir().canonicalize().unwrap();
-    let directory = temp.join(format!("operit-routed-watch-{}", std::process::id()));
+    let directory = temp.join(format!("animabot-routed-watch-{}", std::process::id()));
     std::fs::create_dir(&directory).unwrap();
     let fixture = directory.join("fixture.rs");
     let executable = directory.join(format!("fixture{}", std::env::consts::EXE_SUFFIX));
@@ -33,7 +33,7 @@ use std::future::Future;
 use std::sync::Arc;
 use std::task::{Context, Poll, Wake, Waker};
 
-mod operit_link {
+mod animabot_link {
     pub const CORE_INTERNAL_TARGET: &str = "$core.internal";
     #[derive(Debug, PartialEq)]
     pub struct CoreLinkError(pub String);
@@ -79,8 +79,8 @@ fn ready<T>(future: impl Future<Output = T>) -> T {
     }
 }
 /// Creates the local or node-addressed session request used by workspace clients.
-fn request(method: &str, node: Option<&str>) -> operit_link::CoreWatchRequest {
-    operit_link::CoreWatchRequest {
+fn request(method: &str, node: Option<&str>) -> animabot_link::CoreWatchRequest {
+    animabot_link::CoreWatchRequest {
         requestId: "watch-1".into(), target: "core/test".into(), propertyName: method.into(),
         args: ("pty-1".into(), node.map(str::to_string)),
     }
@@ -91,7 +91,7 @@ fn registered_events_preserve_bytes_and_completion() {
     for method in ["terminalPtyOutput", "browserSessionEvents", "newSessionEvents"] {
         for node in [None, Some("node-b")] {
             assert_eq!(ready(open(request(method, node))).unwrap(), vec![
-                operit_link::Event::Changed(vec![0, 0x1b, 0x80, 0xff]), operit_link::Event::Completed,
+                animabot_link::Event::Changed(vec![0, 0x1b, 0x80, 0xff]), animabot_link::Event::Completed,
             ]);
         }
     }

@@ -50,7 +50,7 @@ export function parseAutomation(raw: unknown, end: number): AutomationLane[] {
   return lanes;
 }
 export function parseProject(raw: unknown): Project {
-  const p = object(raw, "project"); if (p.format !== "operit-music" || p.version !== 1) throw new Error("Unsupported project format/version");
+  const p = object(raw, "project"); if (p.format !== "animabot-music" || p.version !== 1) throw new Error("Unsupported project format/version");
   const bars = number(p.bars, 1, LIMITS.bars, "bars", true); const beatsPerBar = number(p.beatsPerBar, 1, 7, "beatsPerBar", true); const end = bars * beatsPerBar;
   const tracks = unique(array(p.tracks, LIMITS.tracks, "tracks").map((item): Track => {
     const t = object(item, "track"); const color = text(t.color, "color", 7); if (!/^#[a-fA-F0-9]{6}$/.test(color)) throw new Error("Expected #RRGGBB color");
@@ -64,7 +64,7 @@ export function parseProject(raw: unknown): Project {
   }), "sections");
   const createdAt = text(p.createdAt, "createdAt", 40); const updatedAt = text(p.updatedAt, "updatedAt", 40);
   if (!Number.isFinite(Date.parse(createdAt)) || !Number.isFinite(Date.parse(updatedAt))) throw new Error("Invalid project timestamp");
-  return { format: "operit-music", version: 1, id: id(p.id), revision: number(p.revision, 0, Number.MAX_SAFE_INTEGER, "revision", true), name: text(p.name, "name"), bpm: number(p.bpm, 40, 240, "bpm"), bars, beatsPerBar, swing: number(p.swing, 0, 0.65, "swing"), masterGain: number(p.masterGain, 0, 1, "masterGain"), loop: { enabled: bool(loop.enabled, "loop.enabled"), start, end: number(loop.end, start + 0.01, end, "loop.end") }, tracks, sections, createdAt, updatedAt };
+  return { format: "animabot-music", version: 1, id: id(p.id), revision: number(p.revision, 0, Number.MAX_SAFE_INTEGER, "revision", true), name: text(p.name, "name"), bpm: number(p.bpm, 40, 240, "bpm"), bars, beatsPerBar, swing: number(p.swing, 0, 0.65, "swing"), masterGain: number(p.masterGain, 0, 1, "masterGain"), loop: { enabled: bool(loop.enabled, "loop.enabled"), start, end: number(loop.end, start + 0.01, end, "loop.end") }, tracks, sections, createdAt, updatedAt };
 }
 /** Reject misspellings rather than silently accepting a no-op AI patch. */
 export function patchFields<T extends object>(target: T, raw: unknown, allowed: string[]): T {

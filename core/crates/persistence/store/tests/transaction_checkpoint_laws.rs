@@ -1,5 +1,5 @@
 //! A layout may join two occupied owners. Its state and transaction sides must commute.
-use operit_store::Transaction::*;
+use animabot_store::Transaction::*;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 

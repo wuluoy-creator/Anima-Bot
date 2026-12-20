@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
-import 'package:operit2/ui/common/interactions/ChainedScrollController.dart';
-import 'package:operit2/ui/features/chat/components/part/ThinkToolsXmlNodeGrouper.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/ui/common/interactions/ChainedScrollController.dart';
+import 'package:animabot/ui/features/chat/components/part/ThinkToolsXmlNodeGrouper.dart';
 
 const _tool = MarkdownNodeStable(
   type: MarkdownNodeType.xmlBlock,

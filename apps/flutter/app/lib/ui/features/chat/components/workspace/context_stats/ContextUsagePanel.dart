@@ -3,11 +3,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../style/MessageHeaderMetadata.dart';
 import 'TopBarCapsuleModels.dart';
 
@@ -104,7 +104,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
         Text(
           context.l10n.uiContextUsagePanelChildren,
           style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
           ),
         ),
         Row(
@@ -162,7 +162,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                               : widget.canCompact
                               ? colors.surface
                               : colors.onSurfaceVariant,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -360,7 +360,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                       TextSpan(
                         text: formatCompactTokenCount(used),
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                           fontFeatures: const <FontFeature>[
                             FontFeature.tabularFigures(),
                           ],
@@ -443,7 +443,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 10,
                         color: cacheColor,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         fontFeatures: const <FontFeature>[
                           FontFeature.tabularFigures(),
                         ],
@@ -574,7 +574,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                               ? '${(value * 100).toStringAsFixed(0)}%'
                               : '--',
                           style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                             fontFeatures: const <FontFeature>[
                               FontFeature.tabularFigures(),
                             ],
@@ -745,8 +745,8 @@ class _ModeOption extends StatelessWidget {
             fontSize: 11,
             color: selected ? colors.onSurface : colors.onSurfaceVariant,
             fontWeight: selected
-                ? OperitFontWeight.bold
-                : OperitFontWeight.regular,
+                ? AnimaBotFontWeight.bold
+                : AnimaBotFontWeight.regular,
           ),
         ),
       ),
@@ -923,8 +923,8 @@ class _TelemetryRow extends StatelessWidget {
               style: theme.textTheme.labelSmall?.copyWith(
                 color: emphasized ? colors.onSurface : colors.onSurfaceVariant,
                 fontWeight: emphasized
-                    ? OperitFontWeight.bold
-                    : OperitFontWeight.regular,
+                    ? AnimaBotFontWeight.bold
+                    : AnimaBotFontWeight.regular,
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),

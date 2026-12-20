@@ -1,7 +1,7 @@
 //! Shared path preparation and device routing for tools that consume VFS files.
 use std::sync::Arc;
 
-use operit_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
+use animabot_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
 use super::RemoteFileGateway::{
     buildRemoteFileToolRequest, remoteReplyToToolResult, RemoteFileGateway,
     FILE_ACCESS_HINTS, FILE_SOURCE_NODE, FILE_LOCAL_ONLY, FILE_PREFER_LOCAL,
@@ -12,7 +12,7 @@ use crate::runtime_support::{
 use crate::tools::ToolResultDataClasses::stringResultData;
 use crate::ConversationMarkupManager::ToolResult;
 use crate::ToolExecutionManager::{AITool, ToolExecutionManager};
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 
 /// Message for calls whose path parameters resolve to different devices.
 const CROSS_NODE_TRANSFER_MESSAGE: &str = "File tools run every operation on one device. Moving or copying between different devices (source and destination on different nodes) is not supported yet; read the file from the source device, then write it on the destination device.";

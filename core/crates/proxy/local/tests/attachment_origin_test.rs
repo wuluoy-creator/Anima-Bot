@@ -1,19 +1,19 @@
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost, NativeHttpHost,
     PosixFileSystemHost,
 };
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreLinkSharedClient, CorePushRequest, fromCoreValue, toCoreValue,
 };
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_util::RuntimeStorageLayout::{RuntimeStorageOwnership, runtimeStorageOwnership};
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_util::RuntimeStorageLayout::{RuntimeStorageOwnership, runtimeStorageOwnership};
 
 use serde_json::json;
 
@@ -23,7 +23,7 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
     tokio::task::LocalSet::new()
         .run_until(async {
             let root = std::env::temp_dir().join(format!(
-                "operit-attachment-origin-{}-{}",
+                "animabot-attachment-origin-{}-{}",
                 std::process::id(),
                 SystemTime::now()
                     .duration_since(UNIX_EPOCH)
@@ -55,7 +55,7 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
                 ..HostManager::default()
             };
             let filesystem = host_manager.vfs().unwrap();
-            let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(host_manager));
+            let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(host_manager));
             let target = LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain").unwrap();
             let expected_chat_id = {
                 let holder = proxy.chatRuntimeHolder();
@@ -104,7 +104,7 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
                     toCoreValue(json!({"chatId": expected_chat_id, "uploadId": upload_id, "fileName": "文档.pdf", "expectedByteLength": 3})).unwrap()),
             ).await.result.unwrap()).unwrap();
             let committed_path = imported.filePath.clone();
-            assert!(filesystem.isWithin("/operitapp/data/data/chat_outputs", &committed_path).unwrap());
+            assert!(filesystem.isWithin("/animabot/data/data/chat_outputs", &committed_path).unwrap());
             CoreLinkSharedClient::call(
                 &proxy,
                 CoreCallRequest::new("attach-file", target, "attachUploadedFile",
@@ -117,16 +117,16 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
             };
             assert_eq!(attachments.len(), 1);
             let attachment = &attachments[0];
-            assert!(attachment.vfsPath.as_deref().unwrap().contains("/.operit/attachments/"));
+            assert!(attachment.vfsPath.as_deref().unwrap().contains("/.animabot/attachments/"));
             assert_eq!(attachment.nodeId.as_deref(), Some("core-source-b"));
             assert_eq!(filesystem.readFileBytes(&attachment.filePath).unwrap(), [0, 1, 255]);
-            assert!(filesystem.isWithin("/operitapp/data/data/chat_outputs", &attachment.filePath).unwrap());
+            assert!(filesystem.isWithin("/animabot/data/data/chat_outputs", &attachment.filePath).unwrap());
             assert_eq!(std::path::Path::new(&attachment.filePath).file_name().unwrap(), "文档.pdf");
             assert_eq!(attachment.filePath, committed_path);
             assert!(filesystem.fileExists(&committed_path).unwrap().exists, "registration must retain the directly committed file");
             assert!(attachment
                 .fileToolPath()
-                .starts_with("/operitapp/outputs/"));
+                .starts_with("/animabot/outputs/"));
             assert_eq!(
                 runtimeStorageOwnership("runtime/data/chat_attachments/chat/attachment/file.pdf").unwrap(),
                 RuntimeStorageOwnership::Space
@@ -153,13 +153,13 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
             ).await.result.is_err(), "source metadata must belong to the receiving runtime");
 
             // A later identity/send context must not rewrite B's attachment to the receiving node.
-            CoreNodeIdentityStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+            CoreNodeIdentityStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
                 .writeNodeId("core-execution-a".into())
                 .unwrap();
             let forwarded: Vec<AttachmentInfo> =
                 fromCoreValue(toCoreValue(&attachments).unwrap()).unwrap();
             assert_eq!(forwarded[0].nodeId.as_deref(), Some("core-source-b"));
-            assert!(!forwarded[0].isLocalToNode(CoreNodeIdentityStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost()).identity().ok().map(|identity| identity.nodeId).as_deref()));
+            assert!(!forwarded[0].isLocalToNode(CoreNodeIdentityStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost()).identity().ok().map(|identity| identity.nodeId).as_deref()));
 
             CoreLinkSharedClient::call(
                 &proxy,
@@ -187,9 +187,9 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
             assert_eq!(attachments.len(), 4);
             assert_ne!(attachments[2].filePath, attachments[3].filePath);
             for attachment in &attachments[2..] {
-                assert!(filesystem.isWithin("/operitapp/data/data/chat_outputs", &attachment.filePath).unwrap());
-                assert!(attachment.vfsPath.as_deref().unwrap().starts_with("/operitapp/outputs/"));
-                assert!(attachment.vfsPath.as_deref().unwrap().contains("/.operit/attachments/"));
+                assert!(filesystem.isWithin("/animabot/data/data/chat_outputs", &attachment.filePath).unwrap());
+                assert!(attachment.vfsPath.as_deref().unwrap().starts_with("/animabot/outputs/"));
+                assert!(attachment.vfsPath.as_deref().unwrap().contains("/.animabot/attachments/"));
                 assert_eq!(std::path::Path::new(&attachment.filePath).file_name().unwrap(), "report.pdf");
                 assert_eq!(filesystem.readFileBytes(&attachment.filePath).unwrap(), [1, 2, 3]);
             }
@@ -205,8 +205,8 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
             };
             assert_eq!(pasted.fileName, "pasted.png");
             assert_eq!(filesystem.readFileBytes(&pasted.filePath).unwrap(), [0, 1, 255]);
-            assert!(pasted.vfsPath.as_deref().unwrap().starts_with("/operitapp/outputs/"));
-            assert!(pasted.vfsPath.as_deref().unwrap().contains("/.operit/attachments/"));
+            assert!(pasted.vfsPath.as_deref().unwrap().starts_with("/animabot/outputs/"));
+            assert!(pasted.vfsPath.as_deref().unwrap().contains("/.animabot/attachments/"));
             // The browser and manual terminal receive the exact same persisted output base.
             let directory = {
                 let holder = proxy.chatRuntimeHolder();
@@ -223,7 +223,7 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
                 CoreCallRequest::new("list-outputs", workspace_target, "listWorkspaceFiles", toCoreValue(json!({
                     "chatId": expected_chat_id, "relativePath": "",
                 })).unwrap())).await.result.unwrap()).unwrap();
-            assert!(entries.as_array().unwrap().iter().any(|entry| entry["name"] == ".operit"));
+            assert!(entries.as_array().unwrap().iter().any(|entry| entry["name"] == ".animabot"));
             CoreLinkSharedClient::call(&proxy, CoreCallRequest::new("write-output", workspace_target, "writeWorkspaceTextFile",
                 toCoreValue(json!({"chatId": expected_chat_id, "relativePath": "report.md", "content": "# Generated report"})).unwrap()))
                 .await.result.expect("unbound output files must be editable through the existing browser service");
@@ -236,11 +236,11 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
                 toCoreValue(json!({"chatId": expected_chat_id, "relativePath": "../report.md"})).unwrap())).await.result.is_err());
 
             // Large ephemeral inputs keep their source once and publish the locator directly into the final directory.
-            let policy = operit_store::FileSyncPolicy::FileSyncPolicy {
+            let policy = animabot_store::FileSyncPolicy::FileSyncPolicy {
                 maxFileBytes: 512, maxTotalBytes: 8192, ..Default::default()
             };
             CoreLinkSharedClient::call(&proxy, CoreCallRequest::new("write-policy", workspace_target, "writeWorkspaceTextFile",
-                toCoreValue(json!({"chatId": expected_chat_id, "relativePath": ".operit/sync.json",
+                toCoreValue(json!({"chatId": expected_chat_id, "relativePath": ".animabot/sync.json",
                     "content": serde_json::to_string(&policy).unwrap()})).unwrap())).await.result.unwrap();
             // CLI callers use this same native import boundary. Binary text input must not be read as UTF-8.
             let native_source = root.join("large-native.txt");
@@ -249,11 +249,11 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
                 CoreCallRequest::new("import-native-large", transfer_target, "importNativeAttachment",
                     toCoreValue(json!({"chatId": expected_chat_id, "filePath": native_source.to_string_lossy()})).unwrap()))
                     .await.result.unwrap()).unwrap();
-            assert_eq!(native_attachment.fileName, "large-native.txt.operit-ref.json");
+            assert_eq!(native_attachment.fileName, "large-native.txt.animabot-ref.json");
             assert!(native_attachment.content.is_empty());
-            let native_reference: operit_store::FileSyncPolicy::FileReference =
+            let native_reference: animabot_store::FileSyncPolicy::FileReference =
                 serde_json::from_slice(&filesystem.readFileBytes(&native_attachment.filePath).unwrap()).unwrap();
-            assert_eq!(native_reference.path, operit_vfs::VfsPath::resolveFileResourcePath(None, &native_source.to_string_lossy()).unwrap());
+            assert_eq!(native_reference.path, animabot_vfs::VfsPath::resolveFileResourcePath(None, &native_source.to_string_lossy()).unwrap());
             assert_eq!(filesystem.readFileBytes(&native_reference.path).unwrap(), vec![255u8; 1024]);
             assert_eq!(native_reference.fileSize, 1024);
             assert_eq!(std::fs::read(&native_source).unwrap(), vec![255u8; 1024]);
@@ -282,16 +282,16 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
                 let mut holder = holder.lock().await;
                 holder.coreForTarget(target).unwrap().attachments().last().cloned().unwrap()
             };
-            assert_eq!(locator.fileName, "large.bin.operit-ref.json");
+            assert_eq!(locator.fileName, "large.bin.animabot-ref.json");
             assert_eq!(locator.mimeType, "application/json");
-            assert!(locator.vfsPath.as_deref().unwrap().starts_with(&format!("{directory}/.operit/attachments/")));
-            let reference: operit_store::FileSyncPolicy::FileReference = serde_json::from_slice(&filesystem.readFileBytes(&locator.filePath).unwrap()).unwrap();
+            assert!(locator.vfsPath.as_deref().unwrap().starts_with(&format!("{directory}/.animabot/attachments/")));
+            let reference: animabot_store::FileSyncPolicy::FileReference = serde_json::from_slice(&filesystem.readFileBytes(&locator.filePath).unwrap()).unwrap();
             reference.validate().unwrap();
             assert_eq!(reference.fileName, "large.bin");
             assert_eq!(reference.fileSize, 1024);
-            assert!(reference.path.starts_with("/operitapp/data/data/attachment_sources/"));
+            assert!(reference.path.starts_with("/animabot/data/data/attachment_sources/"));
             assert_eq!(reference.nodeId, "core-execution-a");
-            let source = runtime_root.join(reference.path.strip_prefix("/operitapp/data/").unwrap());
+            let source = runtime_root.join(reference.path.strip_prefix("/animabot/data/").unwrap());
             assert_eq!(std::fs::read(&source).unwrap(), vec![7u8; 1024]);
 
             // Paste uses the same source/locator path if the user's small-file limit is lower.
@@ -304,10 +304,10 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
                 let mut holder = holder.lock().await;
                 holder.coreForTarget(target).unwrap().attachments().last().cloned().unwrap()
             };
-            assert_eq!(locator.fileName, "large.png.operit-ref.json");
+            assert_eq!(locator.fileName, "large.png.animabot-ref.json");
             assert_eq!(locator.mimeType, "application/json", "a locator must not be sent to image decoding");
-            let reference: operit_store::FileSyncPolicy::FileReference = serde_json::from_slice(&filesystem.readFileBytes(&locator.filePath).unwrap()).unwrap();
-            let source = runtime_root.join(reference.path.strip_prefix("/operitapp/data/").unwrap());
+            let reference: animabot_store::FileSyncPolicy::FileReference = serde_json::from_slice(&filesystem.readFileBytes(&locator.filePath).unwrap()).unwrap();
+            let source = runtime_root.join(reference.path.strip_prefix("/animabot/data/").unwrap());
             assert_eq!(std::fs::read(source).unwrap(), vec![5u8; 1024]);
 
             // Registration cannot import an arbitrary native path outside the selected directory.
@@ -315,8 +315,8 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
             std::fs::create_dir_all(too_large.parent().unwrap()).unwrap();
             std::fs::write(&too_large, [9u8; 1024]).unwrap();
             CoreLinkSharedClient::call(&proxy, CoreCallRequest::new("lower-retention", workspace_target, "writeWorkspaceTextFile",
-                toCoreValue(json!({"chatId": expected_chat_id, "relativePath": ".operit/sync.json", "content":
-                    serde_json::to_string(&operit_store::FileSyncPolicy::FileSyncPolicy {
+                toCoreValue(json!({"chatId": expected_chat_id, "relativePath": ".animabot/sync.json", "content":
+                    serde_json::to_string(&animabot_store::FileSyncPolicy::FileSyncPolicy {
                         maxFileBytes: 512, maxTotalBytes: 512, ..Default::default()
                     }).unwrap()})).unwrap())).await.result.unwrap();
             let uploaded = AttachmentInfo { filePath: too_large.to_string_lossy().into_owned(), fileName: "limit.bin".into(),
@@ -332,8 +332,8 @@ async fn imported_attachment_keeps_its_actual_node_and_persistent_storage() {
                 let holder = proxy.chatRuntimeHolder();
                 let mut holder = holder.lock().await;
                 let manager = &holder.coreForTarget(target).unwrap().chatHistoryDelegate.chatHistoryManager;
-                let workspace = manager.createWorkspace("Project".into(), vec![operit_model::Workspace::WorkspaceFolder {
-                    name: "main".into(), path: "/operitapp/workspaces/project".into(),
+                let workspace = manager.createWorkspace("Project".into(), vec![animabot_model::Workspace::WorkspaceFolder {
+                    name: "main".into(), path: "/animabot/workspaces/project".into(),
                 }]).unwrap();
                 manager.updateChatWorkspaceId(expected_chat_id.clone(), Some(workspace.id.clone())).unwrap();
                 workspace

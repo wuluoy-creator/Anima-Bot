@@ -1,7 +1,7 @@
 /// Owns the generated-code ABI shared by build tooling, compiler and page loader.
-var OperitComposeArtifact = {
+var AnimaBotComposeArtifact = {
   version: '4',
-  prefix: '// @operit-compose-artifact ',
+  prefix: '// @animabot-compose-artifact ',
   /// Accepts only an exact versioned header, without inspecting arbitrary script strings.
   read: function(source) {
     if (!source.startsWith(this.prefix)) return null;

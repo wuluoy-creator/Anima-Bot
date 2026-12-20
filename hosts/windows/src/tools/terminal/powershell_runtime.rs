@@ -5,7 +5,7 @@ use std::sync::{mpsc, Arc};
 use std::thread;
 use std::time::Duration;
 
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, HttpDownloadControl, HttpDownloadFileRequest, HttpDownloadRequest,
     HttpHost,
 };

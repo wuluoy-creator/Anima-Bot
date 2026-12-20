@@ -5,7 +5,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd "$script_dir/../../.." && pwd)"
 runtime_dir="$repo_dir/tools/runtime/android"
 source_dir="$runtime_dir/sources"
-build_dir="$HOME/.cache/operit-android-runtime/build/assistance2"
+build_dir="$HOME/.cache/animabot-android-runtime/build/assistance2"
 asset_dir="$repo_dir/apps/flutter/app/android/app/src/main/assets/android-runtime"
 jni_libs_dir="$repo_dir/apps/flutter/app/android/app/src/main/jniLibs"
 
@@ -17,8 +17,8 @@ bash_api_level=24
 
 busybox_src="$source_dir/busybox-1.38.0"
 proot_src="$source_dir/proot-5.1.107.78"
-proot_operit_src="$source_dir/termux-proot-operit"
-proot_patch="$runtime_dir/patches/termux-proot-operit-android.patch"
+proot_animabot_src="$source_dir/termux-proot-animabot"
+proot_patch="$runtime_dir/patches/termux-proot-animabot-android.patch"
 talloc_src="$source_dir/talloc-2.4.3"
 bash_src="$source_dir/bash-5.2.37"
 
@@ -184,14 +184,14 @@ Cflags: -I\${includedir}
 EOF
 }
 
-if [ -n "${OPERIT_ANDROID_RUNTIME_ABIS:-}" ]; then
-    read -r -a abis <<< "$OPERIT_ANDROID_RUNTIME_ABIS"
+if [ -n "${ANIMABOT_ANDROID_RUNTIME_ABIS:-}" ]; then
+    read -r -a abis <<< "$ANIMABOT_ANDROID_RUNTIME_ABIS"
 else
     abis=(arm64-v8a)
 fi
 
-if [ -n "${OPERIT_ANDROID_RUNTIME_COMPONENTS:-}" ]; then
-    read -r -a components <<< "$OPERIT_ANDROID_RUNTIME_COMPONENTS"
+if [ -n "${ANIMABOT_ANDROID_RUNTIME_COMPONENTS:-}" ]; then
+    read -r -a components <<< "$ANIMABOT_ANDROID_RUNTIME_COMPONENTS"
 else
     components=(busybox talloc proot bash)
 fi
@@ -207,7 +207,7 @@ has_component() {
     return 1
 }
 
-sync_proot_operit_source() {
+sync_proot_animabot_source() {
     local new_patch="$proot_patch.new"
     local diff_status
     local sed_status
@@ -215,21 +215,21 @@ sync_proot_operit_source() {
 
     require_path "$proot_src"
 
-    if [ ! -d "$proot_operit_src" ]; then
-        cp -a "$proot_src" "$proot_operit_src"
+    if [ ! -d "$proot_animabot_src" ]; then
+        cp -a "$proot_src" "$proot_animabot_src"
         if [ -f "$proot_patch" ] && [ -s "$proot_patch" ]; then
-            patch -d "$proot_operit_src" -p1 --batch < "$proot_patch"
+            patch -d "$proot_animabot_src" -p1 --batch < "$proot_patch"
         fi
     fi
 
     set +e
     (
         cd "$source_dir"
-        diff -ruN --exclude=.git --exclude='*.orig' --exclude='*.rej' proot-5.1.107.78 termux-proot-operit
+        diff -ruN --exclude=.git --exclude='*.orig' --exclude='*.rej' proot-5.1.107.78 termux-proot-animabot
     ) | sed -E \
         -e '/^diff -ruN /d' \
         -e 's#^--- proot-5\.1\.107\.78/([^[:space:]]+).*#--- a/\1#' \
-        -e 's#^\+\+\+ termux-proot-operit/([^[:space:]]+).*#+++ b/\1#' \
+        -e 's#^\+\+\+ termux-proot-animabot/([^[:space:]]+).*#+++ b/\1#' \
         > "$new_patch"
     pipeline_status=("${PIPESTATUS[@]}")
     set -e
@@ -238,7 +238,7 @@ sync_proot_operit_source() {
     sed_status="${pipeline_status[1]}"
     if [ "$diff_status" -gt 1 ] || [ "$sed_status" -ne 0 ]; then
         rm -f "$new_patch"
-        echo "Failed to generate PRoot patch from $proot_operit_src" >&2
+        echo "Failed to generate PRoot patch from $proot_animabot_src" >&2
         exit 1
     fi
 
@@ -408,8 +408,8 @@ build_busybox() {
         HOSTCC=gcc
 
     mkdir -p "$jni_libs_dir/$abi"
-    cp "$out_dir/busybox" "$jni_libs_dir/$abi/liboperit_busybox.so"
-    "$toolchain_dir/llvm-strip" "$jni_libs_dir/$abi/liboperit_busybox.so"
+    cp "$out_dir/busybox" "$jni_libs_dir/$abi/libanimabot_busybox.so"
+    "$toolchain_dir/llvm-strip" "$jni_libs_dir/$abi/libanimabot_busybox.so"
 }
 
 build_talloc() {
@@ -500,10 +500,10 @@ build_proot() {
     mkdir -p "$jni_libs_dir/$abi"
     cp "$work_src/src/proot" "$out_dir/proot"
     cp "$work_src/src/loader/loader" "$out_dir/loader"
-    cp "$out_dir/proot" "$jni_libs_dir/$abi/liboperit_proot.so"
-    cp "$out_dir/loader" "$jni_libs_dir/$abi/liboperit_loader.so"
-    "$toolchain_dir/llvm-strip" "$jni_libs_dir/$abi/liboperit_proot.so"
-    "$toolchain_dir/llvm-strip" "$jni_libs_dir/$abi/liboperit_loader.so"
+    cp "$out_dir/proot" "$jni_libs_dir/$abi/libanimabot_proot.so"
+    cp "$out_dir/loader" "$jni_libs_dir/$abi/libanimabot_loader.so"
+    "$toolchain_dir/llvm-strip" "$jni_libs_dir/$abi/libanimabot_proot.so"
+    "$toolchain_dir/llvm-strip" "$jni_libs_dir/$abi/libanimabot_loader.so"
 }
 
 build_bash() {
@@ -513,8 +513,8 @@ build_bash() {
     local host
     local out_dir="$build_dir/bash/$abi"
     local work_src="$build_dir/bash-source/$abi"
-    local tls_src="$out_dir/operit_tls_align_dummy.c"
-    local tls_obj="$out_dir/operit_tls_align_dummy.o"
+    local tls_src="$out_dir/animabot_tls_align_dummy.c"
+    local tls_obj="$out_dir/animabot_tls_align_dummy.o"
 
     cxx="$(bash_cxx_for_abi "$abi")"
     host="$(bash_host_for_abi "$abi")"
@@ -526,7 +526,7 @@ build_bash() {
     patch_bash_source "$work_src"
 
     cat > "$tls_src" <<'EOF'
-__thread char operit_tls_alignment_dummy __attribute__((aligned(64), used));
+__thread char animabot_tls_alignment_dummy __attribute__((aligned(64), used));
 EOF
     "$cc" -O2 -fno-emulated-tls -c "$tls_src" -o "$tls_obj"
 
@@ -583,8 +583,8 @@ require_path "$bash_src"
 
 mkdir -p "$asset_dir" "$jni_libs_dir"
 
-if has_component proot && [ "${OPERIT_ANDROID_RUNTIME_SYNC_ONLY:-}" = "1" ]; then
-    sync_proot_operit_source
+if has_component proot && [ "${ANIMABOT_ANDROID_RUNTIME_SYNC_ONLY:-}" = "1" ]; then
+    sync_proot_animabot_source
     exit 0
 fi
 

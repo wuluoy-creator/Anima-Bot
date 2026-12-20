@@ -121,7 +121,7 @@ mod tests {
             Err(HostError::new(format!("not mounted: {path}")))
         };
         for path in [
-            "/operitapp/workspaces/project",
+            "/animabot/workspaces/project",
             "/virtual/android/sdcard/project",
             "/virtual/linuxish/project",
         ] {
@@ -139,12 +139,12 @@ mod tests {
     #[test]
     fn host_workspace_uses_its_resolved_physical_directory() {
         let resolveHost = |path: &str| {
-            assert_eq!(path, "/operitapp/workspaces/project");
-            Ok("/data/user/0/app.operit/files/workspaces/project".to_string())
+            assert_eq!(path, "/animabot/workspaces/project");
+            Ok("/data/user/0/com.animabot/files/workspaces/project".to_string())
         };
         assert_eq!(
-            resolveLinuxGuestDirectory("/operitapp/workspaces/project", &resolveHost).unwrap(),
-            "/data/user/0/app.operit/files/workspaces/project",
+            resolveLinuxGuestDirectory("/animabot/workspaces/project", &resolveHost).unwrap(),
+            "/data/user/0/com.animabot/files/workspaces/project",
         );
     }
 }

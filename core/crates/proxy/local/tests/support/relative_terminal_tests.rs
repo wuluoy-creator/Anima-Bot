@@ -1,11 +1,11 @@
 //! Exercises the real package/JavaScript SDK path rather than invoking terminal tools directly.
 use super::*;
-use operit_host_api::{
+use animabot_host_api::{
     HiddenTerminalCommandOutput, HostError, TerminalCloseOutput, TerminalCommandOutput,
     TerminalHost, TerminalInfo, TerminalInputOutput, TerminalScreenOutput, TerminalSessionInfo,
     TerminalSessionListEntry, TerminalTypeInfo,
 };
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ToolExecutionManager::{
     ToolCall, ToolExecutionManager, ToolExecutionPolicy, ToolRuntimeContext,
 };
 
@@ -144,7 +144,7 @@ impl TerminalHost for DirectoryTerminalHost {
         unimplemented!()
     }
     /// Exposes explicit EOF or unsupported capability without a timer.
-    fn nextPtySessionOutput<'a>(&'a self, _: &'a str) -> operit_host_api::TerminalPtyOutputFuture<'a> {
+    fn nextPtySessionOutput<'a>(&'a self, _: &'a str) -> animabot_host_api::TerminalPtyOutputFuture<'a> {
         Box::pin(async { Ok(None) })
     }
 
@@ -191,9 +191,9 @@ async fn super_admin_sdk_keeps_chat_directory_across_javascript_scheduling() {
         let storage = register_test_runtime_roots();
         let terminal = Arc::new(DirectoryTerminalHost::default());
         let mut hosts = HostManager {
-            hostEnvironment: operit_host_api::HostEnvironmentDescriptor {
-                id: "macos".into(), displayName: "macOS".into(), platform: operit_host_api::HostPlatform::Macos,
-                ..operit_host_api::HostEnvironmentDescriptor::posix()
+            hostEnvironment: animabot_host_api::HostEnvironmentDescriptor {
+                id: "macos".into(), displayName: "macOS".into(), platform: animabot_host_api::HostPlatform::Macos,
+                ..animabot_host_api::HostEnvironmentDescriptor::posix()
             },
             fileSystemHost: Some(Arc::new(PosixFileSystemHost::new())),
             runtimeStorageHost: Some(storage.clone()), runtimeSqliteHost: Some(storage.clone()),
@@ -203,18 +203,18 @@ async fn super_admin_sdk_keeps_chat_directory_across_javascript_scheduling() {
             ..HostManager::default()
         };
         ui_resource_tests::configure_package_hosts(&mut hosts);
-        let app = OperitApplication::newWithContext(hosts);
+        let app = AnimaBotApplication::newWithContext(hosts);
         app.packageManager().lock().unwrap().loadAvailablePackages();
         let mut handler = app.aiToolHandler();
         handler.registerDefaultTools();
-        let output = operit_store::ChatOutputStore::ChatOutputStore::new(storage.clone())
+        let output = animabot_store::ChatOutputStore::ChatOutputStore::new(storage.clone())
             .bind("terminal-chat", 1793740800123, None).unwrap();
         let filesystem = app.hostManager.vfs().unwrap();
-        for workspace in [None, Some("/operitapp/workspaces/project with space"), None] {
+        for workspace in [None, Some("/animabot/workspaces/project with space"), None] {
             let base = workspace.unwrap_or(&output);
-            let native = std::path::PathBuf::from(operit_host_api::FileSource::nativePath(&filesystem.file(base).unwrap()).unwrap());
-            std::fs::create_dir_all(native.join(".operit/attachments/fixture")).unwrap();
-            std::fs::write(native.join(".operit/attachments/fixture/input.txt"), base).unwrap();
+            let native = std::path::PathBuf::from(animabot_host_api::FileSource::nativePath(&filesystem.file(base).unwrap()).unwrap());
+            std::fs::create_dir_all(native.join(".animabot/attachments/fixture")).unwrap();
+            std::fs::write(native.join(".animabot/attachments/fixture/input.txt"), base).unwrap();
             for kind in ["bash", "zsh", "shell"] {
                 let context = ToolRuntimeContext {
                     callerName: None,
@@ -224,7 +224,7 @@ async fn super_admin_sdk_keeps_chat_directory_across_javascript_scheduling() {
                 };
                 let request = ToolCall { name: "package_proxy".into(), parameters: [
                     ("tool_name".into(), json!(format!("super_admin:{kind}"))),
-                    ("params".into(), json!(json!({ "command": "cat .operit/attachments/fixture/input.txt", "timeoutMs": 3000 }).to_string())),
+                    ("params".into(), json!(json!({ "command": "cat .animabot/attachments/fixture/input.txt", "timeoutMs": 3000 }).to_string())),
                 ].into_iter().collect() };
                 let results = ToolExecutionManager::scopeToolRuntimeContext(context,
                     handler.executeToolInvocation(&request, ToolExecutionPolicy::Direct)).await.unwrap();
@@ -236,7 +236,7 @@ async fn super_admin_sdk_keeps_chat_directory_across_javascript_scheduling() {
         }
         assert_eq!(terminal.commands.lock().unwrap().iter().filter(|c| c.starts_with("cd ")).count(), 9);
         for (chat_id, workspace, expected_error) in [
-            ("terminal-chat", Some("/operitapp/workspaces/missing"), "Cannot enter terminal working directory"),
+            ("terminal-chat", Some("/animabot/workspaces/missing"), "Cannot enter terminal working directory"),
             ("unprepared-chat", None, "Current chat file directory is unavailable"),
         ] {
             for kind in ["bash", "zsh", "shell"] {
@@ -249,7 +249,7 @@ async fn super_admin_sdk_keeps_chat_directory_across_javascript_scheduling() {
                 };
                 let request = ToolCall { name: "package_proxy".into(), parameters: [
                     ("tool_name".into(), json!(format!("super_admin:{kind}"))),
-                    ("params".into(), json!(json!({ "command": "cat .operit/attachments/fixture/input.txt", "timeoutMs": 3000 }).to_string())),
+                    ("params".into(), json!(json!({ "command": "cat .animabot/attachments/fixture/input.txt", "timeoutMs": 3000 }).to_string())),
                 ].into_iter().collect() };
                 let results = ToolExecutionManager::scopeToolRuntimeContext(context,
                     handler.executeToolInvocation(&request, ToolExecutionPolicy::Direct)).await.unwrap();

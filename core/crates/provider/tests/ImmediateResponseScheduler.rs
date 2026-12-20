@@ -1,6 +1,6 @@
 //! Shared Host scheduler for integration fixtures that return responses without retrying.
 
-use operit_host_api::{
+use animabot_host_api::{
     HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     HostRuntimeTurnFuture,
 };
@@ -9,7 +9,7 @@ struct Scheduler(std::time::Instant);
 
 /// Installs one scheduler in each integration test process before collecting model responses.
 pub fn install() {
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(std::sync::Arc::new(
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(std::sync::Arc::new(
         Scheduler(std::time::Instant::now()),
     ));
 }

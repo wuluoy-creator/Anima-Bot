@@ -1,11 +1,11 @@
 use std::path::{Path, PathBuf};
 
 use crate::output::CoreCommandOutput;
-use operit_local_models::LocalModelManifest::{LocalModelKind, LocalModelSourceKind};
-use operit_local_models::LocalModelRegistry::{InstalledLocalEngine, InstalledLocalModel};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::services::LocalModelService::{LocalModelCatalogStatus, LocalModelService};
-use operit_util::RuntimeStorageLayout::{
+use animabot_local_models::LocalModelManifest::{LocalModelKind, LocalModelSourceKind};
+use animabot_local_models::LocalModelRegistry::{InstalledLocalEngine, InstalledLocalModel};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::services::LocalModelService::{LocalModelCatalogStatus, LocalModelService};
+use animabot_util::RuntimeStorageLayout::{
     RUNTIME_LOCAL_ENGINES_DIR_PATH, RUNTIME_LOCAL_MODELS_DIR_PATH,
     RUNTIME_LOCAL_MODEL_REGISTRY_PATH, RUNTIME_ROOT_PATH_PREFIX,
 };
@@ -13,7 +13,7 @@ use serde_json::json;
 
 /// Runs local model repository and installation commands.
 pub async fn run_local_models_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -103,7 +103,7 @@ pub async fn run_local_models_command(
 
 /// Prints native paths used by the local model registry, models, and engines.
 fn print_local_model_paths(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let runtime_root = runtime_root_dir(application)?;
@@ -127,7 +127,7 @@ fn print_local_model_paths(
 
 /// Prints local model catalog rows with current platform installation state.
 fn print_catalog(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let service = local_model_service(application)?;
@@ -147,7 +147,7 @@ fn print_catalog(
 
 /// Prints one catalog status record.
 fn print_catalog_status(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -161,7 +161,7 @@ fn print_catalog_status(
 
 /// Prints installed models and engines for the current platform.
 fn print_installed(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let service = local_model_service(application)?;
@@ -195,7 +195,7 @@ fn print_installed(
 
 /// Prints one installed local model registry record.
 fn print_installed_model(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -212,7 +212,7 @@ fn print_installed_model(
 
 /// Installs one catalog model and its exact platform engine dependency.
 fn install_local_model(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -245,7 +245,7 @@ fn install_local_model(
 
 /// Prints every retained local model installation operation.
 fn print_install_statuses(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let statuses = local_model_service(application)?.getInstallStatuses()?;
@@ -259,7 +259,7 @@ fn print_install_statuses(
 
 /// Prints one local model installation operation.
 fn print_install_status(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -276,7 +276,7 @@ fn print_install_status(
 
 /// Requests cancellation for one active local model installation.
 fn cancel_local_model_install(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -291,7 +291,7 @@ fn cancel_local_model_install(
 
 /// Verifies one installed model and its exact platform engine dependency.
 fn verify_installed_model(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -316,7 +316,7 @@ fn verify_installed_model(
 
 /// Deletes one installed model from the local repository.
 fn delete_installed_model(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -333,7 +333,7 @@ fn delete_installed_model(
 
 /// Deletes one installed engine when no installed model references it.
 fn delete_installed_engine(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     engine_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -349,14 +349,14 @@ fn delete_installed_engine(
 }
 
 /// Returns the local model service for the active application context.
-fn local_model_service(application: &OperitApplication) -> Result<LocalModelService, String> {
+fn local_model_service(application: &AnimaBotApplication) -> Result<LocalModelService, String> {
     LocalModelService::getInstance(&application.hostManager)
 }
 
 /// Returns the runtime root directory from the active storage host.
-fn runtime_root_dir(application: &OperitApplication) -> Result<PathBuf, String> {
+fn runtime_root_dir(application: &AnimaBotApplication) -> Result<PathBuf, String> {
     application.hostManager.vfs()?;
-    Ok(PathBuf::from("/operitapp/data"))
+    Ok(PathBuf::from("/animabot/data"))
 }
 
 /// Maps a runtime-layout path into a native path below the runtime root.
@@ -365,12 +365,12 @@ fn runtime_layout_path(runtime_root: &Path, layout_path: &str) -> Result<PathBuf
         .trim()
         .strip_prefix(RUNTIME_ROOT_PATH_PREFIX)
         .ok_or_else(|| format!("invalid runtime layout path: {layout_path}"))?;
-    operit_vfs::VfsPath::joinVfsPath(&runtime_root.to_string_lossy(), relative).map(PathBuf::from)
+    animabot_vfs::VfsPath::joinVfsPath(&runtime_root.to_string_lossy(), relative).map(PathBuf::from)
 }
 
 /// Returns one catalog status matching an exact model id and version.
 fn find_catalog_status(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
 ) -> Result<LocalModelCatalogStatus, String> {
@@ -383,7 +383,7 @@ fn find_catalog_status(
 
 /// Prints the current preferred download source.
 fn print_preferred_source(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let source = local_model_service(application)?.getPreferredSource()?;
@@ -395,7 +395,7 @@ fn print_preferred_source(
 
 /// Sets the preferred download source from CLI input.
 fn set_preferred_source(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     raw_source: &str,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -409,7 +409,7 @@ fn set_preferred_source(
 
 /// Searches Hugging Face or ModelScope repositories from the CLI.
 async fn search_hub_models(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     query: &str,
     raw_source: Option<&str>,
     output: &mut CoreCommandOutput,
@@ -436,7 +436,7 @@ async fn search_hub_models(
 
 /// Inspects a remote Hub repository and imports it into the local catalog.
 async fn import_hub_model(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     repository: &str,
     revision: Option<&str>,
     raw_source: Option<&str>,
@@ -459,7 +459,7 @@ async fn import_hub_model(
 
 /// Removes one custom imported model from the local catalog.
 fn remove_custom_model(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     model_id: &str,
     version: &str,
     output: &mut CoreCommandOutput,
@@ -552,7 +552,7 @@ fn print_installed_engine_row(engine: &InstalledLocalEngine, output: &mut CoreCo
 
 /// Prints one installation operation as a readable row.
 fn print_install_status_row(
-    status: &operit_runtime::services::LocalModelService::LocalModelInstallStatus,
+    status: &animabot_runtime::services::LocalModelService::LocalModelInstallStatus,
     output: &mut CoreCommandOutput,
 ) {
     output.push_stdout_line(format!(
@@ -603,27 +603,27 @@ fn local_model_kind_name(kind: &LocalModelKind) -> &'static str {
 /// Prints local model repository command usage.
 fn print_local_models_usage(output: &mut CoreCommandOutput) {
     let lines = [
-        "operit2 local-models paths",
-        "operit2 local-models catalog",
-        "operit2 local-models show <model-id> <version>",
-        "operit2 local-models installed",
-        "operit2 local-models installed-show <model-id> <version>",
-        "operit2 local-models install <model-id> <version>",
-        "operit2 local-models install-statuses",
-        "operit2 local-models install-status <model-id> <version>",
-        "operit2 local-models install-cancel <model-id> <version>",
-        "operit2 local-models verify <model-id> <version>",
-        "operit2 local-models delete <model-id> <version>",
-        "operit2 local-models engine-delete <engine-id> <version>",
-        "operit2 local-models source-get",
-        "operit2 local-models source-set <huggingface|modelscope|hf-mirror>",
-        "operit2 local-models hub-search <query> [huggingface|modelscope|hf-mirror]",
-        "operit2 local-models hub-import <owner/repo-or-url> [revision] [huggingface|modelscope|hf-mirror]",
-        "operit2 local-models custom-remove <model-id> <version>",
-        "operit2 local-models file-engines",
-        "operit2 local-models test <model-id> <version> <prompt> <runtime-settings-json|@vfs-file>",
-        "operit2 local-models unload",
-        "operit2 local-models file-import <LlamaCpp|Mnn> <display-name> <vfs-file> [vfs-files...]",
+        "animabot local-models paths",
+        "animabot local-models catalog",
+        "animabot local-models show <model-id> <version>",
+        "animabot local-models installed",
+        "animabot local-models installed-show <model-id> <version>",
+        "animabot local-models install <model-id> <version>",
+        "animabot local-models install-statuses",
+        "animabot local-models install-status <model-id> <version>",
+        "animabot local-models install-cancel <model-id> <version>",
+        "animabot local-models verify <model-id> <version>",
+        "animabot local-models delete <model-id> <version>",
+        "animabot local-models engine-delete <engine-id> <version>",
+        "animabot local-models source-get",
+        "animabot local-models source-set <huggingface|modelscope|hf-mirror>",
+        "animabot local-models hub-search <query> [huggingface|modelscope|hf-mirror]",
+        "animabot local-models hub-import <owner/repo-or-url> [revision] [huggingface|modelscope|hf-mirror]",
+        "animabot local-models custom-remove <model-id> <version>",
+        "animabot local-models file-engines",
+        "animabot local-models test <model-id> <version> <prompt> <runtime-settings-json|@vfs-file>",
+        "animabot local-models unload",
+        "animabot local-models file-import <LlamaCpp|Mnn> <display-name> <vfs-file> [vfs-files...]",
     ];
     for line in lines {
         output.push_stdout_line(line);
@@ -638,12 +638,12 @@ fn error_string(error: serde_json::Error) -> String {
 
 /// Streams selected VFS files with bounded reads into the existing transactional model importer.
 async fn import_files(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    use operit_runtime::services::LocalModelService::LocalModelImportFile;
-    use operit_util::stream::ReverseStream::ReverseStream;
+    use animabot_runtime::services::LocalModelService::LocalModelImportFile;
+    use animabot_util::stream::ReverseStream::ReverseStream;
     let engine = serde_json::from_value(json!(args[0])).map_err(error_string)?;
     let service = local_model_service(application)?;
     let filesystem = application.hostManager.vfs()?;

@@ -11,7 +11,7 @@ final class PluginSdkHost {
   final SendPort _commands;
   final Stream<Uint8List> messages;
 
-  /// Activates the installed Operit app through the packaged native SDK library.
+  /// Activates the installed Anima-Bot app through the packaged native SDK library.
   static Future<PluginSdkHost> connect(String libraryPath) async {
     final incoming = ReceivePort();
     final ready = Completer<SendPort>();
@@ -57,13 +57,13 @@ void _runHost((String, SendPort) start) {
   try {
     final lib = DynamicLibrary.open(path);
     final connect = lib.lookupFunction<Uint64 Function(), int Function()>(
-      'operit_sdk_connect',
+      'animabot_sdk_connect',
     );
     final send = lib
         .lookupFunction<
           Int32 Function(Uint64, Pointer<Uint8>, Size),
           int Function(int, Pointer<Uint8>, int)
-        >('operit_sdk_send');
+        >('animabot_sdk_send');
     final next = lib
         .lookupFunction<
           Int32 Function(
@@ -73,18 +73,18 @@ void _runHost((String, SendPort) start) {
             Pointer<Size>,
           ),
           int Function(int, int, Pointer<Pointer<Uint8>>, Pointer<Size>)
-        >('operit_sdk_next');
+        >('animabot_sdk_next');
     final free = lib
         .lookupFunction<
           Void Function(Pointer<Uint8>, Size),
           void Function(Pointer<Uint8>, int)
-        >('operit_sdk_free');
+        >('animabot_sdk_free');
     final close = lib.lookupFunction<Int32 Function(Uint64), int Function(int)>(
-      'operit_sdk_close',
+      'animabot_sdk_close',
     );
     final error = lib
         .lookupFunction<Pointer<Utf8> Function(), Pointer<Utf8> Function()>(
-          'operit_sdk_error',
+          'animabot_sdk_error',
         );
     final handle = connect();
     if (handle == 0) throw StateError(error().toDartString());

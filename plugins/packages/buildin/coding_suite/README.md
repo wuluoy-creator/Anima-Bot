@@ -1,13 +1,13 @@
 # Coding Suite
 
-New installations start with `com.operit.coding_suite` enabled and character cards
+New installations start with `com.animabot.coding_suite` enabled and character cards
 disabled. Existing installations retain their package settings. A successful full
-Operit1 snapshot import enables character cards and disables Coding Suite; importing
+legacy v1 snapshot import enables character cards and disables Coding Suite; importing
 only model configuration does not change the environment. Activation applies to the
 current plugin installation scope, not just one conversation.
 
 While enabled, its manifest `suspends` declaration excludes
-`com.operit.character_cards` from the executable plugin graph. Required dependents,
+`com.animabot.character_cards` from the executable plugin graph. Required dependents,
 such as Waifu Mode and Voice Call, are excluded transitively. Their hooks, public
 APIs, background clocks, UI contributions and subpackage tools are unavailable.
 Stored role data and requested enable settings are preserved. Disabling Coding
@@ -17,7 +17,7 @@ Open **Coding Suite** in the toolbox or plugin sidebar to edit its plain prompt,
 enable/disable background memory, inspect failures, or retry failed summaries.
 The prompt is independent of character-card fields.
 
-The editable default prompt introduces the Operit agent and guides it to inspect
+The editable default prompt introduces the Anima-Bot agent and guides it to inspect
 existing code, solve the task's root cause, and preserve user edits. Implementation
 and verification share the user's requested scope: choose the smallest check that
 directly establishes the required behavior, use existing relevant tests, and stop
@@ -44,7 +44,7 @@ destination.
 
 ## Project timeline
 
-The sole human-readable memory file is `.operit/coding-memory.md`, relative to the
+The sole human-readable memory file is `.animabot/coding-memory.md`, relative to the
 bound workspace. Conversations in the same workspace share it. An unbound
 conversation uses the host's actual persistent conversation output directory,
 including inherited parent/branch output bindings. A workspace switch changes

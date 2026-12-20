@@ -78,7 +78,7 @@ mod tests {
 
     #[test]
     fn vfs_attachment_addresses_are_not_rewritten_as_host_paths() {
-        for root in ["/app", "/operitapp", "/mnt", "/virtual"] {
+        for root in ["/app", "/animabot", "/mnt", "/virtual"] {
             let path = format!("{root}/data/data/chat_attachments/chat-a/file.pdf");
             let attachment = AttachmentInfo::new(path.clone(), "file.pdf".into(), "application/pdf".into(), 3);
             assert_eq!(attachment.fileToolPath(), path);
@@ -94,7 +94,7 @@ mod tests {
             let mut attachment =
                 AttachmentInfo::new(path.into(), "file.pdf".into(), "application/pdf".into(), 3);
             assert_eq!(attachment.fileToolPath(), path, "a native path must never invent a VFS locator");
-            attachment.vfsPath = Some("/operitapp/outputs/family/.operit/attachments/id/file.pdf".into());
+            attachment.vfsPath = Some("/animabot/outputs/family/.animabot/attachments/id/file.pdf".into());
             assert_eq!(attachment.fileToolPath(), attachment.vfsPath.as_deref().unwrap());
             assert_eq!(attachment.filePath, path);
         }

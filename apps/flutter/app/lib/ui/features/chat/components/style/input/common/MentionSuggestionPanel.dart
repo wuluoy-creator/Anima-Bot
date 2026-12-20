@@ -3,10 +3,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../../../theme/OperitGlassSurface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../../../theme/AnimaBotGlassSurface.dart';
 import '../../../../viewmodel/ChatViewModel.dart';
 import '../../../../viewmodel/WorkspaceFileModels.dart';
 import 'MentionPackageOptions.dart';
@@ -432,9 +432,9 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
 
     return SizedBox(
       width: double.infinity,
-      child: OperitGlassSurface(
+      child: AnimaBotGlassSurface(
         color: colorScheme.surface,
-        layer: OperitGlassSurfaceLayer.card,
+        layer: AnimaBotGlassSurfaceLayer.card,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: colorScheme.outlineVariant.withValues(alpha: 0.32),
@@ -790,7 +790,7 @@ class _MentionSuggestionCommandRow extends StatelessWidget {
                       TextSpan(
                         text: '/${option.name}',
                         style: const TextStyle(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                       if (option.argumentHint != null &&
@@ -951,7 +951,7 @@ class _MentionSuggestionFileRow extends StatelessWidget {
                       TextSpan(
                         text: title,
                         style: const TextStyle(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                       if (detail.isNotEmpty) ...<InlineSpan>[

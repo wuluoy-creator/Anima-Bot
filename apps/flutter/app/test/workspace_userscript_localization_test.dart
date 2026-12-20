@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptMetadataParser.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptMetadataParser.dart';
 
 /// Covers the distinction between a generated label and an explicit script name.
 void main() {

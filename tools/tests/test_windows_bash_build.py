@@ -26,7 +26,7 @@ class WindowsBashBuildTests(unittest.TestCase):
         """Use the production CMake target with an offline runtime preparation fixture."""
         work = (REPO_ROOT / "tools/release/work").resolve()
         work.mkdir(parents=True, exist_ok=True)
-        self.temporary = tempfile.TemporaryDirectory(dir=work, prefix=f"operit-{self.runtime_name}-build-")
+        self.temporary = tempfile.TemporaryDirectory(dir=work, prefix=f"animabot-{self.runtime_name}-build-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve()
         self.assertEqual(self.root.parent, work)
@@ -43,20 +43,20 @@ class WindowsBashBuildTests(unittest.TestCase):
             "root = Path(__file__).resolve().parents[2]\n"
             "if (root / 'fail').exists(): raise SystemExit('runtime preparation failed')\n"
             "with (root / 'calls.txt').open('a') as log: log.write(args.arch + '\\n')\n"
-            f"for name in {(*self.runtime_files, 'operit-bundle.json')!r}:\n"
+            f"for name in {(*self.runtime_files, 'animabot-bundle.json')!r}:\n"
             f"    output = args.destination / {self.runtime_name!r} / name\n"
             "    output.parent.mkdir(parents=True, exist_ok=True)\n"
             "    output.write_bytes(b'bundled runtime fixture')\n"
             "    os.utime(output, (946684800, 946684800))\n",
             encoding="utf-8",
         )
-        cmake = REPO_ROOT / f"apps/flutter/app/windows/runner/operit_windows_{self.runtime_name}.cmake"
+        cmake = REPO_ROOT / f"apps/flutter/app/windows/runner/animabot_windows_{self.runtime_name}.cmake"
         (self.root / "CMakeLists.txt").write_text(
             'cmake_minimum_required(VERSION 3.14)\nproject(BashBuild NONE)\n'
             'set(CMAKE_CONFIGURATION_TYPES "Debug;Profile;Release" CACHE STRING "" FORCE)\n'
             'set(FLUTTER_TARGET_PLATFORM "windows-x64")\n'
-            f'set(OPERIT_REPO_ROOT "{self.root.as_posix()}")\n'
-            f'set(OPERIT_PLUGIN_SYNC_PYTHON "{Path(sys.executable).as_posix()}")\n'
+            f'set(ANIMABOT_REPO_ROOT "{self.root.as_posix()}")\n'
+            f'set(ANIMABOT_PLUGIN_SYNC_PYTHON "{Path(sys.executable).as_posix()}")\n'
             f'include("{cmake.as_posix()}")\n'
             # The parent Flutter CMake project owns installation of this target's output.
             'install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/' + self.runtime_name + '"\n'
@@ -75,7 +75,7 @@ class WindowsBashBuildTests(unittest.TestCase):
     def stage(self, config):
         """Build only the actual interpreter target without invoking Cargo."""
         return self.invoke("cmake", "--build", self.build, "--config", config,
-                           "--target", f"operit_windows_{self.runtime_name}")
+                           "--target", f"animabot_windows_{self.runtime_name}")
 
     def test_all_build_modes_stage_runtime_incrementally_and_install_it(self):
         """Deploy all runtime files, skip unchanged builds, and repair deleted dependencies."""
@@ -84,7 +84,7 @@ class WindowsBashBuildTests(unittest.TestCase):
                 result = self.stage(config)
                 self.assertEqual(result.returncode, 0, result.stdout)
                 runtime = self.build / config / self.runtime_name
-                for name in (*self.runtime_files, "operit-bundle.json"):
+                for name in (*self.runtime_files, "animabot-bundle.json"):
                     self.assertEqual((runtime / name).read_bytes(), b"bundled runtime fixture")
                 before = (runtime / self.executable).stat().st_mtime_ns
                 result = self.stage(config)

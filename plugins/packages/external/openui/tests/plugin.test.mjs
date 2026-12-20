@@ -156,8 +156,8 @@ test("stream updates preserve the WebView, state and resource ownership", async 
   assert.equal(harness.reads.length, 3);
   assert.equal(bridge.bootstrap([]).formState.survey.name.value, "Alice");
   assert.ok(harness.scripts.some(function hasCompletedRevision(script) { return script.includes('"isStreaming":false'); }));
-  assert.equal(secondWebView.props.onInterceptRequest({ url: "https://openui.operit.local/openui.js" }).response.filePath, "/resources/openui.js");
-  assert.equal(secondWebView.props.onInterceptRequest({ url: "https://openui.operit.local/missing" }).action, "block");
+  assert.equal(secondWebView.props.onInterceptRequest({ url: "https://openui.animabot.local/openui.js" }).response.filePath, "/resources/openui.js");
+  assert.equal(secondWebView.props.onInterceptRequest({ url: "https://openui.animabot.local/missing" }).action, "block");
   assert.equal(secondWebView.props.onInterceptRequest({ url: "https://images.example.org/image.png" }).action, "allow");
   for (const effect of harness.effects.values()) effect.cleanup();
   assert.equal(harness.interfaces.size, 0);

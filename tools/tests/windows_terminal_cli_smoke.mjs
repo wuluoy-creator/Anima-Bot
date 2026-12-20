@@ -7,8 +7,8 @@ import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 assert.equal(process.platform, 'win32', 'This acceptance test requires the real Windows terminal Host');
-const binary = resolve(process.argv[2] ?? 'apps/cli/target/debug/operit2.exe');
-const profile = mkdtempSync(join(tmpdir(), 'operit-terminal-cli-'));
+const binary = resolve(process.argv[2] ?? 'apps/cli/target/debug/animabot.exe');
+const profile = mkdtempSync(join(tmpdir(), 'animabot-terminal-cli-'));
 const config = join(profile, 'config');
 mkdirSync(config);
 const identity = randomUUID();
@@ -16,7 +16,7 @@ writeFileSync(join(config, 'storage.json'), JSON.stringify({
   runtimeRoot: join(profile, 'runtime'), workspaceRoot: join(profile, 'workspace'),
   activeIdentityId: identity, identities: [{ id: identity, name: 'Terminal acceptance', createdAt: 1 }],
 }));
-const env = { ...process.env, OPERIT_CLI_CONFIG_DIR: config };
+const env = { ...process.env, ANIMABOT_CLI_CONFIG_DIR: config };
 const sessions = new Set(), checks = [];
 
 /** Invokes the actual CLI against its isolated persistent gateway and retains diagnostic output. */
@@ -67,13 +67,13 @@ try {
     await delay(250);
   }
   assert.equal(ready, true, 'The isolated CLI gateway must be ready before terminal acceptance');
-  const first = run('powershell-normal', 'powershell', "$env:OPERIT_TERMINAL_TEST = 'kept'; Write-Output $PSVersionTable.PSVersion.Major; Write-Output $PSVersionTable.PSEdition; Write-Output 'NORMAL_中文' && Write-Output 'CHAIN_OK'");
+  const first = run('powershell-normal', 'powershell', "$env:ANIMABOT_TERMINAL_TEST = 'kept'; Write-Output $PSVersionTable.PSVersion.Major; Write-Output $PSVersionTable.PSEdition; Write-Output 'NORMAL_中文' && Write-Output 'CHAIN_OK'");
   assert.equal(first.timedOut, false);
   assert.equal(first.exitCode, 0);
   assert.match(first.output, /NORMAL_中文/);
   assert.match(first.output, /7\r?\nCore/);
   assert.match(first.output, /CHAIN_OK/);
-  const reused = run('powershell-normal', 'powershell', 'Write-Output $env:OPERIT_TERMINAL_TEST');
+  const reused = run('powershell-normal', 'powershell', 'Write-Output $env:ANIMABOT_TERMINAL_TEST');
   assert.equal(reused.sessionId, first.sessionId);
   assert.match(reused.output, /kept/);
   pass('PowerShell normal completion and session context', { first, reused });
@@ -116,11 +116,11 @@ try {
   assert.equal(streamCompleted.timedOut, false);
   pass('Streaming wait expiry and iterator detach preserve execution', { streamed, streamCompleted });
 
-  const bash = run('bash-normal', 'bash', "export OPERIT_TERMINAL_TEST=kept; printf 'BASH_NORMAL\\n'");
+  const bash = run('bash-normal', 'bash', "export ANIMABOT_TERMINAL_TEST=kept; printf 'BASH_NORMAL\\n'");
   assert.equal(bash.timedOut, false);
   assert.equal(bash.exitCode, 0);
   assert.match(bash.output, /BASH_NORMAL/);
-  const bashReused = run('bash-normal', 'bash', "printf '%s\\n' \"$OPERIT_TERMINAL_TEST\"");
+  const bashReused = run('bash-normal', 'bash', "printf '%s\\n' \"$ANIMABOT_TERMINAL_TEST\"");
   assert.equal(bashReused.sessionId, bash.sessionId);
   assert.match(bashReused.output, /kept/);
   const bashBackground = run('bash-normal', 'bash', "printf 'BASH_START\\n'; sleep 3; printf 'BASH_END\\n'; (exit 9)", 1000);

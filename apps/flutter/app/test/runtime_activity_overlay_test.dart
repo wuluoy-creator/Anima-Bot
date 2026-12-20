@@ -3,17 +3,17 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/startup/RuntimeActivityOverlay.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/startup/RuntimeActivityOverlay.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
-class _Bridge extends OperitRuntimeBridge {
+class _Bridge extends AnimaBotRuntimeBridge {
   final events = StreamController<CoreEvent>.broadcast();
   final calls = <String>[];
   final watches = <String>[];
@@ -63,7 +63,7 @@ void main() {
     tester.binding.platformDispatcher.localesTestValue = const [Locale('zh')];
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,

@@ -1,6 +1,6 @@
 use crate::plugins::toolpkg::ToolPkgMessageTransformBridge::ToolPkgMessageTransformBridge;
 use crate::plugins::toolpkg::NativeTextTransform::{CompiledTextTransformProgram, NativeTextTransformStream};
-use operit_store::ChatExecutionLease::ChatExecutionLease;
+use animabot_store::ChatExecutionLease::ChatExecutionLease;
 use crate::plugins::toolpkg::ToolPkgChatResponseHookBridge::{ToolPkgChatResponseHookBridge, PRESENTATION_EXTENSION};
 use std::collections::{HashMap, HashSet};
 
@@ -25,42 +25,42 @@ use crate::services::RuntimeHostInteractionService::{
 use crate::ui::features::chat::webview::workspace::WorkspaceBackupManager::{
     WorkspaceBackupManager, WorkspaceToolHookDropGuard, WorkspaceToolHookRegistration,
 };
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_link::{
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_link::{
     CoreEvent, CoreEventKind, CoreEventStream, CoreLinkError, CoreRequestId, CoreStream,
     CoreStreamSource, CoreValue, CoreWatchRequest,
 };
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_model::ChatHistory::ChatHistory;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatMessageDisplayMode::ChatMessageDisplayMode;
-use operit_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
-use operit_model::ChatTurnOptions::{ChatTurnContinuation, ChatTurnOptions};
-use operit_model::FunctionType::FunctionType;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_model::PromptTurn::PromptTurn;
-use operit_providers::chat::llmprovider::AIService::SharedAiResponseStream;
-use operit_providers::chat::EnhancedAIService::{
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_model::ChatHistory::ChatHistory;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatMessageDisplayMode::ChatMessageDisplayMode;
+use animabot_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
+use animabot_model::ChatTurnOptions::{ChatTurnContinuation, ChatTurnOptions};
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_model::PromptTurn::PromptTurn;
+use animabot_providers::chat::llmprovider::AIService::SharedAiResponseStream;
+use animabot_providers::chat::EnhancedAIService::{
     ChatGuidanceInbox, EnhancedAIService, MessageCancellationToken, SendMessageCallbacks,
 };
-use operit_providers::chat::TurnTokenUsage::{TurnTokenSnapshot, TurnTokenUsage};
-use operit_providers::runtime_support::ChatConfigurationResult;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_plugin_sdk::js_sdk::results::{ChatCommittedMessage, JsOptional, MessageSendOutcome, MessageSendResultData, MessageSendStatus};
+use animabot_providers::chat::TurnTokenUsage::{TurnTokenSnapshot, TurnTokenUsage};
+use animabot_providers::runtime_support::ChatConfigurationResult;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_plugin_sdk::js_sdk::results::{ChatCommittedMessage, JsOptional, MessageSendOutcome, MessageSendResultData, MessageSendStatus};
 use tokio::sync::oneshot;
-use operit_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
-use operit_tools::runtime_support::CoreRouteResumeContext;
-use operit_tools::tools::ToolProgressBus::ToolProgressBus;
-use operit_model::AiResponseStream::{AiResponseEvent, AiResponseState};
-use operit_util::stream::Stream::Stream;
-use operit_util::AppLogger::AppLogger;
-use operit_util::ChainLogger::{self, MESSAGE_STORE_CHAIN, RECEIVE_CHAIN, SEND_CHAIN};
-use operit_util::MarkdownRenderStream::{MarkdownRenderEventStream, MarkdownStreamEvent};
+use animabot_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
+use animabot_tools::runtime_support::CoreRouteResumeContext;
+use animabot_tools::tools::ToolProgressBus::ToolProgressBus;
+use animabot_model::AiResponseStream::{AiResponseEvent, AiResponseState};
+use animabot_util::stream::Stream::Stream;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::ChainLogger::{self, MESSAGE_STORE_CHAIN, RECEIVE_CHAIN, SEND_CHAIN};
+use animabot_util::MarkdownRenderStream::{MarkdownRenderEventStream, MarkdownStreamEvent};
 
 /// Maximum text length used when preparing automatic speech previews.
 pub const AUTO_READ_PREVIEW_MAX: usize = 48;
@@ -69,7 +69,7 @@ pub const AUTO_READ_PREVIEW_MAX: usize = 48;
 pub fn coreResponseStreamSource(
     stream: SharedAiResponseStream,
     streamKey: String,
-    toolHandler: Option<operit_tools::tools::AIToolHandler::AIToolHandler>,
+    toolHandler: Option<animabot_tools::tools::AIToolHandler::AIToolHandler>,
 ) -> Arc<CoreStreamSource> {
     coreResponseStreamSourceWithProgram(stream, streamKey, toolHandler, Arc::new(CompiledTextTransformProgram::default()))
 }
@@ -78,7 +78,7 @@ pub fn coreResponseStreamSource(
 fn coreResponseStreamSourceWithProgram(
     stream: SharedAiResponseStream,
     streamKey: String,
-    toolHandler: Option<operit_tools::tools::AIToolHandler::AIToolHandler>,
+    toolHandler: Option<animabot_tools::tools::AIToolHandler::AIToolHandler>,
     program: Arc<CompiledTextTransformProgram>,
 ) -> Arc<CoreStreamSource> {
     Arc::new(CoreStreamSource::new(move |request| {
@@ -91,7 +91,7 @@ fn openCoreResponseStream(
     stream: SharedAiResponseStream,
     streamKey: String,
     request: CoreWatchRequest,
-    toolHandler: Option<operit_tools::tools::AIToolHandler::AIToolHandler>,
+    toolHandler: Option<animabot_tools::tools::AIToolHandler::AIToolHandler>,
     program: Arc<CompiledTextTransformProgram>,
 ) -> Result<CoreEventStream, CoreLinkError> {
     let (sender, receiver) = CoreEventStream::channel();
@@ -197,11 +197,11 @@ async fn collectCoreResponseStream(
         transport.eventType = "messageEvent".into();
         transport.value = Some(serde_json::to_string(&event).expect("message event serializes"));
         sendCoreTextEvent(&sender, &request.requestId, request.target.clone(), &request.propertyName,
-            CoreEventKind::Changed, operit_link::toCoreValue(transport).expect("message transport serializes"));
+            CoreEventKind::Changed, animabot_link::toCoreValue(transport).expect("message transport serializes"));
         match markdown.push(&event) {
             Ok(events) => for event in events {
                 sendCoreTextEvent(&sender, &request.requestId, request.target.clone(), &request.propertyName,
-                    CoreEventKind::Changed, operit_link::toCoreValue(event).expect("Markdown event serializes"));
+                    CoreEventKind::Changed, animabot_link::toCoreValue(event).expect("Markdown event serializes"));
             },
             Err(error) => renderError = Some(error),
         }
@@ -306,14 +306,14 @@ async fn collectCoreResponseStream(
     drop(publish);
     for event in markdown.finish() {
         sendCoreTextEvent(&sender, &request.requestId, request.target.clone(), &request.propertyName,
-            CoreEventKind::Changed, operit_link::toCoreValue(event).expect("Markdown event serializes"));
+            CoreEventKind::Changed, animabot_link::toCoreValue(event).expect("Markdown event serializes"));
     }
     let failure = stream.terminal_failure().or(error).or(renderError);
     let mut transport = MarkdownStreamEvent::reset(streamKey, None);
     transport.eventType = if failure.is_some() { "error" } else { "completed" }.into();
     transport.value = failure;
     sendCoreTextEvent(&sender, &request.requestId, request.target, &request.propertyName,
-        CoreEventKind::Completed, operit_link::toCoreValue(transport).expect("message transport serializes"));
+        CoreEventKind::Completed, animabot_link::toCoreValue(transport).expect("message transport serializes"));
 }
 
 /// Sends one typed Markdown event through a Core stream channel.
@@ -389,7 +389,7 @@ impl ChatTurnReceiptState {
     fn deliver(&mut self, result: Result<MessageSendResultData, String>) {
         if let Some(sender) = self.sender.take() {
             if sender.send(result).is_err() {
-                AppLogger::v_with_level("ChatTurnReceipt", "Originating UI observer detached from the accepted turn", operit_util::AppLogger::VERBOSE_LEVEL_4);
+                AppLogger::v_with_level("ChatTurnReceipt", "Originating UI observer detached from the accepted turn", animabot_util::AppLogger::VERBOSE_LEVEL_4);
             }
         }
     }
@@ -583,7 +583,7 @@ pub struct BuildUserMessageContentForSendRequest {
     pub replyToMessage: Option<ChatMessage>,
     pub chatId: String,
     pub participantId: String,
-    pub modelBinding: operit_providers::runtime_support::ProviderFunctionModelBinding,
+    pub modelBinding: animabot_providers::runtime_support::ProviderFunctionModelBinding,
 }
 
 /// End-to-end request for sending a user message through enhanced AI processing.
@@ -738,10 +738,10 @@ pub struct MessageProcessingDelegate {
     pub speakMessageHandler: Option<fn(String, bool)>,
     /// The owning runtime's prompt hook registry; bound when the core receives its services.
     pub promptHooks: std::sync::Arc<
-        operit_providers::chat::hooks::PromptHookRegistry::PromptHookRegistry,
+        animabot_providers::chat::hooks::PromptHookRegistry::PromptHookRegistry,
     >,
     /// This runtime's tool handler; scopes plugin hook dispatch to the owning application.
-    pub toolPkgHandler: Option<operit_tools::tools::AIToolHandler::AIToolHandler>,
+    pub toolPkgHandler: Option<animabot_tools::tools::AIToolHandler::AIToolHandler>,
 }
 
 /// Bridges enhanced AI callbacks back into processing delegate state flows.
@@ -798,7 +798,7 @@ impl MessageProcessingDelegate {
             summaryTasksByChatId: ChatSummaryTasks::default(),
             speakMessageHandler: None,
             promptHooks: Arc::new(
-                operit_providers::chat::hooks::PromptHookRegistry::PromptHookRegistry::new(),
+                animabot_providers::chat::hooks::PromptHookRegistry::PromptHookRegistry::new(),
             ),
             toolPkgHandler: None,
         }
@@ -1549,7 +1549,7 @@ impl MessageProcessingDelegate {
     pub async fn buildUserMessageContentForSend(
         &self,
         request: BuildUserMessageContentForSendRequest,
-    ) -> Result<String, operit_providers::chat::llmprovider::AIService::AiServiceError> {
+    ) -> Result<String, animabot_providers::chat::llmprovider::AIService::AiServiceError> {
         let binding = &request.modelBinding;
 
         let loadModelConfigStartTime = messageTimingNow();
@@ -1557,7 +1557,7 @@ impl MessageProcessingDelegate {
             .modelConfigManager
             .getResolvedModelConfig(&binding.providerId, &binding.modelId)
             .map_err(|error| {
-                operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
+                animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
                     error.to_string(),
                 )
             })?;
@@ -1573,7 +1573,7 @@ impl MessageProcessingDelegate {
         let buildUserMessageStartTime = messageTimingNow();
         let finalMessageContent =
             AIMessageManager::buildUserMessageContent(BuildUserMessageContentRequest {
-                localNodeId: operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.functionalConfigManager.storageHost()).identity().ok().map(|identity| identity.nodeId),
+                localNodeId: animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.functionalConfigManager.storageHost()).identity().ok().map(|identity| identity.nodeId),
                 messageText: request.messageText,
                 proxySenderName: request.proxySenderNameOverride,
                 attachments: request.attachments,
@@ -1794,7 +1794,7 @@ impl MessageProcessingDelegate {
                 AppLogger::v_with_level(
                     "ResponseExecutionTrace",
                     &format!("response_cancelled chatId={} turnId={}", chatId, cancelledTurnId),
-                    operit_util::AppLogger::VERBOSE_LEVEL_2,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_2,
                 );
                 delegate.finishChatExecution(chatId, InputProcessingState::Idle);
             }
@@ -1945,7 +1945,7 @@ impl MessageProcessingDelegate {
         request: SendUserMessageProcessingRequest<'_>,
     ) -> Result<
         SendUserMessageProcessingResult,
-        operit_providers::chat::llmprovider::AIService::AiServiceError,
+        animabot_providers::chat::llmprovider::AIService::AiServiceError,
     > {
         let mut executionGuard = request.executionLease.requestGuard();
         if request.turnOptions.deferSequenceCompletion {
@@ -1954,7 +1954,7 @@ impl MessageProcessingDelegate {
         let chatId = request.chatId.clone();
         let configuration = request.chatConfiguration.clone();
         configuration.validate().map_err(
-            operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed,
+            animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed,
         )?;
         let originalMessageText = request.messageText.trim().to_string();
         ChainLogger::verbose_with_level(
@@ -1970,12 +1970,12 @@ impl MessageProcessingDelegate {
                 ),
 
             ],
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         self.resetCurrentTurnToolInvocationCount(chatId.clone());
         let workTitle = request.chatHistoryDelegate.chatHistoriesFlow().value().into_iter()
             .find(|history| history.id == chatId)
-            .ok_or_else(|| operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
+            .ok_or_else(|| animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
                 format!("Work conversation metadata is missing: {chatId}")))?.title;
         let workTitle = format!("{} · {}", workTitle,
             originalMessageText.chars().map(|character| if character.is_control() { ' ' } else { character }).take(80).collect::<String>());
@@ -2064,7 +2064,7 @@ impl MessageProcessingDelegate {
         let environment = request.turnOptions.persistTurn.then(|| ChatEnvironment::Submission::new(
             request.chatHistoryDelegate, &chatId, &request.chatHistory, &configuration,
             request.enhancedAiService.tool_handler.getHostEnvironmentDescriptor().displayName,
-        )).transpose().map_err(operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed)?.map(Arc::new);
+        )).transpose().map_err(animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed)?.map(Arc::new);
         let mut userMessageAdded = false;
         let mut userMessage = ChatMessage {
             sender: "user".to_string(),
@@ -2089,14 +2089,14 @@ impl MessageProcessingDelegate {
             .executionLease
             .protectRevision(userMessage.timestamp, 0)
             .map_err(|error| {
-                operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
+                animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
                     error.to_string(),
                 )
             })?;
         AIMessageManager::applyConfigurationIdentity(&mut userMessage, &configuration);
         userMessage = ToolPkgMessageTransformBridge::transform(
             &request.enhancedAiService.tool_handler, &chatId, userMessage, "before_persist", 0, false,
-        ).await.map_err(operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed)?;
+        ).await.map_err(animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed)?;
         finalMessageContent = userMessage.displayText();
         }
         let mut workspaceToolHookHandler = request.enhancedAiService.tool_handler.clone();
@@ -2126,7 +2126,7 @@ impl MessageProcessingDelegate {
             true
         }).unwrap_or(false);
         if !registered {
-            return Err(operit_providers::chat::llmprovider::AIService::AiServiceError::RequestCancelled);
+            return Err(animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestCancelled);
         }
         if shouldAddUserMessageToChat {
             ChainLogger::verbose(
@@ -2142,7 +2142,7 @@ impl MessageProcessingDelegate {
                 ],
             );
             let committedUser = request.chatHistoryDelegate.commitUserMessage(&chatId, userMessage.clone())
-                .map_err(operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed)?;
+                .map_err(animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed)?;
             ChainLogger::verbose(
                 MESSAGE_STORE_CHAIN,
                 "message.store.user.done",
@@ -2196,7 +2196,7 @@ impl MessageProcessingDelegate {
                 source.push(userMessage.clone());
             }
             let source = AIMessageManager::getMemoryFromMessages(source, &configuration)?;
-            operit_providers::chat::enhance::ConversationContext::sourceFingerprint(&source)
+            animabot_providers::chat::enhance::ConversationContext::sourceFingerprint(&source)
         };
         let assistantMessageTimestamp = ChatMessageTimestampAllocator::next();
         let mut aiMessage = ChatMessage {
@@ -2215,7 +2215,7 @@ impl MessageProcessingDelegate {
             let displayProgram = ToolPkgMessageTransformBridge::prepareDisplay(
                 &request.enhancedAiService.tool_handler, &chatId, &aiMessage, 0, false,
             ).await
-                .map_err(operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed)?;
+                .map_err(animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed)?;
             let stream = AIMessageManager::sendMessage(AIMessageSendRequest {
             cancellationToken,
             chatConfiguration: configuration.clone(),
@@ -2244,7 +2244,7 @@ impl MessageProcessingDelegate {
             resume: request.isResume,
         })
             .await?;
-            Ok::<_, operit_providers::chat::llmprovider::AIService::AiServiceError>((stream, displayProgram))
+            Ok::<_, animabot_providers::chat::llmprovider::AIService::AiServiceError>((stream, displayProgram))
         }.await
         {
             Ok(result) => {
@@ -2252,7 +2252,7 @@ impl MessageProcessingDelegate {
                     RECEIVE_CHAIN,
                     "receive.stream.created",
                     &[("chatId", chatId.clone())],
-                    operit_util::AppLogger::VERBOSE_LEVEL_2,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_2,
                 );
                 result
             }
@@ -2294,7 +2294,7 @@ impl MessageProcessingDelegate {
             .executionLease
             .protectRevision(aiMessage.timestamp, 0)
             .map_err(|error| {
-                operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
+                animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
                     error.to_string(),
                 )
             })?;
@@ -2323,7 +2323,7 @@ impl MessageProcessingDelegate {
                 "response_started chatId={} timestamp={}",
                 chatId, aiMessage.timestamp,
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         let workerChatId = chatId.clone();
         let workerUserMessageTimestamp = userMessage.timestamp;
@@ -2363,7 +2363,7 @@ impl MessageProcessingDelegate {
                     sharedResponseStream.close();
                     self.cleanupRuntimeAfterTurn(chatId.clone(), turnId);
                     self.finishChatExecutionForTurn(chatId.clone(), turnId, InputProcessingState::Error { message: message.clone() });
-                    return Err(operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(message));
+                    return Err(animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(message));
                 }
             }
         } else { None };
@@ -2676,7 +2676,7 @@ impl MessageProcessingDelegate {
                                 Ok(None) => {
                                     AppLogger::v_with_level("ChatSummary",
                                         "History changed while the response was running; its prepared context is not committed",
-                                        operit_util::AppLogger::VERBOSE_LEVEL_2);
+                                        animabot_util::AppLogger::VERBOSE_LEVEL_2);
                                 }
                                 Err(error) => {
                                     AppLogger::e("ChatSummary", &format!(
@@ -2790,7 +2790,7 @@ impl MessageProcessingDelegate {
                                     ("chatId", completionChatId.clone()),
                                     ("targetNodeId", routeChange.targetNodeId.clone()),
                                 ],
-                                operit_util::AppLogger::VERBOSE_LEVEL_2,
+                                animabot_util::AppLogger::VERBOSE_LEVEL_2,
                             );
                             if let Err(error) = workerService
                                 .requestCoreRouteChange(
@@ -2915,7 +2915,7 @@ impl MessageProcessingDelegate {
                 }),
             )
             .map_err(|error| {
-                operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
+                animabot_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
                     error.to_string(),
                 )
             })?;
@@ -2933,7 +2933,7 @@ impl MessageProcessingDelegate {
     pub async fn regenerateAiMessageVariant(
         &mut self,
         request: RegenerateAiMessageVariantRequest<'_>,
-    ) -> Result<ChatMessage, operit_providers::chat::llmprovider::AIService::AiServiceError> {
+    ) -> Result<ChatMessage, animabot_providers::chat::llmprovider::AIService::AiServiceError> {
         let targetMessageTimestamp = request.targetMessageTimestamp;
         let workspaceFolders = request
             .chatHistoryDelegate
@@ -3185,7 +3185,7 @@ impl MessageProcessingDelegate {
             let handler = self.toolPkgHandler.as_ref().expect("Message notifications require their runtime tool handler");
             publishOwnerAppNotificationScoped(&handler.getContext().ownerInteractionScope, RuntimeHostInteractionAppNotificationPayload {
                 notificationType: "ai_message_completed".to_string(),
-                title: "Operit".to_string(),
+                title: "Anima-Bot".to_string(),
                 message: aiMessageNotificationPreview(&aiMessage.parts),
                 chatId: Some(chatId.clone()),
                 messageTimestamp: Some(aiMessage.timestamp),
@@ -3197,10 +3197,10 @@ impl MessageProcessingDelegate {
 
     /// Publishes one native sequence completion using only its actually persisted records and terminal status.
     pub(crate) fn finalizeSequenceAndNotify(
-        &mut self, chatId: &str, status: &operit_tools::runtime_support::ChatSequenceStatus,
+        &mut self, chatId: &str, status: &animabot_tools::runtime_support::ChatSequenceStatus,
         error: Option<&str>, hasCommittedUser: bool, assistant: Option<&ChatMessage>, notifyReply: bool,
     ) -> Result<(), String> {
-        use operit_tools::runtime_support::ChatSequenceStatus;
+        use animabot_tools::runtime_support::ChatSequenceStatus;
         if self.isChatLoading(chatId.to_string()) { return Err("Cannot finalize a sequence with an active generation".to_string()); }
         let terminal = match status {
             ChatSequenceStatus::Completed => InputProcessingState::Completed,
@@ -3223,7 +3223,7 @@ impl MessageProcessingDelegate {
                 if let Some(assistant) = assistant {
                     let handler = self.toolPkgHandler.as_ref().expect("Message notifications require their runtime tool handler");
             publishOwnerAppNotificationScoped(&handler.getContext().ownerInteractionScope, RuntimeHostInteractionAppNotificationPayload {
-                        notificationType: "ai_message_completed".to_string(), title: "Operit".to_string(),
+                        notificationType: "ai_message_completed".to_string(), title: "Anima-Bot".to_string(),
                         message: aiMessageNotificationPreview(&assistant.parts), chatId: Some(chatId.to_string()),
                         messageTimestamp: Some(assistant.timestamp),
                     });
@@ -3258,16 +3258,16 @@ mod tests {
     };
     use futures_util::future::{ready, AbortHandle};
     use futures_util::FutureExt;
-    use operit_model::InputProcessingState::InputProcessingState;
-    use operit_model::MessagePart::{MessagePart, MessagePartKind};
-    use operit_model::AiResponseStream::{AiResponseEvent, AiResponseState};
-    use operit_model::MessagePartCodec::MessagePartCodec;
-    use operit_plugin_sdk::js_sdk::results::{
+    use animabot_model::InputProcessingState::InputProcessingState;
+    use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+    use animabot_model::AiResponseStream::{AiResponseEvent, AiResponseState};
+    use animabot_model::MessagePartCodec::MessagePartCodec;
+    use animabot_plugin_sdk::js_sdk::results::{
         ChatCommittedMessage, JsOptional, MessageSendOutcome, MessageSendResultData,
         MessageSendStatus,
     };
-    use operit_providers::chat::EnhancedAIService::SendMessageCallbacks;
-    use operit_store::PreferencesDataStore::mutableStateFlow;
+    use animabot_providers::chat::EnhancedAIService::SendMessageCallbacks;
+    use animabot_store::PreferencesDataStore::mutableStateFlow;
     use std::collections::HashMap;
     use std::sync::{
         atomic::{AtomicBool, Ordering},
@@ -3301,7 +3301,7 @@ mod tests {
     /// Persists the paused turn's input, output and cache usage together with its partial reply.
     #[test]
     fn paused_message_retains_usage_in_serialized_history() {
-        let mut message = operit_model::ChatMessage::ChatMessage::new("ai".into());
+        let mut message = animabot_model::ChatMessage::ChatMessage::new("ai".into());
         message.timestamp = 42;
         let snapshot = super::TurnCancellationSnapshot {
             chatId: "chat-a".into(),
@@ -3334,7 +3334,7 @@ mod tests {
             for end in source.char_indices().map(|(end, _)| end)
                 .chain(std::iter::once(source.len()))
             {
-                let mut message = operit_model::ChatMessage::ChatMessage::new("ai".into());
+                let mut message = animabot_model::ChatMessage::ChatMessage::new("ai".into());
                 message.timestamp = 42;
                 message.pluginExtensions.insert(
                     super::PRESENTATION_EXTENSION.into(), serde_json::json!({ "pending": true }),
@@ -3360,7 +3360,7 @@ mod tests {
                 assert!(partial.parts[0].incomplete);
                 assert_eq!(partial.parts.len(), 1);
                 let encoded = serde_json::to_string(&partial).unwrap();
-                let restored: operit_model::ChatMessage::ChatMessage = serde_json::from_str(&encoded).unwrap();
+                let restored: animabot_model::ChatMessage::ChatMessage = serde_json::from_str(&encoded).unwrap();
                 assert_eq!(restored.parts, partial.parts);
             }
         }
@@ -3369,9 +3369,9 @@ mod tests {
     /// Emits each physical chunk once without clearing completed blocks between updates.
     #[tokio::test]
     async fn response_stream_preserves_incremental_output_without_snapshot_resets() {
-        use operit_link::{CoreEventKind, CoreEventStream, CoreRequestId, CoreValue, CoreWatchRequest};
-        use operit_providers::chat::llmprovider::AIService::SharedAiResponseStream;
-        use operit_util::stream::HotStream::mutable_shared_stream;
+        use animabot_link::{CoreEventKind, CoreEventStream, CoreRequestId, CoreValue, CoreWatchRequest};
+        use animabot_providers::chat::llmprovider::AIService::SharedAiResponseStream;
+        use animabot_util::stream::HotStream::mutable_shared_stream;
 
         for chunks in [
             vec!["Stable paragraph.\n\n", "Next", " paragraph", ".\n\n"],
@@ -3424,7 +3424,7 @@ mod tests {
     /// Publishes global positions rather than provider-local positions across tool rounds.
     #[tokio::test]
     async fn response_stream_publishes_canonical_part_sequences() {
-        use operit_link::{CoreEventStream, CoreRequestId, CoreWatchRequest};
+        use animabot_link::{CoreEventStream, CoreRequestId, CoreWatchRequest};
         let producer = super::SharedAiResponseStream::new();
         let mut expected = AiResponseState::default();
         for round in 0..3 {
@@ -3450,7 +3450,7 @@ mod tests {
             }
         }
         producer.close();
-        let request = CoreWatchRequest { requestId: CoreRequestId("ordering".into()), target: "$core.stream.open".into(), propertyName: "openCoreStream".into(), args: operit_link::CoreValue::emptyMap() };
+        let request = CoreWatchRequest { requestId: CoreRequestId("ordering".into()), target: "$core.stream.open".into(), propertyName: "openCoreStream".into(), args: animabot_link::CoreValue::emptyMap() };
         let (sender, mut receiver) = CoreEventStream::channel();
         super::collectCoreResponseStream(producer, "ordering".into(), request, sender, None, Arc::new(Default::default())).await;
         let mut received = AiResponseState::default();
@@ -3469,7 +3469,7 @@ mod tests {
     /// Keeps partial tool arguments out of the Markdown parser and its retained text buffers.
     #[test]
     fn argument_deltas_do_not_enter_markdown_projection() {
-        use operit_model::MessagePart::MessagePartKind;
+        use animabot_model::MessagePart::MessagePartKind;
         let mut projection = super::MessageMarkdownProjection::default();
         let mut call = MessagePart::new("call".into(), 0, MessagePartKind::ToolCall, String::new());
         call.incomplete = true;
@@ -3508,20 +3508,20 @@ mod tests {
     /// Failed requests can restore an empty checkpoint only after declaring every rendered part.
     #[tokio::test]
     async fn empty_retry_checkpoints_announce_parts_before_markdown() {
-        use operit_link::{CoreEventStream, CoreRequestId, CoreWatchRequest};
+        use animabot_link::{CoreEventStream, CoreRequestId, CoreWatchRequest};
         let producer = super::SharedAiResponseStream::new();
         producer.emit(AiResponseEvent::Checkpoint("attempt".into()));
         producer.emit(AiResponseEvent::Restore("attempt".into()));
         producer.emit(AiResponseEvent::Restore("attempt".into()));
         producer.close();
-        let request = CoreWatchRequest { requestId: CoreRequestId("failed-retry".into()), target: "$core.stream.open".into(), propertyName: "openCoreStream".into(), args: operit_link::CoreValue::emptyMap() };
+        let request = CoreWatchRequest { requestId: CoreRequestId("failed-retry".into()), target: "$core.stream.open".into(), propertyName: "openCoreStream".into(), args: animabot_link::CoreValue::emptyMap() };
         let (sender, mut receiver) = CoreEventStream::channel();
         super::collectCoreResponseStream(producer, "failed-retry".into(), request, sender, None, Arc::new(Default::default())).await;
         let mut declared = std::collections::HashSet::new();
         let mut resets = 0;
         while let Some(event) = receiver.recv().await {
             if let Some(AiResponseEvent::Part(part)) = semantic_event(&event) { declared.insert(part.partId); }
-            let event: operit_util::MarkdownRenderStream::MarkdownStreamEvent = operit_link::fromCoreValue(event.value).unwrap();
+            let event: animabot_util::MarkdownRenderStream::MarkdownStreamEvent = animabot_link::fromCoreValue(event.value).unwrap();
             if !matches!(event.eventType.as_str(), "messageEvent" | "completed" | "error") {
                 assert!(declared.contains(&event.chatId), "Markdown arrived before its semantic part: {}", event.chatId);
                 if event.eventType == "reset" { resets += 1; }
@@ -3535,7 +3535,7 @@ mod tests {
     async fn native_response_stream_replaces_incrementally_and_restores_pending_matches() {
         use super::{CompiledTextTransformProgram, collectCoreResponseStream};
         use crate::plugins::toolpkg::NativeTextTransform::{TextTransformProgram, TextTransformRule};
-        use operit_link::{CoreEventStream, CoreRequestId, CoreValue, CoreWatchRequest};
+        use animabot_link::{CoreEventStream, CoreRequestId, CoreValue, CoreWatchRequest};
         let program = CompiledTextTransformProgram::compile(&TextTransformProgram { rules: vec![TextTransformRule {
             pattern: "secret".into(), replacement: "public".into(), flags: "g".into(), kinds: vec!["markdown".into(), "thinking".into()], trimStrings: vec![],
         }] }).unwrap();
@@ -3546,7 +3546,7 @@ mod tests {
         producer.emit(AiResponseEvent::Restore("retry".into()));
         producer.emit(AiResponseEvent::text("ond!"));
         producer.emit(AiResponseEvent::thinking("secret"));
-        producer.emit(AiResponseEvent::Part(MessagePart::nativeToolCall("call".into(), "id".into(), "secret".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"value":"secret"})).unwrap())));
+        producer.emit(AiResponseEvent::Part(MessagePart::nativeToolCall("call".into(), "id".into(), "secret".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"value":"secret"})).unwrap())));
         producer.emit(AiResponseEvent::text("secret!"));
         producer.close();
         let request = CoreWatchRequest { requestId: CoreRequestId("native".into()), target: "$core.stream.open".into(), propertyName: "openCoreStream".into(), args: CoreValue::emptyMap() };
@@ -3555,28 +3555,28 @@ mod tests {
         let mut state = AiResponseState::default();
         while let Some(event) = receiver.recv().await { if let Some(event) = semantic_event(&event) { state.apply(&event).unwrap(); } }
         assert_eq!(MessagePartCodec::visibleText(state.parts()), "Stable paragraph.\n\nsecond!public!");
-        assert!(state.parts().iter().any(|part| part.kind == operit_model::MessagePart::MessagePartKind::Thinking && part.content == "public"));
+        assert!(state.parts().iter().any(|part| part.kind == animabot_model::MessagePart::MessagePartKind::Thinking && part.content == "public"));
         let call = state.parts().iter().find(|part| part.toolCallId.is_some()).unwrap();
         assert_eq!(call.toolName.as_deref(), Some("secret"));
         assert_eq!(call.arguments.as_ref().map(|arguments| arguments.to_provider()), Some(serde_json::json!({"value":"secret"})));
     }
 
     /// Reads the existing Core transport envelope without introducing another response parser.
-    fn semantic_event(event: &operit_link::CoreEvent) -> Option<AiResponseEvent> {
-        let operit_link::CoreValue::Map(fields) = &event.value else { return None; };
-        if fields.get("type") != Some(&operit_link::CoreValue::String("messageEvent".into())) { return None; }
-        let Some(operit_link::CoreValue::String(value)) = fields.get("value") else { panic!("Missing semantic payload"); };
+    fn semantic_event(event: &animabot_link::CoreEvent) -> Option<AiResponseEvent> {
+        let animabot_link::CoreValue::Map(fields) = &event.value else { return None; };
+        if fields.get("type") != Some(&animabot_link::CoreValue::String("messageEvent".into())) { return None; }
+        let Some(animabot_link::CoreValue::String(value)) = fields.get("value") else { panic!("Missing semantic payload"); };
         Some(serde_json::from_str(value).unwrap())
     }
 
     /// Closing an observer ends its transform while production and a fresh live subscriber continue.
     #[tokio::test]
     async fn disposed_response_observer_stops_without_cancelling_generation() {
-        use operit_link::{
+        use animabot_link::{
             CoreEventKind, CoreEventStream, CoreRequestId, CoreValue, CoreWatchRequest,
         };
-        use operit_providers::chat::llmprovider::AIService::SharedAiResponseStream;
-        use operit_util::stream::HotStream::mutable_shared_stream;
+        use animabot_providers::chat::llmprovider::AIService::SharedAiResponseStream;
+        use animabot_util::stream::HotStream::mutable_shared_stream;
 
         let producer = SharedAiResponseStream::new();
         let request = CoreWatchRequest {
@@ -3638,11 +3638,11 @@ mod tests {
 
     #[tokio::test]
     async fn response_completion_flushes_pending_nested_inline_syntax_before_closing_transport() {
-        use operit_link::{
+        use animabot_link::{
             CoreEventKind, CoreEventStream, CoreRequestId, CoreValue, CoreWatchRequest,
         };
-        use operit_providers::chat::llmprovider::AIService::SharedAiResponseStream;
-        use operit_util::stream::HotStream::mutable_shared_stream;
+        use animabot_providers::chat::llmprovider::AIService::SharedAiResponseStream;
+        use animabot_util::stream::HotStream::mutable_shared_stream;
 
         let producer = SharedAiResponseStream::new();
         producer.emit(AiResponseEvent::thinking("**unfinished [label"));
@@ -3688,7 +3688,7 @@ mod tests {
     #[test]
     fn notification_preview_uses_only_typed_markdown() {
         let mut part = MessagePart::markdown("text".into(), 0, "<meta>literal</meta> 回复正文".into());
-        part.providerData.responsesReasoning.push(operit_model::MessagePartData::ResponseReasoning { encrypted_content: Some("PRIVATE".into()), ..Default::default() });
+        part.providerData.responsesReasoning.push(animabot_model::MessagePartData::ResponseReasoning { encrypted_content: Some("PRIVATE".into()), ..Default::default() });
         let parts = vec![part, MessagePart::thinking("thinking".into(), 1, "PRIVATE".into()), MessagePart::toolResult("result".into(), 2, Some("id".into()), "echo".into(), "success".into(), "PRIVATE".into())];
         assert_eq!(aiMessageNotificationPreview(&parts), "<meta>literal</meta> 回复正文");
     }
@@ -3899,8 +3899,8 @@ impl Default for MessageProcessingDelegate {
     fn default() -> Self {
         let rootDir = ApiPreferences::data_dir();
         Self::new(
-            FunctionalConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost()),
-            ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost()),
+            FunctionalConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost()),
+            ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost()),
         )
     }
 }

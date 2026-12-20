@@ -6,7 +6,7 @@ import {
   type WorldBookVariableRenderContext
 } from "./shared/worldbook_variables.js";
 
-const WORLDBOOK_ROUTE = "toolpkg:com.operit.worldbook:ui:worldbook_manager";
+const WORLDBOOK_ROUTE = "toolpkg:com.animabot.worldbook:ui:worldbook_manager";
 
 interface WorldBookEntry {
   id: string;

@@ -1,12 +1,12 @@
 //! Identity-local persistent mount catalog, independent of platform filesystem backends.
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
-use operit_host_contract::RuntimeStorageHost;
+use animabot_host_contract::RuntimeStorageHost;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use operit_host_contract::FileSystemResource::FileSystemResource;
+use animabot_host_contract::FileSystemResource::FileSystemResource;
 
-pub const MOUNT_SOURCE_PREFIX: &str = "operit-mount:";
+pub const MOUNT_SOURCE_PREFIX: &str = "animabot-mount:";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MountSource {
@@ -139,7 +139,7 @@ mod tests {
     use std::fs;
     struct TempRoot(PathBuf);
     impl TempRoot {
-        fn new() -> Self { Self(std::env::temp_dir().join(format!("operit-mount-test-{}", Uuid::new_v4()))) }
+        fn new() -> Self { Self(std::env::temp_dir().join(format!("animabot-mount-test-{}", Uuid::new_v4()))) }
         fn registry(&self) -> MountRegistry { testRegistry(&self.0) }
     }
     impl Drop for TempRoot { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); } }
@@ -160,43 +160,43 @@ mod tests {
     }
     impl RuntimeStorageHost for VirtualStorage {
         /// Confirms synchronous in-memory publication without copying or rewriting bytes.
-        fn flushFile(&self, path: &str) -> operit_host_contract::HostResult<()> {
+        fn flushFile(&self, path: &str) -> animabot_host_contract::HostResult<()> {
             if !self.exists(path)? {
-                return Err(operit_host_contract::HostError::new("runtime storage entry not found"));
+                return Err(animabot_host_contract::HostError::new("runtime storage entry not found"));
             }
             Ok(())
         }
 
         fn runtimeRootDir(&self) -> Option<PathBuf> { Some(PathBuf::from("runtime")) }
         fn workspaceRootDir(&self) -> Option<PathBuf> { Some(PathBuf::from("workspaces")) }
-        fn readBytes(&self, path: &str) -> operit_host_contract::HostResult<Vec<u8>> {
+        fn readBytes(&self, path: &str) -> animabot_host_contract::HostResult<Vec<u8>> {
             assert_eq!(path, CATALOG_PATH);
-            self.bytes.lock().unwrap().clone().ok_or_else(|| operit_host_contract::HostError::new("missing catalog"))
+            self.bytes.lock().unwrap().clone().ok_or_else(|| animabot_host_contract::HostError::new("missing catalog"))
         }
-        fn writeBytes(&self, _: &str, _: &[u8]) -> operit_host_contract::HostResult<()> {
+        fn writeBytes(&self, _: &str, _: &[u8]) -> animabot_host_contract::HostResult<()> {
             panic!("catalog must use atomic publication")
         }
-        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_contract::HostResult<()> {
+        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_contract::HostResult<()> {
             assert_eq!(path, CATALOG_PATH);
             if self.rejectWrites.load(std::sync::atomic::Ordering::Relaxed) {
-                return Err(operit_host_contract::HostError::new("scripted write failure"));
+                return Err(animabot_host_contract::HostError::new("scripted write failure"));
             }
             *self.bytes.lock().unwrap() = Some(content.to_vec());
             Ok(())
         }
-        fn appendBytes(&self, _: &str, _: &[u8]) -> operit_host_contract::HostResult<()> { unreachable!() }
-        fn delete(&self, _: &str, _: bool) -> operit_host_contract::HostResult<()> { unreachable!() }
-        fn exists(&self, path: &str) -> operit_host_contract::HostResult<bool> {
+        fn appendBytes(&self, _: &str, _: &[u8]) -> animabot_host_contract::HostResult<()> { unreachable!() }
+        fn delete(&self, _: &str, _: bool) -> animabot_host_contract::HostResult<()> { unreachable!() }
+        fn exists(&self, path: &str) -> animabot_host_contract::HostResult<bool> {
             assert_eq!(path, CATALOG_PATH);
             Ok(self.bytes.lock().unwrap().is_some())
         }
-        fn list(&self, _: &str) -> operit_host_contract::HostResult<Vec<operit_host_contract::RuntimeStorageEntry>> { unreachable!() }
+        fn list(&self, _: &str) -> animabot_host_contract::HostResult<Vec<animabot_host_contract::RuntimeStorageEntry>> { unreachable!() }
     }
 
     #[test]
     fn catalog_preserves_namespaces_and_shares_both_mount_roots() {
         let host = Arc::new(VirtualStorage::default());
-        let root = std::env::temp_dir().join("operit-mount-catalog-root").to_string_lossy().into_owned();
+        let root = std::env::temp_dir().join("animabot-mount-catalog-root").to_string_lossy().into_owned();
         *host.bytes.lock().unwrap() = Some(serde_json::to_vec(&serde_json::json!({"version":1,"mounts":[{"id":"legacy","namespace":"/mnt/test/folders","name":"Old","backend":"native","root":root}]})).unwrap());
         let registry = MountRegistry::withStorage(host.clone());
         let mounts = registry.list().unwrap();
@@ -291,7 +291,7 @@ mod tests {
     #[test]
     fn invalidSourcesAndNamespacesAreRejectedBeforePersistence() {
         let temp = TempRoot::new();
-        for ns in ["/mnt", "/mnt/android", "/mnt/android/root", "/mnt/android/sdcard", "/mnt/windows/c", "/mnt/../documents", "/app/data/mounts", "/virtual", "/virtual/android", "/virtual/android/root", "/virtual/android/sdcard", "/virtual/windows/c", "/virtual/../documents", "/operitapp/data/mounts"] {
+        for ns in ["/mnt", "/mnt/android", "/mnt/android/root", "/mnt/android/sdcard", "/mnt/windows/c", "/mnt/../documents", "/app/data/mounts", "/virtual", "/virtual/android", "/virtual/android/root", "/virtual/android/sdcard", "/virtual/windows/c", "/virtual/../documents", "/animabot/data/mounts"] {
             assert!(temp.registry().register(ns, "test", "opaque", "Bad").is_err(), "{ns}");
         }
         for root in ["", "invalid\0root"] {
@@ -324,7 +324,7 @@ mod tests {
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 pub(super) fn testRegistry(root: &Path) -> MountRegistry {
-    MountRegistry::withStorage(Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+    MountRegistry::withStorage(Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
         root.to_path_buf(), root.join("workspaces"),
     )))
 }

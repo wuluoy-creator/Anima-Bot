@@ -149,7 +149,7 @@ pub trait UiAutomationHost: Send + Sync {
     async fn close_surface_video(&self, _session_id: &str) -> HostResult<()> {
         Err(crate::HostError::new("This host does not provide hardware device video"))
     }
-    /// Enumerates native windows, including windows outside Operit.
+    /// Enumerates native windows, including windows outside Anima-Bot.
     async fn list_windows(&self) -> HostResult<Vec<UiWindow>>;
     /// Lists only windows this capture backend can expose as explicit remote surface targets.
     async fn list_surface_windows(&self) -> HostResult<Vec<UiWindow>> {

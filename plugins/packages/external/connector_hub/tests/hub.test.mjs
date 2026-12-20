@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {objectStorage} from '../../qqbot/tests/storage.mjs';
 const require=createRequire(import.meta.url), {dispatch,consoleRequest}=require('../dist/service.js');
-const maintenance='com.operit.project_maintenance';
+const maintenance='com.animabot.project_maintenance';
 const row={key:'wx-conversation',channel:'wechat',accountId:'wx-account',conversationId:'peer',scene:'c2c',title:'Test peer',chatId:null,lastMessageAt:8};
 const incoming={key:'wechat:wx-account:peer:m',channel:'wechat',accountId:'wx-account',conversationId:'peer',authorId:'peer',messageId:'m',timestamp:'8',text:'hi',context:{contextToken:'private-token',items:[{type:2,image_item:{media:{aes_key:'private-key'}}}]}};
 const source={conversation:row,messages:[{messageId:'m',authorName:'',text:'hi',receivedAt:8,timestamp:'8'}],truncated:false,latestInboundId:'m'};
@@ -70,7 +70,7 @@ test('QQ direct send and explicit console quote reach separate provider actions'
   const conversation = { ...row, key: 'qq-room', channel: 'qq', scene: 'group' };
   const calls = [];
   globalThis.ToolPkg = { getLocalDataDir: () => '/device', async callDependency(provider, method, payload) {
-    assert.equal(provider, 'com.operit.qqbot_bundle');
+    assert.equal(provider, 'com.animabot.qqbot_bundle');
     assert.equal(method, 'channel.v1');
     calls.push(payload);
     if (payload.action === 'history') return { ...source, conversation };

@@ -11,7 +11,7 @@ Paths below are relative to `apps/flutter/app/lib/`.
 
 | Mounted chain | Confirmed live old-domain dependency | Status |
 | --- | --- | --- |
-| `ui/main/OperitApp.dart:87` → `OperitTheme(...)` → `ui/theme/OperitTheme.dart:145` `_controller.start()` | `start()` reads `preferencesActivePromptManager.getActivePrompt` and subscribes to `activePromptFlow` at 463/470; resolves names through card/group managers at 852/857 | **Live application-startup blocker**, not an unmounted migration-reference file |
+| `ui/main/AnimaBotApp.dart:87` → `AnimaBotTheme(...)` → `ui/theme/AnimaBotTheme.dart:145` `_controller.start()` | `start()` reads `preferencesActivePromptManager.getActivePrompt` and subscribes to `activePromptFlow` at 463/470; resolves names through card/group managers at 852/857 | **Live application-startup blocker**, not an unmounted migration-reference file |
 | Settings category → `ui/features/settings/components/SettingsDetailView.dart:44` → `AppearanceSettingsPanel` → target picker | `appearance/AppearanceSettingsPanel.dart:1553–1554` calls `loadThemeCharacterCards` / `loadThemeCharacterGroups`; controller calls `getAllCharacterCards` / `getAllCharacterGroupCards` at 715–722 and writes active prompt at 744 | **Live settings consumer**. The current panel is named `AppearanceSettingsPanel`, not `ThemeSettingsPanel` |
 | Appearance panel → `appearance/ChatAppearancePreview.dart` | `didChangeDependencies` interprets active character target and calls `loadThemeCharacterCards`; preview resolves a `CharacterCard` avatar | **Live preview consumer**, not merely an old settings filename |
 | `ui/features/chat/screens/AIChatScreen.dart:2339,2552` → `components/WorkspaceShell.dart:84` → `workspace/WorkspacePanel.dart` | `WorkspacePanel.initState` starts card-list subscriptions and a card load at 134–135; loaders use `preferencesCharacterCardManager` at 730–809; workspace aggregation interprets `ChatHistory.characterCardName` at 1038 | **Live workspace consumer**, including startup of the panel before its overview is interacted with |
@@ -54,7 +54,7 @@ plugin storage framework.
   selector and editor. Use the existing completion/cancel protocol; never write
   active selection on cancellation, silently choose a default role, or swallow a
   disabled/unknown owner error.
-- `OperitThemeController`, the appearance picker/preview and
+- `AnimaBotThemeController`, the appearance picker/preview and
   `UserPreferencesManager` scope arguments must change together **before** old
   Core manager/DTO exports are unmounted. No task here edits Linnaeus's files.
 
@@ -87,7 +87,7 @@ plugin storage framework.
    validation, immutable params, disabled/reload behavior and error propagation.
 3. Verify legitimate app restart/runtime rebind and presentation cancellation do
    not create a default plugin association.
-4. Imported Operit1 chats start with empty extension namespaces. Later explicit
+4. Imported legacy v1 chats start with empty extension namespaces. Later explicit
    user binding happens through the plugin; theme/workspace must not restore a
    legacy/default marker merely to display those conversations.
 5. Re-run the actual mounted-chain check and Flutter integration when execution

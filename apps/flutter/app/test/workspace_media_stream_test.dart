@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceMediaSource.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceMediaSource.dart';
 
 /// Exercises actual loopback requests without creating a 400 MiB in-memory fixture.
 void main() {

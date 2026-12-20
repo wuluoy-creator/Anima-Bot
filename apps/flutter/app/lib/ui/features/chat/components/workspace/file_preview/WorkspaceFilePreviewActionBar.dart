@@ -3,8 +3,8 @@
 import 'package:flutter/foundation.dart' show AsyncCallback;
 import 'package:flutter/material.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../../theme/OperitGlassSurface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../../theme/AnimaBotGlassSurface.dart';
 import 'WorkspaceExternalOpenAction.dart';
 import '../WorkspaceTabModels.dart';
 
@@ -32,9 +32,9 @@ class WorkspaceFilePreviewActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: theme.colorScheme.surfaceContainerLowest.withValues(alpha: 0.58),
-      layer: OperitGlassSurfaceLayer.control,
+      layer: AnimaBotGlassSurfaceLayer.control,
       border: Border(
         bottom: BorderSide(
           color: theme.colorScheme.outlineVariant.withValues(alpha: 0.36),

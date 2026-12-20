@@ -6,8 +6,8 @@ use super::RuntimeHostInteractionService::{
 use async_trait::async_trait;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use operit_host_api::{BrowserAutomationRequest, BrowserAutomationResponse, HostError, HostResult};
-use operit_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
+use animabot_host_api::{BrowserAutomationRequest, BrowserAutomationResponse, HostError, HostResult};
+use animabot_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,12 +17,12 @@ use std::time::Duration;
 pub struct OwnerBrowserAutomationHost {
     scope: String,
     fileSystem: VisualFileSystem,
-    storage: Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storage: Arc<dyn animabot_host_api::RuntimeStorageHost>,
 }
 
 impl OwnerBrowserAutomationHost {
     /// Creates the owner bridge with the VFS and storage of its runtime.
-    pub fn new(context: &operit_host_api::HostManager::HostManager) -> HostResult<Self> {
+    pub fn new(context: &animabot_host_api::HostManager::HostManager) -> HostResult<Self> {
         Ok(Self {
             scope: context.ownerInteractionScope.clone(),
             fileSystem: (context).vfs().map_err(HostError::new)?,
@@ -48,7 +48,7 @@ impl OwnerBrowserAutomationHost {
                 paths
                     .iter()
                     .map(|path| {
-                        let context = operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
+                        let context = animabot_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
                         let directory = context.as_ref().map(|context| context.fileDirectory(self.storage.clone()))
                             .transpose().map_err(HostError::new)?.flatten();
                         let path = self.fileSystem.resolveResourcePath(directory.as_deref(), path).map_err(HostError::new)?;
@@ -90,7 +90,7 @@ impl OwnerBrowserAutomationHost {
             .decode(data)
             .map_err(|error| HostError::new(error.to_string()))?;
         let context =
-            operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
+            animabot_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
         let directory = context
             .as_ref()
             .map(|context| context.fileDirectory(self.storage.clone()))
@@ -114,7 +114,7 @@ impl OwnerBrowserAutomationHost {
             requestId: request.requestId,
             toolName: request.toolName,
             parametersJson: request.parametersJson,
-            requestedAtMillis: operit_host_api::TimeUtils::currentTimeMillisU128()
+            requestedAtMillis: animabot_host_api::TimeUtils::currentTimeMillisU128()
                 .min(u64::MAX as u128) as u64,
         };
         let response = requestOwnerBrowserAutomationScoped(&self.scope, pending, Duration::from_secs(60)).await
@@ -137,12 +137,12 @@ impl OwnerBrowserAutomationHost {
     }
 }
 
-impl operit_host_api::BrowserAutomationHost for OwnerBrowserAutomationHost {
+impl animabot_host_api::BrowserAutomationHost for OwnerBrowserAutomationHost {
     /// Dispatches host operations to their owner-transport handlers.
     fn executeBrowserTool(
         &self,
         request: BrowserAutomationRequest,
-    ) -> operit_host_api::HostOperationFuture<'_, BrowserAutomationResponse> {
+    ) -> animabot_host_api::HostOperationFuture<'_, BrowserAutomationResponse> {
         Box::pin(async move {
             match request.toolName.as_str() {
                 "browser_file_upload" => self.fileUpload(request).await,
@@ -228,7 +228,7 @@ pub struct OwnerBrowserSessionHost { scope: String }
 
 impl OwnerBrowserSessionHost {
     /// Creates a session host bound to its runtime's owner namespace.
-    pub fn withContext(context: &operit_host_api::HostManager::HostManager) -> Self {
+    pub fn withContext(context: &animabot_host_api::HostManager::HostManager) -> Self {
         Self { scope: context.ownerInteractionScope.clone() }
     }
 
@@ -236,10 +236,10 @@ impl OwnerBrowserSessionHost {
     /// blocking the calling runtime worker.
     async fn requestCommand(
         &self,
-        command: operit_host_api::BrowserSessionCommand,
-    ) -> operit_host_api::HostResult<operit_host_api::BrowserSessionCommandResult> {
+        command: animabot_host_api::BrowserSessionCommand,
+    ) -> animabot_host_api::HostResult<animabot_host_api::BrowserSessionCommandResult> {
         let commandJson = serde_json::to_string(&command).map_err(|error| {
-            operit_host_api::HostError::new(format!(
+            animabot_host_api::HostError::new(format!(
                 "browser session command encode failed: {error}"
             ))
         })?;
@@ -248,17 +248,17 @@ impl OwnerBrowserSessionHost {
             Duration::from_secs(60),
         )
         .await
-        .map_err(operit_host_api::HostError::new)?;
+        .map_err(animabot_host_api::HostError::new)?;
         serde_json::from_str(&response.resultJson).map_err(|error| {
-            operit_host_api::HostError::new(format!(
+            animabot_host_api::HostError::new(format!(
                 "browser session response decode failed: {error}"
             ))
         })
     }
 
     /// Builds a browser session command envelope.
-    fn command(action: &str) -> operit_host_api::BrowserSessionCommand {
-        operit_host_api::BrowserSessionCommand {
+    fn command(action: &str) -> animabot_host_api::BrowserSessionCommand {
+        animabot_host_api::BrowserSessionCommand {
             action: action.to_string(),
             sessionId: None,
             url: None,
@@ -271,11 +271,11 @@ impl OwnerBrowserSessionHost {
 
     /// Requires the command result to include a browser session.
     fn requireSession(
-        result: operit_host_api::BrowserSessionCommandResult,
+        result: animabot_host_api::BrowserSessionCommandResult,
         operation: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::BrowserSessionInfo> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::BrowserSessionInfo> {
         result.session.ok_or_else(|| {
-            operit_host_api::HostError::new(format!(
+            animabot_host_api::HostError::new(format!(
                 "browser session {operation} result is missing session"
             ))
         })
@@ -283,11 +283,11 @@ impl OwnerBrowserSessionHost {
 }
 
 #[async_trait(?Send)]
-impl operit_host_api::BrowserSessionHost for OwnerBrowserSessionHost {
+impl animabot_host_api::BrowserSessionHost for OwnerBrowserSessionHost {
     /// Lists interactive browser sessions owned by the Flutter app.
     async fn listBrowserSessions(
         &self,
-    ) -> operit_host_api::HostResult<Vec<operit_host_api::BrowserSessionInfo>> {
+    ) -> animabot_host_api::HostResult<Vec<animabot_host_api::BrowserSessionInfo>> {
         let result = self.requestCommand(Self::command("list")).await?;
         Ok(result.sessions)
     }
@@ -298,7 +298,7 @@ impl operit_host_api::BrowserSessionHost for OwnerBrowserSessionHost {
         initialUrl: &str,
         userAgent: Option<&str>,
         headers: BTreeMap<String, String>,
-    ) -> operit_host_api::HostResult<operit_host_api::BrowserSessionInfo> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::BrowserSessionInfo> {
         let mut command = Self::command("create");
         command.url = Some(initialUrl.to_string());
         command.userAgent = userAgent.map(str::to_string);
@@ -312,7 +312,7 @@ impl operit_host_api::BrowserSessionHost for OwnerBrowserSessionHost {
         sessionId: &str,
         userAgent: Option<&str>,
         headers: BTreeMap<String, String>,
-    ) -> operit_host_api::HostResult<operit_host_api::BrowserSessionInfo> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::BrowserSessionInfo> {
         let mut command = Self::command("update");
         command.sessionId = Some(sessionId.to_string());
         command.userAgent = userAgent.map(str::to_string);
@@ -323,8 +323,8 @@ impl operit_host_api::BrowserSessionHost for OwnerBrowserSessionHost {
     /// Submits a semantic browser command to the Flutter app.
     async fn submitBrowserCommand(
         &self,
-        command: operit_host_api::BrowserSessionCommand,
-    ) -> operit_host_api::HostResult<operit_host_api::BrowserSessionCommandResult> {
+        command: animabot_host_api::BrowserSessionCommand,
+    ) -> animabot_host_api::HostResult<animabot_host_api::BrowserSessionCommandResult> {
         self.requestCommand(command).await
     }
 
@@ -332,12 +332,12 @@ impl operit_host_api::BrowserSessionHost for OwnerBrowserSessionHost {
     async fn getBrowserSessionSnapshot(
         &self,
         sessionId: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::BrowserSessionSnapshot> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::BrowserSessionSnapshot> {
         let mut command = Self::command("snapshot");
         command.sessionId = Some(sessionId.to_string());
         let result = self.requestCommand(command).await?;
         let session = Self::requireSession(result.clone(), "snapshot")?;
-        Ok(operit_host_api::BrowserSessionSnapshot {
+        Ok(animabot_host_api::BrowserSessionSnapshot {
             session,
             resultJson: result.resultJson,
         })
@@ -347,7 +347,7 @@ impl operit_host_api::BrowserSessionHost for OwnerBrowserSessionHost {
     async fn closeBrowserSession(
         &self,
         sessionId: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::BrowserSessionCommandResult> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::BrowserSessionCommandResult> {
         let mut command = Self::command("close");
         command.sessionId = Some(sessionId.to_string());
         self.requestCommand(command).await
@@ -361,21 +361,21 @@ mod browser_upload_tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn upload_reads_binary_files_from_vfs() {
-        use operit_host_native_filesystem::PosixFileSystemHost;
+        use animabot_host_native_filesystem::PosixFileSystemHost;
         let root =
-            std::env::temp_dir().join(format!("operit-browser-upload-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-browser-upload-{}", uuid::Uuid::new_v4()));
         let vfs = VisualFileSystem::builtinOnly(
             Arc::new(PosixFileSystemHost::new()),
             root.clone(),
             root.join("workspaces"),
         );
-        let path = "/operitapp/data/uploads/中文 file.bin";
-        vfs.makeDirectory("/operitapp/data/uploads", true).unwrap();
+        let path = "/animabot/data/uploads/中文 file.bin";
+        vfs.makeDirectory("/animabot/data/uploads", true).unwrap();
         vfs.writeFileBytes(path, &[0, 255, 1]).unwrap();
         let upload = BrowserUploadFile::read(&vfs, path).unwrap();
         assert_eq!(upload.name, "中文 file.bin");
         assert_eq!(STANDARD.decode(upload.base64).unwrap(), [0, 255, 1]);
-        assert!(BrowserUploadFile::read(&vfs, "/operitapp/data/uploads").is_err());
+        assert!(BrowserUploadFile::read(&vfs, "/animabot/data/uploads").is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
 

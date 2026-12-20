@@ -2,14 +2,14 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatComposerSendActionMenu.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatPendingMessageQueuePanel.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/PendingQueueMessageItem.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatComposerSendActionMenu.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatPendingMessageQueuePanel.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/PendingQueueMessageItem.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 void main() {
   testWidgets('busy send highlights are exclusive and browsing sends nothing', (
@@ -142,7 +142,7 @@ void main() {
   ) async {
     final actions = <String>[];
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -180,7 +180,7 @@ void main() {
   testWidgets(
     'queued item shows an attachment count only when attachments exist',
     (tester) async {
-      Widget panel(List<PendingQueueMessageItem> items) => OperitTheme(
+      Widget panel(List<PendingQueueMessageItem> items) => AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,

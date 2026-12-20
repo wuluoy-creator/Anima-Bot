@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use operit_plugin_sdk::javascript::{JsPackageToolCallRequest, JsPackageToolCallResult};
+use animabot_plugin_sdk::javascript::{JsPackageToolCallRequest, JsPackageToolCallResult};
 
 use crate::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use crate::tools::ToolJsRuntime::PackageManagerJsRuntime;
@@ -89,7 +89,7 @@ impl AsyncToolExecutor for PackageToolExecutor {
     }
 }
 
-/// Converts an Operit tool invocation into the stable SDK package request.
+/// Converts an Anima-Bot tool invocation into the stable SDK package request.
 #[allow(non_snake_case)]
 fn packageToolCallRequest(tool: &AITool) -> JsPackageToolCallRequest {
     JsPackageToolCallRequest {
@@ -102,7 +102,7 @@ fn packageToolCallRequest(tool: &AITool) -> JsPackageToolCallRequest {
     }
 }
 
-/// Converts the stable SDK package result into the Operit tool result.
+/// Converts the stable SDK package result into the Anima-Bot tool result.
 #[allow(non_snake_case)]
 fn packageToolResult(result: JsPackageToolCallResult) -> ToolResult {
     let data = if result.success {
@@ -143,7 +143,7 @@ mod tests {
     #[test]
     fn package_presentation_keeps_display_model_and_forwarding_contract() {
         use crate::ConversationMarkupManager::ConversationMarkupManager;
-        let value = json!({"$operitToolResult": {
+        let value = json!({"$animabotToolResult": {
             "display": {"path":"/third-party/file", "diffContent":"+private source"},
             "model": "Updated file: +1 line",
         }});
@@ -154,18 +154,18 @@ mod tests {
         assert!(result.success);
         assert_eq!(result.result.presentationValue(), value);
         assert_eq!(result.result.toModelString(), "Updated file: +1 line");
-        let renderer = operit_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration {
-            result_renderer: operit_plugin_sdk::js_sdk::tool_display::ToolResultRenderer::FileDiff,
+        let renderer = animabot_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration {
+            result_renderer: animabot_plugin_sdk::js_sdk::tool_display::ToolResultRenderer::FileDiff,
             ..Default::default()
         };
         let part = ConversationMarkupManager::toolResultPart("id".into(), &result, &result, Some(&renderer));
         assert!(part.content.contains("private source"));
         let displayed: serde_json::Value = serde_json::from_str(&part.attributes["result_data"]).unwrap();
-        assert_eq!(displayed, value["$operitToolResult"]["display"]);
+        assert_eq!(displayed, value["$animabotToolResult"]["display"]);
         let model = &part.attributes["model_content"];
         assert!(model.contains("Updated file: +1 line"));
         assert!(!model.contains("private source"));
-        assert!(!model.contains("$operitToolResult"));
+        assert!(!model.contains("$animabotToolResult"));
     }
 
     /// Rejects incomplete explicit contracts while accepting empty, null, and structured model values.
@@ -174,14 +174,14 @@ mod tests {
         for model in [json!(""), json!(null), json!({"changed":1}), json!([false, 0])] {
             let result = packageToolResult(JsPackageToolCallResult {
                 tool_name: "example:operation".into(), success: true,
-                result: json!({"$operitToolResult":{"display":"large display", "model":model}}).to_string(), error: None,
+                result: json!({"$animabotToolResult":{"display":"large display", "model":model}}).to_string(), error: None,
             });
             assert!(result.success);
             assert_eq!(result.result.modelData().toBusinessValue(), model);
         }
-        for value in [json!({"$operitToolResult":{"display":"missing model"}}),
-            json!({"$operitToolResult":null}),
-            json!({"$operitToolResult":{"display":"x","model":"y"},"extra":true})] {
+        for value in [json!({"$animabotToolResult":{"display":"missing model"}}),
+            json!({"$animabotToolResult":null}),
+            json!({"$animabotToolResult":{"display":"x","model":"y"},"extra":true})] {
             let result = packageToolResult(JsPackageToolCallResult {
                 tool_name: "example:operation".into(), success: true,
                 result: value.to_string(), error: None,

@@ -26,7 +26,7 @@ test("CLI talks to VM Service, finds the right isolate and writes the returned d
   });
   const calls = [];
   const document = {
-    format: "operit-design",
+    format: "animabot-design",
     version: 1,
     name: "Tool details",
     origin: "flutter-runtime",
@@ -45,18 +45,18 @@ test("CLI talks to VM Service, finds the right isolate and writes the returned d
             ? {
                 extensionRPCs:
                   request.params.isolateId === "ui"
-                    ? ["ext.operit.design.capture"]
+                    ? ["ext.animabot.design.capture"]
                     : [],
               }
             : request.params.list
-              ? { scopes: ["Operit"] }
+              ? { scopes: ["Anima-Bot"] }
               : { document };
       socket.send(JSON.stringify({ jsonrpc: "2.0", id: request.id, result }));
     }),
   );
-  const dir = await mkdtemp(join(tmpdir(), "operit-figma-"));
+  const dir = await mkdtemp(join(tmpdir(), "animabot-figma-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  const file = join(dir, "tool.operit-design.json");
+  const file = join(dir, "tool.animabot-design.json");
   await main([
     "--vm-url",
     `http://127.0.0.1:${server.address().port}/token=/`,
@@ -68,7 +68,7 @@ test("CLI talks to VM Service, finds the right isolate and writes the returned d
   assert.deepEqual(JSON.parse(await readFile(file, "utf8")), document);
   assert.deepEqual(
     calls.map((c) => c.method),
-    ["getVM", "getIsolate", "getIsolate", "ext.operit.design.capture"],
+    ["getVM", "getIsolate", "getIsolate", "ext.animabot.design.capture"],
   );
   assert.equal(calls.at(-1).params.isolateId, "ui");
   assert.equal(calls.at(-1).params.name, "Tool details");

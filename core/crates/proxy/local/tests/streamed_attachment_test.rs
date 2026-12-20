@@ -1,4 +1,4 @@
-use operit_host_api::{HostError, HostResult, RuntimeStorageHost, RuntimeStorageWriteHost, RuntimeStorageWriteSession};
+use animabot_host_api::{HostError, HostResult, RuntimeStorageHost, RuntimeStorageWriteHost, RuntimeStorageWriteSession};
 use std::io::{Read, Seek, SeekFrom};
 use std::sync::{
     Arc,
@@ -6,16 +6,16 @@ use std::sync::{
 };
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use operit_host_api::HostManager::{HostManager, setDefaultHostRuntimeTaskSchedulerHost};
-use operit_host_native_common::{
+use animabot_host_api::HostManager::{HostManager, setDefaultHostRuntimeTaskSchedulerHost};
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost,
     PosixFileSystemHost,
 };
-use operit_link::{CoreLinkSharedClient, CorePushRequest, toCoreValue};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::services::AttachmentTransferManager::AttachmentTransferManager;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_link::{CoreLinkSharedClient, CorePushRequest, toCoreValue};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::services::AttachmentTransferManager::AttachmentTransferManager;
+use animabot_util::stream::ReverseStream::ReverseStream;
 use serde_json::json;
 
 const CHUNK: usize = 1024 * 1024;
@@ -25,7 +25,7 @@ struct FailingSession(Arc<AtomicUsize>);
 
 impl RuntimeStorageWriteHost for FailingWriteHost {
     fn createWriteSession(&self, path: &str) -> HostResult<Box<dyn RuntimeStorageWriteSession>> {
-        assert!(path.contains("/.operit/attachments/"));
+        assert!(path.contains("/.animabot/attachments/"));
         Ok(Box::new(FailingSession(self.0.clone())))
     }
 }
@@ -48,7 +48,7 @@ impl RuntimeStorageWriteSession for FailingSession {
 fn streamed_attachments_publish_only_complete_bounded_uploads() {
     let temporaryRoot = std::env::temp_dir().canonicalize().unwrap();
     let root = temporaryRoot.join(format!(
-        "operit-attachment-stream-{}-{}",
+        "animabot-attachment-stream-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -57,7 +57,7 @@ fn streamed_attachments_publish_only_complete_bounded_uploads() {
     ));
     let output = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "streamed_attachment_worker", "--ignored", "--nocapture"])
-        .env("OPERIT_STREAMED_ATTACHMENT_TEST_ROOT", &root)
+        .env("ANIMABOT_STREAMED_ATTACHMENT_TEST_ROOT", &root)
         .output()
         .unwrap();
     assert!(
@@ -76,7 +76,7 @@ fn streamed_attachments_publish_only_complete_bounded_uploads() {
 #[ignore = "Executed by the parent test with an explicitly owned storage directory"]
 async fn streamed_attachment_worker() {
     let root = std::path::PathBuf::from(
-        std::env::var_os("OPERIT_STREAMED_ATTACHMENT_TEST_ROOT")
+        std::env::var_os("ANIMABOT_STREAMED_ATTACHMENT_TEST_ROOT")
             .expect("upload worker requires its parent-owned storage directory"),
     );
     let storage = Arc::new(NativeRuntimeStorageHost::new(
@@ -95,11 +95,11 @@ async fn streamed_attachment_worker() {
         ..HostManager::default()
     };
     let transfer = AttachmentTransferManager::getInstance(&host).unwrap();
-    let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(host));
+    let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(host));
     let target =
         LocalCoreProxy::generatedTargetForSchema("services.attachmentTransferManager").unwrap();
     let chat_id = {
-        let manager = operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
+        let manager = animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
         let draft = manager.newChatDraft("Streamed attachments".into(), Default::default(), None, None).unwrap();
         manager.commitChatDraft(draft, None).unwrap().id
     };
@@ -134,14 +134,14 @@ async fn streamed_attachment_worker() {
     })
     .await
     .expect("bounded upload must complete");
-    storage.writeBytes("workspaces/broken/.operit/sync.json", b"invalid").unwrap();
-    assert!(operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(
+    storage.writeBytes("workspaces/broken/.animabot/sync.json", b"invalid").unwrap();
+    assert!(animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(
         storage.clone(), "runtime/sync",
     ).scan().is_err());
     let attachment = transfer
         .completeSelectedAttachment(chat_id.clone(), id.clone(), "大文件.apk".into(), Some(size))
         .unwrap();
-    storage.delete("workspaces/broken/.operit/sync.json", false).unwrap();
+    storage.delete("workspaces/broken/.animabot/sync.json", false).unwrap();
     assert_eq!(attachment.fileSize, size);
     assert_eq!(attachment.fileName, "大文件.apk");
     assert!(
@@ -157,7 +157,7 @@ async fn streamed_attachment_worker() {
     }
     drop(file);
     assert!(std::path::Path::new(&attachment.filePath).exists());
-    assert!(attachment.vfsPath.as_deref().unwrap().starts_with("/operitapp/outputs/"));
+    assert!(attachment.vfsPath.as_deref().unwrap().starts_with("/animabot/outputs/"));
 
     // Empty and unknown-size documents use the same writer, without Base64 or fallback routes.
     for expected in [Some(0), None] {
@@ -248,7 +248,7 @@ async fn streamed_attachment_worker() {
     assert!(reference["path"]
         .as_str()
         .unwrap()
-        .starts_with("/operitapp/data/data/attachment_sources/"));
+        .starts_with("/animabot/data/data/attachment_sources/"));
 
     // Incomplete, oversized and overlong writes must discard the private Host session.
     for (expected, content) in [

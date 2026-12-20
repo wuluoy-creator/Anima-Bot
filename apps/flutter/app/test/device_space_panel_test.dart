@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/runtime/DeviceSpaceGraph.dart';
-import 'package:operit2/ui/features/settings/runtime/NetworkControlPanel.dart';
-import 'package:operit2/ui/features/settings/runtime/RuntimeSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/runtime/DeviceSpaceGraph.dart';
+import 'package:animabot/ui/features/settings/runtime/NetworkControlPanel.dart';
+import 'package:animabot/ui/features/settings/runtime/RuntimeSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 const List<String> _userCapabilities = <String>[
   'network.devices.view',
@@ -125,7 +125,7 @@ Map<String, Object?> _control({List<String> disconnectedNodeIds = const []}) {
 }
 
 /// Serves device-space projections and pairing streams to the settings panels.
-class DeviceSpacePanelBridge extends OperitRuntimeBridge {
+class DeviceSpacePanelBridge extends AnimaBotRuntimeBridge {
   DeviceSpacePanelBridge({required this.topology, required this.control});
 
   Map<String, Object?> topology;
@@ -290,7 +290,7 @@ void main() {
     ];
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -528,7 +528,7 @@ void main() {
         bridge.failures.add('prepareNodeIdentityReplacement');
       }
       var restarts = 0;
-      const channel = MethodChannel('operit/runtime');
+      const channel = MethodChannel('animabot/runtime');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (call) async {

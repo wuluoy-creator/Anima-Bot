@@ -3,27 +3,27 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     show AttachmentInfo;
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/attachments/AttachmentViewerDialog.dart';
-import 'package:operit2/ui/features/chat/components/attachments/ChatMessageImageAttachments.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatAttachmentImagePreview.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart'
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/attachments/AttachmentViewerDialog.dart';
+import 'package:animabot/ui/features/chat/components/attachments/ChatMessageImageAttachments.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatAttachmentImagePreview.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart'
     as bubble;
-import 'package:operit2/ui/features/chat/components/style/cursor/UserMessageComposable.dart'
+import 'package:animabot/ui/features/chat/components/style/cursor/UserMessageComposable.dart'
     as cursor;
 
 /// Verifies persistent image references independently of temporary media pools.
 void main() {
   test('both message styles still parse location metadata and escaped paths', () {
     const toolPath =
-        '/operitapp/outputs/family/.operit/attachments/id/report&copy.pdf';
+        '/animabot/outputs/family/.animabot/attachments/id/report&copy.pdf';
     const markup =
-        '<attachment id="/operitapp/outputs/family/.operit/attachments/id/report&amp;copy.pdf" '
+        '<attachment id="/animabot/outputs/family/.animabot/attachments/id/report&amp;copy.pdf" '
         'filename="报价单&quot;.pdf" type="application/pdf" node_id="core-b" '
-        'path="/operitapp/outputs/family/.operit/attachments/id/report&amp;copy.pdf" '
+        'path="/animabot/outputs/family/.animabot/attachments/id/report&amp;copy.pdf" '
         'size="3" content="inline &lt;content&gt;"/>';
     final bubbleResult = bubble.parseMessageContent(markup);
     final cursorResult = cursor.parseMessageContent(markup);
@@ -46,9 +46,9 @@ void main() {
     }
 
     const paired =
-        '<attachment id="/operitapp/data/data/chat_attachments/chat-a/attachment-a/file.pdf" filename="file.pdf" '
+        '<attachment id="/animabot/data/data/chat_attachments/chat-a/attachment-a/file.pdf" filename="file.pdf" '
         'type="application/pdf" node_id="core-b" '
-        'path="/operitapp/data/data/chat_attachments/chat-a/attachment-a/file.pdf" size="3">body</attachment>';
+        'path="/animabot/data/data/chat_attachments/chat-a/attachment-a/file.pdf" size="3">body</attachment>';
     expect(
       bubble.parseMessageContent(paired).trailingAttachments.single.content,
       'body',
@@ -62,16 +62,16 @@ void main() {
   test('sent images retain their file identity in both styles', () {
     const markup =
         '<link type="image" id="pooled-image"/>'
-        '<attachment id="/operitapp/outputs/family/photo.png" filename="photo.png" type="image/png" '
-        'path="/operitapp/outputs/family/photo.png" node_id="origin" size="3"/>';
+        '<attachment id="/animabot/outputs/family/photo.png" filename="photo.png" type="image/png" '
+        'path="/animabot/outputs/family/photo.png" node_id="origin" size="3"/>';
     for (final attachments in [
       bubble.parseMessageContent(markup).imageAttachments,
       cursor.parseMessageContent(markup).imageAttachments,
     ]) {
       final image = attachments.single;
-      expect(image.id, '/operitapp/outputs/family/photo.png');
+      expect(image.id, '/animabot/outputs/family/photo.png');
       expect(image.mediaPoolType, isNull);
-      expect(image.path, '/operitapp/outputs/family/photo.png');
+      expect(image.path, '/animabot/outputs/family/photo.png');
       expect(image.nodeId, 'origin');
     }
   });

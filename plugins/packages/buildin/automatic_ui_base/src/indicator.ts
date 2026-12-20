@@ -1,6 +1,6 @@
 import type { VoiceInputRequest, VoiceInputResult } from "./api";
 
-export const INDICATOR_ROUTE = "toolpkg:com.operit.ui_automation:ui:indicator";
+export const INDICATOR_ROUTE = "toolpkg:com.animabot.ui_automation:ui:indicator";
 
 const WINDOW_ID = "automation-activity";
 const AUTOMATION_TOOLS = new Set([

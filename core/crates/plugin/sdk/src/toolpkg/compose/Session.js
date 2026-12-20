@@ -13,7 +13,7 @@ function observeComposeState(bundle, entry, responseSink) {
   };
   /** Coalesces page changes and lets active commands own their intermediate and final revisions. */
   function changed() {
-    if (!observer.active || observer.queued || bundle.activeCommands > 0 || globalThis.__operitCurrentCallId !== callId) return;
+    if (!observer.active || observer.queued || bundle.activeCommands > 0 || globalThis.__animabotCurrentCallId !== callId) return;
     observer.queued = true;
     Promise.resolve().then(/** Delivers state changes without requiring a click or host input refresh. */ function () {
       observer.queued = false;
@@ -31,65 +31,65 @@ function observeComposeState(bundle, entry, responseSink) {
 
 /** Uses the same explicit export contract as tools, hooks and public APIs. */
 function resolveComposeEntry(options) {
-  var name = Object.prototype.hasOwnProperty.call(module.exports, '__operit_compose_entry_export')
-    ? module.exports.__operit_compose_entry_export
+  var name = Object.prototype.hasOwnProperty.call(module.exports, '__animabot_compose_entry_export')
+    ? module.exports.__animabot_compose_entry_export
     : options.moduleSpec && options.moduleSpec.screenExport || 'default';
-  return OperitToolPkgExports.require(module.exports, name);
+  return AnimaBotToolPkgExports.require(module.exports, name);
 }
 function renderComposeDsl(runtimeOptions) {
-  if (typeof OperitComposeDslRuntime === 'undefined') {
-    throw new Error('OperitComposeDslRuntime bridge is not initialized');
+  if (typeof AnimaBotComposeDslRuntime === 'undefined') {
+    throw new Error('AnimaBotComposeDslRuntime bridge is not initialized');
   }
   var root = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this;
-  var activeCallRuntime = typeof root.__operit_call_runtime_ref === 'object' && root.__operit_call_runtime_ref ? root.__operit_call_runtime_ref : null;
+  var activeCallRuntime = typeof root.__animabot_call_runtime_ref === 'object' && root.__animabot_call_runtime_ref ? root.__animabot_call_runtime_ref : null;
   var options = runtimeOptions && typeof runtimeOptions === 'object' ? Object.assign({}, runtimeOptions) : {};
   if (activeCallRuntime) {
-    options.__operit_call_runtime = activeCallRuntime;
+    options.__animabot_call_runtime = activeCallRuntime;
   }
-  var previous = root.__operit_compose_bundle;
-  var sessionId = String(options.__operit_compose_session_id || '');
+  var previous = root.__animabot_compose_bundle;
+  var sessionId = String(options.__animabot_compose_session_id || '');
   var sameSession = !sessionId || previous && previous.composeSessionId === sessionId;
-  var sameContext = sameSession && previous && previous.executionContextKey === String(options.executionContextKey || options.__operit_compose_execution_context_key || '');
+  var sameContext = sameSession && previous && previous.executionContextKey === String(options.executionContextKey || options.__animabot_compose_execution_context_key || '');
   // Input updates preserve live refs and async ownership only within the same context.
-  if (options.__operit_update_inputs === true && sameContext && typeof root.__operit_compose_entry === 'function') {
+  if (options.__animabot_update_inputs === true && sameContext && typeof root.__animabot_compose_entry === 'function') {
     return refreshComposeInputs(options);
   }
   var reuse = !!sameContext;
-  if (previous && !reuse) OperitComposeReactive.dispose(previous.ctx);
-  var bundle = reuse ? previous : OperitComposeDslRuntime.createContext(options);
+  if (previous && !reuse) AnimaBotComposeReactive.dispose(previous.ctx);
+  var bundle = reuse ? previous : AnimaBotComposeDslRuntime.createContext(options);
   bundle.composeSessionId = sessionId;
-  if (reuse || options.__operit_update_inputs === true) {
+  if (reuse || options.__animabot_update_inputs === true) {
     bundle.updateRuntimeOptions(options);
   }
-  if (reuse) OperitComposeReactive.invalidateRoot(bundle.ctx);
+  if (reuse) AnimaBotComposeReactive.invalidateRoot(bundle.ctx);
   var entry = resolveComposeEntry(options);
   if (activeCallRuntime) {
     bundle.setCallRuntime(activeCallRuntime);
   }
-  root.__operit_compose_bundle = bundle;
-  root.__operit_compose_entry = entry;
+  root.__animabot_compose_bundle = bundle;
+  root.__animabot_compose_entry = entry;
   var response = buildComposeResponse(bundle, entry, undefined, true, requireComposeResponseSink(activeCallRuntime));
   observeComposeState(bundle, entry, requireComposeResponseSink(activeCallRuntime));
   return response;
 }
 function refreshComposeInputs(runtimeOptions) {
   var root = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this;
-  var bundle = root.__operit_compose_bundle;
-  var entry = root.__operit_compose_entry;
+  var bundle = root.__animabot_compose_bundle;
+  var entry = root.__animabot_compose_entry;
   if (!bundle || typeof entry !== 'function') {
     throw new Error('compose_dsl runtime is not initialized, render first');
   }
-  var activeCallRuntime = typeof root.__operit_call_runtime_ref === 'object' && root.__operit_call_runtime_ref ? root.__operit_call_runtime_ref : null;
+  var activeCallRuntime = typeof root.__animabot_call_runtime_ref === 'object' && root.__animabot_call_runtime_ref ? root.__animabot_call_runtime_ref : null;
   var options = runtimeOptions && typeof runtimeOptions === 'object' ? Object.assign({}, runtimeOptions) : {};
   if (activeCallRuntime) {
-    options.__operit_call_runtime = activeCallRuntime;
+    options.__animabot_call_runtime = activeCallRuntime;
   }
   bundle.updateRuntimeOptions(options);
   if (activeCallRuntime) {
     bundle.setCallRuntime(activeCallRuntime);
   }
   var response = buildComposeResponse(bundle, entry, undefined, true, requireComposeResponseSink(activeCallRuntime),
-    Object.prototype.hasOwnProperty.call(options, '__operit_input_state'));
+    Object.prototype.hasOwnProperty.call(options, '__animabot_input_state'));
   observeComposeState(bundle, entry, requireComposeResponseSink(activeCallRuntime));
   return response;
 }

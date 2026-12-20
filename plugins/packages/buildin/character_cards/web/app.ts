@@ -164,7 +164,7 @@ new ResizeObserver(() => { const next = { width: surface.clientWidth, height: su
 /** Loads the graph once the host has installed its page interfaces. */
 async function initialize(): Promise<void> {
   if (typeof window.MemoryGraphHost?.load !== "function") {
-    await new Promise<void>(resolve => window.addEventListener("operitComposeDslInterfacesReady", () => resolve(), { once: true }));
+    await new Promise<void>(resolve => window.addEventListener("animabotComposeDslInterfacesReady", () => resolve(), { once: true }));
   }
   window.updateMemoryGraph(await window.MemoryGraphHost.load());
 }

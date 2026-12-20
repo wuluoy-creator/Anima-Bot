@@ -1,4 +1,4 @@
-export const PACKAGE = "com.operit.permission_overlay";
+export const PACKAGE = "com.animabot.permission_overlay";
 export const OVERLAY_ROUTE = `toolpkg:${PACKAGE}:ui:approval`;
 export const SETTINGS_ROUTE = `toolpkg:${PACKAGE}:ui:settings`;
 /** Presents the oldest approval; the host owns window lifecycle and notification ordering. */

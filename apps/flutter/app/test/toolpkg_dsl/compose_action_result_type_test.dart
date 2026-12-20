@@ -2,9 +2,9 @@ import '../support/compose_program_fixture.dart';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Verifies callback values survive both typed action events without re-decoding.
 void main() {

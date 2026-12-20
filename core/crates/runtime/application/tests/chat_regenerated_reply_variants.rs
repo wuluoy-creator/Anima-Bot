@@ -1,18 +1,18 @@
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::{
+use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::{
     HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     HostRuntimeTurnFuture,
 };
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_link::{CoreEventStream, CoreStream, CoreStreamSource};
-use operit_model::{ChatEntity::ChatEntity, ChatMessage::ChatMessage};
-use operit_runtime::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_link::{CoreEventStream, CoreStream, CoreStreamSource};
+use animabot_model::{ChatEntity::ChatEntity, ChatMessage::ChatMessage};
+use animabot_runtime::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
 
 
 /// Retains scheduled work so the test can observe dispatch before any JS runtime is started.
@@ -61,7 +61,7 @@ impl HostRuntimeTaskSchedulerHost for VariantScheduler {
 #[test]
 fn regenerated_replies_switch_and_delete_without_reusing_another_revision_stream() {
     let root =
-        std::env::temp_dir().join(format!("operit-feedback-variants-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("animabot-feedback-variants-{}", uuid::Uuid::new_v4()));
     let runtime = root.join("runtime");
     let workspaces = root.join("workspaces");
     std::fs::create_dir_all(&runtime).unwrap();
@@ -73,7 +73,7 @@ fn regenerated_replies_switch_and_delete_without_reusing_another_revision_stream
     setDefaultRuntimeStorageHost(host.clone());
     setDefaultRuntimeSqliteHost(host);
     setDefaultHostRuntimeTaskSchedulerHost(Arc::new(VariantScheduler::default()));
-    let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
+    let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
     database
         .chatDao()
         .insertChat(ChatEntity::new(
@@ -82,7 +82,7 @@ fn regenerated_replies_switch_and_delete_without_reusing_another_revision_stream
             1,
         ))
         .unwrap();
-    let mut history = ChatHistoryDelegate::withManager(ChatSelectionMode::LOCAL_ONLY, operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
+    let mut history = ChatHistoryDelegate::withManager(ChatSelectionMode::LOCAL_ONLY, animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
     history.currentChatIdFlow.set_value(Some("chat".into()));
     let original = reply("original reply", 123, 100);
     history

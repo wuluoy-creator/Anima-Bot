@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/ui/features/settings/components/SettingsCategoryList.dart';
-import 'package:operit2/ui/features/settings/models/SettingsModels.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/theme/ThemeColorPresets.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/ui/features/settings/components/SettingsCategoryList.dart';
+import 'package:animabot/ui/features/settings/models/SettingsModels.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/theme/ThemeColorPresets.dart';
 
 /// Captures production selection widgets for every built-in theme in both modes.
 void main() {
@@ -18,7 +18,7 @@ void main() {
   setUpAll(() async {
     if (const bool.fromEnvironment('THEME_DESIGN_CAPTURE')) {
       await (FontLoader('Aptos')..addFont(
-            rootBundle.load('packages/operit_ui/assets/fonts/noto-sans-sc.ttf'),
+            rootBundle.load('packages/animabot_ui/assets/fonts/noto-sans-sc.ttf'),
           ))
           .load();
       await (FontLoader(
@@ -30,7 +30,7 @@ void main() {
     for (final preset in themeColorPresets) {
       test('${preset.id} retains M3 tone roles in $brightness', () {
         final snapshot = _presetSnapshot(preset);
-        final scheme = operitColorScheme(brightness, snapshot);
+        final scheme = animabotColorScheme(brightness, snapshot);
         final expected = ColorScheme.fromSeed(
             seedColor: Color(preset.primaryColor ?? 0xFF3B82F6),
             brightness: brightness,
@@ -54,7 +54,7 @@ void main() {
         expect(scheme.secondary, isNot(scheme.secondaryContainer));
         expect(
           scheme.surface,
-          operitColorScheme(
+          animabotColorScheme(
             brightness,
             ThemePreferenceDefaults.snapshot,
           ).surface,
@@ -68,7 +68,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       final boundary = GlobalKey();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot: ThemePreferenceDefaults.snapshot,
           initialThemeIsReady: false,
           unconfiguredChildEnabled: true,
@@ -93,7 +93,7 @@ void main() {
                       as RenderRepaintBoundary)
                   .toImage(pixelRatio: 1.5);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          final folder = Platform.environment['OPERIT_THEME_RENDER_DIR']!;
+          final folder = Platform.environment['ANIMABOT_THEME_RENDER_DIR']!;
           await Directory(folder).create(recursive: true);
           await File(
             '$folder/presets-${brightness.name}.png',
@@ -108,7 +108,7 @@ void main() {
 /// Uses the persisted preset and real settings/sidebar components for each sample.
 Widget _presetPreview(ThemeColorPreset preset, Brightness brightness) {
   final snapshot = _presetSnapshot(preset);
-  final scheme = operitColorScheme(brightness, snapshot);
+  final scheme = animabotColorScheme(brightness, snapshot);
   final palette = ThemeDrawerPalette.fromScheme(
     scheme,
     transparentSurface: false,
@@ -122,7 +122,7 @@ Widget _presetPreview(ThemeColorPreset preset, Brightness brightness) {
     _ => throw StateError(preset.id),
   };
   return Theme(
-    data: buildOperitThemeData(
+    data: buildAnimaBotThemeData(
       scheme,
       snapshot,
       fontFamily: 'Aptos',

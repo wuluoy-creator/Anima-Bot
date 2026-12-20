@@ -1,7 +1,7 @@
-// Run: fvm flutter run -d windows -t tool/dafeiyu_plugin_smoke.dart --no-pub
+// Run: & ./.fvm/flutter_sdk/bin/flutter.bat run -d windows -t tool/dafeiyu_plugin_smoke.dart --no-pub
 // Uses a fresh runtime under the system temp directory; never imports into the
 // user's configured runtime. Success requires both owner and pet markers.
-// Add --dart-define=OPERIT_FLOATING_SMOKE_APPLICATION=true to exercise the
+// Add --dart-define=ANIMABOT_FLOATING_SMOKE_APPLICATION=true to exercise the
 // application renderer on the same desktop host.
 import 'dart:async';
 import 'dart:io';
@@ -12,28 +12,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:floating_windows/floating_windows.dart';
-import 'package:operit2/core/bridge/PlatformCoreProxy.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/host/RuntimeFloatingWindowController.dart';
-import 'package:operit2/core/host/RuntimeHostInteractionSubscriber.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/window/FloatingWindowApp.dart';
-import 'package:operit2/ui/features/packages/screens/ComposeDslImageSource.dart';
+import 'package:animabot/core/bridge/PlatformCoreProxy.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/host/RuntimeFloatingWindowController.dart';
+import 'package:animabot/core/host/RuntimeHostInteractionSubscriber.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/window/FloatingWindowApp.dart';
+import 'package:animabot/ui/features/packages/screens/ComposeDslImageSource.dart';
 
-const _package = 'com.operit.deepseek_dafeiyu';
+const _package = 'com.animabot.deepseek_dafeiyu';
 const _clients = GeneratedCoreProxyClients(ProxyCoreRuntimeBridge());
 final _root = Directory(
-  '${Directory.systemTemp.path}/operit-dafeiyu-smoke-$pid',
+  '${Directory.systemTemp.path}/animabot-dafeiyu-smoke-$pid',
 );
 final _capture = GlobalKey();
 final _petCapture = GlobalKey();
 const _applicationScope = bool.fromEnvironment(
-  'OPERIT_FLOATING_SMOKE_APPLICATION',
+  'ANIMABOT_FLOATING_SMOKE_APPLICATION',
 );
-const _pointerSmoke = bool.fromEnvironment('OPERIT_FLOATING_SMOKE_POINTER');
+const _pointerSmoke = bool.fromEnvironment('ANIMABOT_FLOATING_SMOKE_POINTER');
 var _petProbeScheduled = false;
 
 Widget _buildPet(FloatingWindowLaunch launch) {

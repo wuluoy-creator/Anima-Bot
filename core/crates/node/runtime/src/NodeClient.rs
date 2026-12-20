@@ -1,6 +1,6 @@
 //! Node-scoped Link client usable by any typed proxy, regardless of its size or transport.
 use async_trait::async_trait;
-use operit_link::{CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkError, CoreLinkSharedClient, CoreWatchRequest};
+use animabot_link::{CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkError, CoreLinkSharedClient, CoreWatchRequest};
 use crate::CoreNodeRouter::CoreNodeRouter;
 
 #[derive(Clone)]
@@ -26,8 +26,8 @@ impl CoreLinkSharedClient for NodeClient {
     /// Opens one input stream on the explicitly addressed CoreNode.
     async fn openPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         self.router.openPushNode(self.nodeId.clone(), request).await
     }
 }

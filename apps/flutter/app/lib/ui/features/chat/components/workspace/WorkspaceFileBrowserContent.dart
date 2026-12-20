@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../viewmodel/WorkspaceFileModels.dart';
 import 'WorkspacePathBar.dart';
 import 'WorkspaceFileIcon.dart';

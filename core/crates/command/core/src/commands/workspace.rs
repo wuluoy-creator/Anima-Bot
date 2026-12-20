@@ -1,30 +1,30 @@
 use std::collections::BTreeMap;
 
 use crate::output::CoreCommandOutput;
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{ManagedRuntimeProgram, RuntimePathAction, RuntimeProcessRequest};
-use operit_model::Workspace::{Workspace, WorkspaceFolder};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
-use operit_runtime::services::ChatServiceCore::ChatServiceCore;
-use operit_runtime::ui::features::chat::webview::workspace::WorkspaceUtils;
-use operit_store::repository::ChatHistoryManager::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{ManagedRuntimeProgram, RuntimePathAction, RuntimeProcessRequest};
+use animabot_model::Workspace::{Workspace, WorkspaceFolder};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+use animabot_runtime::services::ChatServiceCore::ChatServiceCore;
+use animabot_runtime::ui::features::chat::webview::workspace::WorkspaceUtils;
+use animabot_store::repository::ChatHistoryManager::{
     ChatHistoryManager, ChatHistoryManagerError, ChatHistoryManagerResult,
 };
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::ToolResultDataClasses::ToolResultData;
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{AITool, ToolParameter};
-use operit_util::FileUtils::FileUtils;
-use operit_vfs::VfsPath;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::ToolResultDataClasses::ToolResultData;
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{AITool, ToolParameter};
+use animabot_util::FileUtils::FileUtils;
+use animabot_vfs::VfsPath;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 /// Runs a synchronous action against the local main chat runtime core.
 fn with_main_chat_core<R>(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     action: impl FnOnce(&mut ChatServiceCore) -> R,
 ) -> Result<R, String> {
     let mut holder = application
@@ -36,7 +36,7 @@ fn with_main_chat_core<R>(
 
 /// Runs workspace identity, folder mounting, binding and execution commands.
 pub async fn run_workspace_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -64,7 +64,7 @@ pub async fn run_workspace_command(
         "delete-unbound" => {
             let names = match &args[1..] {
                 [flag, names @ ..] if flag == "--yes" && !names.is_empty() => names.to_vec(),
-                _ => return Err("usage: operit2 workspace delete-unbound --yes <workspace-name> [names...]".into()),
+                _ => return Err("usage: animabot workspace delete-unbound --yes <workspace-name> [names...]".into()),
             };
             let deleted = application.workspaceService().deleteUnboundWorkspaces(names.clone())?;
             output.push_stdout_line(format!("Deleted {deleted} unbound workspaces"));
@@ -77,13 +77,13 @@ pub async fn run_workspace_command(
         "exec" => execute_workspace_program(application, &args[1..], output),
         "resolve-path" => resolve_workspace_path(application, &args[1..], output),
         "open-path" => open_workspace_path(application, &args[1..], output),
-        _ => Err(format!("Unknown workspace command or invalid arguments: {}. Run operit2 cli workspace for usage.", args[0])),
+        _ => Err(format!("Unknown workspace command or invalid arguments: {}. Run animabot cli workspace for usage.", args[0])),
     }
 }
 
 /// Dispatches an explicit external path intent after resolving its VFS locator.
 fn open_workspace_path(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -92,7 +92,7 @@ fn open_workspace_path(
         [path, action] if action == "terminal" => (path, RuntimePathAction::Terminal),
         [path, action, program, arguments @ ..] if action == "program" && !program.is_empty() =>
             (path, RuntimePathAction::Application { program: program.clone(), args: arguments.to_vec() }),
-        _ => return Err("usage: operit2 workspace open-path <vfs-path> <reveal|terminal|program <name> [args...]>".to_string()),
+        _ => return Err("usage: animabot workspace open-path <vfs-path> <reveal|terminal|program <name> [args...]>".to_string()),
     };
     let vfs = application.hostManager.vfs()?;
     let file = vfs.file(path)?;
@@ -109,7 +109,7 @@ fn open_workspace_path(
 
 /// Resolves a public or native locator through the owning runtime's VFS mapper.
 fn resolve_workspace_path(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -121,7 +121,7 @@ fn resolve_workspace_path(
         }
         _ => {
             return Err(
-                "usage: operit2 workspace resolve-path [--native | --from <workspace>] <path>"
+                "usage: animabot workspace resolve-path [--native | --from <workspace>] <path>"
                     .to_string(),
             )
         }
@@ -135,14 +135,14 @@ fn resolve_workspace_path(
 
 /// Runs an argument-vector command in a VFS-resolved directory without a shell.
 fn execute_workspace_program(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let workspace = args
         .first()
         .filter(|value| !value.is_empty())
-        .ok_or("usage: operit2 workspace exec <workspace-id> <program> [args...]")?;
+        .ok_or("usage: animabot workspace exec <workspace-id> <program> [args...]")?;
     let program = args
         .get(1)
         .filter(|value| !value.is_empty())
@@ -183,7 +183,7 @@ fn execute_workspace_program(
 
 /// Creates an independent workspace with an app-owned folder or one explicit mount.
 async fn create_workspace(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -194,7 +194,7 @@ async fn create_workspace(
                 (name, Some((kind.as_str(), path.as_str())))
             }
             _ => return Err(
-                "usage: operit2 workspace create <name> [--native <directory> | --vfs <directory>]"
+                "usage: animabot workspace create <name> [--native <directory> | --vfs <directory>]"
                     .into(),
             ),
         };
@@ -230,7 +230,7 @@ async fn create_workspace(
 }
 
 /// Loads one persisted workspace by identity rather than interpreting its id as a path.
-fn get_workspace(application: &OperitApplication, workspaceId: &str) -> Result<Workspace, String> {
+fn get_workspace(application: &AnimaBotApplication, workspaceId: &str) -> Result<Workspace, String> {
     with_main_chat_core(application, |core| {
         core.chatHistoryDelegate
             .chatHistoryManager
@@ -256,12 +256,12 @@ fn print_workspace(workspace: &Workspace, output: &mut CoreCommandOutput) {
 
 /// Shows one workspace including its ordered mounted folders.
 fn show_workspace(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [workspaceId] = args else {
-        return Err("usage: operit2 workspace show <workspace-id>".into());
+        return Err("usage: animabot workspace show <workspace-id>".into());
     };
     print_workspace(&get_workspace(application, workspaceId)?, output);
     Ok(())
@@ -283,7 +283,7 @@ fn folder_source_path(kind: &str, path: &str) -> Result<String, String> {
 }
 
 /// Gives local mounts the same node ownership persisted by the graphical workspace picker.
-fn qualify_folder_path(application: &OperitApplication, path: &str) -> Result<String, String> {
+fn qualify_folder_path(application: &AnimaBotApplication, path: &str) -> Result<String, String> {
     if VfsPath::splitNodePath(path).is_some() || VfsPath::managedStoragePath(path).is_some() {
         return Ok(path.to_owned());
     }
@@ -292,14 +292,14 @@ fn qualify_folder_path(application: &OperitApplication, path: &str) -> Result<St
         .runtimeStorageHost
         .clone()
         .ok_or("RuntimeStorageHost is not registered")?;
-    let node = operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage)
+    let node = animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage)
         .identity()?
         .nodeId;
     Ok(VfsPath::nodePath(&node, path))
 }
 
 /// Verifies directory existence through the owning node's file tool before persisting a mount.
-async fn validate_folder(application: &OperitApplication, path: &str) -> Result<(), String> {
+async fn validate_folder(application: &AnimaBotApplication, path: &str) -> Result<(), String> {
     let result = application
         .toolHandler
         .clone()
@@ -327,7 +327,7 @@ async fn validate_folder(application: &OperitApplication, path: &str) -> Result<
 
 /// Applies a manager-owned folder edit and refreshes every chat sharing the workspace.
 fn edit_workspace(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     edit: impl FnOnce(&ChatHistoryManager) -> ChatHistoryManagerResult<Workspace>,
 ) -> Result<Workspace, String> {
     with_main_chat_core(application, |core| {
@@ -351,14 +351,14 @@ fn edit_workspace(
 
 /// Mounts a named directory without changing the identity or chat bindings of the workspace.
 async fn mount_workspace(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let (workspaceId, name, kind, path, primary) = match args {
         [id, name, kind, path] => (id, name, kind, path, false),
         [id, name, kind, path, flag] if flag == "--primary" => (id, name, kind, path, true),
-        _ => return Err("usage: operit2 workspace mount <workspace-id> <folder-name> <--native|--vfs> <directory> [--primary]".into()),
+        _ => return Err("usage: animabot workspace mount <workspace-id> <folder-name> <--native|--vfs> <directory> [--primary]".into()),
     };
     let path = qualify_folder_path(application, &folder_source_path(kind, path)?)?;
     validate_folder(application, &path).await?;
@@ -392,12 +392,12 @@ async fn mount_workspace(
 
 /// Unmounts a folder while preserving its files and requiring one remaining working directory.
 fn unmount_workspace(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [workspaceId, name] = args else {
-        return Err("usage: operit2 workspace unmount <workspace-id> <folder-name>".into());
+        return Err("usage: animabot workspace unmount <workspace-id> <folder-name>".into());
     };
     let workspace = edit_workspace(application, |manager| {
         manager.removeWorkspaceFolder(workspaceId.clone(), name.clone())
@@ -408,12 +408,12 @@ fn unmount_workspace(
 
 /// Selects the primary working directory without remounting folders or rebinding chats.
 fn set_primary_folder(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [workspaceId, name] = args else {
-        return Err("usage: operit2 workspace primary <workspace-id> <folder-name>".into());
+        return Err("usage: animabot workspace primary <workspace-id> <folder-name>".into());
     };
     let workspace = edit_workspace(application, |manager| {
         manager.setPrimaryWorkspaceFolder(workspaceId.clone(), name.clone())
@@ -424,15 +424,15 @@ fn set_primary_folder(
 
 /// Deletes a workspace through the shared lifecycle while preserving mounted host files.
 fn delete_workspace(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [flag, workspaceId] = args else {
-        return Err("usage: operit2 workspace delete --yes <workspace-id>".into());
+        return Err("usage: animabot workspace delete --yes <workspace-id>".into());
     };
     if flag != "--yes" {
-        return Err("usage: operit2 workspace delete --yes <workspace-id>".into());
+        return Err("usage: animabot workspace delete --yes <workspace-id>".into());
     }
     with_main_chat_core(application, |core| {
         core.deleteWorkspace(workspaceId.clone())
@@ -444,12 +444,12 @@ fn delete_workspace(
 
 /// Binds one chat to an existing workspace id without creating or mounting folders.
 fn bind_workspace(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [chatId, workspaceId] = args else {
-        return Err("usage: operit2 workspace bind <chat-id> <workspace-id>".into());
+        return Err("usage: animabot workspace bind <chat-id> <workspace-id>".into());
     };
     with_main_chat_core(application, |core| {
         core.moveChatToWorkspace(chatId.clone(), workspaceId.clone())
@@ -466,12 +466,12 @@ fn bind_workspace(
 
 /// Removes the workspace binding from one chat id.
 fn unbind_workspace(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [chatId] = args else {
-        return Err("usage: operit2 workspace unbind <chat-id>".into());
+        return Err("usage: animabot workspace unbind <chat-id>".into());
     };
     with_main_chat_core(application, |core| {
         core.unbindChatFromWorkspace(chatId.clone())
@@ -486,7 +486,7 @@ fn unbind_workspace(
 
 /// Lists persisted workspaces, including those without any bound chat.
 fn list_workspaces(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let workspaces = application.workspaceService().listWorkspaces()?;
@@ -519,12 +519,12 @@ fn list_workspaces(
 
 /// Lists chats bound to one existing workspace id.
 fn list_workspace_chats(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [workspaceId] = args else {
-        return Err("usage: operit2 workspace chats <workspace-id>".into());
+        return Err("usage: animabot workspace chats <workspace-id>".into());
     };
     get_workspace(application, workspaceId)?;
     let chats = with_main_chat_core(application, |core| core.chatHistoriesFlow().value())?
@@ -545,12 +545,12 @@ fn list_workspace_chats(
 
 /// Lists commands configured in the primary folder of an existing workspace.
 fn list_workspace_commands(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [workspaceId] = args else {
-        return Err("usage: operit2 workspace commands <workspace-id>".into());
+        return Err("usage: animabot workspace commands <workspace-id>".into());
     };
     let workspace = get_workspace(application, workspaceId)?;
     let host = &application.hostManager;
@@ -560,17 +560,17 @@ fn list_workspace_commands(
 
 /// Runs a shortcut within the selected workspace's complete folder context.
 async fn run_workspace_shortcut(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let [workspaceId, commandId] = args else {
-        return Err("usage: operit2 workspace run <workspace-id> <command-id>".into());
+        return Err("usage: animabot workspace run <workspace-id> <command-id>".into());
     };
     let workspace = get_workspace(application, workspaceId)?;
     let storage = application.hostManager.runtimeStorageHost.clone();
     let workspacePath = CoreNodeIdentityStore::localVfsPath(&workspace.primaryFolder().path, storage)?;
-    use operit_tools::ToolExecutionManager::{
+    use animabot_tools::ToolExecutionManager::{
         ToolExecutionManager, ToolRuntimeContext,
     };
     let context = ToolRuntimeContext {
@@ -622,7 +622,7 @@ fn list_commands_at_path(
 
 /// Runs one command from a workspace configuration file.
 async fn run_command_at_path(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     workspaceId: &str,
     workspacePath: &str,
     commandId: &str,
@@ -706,13 +706,13 @@ fn execute_workspace_shell_command(
         .ok_or_else(|| "TerminalHost is not registered for this runtime.".to_string())?;
     let vfs = context.vfs()?;
     let workingDir = workspace_command_working_dir(workspacePath, &command.workingDir)?;
-    let directory = operit_host_api::TerminalWorkingDirectory::resolveSessionDirectory(
+    let directory = animabot_host_api::TerminalWorkingDirectory::resolveSessionDirectory(
         terminalHost.as_ref(),
         None,
         &workingDir,
         &|path| {
             vfs.terminalDirectory(terminalHost.as_ref(), path)
-                .map_err(operit_host_api::HostError::new)
+                .map_err(animabot_host_api::HostError::new)
         },
     )
     .map_err(|error| format!("failed to resolve workspace directory: {}", error.message))?;
@@ -725,7 +725,7 @@ fn execute_workspace_shell_command(
                 error.message
             )
         })?;
-    let entered = operit_host_api::TerminalWorkingDirectory::enterTerminalDirectory(
+    let entered = animabot_host_api::TerminalWorkingDirectory::enterTerminalDirectory(
         terminalHost.as_ref(),
         &session.sessionId,
         &session.terminalType,
@@ -929,31 +929,31 @@ fn nonBlankString(value: String) -> Option<String> {
 /// Prints workspace command usage.
 fn print_workspace_usage(output: &mut CoreCommandOutput) {
     let lines = [
-        "operit2 workspace create <name> [--native <directory> | --vfs <directory>]",
-        "operit2 workspace show <workspace-id>",
-        "operit2 workspace mount <workspace-id> <folder-name> <--native|--vfs> <directory> [--primary]",
-        "operit2 workspace unmount <workspace-id> <folder-name>",
-        "operit2 workspace primary <workspace-id> <folder-name>",
-        "operit2 workspace bind <chat-id> <workspace-id>",
-        "operit2 workspace unbind <chat-id>",
-        "operit2 workspace list",
-        "operit2 workspace summary",
-        "operit2 workspace delete-unbound --yes <workspace-name> [names...]",
-        "operit2 workspace delete --yes <workspace-id>",
-        "operit2 workspace chats <workspace-id>",
-        "operit2 workspace commands <workspace-id>",
-        "operit2 workspace run <workspace-id> <command-id>",
-        "operit2 workspace exec <workspace-id> <program> [args...]",
-        "operit2 workspace resolve-path [--native | --from <workspace>] <path>",
-        "operit2 workspace open-path <vfs-path> <reveal|terminal|program <name> [args...]>",
+        "animabot workspace create <name> [--native <directory> | --vfs <directory>]",
+        "animabot workspace show <workspace-id>",
+        "animabot workspace mount <workspace-id> <folder-name> <--native|--vfs> <directory> [--primary]",
+        "animabot workspace unmount <workspace-id> <folder-name>",
+        "animabot workspace primary <workspace-id> <folder-name>",
+        "animabot workspace bind <chat-id> <workspace-id>",
+        "animabot workspace unbind <chat-id>",
+        "animabot workspace list",
+        "animabot workspace summary",
+        "animabot workspace delete-unbound --yes <workspace-name> [names...]",
+        "animabot workspace delete --yes <workspace-id>",
+        "animabot workspace chats <workspace-id>",
+        "animabot workspace commands <workspace-id>",
+        "animabot workspace run <workspace-id> <command-id>",
+        "animabot workspace exec <workspace-id> <program> [args...]",
+        "animabot workspace resolve-path [--native | --from <workspace>] <path>",
+        "animabot workspace open-path <vfs-path> <reveal|terminal|program <name> [args...]>",
     ];
     for line in lines {
         output.push_stdout_line(line);
     }
     let examples = [
-        "operit2 workspace create project --native <absolute-directory>",
-        "operit2 chat new --workspace <workspace-id>",
-        "operit2 workspace mount <workspace-id> assets --vfs <vfs-directory> --primary",
+        "animabot workspace create project --native <absolute-directory>",
+        "animabot chat new --workspace <workspace-id>",
+        "animabot workspace mount <workspace-id> assets --vfs <vfs-directory> --primary",
     ];
     output.push_stdout_line(
         "Create a workspace, mount its folders, then bind chats by workspace ID.",
@@ -1115,7 +1115,7 @@ impl WorkspaceConfigReader {
     /// Reads and parses a workspace config file.
     #[allow(non_snake_case)]
     fn readConfig(vfs: &VisualFileSystem, workspacePath: &str) -> Result<WorkspaceConfig, String> {
-        let configFile = VfsPath::joinVfsPath(workspacePath, ".operit/config.json")?;
+        let configFile = VfsPath::joinVfsPath(workspacePath, ".animabot/config.json")?;
         let content = vfs
             .readFile(&configFile)
             .map_err(|error| format!("failed to read {configFile}: {error}"))?;
@@ -1173,7 +1173,7 @@ fn default_watch_max_changed_files() -> i32 {
 fn default_watch_exclude() -> Vec<String> {
     vec![
         ".git".to_string(),
-        ".operit".to_string(),
+        ".animabot".to_string(),
         ".backup".to_string(),
         "backup".to_string(),
     ]

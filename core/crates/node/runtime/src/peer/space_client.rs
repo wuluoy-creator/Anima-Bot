@@ -35,7 +35,7 @@ fn watchRouteKind(request: &CoreWatchRequest, snapshot: bool) -> RoutedCoreReque
     // Embedded streams are reopened via their source, not treated as ordinary
     // annotated properties. Snapshot has no source-reopen semantics in Core.
     if crate::generated_space_watch_route(request).is_some()
-        || (!snapshot && request.target == operit_link::CORE_STREAM_TARGET) {
+        || (!snapshot && request.target == animabot_link::CORE_STREAM_TARGET) {
         RoutedCoreRequestKind::SpaceBinding
     } else { RoutedCoreRequestKind::SpaceRoute }
 }
@@ -79,8 +79,8 @@ impl CoreLinkSharedClient for SessionSpaceClient {
     /// Opens an authenticated input stream bound to the current Space admission and session.
     async fn openPush(
         &self,
-        mut request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+        mut request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         request.requestId = CoreRequestId::new(nextCoreRouteRequestId("edge-push"));
         let kind = pushRouteKind(&request);
         let route = self.route(request, kind)?;

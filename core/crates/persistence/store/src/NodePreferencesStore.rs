@@ -74,7 +74,7 @@ impl CoreNodeStateStore {
     fn encodedNodeSchemaIsCurrent(&self, bytes: &[u8]) -> Result<bool, PreferencesDataStoreError> {
         #[derive(Deserialize)]
         struct Header {
-            #[serde(default, rename = "__operit_preferences_schema_version")]
+            #[serde(default, rename = "__animabot_preferences_schema_version")]
             version: Option<Value>,
         }
         let header: Header = serde_json::from_slice(bytes)?;
@@ -159,9 +159,9 @@ impl CoreNodeStateStore {
             if self.inner.storageHost.exists(&self.inner.storagePath)? {
                 #[derive(Deserialize)]
                 struct Header {
-                    #[serde(default, rename = "__operit_preferences_schema_version")]
+                    #[serde(default, rename = "__animabot_preferences_schema_version")]
                     version: Option<Value>,
-                    #[serde(default, rename = "__operit_preferences_replication", deserialize_with = "nodeEntryFieldPresent")]
+                    #[serde(default, rename = "__animabot_preferences_replication", deserialize_with = "nodeEntryFieldPresent")]
                     replication: bool,
                 }
                 let header = (|| -> Result<Header, serde_json::Error> {

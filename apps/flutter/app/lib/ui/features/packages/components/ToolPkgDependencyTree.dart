@@ -1,10 +1,10 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../model/ToolPkgDependencyGraph.dart';
@@ -341,7 +341,7 @@ class _DependencyTreeRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                       Text(

@@ -15,7 +15,7 @@ async function interrupted(t, { ownerMissing = false, schema = 1 } = {}) {
   disk.replaceState(before);
   disk.storage.inspectPreferences("meta", values => {
     delete values.state;
-    values.__operit_preferences_schema_version = schema;
+    values.__animabot_preferences_schema_version = schema;
   });
   if (ownerMissing) disk.storage.inspect(sql => sql.prepare("DELETE FROM records WHERE collection='owners'").run());
   const file = disk.directory + "/" + before.owners[0].userDocumentPath;
@@ -133,7 +133,7 @@ test("repair does not poison a healthy retained service", async t => {
 test("repair establishes the schema marker before publishing state and preserves old identifiers", async t => {
   const runtime = await interrupted(t, { schema: 0 }), source = await inspect(runtime);
   await runtime.recovery({ action: "repair", source });
-  assert.equal(runtime.disk.storage.inspectPreferences("meta", values => values.__operit_preferences_schema_version), 1);
+  assert.equal(runtime.disk.storage.inspectPreferences("meta", values => values.__animabot_preferences_schema_version), 1);
   assert.equal(runtime.disk.storage.inspectPreferences("meta", values => values.state.legacyImportPending), undefined);
   assert.equal((await runtime.api("character.list", {}))[0].id, runtime.id);
 });
@@ -141,7 +141,7 @@ test("repair establishes the schema marker before publishing state and preserves
 test("the real registered management screen offers inspection and requires consent before repair", async t => {
   const runtime = await interrupted(t);
   const ui = mountRegisteredComposeRoute(runtime, null, "main");
-  await ui.dispatch({ __actionId: "__operit_theme_changed" }, plain(fixture().theme));
+  await ui.dispatch({ __actionId: "__animabot_theme_changed" }, plain(fixture().theme));
   await ui.load();
   const failed = ui.render().tree;
   assert.equal(failed.props.key, "initialization-recovery-panel");

@@ -160,11 +160,11 @@ class WorkspaceMountedFolder {
     final local = address.hasAuthority
         ? '/${address.host}${address.path}'
         : address.path;
-    if (local.startsWith('/operitapp/workspaces/') ||
+    if (local.startsWith('/animabot/workspaces/') ||
         local.startsWith('/app/workspaces/')) {
       return true;
     }
-    if (local.startsWith('/operitapp/data/data/local_workspaces/') ||
+    if (local.startsWith('/animabot/data/data/local_workspaces/') ||
         local.startsWith('/app/data/data/local_workspaces/')) {
       return false;
     }

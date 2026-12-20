@@ -4,7 +4,7 @@
  * @param {() => string} packageName
  * @returns {Pick<typeof import('../../../../../../../plugins/types/v100/software_settings').SoftwareSettings, 'readEnvironmentVariable' | 'writeEnvironmentVariable'>}
  */
-function __operitCreateV1SoftwareSettings(current, packageName) {
+function __animabotCreateV1SoftwareSettings(current, packageName) {
     return {
         /** Reads the exact configured variable and preserves the host result and rejection. */
         readEnvironmentVariable(key) {
@@ -22,7 +22,7 @@ function __operitCreateV1SoftwareSettings(current, packageName) {
  * @param {(request: import('../../../../../../../plugins/types/v201/tts').Tts.SpeakRequest) => Promise<import('../../../../../../../plugins/types/v201/results').TtsSpeakResultData>} speak
  * @returns {typeof import('../../../../../../../plugins/types/v100/software_settings').SoftwareSettings.testTtsPlayback}
  */
-function __operitCreateV1TtsPlayback(speak) {
+function __animabotCreateV1TtsPlayback(speak) {
     /** Preserves utterance overrides and reports the actual host start without changing saved settings. */
     return async function testTtsPlayback(text, options) {
         if (typeof text !== 'string' || !text.trim()) {
@@ -77,7 +77,7 @@ function __operitCreateV1TtsPlayback(speak) {
  * Values retain their Java type alongside JSON data so numeric getters cannot silently change types.
  * @param {(name: string, edits: Array<{op: 'set', key: string, value: {type: string, value: any}} | {op: 'remove', key: string}> | null, clear: boolean) => {values: Record<string, {type: string, value: any}>}} request
  */
-function __operitCreateV1SharedPreferences(request) {
+function __animabotCreateV1SharedPreferences(request) {
     /** Requires exact string identities, including empty keys supported by Android. @param {unknown} value */
     function text(value) {
         if (typeof value !== 'string') throw new TypeError('SharedPreferences names and keys must be strings');
@@ -187,19 +187,19 @@ function __operitCreateV1SharedPreferences(request) {
  * @param {Record<string, any>} runtime
  * @param {any} api
  */
-function __operitInstallV1SharedPreferences(runtime, api) {
+function __animabotInstallV1SharedPreferences(runtime, api) {
     var java = runtime.Java;
     if (!java || typeof java.getApplicationContext !== 'function') return;
     /** Uses the installation-owned synchronous config transport already used by getEnv/setEnv.
-     * @type {Parameters<typeof __operitCreateV1SharedPreferences>[0]}
+     * @type {Parameters<typeof __animabotCreateV1SharedPreferences>[0]}
      */
     var configRequest = function(name, edits, clear) {
         if (name.length > 4096 || name.includes('\0')) throw new TypeError('SharedPreferences name is invalid');
         // Encode UTF-16 code units so empty names, Unicode and punctuation cannot collide.
-        var key = '__OPERIT_V1_PREFS_';
+        var key = '__ANIMABOT_V1_PREFS_';
         for (var i = 0; i < name.length; i++) key += name.charCodeAt(i).toString(16).padStart(4, '0');
-        var callId = runtime.__operitCurrentCallId;
-        var raw = runtime.__operitNativeGetEnvForCall(callId, key);
+        var callId = runtime.__animabotCurrentCallId;
+        var raw = runtime.__animabotNativeGetEnvForCall(callId, key);
         var saved = raw == null || raw === '' ? {format: 1, values: Object.create(null)} : JSON.parse(raw);
         if (!saved || saved.format !== 1 || !saved.values || typeof saved.values !== 'object' || Array.isArray(saved.values)) {
             throw new Error('Invalid v1 preference configuration');
@@ -211,12 +211,12 @@ function __operitInstallV1SharedPreferences(runtime, api) {
                 else Object.defineProperty(values, edit.key, {value: edit.value, enumerable: true, configurable: true, writable: true});
             }
             // One synchronous write publishes the whole editor; failure is visible to commit/apply.
-            runtime.__operitNativeSetEnv(callId, key, JSON.stringify({format: 1, values: values}));
+            runtime.__animabotNativeSetEnv(callId, key, JSON.stringify({format: 1, values: values}));
         }
         return {values: values};
     };
     var request = api.method().between('1.0.0', '2.0.0', configRequest).build('Java.SharedPreferences');
-    var preferences = __operitCreateV1SharedPreferences(request);
+    var preferences = __animabotCreateV1SharedPreferences(request);
     /** Reads the active API on every use, including retained Java context objects. */
     function legacy() {
         var version = api.currentVersion();
@@ -250,7 +250,7 @@ function __operitInstallV1SharedPreferences(runtime, api) {
  * @param {typeof import('../../../../../../../plugins/types/v201/network').Net.browserDialog} current
  * @returns {typeof import('../../../../../../../plugins/types/v100/network').Net.browserHandleDialog}
  */
-function __operitCreateV1BrowserDialog(current) {
+function __animabotCreateV1BrowserDialog(current) {
     /** Resolves one existing dialog and retains the historical success receipt. */
     return async function browserHandleDialog(options) {
         if (!options || typeof options.accept !== 'boolean') {
@@ -271,10 +271,10 @@ function __operitCreateV1BrowserDialog(current) {
  */
 function installV1Adapters(runtime) {
     var Tools = runtime.Tools;
-    var api = runtime.__operitToolPkgApi;
-    __operitInstallV1SharedPreferences(runtime, api);
+    var api = runtime.__animabotToolPkgApi;
+    __animabotInstallV1SharedPreferences(runtime, api);
     var legacyBrowserDialog = api.method()
-        .between('1.0.0', '2.0.0', __operitCreateV1BrowserDialog(Tools.Net.browserDialog))
+        .between('1.0.0', '2.0.0', __animabotCreateV1BrowserDialog(Tools.Net.browserDialog))
         .build('Tools.Net.browserHandleDialog');
     Object.defineProperty(Tools.Net, 'browserHandleDialog', {
         configurable: true,
@@ -287,14 +287,14 @@ function installV1Adapters(runtime) {
     var currentSettings = Object.assign({}, Tools.SoftwareSettings);
     /** Resolves the native installation owner retained by the exact active call. */
     function environmentPackageName() {
-        var state = runtime.__operitGetCallState(api.currentCallId());
-        var owner = state.params.__operit_environment_owner;
+        var state = runtime.__animabotGetCallState(api.currentCallId());
+        var owner = state.params.__animabot_environment_owner;
         if (typeof owner !== 'string' || !owner.trim()) {
             throw new Error('Environment access requires an owning package installation');
         }
         return owner;
     }
-    var legacySettings = __operitCreateV1SoftwareSettings(currentSettings, environmentPackageName);
+    var legacySettings = __animabotCreateV1SoftwareSettings(currentSettings, environmentPackageName);
     for (var [settingsMethod, settingsImplementation] of Object.entries(legacySettings)) {
         Tools.SoftwareSettings[settingsMethod] = api.method()
             .between('1.0.0', '2.0.0', settingsImplementation)
@@ -302,7 +302,7 @@ function installV1Adapters(runtime) {
             .build('Tools.SoftwareSettings.' + settingsMethod);
     }
     var legacyTtsPlayback = api.method()
-        .between('1.0.0', '2.0.0', __operitCreateV1TtsPlayback(
+        .between('1.0.0', '2.0.0', __animabotCreateV1TtsPlayback(
             /** Uses the shared tool pipeline while preserving the active invocation owner. */
             function(request) { return runtime.toolCall('tts_speak', { request: request }); },
         ))
@@ -316,7 +316,7 @@ function installV1Adapters(runtime) {
         },
     });
     var currentFiles = Object.assign({}, Tools.Files);
-    var legacyFiles = __operitCreateV1Files(currentFiles);
+    var legacyFiles = __animabotCreateV1Files(currentFiles);
     for (var [method, filesImplementation] of Object.entries(legacyFiles)) {
         /** Keeps v1 methods that the current API family retired on the legacy range only. */
         var methodBuilder = api.method()
@@ -327,10 +327,10 @@ function installV1Adapters(runtime) {
         }
         Tools.Files[method] = methodBuilder.build('Tools.Files.' + method);
     }
-    var workflow = __operitCreateV1Workflow(
+    var workflow = __animabotCreateV1Workflow(
         /** Invokes the declared workflow prerequisite's published method. */
         function(method, payload) {
-            return api.callDependency('com.operit.workflow', method, payload);
+            return api.callDependency('com.animabot.workflow', method, payload);
         },
     );
     Tools.Workflow = {};
@@ -339,18 +339,18 @@ function installV1Adapters(runtime) {
             .between('1.0.0', '2.0.0', workflowImplementation)
             .build('Tools.Workflow.' + name);
     }
-    var characters = __operitCreateV1Characters(
+    var characters = __animabotCreateV1Characters(
         /** Invokes the declared role prerequisite's exact public domain method. */
         function(method, payload) {
-            return api.callDependency('com.operit.character_cards', method, payload);
+            return api.callDependency('com.animabot.character_cards', method, payload);
         },
     );
     var currentChat = Object.assign({}, Tools.Chat);
-    var legacyChat = __operitCreateV1Chat(
+    var legacyChat = __animabotCreateV1Chat(
         currentChat,
         /** Requires the actual role record before creating or sending a conversation. */
         function(id) {
-            return api.callDependency('com.operit.character_cards', 'character.get', { id: id });
+            return api.callDependency('com.animabot.character_cards', 'character.get', { id: id });
         },
         /** Preserves native ordinary-send controls while the adapter translates role identity. */
         function(params) {
@@ -363,11 +363,11 @@ function installV1Adapters(runtime) {
         if (chatMethod !== 'listCharacterCards') chatBuilder.since('2.0.0', currentChat[chatMethod]);
         Tools.Chat[chatMethod] = chatBuilder.build('Tools.Chat.' + chatMethod);
     }
-    var legacyMemory = __operitCreateV1Memory(
+    var legacyMemory = __animabotCreateV1Memory(
         /** Sends business arguments while the native invocation retains the authenticated caller. */
         function(name, params) {
-            var state = runtime.__operitGetCallState(api.currentCallId());
-            if (state.params.__operit_package_caller_participant_id !== undefined) legacyCallerCardId();
+            var state = runtime.__animabotGetCallState(api.currentCallId());
+            if (state.params.__animabot_package_caller_participant_id !== undefined) legacyCallerCardId();
             return runtime.toolCall('character_memory:' + name, params).then(
                 /**
                  * Decodes the package executor's serialized JSON result.
@@ -388,10 +388,10 @@ function installV1Adapters(runtime) {
     }
     /** Projects the role provider's authenticated participant into the historical card namespace. */
     function legacyCallerCardId() {
-        var params = runtime.__operitGetCallState(api.currentCallId()).params;
-        var participant = params.__operit_package_caller_participant_id;
+        var params = runtime.__animabotGetCallState(api.currentCallId()).params;
+        var participant = params.__animabot_package_caller_participant_id;
         if (participant === undefined) return undefined;
-        if (params.__operit_package_caller_owner !== 'com.operit.character_cards') {
+        if (params.__animabot_package_caller_owner !== 'com.animabot.character_cards') {
             throw new Error('ToolPkg v1 getCallerCardId requires the character provider; another provider participant is not a card ID.');
         }
         return participant;
@@ -405,14 +405,14 @@ function installV1Adapters(runtime) {
         if (typeof base64 !== 'string' || base64.trim() === '') {
             throw new Error('registerImageFromBase64 requires image data');
         }
-        return __operitRegisterV1Image('base64', base64, mimeType);
+        return __animabotRegisterV1Image('base64', base64, mimeType);
     }
     /**
      * Registers an Android device image path and returns the historical link string.
      * @param {string} path
      */
     function registerImageFromPath(path) {
-        return __operitRegisterV1Image('path', path, null);
+        return __animabotRegisterV1Image('path', path, null);
     }
     /**
      * Exposes one historical global only while the active call uses API 1.0.0 or 1.0.1.
@@ -442,7 +442,7 @@ function installV1Adapters(runtime) {
     });
     var currentCall = Tools.Chat.call;
     Tools.Chat.call = api.method()
-        .between('1.0.1', '2.0.0', __operitCreateV1ChatCall(currentCall))
+        .between('1.0.1', '2.0.0', __animabotCreateV1ChatCall(currentCall))
         .since('2.0.0', currentCall)
         .build('Tools.Chat.call');
 })(globalThis);

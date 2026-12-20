@@ -21,35 +21,35 @@ use ratatui::layout::Rect;
 use ratatui::Terminal;
 use serde::Deserialize;
 
-use operit_link::protocol::LinkDeviceInfo;
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_model::ChatHistory::ChatHistory;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatTurnOptions::ChatTurnOptions;
-use operit_model::FunctionType::FunctionType;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_model::MessagePart::MessagePart;
-use operit_model::AiResponseStream::{AiResponseEvent, AiResponseState};
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_node_runtime::NodeServices::{
+use animabot_link::protocol::LinkDeviceInfo;
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_model::ChatHistory::ChatHistory;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatTurnOptions::ChatTurnOptions;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_model::MessagePart::MessagePart;
+use animabot_model::AiResponseStream::{AiResponseEvent, AiResponseState};
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_node_runtime::NodeServices::{
     DiscoveredPeer, PairedPeer, PairingPrompt, PeerTransport, PendingPairing,
 };
-use operit_node_runtime::PeerStateStore::{PeerHostConfig, PeerHostPortMode};
-use operit_node_runtime::RuntimeRemoteLinkService::{
+use animabot_node_runtime::PeerStateStore::{PeerHostConfig, PeerHostPortMode};
+use animabot_node_runtime::RuntimeRemoteLinkService::{
     RuntimeDeviceSpaceDevice, RuntimeDeviceSpaceTopology, RuntimePairedDevice,
     RuntimePairedDeviceStatus, SpaceJoinRequest, SpaceJoinStatus,
 };
-use operit_node_runtime::SpaceDoctor::SpaceHealthReport;
+use animabot_node_runtime::SpaceDoctor::SpaceHealthReport;
 use super::network_control::TuiNetworkControl;
 use crate::core_proxy::CliCoreBackend;
-use operit_runtime::services::ChatServiceCore::ChatState;
-use operit_runtime::services::RuntimeHostInteractionService::RuntimeHostInteractionToolPermissionRequest;
-use operit_tools::tools::ToolPermissionSystem::AiPermissionMode;
-use operit_util::AppLogger::AppLogger;
-use operit_util::GithubReleaseUtil::{
+use animabot_runtime::services::ChatServiceCore::ChatState;
+use animabot_runtime::services::RuntimeHostInteractionService::RuntimeHostInteractionToolPermissionRequest;
+use animabot_tools::tools::ToolPermissionSystem::AiPermissionMode;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::GithubReleaseUtil::{
     FullUpdateProgressEvent, FullUpdateStage, ReleaseInfo,
 };
-use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
 
 use super::commands::{
     expand_plugin_command, keyword_options_for, network_command_usage, TuiPluginArgSpec,
@@ -81,7 +81,7 @@ use crate::cli::network_control_ui::{
 use crate::cli::CliInstallProgress;
 use crate::tui::NetworkUiEvent;
 use crate::{parse_shell_args, ChatSendArgs, ShellArgs};
-use operit_store::NetworkControlStore::{NetworkControlIdentityAssignment, NetworkControlRole};
+use animabot_store::NetworkControlStore::{NetworkControlIdentityAssignment, NetworkControlRole};
 
 const EVENT_POLL_INTERVAL: Duration = Duration::from_millis(16);
 const RUNTIME_STATUS_REFRESH_INTERVAL: Duration = Duration::from_millis(250);
@@ -137,7 +137,7 @@ fn write_osc52_clipboard(text: &str) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-pub(super) struct OperitTui {
+pub(super) struct AnimaBotTui {
     pub(super) compose: super::compose::ComposeHost,
     pub(super) core: TuiCore,
     networkControl: TuiNetworkControl,
@@ -1095,7 +1095,7 @@ pub(super) enum OverlayKind {
     Approval,
 }
 
-impl OperitTui {
+impl AnimaBotTui {
     /// Returns active overlays ordered back-to-front. The model chooser is
     /// deliberately absent: it is focus-driven and keeps its leaky-modal
     /// behavior (global shortcuts still work while it is open).
@@ -2285,11 +2285,11 @@ impl OperitTui {
 
     /// Uses the explicitly selected clipboard transport and preserves its errors.
     fn write_clipboard(&mut self, text: &str) -> Result<ClipboardRoute, String> {
-        let terminal = match std::env::var("OPERIT_TUI_CLIPBOARD") {
+        let terminal = match std::env::var("ANIMABOT_TUI_CLIPBOARD") {
             Ok(mode) => match mode.as_str() {
                 "terminal" => true,
                 "platform" => false,
-                _ => return Err("OPERIT_TUI_CLIPBOARD must be terminal or platform".into()),
+                _ => return Err("ANIMABOT_TUI_CLIPBOARD must be terminal or platform".into()),
             },
             Err(std::env::VarError::NotPresent) => {
                 std::env::var_os("SSH_CONNECTION").is_some()
@@ -2797,18 +2797,18 @@ impl OperitTui {
         self.status_message = text.downloading_full_update_package().to_string();
         tokio::spawn(async move {
             let progress_tx = tx.clone();
-            let result = operit_util::IncrementalUpdate::prepareUpdate(
+            let result = animabot_util::IncrementalUpdate::prepareUpdate(
                 release_info,
                 current_asset,
                 &context,
-                operit_host_api::HttpDownloadControl::new(),
+                animabot_host_api::HttpDownloadControl::new(),
                 move |event| {
                     let _ = progress_tx.send(FullUpdateDownloadMessage::Progress(event));
                 },
             )
             .await
             .and_then(|storage_path| {
-                let package_path = operit_vfs::VisualFileSystem::VisualFileSystem::runtimePath(&storage_path)?;
+                let package_path = animabot_vfs::VisualFileSystem::VisualFileSystem::runtimePath(&storage_path)?;
                 let vfs = (&context).vfs()?;
                 let source = vfs.file(&package_path)?;
                 crate::cli::install_downloaded_cli_update(
@@ -2824,7 +2824,7 @@ impl OperitTui {
     }
 
     async fn accept_startup_install_prompt(&mut self) -> Result<(), String> {
-        let copying_message = self.text().install_command_copying_operit().to_string();
+        let copying_message = self.text().install_command_copying_animabot().to_string();
         let installing_message = self.text().install_command_installing().to_string();
         let Some(prompt) = self.startup_install_prompt.as_mut() else {
             return Ok(());
@@ -2862,7 +2862,7 @@ impl OperitTui {
         };
         let chat_id = self.current_chat_id()?;
         let bind_result = async {
-            let folder_path = operit_vfs::VfsPath::nativePathToVfs(&prompt.path)?;
+            let folder_path = animabot_vfs::VfsPath::nativePathToVfs(&prompt.path)?;
             self.core
                 .chat_runtime_holder_main()
                 .bindChatToWorkspace(chat_id.clone(), folder_path)
@@ -3845,7 +3845,7 @@ impl OperitTui {
             transports: transports.clone(),
             discoveryEnabled: plan.discoveryEnabled,
             portMode: plan.portMode,
-            updatedAt: operit_host_api::TimeUtils::currentTimeMillis(),
+            updatedAt: animabot_host_api::TimeUtils::currentTimeMillis(),
         };
         if let Err(error) = self.networkControl.stopListening().await {
             self.set_listener_error(error);
@@ -4375,7 +4375,7 @@ impl OperitTui {
 
     /// Runs the read-only shared-Space doctor and lists its report, including
     /// the reconciliation counters. Repair stays a CLI action
-    /// (`operit2 cli link doctor --repair`); the TUI only observes health.
+    /// (`animabot cli link doctor --repair`); the TUI only observes health.
     async fn network_doctor_popup(&mut self) -> Result<(), String> {
         let output = crate::gateway::owner_link_command(&["doctor".into()], true).await
             .ok_or("The identity gateway is not running")??;
@@ -6183,10 +6183,10 @@ impl OperitTui {
     fn apply_content_stream_event(
         &mut self,
         info: TuiContentStreamEventInfo,
-        event: operit_link::CoreEvent,
+        event: animabot_link::CoreEvent,
     ) -> Result<(), String> {
         let markdown: MarkdownStreamEvent =
-            operit_link::fromCoreValue(event.value).map_err(|error| error.to_string())?;
+            animabot_link::fromCoreValue(event.value).map_err(|error| error.to_string())?;
         if markdown.eventType != "messageEvent" {
             return Ok(());
         }
@@ -6289,8 +6289,7 @@ impl OperitTui {
             match message {
                 StartupInstallMessage::Progress(progress) => {
                     let message = match progress {
-                        CliInstallProgress::CopyOperit2 => text.install_command_copying_operit2(),
-                        CliInstallProgress::CopyOperit => text.install_command_copying_operit(),
+                        CliInstallProgress::CopyAnimaBot => text.install_command_copying_animabot(),
                         CliInstallProgress::UpdatePath => text.install_command_updating_path(),
                         CliInstallProgress::Complete => text.install_command_installed(),
                     }
@@ -6717,7 +6716,7 @@ impl OperitTui {
             lines.push(text.control_status_identity(&active.id, &active.name));
         }
         lines.push(
-            text.control_status_version(env!("CARGO_PKG_VERSION"), operit_runtime::CORE_VERSION),
+            text.control_status_version(env!("CARGO_PKG_VERSION"), animabot_runtime::CORE_VERSION),
         );
         if let Ok(topology) = self.networkControl.deviceSpaceTopology().await {
             lines.push(text.control_status_node(&topology.currentDeviceId));
@@ -7986,7 +7985,7 @@ impl OperitTui {
 /// Enables explicit per-event synchronization measurements without logging message content.
 fn tui_sync_trace_enabled() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ENABLED.get_or_init(|| std::env::var("OPERIT_TUI_SYNC_TRACE").as_deref() == Ok("1"))
+    *ENABLED.get_or_init(|| std::env::var("ANIMABOT_TUI_SYNC_TRACE").as_deref() == Ok("1"))
 }
 
 /// The approval levels the picker offers, including disabling all tools.
@@ -8470,12 +8469,12 @@ fn parse_quit_args(args: &[String]) -> Result<bool, ()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_model::MessagePart::MessagePartKind;
-    use operit_model::MessagePartCodec::MessagePartCodec;
-    use operit_node_runtime::RuntimeRemoteLinkService::{
+    use animabot_model::MessagePart::MessagePartKind;
+    use animabot_model::MessagePartCodec::MessagePartCodec;
+    use animabot_node_runtime::RuntimeRemoteLinkService::{
         RuntimeDeviceSpaceIdentity, SpaceJoinStatus,
     };
-    use operit_node_runtime::SpaceDoctor::JoinHealth;
+    use animabot_node_runtime::SpaceDoctor::JoinHealth;
     use std::collections::BTreeSet;
 
     /// The OSC 52 payload is standard padded base64 of the UTF-8 bytes, so
@@ -8628,7 +8627,7 @@ mod tests {
             "phone".to_string(),
             RuntimePairedDevice {
                 deviceId: "phone".to_string(),
-                deviceInfo: operit_link::protocol::LinkDeviceInfo {
+                deviceInfo: animabot_link::protocol::LinkDeviceInfo {
                     platform: String::new(),
                     model: "phone".to_string(),
                     pairingIncarnation: None,
@@ -8675,7 +8674,7 @@ mod tests {
     /// Verifies generic creation input is preserved without frontend domain interpretation.
     #[test]
     fn new_chat_args_translate_keywords_into_shell_flags() {
-        let args = OperitTui::parse_new_chat_args(&[
+        let args = AnimaBotTui::parse_new_chat_args(&[
             "source".to_string(),
             "chat-parent".to_string(),
             "input".to_string(),
@@ -8688,10 +8687,10 @@ mod tests {
 
     #[test]
     fn new_chat_args_accept_flags_and_reject_retired_role_options() {
-        assert!(OperitTui::parse_new_chat_args(&["--source".into(), "parent".into()]).is_ok());
-        assert!(OperitTui::parse_new_chat_args(&["character".into(), "Alice".into()]).is_err());
-        assert!(OperitTui::parse_new_chat_args(&["chat".into(), "x".into()]).is_err());
-        assert!(OperitTui::parse_new_chat_args(&["input".into()]).is_err());
+        assert!(AnimaBotTui::parse_new_chat_args(&["--source".into(), "parent".into()]).is_ok());
+        assert!(AnimaBotTui::parse_new_chat_args(&["character".into(), "Alice".into()]).is_err());
+        assert!(AnimaBotTui::parse_new_chat_args(&["chat".into(), "x".into()]).is_err());
+        assert!(AnimaBotTui::parse_new_chat_args(&["input".into()]).is_err());
     }
 
     /// Semantic deltas retain literal tags and restore exactly one shared checkpoint.
@@ -8837,7 +8836,7 @@ mod tests {
     fn paired_device_label_falls_back_to_node_id_when_the_name_is_missing() {
         let mut peer = RuntimePairedDevice {
             deviceId: "node-1".to_string(),
-            deviceInfo: operit_link::protocol::LinkDeviceInfo {
+            deviceInfo: animabot_link::protocol::LinkDeviceInfo {
                 platform: String::new(),
                 model: "phone".to_string(),
                 pairingIncarnation: None,
@@ -8894,7 +8893,7 @@ mod tests {
                 device_id.to_string(),
                 RuntimePairedDevice {
                     deviceId: device_id.to_string(),
-                    deviceInfo: operit_link::protocol::LinkDeviceInfo {
+                    deviceInfo: animabot_link::protocol::LinkDeviceInfo {
                         platform: String::new(),
                         model: model.to_string(),
                         pairingIncarnation: None,
@@ -9160,7 +9159,7 @@ mod tests {
             .map(|duration| duration.as_nanos())
             .unwrap_or_default();
         let path = std::env::temp_dir().join(format!(
-            "operit-log-tail-{}-{unique}.log",
+            "animabot-log-tail-{}-{unique}.log",
             std::process::id()
         ));
         let content = (0..200)

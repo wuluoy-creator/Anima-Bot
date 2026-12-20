@@ -5,19 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/update/AppUpdateController.dart';
-import 'package:operit2/core/update/AppUpdateModels.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/features/update/AppUpdateBadge.dart';
-import 'package:operit2/ui/features/update/AppUpdateDialog.dart';
-import 'package:operit2/ui/common/OperitLogoMark.dart';
-import 'package:operit2/ui/main/components/CollapsedDrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerContent.dart';
-import 'package:operit2/ui/main/components/NavigationDrawerAppearance.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot/core/update/AppUpdateController.dart';
+import 'package:animabot/core/update/AppUpdateModels.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/features/update/AppUpdateBadge.dart';
+import 'package:animabot/ui/features/update/AppUpdateDialog.dart';
+import 'package:animabot/ui/common/AnimaBotLogoMark.dart';
+import 'package:animabot/ui/main/components/CollapsedDrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerContent.dart';
+import 'package:animabot/ui/main/components/NavigationDrawerAppearance.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
 import '../support/native_sidebar_bridge.dart';
 
 final release = AppUpdateRelease(
@@ -52,7 +52,7 @@ class Backend extends AppUpdateBackend {
     AppUpdateRelease release,
     String? source,
   ) async => Uri.parse(
-    'https://github.com/wuluoy-creator/Anima-Bot/releases/download/v1.1.0/operit.apk',
+    'https://github.com/wuluoy-creator/Anima-Bot/releases/download/v1.1.0/animabot.apk',
   );
 
   AppUpdateRelease? availableRelease = release;
@@ -168,7 +168,7 @@ void main() {
       await controller.check();
       final pending = controller.start();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -490,7 +490,7 @@ void main() {
     await controller.check();
     await controller.start();
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -523,7 +523,7 @@ void main() {
       expect(controller.phase, AppUpdatePhase.downloading);
       expect(backend.downloads, 1);
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -629,7 +629,7 @@ void main() {
       final controller = AppUpdateController(backend: backend);
       await controller.check();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -749,7 +749,7 @@ void main() {
           children: [
             AppUpdateBadge(
               showIndicator: !collapsed,
-              child: const Text('Operit'),
+              child: const Text('Anima-Bot'),
             ),
             const AppUpdateBadge(child: Text('Second sidebar')),
           ],
@@ -989,7 +989,7 @@ void main() {
           key: boundaryKey,
           child: AppUpdateScope(
             controller: controller,
-            child: OperitTheme(
+            child: AnimaBotTheme(
               initialThemePreferenceSnapshot:
                   UserPreferencesManager.defaultThemePreferenceSnapshot,
               initialThemeIsReady: false,
@@ -1080,7 +1080,7 @@ void main() {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Operit',
+                                  'Anima-Bot',
                                   style: TextStyle(
                                     fontSize: 36,
                                     fontWeight: FontWeight.bold,
@@ -1121,7 +1121,7 @@ void main() {
       final sidebar = find.byType(CollapsedDrawerContent);
       final logo = find.descendant(
         of: sidebar,
-        matching: find.byType(OperitLogoMark),
+        matching: find.byType(AnimaBotLogoMark),
       );
       expect(tester.getCenter(logo).dx, tester.getCenter(sidebar).dx);
       expect(

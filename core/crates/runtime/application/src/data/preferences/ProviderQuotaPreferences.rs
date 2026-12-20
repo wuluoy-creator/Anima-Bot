@@ -4,15 +4,15 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use operit_host_api::RuntimeStorageHost;
-use operit_model::ProviderQuota::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_model::ProviderQuota::{
     mask_api_key_fingerprint, ProviderCheckinRecord, ProviderLocalBudget, ProviderQuotaProbeConfig,
     ProviderQuotaSnapshot,
 };
-use operit_store::PreferencesDataStore::{
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, Preferences, PreferencesDataStore, PreferencesDataStoreError,
 };
-use operit_util::RuntimeStorageLayout::PROVIDER_QUOTA_PREFERENCES_PATH;
+use animabot_util::RuntimeStorageLayout::PROVIDER_QUOTA_PREFERENCES_PATH;
 
 const SNAPSHOT_KEY_PREFIX: &str = "snapshot_";
 const BUDGET_KEY_PREFIX: &str = "budget_";
@@ -234,7 +234,7 @@ fn mask_or_keep_fingerprint(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_store::PreferencesDataStore::emptyPreferences;
+    use animabot_store::PreferencesDataStore::emptyPreferences;
 
     /// Saved quota records remain visible without a provider installation lookup.
     #[test]

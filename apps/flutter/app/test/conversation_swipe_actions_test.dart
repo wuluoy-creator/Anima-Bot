@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/components/SwipeActions.dart';
+import 'package:animabot/ui/common/components/SwipeActions.dart';
 
 /// Builds a fixed-width row with observable action and tap callbacks.
 Widget _buildRow({

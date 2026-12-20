@@ -1,12 +1,12 @@
 //! Real owner migrations must commute through the production file/SQL receive path.
 use super::*;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     PreferenceMerge::applyOperations,
     PreferencesDataStore::{stringPreferencesKey, Preferences, PreferencesDataStore},
     SyncOperationStore::{SyncOperation, SyncOperationSemantics},
 };
-use operit_util::RuntimeStorageLayout as Layout;
+use animabot_util::RuntimeStorageLayout as Layout;
 use serde_json::{json, Value};
 
 struct Fixture {
@@ -17,7 +17,7 @@ impl Fixture {
     fn new() -> Self {
         super::installTestHostSecrets();
         let root =
-            std::env::temp_dir().join(format!("operit-owner-migration-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-owner-migration-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(
             root.join("runtime"),
             root.join("workspaces"),
@@ -232,7 +232,7 @@ fn functional_old_strings_native_objects_and_default_deletion_commute() {
 
 #[test]
 fn model_type_normalization_preserves_name_patch_scope() {
-    use operit_model::ModelConfigData::{ApiProviderType, ProviderProfile};
+    use animabot_model::ModelConfigData::{ApiProviderType, ProviderProfile};
     let path = Layout::MODEL_CONFIGS_PREFERENCES_PATH;
     let mut record = serde_json::to_value(ProviderProfile::new(
         "p".into(),
@@ -260,13 +260,13 @@ fn model_type_normalization_preserves_name_patch_scope() {
 /// A current-format file seals an unreplayable format-8 original; new format-10 edits still commit.
 #[test]
 fn model_correction_seals_missing_old_context_before_new_transactions() {
-    use operit_store::{PreferenceMerge, SyncOperationStore::SyncOperationStore};
-    use operit_model::ModelConfigData::{ApiProviderType, ProviderProfile};
+    use animabot_store::{PreferenceMerge, SyncOperationStore::SyncOperationStore};
+    use animabot_model::ModelConfigData::{ApiProviderType, ProviderProfile};
     let path = Layout::MODEL_CONFIGS_PREFERENCES_PATH;
     let source = Fixture::new();
     let target = Fixture::new();
     for fixture in [&source, &target] {
-        fixture.host.writeBytes(path, br#"{"__operit_preferences_schema_version":9}"#).unwrap();
+        fixture.host.writeBytes(path, br#"{"__animabot_preferences_schema_version":9}"#).unwrap();
     }
     let key = stringPreferencesKey("provider_p");
     let store = open(source.host.clone(), path).unwrap();
@@ -315,12 +315,12 @@ fn model_correction_seals_missing_old_context_before_new_transactions() {
 /// A newly edited desktop default cannot displace the phone's larger model file during correction.
 #[test]
 fn model_correction_keeps_phone_models_despite_a_newer_desktop_edit() {
-    use operit_model::ModelConfigData::{default_deepseek_provider, ModelProfile};
-    use operit_store::{PreferenceMerge, Transaction};
+    use animabot_model::ModelConfigData::{default_deepseek_provider, ModelProfile};
+    use animabot_store::{PreferenceMerge, Transaction};
     let path = Layout::MODEL_CONFIGS_PREFERENCES_PATH;
     let (phone, desktop) = (Fixture::new(), Fixture::new());
     for fixture in [&phone, &desktop] {
-        fixture.host.writeBytes(path, br#"{"__operit_preferences_schema_version":9}"#).unwrap();
+        fixture.host.writeBytes(path, br#"{"__animabot_preferences_schema_version":9}"#).unwrap();
     }
     let mut provider = default_deepseek_provider();
     provider.models.extend([ModelProfile::new("phone-model-one".into()), ModelProfile::new("phone-model-two".into())]);

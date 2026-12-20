@@ -1,7 +1,7 @@
 //! Shared Space eligibility; transport credentials and local execution stay with their owners.
-use operit_link::CoreLinkError;
-use operit_store::CoreSpaceStore::CoreSpaceStore;
-use operit_store::NetworkControlStore::NetworkControlStore;
+use animabot_link::CoreLinkError;
+use animabot_store::CoreSpaceStore::CoreSpaceStore;
+use animabot_store::NetworkControlStore::NetworkControlStore;
 
 /// Pairing alone cannot authorize a Space entry. Both endpoints must
 /// be admitted and active in the same initialized control projection.
@@ -29,7 +29,7 @@ pub(crate) fn spaceChannelScope(
 /// One control projection is used for target, first-hop and transit eligibility.
 #[cfg(feature = "full")]
 pub(crate) struct RoutingPolicy {
-    pub(crate) space: operit_store::CoreSpaceStore::CoreSpace,
+    pub(crate) space: animabot_store::CoreSpaceStore::CoreSpace,
     pub(crate) blocked: std::collections::BTreeSet<String>,
     transit: std::collections::BTreeSet<String>,
 }
@@ -47,7 +47,7 @@ impl RoutingPolicy {
         store: &CoreSpaceStore,
         target: &str,
         peers: &std::collections::BTreeSet<String>,
-    ) -> Result<Option<operit_store::CoreSpaceStore::CoreSpaceRoutePlan>, String> {
+    ) -> Result<Option<animabot_store::CoreSpaceStore::CoreSpaceRoutePlan>, String> {
         if target == local || self.blocked.contains(target) || !self.space.members.iter().any(|node| node == target) {
             return Ok(None);
         }

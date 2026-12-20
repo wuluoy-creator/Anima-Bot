@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use operit_host_api::{BrowserAutomationHost, BrowserAutomationRequest};
+use animabot_host_api::{BrowserAutomationHost, BrowserAutomationRequest};
 use serde_json::{Map, Value};
 
-use operit_tools::tools::ToolResultDataClasses::stringResultData;
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::tools::ToolResultDataClasses::stringResultData;
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolAccessSpec, ToolBoundary, AsyncToolExecutor, ToolEffect, ToolInvocationContext, ToolInvocationFuture, ToolValidationResult,
 };
 
@@ -249,7 +249,7 @@ mod tests {
     /// Preserves optional upload intent across the generated plugin host boundary.
     #[test]
     fn sdk_upload_options_preserve_absence() {
-        use operit_plugin_sdk::js_sdk::network::NetHostBrowserFileUploadOptions;
+        use animabot_plugin_sdk::js_sdk::network::NetHostBrowserFileUploadOptions;
         let cancellation = NetHostBrowserFileUploadOptions { paths: None };
         let clear_selection = NetHostBrowserFileUploadOptions {
             paths: Some(Vec::new()),

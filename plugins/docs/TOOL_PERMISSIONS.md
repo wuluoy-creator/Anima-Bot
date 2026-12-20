@@ -28,7 +28,7 @@ await ToolPkg.toolPermissions.respond(request.chatId, request.requestId, "allow"
 
 每项请求含 `requestId`、`chatId`、`description`、`requestedAtMillis` 和
 `tool: {name, parameters: [{name, value}]}`。插件收到的参数排除内部调用归属字段
-`__operit_package_caller_name`、`__operit_package_chat_id`、`__operit_package_caller_card_id`。
+`__animabot_package_caller_name`、`__animabot_package_chat_id`、`__animabot_package_caller_card_id`。
 
 | 决策 | 作用范围 |
 | --- | --- |

@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.template_try_bundle",
+  "toolpkg_id": "com.animabot.template_try_bundle",
   "version": "0.1.0",
   "api_version": "2.0.0",
   "requires": [
     {
-      "id": "com.operit.workflow",
+      "id": "com.animabot.workflow",
       "min_version": "0.2.0"
     }
   ],
@@ -60,8 +60,8 @@
         "en": "Quick Start Workspace"
       },
       "description": {
-        "zh": "带有 .operit/config.json 和说明文档的最小工作区模板。",
-        "en": "A minimal workspace template with .operit/config.json and a starter readme."
+        "zh": "带有 .animabot/config.json 和说明文档的最小工作区模板。",
+        "en": "A minimal workspace template with .animabot/config.json and a starter readme."
       },
       "resource_key": "demo_workspace_template",
       "project_type": "template_try"

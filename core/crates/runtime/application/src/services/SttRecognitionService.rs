@@ -5,15 +5,15 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{
     HostManager::defaultHostRuntimeTaskSchedulerHost, HostRuntimeTaskSchedulerHost,
 };
-use operit_model::SttConfig::{SttConfig, SttProviderType, SttRecognitionResult};
-use operit_providers::stt::SpeechToTextServiceFactory::SpeechToTextServiceFactory;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_util::RuntimeStorageLayout::RUNTIME_CLEAN_ON_EXIT_DIR_PATH;
-use operit_util::stream::Stream::{CollectFuture, Stream};
+use animabot_model::SttConfig::{SttConfig, SttProviderType, SttRecognitionResult};
+use animabot_providers::stt::SpeechToTextServiceFactory::SpeechToTextServiceFactory;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_util::RuntimeStorageLayout::RUNTIME_CLEAN_ON_EXIT_DIR_PATH;
+use animabot_util::stream::Stream::{CollectFuture, Stream};
 use tokio::sync::{mpsc, Notify};
 use uuid::Uuid;
 
@@ -123,7 +123,7 @@ impl SttRecognitionService {
         audioBytes: Vec<u8>,
         contentType: String,
         language: Option<String>,
-    ) -> Result<operit_local_models::LocalInference::LocalSttResponse, String> {
+    ) -> Result<animabot_local_models::LocalInference::LocalSttResponse, String> {
         if contentType.trim() != "audio/wav" {
             return Err("LOCAL_MODEL STT requires audio/wav input".to_string());
         }
@@ -135,11 +135,11 @@ impl SttRecognitionService {
     /// Runs local STT with a host-owned temporary audio file.
     async fn transcribeLocalWithTemporaryInput(
         &self,
-        model: operit_local_models::LocalInference::LocalModelSelection,
+        model: animabot_local_models::LocalInference::LocalModelSelection,
         localProvider: LocalProviderService,
         audioBytes: Vec<u8>,
         language: Option<String>,
-    ) -> Result<operit_local_models::LocalInference::LocalSttResponse, String> {
+    ) -> Result<animabot_local_models::LocalInference::LocalSttResponse, String> {
         let audioInspection = inspectLocalPcmWave(&audioBytes)?;
         if audioInspection.peakSample == 0 {
             return Err(format!(
@@ -552,7 +552,7 @@ impl SttStreamSession {
         }
         let session = Arc::clone(self);
         let scheduled = defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask(
-            "operit-stt-stream-phrase",
+            "animabot-stt-stream-phrase",
             Box::new(move || Box::pin(async move { session.recognizeQueuedPhrases().await })),
         );
         if let Err(error) = scheduled {
@@ -604,7 +604,7 @@ impl SttStreamSession {
 
     /// Recognizes one phrase, extends the transcript and publishes it.
     async fn recognizePhrase(&self, phrase: &[u8]) -> Result<(), String> {
-        let fileName = format!("operit-stt-stream-{}.wav", Uuid::new_v4());
+        let fileName = format!("animabot-stt-stream-{}.wav", Uuid::new_v4());
         let response = self.service.transcribeWithConfig(
             self.config.clone(),
             buildStreamWave(phrase),

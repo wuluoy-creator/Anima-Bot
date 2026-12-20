@@ -1,48 +1,48 @@
 [package]
-name = "operit-proxy-local"
+name = "animabot-proxy-local"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-operit-vfs = { version = "0.1.0", path = "../../foundation/vfs" }
-operit-edge-contract = { path = "../../../../edge/sdk/contract" }
-operit-node-runtime = { path = "../../node/runtime" }
-operit-peer-link = { path = "../../node/peer-link" }
+animabot-vfs = { version = "0.1.0", path = "../../foundation/vfs" }
+animabot-edge-contract = { path = "../../../../edge/sdk/contract" }
+animabot-node-runtime = { path = "../../node/runtime" }
+animabot-peer-link = { path = "../../node/peer-link" }
 async-trait.workspace = true
-operit-proxy-bridge = { path = "../bridge" }
-operit-rslink-runtime = { path = "../../rslink/runtime" }
-operit-host-api = { path = "../../foundation/host-api" }
-operit-link = { path = "../../foundation/link" }
-operit-local-models = { path = "../../provider/local-model" }
-operit-model = { path = "../../foundation/model" }
-operit-plugin-sdk = { path = "../../plugin/sdk" }
-operit-plugin-sdk-ipc = { path = "../../plugin/sdk-ipc" }
-operit-providers = { path = "../../provider/services" }
-operit-runtime = { path = "../../runtime/application", default-features = false, features = ["javascript"] }
-operit-store = { path = "../../persistence/store" }
-operit-plugin-theme = { path = "../../plugin/theme" }
-operit-tools = { path = "../../tool/services", default-features = false }
-operit-util = { path = "../../foundation/util" }
+animabot-proxy-bridge = { path = "../bridge" }
+animabot-rslink-runtime = { path = "../../rslink/runtime" }
+animabot-host-api = { path = "../../foundation/host-api" }
+animabot-link = { path = "../../foundation/link" }
+animabot-local-models = { path = "../../provider/local-model" }
+animabot-model = { path = "../../foundation/model" }
+animabot-plugin-sdk = { path = "../../plugin/sdk" }
+animabot-plugin-sdk-ipc = { path = "../../plugin/sdk-ipc" }
+animabot-providers = { path = "../../provider/services" }
+animabot-runtime = { path = "../../runtime/application", default-features = false, features = ["javascript"] }
+animabot-store = { path = "../../persistence/store" }
+animabot-plugin-theme = { path = "../../plugin/theme" }
+animabot-tools = { path = "../../tool/services", default-features = false }
+animabot-util = { path = "../../foundation/util" }
 serde.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["macros", "sync"] }
 
 [build-dependencies]
-operit-proxy-scan = { path = "../scan" }
-operit-proxy-dart-codegen = { path = "../dart-codegen" }
-operit-proxy-rust-codegen = { path = "../rust-codegen" }
-operit-plugin-sdk-codegen = { path = "../../plugin/codegen" }
+animabot-proxy-scan = { path = "../scan" }
+animabot-proxy-dart-codegen = { path = "../dart-codegen" }
+animabot-proxy-rust-codegen = { path = "../rust-codegen" }
+animabot-plugin-sdk-codegen = { path = "../../plugin/codegen" }
 
 [dev-dependencies]
 base64.workspace = true
 sha2.workspace = true
 zip.workspace = true
-operit-proxy-scan = { path = "../scan" }
-operit-host-native-common = { path = "../../../../hosts/common/operit-host-native-common", default-features = false, features = ["fs", "http", "scheduler", "storage"] }
+animabot-proxy-scan = { path = "../scan" }
+animabot-host-native-common = { path = "../../../../hosts/common/animabot-host-native-common", default-features = false, features = ["fs", "http", "scheduler", "storage"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-operit-command-core = { path = "../../command/core" }
+animabot-command-core = { path = "../../command/core" }
 tokio = { workspace = true, features = ["rt-multi-thread"] }

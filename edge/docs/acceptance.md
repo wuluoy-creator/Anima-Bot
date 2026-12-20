@@ -7,8 +7,8 @@
 ```powershell
 cargo test --locked --manifest-path edge/sdk/Cargo.toml --workspace --all-features
 python -X utf8 edge/tools/check-sdk-dependencies.py
-cargo test --locked --manifest-path core/Cargo.toml -p operit-node-runtime -p operit-peer-link
-cargo test --locked --manifest-path hosts/common/operit-host-native-scheduler/Cargo.toml --no-default-features -- --test-threads=1
+cargo test --locked --manifest-path core/Cargo.toml -p animabot-node-runtime -p animabot-peer-link
+cargo test --locked --manifest-path hosts/common/animabot-host-native-scheduler/Cargo.toml --no-default-features -- --test-threads=1
 ```
 
 SDK 测试覆盖设备协议、服务路由、有界场景渲染和本地 agent。依赖检查确认各可选功能不引入完整 Core、SQL、JavaScript 或本地模型引擎。共享测试覆盖配对、空间审批、路由、撤销与持久化。

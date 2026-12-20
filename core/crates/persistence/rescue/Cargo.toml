@@ -1,11 +1,11 @@
 [package]
-name = "operit-data-rescue"
+name = "animabot-data-rescue"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-operit-host-api = { path = "../../foundation/host-api" }
+animabot-host-api = { path = "../../foundation/host-api" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"

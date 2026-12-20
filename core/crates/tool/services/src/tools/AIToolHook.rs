@@ -1,5 +1,5 @@
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::AITool;
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::AITool;
 
 /// Decides whether a tool call may continue into permission checks and execution.
 pub enum AIToolHookDecision {

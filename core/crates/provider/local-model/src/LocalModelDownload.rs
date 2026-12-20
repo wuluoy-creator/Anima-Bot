@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use bzip2_rs::DecoderReader;
-use operit_host_api::{
+use animabot_host_api::{
     httpDownloadPartialTargetPath, HttpDownloadControl, HttpDownloadFileRequest,
     HttpDownloadProgress, HttpDownloadProgressState, HttpDownloadRequest, HttpHost,
     RuntimeStorageHost,
 };
-use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, RUNTIME_ROOT_PATH_PREFIX};
+use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, RUNTIME_ROOT_PATH_PREFIX};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
@@ -127,7 +127,7 @@ pub type LocalModelDownloadProgressCallback =
 #[derive(Clone)]
 pub struct LocalModelInstaller {
     runtimeRoot: PathBuf,
-    filesystem: operit_vfs::VisualFileSystem::VisualFileSystem,
+    filesystem: animabot_vfs::VisualFileSystem::VisualFileSystem,
     registryStore: LocalModelRegistryStore,
     httpHost: Arc<dyn HttpHost>,
     storageHost: Option<Arc<dyn RuntimeStorageHost>>,
@@ -138,7 +138,7 @@ impl LocalModelInstaller {
     #[cfg(test)]
     pub fn forRuntimeRoot(runtimeRoot: PathBuf, httpHost: Arc<dyn HttpHost>) -> Result<Self, LocalModelDownloadError> {
         let storage = testRuntimeStorageHost(runtimeRoot.clone());
-        let filesystem = operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new()), runtimeRoot.clone(), runtimeRoot.join("workspaces"));
+        let filesystem = animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new()), runtimeRoot.clone(), runtimeRoot.join("workspaces"));
         Self::withFilesystem(storage, httpHost, filesystem)
     }
 
@@ -151,9 +151,9 @@ impl LocalModelInstaller {
     }
 
     /// Creates an installer bound to the owning VFS and registry storage.
-    pub fn withFilesystem(storageHost: Arc<dyn RuntimeStorageHost>, httpHost: Arc<dyn HttpHost>, filesystem: operit_vfs::VisualFileSystem::VisualFileSystem) -> Result<Self, LocalModelDownloadError> {
+    pub fn withFilesystem(storageHost: Arc<dyn RuntimeStorageHost>, httpHost: Arc<dyn HttpHost>, filesystem: animabot_vfs::VisualFileSystem::VisualFileSystem) -> Result<Self, LocalModelDownloadError> {
         Ok(Self {
-            runtimeRoot: PathBuf::from("/operitapp/data"),
+            runtimeRoot: PathBuf::from("/animabot/data"),
             filesystem,
             registryStore: LocalModelRegistryStore::forRuntimeStorage(storageHost.clone()),
             httpHost,
@@ -673,7 +673,7 @@ fn runtimeLayoutPath(
     let relative = storagePath
         .strip_prefix(RUNTIME_ROOT_PATH_PREFIX)
         .ok_or_else(|| LocalModelDownloadError::InvalidStoragePath(storagePath.to_string()))?;
-    operit_vfs::VfsPath::joinVfsPath(&runtimeRoot.to_string_lossy(), relative)
+    animabot_vfs::VfsPath::joinVfsPath(&runtimeRoot.to_string_lossy(), relative)
         .map(PathBuf::from)
         .map_err(LocalModelDownloadError::InvalidStoragePath)
 }
@@ -718,7 +718,7 @@ fn validateManifestStorageSegments(
 /// Maps host download progress into model installation progress events.
 fn modelDownloadProgressCallback(
     onProgress: LocalModelDownloadProgressCallback,
-) -> operit_host_api::HttpDownloadProgressCallback {
+) -> animabot_host_api::HttpDownloadProgressCallback {
     Arc::new(move |progress: HttpDownloadProgress| match progress.state {
         HttpDownloadProgressState::Started => {
             onProgress(LocalModelDownloadProgress::FileStarted {
@@ -1043,7 +1043,7 @@ mod tests {
         LocalEngineKind, LocalModelArchive, LocalModelArchiveFormat, LocalModelInstallSource,
         LocalModelKind, LocalModelSource, LocalModelSourceKind,
     };
-    use operit_host_api::{
+    use animabot_host_api::{
         HostError, HostResult, HttpDownloadFileResult, HttpDownloadProgressCallback,
         HttpDownloadResult, HttpRequestData, HttpResponseData,
     };
@@ -1060,11 +1060,11 @@ mod tests {
         archivePath: PathBuf,
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl HttpHost for TestHttpHost {
         /// Declares the image delivery supported by this HTTP host.
-        fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery {
-            operit_host_api::HttpImageDelivery::Bytes
+        fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery {
+            animabot_host_api::HttpImageDelivery::Bytes
         }
 
         /// Rejects buffered HTTP requests in registry-only tests.
@@ -1083,15 +1083,15 @@ mod tests {
         }
     }
 
-    impl operit_host_api::HttpStreamHost for TestHttpHost {
+    impl animabot_host_api::HttpStreamHost for TestHttpHost {
         /// Rejects HTTP byte streams in registry-only tests.
         fn openHttpByteStream(
             &self,
             _streamId: String,
             _request: HttpRequestData,
-            _onOpened: operit_host_api::HttpStreamOpenedCallback,
-            _onChunk: operit_host_api::HttpStreamChunkCallback,
-            _onClosed: operit_host_api::HttpStreamClosedCallback,
+            _onOpened: animabot_host_api::HttpStreamOpenedCallback,
+            _onChunk: animabot_host_api::HttpStreamChunkCallback,
+            _onClosed: animabot_host_api::HttpStreamClosedCallback,
         ) -> HostResult<()> {
             Err(HostError::new("test HTTP byte stream is not configured"))
         }
@@ -1102,11 +1102,11 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl HttpHost for FixtureArchiveHttpHost {
         /// Declares the image delivery supported by this HTTP host.
-        fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery {
-            operit_host_api::HttpImageDelivery::Bytes
+        fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery {
+            animabot_host_api::HttpImageDelivery::Bytes
         }
 
         /// Rejects buffered HTTP requests in archive installer tests.
@@ -1169,15 +1169,15 @@ mod tests {
         }
     }
 
-    impl operit_host_api::HttpStreamHost for FixtureArchiveHttpHost {
+    impl animabot_host_api::HttpStreamHost for FixtureArchiveHttpHost {
         /// Rejects HTTP byte streams because archive installer tests feed local fixtures.
         fn openHttpByteStream(
             &self,
             _streamId: String,
             _request: HttpRequestData,
-            _onOpened: operit_host_api::HttpStreamOpenedCallback,
-            _onChunk: operit_host_api::HttpStreamChunkCallback,
-            _onClosed: operit_host_api::HttpStreamClosedCallback,
+            _onOpened: animabot_host_api::HttpStreamOpenedCallback,
+            _onChunk: animabot_host_api::HttpStreamChunkCallback,
+            _onClosed: animabot_host_api::HttpStreamClosedCallback,
         ) -> HostResult<()> {
             Err(HostError::new(
                 "test HTTP byte stream is not configured for archive fixtures",
@@ -1458,7 +1458,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let root = std::env::temp_dir().join(format!(
-            "operit-local-models-{label}-{}-{now}",
+            "animabot-local-models-{label}-{}-{now}",
             std::process::id()
         ));
         fs::create_dir_all(&root).unwrap();

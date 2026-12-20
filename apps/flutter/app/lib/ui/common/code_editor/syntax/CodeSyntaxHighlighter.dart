@@ -5,10 +5,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLexer.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLexer.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
 
 /// Attaches lightweight lexical state to a persistent source-line identity.
 class CodeSyntaxLine {

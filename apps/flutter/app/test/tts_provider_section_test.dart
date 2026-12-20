@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:operit2/ui/features/chat/tts/TtsFloatingPanel.dart';
+import 'package:animabot/ui/features/chat/tts/TtsFloatingPanel.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/components/M3LoadingIndicator.dart';
-import 'package:operit2/ui/features/settings/components/SettingsSatinControls.dart';
-import 'package:operit2/ui/features/settings/tts/TtsSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/components/M3LoadingIndicator.dart';
+import 'package:animabot/ui/features/settings/components/SettingsSatinControls.dart';
+import 'package:animabot/ui/features/settings/tts/TtsSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'tts_message_playback_test.dart' show testSpeechHost;
 
@@ -266,7 +266,7 @@ Future<void> _pumpSection(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -286,14 +286,14 @@ Future<void> _pumpSection(
 }
 
 /// Creates a complete voice configuration for the generated Core protocol.
-core.CoreOperitModelTtsConfigTtsConfig _config({
+core.CoreAnimabotModelTtsConfigTtsConfig _config({
   required String id,
   required String name,
   required String providerType,
   String model = '',
   String voice = '',
 }) {
-  return core.CoreOperitModelTtsConfigTtsConfig(
+  return core.CoreAnimabotModelTtsConfigTtsConfig(
     id: id,
     name: name,
     providerType: providerType,
@@ -314,11 +314,11 @@ core.CoreOperitModelTtsConfigTtsConfig _config({
 }
 
 /// Implements only independent TTS configuration calls and rejects domain lookups.
-class _TtsSettingsBridge extends OperitRuntimeBridge {
+class _TtsSettingsBridge extends AnimaBotRuntimeBridge {
   bool systemSpeech = true;
   final List<CoreCallRequest> calls = <CoreCallRequest>[];
-  final List<core.CoreOperitModelTtsConfigTtsConfig> configs =
-      <core.CoreOperitModelTtsConfigTtsConfig>[
+  final List<core.CoreAnimabotModelTtsConfigTtsConfig> configs =
+      <core.CoreAnimabotModelTtsConfigTtsConfig>[
         _config(id: 'system', name: '系统 TTS', providerType: 'SYSTEM_TTS'),
         _config(
           id: 'remote',
@@ -418,7 +418,7 @@ class _TtsSettingsBridge extends OperitRuntimeBridge {
           ...args['config'] as Map<String, Object?>,
           'id': 'custom',
         };
-        configs.add(core.CoreOperitModelTtsConfigTtsConfig.fromJson(saved));
+        configs.add(core.CoreAnimabotModelTtsConfigTtsConfig.fromJson(saved));
         result = saved;
       case 'setCurrentTtsConfigId':
         requestedConfigId = (request.args as Map)['id'] as String;

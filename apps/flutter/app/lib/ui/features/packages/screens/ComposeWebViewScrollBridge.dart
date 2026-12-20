@@ -3,8 +3,8 @@
 /// Chains unused vertical page input to the owning Flutter scrollable.
 const composeWebViewScrollBridgeScript = r'''
 (function() {
-  if (window.__operitComposeScrollBridgeInstalled) return;
-  window.__operitComposeScrollBridgeInstalled = true;
+  if (window.__animabotComposeScrollBridgeInstalled) return;
+  window.__animabotComposeScrollBridgeInstalled = true;
   var pending = 0;
   var frame = null;
   var touch = null;

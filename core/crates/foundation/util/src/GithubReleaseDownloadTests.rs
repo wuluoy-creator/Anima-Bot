@@ -1,7 +1,7 @@
 use super::*;
 use crate::RuntimeStorageLayout::RUNTIME_APPLICATION_UPDATES_DIR_PATH;
 use crate::UpdateHttp::tests::{assertPending, head, ControlledHttpHost};
-use operit_host_api::*;
+use animabot_host_api::*;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -259,7 +259,7 @@ impl Fixture {
     }
 }
 
-const NAME: &str = "operit2-app-windows-x86_64-2.0.0.msi";
+const NAME: &str = "animabot-app-windows-x86_64-2.0.0.msi";
 const MSI: &[u8] = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1payload";
 
 /// Uses a valid project release URL while keeping networking under fixture control.

@@ -1,8 +1,8 @@
 //! Drives the real summary coordinator through a paused provider response and persisted edits.
 use super::*;
-use operit_model::ChatEntity::ChatEntity;
-use operit_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_model::ChatEntity::ChatEntity;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 #[path = "../../../tests/support/summary_http.rs"]
 mod summary_http;
@@ -12,31 +12,31 @@ use summary_http::SummaryHttpHost;
 #[test]
 fn generated_summary_follows_source_chat_and_rejects_edited_history() {
     // Application hosts are process-wide; isolate this real-provider fixture from other unit tests.
-    if std::env::var_os("OPERIT_SUMMARY_FIXTURE_CHILD").is_none() {
+    if std::env::var_os("ANIMABOT_SUMMARY_FIXTURE_CHILD").is_none() {
         let status = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["generated_summary_follows_source_chat_and_rejects_edited_history", "--test-threads=1"])
-            .env("OPERIT_SUMMARY_FIXTURE_CHILD", "1").status().unwrap();
+            .env("ANIMABOT_SUMMARY_FIXTURE_CHILD", "1").status().unwrap();
         assert!(status.success());
         return;
     }
     std::thread::Builder::new().stack_size(16 * 1024 * 1024).spawn(|| {
         tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
-            use crate::core::application::OperitApplication::OperitApplication;
+            use crate::core::application::AnimaBotApplication::AnimaBotApplication;
             use crate::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
             use crate::data::preferences::ModelConfigManager::ModelConfigManager;
             use crate::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
-            use operit_host_api::HostManager::HostManager;
-            let root = std::env::temp_dir().join(format!("operit-summary-lifecycle-{}", uuid::Uuid::new_v4()));
-            let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+            use animabot_host_api::HostManager::HostManager;
+            let root = std::env::temp_dir().join(format!("animabot-summary-lifecycle-{}", uuid::Uuid::new_v4()));
+            let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
                 root.join("runtime"), root.join("workspaces")));
             let http = Arc::new(SummaryHttpHost::default());
-            let mut host = HostManager::withFileSystemHost(Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new()))
+            let mut host = HostManager::withFileSystemHost(Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new()))
                 .withRuntimeStorageHost(storage.clone());
             host.runtimeSqliteHost = Some(storage.clone());
             host.httpHost = Some(http.clone());
-            host.hostJavaScriptRuntimeHost = Some(Arc::new(operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
-            host.hostRuntimeTaskSchedulerHost = Some(Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
-            let app = OperitApplication::newWithContext(host);
+            host.hostJavaScriptRuntimeHost = Some(Arc::new(animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
+            host.hostRuntimeTaskSchedulerHost = Some(Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+            let app = AnimaBotApplication::newWithContext(host);
             let models = ModelConfigManager::withStorage(storage.clone());
             let mut provider = ProviderProfile::new("fixture".into(), "Fixture".into(),
                 ApiProviderType::OPENAI_GENERIC, "https://summary.invalid/v1/chat/completions".into());
@@ -56,7 +56,7 @@ fn generated_summary_follows_source_chat_and_rejects_edited_history() {
                 core.chatHistoryDelegate.clone_for_core(), core.messageProcessingDelegate.clone_for_core());
             let manager = coordinator.chatHistoryDelegate.chatHistoryManager.clone();
             drop(holder);
-            let database = operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(storage, RuntimeStorePaths::default()).unwrap();
+            let database = animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(storage, RuntimeStorePaths::default()).unwrap();
             let profile = serde_json::json!({"id":"model:chat", "name":"Fixture", "avatarUri":null,
                 "introPrompt":"", "userPreferencesText":"", "openingStatement":"", "ttsConfigId":"voice",
                 "modelBinding":{"providerId":"fixture", "modelId":"fixture-model"},

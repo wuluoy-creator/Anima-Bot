@@ -1,7 +1,7 @@
 use super::*;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_store::ExtensionStore::ExtensionStore;
-use operit_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_store::ExtensionStore::ExtensionStore;
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore};
 
 /// Removes failed bundled ownership and invalid external sources through the same deletion path.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -11,7 +11,7 @@ async fn failed_package_deletion_removes_builtin_and_external_installations() {
     let packages = app.packageManager();
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
     let mut manager = packages.lock().unwrap();
-    let name = "com.operit.goal_mode_bundle";
+    let name = "com.animabot.goal_mode_bundle";
     let store = ExtensionStore::new(storage.clone());
     let mut record = store.record("package", name).unwrap();
     assert_eq!(record.scope, "space");
@@ -69,7 +69,7 @@ async fn failed_package_deletion_removes_builtin_and_external_installations() {
     assert!(manager.getToolPkgContainerRuntime(name).is_some());
 
     // A malformed archive has neither a package ID nor an ownership record.
-    let paths = operit_store::RuntimeStorePaths::RuntimeStorePaths::default();
+    let paths = animabot_store::RuntimeStorePaths::RuntimeStorePaths::default();
     let broken = paths.runtime_storage_path("runtime/extensions/device/packages/broken.toolpkg");
     std::fs::write(&broken, b"invalid archive").unwrap();
     drop(manager);
@@ -87,7 +87,7 @@ async fn failed_package_deletion_removes_builtin_and_external_installations() {
     assert!(store.record("package", name).is_ok());
 
     // Deleting a duplicate source must preserve the valid installation of the same ID.
-    let extra = "com.operit.context_limiter";
+    let extra = "com.animabot.context_limiter";
     let imported = manager.importBundledExternalToolPkgContainer(extra);
     assert!(imported.starts_with("Successfully"), "{imported}");
     drop(manager);
@@ -169,7 +169,7 @@ async fn builtin_character_package_can_be_deleted_and_reinstalled() {
     let packages = app.packageManager();
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
     let mut manager = packages.lock().unwrap();
-    let name = "com.operit.character_cards";
+    let name = "com.animabot.character_cards";
     let store = ExtensionStore::new(storage.clone());
     let original = store.record("package", name).unwrap();
     assert_eq!(original.settings["builtin"], true);
@@ -223,7 +223,7 @@ async fn shared_builtin_owner_keeps_its_own_settings() {
     let packages = app.packageManager();
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
     let mut manager = packages.lock().unwrap();
-    let name = "com.operit.goal_mode_bundle";
+    let name = "com.animabot.goal_mode_bundle";
     let store = ExtensionStore::new(storage.clone());
     let canonical = store.record("package", name).unwrap();
     assert_eq!(canonical.scope, "space");
@@ -277,8 +277,8 @@ async fn shared_builtin_modes_ignore_device_local_retirement() {
     let mut manager = packages.lock().unwrap();
     let store = ExtensionStore::new(storage.clone());
     let modes = [
-        ("com.operit.goal_mode_bundle", "goal_mode.toolpkg"),
-        ("com.operit.plan_mode_bundle", "plan_mode.toolpkg"),
+        ("com.animabot.goal_mode_bundle", "goal_mode.toolpkg"),
+        ("com.animabot.plan_mode_bundle", "plan_mode.toolpkg"),
     ];
     for (name, _) in modes {
         let mut record = store.record("package", name).unwrap();
@@ -330,7 +330,7 @@ async fn builtin_scope_uses_dependencies_instead_of_user_ranks() {
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
     let scopes = app.getExtensionScopes("package".into()).unwrap();
     assert!(scopes.values().all(|scope| scope == "device" || scope == "space"));
-    let name = "com.operit.character_cards";
+    let name = "com.animabot.character_cards";
     assert_eq!(scopes[name], "device");
     let mut manager = packages.lock().unwrap();
     assert!(!manager.getBundledExternalPackageCandidates().iter()
@@ -369,8 +369,8 @@ async fn bundled_source_updates_preserve_device_and_space_installations() {
     let packages = app.packageManager();
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
     let store = ExtensionStore::new(storage.clone());
-    let paths = operit_store::RuntimeStorePaths::RuntimeStorePaths::default();
-    for name in ["com.operit.character_cards", "com.operit.context_limiter"] {
+    let paths = animabot_store::RuntimeStorePaths::RuntimeStorePaths::default();
+    for name in ["com.animabot.character_cards", "com.animabot.context_limiter"] {
         let mut manager = packages.lock().unwrap();
         let imported = manager.importBundledExternalToolPkgContainer(name);
         assert!(imported.starts_with("Successfully"), "{imported}");

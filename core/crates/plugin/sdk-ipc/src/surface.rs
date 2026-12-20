@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use operit_link::CoreLinkError;
+use animabot_link::CoreLinkError;
 
 /// Defines the explicitly exported Core Link routes available to external SDK clients.
 #[derive(Clone, Debug, Default)]

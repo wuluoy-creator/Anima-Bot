@@ -1,4 +1,4 @@
-//! Imports Operit1 character and memory data into plugin-owned storage.
+//! Imports legacy v1 character and memory data into plugin-owned storage.
 //! Configuration uses native plugin preferences; memory objects use their separate storage owner.
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -6,20 +6,20 @@ use std::sync::Arc;
 use super::CharacterPluginLegacyData::*;
 use crate::data::preferences::ThemeConfigManager::{ThemeConfig, ThemeConfigManager};
 use crate::data::preferences::ThemePreferenceSnapshot::readLegacyCharacterThemeSnapshot;
-use operit_host_api::PluginStorage::{
+use animabot_host_api::PluginStorage::{
     StorageKind, StorageMutation, StorageRequest, StorageResponse, StoragePreferenceEdit,
 };
-use operit_host_api::{RuntimeSqliteHost, RuntimeStorageHost};
-use operit_store::PluginStorage::PluginStorageSession;
-use operit_store::PreferencesDataStore::{stringPreferencesKey, Preferences, PreferencesDataStore};
-use operit_store::SyncOperationStore::SyncOperationStore;
-use operit_util::AppLogger::AppLogger;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_host_api::{RuntimeSqliteHost, RuntimeStorageHost};
+use animabot_store::PluginStorage::PluginStorageSession;
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, Preferences, PreferencesDataStore};
+use animabot_store::SyncOperationStore::SyncOperationStore;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-pub const PLUGIN_ID: &str = "com.operit.character_cards";
-pub const LEGACY_BINDING_NAMESPACE: &str = "com.operit.character_cards.migration";
+pub const PLUGIN_ID: &str = "com.animabot.character_cards";
+pub const LEGACY_BINDING_NAMESPACE: &str = "com.animabot.character_cards.migration";
 const META_COLLECTION: &str = "meta";
 
 /// Carries actual source records and documents without recreating the removed Core managers.
@@ -53,7 +53,7 @@ impl CharacterPluginWriter {
         sqlite: Arc<dyn RuntimeSqliteHost>,
         storage: Arc<dyn RuntimeStorageHost>,
     ) -> Result<Self, String> {
-        let directory = operit_store::ExtensionStore::ExtensionStore::spaceDataPath(PLUGIN_ID)?;
+        let directory = animabot_store::ExtensionStore::ExtensionStore::spaceDataPath(PLUGIN_ID)?;
         let device_id = SyncOperationStore::new(storage.clone(), RUNTIME_SYNC_DIR_PATH)
             .localDeviceId()
             .map_err(|error| error.to_string())?;
@@ -77,7 +77,7 @@ impl CharacterPluginWriter {
             return Err("Storage open returned a different operation result".to_string());
         };
         let handle = response.handle;
-        let declarations: BTreeMap<String, operit_host_api::PluginStorage::StoragePreferencesMergeDescriptor> = serde_json::from_str(include_str!(concat!(
+        let declarations: BTreeMap<String, animabot_host_api::PluginStorage::StoragePreferencesMergeDescriptor> = serde_json::from_str(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"), "/../../../../plugins/packages/buildin/character_cards/src/storage/merge.json"
         ))).map_err(|error| error.to_string())?;
         let mut preferences = BTreeMap::new();
@@ -342,7 +342,7 @@ impl CharacterPluginWriter {
         )?])?;
         for (owner, bytes) in data.documents {
             let target = format!("{}/{}", self.directory, ownerDocumentPath(&owner));
-            operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(
+            animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(
                 self.storage.clone(),
                 RUNTIME_SYNC_DIR_PATH,
             )
@@ -384,11 +384,11 @@ impl Drop for CharacterPluginWriter {
 /// Converts a verified storage identity into the public Files API path used by plugin records.
 pub(crate) fn publicResourcePath(path: &str) -> Result<String, String> {
     for (storage, public) in [
-        ("runtime/", "/operitapp/data"),
-        ("workspaces/", "/operitapp/workspaces"),
+        ("runtime/", "/animabot/data"),
+        ("workspaces/", "/animabot/workspaces"),
     ] {
         if let Some(relative) = path.strip_prefix(storage) {
-            return operit_vfs::VfsPath::joinVfsPath(public, relative);
+            return animabot_vfs::VfsPath::joinVfsPath(public, relative);
         }
     }
     Err(format!("Resource is outside public runtime roots: {path}"))
@@ -751,7 +751,7 @@ fn themePrefix(collection: &str, id: &str) -> Result<String, String> {
 }
 
 impl CharacterPluginWriter {
-    /// Imports role themes from the Operit1 snapshot without changing source preferences.
+    /// Imports role themes from the legacy v1 snapshot without changing source preferences.
     pub fn migrateThemes(
         &self,
         source: &str,
@@ -867,7 +867,7 @@ impl CharacterPluginWriter {
             let snapshot = match readLegacyCharacterThemeSnapshot(preferences, &prefix) {
                 Ok((snapshot, _)) => snapshot,
                 Err(error) => {
-                    operit_util::AppLogger::AppLogger::w("Operit1SnapshotImport", &format!("Skipping incompatible legacy theme {prefix}: {error}"));
+                    animabot_util::AppLogger::AppLogger::w("LegacyV1SnapshotImport", &format!("Skipping incompatible legacy theme {prefix}: {error}"));
                     continue;
                 }
             };

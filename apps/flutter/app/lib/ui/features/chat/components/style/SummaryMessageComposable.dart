@@ -4,9 +4,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../common/interactions/MessagePressShield.dart';
 import '../../../../common/markdown/StreamMarkdownRenderer.dart';
 import '../../viewmodel/ChatViewModel.dart';
@@ -228,7 +228,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
     final titleStyle = (theme.textTheme.labelSmall ?? const TextStyle())
         .copyWith(
           color: colorScheme.onSurfaceVariant,
-          fontWeight: OperitFontWeight.medium,
+          fontWeight: AnimaBotFontWeight.medium,
           letterSpacing: 0.2,
         );
     final titlePainter = TextPainter(
@@ -443,7 +443,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
                     color: colorScheme.onSurfaceVariant.withValues(
                       alpha: bottleColors.isDarkSurface ? 0.88 : 0.70,
                     ),
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -522,23 +522,23 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
                   textTheme: theme.textTheme.copyWith(
                     headlineMedium: baseTextStyle.copyWith(
                       fontSize: 14,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                     headlineSmall: baseTextStyle.copyWith(
                       fontSize: 13.5,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                     titleLarge: baseTextStyle.copyWith(
                       fontSize: 13,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                     titleMedium: baseTextStyle.copyWith(
                       fontSize: 12.5,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                     titleSmall: baseTextStyle.copyWith(
                       fontSize: 12,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                     bodyMedium: baseTextStyle.copyWith(
                       fontSize: 12.5,

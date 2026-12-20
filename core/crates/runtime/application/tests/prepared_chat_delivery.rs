@@ -1,29 +1,29 @@
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_scheduler::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_scheduler::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
 };
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::ChatEntity::ChatEntity;
-use operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
-use operit_runtime::services::PreparedChatDeliveryService::PreparedChatDeliveryService;
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::ChatEntity::ChatEntity;
+use animabot_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+use animabot_runtime::services::PreparedChatDeliveryService::PreparedChatDeliveryService;
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 use std::sync::Arc;
 
 /// Runs in its own test process because runtime storage defaults are process-global.
 #[test]
 fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
     // Native runtime globals retain SQLite readers until process exit; the parent owns cleanup.
-    let root = match std::env::var_os("OPERIT_PREPARED_TEST_ROOT") {
+    let root = match std::env::var_os("ANIMABOT_PREPARED_TEST_ROOT") {
         Some(root) => std::path::PathBuf::from(root),
         None => {
-            let root = std::env::temp_dir().join(format!("operit-prepared-chat-{}", uuid::Uuid::new_v4()));
+            let root = std::env::temp_dir().join(format!("animabot-prepared-chat-{}", uuid::Uuid::new_v4()));
             let result = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "prepared_delivery_persists_an_assistant_once_without_switching_chats"])
-                .env("OPERIT_PREPARED_TEST_ROOT", &root).output().unwrap();
+                .env("ANIMABOT_PREPARED_TEST_ROOT", &root).output().unwrap();
             assert!(result.status.success(), "{}\n{}", String::from_utf8_lossy(&result.stdout), String::from_utf8_lossy(&result.stderr));
             assert!(root.is_absolute() && root.starts_with(std::env::temp_dir()));
             std::fs::remove_dir_all(&root).unwrap();
@@ -39,8 +39,8 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
     host.runtimeSqliteHost = Some(storage);
     host.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
     host.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
-    let application = OperitApplication::newWithContext(host);
-    let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
+    let application = AnimaBotApplication::newWithContext(host);
+    let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
     database
         .chatDao()
         .insertChat(ChatEntity::new(
@@ -93,7 +93,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
         {
             let mut holder = application.chatRuntimeHolder.lock().await;
             let manager = &holder.getCore(ChatRuntimeSlot::MAIN).chatHistoryDelegate.chatHistoryManager;
-            manager.addMessage("prepared-target".into(), operit_model::ChatMessage::ChatMessage::new_with_markdown_timestamp(
+            manager.addMessage("prepared-target".into(), animabot_model::ChatMessage::ChatMessage::new_with_markdown_timestamp(
                 "ai".into(), recovery.text.clone(), recovery.timestamp)).unwrap();
         }
         assert_eq!(mainFlow.value().len(), 1);
@@ -120,7 +120,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
             Some(&serde_json::json!({ "preparedAt": messages[0].completedAt }))
         );
         // Genuine generation measurements and immutable author metadata survive delayed persistence.
-        let mut snapshot = operit_model::ChatMessage::ChatMessage::new_with_markdown_timestamp("ai".into(), "Contextual reply".into(), 125);
+        let mut snapshot = animabot_model::ChatMessage::ChatMessage::new_with_markdown_timestamp("ai".into(), "Contextual reply".into(), 125);
         snapshot.roleName = "Tea companion".into();
         snapshot.modelName = "role-model".into();
         snapshot.provider = "role-provider".into();
@@ -132,7 +132,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
         snapshot.sentAt = 10;
         snapshot.completedAt = 180;
         snapshot.pluginExtensions.insert("host.chat.identity".into(), serde_json::json!({"title":"Tea companion","avatarUri":"/virtual/avatar.png"}));
-        snapshot.pluginExtensions.insert("com.operit.character_cards".into(), serde_json::json!({"participantId":"tea-role"}));
+        snapshot.pluginExtensions.insert("com.animabot.character_cards".into(), serde_json::json!({"participantId":"tea-role"}));
         // The generation path stamps its own preparedAt before snapshot commit; the snapshot
         // commit must keep that tag untouched instead of re-stamping it with the commit time.
         snapshot.pluginExtensions.insert("host.chat.scheduled".into(), serde_json::json!({ "preparedAt": 180 }));
@@ -145,7 +145,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
         // A later summary hides older turns from model context, but must not erase
         // the canonical delivery receipt used by a retry after a restart.
         core.chatHistoryDelegate.addMessageToChat(
-            operit_model::ChatMessage::ChatMessage::new_with_markdown_timestamp(
+            animabot_model::ChatMessage::ChatMessage::new_with_markdown_timestamp(
                 "summary".into(),
                 "A later summary".into(),
                 126,
@@ -185,7 +185,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
         let mut blank = request;
         blank.text = " ".into();
         assert!(deliver(blank).await.is_err());
-        use operit_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest;
+        use animabot_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest;
         let support = application.toolHandler.runtimeSupport();
         let scheduled = ChatScheduledMessageRequest {
             id: "future-slot".into(),
@@ -193,7 +193,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
             title: "Title".into(),
             text: "Scheduled hello".into(),
             generation: None,
-            timestamp: operit_host_api::TimeUtils::currentTimeMillis() + 60000,
+            timestamp: animabot_host_api::TimeUtils::currentTimeMillis() + 60000,
         };
         let first = support
             .scheduleChatMessage("plugin-a", scheduled.clone())
@@ -311,7 +311,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
                 .unwrap(),
         )
         .unwrap();
-        let due_at = operit_host_api::TimeUtils::currentTimeMillis() - 1000;
+        let due_at = animabot_host_api::TimeUtils::currentTimeMillis() - 1000;
         for entry in ledger.as_array_mut().unwrap() {
             if entry["request"]["id"] == "due-slot" {
                 entry["request"]["timestamp"] = due_at.into();
@@ -373,7 +373,7 @@ fn prepared_delivery_persists_an_assistant_once_without_switching_chats() {
         let stale = ChatScheduledMessageRequest {
             id: "unresolved-participant".into(), chatId: "prepared-target".into(),
             title: "Title".into(), text: "Obsolete reply".into(), generation: None,
-            timestamp: operit_host_api::TimeUtils::currentTimeMillis() + 60000,
+            timestamp: animabot_host_api::TimeUtils::currentTimeMillis() + 60000,
         };
         support.scheduleChatMessage("plugin-a", stale.clone()).await.unwrap();
         snapshot.timestamp = stale.timestamp;

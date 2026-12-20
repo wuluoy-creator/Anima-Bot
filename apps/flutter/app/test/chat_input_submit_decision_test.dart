@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 
 /// Verifies the Core chat input bridge decision decodes to canonical actions.
 void main() {

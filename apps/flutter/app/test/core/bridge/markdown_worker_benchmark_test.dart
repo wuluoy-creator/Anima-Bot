@@ -4,16 +4,16 @@ import 'dart:io';
 import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/BackgroundCoreProxy.dart';
-import 'package:operit2/core/bridge/FfiCoreProxy.dart';
-import 'package:operit2/core/bridge/FfiCoreTransport.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/bridge/BackgroundCoreProxy.dart';
+import 'package:animabot/core/bridge/FfiCoreProxy.dart';
+import 'package:animabot/core/bridge/FfiCoreTransport.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
 
 /// Compares cold history calls across the production direct and worker bridges.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final libraryPath = Platform.environment['OPERIT_MARKDOWN_BENCH_LIBRARY'];
+  final libraryPath = Platform.environment['ANIMABOT_MARKDOWN_BENCH_LIBRARY'];
   test(
     'Markdown snapshot worker transport benchmark',
     () async {
@@ -28,7 +28,7 @@ void main() {
             void Function(Pointer<Utf8>)
           >('markdown_bench_free_descriptor');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(const MethodChannel('operit/runtime'), (
+          .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), (
             call,
           ) async {
             expect(call.method, 'connectCoreFfi');
@@ -47,7 +47,7 @@ void main() {
         await directTransport.close();
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
-              const MethodChannel('operit/runtime'),
+              const MethodChannel('animabot/runtime'),
               null,
             );
       });
@@ -110,7 +110,7 @@ void main() {
       }
     },
     skip: libraryPath == null
-        ? 'Set OPERIT_MARKDOWN_BENCH_LIBRARY to a release fixture'
+        ? 'Set ANIMABOT_MARKDOWN_BENCH_LIBRARY to a release fixture'
         : false,
   );
 }

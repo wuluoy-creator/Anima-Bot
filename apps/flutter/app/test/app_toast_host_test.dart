@@ -2,12 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/ApiErrorText.dart';
-import 'package:operit2/ui/common/AppToastHost.dart';
-import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/ApiErrorText.dart';
+import 'package:animabot/ui/common/AppToastHost.dart';
+import 'package:animabot/ui/common/MacNoticeScaffoldMessenger.dart';
 
 /// Verifies corner notices and snack-bar redirection.
 void main() {
@@ -119,7 +119,7 @@ void main() {
     await _pumpNotice(tester);
 
     expect(find.text('Frontend toast'), findsOneWidget);
-    expect(find.text('Operit'), findsOneWidget);
+    expect(find.text('Anima-Bot'), findsOneWidget);
     expect(find.byIcon(Icons.close), findsOneWidget);
     _expectTopRightNotice(tester, 'Frontend toast');
 

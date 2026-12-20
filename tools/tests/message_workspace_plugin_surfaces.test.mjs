@@ -6,15 +6,15 @@ import { readSdkScript } from '../../plugins/tools/compose_scripts.mjs';
 /** Evaluates the actual public registration boundary with a known owning package. */
 function runtime() {
   const context = vm.createContext({
-    __operitCurrentCallId: 'registration',
-    __operitGetCallState: () => ({ params: {
-      toolPkgId: 'com.operit.review', __operit_toolpkg_api_version: '2.0.0',
+    __animabotCurrentCallId: 'registration',
+    __animabotGetCallState: () => ({ params: {
+      toolPkgId: 'com.animabot.review', __animabot_toolpkg_api_version: '2.0.0',
     } }),
-    __operitExpose(name, value) { context[name] = value; },
+    __animabotExpose(name, value) { context[name] = value; },
   });
   vm.runInContext(readSdkScript('ToolPkgApiRuntimeScript.rs'), context);
   vm.runInContext(readSdkScript('ToolPkgRegistrationBridge.rs')
-    .replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
+    .replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
   return context;
 }
 
@@ -22,14 +22,14 @@ for (const surface of ['chat_message_after', 'workspace', 'workspace_home']) {
   test(`${surface} preserves registered routes and opaque plugin input`, () => {
     const context = runtime();
     vm.runInContext(`
-      ToolPkg.registerUiRoute({ id: 'review', route: 'toolpkg:com.operit.review:ui:review',
+      ToolPkg.registerUiRoute({ id: 'review', route: 'toolpkg:com.animabot.review:ui:review',
         screen: 'dist/review.ui.js', runtime: 'compose_dsl' });
       ToolPkg.registerNavigationEntry({ id: 'entry', surface: '${surface}',
-        route: 'toolpkg:com.operit.review:ui:review', params: { mode: 'opaque', count: 3 } });
+        route: 'toolpkg:com.animabot.review:ui:review', params: { mode: 'opaque', count: 3 } });
     `, context);
-    const [entry] = context.__operitToolPkgRegistrationCapture.navigationEntries.map(JSON.parse);
+    const [entry] = context.__animabotToolPkgRegistrationCapture.navigationEntries.map(JSON.parse);
     assert.equal(entry.surface, surface);
-    assert.equal(entry.route, 'toolpkg:com.operit.review:ui:review');
+    assert.equal(entry.route, 'toolpkg:com.animabot.review:ui:review');
     assert.deepEqual(entry.params, { mode: 'opaque', count: 3 });
   });
 
@@ -37,16 +37,16 @@ for (const surface of ['chat_message_after', 'workspace', 'workspace_home']) {
     for (const [setup, route, error] of [
       ['', 'undefined', /route is required/],
       ['', "'toolpkg:other:ui:review'", /must belong to this package/],
-      ['', "'toolpkg:com.operit.review:ui:review'", /not registered/],
+      ['', "'toolpkg:com.animabot.review:ui:review'", /not registered/],
       [`for (let i = 0; i < 2; i++) ToolPkg.registerUiRoute({ id: 'review',
-        route: 'toolpkg:com.operit.review:ui:review', screen: 'screen.ui.js' });`,
-        "'toolpkg:com.operit.review:ui:review'", /duplicated/],
+        route: 'toolpkg:com.animabot.review:ui:review', screen: 'screen.ui.js' });`,
+        "'toolpkg:com.animabot.review:ui:review'", /duplicated/],
     ]) {
       const context = runtime();
       vm.runInContext(setup, context);
       assert.throws(() => vm.runInContext(`ToolPkg.registerNavigationEntry({
         id: 'entry', surface: '${surface}', route: ${route} });`, context), error);
-      assert.equal(context.__operitToolPkgRegistrationCapture.navigationEntries.length, 0);
+      assert.equal(context.__animabotToolPkgRegistrationCapture.navigationEntries.length, 0);
     }
   });
 
@@ -55,9 +55,9 @@ for (const surface of ['chat_message_after', 'workspace', 'workspace_home']) {
     assert.throws(() => vm.runInContext(`ToolPkg.registerNavigationEntry({
       id: 'entry', surface: '${surface}', action: () => {} });`, context), /action is unsupported/);
     vm.runInContext(`ToolPkg.registerUiRoute({ id: 'review',
-      route: 'toolpkg:com.operit.review:ui:review', screen: 'screen.ui.js', runtime: 'other' });`, context);
+      route: 'toolpkg:com.animabot.review:ui:review', screen: 'screen.ui.js', runtime: 'other' });`, context);
     assert.throws(() => vm.runInContext(`ToolPkg.registerNavigationEntry({
-      id: 'entry', surface: '${surface}', route: 'toolpkg:com.operit.review:ui:review' });`, context), /must use compose_dsl/);
+      id: 'entry', surface: '${surface}', route: 'toolpkg:com.animabot.review:ui:review' });`, context), /must use compose_dsl/);
   });
 }
 
@@ -68,8 +68,8 @@ test('surface names are exact and JSON input is validated before capture', () =>
       id: 'entry', surface: '${surface}' });`, context), /surface is unsupported/);
   }
   vm.runInContext(`ToolPkg.registerUiRoute({ id: 'review',
-    route: 'toolpkg:com.operit.review:ui:review', screen: 'screen.ui.js' });`, context);
+    route: 'toolpkg:com.animabot.review:ui:review', screen: 'screen.ui.js' });`, context);
   assert.throws(() => vm.runInContext(`ToolPkg.registerNavigationEntry({
     id: 'entry', surface: 'chat_message_after',
-    route: 'toolpkg:com.operit.review:ui:review', params: { bad: Infinity } });`, context), /finite JSON numbers/);
+    route: 'toolpkg:com.animabot.review:ui:review', params: { bad: Infinity } });`, context), /finite JSON numbers/);
 });

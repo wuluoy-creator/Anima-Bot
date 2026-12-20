@@ -111,7 +111,7 @@ function renderNativeEntity(ctx: ComposeDslContext, input: NativeEntityInput, li
   /** Updates the avatar after entity content is usable; failures retain its placeholder. */
   async function loadDefaultAvatar(): Promise<void> {
     try {
-      const avatar = await ToolPkg.readResource("character_default_avatar", "operit-avatar.png");
+      const avatar = await ToolPkg.readResource("character_default_avatar", "animabot-avatar.png");
       if (avatar.trim() === "" || live.current.finished) return;
       assertOwner(); update({ avatar });
     } catch { /* Image lookup must not prevent entity editing or cancellation. */ }
@@ -239,7 +239,7 @@ function renderNativeEntity(ctx: ComposeDslContext, input: NativeEntityInput, li
       else update({ group: { ...group(), avatarUri: uri } });
     });
   }
-  // Geometry below follows main's OperitDialogScaffold / CharacterCardEditorDialog,
+  // Geometry below follows main's AnimaBotDialogScaffold / CharacterCardEditorDialog,
   // not a host-owned character widget: header 24/22/16/12, actions 24/0/24/20,
   // body 18/10/18/10, field bottom gap 12, radius 28, 760 x 820 bounds.
   const colors = ctx.MaterialTheme.colorScheme, enabled = !state.busy && !state.finished;
@@ -349,7 +349,7 @@ function renderNativeEntity(ctx: ComposeDslContext, input: NativeEntityInput, li
     ]), [cancel, standardButton("entity-primary", text("ok"), () => { assertOwner(); if (live.current.toolDraft !== null) changeCard({ toolAccessConfig: copy(live.current.toolDraft) }); update({ toolDraft: null }); }, true)], 760, 620, true);
   } else if (state.exporting) {
     /** Serializes saved entity data and suggests a portable export file name. */
-    const exportFile = async (format: "operit" | "tavern"): Promise<void> => { await act(async () => {
+    const exportFile = async (format: "animabot" | "tavern"): Promise<void> => { await act(async () => {
       const content = input.entity === "card" ? await request({ action: "exportCharacter", id: input.id, format }) : await request({ action: "exportGroup", id: input.id });
       assertOwner();
       const name = input.entity === "card" ? card().name : group().name;
@@ -362,7 +362,7 @@ function renderNativeEntity(ctx: ComposeDslContext, input: NativeEntityInput, li
       if (result.cancelled) return;
       update({ exporting: false, exportContent: "", exportName: "" });
     }); };
-    panel = shell(text("export"), state.exportContent === "" ? ctx.UI.Column({ fillMaxWidth: true, spacing: 8 }, [standardButton("entity-export-json", text("exportJson"), () => exportFile("operit")), ...(input.entity === "card" ? [standardButton("entity-export-tavern", text("exportTavernJson"), () => exportFile("tavern"))] : [])]) : body("entity-export-body", [caption(text("clickSaveFileToChooseWhereToStoreIt")), section("JSON", state.exportContent)]), [cancel, ...(state.exportContent === "" ? [] : [standardButton("entity-export-save", text("saveFile"), writeExport, true)])], state.exportContent === "" ? 420 : 760, state.exportContent === "" ? 240 : 620);
+    panel = shell(text("export"), state.exportContent === "" ? ctx.UI.Column({ fillMaxWidth: true, spacing: 8 }, [standardButton("entity-export-json", text("exportJson"), () => exportFile("animabot")), ...(input.entity === "card" ? [standardButton("entity-export-tavern", text("exportTavernJson"), () => exportFile("tavern"))] : [])]) : body("entity-export-body", [caption(text("clickSaveFileToChooseWhereToStoreIt")), section("JSON", state.exportContent)]), [cancel, ...(state.exportContent === "" ? [] : [standardButton("entity-export-save", text("saveFile"), writeExport, true)])], state.exportContent === "" ? 420 : 760, state.exportContent === "" ? 240 : 620);
   } else if (state.tagDraft !== null) {
     const draft = state.tagDraft;
     const children = state.tagDeleting ? [paragraph(format("deleteTag", draft.name))] : ([ ["name", text("tagName"), 1], ["description", text("description"), 1], ["promptContent", text("promptContent"), 6] ] as const).map(([key, label, lines]) => field("tag-" + key, label, draft[key], value => { assertOwner(); if (live.current.tagDraft !== null) update({ tagDraft: { ...live.current.tagDraft, [key]: value } }); }, lines));

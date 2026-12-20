@@ -25,21 +25,21 @@ def request(encoded, automation):
     """Waits for one correlated Binder response and fails on device-reported errors."""
     sequence = str(time.time_ns())
     json.loads(encoded)
-    print(shell("am", "start", "-n", "app.operit.windowsmoke/.SmokeActivity",
+    print(shell("am", "start", "-n", "com.animabot.windowsmoke/.SmokeActivity",
                 "--es", "request", encoded, "--es", "sequence", sequence,
                 "--ez", "automation", str(automation).lower()).strip())
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
-        logs = subprocess.check_output(["adb", "logcat", "-d", "-s", "OperitWindowSmoke:I"], text=True)
+        logs = subprocess.check_output(["adb", "logcat", "-d", "-s", "AnimaBotWindowSmoke:I"], text=True)
         for line in logs.splitlines():
             marker = f"RESULT {sequence} "
             if marker in line:
                 result = line.split(marker, 1)[1]
                 if result != "STORED":
                     raise RuntimeError(result)
-                result = subprocess.check_output(["adb", "exec-out", "run-as", "app.operit.windowsmoke", "cat",
+                result = subprocess.check_output(["adb", "exec-out", "run-as", "com.animabot.windowsmoke", "cat",
                                                   f"files/result-{sequence}.json"], text=True, encoding="utf-8")
-                subprocess.run(["adb", "shell", "run-as", "app.operit.windowsmoke", "rm", f"files/result-{sequence}.json"], check=True)
+                subprocess.run(["adb", "shell", "run-as", "com.animabot.windowsmoke", "rm", f"files/result-{sequence}.json"], check=True)
                 print(result if len(result) < 2500 else result[:2400] + "…")
                 response = json.loads(result)
                 if not response.get("success"):
@@ -245,22 +245,22 @@ def verify(output):
     evidence["fullscreen_task"] = {"before": task_before, "after": task_after}
     assert not control(operation="windows")["windows"]
     process = next(line for line in shell("ps", "-A", "-o", "UID,PID,ARGS").splitlines()
-                   if "app.operit.uiserver.UiServerMain" in line)
+                   if "com.animabot.uiserver.UiServerMain" in line)
     assert process.split()[0] == "2000", process
     evidence["server_identity"] = process
     status = shell("cat", f"/proc/{process.split()[1]}/status")
     evidence["server_status"] = "\n".join(line for line in status.splitlines() if line.startswith(("Uid:", "Gid:", "Groups:")))
     assert re.search(r"^Gid:\s+2000\s+2000\s+2000\s+2000$", status, re.MULTILINE), evidence["server_status"]
     (output / "evidence.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
-    shell("am", "force-stop", "app.operit.windowsmoke")
+    shell("am", "force-stop", "com.animabot.windowsmoke")
     time.sleep(1)
-    assert "app.operit.uiserver.UiServerMain" not in shell("ps", "-A", "-o", "ARGS")
-    assert "operit-ui-device-smoke" not in shell("ls", "/data/local/tmp")
+    assert "com.animabot.uiserver.UiServerMain" not in shell("ps", "-A", "-o", "ARGS")
+    assert "animabot-ui-device-smoke" not in shell("ls", "/data/local/tmp")
     print("PASS: direct Surface, physical touch, per-display trees/input, inertial drag, both resize corners, resize-to-dock, touch/Binder restore, same-task fullscreen, owner cleanup")
 
 
 def verify_display_power(root, sdk, start_awake):
-    """Checks production shell power and headless input on a sleeping device without replacing Operit."""
+    """Checks production shell power and headless input on a sleeping device without replacing Anima-Bot."""
     output = root / "core/target/android-display-power-smoke" / ("awake" if start_awake else "asleep")
     classes = output / "classes"
     classes.mkdir(parents=True, exist_ok=True)
@@ -268,8 +268,8 @@ def verify_display_power(root, sdk, start_awake):
     build_tools = sdk / "build-tools/35.0.0"
     generated = root / "apps/flutter/app/build/windowServer"
     stubs = generated / "framework-stubs/window-framework-stubs.jar"
-    sources = sorted((root / "tools/apps/builtin/android-ui-server/src/main/java/app/operit/uiserver").glob("*.java"))
-    sources += [generated / "generated/aidl_source_output_dir/debug/out/app/operit/windowserver/IUiServer.java",
+    sources = sorted((root / "tools/apps/builtin/android-ui-server/src/main/java/com/animabot/uiserver").glob("*.java"))
+    sources += [generated / "generated/aidl_source_output_dir/debug/out/com/animabot/windowserver/IUiServer.java",
                 root / "tools/tests/fixtures/android_window_smoke/ShellDisplayPowerSmoke.java"]
     run(["javac", "-source", "17", "-target", "17", "-classpath", os.pathsep.join(map(str, [platform, stubs])),
          "-d", classes, *sources])
@@ -279,19 +279,19 @@ def verify_display_power(root, sdk, start_awake):
             jar.write(path, path.relative_to(classes).as_posix())
     dex = output / "smoke.jar"
     run([build_tools / "d8.bat", "--lib", platform, "--min-api", "30", "--output", dex, archive])
-    remote = "/data/local/tmp/operit-display-power-smoke.jar"
-    remote_evidence = "/data/local/tmp/operit-display-power-evidence"
+    remote = "/data/local/tmp/animabot-display-power-smoke.jar"
+    remote_evidence = "/data/local/tmp/animabot-display-power-evidence"
     run(["adb", "push", dex, remote])
     try:
         shell("mkdir", "-p", remote_evidence)
-        shell("am", "force-stop", "app.operit.windowsmoke")
-        shell("run-as", "app.operit.windowsmoke", "rm", "-f", "files/background-clicks")
+        shell("am", "force-stop", "com.animabot.windowsmoke")
+        shell("run-as", "com.animabot.windowsmoke", "rm", "-f", "files/background-clicks")
         if start_awake:
             shell("input", "keyevent", "224")
             shell("wm", "dismiss-keyguard")
-        shell("am", "start", "-W", "-n", "app.operit.windowsmoke/.SmokeActivity")
+        shell("am", "start", "-W", "-n", "com.animabot.windowsmoke/.SmokeActivity")
         mode = "awake" if start_awake else "asleep"
-        result = subprocess.run(["adb", "shell", f"CLASSPATH={remote} app_process64 / app.operit.uiserver.ShellDisplayPowerSmoke {mode} {remote_evidence}"],
+        result = subprocess.run(["adb", "shell", f"CLASSPATH={remote} app_process64 / com.animabot.uiserver.ShellDisplayPowerSmoke {mode} {remote_evidence}"],
                                 capture_output=True, text=True, encoding="utf-8", timeout=35)
         print(result.stdout)
         records = [line.removeprefix("DISPLAY_POWER_SMOKE: ") for line in result.stdout.splitlines()
@@ -339,18 +339,18 @@ def main():
             subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=output_image, check=True)
         return
     if arguments.start_server:
-        run(["adb", "shell", "am", "start", "-n", "app.operit.windowsmoke/.SmokeActivity"])
-        shell("run-as", "app.operit.windowsmoke", "rm", "-f", "files/ready")
-        uid = re.search(r"uid:(\d+)", shell("pm", "list", "packages", "-U", "app.operit.windowsmoke")).group(1)
-        directory = "/data/local/tmp/operit-ui-device-smoke"
+        run(["adb", "shell", "am", "start", "-n", "com.animabot.windowsmoke/.SmokeActivity"])
+        shell("run-as", "com.animabot.windowsmoke", "rm", "-f", "files/ready")
+        uid = re.search(r"uid:(\d+)", shell("pm", "list", "packages", "-U", "com.animabot.windowsmoke")).group(1)
+        directory = "/data/local/tmp/animabot-ui-device-smoke"
         shell("mkdir", "-p", directory)
         run(["adb", "push", root / "apps/flutter/app/build/windowServer/outputs/apk/debug/windowServer-debug.apk", directory + "/server.jar"])
         shell("chmod", "444", directory + "/server.jar")
-        subprocess.run(["adb", "shell", f"CLASSPATH={directory}/server.jar app_process64 / app.operit.uiserver.UiServerMain "
-                        f"{uid} app.operit.windowsmoke device-smoke unused > {directory}/server.log 2>&1 < /dev/null &"], check=True)
+        subprocess.run(["adb", "shell", f"CLASSPATH={directory}/server.jar app_process64 / com.animabot.uiserver.UiServerMain "
+                        f"{uid} com.animabot.windowsmoke device-smoke unused > {directory}/server.log 2>&1 < /dev/null &"], check=True)
         deadline = time.monotonic() + 12
         while time.monotonic() < deadline:
-            ready = subprocess.run(["adb", "shell", "run-as", "app.operit.windowsmoke", "cat", "files/ready"],
+            ready = subprocess.run(["adb", "shell", "run-as", "com.animabot.windowsmoke", "cat", "files/ready"],
                                    capture_output=True, text=True)
             if ready.returncode == 0 and ready.stdout.strip() == "ready":
                 print("Production window server attached to the test owner")
@@ -371,7 +371,7 @@ def main():
     platform = arguments.sdk / "platforms/android-35/android.jar"
     generated = root / "apps/flutter/app/build"
     sources = [fixture / "SmokeActivity.java",
-               generated / "windowServer/generated/aidl_source_output_dir/debug/out/app/operit/windowserver/IUiServer.java"]
+               generated / "windowServer/generated/aidl_source_output_dir/debug/out/com/animabot/windowserver/IUiServer.java"]
     if arguments.owner_probe:
         sources = [fixture / "OwnerProbe.java"]
     run(["javac", "-source", "17", "-target", "17", "-classpath", platform, "-d", classes, *sources])

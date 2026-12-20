@@ -5,23 +5,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:operit2/core/bridge/PlatformCoreProxy.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/host/ComposeWebViewControllerBridge.dart';
-import 'package:operit2/core/host/RuntimeHostInteractionSubscriber.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileTree.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceHomeContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTopBarButton.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceDocumentPreviewParsers.dart';
-import 'package:operit2/ui/features/chat/screens/AIChatScreen.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/core/bridge/PlatformCoreProxy.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/host/ComposeWebViewControllerBridge.dart';
+import 'package:animabot/core/host/RuntimeHostInteractionSubscriber.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileTree.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceHomeContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTopBarButton.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceDocumentPreviewParsers.dart';
+import 'package:animabot/ui/features/chat/screens/AIChatScreen.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'office_chat_fixture.dart';
@@ -33,7 +33,7 @@ void main() {
   testWidgets(
     'chat edits the open workspace DOCX and the workspace saves it',
     (tester) async {
-      const fixturePath = String.fromEnvironment('OPERIT_OFFICE_FIXTURE');
+      const fixturePath = String.fromEnvironment('ANIMABOT_OFFICE_FIXTURE');
       final fixture = await File(fixturePath).readAsBytes();
       final support = await getApplicationSupportDirectory();
       final root = await Directory(
@@ -55,7 +55,7 @@ void main() {
 
       final clients = GeneratedCoreProxyClients(const ProxyCoreRuntimeBridge());
       final manager = clients.application.packageManager();
-      const owner = 'com.operit.office';
+      const owner = 'com.animabot.office';
       final imported = await manager.importBundledExternalToolPkgContainer(
         containerPackageName: owner,
       );
@@ -117,7 +117,7 @@ void main() {
       addTearDown(layout.dispose);
       addTearDown(topBar.dispose);
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,

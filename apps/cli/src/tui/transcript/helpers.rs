@@ -5,9 +5,9 @@ use ratatui::widgets::Clear;
 use ratatui::Frame;
 use std::collections::{HashMap, HashSet};
 
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_util::ChatMarkupRegex::{attr_value, tag_ranges, ChatMarkupRegex};
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_util::ChatMarkupRegex::{attr_value, tag_ranges, ChatMarkupRegex};
 
 use super::empty_state::render_blue_cat_lines;
 use super::fold::{FoldRenderContext, FoldedLines, TranscriptFoldState};
@@ -235,7 +235,7 @@ pub(super) fn render_loading_ai_placeholder_lines(
     vec![
         style_message_line(
             Line::from(Span::styled(
-                "Operit",
+                "Anima-Bot",
                 Style::default()
                     .fg(theme::ACCENT)
                     .add_modifier(Modifier::BOLD),
@@ -284,7 +284,7 @@ pub(super) fn is_streaming_message_for_tui(
 fn message_header_label(sender: &str, role: &str) -> String {
     match sender {
         "user" => "Prompt".to_string(),
-        "ai" if role.is_empty() => "Operit".to_string(),
+        "ai" if role.is_empty() => "Anima-Bot".to_string(),
         _ if role.is_empty() => sender.to_string(),
         _ => role.to_string(),
     }
@@ -1135,7 +1135,7 @@ pub(super) fn split_command_line(input: &str) -> Result<Vec<String>, String> {
 mod tests {
     use super::super::i18n::TuiLanguage;
     use super::*;
-    use operit_model::MessagePart::MessagePart;
+    use animabot_model::MessagePart::MessagePart;
     use std::collections::BTreeMap;
     use ratatui::backend::TestBackend;
     use ratatui::buffer::Buffer;
@@ -1460,7 +1460,7 @@ mod tests {
 
         let mut ai = ChatMessage::new_with_markdown_timestamp(
             "ai".to_string(),
-            "你好！\n我是Operit，一个全能AI助手，很高兴为你服务！\n\n我可以帮你完成各种任务，比如：\n- 文件管理 - 浏览、创建、编辑、删除文件\n- 网页访问 - 查看网页内容、下载文件\n- 代码搜索 - 在项目中查找特定代码\n有什么我可以帮你的吗？"
+            "你好！\n我是Anima-Bot，一个全能AI助手，很高兴为你服务！\n\n我可以帮你完成各种任务，比如：\n- 文件管理 - 浏览、创建、编辑、删除文件\n- 网页访问 - 查看网页内容、下载文件\n- 代码搜索 - 在项目中查找特定代码\n有什么我可以帮你的吗？"
                 .to_string(),
             2,
         );

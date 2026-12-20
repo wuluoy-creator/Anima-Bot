@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use serde_json::{json, Map, Value};
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::ToolPrompt;
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::ToolPrompt;
 use super::ProviderResponse::is_tool_history_boundary;
 
 /// Compiles provider-neutral semantic history once and maps fields into vendor requests.
@@ -187,7 +187,7 @@ impl StructuredToolCallBridge {
             if role == "assistant" && text.is_empty() && reasoning.is_empty() && calls.is_empty() && providerData.is_empty() { continue; }
             if !reasoning.is_empty() { message["reasoning_content"] = json!(reasoning); }
             if !calls.is_empty() { message["tool_calls"] = json!(calls); }
-            if !providerData.is_empty() { message["operit_provider_data"] = Value::Array(providerData); }
+            if !providerData.is_empty() { message["animabot_provider_data"] = Value::Array(providerData); }
             if reasoningField && role == "assistant" {
                 message["reasoning_content"] = json!(reasoning);
                 if text.trim().is_empty() {
@@ -244,7 +244,7 @@ impl StructuredToolCallBridge {
 
     /// Retains declared parameter types, required fields and defaults.
     fn buildSchemaFromStructured(
-        params: &[operit_model::ToolPrompt::ToolParameterSchema],
+        params: &[animabot_model::ToolPrompt::ToolParameterSchema],
     ) -> Value {
         let mut properties = Map::new();
         let mut required = Vec::new();

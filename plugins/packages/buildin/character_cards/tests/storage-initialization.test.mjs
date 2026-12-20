@@ -218,7 +218,7 @@ test("the space-owned initialization plan declares every pending card reference"
   const merge = JSON.parse(readFileSync(new URL("../src/storage/merge.json", import.meta.url), "utf8"));
   const references = merge.meta.references.filter(reference => reference.key.kind === "exact" && reference.key.key === "initialization");
   assert.deepEqual(references, [
-    { key: { kind: "exact", key: "initialization" }, path: [{ kind: "field", name: "card" }, { kind: "field", name: "id" }], target: "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json" },
+    { key: { kind: "exact", key: "initialization" }, path: [{ kind: "field", name: "card" }, { kind: "field", name: "id" }], target: "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json" },
     ...merge.cards.references.map(reference => ({ key: { kind: "exact", key: "initialization" }, path: [{ kind: "field", name: "card" }, ...reference.path], target: reference.target })),
   ]);
 });

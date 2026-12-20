@@ -8,7 +8,7 @@ fn workspaceFixture(id: &str, name: &str) -> Workspace {
         name: name.to_string(),
         folders: vec![WorkspaceFolder {
             name: name.to_string(),
-            path: format!("/operitapp/workspaces/{name}"),
+            path: format!("/animabot/workspaces/{name}"),
         }],
         createdAt: 1,
         updatedAt: 1,
@@ -21,7 +21,7 @@ fn workspace_addresses_round_trip_without_renaming() {
     let _guard = DATABASE_MUTEX.lock().unwrap();
     let (paths, _, _) = openTestStore("workspace-vfs-roots");
     let store = WorkspacePreferenceStore::withStorage(crate::RuntimeStorageHost::defaultRuntimeStorageHost());
-    for (index, path) in ["/app/workspaces/project", "/operitapp/workspaces/project", "/mnt/local/folders/id", "/virtual/local/folders/id"].into_iter().enumerate() {
+    for (index, path) in ["/app/workspaces/project", "/animabot/workspaces/project", "/mnt/local/folders/id", "/virtual/local/folders/id"].into_iter().enumerate() {
         let mut workspace = workspaceFixture(&format!("workspace-root-{index}"), "Project");
         workspace.folders[0].path = path.into();
         assert_eq!(store.upsert(workspace.clone()).unwrap(), workspace);
@@ -36,9 +36,9 @@ fn legacy_workspace_node_prefixes_are_resolved_once_at_the_store_boundary() {
     let (paths, _, _) = openTestStore("workspace-peer-addresses");
     let store = WorkspacePreferenceStore::withStorage(crate::RuntimeStorageHost::defaultRuntimeStorageHost());
     let mut workspace = workspaceFixture("shared", "Main");
-    workspace.folders[0].path = "peer-a://operitapp/workspaces/main".into();
+    workspace.folders[0].path = "peer-a://animabot/workspaces/main".into();
     store.dataStore.edit(|preferences| preferences.set(&WorkspacePreferenceStore::workspaceDataKey("shared"), serde_json::to_value(&workspace).unwrap())).unwrap();
-    workspace.folders[0].path = "/operitapp/workspaces/main".into();
+    workspace.folders[0].path = "/animabot/workspaces/main".into();
     assert_eq!(store.getById("shared").unwrap(), Some(workspace.clone()));
     workspace.folders[0].path = "peer-a:/virtual/local/project".into();
     assert_eq!(store.upsert(workspace).unwrap().folders[0].path, "peer-a://virtual/local/project");

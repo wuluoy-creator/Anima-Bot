@@ -8,7 +8,7 @@ pub fn readComposeDslParserSource() -> &'static str {
 #[allow(non_snake_case)]
 pub fn buildComposeDslParserDefinition(sourceProvider: &str) -> String {
     include_str!(concat!(env!("OUT_DIR"), "/compose_dsl_parser.js"))
-        .replace("__OPERIT_COMPOSE_PARSER_SOURCE__", sourceProvider)
+        .replace("__ANIMABOT_COMPOSE_PARSER_SOURCE__", sourceProvider)
 }
 
 /// Assembles the sole source compiler for its isolated host executor and offline tests.

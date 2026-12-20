@@ -1,12 +1,12 @@
 //! Space admission control plane, independent of Chat/Provider/Tool execution.
 //! Both Core and Edge run peer/space_join.rs; only routing and post-join work differ.
 #![allow(non_snake_case)]
-use operit_host_api::{RuntimeStorageHost, TimeUtils::currentTimeMillis};
-use operit_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreCallResponse, CoreValue, CoreLinkError, RoutedCoreRequest, RoutedCoreRequestKind};
-use operit_store::CoreSpaceStore::{CoreSpace, CoreSpaceDeviceProfile, CoreSpaceStore, CoreSpaceTopologyRecord};
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_store::NetworkControlStore::NetworkControlStore;
-use operit_store::SyncOperationStore::SyncOperation;
+use animabot_host_api::{RuntimeStorageHost, TimeUtils::currentTimeMillis};
+use animabot_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreCallResponse, CoreValue, CoreLinkError, RoutedCoreRequest, RoutedCoreRequestKind};
+use animabot_store::CoreSpaceStore::{CoreSpace, CoreSpaceDeviceProfile, CoreSpaceStore, CoreSpaceTopologyRecord};
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_store::NetworkControlStore::NetworkControlStore;
+use animabot_store::SyncOperationStore::SyncOperation;
 use serde::{Serialize, Deserialize};
 use std::sync::Arc;
 use crate::RuntimePeerService::RuntimePeerService;
@@ -244,16 +244,16 @@ impl<'de, const KIND: u8> Deserialize<'de> for EncodedSpaceArgs<KIND> {
 }
 /// Decodes a required selected field after releasing the enclosing format scanner.
 fn decodeSpaceField<T: serde::de::DeserializeOwned>(bytes: &[u8], name: &str, index: usize) -> Result<T, String> {
-    let field = operit_link::codec::linkStructField(bytes, name, index).map_err(|error| error.to_string())?
+    let field = animabot_link::codec::linkStructField(bytes, name, index).map_err(|error| error.to_string())?
         .ok_or_else(|| format!("Missing Space field: {name}"))?;
-    operit_link::decodeLink(field).map_err(|error| error.to_string())
+    animabot_link::decodeLink(field).map_err(|error| error.to_string())
 }
 
 /// Selects the payload slice without retaining any routing deserializer frames.
 fn encodedSpaceArguments(bytes: &[u8]) -> Result<&[u8], String> {
     let mut arguments = bytes;
     for (field, index) in [("body", 1), ("args", 3), ("payload", 5), ("args", 3)] {
-        arguments = operit_link::codec::linkStructField(arguments, field, index)
+        arguments = animabot_link::codec::linkStructField(arguments, field, index)
             .map_err(|error| error.to_string())?.ok_or("Missing routed argument field")?;
     }
     Ok(arguments)
@@ -262,18 +262,18 @@ fn encodedSpaceArguments(bytes: &[u8]) -> Result<&[u8], String> {
 /// Scans authenticated routing fields before entering the business payload decoder.
 fn takeEncodedSpaceArgs<const KIND: u8>(bytes: &mut Vec<u8>) -> Result<DecodedSpaceArgs, String> {
     let arguments = encodedSpaceArguments(bytes)?;
-    let args: EncodedSpaceArgs<KIND> = operit_link::decodeLink(arguments).map_err(|error| error.to_string())?;
+    let args: EncodedSpaceArgs<KIND> = animabot_link::decodeLink(arguments).map_err(|error| error.to_string())?;
     drop(std::mem::take(bytes));
     Ok(args.0)
 }
 
-fn encodeTypedReply<T: Serialize>(id: &operit_link::CoreRequestId, result: Result<T, CoreLinkError>) -> Result<Vec<u8>, String> {
+fn encodeTypedReply<T: Serialize>(id: &animabot_link::CoreRequestId, result: Result<T, CoreLinkError>) -> Result<Vec<u8>, String> {
     #[derive(Serialize)]
-    struct Response<'a, T> { requestId: &'a operit_link::CoreRequestId, result: Result<T, CoreLinkError> }
+    struct Response<'a, T> { requestId: &'a animabot_link::CoreRequestId, result: Result<T, CoreLinkError> }
     #[derive(Serialize)]
     #[serde(tag = "type", content = "body")]
     enum Envelope<'a, T> { Call(Response<'a, T>) }
-    operit_link::encodeLink(Envelope::Call(Response { requestId: id, result })).map_err(|error| error.to_string())
+    animabot_link::encodeLink(Envelope::Call(Response { requestId: id, result })).map_err(|error| error.to_string())
 }
 
 /// Deserialize only operation metadata; their already-decoded JSON payloads
@@ -289,15 +289,15 @@ fn snapshotFromJson(mut value: serde_json::Value) -> Result<PeerSpaceSnapshot, S
 
 /// Typed view of the existing Call envelope used to avoid an intermediate args tree.
 #[derive(Deserialize)]
-struct EncodedCall<A> { requestId: operit_link::CoreRequestId, target: String, methodName: String, args: A }
+struct EncodedCall<A> { requestId: animabot_link::CoreRequestId, target: String, methodName: String, args: A }
 #[derive(Deserialize)]
 enum EncodedCallTag { Call }
 
 /// Peeks route metadata only; payloads are skipped without allocating a value tree.
-pub fn encodedSpaceCallHeader(bytes: &[u8]) -> Option<(operit_link::CoreRequestId, RoutedCoreRequest<CoreCallRequest>)> {
+pub fn encodedSpaceCallHeader(bytes: &[u8]) -> Option<(animabot_link::CoreRequestId, RoutedCoreRequest<CoreCallRequest>)> {
     let _: EncodedCallTag = decodeSpaceField(bytes, "type", 0).ok()?;
-    let body = operit_link::codec::linkStructField(bytes, "body", 1).ok()??;
-    let outer: EncodedCall<RoutedCoreRequest<EncodedCall<serde::de::IgnoredAny>>> = operit_link::decodeLink(body).ok()?;
+    let body = animabot_link::codec::linkStructField(bytes, "body", 1).ok()??;
+    let outer: EncodedCall<RoutedCoreRequest<EncodedCall<serde::de::IgnoredAny>>> = animabot_link::decodeLink(body).ok()?;
     let routed = outer.args;
     Some((outer.requestId, RoutedCoreRequest {
         spaceId: routed.spaceId, originNodeId: routed.originNodeId, targetNodeId: routed.targetNodeId,
@@ -437,11 +437,11 @@ pub(crate) fn observePeerSpaceSnapshot(service: &dyn NodeSpaceContext, peerNodeI
         if crossing {
             let localOperations = service.networkControlStore().currentSpaceOperations()?;
             let localAdmittedSource = localOperations.iter().map(|operation| {
-                operit_store::NetworkControlStore::NetworkControlCommandRecord::deserialize(&operation.payload)
+                animabot_store::NetworkControlStore::NetworkControlCommandRecord::deserialize(&operation.payload)
                     .map_err(|error| error.to_string())
             }).collect::<Result<Vec<_>, _>>()?.iter().any(|record| {
                 record.spaceId == local.spaceId && matches!(&record.command,
-                    operit_store::NetworkControlStore::NetworkControlCommand::AdmitSpace { sourceSpaceId, .. }
+                    animabot_store::NetworkControlStore::NetworkControlCommand::AdmitSpace { sourceSpaceId, .. }
                     if sourceSpaceId == &snapshot.space.spaceId)
             });
             if localAdmittedSource {
@@ -576,13 +576,13 @@ impl NodeSpaceService {
     }
     /// Encodes the existing snapshot response directly from typed records, without
     /// expanding every JSON authority payload into a second Link value tree.
-    pub fn encodePeerSpaceSnapshotReply(&self, peer: &str, id: &operit_link::CoreRequestId) -> Result<Vec<u8>, String> {
+    pub fn encodePeerSpaceSnapshotReply(&self, peer: &str, id: &animabot_link::CoreRequestId) -> Result<Vec<u8>, String> {
         let result = self.requireProjectionPeer(peer).and_then(|_| peerSpaceSnapshotForPeer(self, peer))
             .map_err(spaceCallError);
         encodeTypedReply(id, result.map(OwnedSnapshotReply::from))
     }
     /// Decodes applicant commands directly and returns the ordinary consent projection.
-    pub fn encodePeerSpaceJoinReply(&self, peer: &str, bytes: &mut Vec<u8>, id: operit_link::CoreRequestId,
+    pub fn encodePeerSpaceJoinReply(&self, peer: &str, bytes: &mut Vec<u8>, id: animabot_link::CoreRequestId,
         method: &str) -> Result<Vec<u8>, String> {
         let result = space_projection::requireEncodedFits(bytes, self.peers.maxMessageBytes())
             .and_then(|()| space_join::receiveEncoded(self, peer, bytes, method)).map_err(spaceCallError);
@@ -591,7 +591,7 @@ impl NodeSpaceService {
 
     /// The router has checked the immutable route header. Decode the same bytes
     /// directly into typed snapshot records and apply the ordinary observation.
-    pub fn encodePeerSpaceObservationReply(&self, peer: &str, bytes: &mut Vec<u8>, id: operit_link::CoreRequestId) -> Result<Vec<u8>, String> {
+    pub fn encodePeerSpaceObservationReply(&self, peer: &str, bytes: &mut Vec<u8>, id: animabot_link::CoreRequestId) -> Result<Vec<u8>, String> {
         let result = (|| {
             self.requireProjectionPeer(peer)?;
             space_projection::requireEncodedFits(bytes, self.peers.maxMessageBytes())?;
@@ -603,17 +603,17 @@ impl NodeSpaceService {
             snapshot.departures = args.departures;
             toCoreValue(observePeerSpaceSnapshot(self, peer, snapshot)?).map_err(|error| error.to_string())
         })().map_err(spaceCallError);
-        operit_link::encodeLink(operit_link::CoreLinkResponse::Call(CoreCallResponse { requestId: id, result })).map_err(|error| error.to_string())
+        animabot_link::encodeLink(animabot_link::CoreLinkResponse::Call(CoreCallResponse { requestId: id, result })).map_err(|error| error.to_string())
     }
     /// Use the ordinary control admission and publication with a compact input
     /// and a typed standard reply, without a second Link payload tree.
-    pub fn encodePeerSpaceControlReply(&self, peer: &str, bytes: &mut Vec<u8>, id: operit_link::CoreRequestId) -> Result<Vec<u8>, String> {
+    pub fn encodePeerSpaceControlReply(&self, peer: &str, bytes: &mut Vec<u8>, id: animabot_link::CoreRequestId) -> Result<Vec<u8>, String> {
         self.encodePeerSpaceControlReplyWithLimit(peer, bytes, id, false)
     }
-    pub fn encodePeerSpaceBoundedControlReply(&self, peer: &str, bytes: &mut Vec<u8>, id: operit_link::CoreRequestId) -> Result<Vec<u8>, String> {
+    pub fn encodePeerSpaceBoundedControlReply(&self, peer: &str, bytes: &mut Vec<u8>, id: animabot_link::CoreRequestId) -> Result<Vec<u8>, String> {
         self.encodePeerSpaceControlReplyWithLimit(peer, bytes, id, true)
     }
-    fn encodePeerSpaceControlReplyWithLimit(&self, peer: &str, bytes: &mut Vec<u8>, id: operit_link::CoreRequestId, bounded: bool) -> Result<Vec<u8>, String> {
+    fn encodePeerSpaceControlReplyWithLimit(&self, peer: &str, bytes: &mut Vec<u8>, id: animabot_link::CoreRequestId, bounded: bool) -> Result<Vec<u8>, String> {
         let result = (|| -> Result<Vec<SyncOperation>, String> {
             space_projection::requireEncodedFits(bytes, self.peers.maxMessageBytes())?;
             requireSpaceControlSource(self, peer)?;
@@ -661,7 +661,7 @@ impl NodeSpaceService {
     pub async fn refreshDeviceSpaceJoin(&self, id: String) -> Result<SpaceJoinRequest, String> { space_join::refresh(self, id).await }
     pub async fn cancelDeviceSpaceJoin(&self, id: String) -> Result<SpaceJoinRequest, String> { space_join::cancel(self, id).await }
     pub async fn synchronizePreferences(&self) -> Result<(), String> {
-        use operit_store::DevicePreferencesStore::{DevicePreferences, DevicePreferencesStore};
+        use animabot_store::DevicePreferencesStore::{DevicePreferences, DevicePreferencesStore};
         let departures = space_departure::synchronize(self).await;
         let store = DevicePreferencesStore::new(self.storage.clone());
         for peer in self.peers.activePeerNodeIds().map_err(|e| e.to_string())? {
@@ -715,7 +715,7 @@ impl NodeSpaceContext for NodeSpaceService {
         // after adopting membership. The lightweight endpoint never receives
         // a business replica or advances its replication clock.
         let request = CoreCallRequest::new(
-            operit_link::nextCoreRouteRequestId("space-control"),
+            animabot_link::nextCoreRouteRequestId("space-control"),
             NODE_SPACE_CONTROL_TARGET, "exchangeBounded",
             CoreValue::Map(std::collections::BTreeMap::from([
                 ("version".into(), toCoreValue(space_projection::VERSION).map_err(|error| error.to_string())?),
@@ -741,11 +741,11 @@ pub fn acceptSpaceControlCall(service: &dyn NodeSpaceContext, origin: &str, requ
     if service.isSpaceEndpoint() { space_projection::requirePayloadFits(&request, service.peers()?.maxMessageBytes())?; }
     let space = requireSpaceControlSource(service, origin)?;
     if request.methodName == "exchangePreferences" {
-        let incoming: operit_store::DevicePreferencesStore::DevicePreferences = fromCoreValue(request.args).map_err(|e| e.to_string())?;
+        let incoming: animabot_store::DevicePreferencesStore::DevicePreferences = fromCoreValue(request.args).map_err(|e| e.to_string())?;
         if incoming.spaceId != space.spaceId || (incoming.nodeId != origin && incoming.nodeId != service.localNodeId()) {
             return Err("Device preference exchange scope mismatch".into());
         }
-        let merged = operit_store::DevicePreferencesStore::DevicePreferencesStore::new(service.storage()).merge(&incoming)?;
+        let merged = animabot_store::DevicePreferencesStore::DevicePreferencesStore::new(service.storage()).merge(&incoming)?;
         return toCoreValue(merged).map_err(|e| e.to_string());
     }
     if request.methodName == "exchangeBounded" {
@@ -806,28 +806,28 @@ mod control_exchange_tests {
         let compact = serde_json::json!(["Call", ["decode", "node.space", "observeSpaceSnapshot",
             ["space","core","edge",0,"Target",["decode","node.space","observeSpaceSnapshot",args]]]]);
         for value in [named, compact] {
-            let mut bytes = operit_link::encodeLink(value).unwrap();
+            let mut bytes = animabot_link::encodeLink(value).unwrap();
             let decoded = takeEncodedSpaceArgs::<2>(&mut bytes).unwrap();
             assert_eq!(decoded.metadata, args);
             assert!(decoded.operations.is_empty());
             assert_eq!(bytes.capacity(), 0, "release the input frame before policy replay");
         }
-        let mut malformed = operit_link::encodeLink(serde_json::json!({"type":"Call","body":{}})).unwrap();
+        let mut malformed = animabot_link::encodeLink(serde_json::json!({"type":"Call","body":{}})).unwrap();
         assert!(takeEncodedSpaceArgs::<2>(&mut malformed).is_err());
     }
     #[test]
     fn encoded_operation_lists_preserve_payloads_and_require_record_metadata() {
         let operation = SyncOperation { opId: "operation".into(), originDeviceId: "issuer".into(), sequence: 2,
             domain: "network_control".into(), entityType: "command".into(), entityId: "identity".into(),
-            operation: "set".into(), semantics: operit_store::SyncOperationStore::SyncOperationSemantics::Transaction,
+            operation: "set".into(), semantics: animabot_store::SyncOperationStore::SyncOperationSemantics::Transaction,
             payload: serde_json::json!({"unknown":{"retained":["设备",-12,1.5]},"u64":u64::MAX}), createdAt: 3, schemaVersion: 1 };
         let expected = vec![operation.clone(), operation];
-        let bytes = operit_link::encodeLink(&expected).unwrap();
-        assert_eq!(operit_link::decodeLink::<OperationList>(&bytes).unwrap().0, expected);
+        let bytes = animabot_link::encodeLink(&expected).unwrap();
+        assert_eq!(animabot_link::decodeLink::<OperationList>(&bytes).unwrap().0, expected);
         let mut malformed = serde_json::to_value(&expected).unwrap();
         malformed[1].as_object_mut().unwrap().remove("sequence");
-        let bytes = operit_link::encodeLink(malformed).unwrap();
-        assert!(operit_link::decodeLink::<OperationList>(&bytes).is_err());
+        let bytes = animabot_link::encodeLink(malformed).unwrap();
+        assert!(animabot_link::decodeLink::<OperationList>(&bytes).is_err());
     }
     #[test]
     fn consuming_snapshot_encoding_matches_generic_wire_values() {
@@ -836,7 +836,7 @@ mod control_exchange_tests {
         let operation = SyncOperation {
             opId: "operation".into(), originDeviceId: "issuer".into(), sequence: 2,
             domain: "domain".into(), entityType: "command".into(), entityId: "identity".into(),
-            operation: "set".into(), semantics: operit_store::SyncOperationStore::SyncOperationSemantics::Transaction,
+            operation: "set".into(), semantics: animabot_store::SyncOperationStore::SyncOperationSemantics::Transaction,
             payload: serde_json::json!({"unknown":{"retained":["x",1.5]}}), createdAt: 3, schemaVersion: 1,
         };
         let encoded = serde_json::to_value(vec![operation.clone()]).unwrap();
@@ -857,7 +857,7 @@ mod control_exchange_tests {
             let mut malformed = serde_json::to_value(&snapshot).unwrap();
             malformed["controlOperations"][0].as_object_mut().unwrap().remove("sequence");
             assert!(snapshotFromJson(malformed).is_err());
-            let id = operit_link::CoreRequestId::new("snapshot");
+            let id = animabot_link::CoreRequestId::new("snapshot");
             assert_eq!(encodeTypedReply(&id, Ok(OwnedSnapshotReply::from(snapshot.clone()))).unwrap(),
                 encodeTypedReply(&id, Ok(snapshot.clone())).unwrap());
             assert_eq!(snapshot.clone().intoCoreValue().unwrap(), toCoreValue(snapshot).unwrap());
@@ -880,16 +880,16 @@ mod control_exchange_tests {
         }
         let dropped = Arc::new(AtomicUsize::new(0));
         let records = OwnedSequence::new((0..3).map(|index| Tracked { index, dropped: dropped.clone() }).collect());
-        let encoded = operit_link::encodeLink(&records).unwrap();
+        let encoded = animabot_link::encodeLink(&records).unwrap();
         assert_eq!(dropped.load(Ordering::SeqCst), 3);
-        assert_eq!(encoded, operit_link::encodeLink(vec![0usize, 1, 2]).unwrap());
-        assert!(operit_link::encodeLink(&records).is_err(), "consumed records must never silently encode an empty reply");
+        assert_eq!(encoded, animabot_link::encodeLink(vec![0usize, 1, 2]).unwrap());
+        assert!(animabot_link::encodeLink(&records).is_err(), "consumed records must never silently encode an empty reply");
         let snapshot = PeerSpaceSnapshot {
             space: CoreSpace { spaceId: "space".into(), spaceName: "name".into(), spaceRevision: 2, members: vec!["member".into()] },
             deviceProfiles: Vec::new(), topology: Vec::new(), controlOperations: Vec::new(), departures: Vec::new(),
         };
-        assert_eq!(encodeTypedReply(&operit_link::CoreRequestId::new("reply"), Ok(OwnedSnapshotReply::from(snapshot.clone()))).unwrap(),
-            encodeTypedReply(&operit_link::CoreRequestId::new("reply"), Ok(snapshot)).unwrap());
+        assert_eq!(encodeTypedReply(&animabot_link::CoreRequestId::new("reply"), Ok(OwnedSnapshotReply::from(snapshot.clone()))).unwrap(),
+            encodeTypedReply(&animabot_link::CoreRequestId::new("reply"), Ok(snapshot)).unwrap());
     }
 
     #[test]
@@ -899,7 +899,7 @@ mod control_exchange_tests {
             let error = spaceCallError(format!("{code}: retry or reconnect"));
             assert_eq!(error.code, code);
             assert!(error.backtrace.is_none());
-            assert!(encodeTypedReply::<CoreValue>(&operit_link::CoreRequestId::new("bounded-error"), Err(error)).unwrap().len() < 512);
+            assert!(encodeTypedReply::<CoreValue>(&animabot_link::CoreRequestId::new("bounded-error"), Err(error)).unwrap().len() < 512);
         }
         assert_eq!(spaceCallError("Unknown node Space method".into()).code, "INTERNAL_ERROR");
     }

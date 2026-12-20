@@ -1,10 +1,10 @@
 //! Network management shared by application tools, command streams and the CLI.
 use crate::CoreCommandOutput;
-use operit_node_runtime::{
+use animabot_node_runtime::{
     CoreNodeRouter::{CoreNodeLocalRuntime, CoreNodeRouter},
     RuntimeRemoteLinkService::RuntimeRemoteLinkService,
 };
-use operit_tools::runtime_support::CoreLinkCommandHandler;
+use animabot_tools::runtime_support::CoreLinkCommandHandler;
 use std::sync::Arc;
 
 mod control;

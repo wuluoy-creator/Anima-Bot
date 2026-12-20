@@ -9,32 +9,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     hide ChatMessageLocatorPreview;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/MarkdownRemoteImage.dart';
-import 'package:operit2/ui/common/markdown/EnhancedCodeBlock.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/MarkdownRemoteImage.dart';
+import 'package:animabot/ui/common/markdown/EnhancedCodeBlock.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
 import 'support/semantic_markdown_fixture.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRendererState.dart';
-import 'package:operit2/ui/features/chat/components/ChatArea.dart';
-import 'package:operit2/ui/features/chat/components/ChatMessageExtent.dart';
-import 'package:operit2/ui/features/chat/components/ChatScrollNavigator.dart';
-import 'package:operit2/ui/features/chat/components/MessageContextMenu.dart';
-import 'package:operit2/ui/features/chat/components/part/StructuredMessagePartRenderer.dart';
-import 'package:operit2/ui/features/chat/components/part/ThinkToolsXmlNodeGrouper.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolDisplayComponents.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/InputProcessingStatusLane.dart';
-import 'package:operit2/ui/features/chat/components/style/cursor/CursorStyleChatMessage.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRendererState.dart';
+import 'package:animabot/ui/features/chat/components/ChatArea.dart';
+import 'package:animabot/ui/features/chat/components/ChatMessageExtent.dart';
+import 'package:animabot/ui/features/chat/components/ChatScrollNavigator.dart';
+import 'package:animabot/ui/features/chat/components/MessageContextMenu.dart';
+import 'package:animabot/ui/features/chat/components/part/StructuredMessagePartRenderer.dart';
+import 'package:animabot/ui/features/chat/components/part/ThinkToolsXmlNodeGrouper.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolDisplayComponents.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/InputProcessingStatusLane.dart';
+import 'package:animabot/ui/features/chat/components/style/cursor/CursorStyleChatMessage.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Counts how many positions the owner controller holds at once.
 class _PositionPeakController extends ScrollController {
@@ -323,9 +323,9 @@ void main() {
   );
 
   const imageSource =
-      '图在这里：\n\n![](operit_art.jpg)\n\n绝对路径：\n\n'
-      '![](/operitapp/outputs/2026-11-05_12-34-10-303/operit_art.jpg)\n\n'
-      '![图片说明](./operit_art.png)\n\n后续正文';
+      '图在这里：\n\n![](animabot_art.jpg)\n\n绝对路径：\n\n'
+      '![](/animabot/outputs/2026-11-05_12-34-10-303/animabot_art.jpg)\n\n'
+      '![图片说明](./animabot_art.png)\n\n后续正文';
   MessagePart imagePart([String? base]) => MessagePart(
     partId: 'images',
     sequence: 0,
@@ -362,7 +362,7 @@ void main() {
       addTearDown(scroll.dispose);
       addTearDown(autoScroll.dispose);
       addTearDown(bridge.dispose);
-      const base = '/operitapp/outputs/2026-11-05_12-34-10-303';
+      const base = '/animabot/outputs/2026-11-05_12-34-10-303';
       await tester.pumpWidget(
         _chatArea(
           bridge: bridge,
@@ -388,8 +388,8 @@ void main() {
       expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
       expect(find.byType(MarkdownRemoteImage), findsNWidgets(3));
       expect(bridge.binaryImagePaths.toSet(), {
-        '$base/operit_art.jpg',
-        '$base/operit_art.png',
+        '$base/animabot_art.jpg',
+        '$base/animabot_art.png',
       });
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
@@ -421,7 +421,7 @@ void main() {
             splitMarkdownContent: splitSemanticMarkdownFixture,
           ),
         );
-    await render('/operitapp/outputs/current');
+    await render('/animabot/outputs/current');
     for (final event in semanticMarkdownEvents(imageSource)) {
       stream.add(event);
     }
@@ -429,21 +429,21 @@ void main() {
     await settleImages(tester);
     expect(
       bridge.binaryImagePaths,
-      contains('/operitapp/outputs/current/operit_art.jpg'),
+      contains('/animabot/outputs/current/animabot_art.jpg'),
     );
     final state = tester.state(find.byType(StreamMarkdownRenderer).first);
-    await render('/operitapp/outputs/current', '/operitapp/outputs/saved');
+    await render('/animabot/outputs/current', '/animabot/outputs/saved');
     await settleImages(tester);
     expect(
       bridge.binaryImagePaths,
-      contains('/operitapp/outputs/saved/operit_art.jpg'),
+      contains('/animabot/outputs/saved/animabot_art.jpg'),
     );
     expect(
       tester.state(find.byType(StreamMarkdownRenderer).first),
       same(state),
     );
     final count = bridge.binaryImagePaths.length;
-    await render('/operitapp/workspaces/another', '/operitapp/outputs/saved');
+    await render('/animabot/workspaces/another', '/animabot/outputs/saved');
     await settleImages(tester);
     expect(bridge.binaryImagePaths, hasLength(count));
     expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
@@ -474,11 +474,11 @@ void main() {
       await render(null);
       await settleImages(tester);
       expect(find.byIcon(Icons.broken_image_outlined), findsNWidgets(2));
-      await render('/operitapp/outputs/resolved');
+      await render('/animabot/outputs/resolved');
       await settleImages(tester);
       expect(
         bridge.binaryImagePaths,
-        contains('/operitapp/outputs/resolved/operit_art.jpg'),
+        contains('/animabot/outputs/resolved/animabot_art.jpg'),
       );
       expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
       expect(tester.takeException(), isNull);
@@ -3368,7 +3368,7 @@ class _GeneratedFlowRendererHarnessState
 }
 
 /// Emits generated proxy events in the same order as routed chat streaming.
-class _ScriptedGeneratedChatBridge extends OperitRuntimeBridge {
+class _ScriptedGeneratedChatBridge extends AnimaBotRuntimeBridge {
   bool deferMessageProjections = false;
   Duration messageProjectionDelay = Duration.zero;
   final delayedProjections =
@@ -3656,7 +3656,7 @@ Widget _chatArea({
     bottomContentInset: bottomContentInset,
     splitMarkdownContent: splitMarkdownContent,
   );
-  return OperitTheme(
+  return AnimaBotTheme(
     initialThemePreferenceSnapshot:
         themeSnapshot ?? UserPreferencesManager.defaultThemePreferenceSnapshot,
     initialThemeIsReady: false,

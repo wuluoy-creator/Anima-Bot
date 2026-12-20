@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit_system_fonts/operit_system_fonts.dart';
-import 'package:operit2/ui/theme/DeviceFontService.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/theme/OperitThemeAssets.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot_system_fonts/animabot_system_fonts.dart';
+import 'package:animabot/ui/theme/DeviceFontService.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/theme/AnimaBotThemeAssets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -142,7 +142,7 @@ void main() {
   );
 }
 
-class _FontStorageBridge extends OperitRuntimeBridge {
+class _FontStorageBridge extends AnimaBotRuntimeBridge {
   final files = <String, Uint8List>{};
   final calls = <String>[];
   int maxChunkLength = 0;

@@ -3,12 +3,12 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use operit_link::protocol::LinkDeviceInfo;
-use operit_core_application::{CoreApplication, CoreApplicationConfig};
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{ClipboardHost, HostError, HostResult, ToastHost};
-use operit_host_native_common::NativeHttpWebVisitHost;
-use operit_host_windows_native::{
+use animabot_link::protocol::LinkDeviceInfo;
+use animabot_core_application::{CoreApplication, CoreApplicationConfig};
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{ClipboardHost, HostError, HostResult, ToastHost};
+use animabot_host_native_common::NativeHttpWebVisitHost;
+use animabot_host_windows_native::{
     createRuntimeHostManager,
     WindowsBrowserAutomationHost as NativeBrowserAutomationHost,
     WindowsFileSystemHost as NativeFileSystemHost,
@@ -17,8 +17,8 @@ use operit_host_windows_native::{
     WindowsRuntimeStorageHost as NativeRuntimeStorageHost,
     WindowsTerminalHost as NativeTerminalHost,
 };
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -42,7 +42,7 @@ pub(crate) fn create_cli_host_manager_for_identity(identityId: &str) -> Result<H
 
 /// Installs the Host scheduler used by generated clients without starting a Core.
 pub(crate) fn install_cli_client_scheduler() {
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
         NativeHostRuntimeTaskSchedulerHost::new(),
     ));
 }
@@ -79,8 +79,8 @@ fn console_clipboard(text: &str) -> HostResult<String> {
 /// they can run next to the gateway or TUI.
 fn create_cli_plugin_sdk_ipc_host(
     runtimeRoot: &std::path::Path,
-) -> Arc<dyn operit_host_api::PluginSdkIpcHost> {
-    if env::var_os("OPERIT_PLUGIN_SDK_INSTANCE").is_some_and(|value| !value.is_empty()) {
+) -> Arc<dyn animabot_host_api::PluginSdkIpcHost> {
+    if env::var_os("ANIMABOT_PLUGIN_SDK_INSTANCE").is_some_and(|value| !value.is_empty()) {
         return Arc::new(NativePluginSdkIpcHost::new());
     }
     use sha2::{Digest, Sha256};
@@ -117,8 +117,8 @@ fn create_cli_host_manager_for_roots_with_toast_host(
     workspaceRoot: PathBuf,
     toastHost: Arc<dyn ToastHost>,
 ) -> HostManager {
-    static LEASE: std::sync::OnceLock<operit_host_data_rescue::StorageLease> = std::sync::OnceLock::new();
-    LEASE.get_or_init(|| operit_host_data_rescue::StorageLease::acquire(&NativeRuntimeStorageHost::defaultRuntimeRoot(), false)
+    static LEASE: std::sync::OnceLock<animabot_host_data_rescue::StorageLease> = std::sync::OnceLock::new();
+    LEASE.get_or_init(|| animabot_host_data_rescue::StorageLease::acquire(&NativeRuntimeStorageHost::defaultRuntimeRoot(), false)
         .unwrap_or_else(|error| panic!("Storage access denied: {error}")));
     let pluginSdkIpcHost = create_cli_plugin_sdk_ipc_host(&runtimeRoot);
     let mut context = createRuntimeHostManager(
@@ -126,9 +126,9 @@ fn create_cli_host_manager_for_roots_with_toast_host(
         workspaceRoot,
         Arc::new(NativeHttpWebVisitHost::new()),
     ).withToastHost(toastHost);
-    if env::var("OPERIT_CLI_SECRET_STORE").as_deref() == Ok("file") {
+    if env::var("ANIMABOT_CLI_SECRET_STORE").as_deref() == Ok("file") {
         context = context.withHostSecretStore(Arc::new(
-            operit_host_native_common::NativeFileSecretStore(runtimeRoot.join("secrets")),
+            animabot_host_native_common::NativeFileSecretStore(runtimeRoot.join("secrets")),
         ));
     }
     let terminal = if crate::desktop_app_root().is_some() {
@@ -139,10 +139,10 @@ fn create_cli_host_manager_for_roots_with_toast_host(
     context = context.withTerminalHost(Arc::new(terminal));
     context.ownerInteractionScope = runtimeRoot.display().to_string();
     if crate::desktop_app_root().is_some() {
-        context = operit_runtime::services::OwnerViewHosts::installOwnerViewHosts(context)
+        context = animabot_runtime::services::OwnerViewHosts::installOwnerViewHosts(context)
             .expect("App gateway requires its owner presentation hosts");
     } else {
-        let browserSession = operit_runtime::services::OwnerBrowserHosts::OwnerBrowserSessionHost::withContext(&context);
+        let browserSession = animabot_runtime::services::OwnerBrowserHosts::OwnerBrowserSessionHost::withContext(&context);
         context = context.withBrowserSessionHost(Arc::new(browserSession))
             .withBrowserAutomationHost(Arc::new(NativeBrowserAutomationHost::new()))
             .withClipboardHost(Arc::new(console_clipboard));
@@ -152,8 +152,8 @@ fn create_cli_host_manager_for_roots_with_toast_host(
 }
 
 /// Creates the CLI application with the configured runtime and workspace roots.
-pub(crate) fn create_cli_application() -> OperitApplication {
-    OperitApplication::newWithContext(create_cli_host_manager())
+pub(crate) fn create_cli_application() -> AnimaBotApplication {
+    AnimaBotApplication::newWithContext(create_cli_host_manager())
 }
 
 /// Starts the unified Core application tree for CLI commands.
@@ -182,7 +182,7 @@ pub(crate) async fn create_cli_core_application_without_space_sync(
 /// 外围装配可注入核心或测试替身；不在 CLI 中创建另一份配对状态。
 pub(crate) async fn create_cli_core_application_with_node_services(
     deviceName: &str,
-    services: Option<operit_node_runtime::NodeServices::NodeServices>,
+    services: Option<animabot_node_runtime::NodeServices::NodeServices>,
 ) -> Result<CoreApplication, String> {
     let mut config = CoreApplicationConfig::new(
         create_cli_host_manager(), cliDeviceInfo(deviceName),
@@ -259,7 +259,7 @@ struct CliStorageConfig {
 impl CliStorageConfig {
     /// Reads the CLI storage configuration used for local runtime startup.
     fn read() -> Self {
-        if let Some(profile) = env::var_os("OPERIT_GATEWAY_PROFILE") {
+        if let Some(profile) = env::var_os("ANIMABOT_GATEWAY_PROFILE") {
             let config: Self = serde_json::from_str(&profile.into_string()
                 .expect("Gateway profile must be UTF-8"))
                 .expect("Gateway profile must contain explicit identity and storage roots");
@@ -309,7 +309,7 @@ impl CliStorageConfig {
             "default runtime and workspace roots must share one data root"
         );
         let identity =
-            newCliIdentity("Operit".to_string()).expect("initial CLI identity name must be valid");
+            newCliIdentity("Anima-Bot".to_string()).expect("initial CLI identity name must be valid");
         Self {
             runtimeRoot,
             workspaceRoot,
@@ -353,10 +353,10 @@ pub(crate) fn cli_storage_base_roots() -> (PathBuf, PathBuf) {
 
 /// Installs process-owned gateway logs outside every hosted identity's storage.
 pub(crate) fn configure_gateway_logging(root: PathBuf) -> Result<(), String> {
-    let filesystem = operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(
+    let filesystem = animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(
         Arc::new(NativeFileSystemHost::new()), root.clone(), root.join("workspace"));
-    operit_util::AppLogger::AppLogger::configure_log_files(Arc::new(filesystem),
-        "/operitapp/data/logs/gateway.log".into(), "/operitapp/data/logs/toolpkg.log".into())
+    animabot_util::AppLogger::AppLogger::configure_log_files(Arc::new(filesystem),
+        "/animabot/data/logs/gateway.log".into(), "/animabot/data/logs/toolpkg.log".into())
 }
 
 /// Resolves one identity by id with the storage roots it owns, for the
@@ -462,10 +462,10 @@ pub(crate) fn scope_cli_storage_command_args(args: &[String]) -> Result<Vec<Stri
                 let root = scoped
                     .get_mut(index)
                     .ok_or_else(|| "storage migrate root is missing".to_string())?;
-                let directory = operit_vfs::VfsPath::normalizeWorkspaceBindingPath(&std::env::current_dir().map_err(|error| error.to_string())?.to_string_lossy())?;
-                let absolute = operit_vfs::VfsPath::resolveFileToolPath(Some(&directory), root)?;
-                let location = operit_vfs::VfsPath::storageLocationPath(&absolute)?;
-                *root = operit_vfs::VfsPath::joinVfsPath(&location, &format!("identities/{identityId}"))?;
+                let directory = animabot_vfs::VfsPath::normalizeWorkspaceBindingPath(&std::env::current_dir().map_err(|error| error.to_string())?.to_string_lossy())?;
+                let absolute = animabot_vfs::VfsPath::resolveFileToolPath(Some(&directory), root)?;
+                let location = animabot_vfs::VfsPath::storageLocationPath(&absolute)?;
+                *root = animabot_vfs::VfsPath::joinVfsPath(&location, &format!("identities/{identityId}"))?;
             }
             argument => {
                 return Err(format!("unknown storage migrate argument: {argument}"));
@@ -557,7 +557,7 @@ fn newCliIdentity(name: String) -> Result<CliIdentity, String> {
     Ok(CliIdentity {
         id: format!("identity-{}", Uuid::new_v4().simple()),
         name: name.trim().to_string(),
-        createdAt: operit_host_api::TimeUtils::currentTimeMillis(),
+        createdAt: animabot_host_api::TimeUtils::currentTimeMillis(),
     })
 }
 
@@ -625,19 +625,19 @@ fn cli_storage_config_path() -> PathBuf {
 
 /// Returns the CLI configuration directory.
 fn cli_config_dir() -> PathBuf {
-    if let Some(path) = env::var_os("OPERIT_CLI_CONFIG_DIR").filter(|path| !path.is_empty()) {
+    if let Some(path) = env::var_os("ANIMABOT_CLI_CONFIG_DIR").filter(|path| !path.is_empty()) {
         return PathBuf::from(path);
     }
-    let appdata = env::var_os("APPDATA").expect("APPDATA is required for Operit2 CLI config");
-    PathBuf::from(appdata).join("Operit2").join("cli")
+    let appdata = env::var_os("APPDATA").expect("APPDATA is required for Anima-Bot CLI config");
+    PathBuf::from(appdata).join("Anima-Bot").join("cli")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_tools::tools::AIToolHandler::AIToolHandler;
-    use operit_tools::tools::ToolResultDataClasses::ToolResultData;
-    use operit_tools::ToolExecutionManager::{AITool, ToolParameter};
+    use animabot_tools::tools::AIToolHandler::AIToolHandler;
+    use animabot_tools::tools::ToolResultDataClasses::ToolResultData;
+    use animabot_tools::ToolExecutionManager::{AITool, ToolParameter};
 
     /// Leaves command lifecycle ownership to the unified Core instead of restarting it per call.
     #[test]
@@ -737,21 +737,21 @@ mod tests {
 pub(crate) fn rescue_default_runtime() -> PathBuf { NativeRuntimeStorageHost::defaultRuntimeRoot() }
 
 /// Reads explicit CLI storage roots without creating missing configuration or identities.
-pub(crate) fn rescue_roots() -> Result<operit_host_data_rescue::RescueRoots, String> {
+pub(crate) fn rescue_roots() -> Result<animabot_host_data_rescue::RescueRoots, String> {
     let bytes = fs::read(cli_storage_config_path()).map_err(|error| error.to_string())?;
     let config: CliStorageConfig = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
-    Ok(operit_host_data_rescue::RescueRoots { runtime_root: config.runtimeRoot, workspace_root: config.workspaceRoot, cli_config_root: Some(cli_config_dir()) })
+    Ok(animabot_host_data_rescue::RescueRoots { runtime_root: config.runtimeRoot, workspace_root: config.workspaceRoot, cli_config_root: Some(cli_config_dir()) })
 }
 
 /// Returns the CLI configuration directory for an explicitly selected damaged-config rescue.
 pub(crate) fn rescue_config_root() -> PathBuf { cli_config_dir() }
 
 /// Opens maintenance with the same explicitly selected secret contract as normal CLI profiles.
-pub(crate) fn rescue_session(default_runtime: PathBuf, root: &std::path::Path) -> Result<operit_host_data_rescue::NativeRescueSession, String> {
-    if env::var("OPERIT_CLI_SECRET_STORE").as_deref() == Ok("file") {
-        return operit_host_data_rescue::NativeRescueSession::open_file_secrets(default_runtime);
+pub(crate) fn rescue_session(default_runtime: PathBuf, root: &std::path::Path) -> Result<animabot_host_data_rescue::NativeRescueSession, String> {
+    if env::var("ANIMABOT_CLI_SECRET_STORE").as_deref() == Ok("file") {
+        return animabot_host_data_rescue::NativeRescueSession::open_file_secrets(default_runtime);
     }
     let secrets = Arc::new(NativeRuntimeStorageHost::new(root.to_path_buf(), root.with_file_name("workspaces")));
-    operit_host_data_rescue::NativeRescueSession::open(default_runtime, Some(secrets))
+    animabot_host_data_rescue::NativeRescueSession::open(default_runtime, Some(secrets))
 }
 

@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceTextDocument.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceTextDocument.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileBrowserContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileIcon.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspacePathBar.dart';
-import 'package:operit2/ui/features/chat/viewmodel/WorkspaceFileModels.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileBrowserContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileIcon.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspacePathBar.dart';
+import 'package:animabot/ui/features/chat/viewmodel/WorkspaceFileModels.dart';
 
 WorkspaceFileEntry _entry(String path, {bool folder = false}) =>
     WorkspaceFileEntry(
@@ -26,7 +26,7 @@ WorkspaceFileEntry _entry(String path, {bool folder = false}) =>
       lastModified: '',
     );
 
-Widget _app(Widget child, {double textScale = 1}) => OperitTheme(
+Widget _app(Widget child, {double textScale = 1}) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -125,7 +125,7 @@ void main() {
     testWidgets(
       '${secondaryClick ? 'secondary click' : 'long press'} opens the listed file in another app without mutation access',
       (tester) async {
-        const path = 'source-node:/operitapp/workspaces/demo/archive.zip';
+        const path = 'source-node:/animabot/workspaces/demo/archive.zip';
         final opened = <String>[];
         var previewOpened = false;
         await mount(

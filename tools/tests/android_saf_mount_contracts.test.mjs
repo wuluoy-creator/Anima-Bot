@@ -3,25 +3,25 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
-const app = 'apps/flutter/app/android/app/src/main/kotlin/app/operit/';
-const plugin = 'apps/flutter/thirdparty/operit_folder_access/';
+const app = 'apps/flutter/app/android/app/src/main/kotlin/com/animabot/';
+const plugin = 'apps/flutter/thirdparty/animabot_folder_access/';
 const source = path => readFileSync(new URL(path, root), 'utf8');
 
 /** Storage roots stay native while workspace selection retains tree capabilities. */
 test('Android workspace picker persists actual grants without URI-to-path conversion', () => {
-  const picker = source(plugin + 'android/src/main/java/app/operit/folder_access/OperitFolderAccessPlugin.java');
+  const picker = source(plugin + 'android/src/main/java/com/animabot/folder_access/AnimaBotFolderAccessPlugin.java');
   assert.match(picker, /ACTION_OPEN_DOCUMENT_TREE/);
   assert.match(picker, /data\.getFlags\(\) &/);
   assert.match(picker, /takePersistableUriPermission\(uri, flags\)/);
   assert.match(picker, /source\.put\("root", uri\.toString\(\)\)/);
   assert.doesNotMatch(picker, /getPathFromUri|com\.termux|uri\.getPath\(\)/);
-  const dart = source(plugin + 'lib/operit_folder_access.dart');
-  assert.match(dart, /class OperitFolderAccessAndroid extends _FileSelectorFolderAccess/);
+  const dart = source(plugin + 'lib/animabot_folder_access.dart');
+  assert.match(dart, /class AnimaBotFolderAccessAndroid extends _FileSelectorFolderAccess/);
   assert.match(dart, /Future<FolderMountSource\?> pickWorkspaceDirectory/);
   const content = source('apps/flutter/app/lib/ui/features/chat/components/workspace/WorkspacePanel.dart');
-  assert.match(content, /OperitFolderAccess\.pickWorkspaceDirectory\(\)/);
+  assert.match(content, /AnimaBotFolderAccess\.pickWorkspaceDirectory\(\)/);
   const storage = source('apps/flutter/app/lib/ui/common/StorageDirectorySelectionError.dart');
-  assert.match(storage, /OperitFolderAccess\.pickDirectory\(\)/);
+  assert.match(storage, /AnimaBotFolderAccess\.pickDirectory\(\)/);
 });
 
 /** Document IDs are opaque, every child stays inside the selected tree capability. */

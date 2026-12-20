@@ -1,11 +1,11 @@
 //! One forwarding loop for source and relay requests, independent of local execution.
 use super::CoreNodeRouter;
 use crate::RuntimePeerService::RuntimePeerService;
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkError,
     CoreLinkPushSession, CorePushRequest, CoreWatchRequest, RoutedCoreRequest,
 };
-use operit_tools::tools::DeviceTools::DEVICE_TOOL_TARGET;
+use animabot_tools::tools::DeviceTools::DEVICE_TOOL_TARGET;
 use std::{collections::BTreeSet, future::Future, sync::Arc};
 
 pub(super) enum RouteParticipant {
@@ -59,9 +59,9 @@ pub(super) fn requireRoutableTarget(target: &str) -> Result<(), CoreLinkError> {
 }
 
 /// Prevents a physical watch segment from entering a Call, snapshot or Push namespace.
-pub(super) fn requireNonStreamRoute(target: &str, kind: operit_link::RoutedCoreRequestKind) -> Result<(), CoreLinkError> {
+pub(super) fn requireNonStreamRoute(target: &str, kind: animabot_link::RoutedCoreRequestKind) -> Result<(), CoreLinkError> {
     requireRoutableTarget(target)?;
-    if matches!(kind, operit_link::RoutedCoreRequestKind::BindingWatch { .. }) {
+    if matches!(kind, animabot_link::RoutedCoreRequestKind::BindingWatch { .. }) {
         return Err(CoreLinkError::new("INVALID_ROUTE_KIND", "BindingWatch requires a live Watch"));
     }
     Ok(())

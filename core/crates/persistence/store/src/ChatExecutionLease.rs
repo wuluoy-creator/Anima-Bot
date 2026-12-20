@@ -1,5 +1,5 @@
 use crate::SqliteStore::{SqliteStore, SqliteStoreError};
-use operit_model::PluginExtensionTarget::PluginExtensionTarget;
+use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 

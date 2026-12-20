@@ -1,29 +1,29 @@
-use operit_host_api::HostResult;
+use animabot_host_api::HostResult;
 use std::sync::Arc;
 
 /// Publishes session changes while delegating terminal work to the supplied host.
 #[derive(Clone)]
 pub(crate) struct RuntimeSessionPublishingTerminalHost {
-    inner: Arc<dyn operit_host_api::TerminalHost>,
+    inner: Arc<dyn animabot_host_api::TerminalHost>,
 }
 
 impl RuntimeSessionPublishingTerminalHost {
     /// Creates a terminal host wrapper that publishes runtime session snapshots.
-    pub(crate) fn new(inner: Arc<dyn operit_host_api::TerminalHost>) -> Self {
+    pub(crate) fn new(inner: Arc<dyn animabot_host_api::TerminalHost>) -> Self {
         Self { inner }
     }
 
     /// Publishes the current terminal session snapshot through RuntimeTerminalService.
-    fn publish_sessions(&self) -> operit_host_api::HostResult<()> {
+    fn publish_sessions(&self) -> animabot_host_api::HostResult<()> {
         crate::services::publish_terminal_sessions_for_host(self.inner.as_ref())
             .map(|_| ())
-            .map_err(operit_host_api::HostError::new)
+            .map_err(animabot_host_api::HostError::new)
     }
 }
 
-impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
+impl animabot_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
     /// Publishes fresh interactive and command processes without shell bootstrap commands.
-    fn openTerminalSession(&self, request: &operit_host_api::TerminalSessionRequest) -> HostResult<operit_host_api::TerminalSessionInfo> {
+    fn openTerminalSession(&self, request: &animabot_host_api::TerminalSessionRequest) -> HostResult<animabot_host_api::TerminalSessionInfo> {
         let session = self.inner.openTerminalSession(request)?;
         if let Some(command) = &request.command {
             super::RuntimeTerminalService::register_terminal_command_output(&session.sessionId, command);
@@ -34,37 +34,37 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
     /// Forwards the platform-owned editing schema.
     fn terminalProfileSupport(
         &self,
-    ) -> operit_host_api::HostResult<Vec<operit_host_api::TerminalProfileSupport>> {
+    ) -> animabot_host_api::HostResult<Vec<animabot_host_api::TerminalProfileSupport>> {
         self.inner.terminalProfileSupport()
     }
     /// Reads the Core-local profile registry.
     fn terminalProfileSettings(
         &self,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalProfileSettings> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalProfileSettings> {
         self.inner.terminalProfileSettings()
     }
     /// Persists profiles without altering running sessions.
     fn saveTerminalProfileSettings(
         &self,
-        settings: operit_host_api::TerminalProfileSettings,
-    ) -> operit_host_api::HostResult<()> {
+        settings: animabot_host_api::TerminalProfileSettings,
+    ) -> animabot_host_api::HostResult<()> {
         self.inner.saveTerminalProfileSettings(settings)
     }
     /// Forwards exact host launch configuration without introducing another implementation.
     fn configuredTerminal(
         &self,
-        profile: &operit_host_api::TerminalProfile,
-    ) -> operit_host_api::HostResult<Arc<dyn operit_host_api::TerminalHost>> {
+        profile: &animabot_host_api::TerminalProfile,
+    ) -> animabot_host_api::HostResult<Arc<dyn animabot_host_api::TerminalHost>> {
         self.inner.configuredTerminal(profile)
     }
     /// Exposes only distribution downloads supported by the executing host.
     fn terminalDistributions(
         &self,
-    ) -> operit_host_api::HostResult<Vec<operit_host_api::TerminalDistribution>> {
+    ) -> animabot_host_api::HostResult<Vec<animabot_host_api::TerminalDistribution>> {
         self.inner.terminalDistributions()
     }
     /// Exposes managed storage from the registry's owning host.
-    fn terminalDistributionStorage(&self) -> HostResult<Option<operit_host_api::TerminalDistributionStorage>> {
+    fn terminalDistributionStorage(&self) -> HostResult<Option<animabot_host_api::TerminalDistributionStorage>> {
         self.inner.terminalDistributionStorage()
     }
     /// Preserves profile and session checks before deleting installed files.
@@ -72,7 +72,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         self.inner.removeTerminalDistribution(instanceId)
     }
     /// Resolves references through the native host rather than client path comparisons.
-    fn terminalDistributionProfileIds(&self, instanceId: &str, profiles: &[operit_host_api::TerminalProfile]) -> HostResult<Vec<String>> {
+    fn terminalDistributionProfileIds(&self, instanceId: &str, profiles: &[animabot_host_api::TerminalProfile]) -> HostResult<Vec<String>> {
         self.inner.terminalDistributionProfileIds(instanceId, profiles)
     }
     /// Clears only the download cache protected by installation locks.
@@ -93,9 +93,9 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         distributionId: &str,
         instanceId: &str,
         name: &str,
-        control: operit_host_api::HttpDownloadControl,
-        progress: operit_host_api::TerminalInstallProgressCallback,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalProfile> {
+        control: animabot_host_api::HttpDownloadControl,
+        progress: animabot_host_api::TerminalInstallProgressCallback,
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalProfile> {
         self.inner
             .installTerminalDistribution(distributionId, instanceId, name, control, progress)
     }
@@ -104,7 +104,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         &self,
         name: &str,
         profileId: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalSessionInfo> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalSessionInfo> {
         let session = self.inner.createOrGetProfileSession(name, profileId)?;
         self.publish_sessions()?;
         Ok(session)
@@ -115,7 +115,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         name: &str,
         terminal: &str,
         terminalType: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalSessionInfo> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalSessionInfo> {
         let session = self
             .inner
             .createOrGetTerminalSession(name, terminal, terminalType)?;
@@ -124,15 +124,15 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
     }
 
     /// Preserves filesystem resource mounts owned by the selected host.
-    fn mountWorkingDirectory(&self, vfsPath: &str, path: &str) -> operit_host_api::HostResult<String> {
+    fn mountWorkingDirectory(&self, vfsPath: &str, path: &str) -> animabot_host_api::HostResult<String> {
         self.inner.mountWorkingDirectory(vfsPath, path)
     }
 
     /// Preserves the selected backend's workspace bindings.
     fn resolveWorkspaceDirectory(
         &self, terminal: &str, terminalType: &str, directory: &str, primary: bool,
-        resolve: &dyn Fn(&str) -> operit_host_api::HostResult<String>,
-    ) -> operit_host_api::HostResult<String> {
+        resolve: &dyn Fn(&str) -> animabot_host_api::HostResult<String>,
+    ) -> animabot_host_api::HostResult<String> {
         self.inner.resolveWorkspaceDirectory(terminal, terminalType, directory, primary, resolve)
     }
 
@@ -142,14 +142,14 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         terminal: &str,
         terminalType: &str,
         workingDir: &str,
-        resolveHostDirectory: &dyn Fn(&str) -> operit_host_api::HostResult<String>,
-    ) -> operit_host_api::HostResult<String> {
+        resolveHostDirectory: &dyn Fn(&str) -> animabot_host_api::HostResult<String>,
+    ) -> animabot_host_api::HostResult<String> {
         self.inner
             .resolveWorkingDirectory(terminal, terminalType, workingDir, resolveHostDirectory)
     }
 
     /// Returns terminal capabilities exposed by the wrapped host.
-    fn terminalInfo(&self) -> operit_host_api::HostResult<operit_host_api::TerminalInfo> {
+    fn terminalInfo(&self) -> animabot_host_api::HostResult<animabot_host_api::TerminalInfo> {
         self.inner.terminalInfo()
     }
 
@@ -162,7 +162,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         workingDir: &str,
         rows: u16,
         cols: u16,
-    ) -> operit_host_api::HostResult<String> {
+    ) -> animabot_host_api::HostResult<String> {
         let sessionId = self.inner.startPtySession(
             sessionName,
             terminal,
@@ -177,21 +177,21 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
 
     /// Reads buffered PTY output from the wrapped host.
     /// Awaits binary output from the backend that owns this exact session.
-    fn nextPtySessionOutput<'a>(&'a self, sessionId: &'a str) -> operit_host_api::TerminalPtyOutputFuture<'a> {
+    fn nextPtySessionOutput<'a>(&'a self, sessionId: &'a str) -> animabot_host_api::TerminalPtyOutputFuture<'a> {
         Box::pin(async move {
             self.inner.nextPtySessionOutput(sessionId).await
         })
     }
 
     /// Publishes the process observer's bytes to workspace viewers before returning them unchanged.
-    fn readPtySession(&self, sessionId: &str) -> operit_host_api::HostResult<Vec<u8>> {
+    fn readPtySession(&self, sessionId: &str) -> animabot_host_api::HostResult<Vec<u8>> {
         let bytes = self.inner.readPtySession(sessionId)?;
         super::RuntimeTerminalService::publish_terminal_command_output(sessionId, &bytes);
         Ok(bytes)
     }
 
     /// Writes bytes to a PTY session on the wrapped host.
-    fn writePtySession(&self, sessionId: &str, data: &[u8]) -> operit_host_api::HostResult<usize> {
+    fn writePtySession(&self, sessionId: &str, data: &[u8]) -> animabot_host_api::HostResult<usize> {
         self.inner.writePtySession(sessionId, data)
     }
 
@@ -201,12 +201,12 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         sessionId: &str,
         rows: u16,
         cols: u16,
-    ) -> operit_host_api::HostResult<()> {
+    ) -> animabot_host_api::HostResult<()> {
         self.inner.resizePtySession(sessionId, rows, cols)
     }
 
     /// Publishes observed process exits even when a command has no workspace output subscriber.
-    fn pollPtyExitCode(&self, sessionId: &str) -> operit_host_api::HostResult<Option<i32>> {
+    fn pollPtyExitCode(&self, sessionId: &str) -> animabot_host_api::HostResult<Option<i32>> {
         let exitCode = self.inner.pollPtyExitCode(sessionId)?;
         if exitCode.is_some() {
             self.publish_sessions()?;
@@ -215,7 +215,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
     }
 
     /// Closes a PTY session and publishes the updated session list.
-    fn closePtySession(&self, sessionId: &str) -> operit_host_api::HostResult<()> {
+    fn closePtySession(&self, sessionId: &str) -> animabot_host_api::HostResult<()> {
         self.inner.closePtySession(sessionId)?;
         super::RuntimeTerminalService::close_terminal_pty_output_stream(sessionId);
         self.publish_sessions()
@@ -224,7 +224,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
     /// Lists terminal sessions from the wrapped host.
     fn listSessions(
         &self,
-    ) -> operit_host_api::HostResult<Vec<operit_host_api::TerminalSessionListEntry>> {
+    ) -> animabot_host_api::HostResult<Vec<animabot_host_api::TerminalSessionListEntry>> {
         self.inner.listSessions()
     }
 
@@ -232,7 +232,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
     fn createOrGetSession(
         &self,
         sessionName: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalSessionInfo> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalSessionInfo> {
         let session = self.inner.createOrGetSession(sessionName)?;
         self.publish_sessions()?;
         Ok(session)
@@ -243,7 +243,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         &self,
         sessionName: &str,
         terminalType: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalSessionInfo> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalSessionInfo> {
         let session = self
             .inner
             .createOrGetTypedSession(sessionName, terminalType)?;
@@ -257,7 +257,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         sessionId: &str,
         command: &str,
         timeoutMs: u64,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalCommandOutput> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalCommandOutput> {
         self.inner.executeInSession(sessionId, command, timeoutMs)
     }
 
@@ -268,7 +268,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         command: &str,
         timeoutMs: u64,
         onOutput: &mut dyn FnMut(&[u8]) -> HostResult<()>,
-    ) -> HostResult<operit_host_api::TerminalCommandOutput> {
+    ) -> HostResult<animabot_host_api::TerminalCommandOutput> {
         self.inner
             .executeInSessionStreaming(sessionId, command, timeoutMs, onOutput)
     }
@@ -279,19 +279,19 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         sessionId: String,
         command: String,
         timeoutMs: u64,
-    ) -> HostResult<Box<dyn operit_host_api::TerminalCommand::TerminalCommandExecution>> {
+    ) -> HostResult<Box<dyn animabot_host_api::TerminalCommand::TerminalCommandExecution>> {
         self.inner.clone().beginInSessionStreaming(sessionId, command, timeoutMs)
     }
 
     /// Retains the concrete Host's scheduling model and publishes command lifecycle changes.
     fn scheduleInSessionStreaming(
         self: Arc<Self>,
-        scheduler: Arc<dyn operit_host_api::HostRuntimeTaskSchedulerHost>,
+        scheduler: Arc<dyn animabot_host_api::HostRuntimeTaskSchedulerHost>,
         sessionId: String,
         command: String,
         timeoutMs: u64,
-        mut onOutput: operit_host_api::TerminalOutputCallback,
-        onComplete: operit_host_api::TerminalCompletionCallback,
+        mut onOutput: animabot_host_api::TerminalOutputCallback,
+        onComplete: animabot_host_api::TerminalCompletionCallback,
     ) -> HostResult<()> {
         let publisher = self.clone();
         let outputScheduler = scheduler.clone();
@@ -307,7 +307,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
                     let publisher = publisher.clone();
                     outputScheduler.scheduleHostRuntimeTask("terminal-session-started", Box::new(move || {
                         if let Err(error) = publisher.publish_sessions() {
-                            operit_host_api::logHostError("terminal-session-started", &error.message);
+                            animabot_host_api::logHostError("terminal-session-started", &error.message);
                         }
                     }))?;
                     started = true;
@@ -340,7 +340,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         command: &str,
         executorKey: &str,
         timeoutMs: u64,
-    ) -> operit_host_api::HostResult<operit_host_api::HiddenTerminalCommandOutput> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::HiddenTerminalCommandOutput> {
         self.inner
             .executeHiddenCommand(command, executorKey, timeoutMs)
     }
@@ -351,7 +351,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         sessionId: &str,
         input: Option<&str>,
         control: Option<&str>,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalInputOutput> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalInputOutput> {
         self.inner.inputInSession(sessionId, input, control)
     }
 
@@ -359,7 +359,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
     fn closeSession(
         &self,
         sessionId: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalCloseOutput> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalCloseOutput> {
         let output = self.inner.closeSession(sessionId)?;
         if output.success { super::RuntimeTerminalService::close_terminal_pty_output_stream(sessionId); }
         self.publish_sessions()?;
@@ -371,7 +371,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
         &self,
         sessionId: &str,
         sessionName: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalCloseOutput> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalCloseOutput> {
         let output = self.inner.closeSessionIfIdle(sessionId, sessionName)?;
         if output.success { super::RuntimeTerminalService::close_terminal_pty_output_stream(sessionId); }
         self.publish_sessions()?;
@@ -382,7 +382,7 @@ impl operit_host_api::TerminalHost for RuntimeSessionPublishingTerminalHost {
     fn getSessionScreen(
         &self,
         sessionId: &str,
-    ) -> operit_host_api::HostResult<operit_host_api::TerminalScreenOutput> {
+    ) -> animabot_host_api::HostResult<animabot_host_api::TerminalScreenOutput> {
         self.inner.getSessionScreen(sessionId)
     }
 }

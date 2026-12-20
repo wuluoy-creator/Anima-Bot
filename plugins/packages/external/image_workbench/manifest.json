@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.image_workbench",
+  "toolpkg_id": "com.animabot.image_workbench",
   "version": "1.1.0",
   "api_version": "2.0.0",
   "main": "dist/main.js",
@@ -28,6 +28,6 @@
     }
   ],
   "author": [
-    "Operit"
+    "Anima-Bot"
   ]
 }

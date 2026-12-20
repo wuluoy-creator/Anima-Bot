@@ -8,7 +8,7 @@ import struct
 import zipfile
 import zlib
 
-MAGIC = b"O2APK1\0\0"
+MAGIC = b"ABAPK1\0\0"
 BUFFER = 1024 * 1024
 LIMIT = 16 * 1024 ** 3
 
@@ -16,8 +16,8 @@ LIMIT = 16 * 1024 ** 3
 # Check actual raw DEFLATE bytes, since API-compatible encoders can produce different signed APKs.
 def verify_encoder() -> None:
     encoder = zlib.compressobj(6, zlib.DEFLATED, -15)
-    stream = encoder.compress(b"Operit2 APK DEFLATE compatibility\n" * 4096) + encoder.flush()
-    if hashlib.sha256(stream).hexdigest() != "82758bb7d99837bd3b59db40810764f7f4559f7443e1928852f92071e50db342":
+    stream = encoder.compress(b"Android APK DEFLATE compatibility\n" * 4096) + encoder.flush()
+    if hashlib.sha256(stream).hexdigest() != "2adb5c68f2ab24bb1b6983c4a84ca5663b31fe36fd2230bb58cbcc5cd929b7b6":
         raise RuntimeError(
             f"Incompatible APK patch encoder: Python zlib {zlib.ZLIB_RUNTIME_VERSION} does not "
             "match Android's standard zlib level 6. Run 'uv venv --managed-python --python "

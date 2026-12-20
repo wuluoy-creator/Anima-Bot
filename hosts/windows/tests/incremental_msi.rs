@@ -1,12 +1,12 @@
 //! Python publisher → shared Rust decoder → Windows CAB codec interoperability.
 use base64::Engine;
-use operit_host_api::{
+use animabot_host_api::{
     HostManager::HostManager, HttpDownloadControl, RuntimeStorageHost,
 };
-use operit_host_windows_native::{
+use animabot_host_windows_native::{
     WindowsFileSystemHost, WindowsRuntimeStorageHost, WindowsSystemOperationHost,
 };
-use operit_util::IncrementalUpdate::{applyPatch, hashSource, UpdateManifest};
+use animabot_util::IncrementalUpdate::{applyPatch, hashSource, UpdateManifest};
 use std::sync::Arc;
 
 /// Runs the production decoder with native VFS capabilities and verifies scratch cleanup.
@@ -17,7 +17,7 @@ fn reconstruct(
     control: &HttpDownloadControl,
 ) -> Result<(), String> {
     let root = tempfile::Builder::new()
-        .prefix("operit 更新 ' & ")
+        .prefix("animabot 更新 ' & ")
         .tempdir()
         .unwrap();
     let storage = Arc::new(WindowsRuntimeStorageHost::new(
@@ -37,10 +37,10 @@ fn reconstruct(
         .unwrap();
     let vfs = context.vfs().unwrap();
     let base = vfs
-        .file("/operitapp/data/temp/application_updates/test/base.msi")
+        .file("/animabot/data/temp/application_updates/test/base.msi")
         .unwrap();
     let patch = vfs
-        .file("/operitapp/data/temp/application_updates/test/patch.gz")
+        .file("/animabot/data/temp/application_updates/test/patch.gz")
         .unwrap();
     let destination = format!("{directory}/result.msi");
     let result = applyPatch(
@@ -69,7 +69,7 @@ fn reconstruct(
     );
     if result.is_ok() {
         let output = vfs
-            .file("/operitapp/data/temp/application_updates/test/result.msi")
+            .file("/animabot/data/temp/application_updates/test/result.msi")
             .unwrap();
         assert_eq!(
             hashSource(&output, control).unwrap(),
@@ -125,7 +125,7 @@ fn preview_36_to_37_real_msi_round_trip() {
     )
     .unwrap();
     let base =
-        std::fs::read(root.join("dist/operit2-app-windows-x86_64-2.0.0-preview.36.msi")).unwrap();
+        std::fs::read(root.join("dist/animabot-app-windows-x86_64-2.0.0-preview.36.msi")).unwrap();
     let patch = std::fs::read(root.join("work/archive-benchmark/msi-archive.patch.gz")).unwrap();
     reconstruct(&base, &patch, &manifest, &HttpDownloadControl::new()).unwrap();
 }

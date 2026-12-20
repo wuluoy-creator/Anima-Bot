@@ -29,7 +29,7 @@ let androidUtilsShellSequence = 0;
 /** Runs Android commands in an owned system-shell session using the Host's privilege policy. */
 async function executeShell(command, timeout = 15000) {
     // hiddenExec selects proot/bash on Android; the v1 terminal facade also selects Linux.
-    const terminal = __operitCanonicalTools.System.terminal;
+    const terminal = __animabotCanonicalTools.System.terminal;
     const session = await terminal.create('android_utils_' + androidUtilsShellScope + '_' + (++androidUtilsShellSequence), 'shell');
     let failed = false;
     try {
@@ -732,10 +732,10 @@ if (typeof module !== 'undefined' && module.exports) {
 } 
     */
 
-__operitExpose('Android', Android);
-__operitExpose('PackageManager', PackageManager);
-__operitExpose('ContentProvider', ContentProvider);
-__operitExpose('SystemManager', SystemManager);
-__operitExpose('DeviceController', DeviceController);
+__animabotExpose('Android', Android);
+__animabotExpose('PackageManager', PackageManager);
+__animabotExpose('ContentProvider', ContentProvider);
+__animabotExpose('SystemManager', SystemManager);
+__animabotExpose('DeviceController', DeviceController);
 
 

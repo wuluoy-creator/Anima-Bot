@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/ui/features/chat/tts/TtsPlaybackController.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/features/chat/tts/TtsPlaybackController.dart';
 
 /// Verifies persisted message voice lookup without any current-binding or name resolution.
 void main() {
@@ -444,7 +444,7 @@ _MessageVoiceBridge _bridge({
 );
 
 /// Encodes authoritative historical profile and TTS responses through real proxy codecs.
-class _MessageVoiceBridge extends OperitRuntimeBridge {
+class _MessageVoiceBridge extends AnimaBotRuntimeBridge {
   /// Requires a known playback backend and persisted message/variant map.
   _MessageVoiceBridge({required this.providerType, required this.profiles});
 
@@ -541,10 +541,10 @@ class _MessageVoiceBridge extends OperitRuntimeBridge {
 }
 
 /// Provides a complete actual voice configuration for the exact saved or preview ID.
-core.CoreOperitModelTtsConfigTtsConfig _config(
+core.CoreAnimabotModelTtsConfigTtsConfig _config(
   String id,
   String providerType,
-) => core.CoreOperitModelTtsConfigTtsConfig(
+) => core.CoreAnimabotModelTtsConfigTtsConfig(
   id: id,
   name: 'Voice $id',
   providerType: providerType,

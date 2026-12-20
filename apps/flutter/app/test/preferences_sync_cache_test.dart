@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/data/preferences/VoiceInputPreferences.dart';
-import 'package:operit2/ui/common/layout/ApplicationZoomPreferences.dart';
-import 'package:operit2/ui/main/layout/SidebarDockController.dart';
-import 'package:operit2/ui/main/layout/SidebarDockPreferences.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/data/preferences/VoiceInputPreferences.dart';
+import 'package:animabot/ui/common/layout/ApplicationZoomPreferences.dart';
+import 'package:animabot/ui/main/layout/SidebarDockController.dart';
+import 'package:animabot/ui/main/layout/SidebarDockPreferences.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/preferences_bridge.dart';
 
@@ -264,7 +264,7 @@ void main() {
       final clients = GeneratedCoreProxyClients(bridge);
       final savedModes = <ThemeMode>[];
       var changes = 0;
-      final controller = OperitThemeController(
+      final controller = AnimaBotThemeController(
         preferencesManager: UserPreferencesManager(clients: clients),
         onChanged: () => changes++,
         saveStartupThemeMode: (mode) async => savedModes.add(mode),
@@ -310,7 +310,7 @@ void main() {
     () async {
       final bridge = PreferenceBridge();
       final clients = GeneratedCoreProxyClients(bridge);
-      final controller = OperitThemeController(
+      final controller = AnimaBotThemeController(
         preferencesManager: UserPreferencesManager(clients: clients),
         onChanged: () {},
         saveStartupThemeMode: (_) async {},
@@ -344,7 +344,7 @@ void main() {
       final clients = GeneratedCoreProxyClients(bridge);
       final releasePreferenceRead = Completer<void>();
       bridge.nextPreferenceRead = releasePreferenceRead.future;
-      final controller = OperitThemeController(
+      final controller = AnimaBotThemeController(
         preferencesManager: UserPreferencesManager(clients: clients),
         onChanged: () {},
         saveStartupThemeMode: (_) async {},
@@ -404,7 +404,7 @@ void main() {
     () async {
       final bridge = PreferenceBridge();
       final clients = GeneratedCoreProxyClients(bridge);
-      final controller = OperitThemeController(
+      final controller = AnimaBotThemeController(
         preferencesManager: UserPreferencesManager(clients: clients),
         onChanged: () {},
         saveStartupThemeMode: (_) async {},
@@ -454,7 +454,7 @@ void main() {
         'character_theme_retired_theme_mode': 'dark',
         'character_group_theme_retired_font_scale': '2.0',
       });
-      final controller = OperitThemeController(
+      final controller = AnimaBotThemeController(
         preferencesManager: UserPreferencesManager(
           clients: GeneratedCoreProxyClients(bridge),
         ),
@@ -488,7 +488,7 @@ void main() {
       });
       final savedModes = <ThemeMode>[];
       var changes = 0;
-      final controller = OperitThemeController(
+      final controller = AnimaBotThemeController(
         preferencesManager: UserPreferencesManager(
           clients: GeneratedCoreProxyClients(bridge),
         ),

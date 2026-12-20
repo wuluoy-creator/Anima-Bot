@@ -5,7 +5,7 @@ uses ToolPkg API `2.0.0` and declares no package dependencies in `manifest.json`
 
 Injected items cover time, battery, weather, location, the current screen app,
 recent app usage, screen text, and notifications. Character memory recall is a
-built-in capability of `com.operit.character_cards` through its own prompt
+built-in capability of `com.animabot.character_cards` through its own prompt
 finalize hook; this package no longer performs any memory query.
 
 Prompt hooks run at `before_process` when injected content persists with the

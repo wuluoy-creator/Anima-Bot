@@ -10,7 +10,7 @@ Declare the client path relative to the manifest:
 
 ```json
 {
-  "toolpkg_id": "com.operit.example",
+  "toolpkg_id": "com.animabot.example",
   "api_version": "2.0.0",
   "version": "1.0.0",
   "main": "dist/main.js",
@@ -46,7 +46,7 @@ export interface EchoRequest { text: string }
 
 /** Calls the provider's explicitly published echo method. */
 export function echo(request: EchoRequest): Promise<string> {
-    return ToolPkg.callDependency<EchoRequest, string>("com.operit.example", "echo", request);
+    return ToolPkg.callDependency<EchoRequest, string>("com.animabot.example", "echo", request);
 }
 ```
 
@@ -62,7 +62,7 @@ Declare the runtime prerequisite:
 ```json
 {
   "requires": [
-    { "id": "com.operit.example", "min_version": "1.0.0" }
+    { "id": "com.animabot.example", "min_version": "1.0.0" }
   ]
 }
 ```
@@ -96,7 +96,7 @@ A provider's `public_api` file remains handwritten and owned by that provider.
 
 ## Workflow and v1
 
-`com.operit.workflow` declares `public_api: "src/api.ts"`. Copy that file and use:
+`com.animabot.workflow` declares `public_api: "src/api.ts"`. Copy that file and use:
 
 ```ts
 import { workflow } from "./dependencies/workflow/api";
@@ -110,7 +110,7 @@ The client also offers `enable` and `disable` helpers. The same provider serves
 route through tool metadata and `toolCall`.
 
 For `api_version: "1.0.0"` and `"1.0.1"`, the loader automatically includes
-`com.operit.workflow >= 0.2.0` in the effective runtime prerequisites. Legacy
+`com.animabot.workflow >= 0.2.0` in the effective runtime prerequisites. Legacy
 archives do not need a new `requires` entry, and their manifest bytes are not
 rewritten. Existing stronger minimums and compatible maximums are retained;
 conflicting version bounds fail explicitly. This is a fixed v1 contract rule,

@@ -13,8 +13,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
   floating_windows
   fvp
   geolocator_windows
-  operit_keep_alive
-  operit_system_fonts
+  animabot_keep_alive
+  animabot_system_fonts
   printing
   record_windows
   share_plus

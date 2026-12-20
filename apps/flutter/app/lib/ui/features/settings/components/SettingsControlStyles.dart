@@ -1,9 +1,9 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 abstract final class SettingsControlStyles {
   static const Size activePillSize = Size(78, 28);
@@ -13,7 +13,7 @@ abstract final class SettingsControlStyles {
   static TextStyle sectionTitleTextStyle(BuildContext context) {
     return Theme.of(
       context,
-    ).textTheme.titleMedium!.copyWith(fontWeight: OperitFontWeight.bold);
+    ).textTheme.titleMedium!.copyWith(fontWeight: AnimaBotFontWeight.bold);
   }
 
   static ButtonStyle sectionTextButton() {
@@ -47,7 +47,7 @@ abstract final class SettingsControlStyles {
   static TextStyle activeTextStyle(BuildContext context) {
     return Theme.of(
       context,
-    ).textTheme.labelSmall!.copyWith(fontWeight: OperitFontWeight.bold);
+    ).textTheme.labelSmall!.copyWith(fontWeight: AnimaBotFontWeight.bold);
   }
 
   static ButtonStyle entityIconButton() {
@@ -105,7 +105,7 @@ class SettingsActivePill extends StatelessWidget {
               label,
               style: SettingsControlStyles.activeTextStyle(context).copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
                 fontSize: 11,
               ),
               maxLines: 1,
@@ -156,7 +156,7 @@ class SettingsSetActiveButton extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: SettingsControlStyles.activeTextStyle(
             context,
-          ).copyWith(fontWeight: OperitFontWeight.medium, fontSize: 11),
+          ).copyWith(fontWeight: AnimaBotFontWeight.medium, fontSize: 11),
         ),
       ),
     );
@@ -274,7 +274,7 @@ class SettingsSectionAddButton extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurface,
                     fontSize: 11,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ],
@@ -304,7 +304,7 @@ class SettingsInfoBadge extends StatelessWidget {
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: colorScheme.onSurfaceVariant,
-          fontWeight: OperitFontWeight.bold,
+          fontWeight: AnimaBotFontWeight.bold,
         ),
       ),
     );
@@ -353,7 +353,7 @@ class SettingsSwitchRow extends StatelessWidget {
                     title,
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...<Widget>[
@@ -431,7 +431,7 @@ class SettingsSliderRow extends StatelessWidget {
                   label,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                     fontSize: compact ? 13 : 14,
                   ),
                 ),
@@ -531,8 +531,8 @@ class SettingsToggleChip extends StatelessWidget {
                             : colorScheme.onPrimaryContainer)
                       : colorScheme.onSurfaceVariant,
                   fontWeight: selected
-                      ? OperitFontWeight.bold
-                      : OperitFontWeight.medium,
+                      ? AnimaBotFontWeight.bold
+                      : AnimaBotFontWeight.medium,
                   fontSize: 12,
                 ),
               ),
@@ -591,7 +591,7 @@ class SettingsSegmentedSelector<T> extends StatelessWidget {
           width: 0.8,
         ),
         textStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontWeight: OperitFontWeight.bold,
+          fontWeight: AnimaBotFontWeight.bold,
           fontSize: 12.5,
         ),
       ),

@@ -1,4 +1,4 @@
-use operit_util::stream::Stream::Stream;
+use animabot_util::stream::Stream::Stream;
 use std::collections::{BTreeMap, HashMap};
 
 use serde_json::json;
@@ -9,15 +9,15 @@ use super::{
 use crate::chat::llmprovider::AIService::SendMessageRequest;
 use crate::chat::llmprovider::MediaLinkBuilder::MediaLinkBuilder;
 use crate::chat::llmprovider::ThinkingDialect::RequestThinking;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_util::ChatMarkupRegex::ChatMarkupRegex;
-use operit_util::ImagePoolManager::ImagePoolManager;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_util::ChatMarkupRegex::ChatMarkupRegex;
+use animabot_util::ImagePoolManager::ImagePoolManager;
 
 /// Sends argument fragments as deltas without repeatedly publishing the growing parameter body.
 #[test]
 fn native_argument_stream_publishes_only_new_fragments() {
-    use operit_model::AiResponseStream::AiResponseEvent;
-    use operit_model::MessagePart::MessagePartKind;
+    use animabot_model::AiResponseStream::AiResponseEvent;
+    use animabot_model::MessagePart::MessagePartKind;
     let provider = testProvider();
     let mut state = streamingState();
     let fragments = ["{\"content\":\"", "中", "🌟", "text", "\"}"];
@@ -41,7 +41,7 @@ fn native_argument_stream_publishes_only_new_fragments() {
 /// Missing names, partial names and every JSON prefix stay persistable without executable calls.
 #[test]
 fn interrupted_native_calls_are_published_before_their_fields_are_complete() {
-    use operit_model::AiResponseStream::{AiResponseEvent, AiResponseState};
+    use animabot_model::AiResponseStream::{AiResponseEvent, AiResponseState};
     let provider = testProvider();
     let raw = "{\"content\":\"中文🌙unfinished";
     for (end, _) in raw.char_indices() {
@@ -195,8 +195,8 @@ fn retry_usage_preserves_reports_without_double_counting_cumulative_frames() {
     assert_eq!(report.attemptCount, Some(2));
     assert_eq!(report.unreportedAttemptCount, Some(0));
     assert_eq!(provider.output_token_count(), 25);
-    let pricing = operit_model::ModelConfigData::ModelPricing::token(
-        2.0, Some(1.0), 4.0, operit_model::ModelConfigData::PricingCurrency::USD,
+    let pricing = animabot_model::ModelConfigData::ModelPricing::token(
+        2.0, Some(1.0), 4.0, animabot_model::ModelConfigData::PricingCurrency::USD,
     );
     assert!((report.estimated_cost(&pricing).unwrap() - 0.00069).abs() < 1e-12);
     provider.reset_token_counts();
@@ -284,7 +284,7 @@ fn nativeToolCallsPreserveAccompanyingAssistantContent() {
             None,
         )
         .expect("content delta must be accepted");
-    assert_eq!(state.chunks, vec![operit_model::AiResponseStream::AiResponseEvent::text(assistantContent)]);
+    assert_eq!(state.chunks, vec![animabot_model::AiResponseStream::AiResponseEvent::text(assistantContent)]);
 
     provider
         .processResponseChunk(
@@ -310,7 +310,7 @@ fn nativeToolCallsPreserveAccompanyingAssistantContent() {
         .expect("native tool call must be accepted");
 
     let parts = crate::chat::llmprovider::ProviderResponse::response_parts(state.chunks);
-    let calls: Vec<_> = parts.iter().filter(|part| part.kind == operit_model::MessagePart::MessagePartKind::ToolCall).collect();
+    let calls: Vec<_> = parts.iter().filter(|part| part.kind == animabot_model::MessagePart::MessagePartKind::ToolCall).collect();
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].toolName.as_deref(), Some("package_proxy"));
     assert_eq!(parts[0].content, assistantContent);
@@ -336,7 +336,7 @@ fn textResponseEmitsContentDeltasImmediately() {
         .expect("content delta must be accepted");
     assert_eq!(
         state.chunks,
-        vec![operit_model::AiResponseStream::AiResponseEvent::text("\"quoted\" & <literal> response")]
+        vec![animabot_model::AiResponseStream::AiResponseEvent::text("\"quoted\" & <literal> response")]
     );
 }
 
@@ -426,7 +426,7 @@ fn responsesStreamCompletesAndDeduplicatesWebSearch() {
     assert!(state.streamCompletionConfirmed);
     assert!(state.streamEndReceived);
     let parts = crate::chat::llmprovider::ProviderResponse::response_parts(state.chunks);
-    assert_eq!(parts.iter().filter(|part| part.kind == operit_model::MessagePart::MessagePartKind::Status).count(), 1);
+    assert_eq!(parts.iter().filter(|part| part.kind == animabot_model::MessagePart::MessagePartKind::Status).count(), 1);
     assert_eq!(parts.iter().filter(|part| !part.providerData.responsesOutputItems.is_empty()).count(), 1);
 }
 
@@ -491,21 +491,21 @@ async fn terminal_request_failure_reaches_the_response_consumer() {
     use crate::chat::llmprovider::AIService::{
         ensure_response_completed, AiServiceError, SharedAiResponseStream,
     };
-    use operit_util::stream::HotStream::mutable_shared_stream;
-    use operit_util::stream::RevisableTextStream::{
+    use animabot_util::stream::HotStream::mutable_shared_stream;
+    use animabot_util::stream::RevisableTextStream::{
         ResponseStreamItem, RevisableTextStream, RevisableTextStreamLike,
     };
 
     let output = SharedAiResponseStream::new();
-    let mut response: Box<dyn operit_model::AiResponseStream::AiResponseStream> = Box::new(output.clone());
-    output.emit(operit_model::AiResponseStream::AiResponseEvent::text("unfinished answer"));
+    let mut response: Box<dyn animabot_model::AiResponseStream::AiResponseStream> = Box::new(output.clone());
+    output.emit(animabot_model::AiResponseStream::AiResponseEvent::text("unfinished answer"));
     let error = AiServiceError::ConnectionFailed("transport closed".to_string());
     super::finish_response_stream(&output, Err(error.clone()));
     let mut items = Vec::new();
     response.collect(&mut |item| items.push(item)).await;
     assert_eq!(
         items,
-        vec![operit_model::AiResponseStream::AiResponseEvent::text("unfinished answer")]
+        vec![animabot_model::AiResponseStream::AiResponseEvent::text("unfinished answer")]
     );
     assert_eq!(
         ensure_response_completed(response.as_ref()),
@@ -519,8 +519,8 @@ async fn cancelled_and_successful_requests_do_not_report_terminal_failure() {
     use crate::chat::llmprovider::AIService::{
         ensure_response_completed, AiServiceError, SharedAiResponseStream,
     };
-    use operit_util::stream::HotStream::mutable_shared_stream;
-    use operit_util::stream::RevisableTextStream::RevisableTextStream;
+    use animabot_util::stream::HotStream::mutable_shared_stream;
+    use animabot_util::stream::RevisableTextStream::RevisableTextStream;
 
     for result in [Ok(()), Err(AiServiceError::RequestCancelled)] {
         let expected = result.as_ref().err().map(|error| AiServiceError::RequestFailed(error.to_string()));
@@ -536,8 +536,8 @@ async fn cancelled_and_successful_requests_do_not_report_terminal_failure() {
 async fn estimates_follow_chat_reasoning_and_model_content() {
     use crate::chat::llmprovider::AIService::AIService;
     use crate::chat::llmprovider::ProviderMediaTestSupport::send_request;
-    use operit_model::MessagePart::MessagePart;
-    use operit_util::ChatUtils::ChatUtils;
+    use animabot_model::MessagePart::MessagePart;
+    use animabot_util::ChatUtils::ChatUtils;
 
     let mut provider = testProvider();
     let mut prose = MessagePart::markdown("private".repeat(200), 1, "answer".into());
@@ -548,7 +548,7 @@ async fn estimates_follow_chat_reasoning_and_model_content() {
     for preserve in [false, true] {
         provider.preserve_reasoning_content = preserve;
         let body = provider.create_request_body(&request).unwrap();
-        assert!(body["messages"][0].get("operit_provider_data").is_none());
+        assert!(body["messages"][0].get("animabot_provider_data").is_none());
         let text = if preserve { "reasoninganswer" } else { "answer" };
         let estimate = provider.calculate_input_tokens(&request.chat_history, &[]).await.unwrap();
         assert_eq!(estimate, ChatUtils::estimate_token_count(text));

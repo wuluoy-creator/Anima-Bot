@@ -1,6 +1,6 @@
 import type { ComposeDslContext, ComposeNode } from "../../../../types/v200/compose-dsl";
 
-export const PACKAGE = "com.operit.deepseek_dafeiyu";
+export const PACKAGE = "com.animabot.deepseek_dafeiyu";
 export const PET_ROUTE = `toolpkg:${PACKAGE}:ui:pet`;
 export const SETTINGS_ROUTE = `toolpkg:${PACKAGE}:ui:settings`;
 const WINDOW = "dafeiyu";
@@ -164,7 +164,7 @@ export function settingsPage(ctx: ComposeDslContext): ComposeNode {
   async function describe(): Promise<void> {
     const caps = await ToolPkg.ui.floatingWindows.capabilities();
     setScope(caps.scope === "system" ? "系统悬浮 · 可显示在其他应用上方" :
-      caps.scope === "application" ? "应用内悬浮 · 离开 Operit 后不显示" : "当前宿主不可用");
+      caps.scope === "application" ? "应用内悬浮 · 离开 Anima-Bot 后不显示" : "当前宿主不可用");
     setStatus(caps.permissionGranted ? "已就绪。打开大肥鱼，拖动它试试看。" : "需要系统悬浮窗权限，请授权后返回。");
   }
   async function action(work: () => Promise<unknown>, success: string): Promise<void> {

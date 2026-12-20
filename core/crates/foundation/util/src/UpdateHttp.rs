@@ -1,5 +1,5 @@
 //! Async update requests over the Host's existing ordered HTTP callbacks.
-use operit_host_api::{HttpDownloadControl, HttpHost, HttpRequestData, HttpResponseHead};
+use animabot_host_api::{HttpDownloadControl, HttpHost, HttpRequestData, HttpResponseHead};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use tokio::sync::oneshot;

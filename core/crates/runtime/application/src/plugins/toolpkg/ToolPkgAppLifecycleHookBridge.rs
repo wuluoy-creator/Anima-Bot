@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgAppLifecycleHookRegistration;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgAppLifecycleHookRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 use serde_json::Value;
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
@@ -243,7 +243,7 @@ fn runAppLifecycleHook(
     let hook = hook.to_owned();
     let eventName = eventName.to_owned();
     super::ToolPkgHookBridgeSupport::scheduleToolPkgNotification(
-        "operit-toolpkg-notification",
+        "animabot-toolpkg-notification",
         move || {
             Box::pin(async move {
                 let runtime = &runtime;
@@ -259,7 +259,7 @@ fn runAppLifecycleHook(
                         ("hookId", hook.hookId.clone()),
                         ("function", hook.functionName.clone()),
                     ],
-                    operit_util::AppLogger::VERBOSE_LEVEL_3,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_3,
                 );
                 match manager
                     .runToolPkgMainHook(
@@ -284,7 +284,7 @@ fn runAppLifecycleHook(
                             ("package", hook.containerPackageName.clone()),
                             ("hookId", hook.hookId.clone()),
                         ],
-                        operit_util::AppLogger::VERBOSE_LEVEL_3,
+                        animabot_util::AppLogger::VERBOSE_LEVEL_3,
                     ),
                     Err(error) => ChainLogger::error(
                         PLUGIN_CHAIN,

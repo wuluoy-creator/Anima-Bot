@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::{ChatEntity::ChatEntity, ChatMessage::ChatMessage};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::{ChatEntity::ChatEntity, ChatMessage::ChatMessage};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 #[path = "support/summary_http.rs"]
 mod summary_http;
@@ -17,15 +17,15 @@ mod summary_http;
 fn summary_memory_edits_are_persisted() {
     std::thread::Builder::new().stack_size(16 * 1024 * 1024).spawn(|| {
         tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
-            let root = std::env::temp_dir().join(format!("operit-summary-edit-{}", uuid::Uuid::new_v4()));
+            let root = std::env::temp_dir().join(format!("animabot-summary-edit-{}", uuid::Uuid::new_v4()));
             let storage = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
             let mut host = HostManager::withFileSystemHost(Arc::new(PosixFileSystemHost::new()))
                 .withRuntimeStorageHost(storage.clone());
             host.runtimeSqliteHost = Some(storage.clone());
             host.httpHost = Some(Arc::new(summary_http::SummaryHttpHost::default()));
-            host.hostJavaScriptRuntimeHost = Some(Arc::new(operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
-            host.hostRuntimeTaskSchedulerHost = Some(Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
-            let app = OperitApplication::newWithContext(host);
+            host.hostJavaScriptRuntimeHost = Some(Arc::new(animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
+            host.hostRuntimeTaskSchedulerHost = Some(Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+            let app = AnimaBotApplication::newWithContext(host);
             let database = AppDatabase::getDatabaseWithStorage(storage, RuntimeStorePaths::default()).unwrap();
             database.chatDao().insertChat(ChatEntity::new("chat".into(), "Summary editing".into(), 1)).unwrap();
             let mut holder = app.chatRuntimeHolder.lock().await;
@@ -49,7 +49,7 @@ fn summary_memory_edits_are_persisted() {
                 .chatMessagesSnapshotForChat("chat".into());
             assert_eq!(snapshot.len(), 1);
             let mut expected = summary;
-            expected.parts = vec![operit_model::MessagePart::MessagePart::markdown(
+            expected.parts = vec![animabot_model::MessagePart::MessagePart::markdown(
                 "part-0".into(),
                 0,
                 edited.into(),

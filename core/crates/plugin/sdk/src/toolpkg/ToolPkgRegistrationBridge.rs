@@ -7,13 +7,13 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
         "false"
     };
     r#"
-    __OPERIT_TOOLPKG_MODULE_EXPORTS__
-    __OPERIT_TOOLPKG_WASM_API__
+    __ANIMABOT_TOOLPKG_MODULE_EXPORTS__
+    __ANIMABOT_TOOLPKG_WASM_API__
     (function() {
         var root = typeof globalThis !== 'undefined'
             ? globalThis
             : (typeof window !== 'undefined' ? window : this);
-        var registrationOnly = __OPERIT_TOOLPKG_REGISTRATION_ONLY__;
+        var registrationOnly = __ANIMABOT_TOOLPKG_REGISTRATION_ONLY__;
         var moduleRefFunctionCounter = 0;
         var capture = {
             marketOrigin: null,
@@ -51,7 +51,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             aiProviders: [],
             manifestExtensions: []
         };
-        root.__operitToolPkgRegistrationCapture = capture;
+        root.__animabotToolPkgRegistrationCapture = capture;
 
         function installGlobal(name, value) {
             var key = String(name || '').trim();
@@ -158,8 +158,8 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
         }
 
         function getActiveExports() {
-            return typeof root.__operitGetActiveModuleExports === 'function'
-                ? root.__operitGetActiveModuleExports()
+            return typeof root.__animabotGetActiveModuleExports === 'function'
+                ? root.__animabotGetActiveModuleExports()
                 : null;
         }
 
@@ -167,7 +167,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             moduleRefFunctionCounter += 1;
             var rawId = String((definition && definition.id) || 'hook');
             var safeId = rawId.replace(/[^a-zA-Z0-9_$]/g, '_') || 'hook';
-            return '__operit_module_ref_hook_' + safeId + '_' + moduleRefFunctionCounter;
+            return '__animabot_module_ref_hook_' + safeId + '_' + moduleRefFunctionCounter;
         }
 
         function activeModulePath() {
@@ -175,8 +175,8 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             if (!exportsRef || (typeof exportsRef !== 'object' && typeof exportsRef !== 'function')) {
                 return '';
             }
-            return typeof exportsRef.__operit_toolpkg_module_path === 'string'
-                ? exportsRef.__operit_toolpkg_module_path.trim().replace(/\\/g, '/')
+            return typeof exportsRef.__animabot_toolpkg_module_path === 'string'
+                ? exportsRef.__animabot_toolpkg_module_path.trim().replace(/\\/g, '/')
                 : '';
         }
 
@@ -206,20 +206,20 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
 
         function buildModuleRefFunctionSource(requirePath, exportName) {
             return 'function() {' +
-                'return OperitToolPkgExports.require(require(' + JSON.stringify(requirePath) + '), ' +
+                'return AnimaBotToolPkgExports.require(require(' + JSON.stringify(requirePath) + '), ' +
                     JSON.stringify(exportName) + ').apply(null, arguments);' +
             '}';
         }
 
         function resolveDurableFunctionRef(fn, definition, label) {
-            var exportedName = OperitToolPkgExports.nameOf(getActiveExports(), fn);
+            var exportedName = AnimaBotToolPkgExports.nameOf(getActiveExports(), fn);
             if (exportedName) {
                 return {
                     name: exportedName,
                     source: ''
                 };
             }
-            var reference = OperitToolPkgExports.reference(fn, label + ' function');
+            var reference = AnimaBotToolPkgExports.reference(fn, label + ' function');
             var fromModulePath = activeModulePath();
             var functionName = buildGeneratedFunctionName(definition);
             return {
@@ -319,7 +319,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             if (typeof screen === 'string') {
                 path = screen.trim().replace(/\\/g, '/');
             } else {
-                var reference = OperitToolPkgExports.reference(screen, label + ' screen');
+                var reference = AnimaBotToolPkgExports.reference(screen, label + ' screen');
                 path = reference.path;
                 exportName = reference.name;
             }
@@ -402,10 +402,10 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
         }
 
         function resolveCurrentToolPkgTarget() {
-            var callId = String(root.__operitCurrentCallId || '').trim();
+            var callId = String(root.__animabotCurrentCallId || '').trim();
             var callState =
-                callId && typeof root.__operitGetCallState === 'function'
-                    ? root.__operitGetCallState(callId)
+                callId && typeof root.__animabotGetCallState === 'function'
+                    ? root.__animabotGetCallState(callId)
                     : null;
             var params =
                 callState && callState.params && typeof callState.params === 'object'
@@ -415,11 +415,11 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
                 return '';
             }
             var candidates = [
-                params.__operit_ui_package_name,
+                params.__animabot_ui_package_name,
                 params.toolPkgId,
                 params.containerPackageName,
-                params.__operit_toolpkg_subpackage_id,
-                params.__operit_package_name
+                params.__animabot_toolpkg_subpackage_id,
+                params.__animabot_package_name
             ];
             for (var i = 0; i < candidates.length; i += 1) {
                 var value = String(candidates[i] || '').trim();
@@ -444,7 +444,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             if (!target) {
                 return Promise.reject(new Error('package/toolpkg runtime target is empty'));
             }
-            return __operitInvokeHostAsync(__operitNativeReadToolPkgResource, [
+            return __animabotInvokeHostAsync(__animabotNativeReadToolPkgResource, [
                 target, resourceKey,
                 outputFileName == null ? '' : String(outputFileName).trim(),
                 internal === true
@@ -465,7 +465,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             if (!resourceKey) {
                 return Promise.reject(new Error('resource key is required'));
             }
-            return __operitInvokeHostAsync(__operitNativeReadToolPkgResource, [
+            return __animabotInvokeHostAsync(__animabotNativeReadToolPkgResource, [
                 target, resourceKey,
                 outputFileName == null ? '' : String(outputFileName).trim(),
                 internal === true
@@ -481,7 +481,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             if (!target) {
                 throw new Error('package/toolpkg runtime target is empty');
             }
-            var path = __operitNativeGetScopedPluginConfigDir(owner, target);
+            var path = __animabotNativeGetScopedPluginConfigDir(owner, target);
             if (typeof path === 'string' && path.startsWith('/')) {
                 return path;
             }
@@ -494,7 +494,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             if (!owner) {
                 throw new Error('package/toolpkg runtime target is empty');
             }
-            var path = __operitNativeGetPluginLocalDataDir(owner);
+            var path = __animabotNativeGetPluginLocalDataDir(owner);
             if (typeof path !== 'string' || !path.startsWith('/')) {
                 throw new Error('Plugin local data directory must be an absolute VFS path');
             }
@@ -505,7 +505,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
         function getToolPkgSpaceDataDir() {
             var owner = resolveCurrentToolPkgTarget();
             if (!owner) { throw new Error('package/toolpkg runtime target is empty'); }
-            var path = __operitNativeGetPluginSpaceDataDir(owner);
+            var path = __animabotNativeGetPluginSpaceDataDir(owner);
             if (typeof path !== 'string' || !path.startsWith('/')) {
                 throw new Error('Plugin shared data directory must be an absolute VFS path');
             }
@@ -522,28 +522,28 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
                 }
                 validateJson(request.state, [], 'Floating window state');
             }
-            return root.__operitInvokeHostAsync(root.__operitNativeFloatingWindowCommand, [request]);
+            return root.__animabotInvokeHostAsync(root.__animabotNativeFloatingWindowCommand, [request]);
         }
         /** Sends approval presentation commands through the authenticated execution host. */
         function permissionCommand(operation, options) {
             if (registrationOnly) throw new Error('Tool permissions cannot be used during registration');
             var request = Object.assign({}, options, {operation: operation});
-            return root.__operitInvokeHostAsync(root.__operitNativeToolPermissionCommand, [request]);
+            return root.__animabotInvokeHostAsync(root.__animabotNativeToolPermissionCommand, [request]);
         }
         function requireToolPkgApiRuntime() {
-            var runtime = root.__operitToolPkgApi;
+            var runtime = root.__animabotToolPkgApi;
             if (!runtime || typeof runtime !== 'object') {
-                throw new Error('__operitToolPkgApi is unavailable');
+                throw new Error('__animabotToolPkgApi is unavailable');
             }
             if (typeof runtime.namespace !== 'function' || typeof runtime.method !== 'function') {
-                throw new Error('__operitToolPkgApi is invalid');
+                throw new Error('__animabotToolPkgApi is invalid');
             }
             return runtime;
         }
 
         var toolPkgApi = requireToolPkgApiRuntime();
         var api = toolPkgApi.namespace('ToolPkg', {
-            ipc: root.__operitToolPkgIpc,
+            ipc: root.__animabotToolPkgIpc,
             _m: captureMarketOrigin,
             // Captures only explicitly published methods using durable exported function references.
             registerApi: function(definition) {
@@ -690,7 +690,7 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
             getConfigDir: getToolPkgConfigDir,
             getLocalDataDir: getToolPkgLocalDataDir,
             getSpaceDataDir: getToolPkgSpaceDataDir,
-            wasm: root.__operitCreateToolPkgWasmApi(resolveCurrentToolPkgTarget, registrationOnly),
+            wasm: root.__animabotCreateToolPkgWasmApi(resolveCurrentToolPkgTarget, registrationOnly),
             registerAiProvider: function(definition) {
                 capture.aiProviders.push(normalizeSpec(normalizeAiProviderDefinition(definition, 'registerAiProvider')));
             },
@@ -700,39 +700,39 @@ pub fn buildToolPkgRegistrationBridgeScript(restrictHostCapabilities: bool) -> S
         installGlobal('ToolPkg', api);
     })();
     "#
-    .replace("__OPERIT_TOOLPKG_MODULE_EXPORTS__", include_str!("ModuleExports.js"))
-    .replace("__OPERIT_TOOLPKG_WASM_API__", include_str!("ToolPkgWasmApi.js"))
-    .replace("__OPERIT_TOOLPKG_REGISTRATION_ONLY__", registrationOnly)
+    .replace("__ANIMABOT_TOOLPKG_MODULE_EXPORTS__", include_str!("ModuleExports.js"))
+    .replace("__ANIMABOT_TOOLPKG_WASM_API__", include_str!("ToolPkgWasmApi.js"))
+    .replace("__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__", registrationOnly)
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::buildToolPkgRegistrationBridgeScript;
     use crate::toolpkg::ToolPkgApiRuntimeScript::buildToolPkgApiRuntimeScript;
-    use operit_host_api::HostJavaScriptRuntime;
+    use animabot_host_api::HostJavaScriptRuntime;
 
     /// Captures durable text handlers without exposing manual display invalidation.
     #[test]
     fn captures_message_transform_registration() {
         let mut context = crate::javascript_test::runtime();
         context.evaluateHostJavaScriptVoid("test", r#"
-            globalThis.__operitExpose = function(name, value) { globalThis[name] = value; };
+            globalThis.__animabotExpose = function(name, value) { globalThis[name] = value; };
         "#).unwrap();
         context.evaluateHostJavaScriptVoid("test", &buildToolPkgApiRuntimeScript()).unwrap();
         context.evaluateHostJavaScriptVoid("test", &buildToolPkgRegistrationBridgeScript(false)).unwrap();
         context.evaluateHostJavaScriptVoid("test", r#"
             function transformText(event) { return event.eventPayload.text.replace(/secret/g, ''); }
-            globalThis.__operitGetActiveModuleExports = function() { return { transformText: transformText }; };
+            globalThis.__animabotGetActiveModuleExports = function() { return { transformText: transformText }; };
             ToolPkg.registerMessageTransformHook({ id: 'redact', function: transformText });
             ToolPkg.registerMessageStreamTransform({ id: 'native', function: transformText });
         "#).unwrap();
         let capture = context.evaluateHostJavaScriptString("test",
-            "JSON.stringify(globalThis.__operitToolPkgRegistrationCapture.messageTransformHooks.map(JSON.parse))").unwrap();
+            "JSON.stringify(globalThis.__animabotToolPkgRegistrationCapture.messageTransformHooks.map(JSON.parse))").unwrap();
         let hooks: serde_json::Value = serde_json::from_str(&capture).unwrap();
         assert_eq!(hooks[0]["id"], "redact");
         assert_eq!(hooks[0]["function"], "transformText");
         let capture = context.evaluateHostJavaScriptString("test",
-            "JSON.stringify(globalThis.__operitToolPkgRegistrationCapture.messageStreamTransforms.map(JSON.parse))").unwrap();
+            "JSON.stringify(globalThis.__animabotToolPkgRegistrationCapture.messageStreamTransforms.map(JSON.parse))").unwrap();
         let hooks: serde_json::Value = serde_json::from_str(&capture).unwrap();
         assert_eq!(hooks[0]["id"], "native");
         assert_eq!(hooks[0]["function"], "transformText");
@@ -751,7 +751,7 @@ mod tests {
                 .evaluateHostJavaScriptVoid(
                     "test",
                     r#"
-                    globalThis.__operitExpose = function(name, value) {
+                    globalThis.__animabotExpose = function(name, value) {
                         globalThis[name] = value;
                     };
                     "#,
@@ -769,7 +769,7 @@ mod tests {
             let capturedOrigin = context
                 .evaluateHostJavaScriptString(
                     "test",
-                    "String(globalThis.__operitToolPkgRegistrationCapture.marketOrigin)",
+                    "String(globalThis.__animabotToolPkgRegistrationCapture.marketOrigin)",
                 )
                 .expect("runtime capture should be readable");
 
@@ -787,7 +787,7 @@ mod tests {
                 .evaluateHostJavaScriptVoid(
                     "test",
                     r#"
-                    globalThis.__operitExpose = function(name, value) {
+                    globalThis.__animabotExpose = function(name, value) {
                         globalThis[name] = value;
                     };
                     "#,
@@ -806,7 +806,7 @@ mod tests {
                     function runHello(event) {
                         return { stdout: event.eventPayload.commandName };
                     }
-                    globalThis.__operitGetActiveModuleExports = function() {
+                    globalThis.__animabotGetActiveModuleExports = function() {
                         return { runHello: runHello };
                     };
                     ToolPkg.registerCoreCommand({
@@ -825,17 +825,17 @@ mod tests {
                 .expect("Core command registration should evaluate");
             let command_name = context
                 .evaluateHostJavaScriptString("test",
-                    "JSON.parse(globalThis.__operitToolPkgRegistrationCapture.coreCommands[0]).name",
+                    "JSON.parse(globalThis.__animabotToolPkgRegistrationCapture.coreCommands[0]).name",
                 )
                 .expect("captured command should be readable");
             let function_name = context
                 .evaluateHostJavaScriptString("test",
-                    "JSON.parse(globalThis.__operitToolPkgRegistrationCapture.coreCommands[0]).function",
+                    "JSON.parse(globalThis.__animabotToolPkgRegistrationCapture.coreCommands[0]).function",
                 )
                 .expect("captured function should be readable");
             let args_json = context
                 .evaluateHostJavaScriptString("test",
-                    "JSON.stringify(JSON.parse(globalThis.__operitToolPkgRegistrationCapture.coreCommands[0]).args)",
+                    "JSON.stringify(JSON.parse(globalThis.__animabotToolPkgRegistrationCapture.coreCommands[0]).args)",
                 )
                 .expect("captured command args should be readable");
 
@@ -857,7 +857,7 @@ mod tests {
             .evaluateHostJavaScriptVoid(
                 "test",
                 r#"
-                globalThis.__operitExpose = function(name, value) {
+                globalThis.__animabotExpose = function(name, value) {
                     globalThis[name] = value;
                 };
                 "#,
@@ -874,7 +874,7 @@ mod tests {
                 "test",
                 r#"
                 function localHandler(event) { return { stdout: 'hi' }; }
-                globalThis.__operitGetActiveModuleExports = function() { return {}; };
+                globalThis.__animabotGetActiveModuleExports = function() { return {}; };
                 ToolPkg.registerCoreCommand({
                     id: 'bad',
                     name: 'bad',

@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/DiagnosticLogExporter.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/DiagnosticLogExporter.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
 
 void main() {
   final exportedAt = DateTime(2026, 10, 7, 12);
@@ -196,7 +196,7 @@ List<String> _entries(DiagnosticLogExport result) => const LineSplitter()
     .where((line) => line.startsWith('[CORE] ') || line.startsWith('[CLIENT] '))
     .toList();
 
-class _LogBridge extends OperitRuntimeBridge {
+class _LogBridge extends AnimaBotRuntimeBridge {
   _LogBridge(this.text, {this.stderr = '', this.failCall = false});
 
   final String text;

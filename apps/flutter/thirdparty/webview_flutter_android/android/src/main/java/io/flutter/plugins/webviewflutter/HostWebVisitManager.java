@@ -217,7 +217,7 @@ public final class HostWebVisitManager {
       Uri uri = Uri.parse(url);
       if (uri.getScheme() == null) { url = "https://" + url; uri = Uri.parse(url); }
       requireWebUrl(uri);
-      try (java.io.InputStream input = context.getAssets().open("operit_web_visit.js")) {
+      try (java.io.InputStream input = context.getAssets().open("animabot_web_visit.js")) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         int count;
@@ -231,7 +231,7 @@ public final class HostWebVisitManager {
         try (Image image = reader.acquireLatestImage()) { /* No image crosses into Flutter. */ }
       }, main);
       DisplayManager manager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
-      display = manager.createVirtualDisplay("Operit web visit", 1280, 720, 160, images.getSurface(),
+      display = manager.createVirtualDisplay("Anima-Bot web visit", 1280, 720, 160, images.getSurface(),
           DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION | DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY);
       if (display == null) throw new IllegalStateException("Unable to create browser private display");
       presentation = new Presentation(context, display.getDisplay());

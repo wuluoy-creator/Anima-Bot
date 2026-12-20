@@ -1,46 +1,46 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_plugin_sdk::js_sdk::tool_types::BuiltinToolName;
-use operit_tools::tools::defaultTool::standard::StandardBluetoothTools::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_plugin_sdk::js_sdk::tool_types::BuiltinToolName;
+use animabot_tools::tools::defaultTool::standard::StandardBluetoothTools::{
     BluetoothToolExecutor, BluetoothToolOperation, StandardBluetoothTools,
 };
-use operit_tools::tools::defaultTool::standard::StandardBrowserAutomationTools::{
+use animabot_tools::tools::defaultTool::standard::StandardBrowserAutomationTools::{
     BrowserAutomationToolExecutor, StandardBrowserAutomationTools,
 };
-use operit_tools::tools::defaultTool::standard::StandardChatManagerTool::{
+use animabot_tools::tools::defaultTool::standard::StandardChatManagerTool::{
     ChatManagerToolExecutor, ChatManagerToolOperation, StandardChatManagerTool, PluginChatToolExecutor, PluginChatToolOperation,
 };
-use operit_tools::tools::defaultTool::standard::StandardFileSystemTools::{
+use animabot_tools::tools::defaultTool::standard::StandardFileSystemTools::{
     FileSystemToolExecutor, FileSystemToolOperation, StandardFileSystemTools,
 };
-use operit_tools::tools::defaultTool::standard::StandardHttpTools::{
+use animabot_tools::tools::defaultTool::standard::StandardHttpTools::{
     HttpToolExecutor, HttpToolOperation, StandardHttpTools,
 };
-use operit_tools::tools::defaultTool::standard::StandardMediaTools::{
+use animabot_tools::tools::defaultTool::standard::StandardMediaTools::{
     RegisterMediaExecutor, RegisterMediaFromPathExecutor,
 };
-use operit_tools::tools::defaultTool::standard::StandardMusicTools::{
+use animabot_tools::tools::defaultTool::standard::StandardMusicTools::{
     MusicToolExecutor, MusicToolOperation, StandardMusicTools,
 };
-use operit_tools::tools::defaultTool::standard::StandardSystemOperationTools::{
+use animabot_tools::tools::defaultTool::standard::StandardSystemOperationTools::{
     InstallAppToolExecutor, StandardSystemOperationTools, SystemOperationToolExecutor,
     SystemOperationToolOperation,
 };
-use operit_tools::tools::defaultTool::standard::StandardTerminalTools::{
+use animabot_tools::tools::defaultTool::standard::StandardTerminalTools::{
     StandardTerminalTools, TerminalToolExecutor, TerminalToolOperation,
 };
-use operit_tools::tools::defaultTool::ToolGetter::ToolGetter;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_tools::tools::AIToolHandler::{
+use animabot_tools::tools::defaultTool::ToolGetter::ToolGetter;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::AIToolHandler::{
     AIToolHandler, AsyncFnToolExecutor, FnToolExecutor, ToolRegistrationVisibility,
 };
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, EnvironmentVariableReadResultData, EnvironmentVariableWriteResultData,
     JsOptional, SleepResultData, ToolResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolEffect, ToolExecutionManager, ToolParameter, ToolValidationResult, RegisteredToolExecutor,
     PreparedToolInvocation, SharedToolExecutor, ToolAccessSpec, ToolBoundary, ToolCall,
     ToolInvocationContext,
@@ -586,10 +586,10 @@ fn registerSystemOperationTool(
 /// Registers terminal tools with the same host execution and scheduling context.
 #[allow(non_snake_case)]
 fn registerTerminalTools(handler: &mut AIToolHandler, terminalTools: StandardTerminalTools) {
-    use operit_tools::tools::defaultTool::standard::StandardTerminalStreaming::{
+    use animabot_tools::tools::defaultTool::standard::StandardTerminalStreaming::{
         TerminalCloseExecutor, TerminalExecutionExecutor, TerminalStreamExecutor,
     };
-    use operit_tools::ToolExecutionManager::RegisteredToolExecutor;
+    use animabot_tools::ToolExecutionManager::RegisteredToolExecutor;
     let streams = TerminalStreamExecutor::shared(
         terminalTools.clone(),
         handler.getContext().hostRuntimeTaskSchedulerHost.clone(),
@@ -1575,7 +1575,7 @@ mod sleep_tests {
     fn sleepContext() -> HostManager {
         HostManager {
             hostRuntimeTaskSchedulerHost: Some(Arc::new(
-                operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+                animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
             )),
             ..Default::default()
         }
@@ -1639,7 +1639,7 @@ mod switch_core_tests {
     use super::*;
 
     fn routeState(nodes: Vec<(&str, &str, &str, bool)>) -> crate::runtime_support::RuntimeCoreNodeRouteState {
-        operit_tools::runtime_support::RuntimeCoreNodeRouteState {
+        animabot_tools::runtime_support::RuntimeCoreNodeRouteState {
             currentNodeId: "local".to_string(),
             nodes: nodes
                 .into_iter()

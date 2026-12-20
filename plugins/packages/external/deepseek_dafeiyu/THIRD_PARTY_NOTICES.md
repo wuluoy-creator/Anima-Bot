@@ -30,6 +30,6 @@ As attributed in the pinned upstream README:
 - License: https://creativecommons.org/licenses/by-nc-sa/4.0/
 - Full license text: `resources/source/CC-BY-NC-SA-4.0.txt`.
 
-The converted character assets retain these noncommercial and attribution restrictions; share adaptations under CC BY-NC-SA 4.0. They cannot be used for a commercial distribution without separately obtaining the necessary permissions. These asset terms do not relicense unrelated Operit code.
+The converted character assets retain these noncommercial and attribution restrictions; share adaptations under CC BY-NC-SA 4.0. They cannot be used for a commercial distribution without separately obtaining the necessary permissions. These asset terms do not relicense unrelated Anima-Bot code.
 
 This is an unofficial community fan character, not an official DeepSeek character or product. No affiliation or endorsement is asserted.

@@ -1,5 +1,5 @@
 /// Owns one closure per logical instance event slot; no construction trampolines are created.
-var OperitComposeActions = function () {
+var AnimaBotComposeActions = function () {
   var owners = new WeakMap();
   var viewportHandlers = new WeakSet();
   /// Marks SDK-owned viewport events without changing user callback behavior.

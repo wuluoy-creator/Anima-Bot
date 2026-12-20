@@ -3,21 +3,21 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileBrowserContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspacePathBar.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/features/chat/viewmodel/WorkspaceFileModels.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/main/components/DrawerContentDialogs.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileBrowserContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspacePathBar.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/features/chat/viewmodel/WorkspaceFileModels.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/main/components/DrawerContentDialogs.dart';
 
 /// Builds a localized picker host with an explicit accessibility text scale.
-Widget _app(Widget child, {double textScale = 1}) => OperitTheme(
+Widget _app(Widget child, {double textScale = 1}) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -66,7 +66,7 @@ void main() {
                               core.WorkspaceFolder(
                                 name: '项目 $index',
                                 path:
-                                    'owner://operitapp/workspaces/很长的项目目录/$index',
+                                    'owner://animabot/workspaces/很长的项目目录/$index',
                               ),
                             ],
                           ),
@@ -363,7 +363,7 @@ void main() {
   });
 }
 
-class _BindingBridge extends OperitRuntimeBridge {
+class _BindingBridge extends AnimaBotRuntimeBridge {
   _BindingBridge({this.failFirst = false});
 
   final bool failFirst;

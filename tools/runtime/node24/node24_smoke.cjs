@@ -5,7 +5,7 @@ const { rmSync } = require('node:fs');
 const { DatabaseSync } = require('node:sqlite');
 
 assert.equal(process.versions.node.split('.')[0], '24');
-const databasePath = `/tmp/operit-node24-smoke-${process.pid}.sqlite`;
+const databasePath = `/tmp/animabot-node24-smoke-${process.pid}.sqlite`;
 try {
   const database = new DatabaseSync(databasePath);
   database.exec('CREATE TABLE questions (id INTEGER PRIMARY KEY, text TEXT NOT NULL)');

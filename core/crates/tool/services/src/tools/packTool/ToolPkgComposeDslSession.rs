@@ -2,10 +2,10 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use operit_host_api::{HostManager::defaultHostRuntimeTaskSchedulerHost, HostRuntimeTaskSchedulerHost};
-use operit_plugin_sdk::javascript::JsExecutionEngine;
-use operit_util::stream::ReverseStream::ReverseStream;
-use operit_util::stream::Stream::{CollectFuture, Stream};
+use animabot_host_api::{HostManager::defaultHostRuntimeTaskSchedulerHost, HostRuntimeTaskSchedulerHost};
+use animabot_plugin_sdk::javascript::JsExecutionEngine;
+use animabot_util::stream::ReverseStream::ReverseStream;
+use animabot_util::stream::Stream::{CollectFuture, Stream};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::sync::{mpsc, Notify};
@@ -127,7 +127,7 @@ impl ToolPkgComposeDslSession {
             let Some(command) = command else { return Ok(()); };
             let session = self.clone();
             defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask(
-                "operit-compose-session-command",
+                "animabot-compose-session-command",
                 Box::new(move || Box::pin(async move { session.execute(command).await; })),
             ).map_err(|error| error.to_string())?;
         }
@@ -148,8 +148,8 @@ impl ToolPkgComposeDslSession {
     }
 
     /// Forwards structured UI changes without exporting or comparing JS-owned state and memo.
-    fn deliver(&self, requestId: &str, value: operit_host_api::HostJavaScriptValue) -> Result<(), String> {
-        let operit_host_api::HostJavaScriptValue::Buffer(bytes) = value else { return Err("Compose responses require a transferred binary frame".into()); };
+    fn deliver(&self, requestId: &str, value: animabot_host_api::HostJavaScriptValue) -> Result<(), String> {
+        let animabot_host_api::HostJavaScriptValue::Buffer(bytes) = value else { return Err("Compose responses require a transferred binary frame".into()); };
         let arena = super::ToolPkgComposeDslProtocol::ComposeBuffer::new(&bytes)?;
         let phase = if arena.is_final()? { "final" } else { "intermediate" };
         let actionResult = arena.action_result()?;
@@ -170,11 +170,11 @@ impl ToolPkgComposeDslSession {
         if self.state.closed.load(Ordering::Acquire) { return; }
         // The native engine may outlive a transport capability. Its JS retained
         // bundle must start a full document when a new session reuses that engine.
-        command.runtimeOptions.insert("__operit_compose_session_id".into(), Value::String(self.id()));
+        command.runtimeOptions.insert("__animabot_compose_session_id".into(), Value::String(self.id()));
         let work = async {
             let session = self.clone();
             let requestId = command.requestId.clone();
-            let onResponse: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync> = Arc::new(move |response| {
+            let onResponse: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync> = Arc::new(move |response| {
                 if let Err(error) = session.deliver(&requestId, response) { session.fail(&requestId, error); }
             });
             let result = match command.operation.as_str() {

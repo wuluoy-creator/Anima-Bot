@@ -1,5 +1,5 @@
 /** Creates independent explicit-device views over the canonical tool namespaces. */
-Tools.device = __operitToolPkgApi.method().since("2.0.0", function(nodeId, options) {
+Tools.device = __animabotToolPkgApi.method().since("2.0.0", function(nodeId, options) {
     if (typeof nodeId !== "string" || !nodeId || nodeId.length > 256 || /[\s\x00-\x1f\x7f]/.test(nodeId)) {
         throw new TypeError("Tools.device requires an exact nonblank node ID");
     }
@@ -15,7 +15,7 @@ Tools.device = __operitToolPkgApi.method().since("2.0.0", function(nodeId, optio
     var context = {nodeId: nodeId, options: {timeoutMs: timeoutMs, signal: options.signal, __deviceCancellations: cancellations}};
     function namespace(source) {
         var target = {};
-        Object.defineProperty(target, "__operitDeviceContext", {value: context});
+        Object.defineProperty(target, "__animabotDeviceContext", {value: context});
         Object.keys(source).forEach(function(key) {
             if (key === "device") return;
             var value = source[key];
@@ -27,26 +27,26 @@ Tools.device = __operitToolPkgApi.method().since("2.0.0", function(nodeId, optio
         });
         return target;
     }
-    var target = namespace(__operitCanonicalTools);
+    var target = namespace(__animabotCanonicalTools);
     function port(name) {
         return {execute: function(interfaceInfo, args) {
             if (arguments.length > 2) return Promise.reject(new TypeError("Hardware calls take interfaceInfo and args; select the node with Tools.device"));
-            return __operitDeviceToolCall(nodeId, "default", name,
+            return __animabotDeviceToolCall(nodeId, "default", name,
                 {interface_info: interfaceInfo, args: args === undefined ? {} : args}, context.options, "port");
         }};
     }
-    target.transport = __operitDeviceTransport(nodeId, context.options);
+    target.transport = __animabotDeviceTransport(nodeId, context.options);
     target.Edge = port("edge_execute");
     target.Io = port("io_execute");
     target.call = function(name, params) {
         if (typeof name !== "string" || !name.trim()) return Promise.reject(new TypeError("Tool name is required"));
-        return __operitDeviceToolCall(nodeId, "default", name, params, context.options);
+        return __animabotDeviceToolCall(nodeId, "default", name, params, context.options);
     };
     target.cancel = function() {
         cancellations.slice().forEach(function(cancel) { cancel(); });
     };
     target.catalog = function() {
-        return __operitDeviceToolCall(nodeId, "default", "__device_catalog", {}, context.options, "catalog");
+        return __animabotDeviceToolCall(nodeId, "default", "__device_catalog", {}, context.options, "catalog");
     };
     return target;
 }).build("Tools.device");
@@ -55,7 +55,7 @@ Tools.device = __operitToolPkgApi.method().since("2.0.0", function(nodeId, optio
 delete Tools.Edge;
 
 /** Creates one generic duplex facade over the selected node's Watch and Push endpoints. */
-function __operitDeviceTransport(nodeId, options) {
+function __animabotDeviceTransport(nodeId, options) {
     function pack(value) {
         var ancestors = [], nodes = 0;
         function copy(value, depth) {
@@ -99,7 +99,7 @@ function __operitDeviceTransport(nodeId, options) {
         }
     }
     function invoke(params, cleanup) {
-        return __operitDeviceToolCall(nodeId,'default','__device_transport',params,
+        return __animabotDeviceToolCall(nodeId,'default','__device_transport',params,
             cleanup ? {timeoutMs:options.timeoutMs} : options,'transport');
     }
     return {

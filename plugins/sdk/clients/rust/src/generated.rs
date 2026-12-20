@@ -1,10 +1,10 @@
-// GENERATED FILE. Source: operit-proxy-scan.
+// GENERATED FILE. Source: animabot-proxy-scan.
 
-use operit_link::{CoreEventStream, CoreLinkError, CoreLinkPushSession, CoreValue};
-use operit_plugin_sdk_ipc::PluginSdkClient;
-use crate::{decode_messagepack_value, OperitPluginSdkTypedEventStream};
+use animabot_link::{CoreEventStream, CoreLinkError, CoreLinkPushSession, CoreValue};
+use animabot_plugin_sdk_ipc::PluginSdkClient;
+use crate::{decode_messagepack_value, AnimaBotPluginSdkTypedEventStream};
 
-/// Generated SDK model for `operit_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration`.
+/// Generated SDK model for `animabot_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolDisplayDeclaration {
     #[serde(rename = "label")]
@@ -17,7 +17,7 @@ pub struct SdkToolDisplayDeclaration {
     pub result_renderer: SdkToolResultRenderer,
 }
 
-/// Generated SDK enum for `operit_plugin_sdk::js_sdk::tool_display::ToolResultRenderer`.
+/// Generated SDK enum for `animabot_plugin_sdk::js_sdk::tool_display::ToolResultRenderer`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum SdkToolResultRenderer {
@@ -26,7 +26,7 @@ pub enum SdkToolResultRenderer {
     Text,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::package::EnvVar`.
+/// Generated SDK model for `animabot_plugin_sdk::package::EnvVar`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkEnvVar {
     #[serde(rename = "name")]
@@ -39,14 +39,14 @@ pub struct SdkEnvVar {
     pub default_value: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::package::LocalizedText`.
+/// Generated SDK model for `animabot_plugin_sdk::package::LocalizedText`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkLocalizedText {
     #[serde(rename = "values")]
     pub values: std::collections::HashMap<String,String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::package::PackageTool`.
+/// Generated SDK model for `animabot_plugin_sdk::package::PackageTool`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkPackageTool {
     #[serde(rename = "display")]
@@ -63,7 +63,7 @@ pub struct SdkPackageTool {
     pub advice: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::package::PackageToolParameter`.
+/// Generated SDK model for `animabot_plugin_sdk::package::PackageToolParameter`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkPackageToolParameter {
     #[serde(rename = "name")]
@@ -76,7 +76,7 @@ pub struct SdkPackageToolParameter {
     pub required: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::package::ToolPackage`.
+/// Generated SDK model for `animabot_plugin_sdk::package::ToolPackage`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPackage {
     #[serde(rename = "name")]
@@ -103,7 +103,7 @@ pub struct SdkToolPackage {
     pub author: Vec<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::package::ToolPackageState`.
+/// Generated SDK model for `animabot_plugin_sdk::package::ToolPackageState`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPackageState {
     #[serde(rename = "id")]
@@ -118,7 +118,7 @@ pub struct SdkToolPackageState {
     pub tools: Vec<SdkPackageTool>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgContainerDetails`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgContainerDetails`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgContainerDetails {
     #[serde(rename = "packageName")]
@@ -153,7 +153,7 @@ pub struct SdkToolPkgContainerDetails {
     pub workspaceTemplates: Vec<SdkToolPkgWorkspaceTemplate>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgLogoBytes`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgLogoBytes`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgLogoBytes {
     #[serde(rename = "resourceKey")]
@@ -166,7 +166,7 @@ pub struct SdkToolPkgLogoBytes {
     pub bytes: Vec<u8>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgSubpackageInfo`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgSubpackageInfo`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgSubpackageInfo {
     #[serde(rename = "packageName")]
@@ -185,7 +185,7 @@ pub struct SdkToolPkgSubpackageInfo {
     pub enabled: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgToolboxUiModule`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgToolboxUiModule`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgToolboxUiModule {
     #[serde(rename = "containerPackageName")]
@@ -205,12 +205,12 @@ pub struct SdkToolPkgToolboxUiModule {
     #[serde(rename = "description")]
     pub description: String,
     #[serde(rename = "moduleSpec")]
-    pub moduleSpec: std::collections::BTreeMap<String, operit_link::CoreValue>,
+    pub moduleSpec: std::collections::BTreeMap<String, animabot_link::CoreValue>,
     #[serde(rename = "keepAlive")]
     pub keepAlive: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgWorkspaceTemplate`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgWorkspaceTemplate`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgWorkspaceTemplate {
     #[serde(rename = "containerPackageName")]
@@ -229,7 +229,7 @@ pub struct SdkToolPkgWorkspaceTemplate {
     pub projectType: String,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderAuthMethod`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderAuthMethod`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgAiProviderAuthMethod {
     #[serde(rename = "id")]
@@ -248,7 +248,7 @@ pub struct SdkToolPkgAiProviderAuthMethod {
     pub refresh: Option<SdkToolPkgAiProviderHandlerRuntime>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderEndpointOption`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderEndpointOption`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgAiProviderEndpointOption {
     #[serde(rename = "endpoint")]
@@ -257,7 +257,7 @@ pub struct SdkToolPkgAiProviderEndpointOption {
     pub label: String,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderHandlerRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderHandlerRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgAiProviderHandlerRuntime {
     #[serde(rename = "function")]
@@ -266,7 +266,7 @@ pub struct SdkToolPkgAiProviderHandlerRuntime {
     pub functionSource: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgAiProviderRuntime {
     #[serde(rename = "id")]
@@ -299,7 +299,7 @@ pub struct SdkToolPkgAiProviderRuntime {
     pub checkinHandler: Option<SdkToolPkgAiProviderHandlerRuntime>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAppLifecycleHookRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAppLifecycleHookRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgAppLifecycleHookRuntime {
     #[serde(rename = "id")]
@@ -312,7 +312,7 @@ pub struct SdkToolPkgAppLifecycleHookRuntime {
     pub functionSource: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatComposerSlotRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatComposerSlotRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgChatComposerSlotRuntime {
     #[serde(rename = "id")]
@@ -329,7 +329,7 @@ pub struct SdkToolPkgChatComposerSlotRuntime {
     pub keepAlive: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuDialogRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuDialogRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgChatMessageMenuDialogRuntime {
     #[serde(rename = "screen")]
@@ -340,7 +340,7 @@ pub struct SdkToolPkgChatMessageMenuDialogRuntime {
     pub title: SdkLocalizedText,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuItemRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuItemRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgChatMessageMenuItemRuntime {
     #[serde(rename = "id")]
@@ -361,7 +361,7 @@ pub struct SdkToolPkgChatMessageMenuItemRuntime {
     pub dialog: Option<SdkToolPkgChatMessageMenuDialogRuntime>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCommandArgRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCommandArgRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgCommandArgRuntime {
     #[serde(rename = "name")]
@@ -372,7 +372,7 @@ pub struct SdkToolPkgCommandArgRuntime {
     pub options: Vec<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgContainerRuntime {
     #[serde(rename = "packageName")]
@@ -398,7 +398,7 @@ pub struct SdkToolPkgContainerRuntime {
     #[serde(rename = "dependencyIssues")]
     pub dependencyIssues: Vec<SdkToolPkgDependencyIssue>,
     #[serde(rename = "manifestExtensions")]
-    pub manifestExtensions: std::collections::BTreeMap<String, operit_link::CoreValue>,
+    pub manifestExtensions: std::collections::BTreeMap<String, animabot_link::CoreValue>,
     #[serde(rename = "author")]
     pub author: Vec<String>,
     #[serde(rename = "mainEntry")]
@@ -493,7 +493,7 @@ pub struct SdkToolPkgContainerRuntime {
     pub marketOrigin: Option<SdkToolPkgMarketOrigin>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCoreCommandRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCoreCommandRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgCoreCommandRuntime {
     #[serde(rename = "id")]
@@ -514,7 +514,7 @@ pub struct SdkToolPkgCoreCommandRuntime {
     pub functionSource: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDependencyIssue`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDependencyIssue`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgDependencyIssue {
     #[serde(rename = "id")]
@@ -531,7 +531,7 @@ pub struct SdkToolPkgDependencyIssue {
     pub enabled: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDesktopWidgetRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDesktopWidgetRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgDesktopWidgetRuntime {
     #[serde(rename = "id")]
@@ -552,7 +552,7 @@ pub struct SdkToolPkgDesktopWidgetRuntime {
     pub order: i32,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgFunctionHookRuntime {
     #[serde(rename = "id")]
@@ -563,7 +563,7 @@ pub struct SdkToolPkgFunctionHookRuntime {
     pub functionSource: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgHostEventHookRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgHostEventHookRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgHostEventHookRuntime {
     #[serde(rename = "id")]
@@ -571,7 +571,7 @@ pub struct SdkToolPkgHostEventHookRuntime {
     #[serde(rename = "source")]
     pub source: String,
     #[serde(rename = "trigger")]
-    pub trigger: operit_link::CoreValue,
+    pub trigger: animabot_link::CoreValue,
     #[serde(rename = "function")]
     pub function: String,
     #[serde(rename = "functionSource")]
@@ -580,7 +580,7 @@ pub struct SdkToolPkgHostEventHookRuntime {
     pub enabled: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestRequirement`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestRequirement`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgManifestRequirement {
     #[serde(rename = "id")]
@@ -593,7 +593,7 @@ pub struct SdkToolPkgManifestRequirement {
     pub maxVersion: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestTheme`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestTheme`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgManifestTheme {
     #[serde(rename = "id")]
@@ -606,7 +606,7 @@ pub struct SdkToolPkgManifestTheme {
     pub files: Vec<SdkManifestFile>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgMarketOrigin`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgMarketOrigin`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgMarketOrigin {
     #[serde(rename = "market")]
@@ -619,7 +619,7 @@ pub struct SdkToolPkgMarketOrigin {
     pub author: Vec<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationActionHookRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationActionHookRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgNavigationActionHookRuntime {
     #[serde(rename = "function")]
@@ -628,7 +628,7 @@ pub struct SdkToolPkgNavigationActionHookRuntime {
     pub functionSource: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationEntryRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationEntryRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgNavigationEntryRuntime {
     #[serde(rename = "id")]
@@ -636,7 +636,7 @@ pub struct SdkToolPkgNavigationEntryRuntime {
     #[serde(rename = "routeId")]
     pub routeId: String,
     #[serde(rename = "params")]
-    pub params: Option<operit_link::CoreValue>,
+    pub params: Option<animabot_link::CoreValue>,
     #[serde(rename = "surface")]
     pub surface: String,
     #[serde(rename = "title")]
@@ -649,7 +649,7 @@ pub struct SdkToolPkgNavigationEntryRuntime {
     pub order: i32,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgRegisteredFunctionHook {
     #[serde(rename = "id")]
@@ -660,7 +660,7 @@ pub struct SdkToolPkgRegisteredFunctionHook {
     pub functionSource: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredManifestExtension`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredManifestExtension`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgRegisteredManifestExtension {
     #[serde(rename = "key")]
@@ -671,7 +671,7 @@ pub struct SdkToolPkgRegisteredManifestExtension {
     pub functionSource: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgResourceRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgResourceRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgResourceRuntime {
     #[serde(rename = "key")]
@@ -682,7 +682,7 @@ pub struct SdkToolPkgResourceRuntime {
     pub mime: String,
 }
 
-/// Generated SDK enum for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType`.
+/// Generated SDK enum for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum SdkToolPkgSourceType {
@@ -691,7 +691,7 @@ pub enum SdkToolPkgSourceType {
     EXTERNAL,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgSubpackageRuntime {
     #[serde(rename = "packageName")]
@@ -712,7 +712,7 @@ pub struct SdkToolPkgSubpackageRuntime {
     pub toolCount: usize,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgTagFunctionHookRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgTagFunctionHookRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgTagFunctionHookRuntime {
     #[serde(rename = "id")]
@@ -725,7 +725,7 @@ pub struct SdkToolPkgTagFunctionHookRuntime {
     pub functionSource: Option<String>,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiModuleRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiModuleRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgUiModuleRuntime {
     #[serde(rename = "id")]
@@ -742,7 +742,7 @@ pub struct SdkToolPkgUiModuleRuntime {
     pub keepAlive: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiRouteRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiRouteRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgUiRouteRuntime {
     #[serde(rename = "id")]
@@ -761,7 +761,7 @@ pub struct SdkToolPkgUiRouteRuntime {
     pub keepAlive: bool,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgWasmModuleRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgWasmModuleRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgWasmModuleRuntime {
     #[serde(rename = "id")]
@@ -776,7 +776,7 @@ pub struct SdkToolPkgWasmModuleRuntime {
     pub abi: String,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkflowTemplateRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkflowTemplateRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgWorkflowTemplateRuntime {
     #[serde(rename = "id")]
@@ -789,7 +789,7 @@ pub struct SdkToolPkgWorkflowTemplateRuntime {
     pub resource_key: String,
 }
 
-/// Generated SDK model for `operit_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkspaceTemplateRuntime`.
+/// Generated SDK model for `animabot_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkspaceTemplateRuntime`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgWorkspaceTemplateRuntime {
     #[serde(rename = "id")]
@@ -804,7 +804,7 @@ pub struct SdkToolPkgWorkspaceTemplateRuntime {
     pub project_type: String,
 }
 
-/// Generated SDK model for `operit_plugin_theme::ManifestFile`.
+/// Generated SDK model for `animabot_plugin_theme::ManifestFile`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkManifestFile {
     #[serde(rename = "path")]
@@ -813,7 +813,7 @@ pub struct SdkManifestFile {
     pub media_type: String,
 }
 
-/// Generated SDK model for `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogCandidate`.
+/// Generated SDK model for `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogCandidate`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkExtensionCatalogCandidate {
     #[serde(rename = "id")]
@@ -838,7 +838,7 @@ pub struct SdkExtensionCatalogCandidate {
     pub subpackage_count: usize,
 }
 
-/// Generated SDK model for `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogDiagnostic`.
+/// Generated SDK model for `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogDiagnostic`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkExtensionCatalogDiagnostic {
     #[serde(rename = "sourcePath")]
@@ -857,7 +857,7 @@ pub struct SdkExtensionCatalogDiagnostic {
     pub can_delete: bool,
 }
 
-/// Generated SDK model for `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogEntry`.
+/// Generated SDK model for `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogEntry`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkExtensionCatalogEntry {
     #[serde(rename = "id")]
@@ -908,7 +908,7 @@ pub struct SdkExtensionCatalogEntry {
     pub dependency_issue_count: usize,
 }
 
-/// Generated SDK model for `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogSnapshot`.
+/// Generated SDK model for `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogSnapshot`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkExtensionCatalogSnapshot {
     #[serde(rename = "revision")]
@@ -921,7 +921,7 @@ pub struct SdkExtensionCatalogSnapshot {
     pub diagnostics: Vec<SdkExtensionCatalogDiagnostic>,
 }
 
-/// Generated SDK model for `operit_tools::ConversationMarkupManager::ToolResult`.
+/// Generated SDK model for `animabot_tools::ConversationMarkupManager::ToolResult`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolResult {
     #[serde(rename = "toolName")]
@@ -929,12 +929,12 @@ pub struct SdkToolResult {
     #[serde(rename = "success")]
     pub success: bool,
     #[serde(rename = "result")]
-    pub result: operit_link::CoreValue,
+    pub result: animabot_link::CoreValue,
     #[serde(rename = "error")]
     pub error: Option<String>,
 }
 
-/// Generated SDK model for `operit_tools::tools::PackageLoadingProgress::PluginLoadingItem`.
+/// Generated SDK model for `animabot_tools::tools::PackageLoadingProgress::PluginLoadingItem`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkPluginLoadingItem {
     #[serde(rename = "id")]
@@ -951,7 +951,7 @@ pub struct SdkPluginLoadingItem {
     pub logText: String,
 }
 
-/// Generated SDK model for `operit_tools::tools::PackageLoadingProgress::PluginLoadingProgress`.
+/// Generated SDK model for `animabot_tools::tools::PackageLoadingProgress::PluginLoadingProgress`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkPluginLoadingProgress {
     #[serde(rename = "visible")]
@@ -972,7 +972,7 @@ pub struct SdkPluginLoadingProgress {
     pub plugins: Vec<SdkPluginLoadingItem>,
 }
 
-/// Generated SDK model for `operit_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue`.
+/// Generated SDK model for `animabot_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SdkToolPkgLoadIssue {
     #[serde(rename = "sourcePath")]
@@ -991,21 +991,21 @@ pub struct SdkToolPkgLoadIssue {
 
 /// Generated client for Core object `application`.
 #[derive(Clone)]
-pub struct OperitApplicationClient { client: PluginSdkClient }
+pub struct AnimaBotApplicationClient { client: PluginSdkClient }
 
-impl OperitApplicationClient {
+impl AnimaBotApplicationClient {
     /// Creates a generated object client over one connected SDK session.
     pub fn new(client: PluginSdkClient) -> Self { Self { client } }
     /// Watches `pluginLoadingProgressFlow` through the Core Link route.
-    pub async fn pluginLoadingProgressFlow(&self) -> Result<OperitPluginSdkTypedEventStream<SdkPluginLoadingProgress>, CoreLinkError> {
+    pub async fn pluginLoadingProgressFlow(&self) -> Result<AnimaBotPluginSdkTypedEventStream<SdkPluginLoadingProgress>, CoreLinkError> {
         let args = CoreValue::Map(std::collections::BTreeMap::from([]));
-        let stream = self.client.watch(operit_link::CoreWatchRequest::new(self.client.nextRequestId()?, "core/application", "pluginLoadingProgressFlow", args)).await?;
-        Ok(OperitPluginSdkTypedEventStream::new(stream))
+        let stream = self.client.watch(animabot_link::CoreWatchRequest::new(self.client.nextRequestId()?, "core/application", "pluginLoadingProgressFlow", args)).await?;
+        Ok(AnimaBotPluginSdkTypedEventStream::new(stream))
     }
     /// Calls `getExtensionCatalogSnapshot` through the Core Link route.
     pub async fn getExtensionCatalogSnapshot(&self) -> Result<SdkExtensionCatalogSnapshot, CoreLinkError> {
         let args = CoreValue::Map(std::collections::BTreeMap::from([]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application", "getExtensionCatalogSnapshot", args)).await;
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application", "getExtensionCatalogSnapshot", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
@@ -1013,127 +1013,127 @@ impl OperitApplicationClient {
 
 /// Generated client for Core object `application.packageManager`.
 #[derive(Clone)]
-pub struct OperitApplicationPackageManagerClient { client: PluginSdkClient }
+pub struct AnimaBotApplicationPackageManagerClient { client: PluginSdkClient }
 
-impl OperitApplicationPackageManagerClient {
+impl AnimaBotApplicationPackageManagerClient {
     /// Creates a generated object client over one connected SDK session.
     pub fn new(client: PluginSdkClient) -> Self { Self { client } }
     /// Calls `activatePackage` through the Core Link route.
     pub async fn activatePackage(&self, packageName: &str) -> Result<bool, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "activatePackage", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "activatePackage", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `isPackageActivated` through the Core Link route.
     pub async fn isPackageActivated(&self, packageName: &str) -> Result<bool, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "isPackageActivated", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "isPackageActivated", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `usePackage` through the Core Link route.
     pub async fn usePackage(&self, packageName: &str) -> Result<String, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "usePackage", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "usePackage", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `executeUsePackageTool` through the Core Link route.
     pub async fn executeUsePackageTool(&self, toolName: &str, packageName: &str) -> Result<SdkToolResult, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("toolName".to_string(), operit_link::toCoreValue(&toolName).map_err(|error| CoreLinkError::internal(error.to_string()))?), ("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "executeUsePackageTool", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("toolName".to_string(), animabot_link::toCoreValue(&toolName).map_err(|error| CoreLinkError::internal(error.to_string()))?), ("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "executeUsePackageTool", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getEnabledPackageNames` through the Core Link route.
     pub async fn getEnabledPackageNames(&self) -> Result<Vec<String>, CoreLinkError> {
         let args = CoreValue::Map(std::collections::BTreeMap::from([]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getEnabledPackageNames", args)).await;
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getEnabledPackageNames", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `isPackageEnabled` through the Core Link route.
     pub async fn isPackageEnabled(&self, packageName: &str) -> Result<bool, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "isPackageEnabled", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "isPackageEnabled", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getActivePackageNames` through the Core Link route.
     pub async fn getActivePackageNames(&self) -> Result<Vec<String>, CoreLinkError> {
         let args = CoreValue::Map(std::collections::BTreeMap::from([]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getActivePackageNames", args)).await;
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getActivePackageNames", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `enablePackage` through the Core Link route.
     pub async fn enablePackage(&self, packageName: &str) -> Result<String, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "enablePackage", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "enablePackage", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `disablePackage` through the Core Link route.
     pub async fn disablePackage(&self, packageName: &str) -> Result<String, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "disablePackage", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "disablePackage", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getToolPkgPluginContainerDetails` through the Core Link route.
     pub async fn getToolPkgPluginContainerDetails(&self, useEnglish: bool) -> Result<Vec<SdkToolPkgContainerDetails>, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("useEnglish".to_string(), operit_link::toCoreValue(&useEnglish).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getToolPkgPluginContainerDetails", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("useEnglish".to_string(), animabot_link::toCoreValue(&useEnglish).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getToolPkgPluginContainerDetails", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getToolPkgContainerRuntimes` through the Core Link route.
     pub async fn getToolPkgContainerRuntimes(&self) -> Result<Vec<SdkToolPkgContainerRuntime>, CoreLinkError> {
         let args = CoreValue::Map(std::collections::BTreeMap::from([]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getToolPkgContainerRuntimes", args)).await;
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getToolPkgContainerRuntimes", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getToolPkgContainerDetails` through the Core Link route.
     pub async fn getToolPkgContainerDetails(&self, packageName: &str, useEnglish: bool) -> Result<Option<SdkToolPkgContainerDetails>, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?), ("useEnglish".to_string(), operit_link::toCoreValue(&useEnglish).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getToolPkgContainerDetails", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?), ("useEnglish".to_string(), animabot_link::toCoreValue(&useEnglish).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getToolPkgContainerDetails", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `readToolPkgLogoBytes` through the Core Link route.
     pub async fn readToolPkgLogoBytes(&self, packageName: &str) -> Result<Option<SdkToolPkgLogoBytes>, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "readToolPkgLogoBytes", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "readToolPkgLogoBytes", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getEffectivePackageTools` through the Core Link route.
     pub async fn getEffectivePackageTools(&self, packageName: &str) -> Result<Option<SdkToolPackage>, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getEffectivePackageTools", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getEffectivePackageTools", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getPackageTools` through the Core Link route.
     pub async fn getPackageTools(&self, packageName: &str) -> Result<Option<SdkToolPackage>, CoreLinkError> {
-        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), operit_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getPackageTools", args)).await;
+        let args = CoreValue::Map(std::collections::BTreeMap::from([("packageName".to_string(), animabot_link::toCoreValue(&packageName).map_err(|error| CoreLinkError::internal(error.to_string()))?)]));
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getPackageTools", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getAvailablePackages` through the Core Link route.
     pub async fn getAvailablePackages(&self) -> Result<std::collections::BTreeMap<String, SdkToolPackage>, CoreLinkError> {
         let args = CoreValue::Map(std::collections::BTreeMap::from([]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getAvailablePackages", args)).await;
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getAvailablePackages", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }
     /// Calls `getToolPkgLoadIssues` through the Core Link route.
     pub async fn getToolPkgLoadIssues(&self) -> Result<Vec<SdkToolPkgLoadIssue>, CoreLinkError> {
         let args = CoreValue::Map(std::collections::BTreeMap::from([]));
-        let response = self.client.call(operit_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getToolPkgLoadIssues", args)).await;
+        let response = self.client.call(animabot_link::CoreCallRequest::new(self.client.nextRequestId()?, "core/application.packageManager", "getToolPkgLoadIssues", args)).await;
         let value = response.result?;
         decode_messagepack_value(&value)
     }

@@ -6,7 +6,7 @@ import 'WorkActivityPresentationService.dart';
 import 'AppVisibilityService.dart';
 
 import 'package:flutter/foundation.dart';
-import 'package:operit_keep_alive/operit_keep_alive.dart';
+import 'package:animabot_keep_alive/animabot_keep_alive.dart';
 import 'package:flutter/widgets.dart';
 
 import '../bridge/PlatformCoreProxy.dart';
@@ -71,8 +71,8 @@ class CoreApplicationService with WidgetsBindingObserver {
     _initialized = true;
     _ownsRuntime = ownsRuntime;
     if (_ownsRuntime) {
-      OperitKeepAlive.instance.report.addListener(_handleResidencyChanged);
-      _exitActions ??= OperitKeepAlive.instance.exitActions.listen(
+      AnimaBotKeepAlive.instance.report.addListener(_handleResidencyChanged);
+      _exitActions ??= AnimaBotKeepAlive.instance.exitActions.listen(
         (action) { unawaited(_handleTrayExitAction(action)); },
         onError: (Object error) {
           ClientLogger.e(
@@ -376,7 +376,7 @@ class CoreApplicationService with WidgetsBindingObserver {
   /// Retains the process-owned Core independently of pages and window visibility.
   Future<void> _retainCoreRuntime() async {
     if (_coreResidency != null) return;
-    final lease = await OperitKeepAlive.instance.acquire(
+    final lease = await AnimaBotKeepAlive.instance.acquire(
       reason: 'Core runtime',
     );
     _coreResidency = lease;
@@ -389,7 +389,7 @@ class CoreApplicationService with WidgetsBindingObserver {
 
   /// Records actual host protection changes, including expiration and native resource loss.
   void _handleResidencyChanged() {
-    final report = OperitKeepAlive.instance.report.value;
+    final report = AnimaBotKeepAlive.instance.report.value;
     if (report == null) return;
     ClientLogger.i(
       'Core residency changed protection=${report.protection.name} '
@@ -415,7 +415,7 @@ class CoreApplicationService with WidgetsBindingObserver {
             error: error,
           );
         }
-        await OperitKeepAlive.instance.quit();
+        await AnimaBotKeepAlive.instance.quit();
     }
   }
 

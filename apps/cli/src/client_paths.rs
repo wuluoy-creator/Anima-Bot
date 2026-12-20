@@ -21,6 +21,6 @@ pub(crate) fn link_host_state_path() -> PathBuf {
 
 fn platform_files_root_dir() -> PathBuf {
     let appdata =
-        env::var_os("APPDATA").expect("APPDATA is required for Operit2 CLI client storage");
-    PathBuf::from(appdata).join("app.operit").join("Operit2")
+        env::var_os("APPDATA").expect("APPDATA is required for Anima-Bot CLI client storage");
+    PathBuf::from(appdata).join("com.animabot").join("Anima-Bot")
 }

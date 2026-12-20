@@ -1,4 +1,4 @@
-use operit_host_api::{HostError, HostResult};
+use animabot_host_api::{HostError, HostResult};
 use std::{
     hash::{Hash, Hasher},
     io::{self, Write},
@@ -31,13 +31,13 @@ fn embedded_command(directory: &Path, name: &str, bytes: &[u8]) -> io::Result<Co
 
 /// Runs the build's native WGC/Media Foundation helper.
 pub fn video_command(directory: &Path) -> HostResult<Command> {
-    let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/operit-device-video.exe"));
+    let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/animabot-device-video.exe"));
     embedded_command(directory, "video", bytes).map_err(|error| HostError::new(error.to_string()))
 }
 
 /// Runs the same precompiled UIA provider for accessibility, device surfaces and previews.
 pub fn command(directory: &Path) -> HostResult<Command> {
-    let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/operit-ui-automation.exe"));
+    let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/animabot-ui-automation.exe"));
     embedded_command(directory, "automation", bytes)
         .map_err(|error| HostError::new(error.to_string()))
 }

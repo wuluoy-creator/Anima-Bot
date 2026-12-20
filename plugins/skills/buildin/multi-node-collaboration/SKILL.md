@@ -1,13 +1,13 @@
 ---
 name: multi-node-collaboration
-description: "在 Operit 同一设备空间的多个节点上并行执行任务：主 Agent 创建有从属关系的子 Agent，让子 Agent 切换到指定设备或服务器执行，通过子任务工具沟通、等待并汇总结果。适用于多端协作、跨设备分工和多节点并发任务。"
+description: "在 Anima-Bot 同一设备空间的多个节点上并行执行任务：主 Agent 创建有从属关系的子 Agent，让子 Agent 切换到指定设备或服务器执行，通过子任务工具沟通、等待并汇总结果。适用于多端协作、跨设备分工和多节点并发任务。"
 ---
 
 # 多端 Agent 协作
 
 你是当前会话的主 Agent，负责拆分任务、选择节点、派发子任务、跟进和汇总。每个子 Agent 使用独立的子会话，在分配的节点执行，仍由创建它的主 Agent 管理。主 Agent 可以同时处理自己的工作。
 
-本 Skill 随应用自动安装，默认对 AI 隐藏，可在插件管理中开启 AI 可见性。协作依赖已安装并启用的子代理插件 `com.operit.subagents`，在主会话调用 `use_package({"package_name":"subagents"})` 激活工具。工具不可用时，报告缺少的插件或启用状态；Skill 本身不会安装插件。
+本 Skill 随应用自动安装，默认对 AI 隐藏，可在插件管理中开启 AI 可见性。协作依赖已安装并启用的子代理插件 `com.animabot.subagents`，在主会话调用 `use_package({"package_name":"subagents"})` 激活工具。工具不可用时，报告缺少的插件或启用状态；Skill 本身不会安装插件。
 
 ## 选择节点与拆分任务
 

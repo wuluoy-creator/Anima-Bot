@@ -5,12 +5,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:operit_ui/operit_ui.dart'
-    show OperitFontWeight, ThemePreferenceSnapshot;
+import 'package:animabot_ui/animabot_ui.dart'
+    show AnimaBotFontWeight, ThemePreferenceSnapshot;
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../theme/OperitThemeAssets.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../theme/AnimaBotThemeAssets.dart';
 import '../../../theme/ThemeTemplateService.dart';
 import '../components/SettingsSatinControls.dart';
 import 'ThemeAppearancePreview.dart';
@@ -209,7 +209,7 @@ class _HeroArtworkPane extends StatelessWidget {
                       activeLabel,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurface,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                   ],
@@ -252,7 +252,7 @@ class _HeroArtworkPane extends StatelessWidget {
                           previewTooltip,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: scheme.onSurface,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                           ),
                         ),
                       ],
@@ -316,7 +316,7 @@ class _HeroControlsPane extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                   ),
@@ -336,7 +336,7 @@ class _HeroControlsPane extends StatelessWidget {
                       styleTag,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                       ),
                     ),
                   ),
@@ -510,7 +510,7 @@ class _HeroUnifiedActionBarState extends State<_HeroUnifiedActionBar>
                                             ?.copyWith(
                                               color: satin.primaryLabelColor,
                                               fontWeight:
-                                                  OperitFontWeight.medium,
+                                                  AnimaBotFontWeight.medium,
                                               fontSize: 12.5,
                                             ),
                                       ),
@@ -704,7 +704,7 @@ class _UnifiedSecondaryAction extends StatelessWidget {
                             color:
                                 labelColor ??
                                 scheme.onSurface.withValues(alpha: 0.90),
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                             fontSize: 12,
                           ),
                         ),
@@ -825,8 +825,8 @@ class _ModeVisualChip extends StatelessWidget {
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: selected ? scheme.primary : scheme.onSurfaceVariant,
                     fontWeight: selected
-                        ? OperitFontWeight.bold
-                        : OperitFontWeight.medium,
+                        ? AnimaBotFontWeight.bold
+                        : AnimaBotFontWeight.medium,
                   ),
                 ),
               ],
@@ -1006,7 +1006,7 @@ class ThemeGalleryPosterCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: OperitFontWeight.bold,
+                              fontWeight: AnimaBotFontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1156,7 +1156,7 @@ class ThemeCreateCanvasCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1224,7 +1224,7 @@ class ThemePluginShelfSection extends StatelessWidget {
                     sectionTitle,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: scheme.onSurfaceVariant,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                 ),
@@ -1245,7 +1245,7 @@ class ThemePluginShelfSection extends StatelessWidget {
                       '${templates.length}',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                       ),
                     ),
                   ),
@@ -1322,7 +1322,7 @@ class ThemePluginShelfSection extends StatelessWidget {
                         Text(
                           context.l10n.uiThemeGalleryComponentsChildren,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -1458,7 +1458,7 @@ class _PluginTemplateCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 2),

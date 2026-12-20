@@ -3,9 +3,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Mutex, OnceLock};
 
-use operit_host_api::HostManager::HostManager;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_store::PreferencesDataStore::StateFlow;
+use animabot_host_api::HostManager::HostManager;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_store::PreferencesDataStore::StateFlow;
 use serde::{Deserialize, Serialize};
 
 use super::core::MessageProcessingDelegate::MessageProcessingDelegate;
@@ -333,7 +333,7 @@ impl WorkState {
                     _ => unreachable!("terminal work state already matched"),
                 }
                 .to_string();
-                work.endedAtMillis = Some(operit_host_api::TimeUtils::currentTimeMillis());
+                work.endedAtMillis = Some(animabot_host_api::TimeUtils::currentTimeMillis());
                 work.canStop = false;
                 self.controllers.remove(workId);
                 "ended"

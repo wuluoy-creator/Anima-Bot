@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use crate::PathMapper::PathMapper;
-use operit_host_contract::FileSystemResource::FileSystemResource;
+use animabot_host_contract::FileSystemResource::FileSystemResource;
 
 static WATCHERS: OnceLock<Mutex<Vec<Weak<DirectoryWatch>>>> = OnceLock::new();
 

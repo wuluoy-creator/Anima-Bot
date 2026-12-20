@@ -284,7 +284,7 @@ mod tests {
         LocalEngineKind, LocalModelDriver, LocalModelFile, LocalModelKind, LocalModelManifest,
         LocalModelSource, LocalModelSourceKind,
     };
-    use operit_util::RuntimeStorageLayout::RUNTIME_LOCAL_MODELS_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_LOCAL_MODELS_DIR_PATH;
 
     /// Keeps installed GGUF files and custom model requirements usable after an engine upgrade.
     #[test]

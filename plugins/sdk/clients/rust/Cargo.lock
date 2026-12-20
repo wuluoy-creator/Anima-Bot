@@ -695,7 +695,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "operit-host-api"
+name = "animabot-host-api"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -709,30 +709,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-host-native-plugin-sdk-ipc"
+name = "animabot-host-native-plugin-sdk-ipc"
 version = "0.1.0"
 dependencies = [
- "operit-host-api",
- "operit-host-native-scheduler",
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
 ]
 
 [[package]]
-name = "operit-host-native-scheduler"
+name = "animabot-host-native-scheduler"
 version = "0.1.0"
 dependencies = [
  "bytes",
- "operit-host-api",
+ "animabot-host-api",
  "serde_json",
  "tokio",
 ]
 
 [[package]]
-name = "operit-link"
+name = "animabot-link"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "bytes",
- "operit-host-api",
+ "animabot-host-api",
  "rmp",
  "rmp-serde",
  "serde",
@@ -741,37 +741,37 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-plugin-sdk-client"
+name = "animabot-plugin-sdk-client"
 version = "0.1.0"
 dependencies = [
- "operit-host-api",
- "operit-link",
- "operit-plugin-sdk-host",
- "operit-plugin-sdk-ipc",
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-plugin-sdk-host",
+ "animabot-plugin-sdk-ipc",
  "rmp-serde",
  "serde",
 ]
 
 [[package]]
-name = "operit-plugin-sdk-host"
+name = "animabot-plugin-sdk-host"
 version = "0.1.0"
 dependencies = [
  "jni",
  "libc",
- "operit-host-api",
- "operit-host-native-plugin-sdk-ipc",
+ "animabot-host-api",
+ "animabot-host-native-plugin-sdk-ipc",
  "windows-sys 0.59.0",
  "zbus",
 ]
 
 [[package]]
-name = "operit-plugin-sdk-ipc"
+name = "animabot-plugin-sdk-ipc"
 version = "2.0.0-preview.17"
 dependencies = [
  "async-trait",
  "futures-util",
- "operit-host-api",
- "operit-link",
+ "animabot-host-api",
+ "animabot-link",
  "serde",
  "tokio",
 ]

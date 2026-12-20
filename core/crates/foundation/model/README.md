@@ -1,6 +1,6 @@
-# operit-model
+# animabot-model
 
-`operit-model` owns shared data structures used across Operit2 core crates.
+`animabot-model` owns shared data structures used across Anima-Bot core crates.
 It is the place for reusable value models, request/response DTOs, catalog
 records, chat entities, memory data, configuration data, and prompt models.
 
@@ -32,8 +32,8 @@ records, chat entities, memory data, configuration data, and prompt models.
 
 ## Boundary
 
-This crate must not depend on `operit-runtime`, `operit-store`,
-`operit-tools`, `operit-providers`, or `operit-js-bridge`. Runtime behavior
+This crate must not depend on `animabot-runtime`, `animabot-store`,
+`animabot-tools`, `animabot-providers`, or `animabot-js-bridge`. Runtime behavior
 belongs in parent crates and services.
 
 See `core/CRATE_BOUNDARIES.md` for the full dependency direction.

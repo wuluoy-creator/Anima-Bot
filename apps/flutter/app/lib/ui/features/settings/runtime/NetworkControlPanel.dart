@@ -4,11 +4,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as generated;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
 import '../components/SettingsControlStyles.dart';
 import 'SpaceAuditLabels.dart';
@@ -209,7 +209,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
                         ? l10n.settingsRuntimeControlNoIdentity
                         : spaceIdentityDisplayName(identity.displayName, l10n),
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   if (allPermissions)
@@ -278,7 +278,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
             spaceIdentityDisplayName(role.displayName, l10n),
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(fontWeight: OperitFontWeight.bold),
+            ).textTheme.bodyMedium?.copyWith(fontWeight: AnimaBotFontWeight.bold),
           );
           final capabilities = _CapabilityLabels(
             capabilities: spaceCapabilityValues(role.capabilities),
@@ -503,7 +503,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
                       Text(
                         summary.action,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                       _SmallLabel(label: result, color: resultColor),
@@ -721,7 +721,7 @@ class _CollapsibleSection extends StatelessWidget {
                   Text(
                     title,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   _SmallLabel(label: summary),

@@ -4,14 +4,14 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 import 'support/chat_voice_input_session.dart';
 
 /// Checks the real Agent composer's paint work during keyboard inset changes.
@@ -30,7 +30,7 @@ void main() {
     addTearDown(controller.dispose);
     addTearDown(focus.dispose);
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -41,7 +41,7 @@ void main() {
           child: Scaffold(
             body: Column(
               children: <Widget>[
-                const Expanded(child: Center(child: Text('Operit'))),
+                const Expanded(child: Center(child: Text('Anima-Bot'))),
                 AgentChatInputSection(
                   controller: controller,
                   focusNode: focus,
@@ -147,7 +147,7 @@ Future<Uint8List> _scenePixels(WidgetTester tester) async {
   return pixels!;
 }
 
-class _PendingModelBridge extends OperitRuntimeBridge {
+class _PendingModelBridge extends AnimaBotRuntimeBridge {
   final _binding = Completer<Uint8List>();
 
   /// Keeps model metadata loading while the test exercises the empty composer.

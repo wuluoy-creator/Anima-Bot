@@ -1,10 +1,10 @@
 //! Device-local, size-bounded temporary files. Only committed files participate in eviction.
 
 use crate::PathMapper::PathMapper;
-use operit_host_contract::RuntimeStorageLayout::{
+use animabot_host_contract::RuntimeStorageLayout::{
     FILE_CACHE_LIMIT, RUNTIME_CLEAN_ON_EXIT_DIR_PATH as ROOT,
 };
-use operit_host_contract::{RuntimeStorageEntry, RuntimeStorageHost};
+use animabot_host_contract::{RuntimeStorageEntry, RuntimeStorageHost};
 use std::sync::{Arc, Mutex};
 
 const MIB: i64 = 1024 * 1024;
@@ -49,7 +49,7 @@ pub fn walkStorage(
     storage: &dyn RuntimeStorageHost,
     mut visit: impl FnMut(RuntimeStorageEntry),
 ) -> Result<(), String> {
-    use operit_host_contract::RuntimeStorageLayout as layout;
+    use animabot_host_contract::RuntimeStorageLayout as layout;
     let (runtime, workspace) = PathMapper::storageRoots(storage)?;
     for (root, base, other) in [
         (layout::RUNTIME_ROOT_DIR_PATH, &runtime, &workspace),
@@ -219,14 +219,14 @@ impl FileCache {
 mod tests {
     use super::*;
     use crate::VisualFileSystem::VisualFileSystem;
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
 
     /// Covers nested eviction, staging, retained limits and originals outside the cache.
     #[test]
     fn committed_files_use_one_persistent_budget() {
         let root = std::env::temp_dir().join(format!(
-            "operit-cache-test-{}-{}",
+            "animabot-cache-test-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -243,7 +243,7 @@ mod tests {
         let pool = FileCache::new(store.clone()).unwrap();
         assert_eq!(pool.limitMiB().unwrap(), 512);
         pool.setLimitMiB(1).unwrap();
-        let base = "/operitapp/data/temp/clean_on_exit";
+        let base = "/animabot/data/temp/clean_on_exit";
         for index in 1..=3 {
             let path = format!("{base}/{index}/file");
             vfs.makeDirectory(&format!("{base}/{index}"), true).unwrap();

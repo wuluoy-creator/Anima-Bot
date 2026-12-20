@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../style/MessageHeaderMetadata.dart';
 import '../../style/input/common/InputProcessingStatusLane.dart';
 

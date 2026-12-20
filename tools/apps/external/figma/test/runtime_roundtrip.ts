@@ -9,8 +9,8 @@ const host = createFigmaMock();
 (globalThis as any).__html__ = "";
 await import("../src/plugin.ts");
 for (const file of [
-  "../../../../../apps/flutter/packages/operit_ui/.dart_tool/design-capture-test.operit-design.json",
-  "../../../../../apps/flutter/app/.dart_tool/figma-deep-capture.operit-design.json",
+  "../../../../../apps/flutter/packages/animabot_ui/.dart_tool/design-capture-test.animabot-design.json",
+  "../../../../../apps/flutter/app/.dart_tool/figma-deep-capture.animabot-design.json",
 ]) {
   const text = await readFile(new URL(file, import.meta.url), "utf8");
   const source = parseDocument(text);

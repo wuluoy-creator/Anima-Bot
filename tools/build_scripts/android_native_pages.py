@@ -12,13 +12,13 @@ import zipfile
 
 PAGE_SIZE = 16384
 ABI_MACHINES = {"arm64-v8a": 183, "x86_64": 62}
-PROOT_LIBRARY = "liboperit_proot.so"
-RUNTIME_LIBRARIES = ("libbash.so", "liboperit_busybox.so", "liboperit_loader.so", PROOT_LIBRARY)
+PROOT_LIBRARY = "libanimabot_proot.so"
+RUNTIME_LIBRARIES = ("libbash.so", "libanimabot_busybox.so", "libanimabot_loader.so", PROOT_LIBRARY)
 RUNTIME_ROOTFS = "assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin"
 RUNTIME_MANIFEST = "android-runtime.sha256"
 BUILD_OPTIONS = {
-    PROOT_LIBRARY: (b"--operit-document-fs\0", "rebuild PRoot per tools/runtime/android/BUILDING.md"),
-    "liboperit_flutter_bridge.so": (b"TEMP_STORE=1\0", "rebuild SQLite with file-backed temporary storage for VACUUM"),
+    PROOT_LIBRARY: (b"--animabot-document-fs\0", "rebuild PRoot per tools/runtime/android/BUILDING.md"),
+    "libanimabot_flutter_bridge.so": (b"TEMP_STORE=1\0", "rebuild SQLite with file-backed temporary storage for VACUUM"),
 }
 
 

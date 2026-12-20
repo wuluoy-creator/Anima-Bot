@@ -4,16 +4,16 @@ use serde_json::Value;
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
 use crate::plugins::toolpkg::ToolPkgPreHookTimeout::ToolPkgPreHookTimeout;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_SUMMARY_GENERATE;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::{
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_SUMMARY_GENERATE;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::{
     decodeToolPkgHookResult, ToolPkgPromptHookRegistration,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_providers::chat::hooks::SummaryHookRegistry::{
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_providers::chat::hooks::SummaryHookRegistry::{
     applySummaryHookMutation, SummaryGenerateHook, SummaryHookContext, SummaryHookMutation,
     SummaryHookRegistry,
 };
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 
 /// Shared hook list owned by one application runtime's summary bridge.
 pub type ToolPkgSummaryHookList = Arc<Mutex<Vec<ToolPkgPromptHookRegistration>>>;
@@ -75,7 +75,7 @@ impl SummaryGenerateHook for SummaryGenerateBridge {
     fn on_event_async<'a>(
         &'a self,
         context: &'a SummaryHookContext,
-    ) -> operit_providers::chat::hooks::SummaryHookRegistry::SummaryHookFuture<'a> {
+    ) -> animabot_providers::chat::hooks::SummaryHookRegistry::SummaryHookFuture<'a> {
         Box::pin(async move {
             let snapshot = self
                 .hooks
@@ -96,7 +96,7 @@ impl SummaryGenerateHook for SummaryGenerateBridge {
                         ("hookId", hook.hookId.clone()),
                         ("function", hook.functionName.clone()),
                     ],
-                    operit_util::AppLogger::VERBOSE_LEVEL_3,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_3,
                 );
                 let raw = ToolPkgPreHookTimeout::runHook(
                     budget.as_ref(),
@@ -125,7 +125,7 @@ impl SummaryGenerateHook for SummaryGenerateBridge {
                             ("hookId", hook.hookId.clone()),
                             ("changed", ChainLogger::boolField(true)),
                         ],
-                        operit_util::AppLogger::VERBOSE_LEVEL_3,
+                        animabot_util::AppLogger::VERBOSE_LEVEL_3,
                     );
                 } else {
                     ChainLogger::verbose_with_level(
@@ -137,7 +137,7 @@ impl SummaryGenerateHook for SummaryGenerateBridge {
                             ("hookId", hook.hookId.clone()),
                             ("changed", ChainLogger::boolField(false)),
                         ],
-                        operit_util::AppLogger::VERBOSE_LEVEL_3,
+                        animabot_util::AppLogger::VERBOSE_LEVEL_3,
                     );
                 }
             }
@@ -201,7 +201,7 @@ fn parse_summary_hook_result(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
+    use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
 
     /// Builds the complete summary boundary without requiring a provider or plugin engine.
     fn context() -> SummaryHookContext {

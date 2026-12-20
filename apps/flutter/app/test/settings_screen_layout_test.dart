@@ -1,28 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/components/RetainedPage.dart';
-import 'package:operit2/ui/features/settings/about/AboutOperitScreen.dart';
-import 'package:operit2/ui/features/settings/components/SettingsCategoryList.dart';
-import 'package:operit2/ui/features/settings/models/SettingsModels.dart';
-import 'package:operit2/ui/features/settings/screens/SettingsScreen.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/components/RetainedPage.dart';
+import 'package:animabot/ui/features/settings/about/AboutAnimaBotScreen.dart';
+import 'package:animabot/ui/features/settings/components/SettingsCategoryList.dart';
+import 'package:animabot/ui/features/settings/models/SettingsModels.dart';
+import 'package:animabot/ui/features/settings/screens/SettingsScreen.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Verifies responsive settings layouts with installed application metadata.
 void main() {
   setUp(() {
     PackageInfo.setMockInitialValues(
-      appName: 'Operit2',
-      packageName: 'app.operit',
+      appName: 'Anima-Bot',
+      packageName: 'com.animabot',
       version: '2.0.0',
       buildNumber: '15',
       buildSignature: '',
@@ -88,7 +88,7 @@ void main() {
         width >= 760 ? findsOneWidget : findsNothing,
       );
       expect(
-        tester.getSize(find.byType(AboutOperitScreen)).width,
+        tester.getSize(find.byType(AboutAnimaBotScreen)).width,
         width >= 760 ? width - 260 : width,
       );
       expect(tester.takeException(), isNull);
@@ -128,7 +128,7 @@ void main() {
     hidden.value = false;
     await tester.pumpAndSettle();
     expect(find.byType(SettingsCategoryList), findsNothing);
-    expect(tester.getSize(find.byType(AboutOperitScreen)).width, 340);
+    expect(tester.getSize(find.byType(AboutAnimaBotScreen)).width, 340);
     expect(tester.state(find.byType(SettingsScreen)), same(state));
     expect(tester.takeException(), isNull);
   },
@@ -192,7 +192,7 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -285,7 +285,7 @@ Future<void> _pumpSettings(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,

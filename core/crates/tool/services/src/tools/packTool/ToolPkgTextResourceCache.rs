@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_plugin_sdk::toolpkg::{ToolPkgParser::ToolPkgArchiveParser, ToolPkgProtection};
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_plugin_sdk::toolpkg::{ToolPkgParser::ToolPkgArchiveParser, ToolPkgProtection};
 
 type TextResources = Arc<BTreeMap<String, String>>;
 type PackageResources = Arc<Mutex<Option<CachedResources>>>;

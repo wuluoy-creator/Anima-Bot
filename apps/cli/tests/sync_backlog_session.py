@@ -38,7 +38,7 @@ def message(index, content, timestamp):
 
 
 def sql_rows(node, prefix=None):
-    database = identity_root(node, 'runtimeRoot') / 'data/database/operit2.sqlite'
+    database = identity_root(node, 'runtimeRoot') / 'data/database/animabot.sqlite'
     with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True, timeout=1) as connection:
         if prefix is None:
             return connection.execute('SELECT COUNT(*) FROM messages').fetchone()[0]
@@ -54,7 +54,7 @@ def archive(chat_id, index, content, stamp):
         createdAt='2026-11-16T12:00:00', updatedAt='2026-11-16T12:00:00',
         inputTokens=0, outputTokens=0, currentWindowSize=0, displayOrder=index,
         workspaceId=None, parentChatId=None, locked=False, pinned=False)
-    return dict(archiveType='operit_chat_archive', formatVersion=5,
+    return dict(archiveType='animabot_chat_archive', formatVersion=5,
                 exportedAt=stamp, workspaces=[], chats=[chat])
 
 

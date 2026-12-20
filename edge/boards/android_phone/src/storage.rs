@@ -1,5 +1,5 @@
 //! Small node-local namespace, atomically persisted inside the app sandbox.
-use operit_edge_sdk::host::{HostError, HostResult, RuntimeStorageEntry, RuntimeStorageHost};
+use animabot_edge_sdk::host::{HostError, HostResult, RuntimeStorageEntry, RuntimeStorageHost};
 use std::{collections::BTreeMap, fs, io::Write, path::PathBuf, sync::Mutex};
 
 const MAX_SNAPSHOT_BYTES: usize = 2 * 1024 * 1024;
@@ -92,7 +92,7 @@ impl RuntimeStorageHost for PhoneStorage {
     fn openTransactionDatabase(
         &self,
         _path: &str,
-    ) -> HostResult<Box<dyn operit_edge_sdk::host::RuntimeSqliteConnection>> {
+    ) -> HostResult<Box<dyn animabot_edge_sdk::host::RuntimeSqliteConnection>> {
         panic!("Phone Edge must not open a SQL journal");
     }
     /// Uses the SDK's bounded endpoint projection and releases idle parsed caches.

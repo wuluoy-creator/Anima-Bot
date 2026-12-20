@@ -6,12 +6,12 @@ if (!port) throw new Error('Plugin SDK host must run in its worker');
 
 try {
   const library = koffi.load(workerData.nativeLibraryPath);
-  const connect = library.func('uint64_t operit_sdk_connect()');
-  const send = library.func('int operit_sdk_send(uint64_t handle, const uint8_t *bytes, size_t length)');
-  const next = library.func('int operit_sdk_next(uint64_t handle, uint32_t timeout_ms, _Out_ uint8_t **bytes, _Out_ size_t *length)');
-  const free = library.func('void operit_sdk_free(uint8_t *bytes, size_t length)');
-  const close = library.func('int operit_sdk_close(uint64_t handle)');
-  const error = library.func('const char *operit_sdk_error()');
+  const connect = library.func('uint64_t animabot_sdk_connect()');
+  const send = library.func('int animabot_sdk_send(uint64_t handle, const uint8_t *bytes, size_t length)');
+  const next = library.func('int animabot_sdk_next(uint64_t handle, uint32_t timeout_ms, _Out_ uint8_t **bytes, _Out_ size_t *length)');
+  const free = library.func('void animabot_sdk_free(uint8_t *bytes, size_t length)');
+  const close = library.func('int animabot_sdk_close(uint64_t handle)');
+  const error = library.func('const char *animabot_sdk_error()');
   const handle = connect();
   if (handle === 0 || handle === 0n) throw new Error(error());
   let closed = false;

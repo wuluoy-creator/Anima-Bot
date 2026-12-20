@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/interactions/ChainedScrollController.dart';
+import 'package:animabot/ui/common/interactions/ChainedScrollController.dart';
 
 const _innerKey = ValueKey('inner');
 

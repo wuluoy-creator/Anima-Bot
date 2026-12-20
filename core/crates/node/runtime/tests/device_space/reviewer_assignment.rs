@@ -4,8 +4,8 @@ use super::*;
 #[tokio::test]
 async fn nearest_authorized_reviewer_only_then_offline_transfer_and_remote_decision() {
     use crate::PeerStateStore::PeerStateStore;
-    use operit_store::CoreSpaceStore::CoreSpaceLinkAdvertisement;
-    use operit_store::NetworkControlStore::NetworkControlIdentityAssignment;
+    use animabot_store::CoreSpaceStore::CoreSpaceLinkAdvertisement;
+    use animabot_store::NetworkControlStore::NetworkControlIdentityAssignment;
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let (applicantRouter, applicant) = approvalService("mesh-applicant");
@@ -78,7 +78,7 @@ async fn nearest_authorized_reviewer_only_then_offline_transfer_and_remote_decis
     }
     // Publish real directed topology and current link measurements. These are
     // the exact graph APIs used by production routing and distance selection.
-    let now = operit_host_api::TimeUtils::currentTimeMillis();
+    let now = animabot_host_api::TimeUtils::currentTimeMillis();
     for (router, peer) in all.iter().zip(&peers).skip(1) {
         let active = peer
             .activePeerNodeIds()
@@ -104,7 +104,7 @@ async fn nearest_authorized_reviewer_only_then_offline_transfer_and_remote_decis
         }
     }
     // Replicate topology records through the existing host fixture only.
-    let topologyPath = operit_util::RuntimeStorageLayout::RUNTIME_SPACE_TOPOLOGY_DIR_PATH;
+    let topologyPath = animabot_util::RuntimeStorageLayout::RUNTIME_SPACE_TOPOLOGY_DIR_PATH;
     for source in nodes {
         let storage = source.localCore.runtimeStorageHost();
         for entry in storage.list(topologyPath).unwrap() {

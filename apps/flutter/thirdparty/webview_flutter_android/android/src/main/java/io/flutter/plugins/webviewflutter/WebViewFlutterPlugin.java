@@ -37,7 +37,7 @@ public class WebViewFlutterPlugin implements FlutterPlugin, ActivityAware {
   public void onAttachedToEngine(@NonNull FlutterPluginBinding binding) {
     pluginBinding = binding;
     HostWebVisitManager visits = HostWebVisitManager.getInstance();
-    visitChannel = new MethodChannel(binding.getBinaryMessenger(), "operit/webview_visits");
+    visitChannel = new MethodChannel(binding.getBinaryMessenger(), "animabot/webview_visits");
     visitChannel.setMethodCallHandler((call, result) -> {
       if (call.method.equals("visit")) {
         visits.visit(binding.getApplicationContext(), call.arguments, result);
@@ -48,7 +48,7 @@ public class WebViewFlutterPlugin implements FlutterPlugin, ActivityAware {
         } catch (Exception error) { result.error("web_visit", error.toString(), null); }
       } else { result.notImplemented(); }
     });
-    visitEvents = new EventChannel(binding.getBinaryMessenger(), "operit/webview_visit_events");
+    visitEvents = new EventChannel(binding.getBinaryMessenger(), "animabot/webview_visit_events");
     visitEvents.setStreamHandler(new EventChannel.StreamHandler() {
       /** Replays active process-owned visits after a Flutter engine connects. */
       @Override public void onListen(Object arguments, EventChannel.EventSink sink) {
@@ -57,8 +57,8 @@ public class WebViewFlutterPlugin implements FlutterPlugin, ActivityAware {
       /** Unsubscribes this presentation engine without cancelling tasks. */
       @Override public void onCancel(Object arguments) { visits.unobserve(WebViewFlutterPlugin.this); }
     });
-    binding.getPlatformViewRegistry().registerViewFactory("operit/host_web_visit", visits.surfaceFactory(this));
-    themeChannel = new MethodChannel(binding.getBinaryMessenger(), "operit/webview_theme");
+    binding.getPlatformViewRegistry().registerViewFactory("animabot/host_web_visit", visits.surfaceFactory(this));
+    themeChannel = new MethodChannel(binding.getBinaryMessenger(), "animabot/webview_theme");
     // Applies appearance through native WebView contexts, independently of page JavaScript.
     themeChannel.setMethodCallHandler((call, result) -> {
       if (!call.method.equals("setPreferredColorScheme")) {

@@ -13,7 +13,7 @@ should add it to your `pubspec.yaml` as usual.
 
 ## Display Mode
 
-This Operit fork defaults to **Hybrid Composition** for `WebViewWidget`,
+This Anima-Bot fork defaults to **Hybrid Composition** for `WebViewWidget`,
 including widgets created through generic platform parameters. Web fullscreen
 custom views (including fullscreen video) also use Hybrid Composition.
 

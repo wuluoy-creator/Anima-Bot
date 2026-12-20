@@ -1,6 +1,6 @@
 use crate::UpdateHttp::{request as requestUpdateHttp, requestOptional, UpdateHttpEvent};
-use operit_host_api::HostManager::{defaultHttpHost, HostManager};
-use operit_host_api::{
+use animabot_host_api::HostManager::{defaultHttpHost, HostManager};
+use animabot_host_api::{
     ApplicationUpdatePackage, HttpDownloadControl, HttpRequestData, RuntimeStorageHost,
     RuntimeStorageWriteSession, SystemOperationHost,
 };
@@ -263,7 +263,7 @@ impl GithubReleaseUtil {
             );
             let mut request = updateHttpRequest(&url, "GET");
             request.headers = vec![
-                ("User-Agent".into(), "Operit-MCP-Client".into()),
+                ("User-Agent".into(), "Anima-Bot-MCP-Client".into()),
                 ("Accept".into(), "application/vnd.github.v3+json".into()),
             ];
             if let Some(header) = authorizationHeader {
@@ -463,7 +463,7 @@ impl FullUpdateTarget {
 
     /// Maps host-owned package identities to the shared release naming rules.
     pub fn fromApplicationTarget(
-        target: operit_host_api::ApplicationUpdateTarget,
+        target: animabot_host_api::ApplicationUpdateTarget,
     ) -> Result<Self, String> {
         match target.package {
             ApplicationUpdatePackage::AndroidApk => Self::app("android", &target.arch),
@@ -498,7 +498,7 @@ impl FullUpdateTarget {
         parseVersion(releaseVersion)?;
         let arch = self.arch.as_str();
         Ok(format!(
-            "operit2-{}-{}-{}-{}.{}",
+            "animabot-{}-{}-{}-{}.{}",
             self.product,
             self.platform,
             arch,
@@ -525,7 +525,7 @@ fn validateTarget(product: &str, platform: &str, arch: &str) -> Result<(), Strin
     }
     if product == "cli" && platform == "android" {
         return Err(format!(
-            "Operit2 CLI update assets are not published for {platform}"
+            "Anima-Bot CLI update assets are not published for {platform}"
         ));
     }
     match platform {
@@ -941,7 +941,7 @@ pub(crate) fn validateUpdatePackageSource(url: &str, name: &str) -> Result<(), S
         .strip_prefix(&prefix)
         .ok_or("Update URL must reference this project's HTTPS release assets")?;
     let (tag, asset) = path.split_once('/').ok_or("Missing release tag/asset")?;
-    if tag.is_empty() || asset != name || !name.starts_with("operit2-") || name.contains(['?', '#'])
+    if tag.is_empty() || asset != name || !name.starts_with("animabot-") || name.contains(['?', '#'])
     {
         return Err("Invalid update release asset".into());
     }
@@ -976,7 +976,7 @@ pub(crate) fn updateHttpRequest(url: &str, method: &str) -> HttpRequestData {
         tlsProfile: None,
         url: url.into(),
         method: method.into(),
-        headers: vec![("User-Agent".into(), "Operit".into())],
+        headers: vec![("User-Agent".into(), "Anima-Bot".into())],
         body: Vec::new(),
         formFields: Vec::new(),
         fileParts: Vec::new(),
@@ -1292,12 +1292,12 @@ mod tests {
 
     #[test]
     fn shared_update_source_validation_accepts_only_anima_bot_assets() {
-        let name = "operit2-app-windows-x86_64-2.0.0.msi";
+        let name = "animabot-app-windows-x86_64-2.0.0.msi";
         let prefix = "https://github.com/wuluoy-creator/Anima-Bot/releases/download/v2.0.0";
         for asset in [name.to_owned(), format!("{name}.update.json")] {
             assert!(super::validateUpdatePackageSource(&format!("{prefix}/{asset}"), &asset).is_ok());
         }
-        for repo in ["AAswordman/Operit2", "AAswordman/Operit2-nightly", "other/Anima-Bot"] {
+        for repo in ["foreign/project", "foreign/project-nightly", "other/Anima-Bot"] {
             let url = format!("https://github.com/{repo}/releases/download/v2.0.0/{name}");
             assert!(super::validateUpdatePackageSource(&url, name).is_err());
         }
@@ -1342,15 +1342,15 @@ mod tests {
     /// Keeps MSI-managed apps on MSI assets even when a newer ZIP release exists.
     #[test]
     fn windows_installation_identity_selects_the_exact_package_format() {
-        use operit_host_api::{ApplicationUpdatePackage, ApplicationUpdateTarget};
+        use animabot_host_api::{ApplicationUpdatePackage, ApplicationUpdateTarget};
         let msi = FullUpdateTarget::fromApplicationTarget(ApplicationUpdateTarget {
-            installTiming: operit_host_api::AppInstallTiming::Immediate,
+            installTiming: animabot_host_api::AppInstallTiming::Immediate,
             arch: "x86_64".into(),
             package: ApplicationUpdatePackage::WindowsMsi,
         })
         .unwrap();
         let zip = FullUpdateTarget::fromApplicationTarget(ApplicationUpdateTarget {
-            installTiming: operit_host_api::AppInstallTiming::Immediate,
+            installTiming: animabot_host_api::AppInstallTiming::Immediate,
             arch: "x86_64".into(),
             package: ApplicationUpdatePackage::WindowsZip,
         })
@@ -1364,7 +1364,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             selected.assetName,
-            "operit2-app-windows-x86_64-2.0.0-preview.31.msi"
+            "animabot-app-windows-x86_64-2.0.0-preview.31.msi"
         );
         assert_eq!(
             selectLatestReleaseInfo(releases, &zip, FullUpdateChannel::Preview)
@@ -1382,7 +1382,7 @@ mod tests {
         .is_none());
         assert!(
             FullUpdateTarget::fromApplicationTarget(ApplicationUpdateTarget {
-                installTiming: operit_host_api::AppInstallTiming::Immediate,
+                installTiming: animabot_host_api::AppInstallTiming::Immediate,
                 arch: "aarch64".into(),
                 package: ApplicationUpdatePackage::WindowsMsi,
             })
@@ -1532,7 +1532,7 @@ mod tests {
         assert_eq!(
             windows.assetName().unwrap(),
             format!(
-                "operit2-cli-windows-x86_64-{}.zip",
+                "animabot-cli-windows-x86_64-{}.zip",
                 env!("CARGO_PKG_VERSION")
             )
         );
@@ -1541,7 +1541,7 @@ mod tests {
         assert_eq!(
             arm64.assetName().unwrap(),
             format!(
-                "operit2-cli-windows-aarch64-{}.zip",
+                "animabot-cli-windows-aarch64-{}.zip",
                 env!("CARGO_PKG_VERSION")
             )
         );
@@ -1554,7 +1554,7 @@ mod tests {
         assert_eq!(
             android.assetName().unwrap(),
             format!(
-                "operit2-app-android-arm64-v8a-{}.apk",
+                "animabot-app-android-arm64-v8a-{}.apk",
                 env!("CARGO_PKG_VERSION")
             )
         );
@@ -1563,7 +1563,7 @@ mod tests {
         assert_eq!(
             windows.assetName().unwrap(),
             format!(
-                "operit2-app-windows-x86_64-{}.msi",
+                "animabot-app-windows-x86_64-{}.msi",
                 env!("CARGO_PKG_VERSION")
             )
         );
@@ -1595,9 +1595,9 @@ mod tests {
             prerelease: true,
             assets: vec![GitHubReleaseAsset {
                 digest: None,
-                name: "operit2-cli-windows-x86_64-2.0.0-preview.1.zip".to_string(),
+                name: "animabot-cli-windows-x86_64-2.0.0-preview.1.zip".to_string(),
                 browser_download_url:
-                    "https://github.com/wuluoy-creator/Anima-Bot/releases/download/v2.0.0-preview.1/operit2-cli-windows-x86_64-2.0.0-preview.1.zip"
+                    "https://github.com/wuluoy-creator/Anima-Bot/releases/download/v2.0.0-preview.1/animabot-cli-windows-x86_64-2.0.0-preview.1.zip"
                         .to_string(),
             }],
         }];
@@ -1634,7 +1634,7 @@ mod tests {
         for (product, platform, arch, packagedArch, extension) in targets {
             let target = FullUpdateTarget::new(product, platform, arch).unwrap();
             for version in ["2.0.0-preview.16", "2.0.0"] {
-                let stem = format!("operit2-{product}-{platform}-{packagedArch}");
+                let stem = format!("animabot-{product}-{platform}-{packagedArch}");
                 let expected = format!("{stem}-{version}.{extension}");
                 assert_eq!(target.assetNameForVersion(version).unwrap(), expected);
                 for (name, accepted) in [
@@ -1643,7 +1643,7 @@ mod tests {
                     (format!("{stem}-1.9.0.{extension}"), false),
                     (format!("{stem}.{extension}"), false),
                     (
-                        format!("operit2-other-{platform}-{packagedArch}-{version}.{extension}"),
+                        format!("animabot-other-{platform}-{packagedArch}-{version}.{extension}"),
                         false,
                     ),
                 ] {

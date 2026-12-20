@@ -83,7 +83,7 @@ export async function mountPdf(options: EditorOptions): Promise<Editor> {
       assertRevision();
       const id = crypto.randomUUID();
       annotation.createAnnotation(pageIndex, { id, pageIndex, type: PdfAnnotationSubtype.TEXT, contents, flags: ['print'], icon: PdfAnnotationIcon.Note,
-        rect: { origin: { x, y }, size: { width: 20, height: 20 } }, author: 'Operit', strokeColor: '#EAA92D' });
+        rect: { origin: { x, y }, size: { width: 20, height: 20 } }, author: 'Anima-Bot', strokeColor: '#EAA92D' });
       await annotation.commit().toPromise();
       return { id, page: pageIndex + 1 };
     },

@@ -1,12 +1,12 @@
 /** Installs implemented method decorators over the existing Core route families. */
-function __operitInstallToolPkgRouteApi() {
+function __animabotInstallToolPkgRouteApi() {
     var api = globalThis.ToolPkg;
     if (!api || typeof api !== "object") throw new Error("ToolPkg registry is unavailable");
-    if (globalThis.__operitToolPkgRoutes && globalThis.__operitToolPkgRoutes.api === api) return;
+    if (globalThis.__animabotToolPkgRoutes && globalThis.__animabotToolPkgRoutes.api === api) return;
     var state = { api: api, methods: new Map(), streams: new Map(), sequence: 0 };
-    globalThis.__operitToolPkgRoutes = state;
+    globalThis.__animabotToolPkgRoutes = state;
     /** Uses the existing scoped host Promise bridge. */
-    function invoke(binding, args) { return __operitInvokeHostAsync(binding, args); }
+    function invoke(binding, args) { return __animabotInvokeHostAsync(binding, args); }
     /** Creates a collector whose cancellation interrupts the source's pending storage wait. */
     function watch(route, receiver, args, binding, remote) {
         var opening = null, closing = null, stopped = false, pending = false;
@@ -14,7 +14,7 @@ function __operitInstallToolPkgRouteApi() {
         /** Opens the selected implementation once on the first consumer read. */
         function open() {
             if (opening === null) opening = remote
-                ? invoke(__operitNativeOpenCoreRouteWatch, ["watchToolPkgRoute", route.name, { bindingKey: binding, arguments: args }])
+                ? invoke(__animabotNativeOpenCoreRouteWatch, ["watchToolPkgRoute", route.name, { bindingKey: binding, arguments: args }])
                 : Promise.resolve({ iterator: route.implementation.apply(receiver, args.concat(controller.signal)) });
             return opening;
         }
@@ -24,7 +24,7 @@ function __operitInstallToolPkgRouteApi() {
             controller.abort();
             if (opening === null) return Promise.resolve();
             if (closing === null) closing = opening.then(/** Releases the exact opened collector. */ function (source) {
-                if (remote) { __operitNativeCloseCoreRouteWatch(source.subscriptionId); return; }
+                if (remote) { __animabotNativeCloseCoreRouteWatch(source.subscriptionId); return; }
                 return source.iterator.return();
             });
             return closing;
@@ -40,7 +40,7 @@ function __operitInstallToolPkgRouteApi() {
                 try {
                     var source = await open();
                     if (stopped) return { done: true, value: undefined };
-                    var result = remote ? await invoke(__operitNativeNextCoreRouteWatch, [source.subscriptionId]) : await source.iterator.next();
+                    var result = remote ? await invoke(__animabotNativeNextCoreRouteWatch, [source.subscriptionId]) : await source.iterator.next();
                     if (stopped || result === null || result.done) { await close(); return { done: true, value: undefined }; }
                     return { done: false, value: result.value };
                 } catch (error) { await close(); throw error; }
@@ -57,14 +57,14 @@ function __operitInstallToolPkgRouteApi() {
         var input = args[inputIndex];
         var wireArgs = args.slice();
         wireArgs[inputIndex] = null;
-        var source = await invoke(__operitNativeOpenToolPkgRoutePush, [route.name, { bindingKey: binding, arguments: wireArgs, inputIndex: inputIndex }]);
+        var source = await invoke(__animabotNativeOpenToolPkgRoutePush, [route.name, { bindingKey: binding, arguments: wireArgs, inputIndex: inputIndex }]);
         var closed = false;
         try {
-            for await (var value of input) await invoke(__operitNativeSendToolPkgRoutePush, [source.subscriptionId, value]);
+            for await (var value of input) await invoke(__animabotNativeSendToolPkgRoutePush, [source.subscriptionId, value]);
             closed = true;
-            await invoke(__operitNativeCloseToolPkgRoutePush, [source.subscriptionId, false]);
+            await invoke(__animabotNativeCloseToolPkgRoutePush, [source.subscriptionId, false]);
         } catch (error) {
-            if (!closed) await invoke(__operitNativeCloseToolPkgRoutePush, [source.subscriptionId, true]);
+            if (!closed) await invoke(__animabotNativeCloseToolPkgRoutePush, [source.subscriptionId, true]);
             throw error;
         }
     }
@@ -74,7 +74,7 @@ function __operitInstallToolPkgRouteApi() {
         /** Wraps a standard async method or async generator without an explicit proxy declaration. */
         return function (implementation, context) {
             if (!context || context.kind !== "method" || context.private || typeof context.name !== "string") throw new TypeError("Routes require public methods");
-            var generator = __operitNativeAsyncMethodKind(Function.prototype.toString.call(implementation)) === "generator";
+            var generator = __animabotNativeAsyncMethodKind(Function.prototype.toString.call(implementation)) === "generator";
             var route = { name: null, implementation: implementation, binding: options.binding, generator: generator, receiver: null };
             context.addInitializer(/** Registers the implemented service on its owning runtime. */ function () {
                 var service = context.static ? this : this.constructor;
@@ -91,7 +91,7 @@ function __operitInstallToolPkgRouteApi() {
                 var args = Array.from(arguments);
                 var binding = args[route.binding];
                 if (typeof binding !== "string" || !binding.trim()) throw new TypeError("Route Binding key must be a nonempty string");
-                var remote = __operitNativeShouldRouteToolPkg(binding, generator);
+                var remote = __animabotNativeShouldRouteToolPkg(binding, generator);
                 if (generator) return watch(route, this, args, binding, remote);
                 if (!remote) return implementation.apply(this, args);
                 var inputs = [];
@@ -100,12 +100,12 @@ function __operitInstallToolPkgRouteApi() {
                 });
                 if (inputs.length > 1) throw new TypeError("A routed method supports one async input stream");
                 if (inputs.length === 1) return push(route, args, binding, inputs[0]);
-                return invoke(__operitNativeCallCoreRoute, ["callToolPkgRoute", route.name, { bindingKey: binding, arguments: args }]);
+                return invoke(__animabotNativeCallCoreRoute, ["callToolPkgRoute", route.name, { bindingKey: binding, arguments: args }]);
             };
         };
     };
     /** Invokes decorated local bodies only after native installation and Binding authorization. */
-    globalThis.__operitInvokeToolPkgRouteLocal = async function (payload) {
+    globalThis.__animabotInvokeToolPkgRouteLocal = async function (payload) {
         var source;
         if (["next", "close", "pushItem", "pushClose", "pushAbort"].indexOf(payload.op) >= 0) {
             source = state.streams.get(payload.id);

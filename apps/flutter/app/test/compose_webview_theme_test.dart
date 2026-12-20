@@ -1,20 +1,20 @@
-import 'package:operit2/core/compose/compose_program_buffer.dart'
+import 'package:animabot/core/compose/compose_program_buffer.dart'
     as compose_buffer;
 import 'dart:async';
 import 'dart:convert';
 import 'package:html/parser.dart' as html_parser;
 
 import 'package:flutter/material.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:webview_all/webview_all.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebViewBridgeRuntime.dart'
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebViewBridgeRuntime.dart'
     show composeDslWebViewBridgeChannelName;
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
 
 import 'support/compose_program_fixture.dart';
 
@@ -28,7 +28,7 @@ void main() {
     (tester) async {
       final platform = _ThemeTestPlatform();
       WebViewPlatform.instance = platform;
-      const channel = MethodChannel('operit/webview_theme');
+      const channel = MethodChannel('animabot/webview_theme');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
         (_) async => null,
@@ -88,7 +88,7 @@ void main() {
       (tester) async {
         final platform = _ThemeTestPlatform();
         WebViewPlatform.instance = platform;
-        const channel = MethodChannel('operit/webview_theme');
+        const channel = MethodChannel('animabot/webview_theme');
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           channel,
           (_) async => null,
@@ -170,7 +170,7 @@ void main() {
     if (previousPlatform != null) {
       addTearDown(() => WebViewPlatform.instance = previousPlatform);
     }
-    const themeChannel = MethodChannel('operit/webview_theme');
+    const themeChannel = MethodChannel('animabot/webview_theme');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       themeChannel,
       (_) async => null,
@@ -198,7 +198,7 @@ void main() {
     }
 
     final host = ComposeDslWebViewHostContext(
-      packageName: 'com.operit.office',
+      packageName: 'com.animabot.office',
       routeInstanceId: 'office',
       executionContextKey: 'office-quote-test',
       dispatchAction: execute,
@@ -282,7 +282,7 @@ void main() {
     (tester) async {
       final platform = _ThemeTestPlatform();
       WebViewPlatform.instance = platform;
-      const themeChannel = MethodChannel('operit/webview_theme');
+      const themeChannel = MethodChannel('animabot/webview_theme');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         themeChannel,
         (_) async => null,
@@ -295,7 +295,7 @@ void main() {
       );
       final reads = <String>[];
       final host = ComposeDslWebViewHostContext(
-        packageName: 'com.operit.voice_bar',
+        packageName: 'com.animabot.voice_bar',
         routeInstanceId: 'voice',
         executionContextKey: 'voice-session',
         dispatchAction: (id, [payload]) async => null,
@@ -375,7 +375,7 @@ void main() {
       final events = <String>[];
       final ready = Completer<void>();
       platform.controller.events = events;
-      const channel = MethodChannel('operit/webview_theme');
+      const channel = MethodChannel('animabot/webview_theme');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
         call,
       ) async {
@@ -439,7 +439,7 @@ void main() {
     final scriptReady = Completer<void>();
     platform.controller.channelRegistration = channelReady.future;
     platform.controller.scriptRegistration = scriptReady.future;
-    const themeChannel = MethodChannel('operit/webview_theme');
+    const themeChannel = MethodChannel('animabot/webview_theme');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       themeChannel,
       (_) async => null,
@@ -488,7 +488,7 @@ void main() {
     if (previousPlatform != null) {
       addTearDown(() => WebViewPlatform.instance = previousPlatform);
     }
-    const channel = MethodChannel('operit/webview_theme');
+    const channel = MethodChannel('animabot/webview_theme');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       channel,
       (_) async => null,
@@ -570,7 +570,7 @@ void main() {
     final platform = _ThemeTestPlatform();
     WebViewPlatform.instance = platform;
     final actions = <Object?>[];
-    const channel = MethodChannel('operit/webview_theme');
+    const channel = MethodChannel('animabot/webview_theme');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       channel,
       (_) async => null,
@@ -652,7 +652,7 @@ void main() {
     (tester) async {
       final platform = _ThemeTestPlatform();
       WebViewPlatform.instance = platform;
-      const themeChannel = MethodChannel('operit/webview_theme');
+      const themeChannel = MethodChannel('animabot/webview_theme');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         themeChannel,
         (_) async => null,
@@ -667,7 +667,7 @@ void main() {
       final delivered = <Object?>[];
       final options = <String, Object?>{'scope': 'workflow'};
       final host = ComposeDslWebViewHostContext(
-        packageName: 'com.operit.workflow',
+        packageName: 'com.animabot.workflow',
         routeInstanceId: 'workflow',
         executionContextKey: 'workflow-session',
         runtimeOptionsProvider: () => options,
@@ -703,7 +703,7 @@ void main() {
             nodeType: 'WebView',
             props: {
               'key': 'workflow-web',
-              'url': 'https://workflow.operit.local/',
+              'url': 'https://workflow.animabot.local/',
               'onShouldOverrideUrlLoading': {
                 '__actionId': 'navigation:$generation',
               },
@@ -770,7 +770,7 @@ void main() {
           NavigationDecision.prevent,
         );
         expect(calls.last.$1, 'navigation:$generation');
-        expect((calls.last.$2 as Map)['url'], 'https://workflow.operit.local/');
+        expect((calls.last.$2 as Map)['url'], 'https://workflow.animabot.local/');
         final response = await resource(
           WebViewLocalResourceRequest(url: mappedUrl, isMainFrame: true),
         );
@@ -778,7 +778,7 @@ void main() {
         expect(response.mimeType, 'text/html');
         expect(utf8.decode(response.body), '<html>resource:$generation</html>');
         expect(calls.last.$1, 'resource:$generation');
-        expect((calls.last.$2 as Map)['url'], 'https://workflow.operit.local/');
+        expect((calls.last.$2 as Map)['url'], 'https://workflow.animabot.local/');
       }
       final boundHost = tester
           .widget<ComposeDslWebView>(find.byType(ComposeDslWebView))
@@ -827,7 +827,7 @@ void main() {
     (tester) async {
       final platform = _ThemeTestPlatform();
       WebViewPlatform.instance = platform;
-      const channel = MethodChannel('operit/webview_theme');
+      const channel = MethodChannel('animabot/webview_theme');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
         (_) async => null,

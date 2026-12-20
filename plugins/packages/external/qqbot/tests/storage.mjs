@@ -3,8 +3,8 @@ import vm from "node:vm";
 
 // Exercise the production SDK's value checks before the fake Host accepts a write.
 const runtime = readFileSync(new URL("../../../../../core/crates/plugin/sdk/src/js_sdk/storage_runtime.js", import.meta.url), "utf8");
-const start = runtime.indexOf("function __operitStorageValidate(");
-const validate = vm.compileFunction(runtime.slice(start, runtime.indexOf("\n/**", start)) + "\n__operitStorageValidate(value, []);", ["value"]);
+const start = runtime.indexOf("function __animabotStorageValidate(");
+const validate = vm.compileFunction(runtime.slice(start, runtime.indexOf("\n/**", start)) + "\n__animabotStorageValidate(value, []);", ["value"]);
 
 /** Minimal transactional ObjectDatabase host used to exercise the authored inbox. */
 export function objectStorage() {

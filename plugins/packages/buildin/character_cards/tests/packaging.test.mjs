@@ -109,7 +109,7 @@ test("archive includes all current nested source modules with their exact bytes"
     assert.ok(Object.hasOwn(entries, file), "Package archive omitted executable screen: " + file);
     assert.equal(digest(entries[file]), digest(bytes), "Stale archived screen: " + file);
     const source = Buffer.from(entries[file]).toString("utf8");
-    assert.doesNotMatch(source, /^\/\/ @operit-compose-artifact /u, "Screens must ship editable source: " + file);
+    assert.doesNotMatch(source, /^\/\/ @animabot-compose-artifact /u, "Screens must ship editable source: " + file);
     assert.match(source, /\.UI\.[A-Za-z_$]/u, "Screens must preserve their UI declarations: " + file);
   }
   assert.equal(digest(entries["dist/main.js"]), digest(main));
@@ -184,7 +184,7 @@ test("production archives accept history truncation for an ordinary conversation
   for (const file of [
     "dist/character_cards.toolpkg",
     "../../../../core/crates/runtime/application/assets/plugins/buildin/character_cards.toolpkg",
-    "../../../../apps/flutter/app/assets/operit/plugins/buildin/character_cards.toolpkg",
+    "../../../../apps/flutter/app/assets/animabot/plugins/buildin/character_cards.toolpkg",
   ]) {
     const modules = unzipSync(await readFile(path.resolve(root, file)));
     const manifest = JSON.parse(Buffer.from(modules["manifest.json"]).toString("utf8"));

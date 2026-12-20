@@ -1,5 +1,5 @@
 {
-  "name": "operit-usearch-demo",
+  "name": "animabot-usearch-demo",
   "private": true,
   "scripts": { "pack:toolpkg": "node scripts/pack.mjs" },
   "devDependencies": { "fflate": "0.8.2" },

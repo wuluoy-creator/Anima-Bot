@@ -1,32 +1,32 @@
 
-use operit_store::PreferencesDataStore::{
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, Flow, Preferences, PreferencesDataStore, PreferencesDataStoreError,
 };
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 use uuid::Uuid;
 
-use operit_local_models::LocalEngineManifest::LocalPlatformTarget;
-use operit_local_models::LocalModelManifest::{LocalModelDriver, LocalModelKind};
-use operit_local_models::LocalModelRegistryStore::LocalModelRegistryStore;
-use operit_model::TtsCatalog::TtsCatalog;
-use operit_model::TtsConfig::{
+use animabot_local_models::LocalEngineManifest::LocalPlatformTarget;
+use animabot_local_models::LocalModelManifest::{LocalModelDriver, LocalModelKind};
+use animabot_local_models::LocalModelRegistryStore::LocalModelRegistryStore;
+use animabot_model::TtsCatalog::TtsCatalog;
+use animabot_model::TtsConfig::{
     AvailableTtsVoice, TtsConfig, TtsHttpHeader, TtsHttpResponsePipelineStep,
     TtsProviderCatalogEntry, TtsProviderType,
 };
-use operit_providers::tts::TtsVoiceListFetcher::TtsVoiceListFetcher;
+use animabot_providers::tts::TtsVoiceListFetcher::TtsVoiceListFetcher;
 
 const DEFAULT_SYSTEM_TTS_CONFIG_ID: &str = "system_tts_default";
 
 #[derive(Clone)]
 pub struct TtsConfigManager {
     dataStore: PreferencesDataStore,
-    storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
 }
 
 impl TtsConfigManager {
     /// Opens this owner's versioned store through the supplied runtime storage host.
     pub(crate) fn preferenceStore(
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
         path: impl Into<String>,
     ) -> PreferencesDataStore {
         PreferencesDataStore::newWithStorage(storage, path)
@@ -38,19 +38,19 @@ impl TtsConfigManager {
     /// Creates a text-to-speech configuration manager backed by an explicit runtime storage host.
     pub fn newWithStorage(
         paths: RuntimeStorePaths,
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             dataStore: Self::preferenceStore(
                 storage.clone(),
-                operit_store::RuntimeStorageHost::runtimeStoragePath(&paths.tts_configs_preferences_path()),
+                animabot_store::RuntimeStorageHost::runtimeStoragePath(&paths.tts_configs_preferences_path()),
             ),
             storage,
         }
     }
 
     #[allow(non_snake_case)]
-    fn CURRENT_TTS_CONFIG_ID() -> operit_store::PreferencesDataStore::PreferencesKey {
+    fn CURRENT_TTS_CONFIG_ID() -> animabot_store::PreferencesDataStore::PreferencesKey {
         stringPreferencesKey("current_tts_config_id")
     }
 
@@ -374,10 +374,10 @@ impl TtsConfigManager {
     /// Migrates legacy TTS preferences and creates the default system profile once.
     fn migration(
         from: u32,
-        context: &mut operit_store::Transaction::migration::Context,
+        context: &mut animabot_store::Transaction::migration::Context,
     ) -> Result<(), PreferencesDataStoreError> {
         if from == 1 {
-            operit_store::Transaction::Rule::DropKey {
+            animabot_store::Transaction::Rule::DropKey {
                 key: "tts_config_list".into(),
             }
             .apply(context)
@@ -589,7 +589,7 @@ fn defaultSystemTtsConfig(now: i64) -> TtsConfig {
     }
 }
 
-fn configJsonKey(id: &str) -> operit_store::PreferencesDataStore::PreferencesKey {
+fn configJsonKey(id: &str) -> animabot_store::PreferencesDataStore::PreferencesKey {
     stringPreferencesKey(&format!("tts_config_{id}_json"))
 }
 
@@ -868,7 +868,7 @@ fn templateHasTextPlaceholder(template: &str) -> bool {
 /// Returns the current Unix time through the platform-compatible host clock.
 #[allow(non_snake_case)]
 fn currentTimeMillis() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }
 
 #[cfg(test)]
@@ -904,8 +904,8 @@ mod tests {
     #[test]
     /// Checks record validation and exact local model isolation against stored inventory.
     fn full_query_validates_records_and_local_voices_are_scoped_to_model_version() {
-        let root = std::env::temp_dir().join(format!("operit-tts-query-{}", Uuid::new_v4()));
-        let host = std::sync::Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
+        let root = std::env::temp_dir().join(format!("animabot-tts-query-{}", Uuid::new_v4()));
+        let host = std::sync::Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         let store = PreferencesDataStore::newWithStorage(host.clone(), "runtime/tts.json");
         store.edit(|preferences| {
             writeTtsConfig(preferences, &config("b", " second "));
@@ -920,18 +920,18 @@ mod tests {
         assert_eq!(configs[1].voice, "second");
         manager.dataStore.edit(|preferences| writeTtsConfig(preferences, &TtsConfig { name: String::new(), ..config("c", "third") })).unwrap();
         assert!(manager.getAllTtsConfigs().unwrap_err().contains("name is empty"));
-        let mut manifest = operit_local_models::LocalModelCatalog::LocalModelCatalog::sherpaOnnxVitsTts();
+        let mut manifest = animabot_local_models::LocalModelCatalog::LocalModelCatalog::sherpaOnnxVitsTts();
         let selected = manifest.registryKey();
-        let mut registry = operit_local_models::LocalModelRegistry::LocalModelRegistrySnapshot::empty();
+        let mut registry = animabot_local_models::LocalModelRegistry::LocalModelRegistrySnapshot::empty();
         for version in [manifest.version.clone(), "other-version".into()] {
             manifest.version = version;
-            registry.upsert(operit_local_models::LocalModelRegistry::InstalledLocalModel {
+            registry.upsert(animabot_local_models::LocalModelRegistry::InstalledLocalModel {
                 manifest: manifest.clone(), storagePath: String::new(), installedAtMs: 0, verifiedAtMs: None,
             });
         }
         manifest.id = "other-model".into();
         manifest.driver = None;
-        registry.installedModels.push(operit_local_models::LocalModelRegistry::InstalledLocalModel {
+        registry.installedModels.push(animabot_local_models::LocalModelRegistry::InstalledLocalModel {
             manifest, storagePath: String::new(), installedAtMs: 0, verifiedAtMs: None,
         });
         LocalModelRegistryStore::forRuntimeStorage(manager.storage.clone()).write(&registry).unwrap();

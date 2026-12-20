@@ -1,4 +1,4 @@
-package app.operit.uiserver;
+package com.animabot.uiserver;
 
 import android.content.Context;
 import android.app.ActivityOptions;
@@ -158,21 +158,21 @@ public final class ShellDisplayPowerSmoke {
             if (Build.VERSION.SDK_INT >= 34) flags |= 1 << 14;
             virtualOutput = new DisplayOutput(480, 720, main);
             virtual = context.getSystemService(DisplayManager.class)
-                    .createVirtualDisplay("Operit headless regression", 480, 720, 240, virtualOutput.surface(), flags);
+                    .createVirtualDisplay("Anima-Bot headless regression", 480, 720, 240, virtualOutput.surface(), flags);
             if (virtual == null) throw new IllegalStateException("No headless display");
             int id = virtual.getDisplay().getDisplayId();
             if (Build.VERSION.SDK_INT >= 33) {
                 virtualAwake = (PowerManager.WakeLock) PowerManager.class.getMethod("newWakeLock", int.class, String.class, int.class)
-                        .invoke(power, PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "Operit:headless-test", id);
+                        .invoke(power, PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "Anima-Bot:headless-test", id);
                 virtualAwake.acquire();
             }
-            Intent activity = new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName("app.operit.windowsmoke", "app.operit.windowsmoke.SmokeActivity"))
+            Intent activity = new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName("com.animabot.windowsmoke", "com.animabot.windowsmoke.SmokeActivity"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
             context.launch(activity, ActivityOptions.makeBasic().setLaunchDisplayId(id).toBundle());
             main.postDelayed(() -> worker.execute(() -> {
                 try {
                     evidence.put("headlessScreenshotColors", capture(id, "headless-start"));
-                    Process clear = new ProcessBuilder("run-as", "app.operit.windowsmoke", "rm", "-f", "files/background-clicks").start();
+                    Process clear = new ProcessBuilder("run-as", "com.animabot.windowsmoke", "rm", "-f", "files/background-clicks").start();
                     if (clear.waitFor() != 0) throw new IllegalStateException("Cannot reset the test activity click record");
                     automation.execute(new JSONObject().put("operation", "tap").put("parameters",
                             new JSONObject().put("display_id", id).put("x", 240).put("y", 360)));
@@ -189,7 +189,7 @@ public final class ShellDisplayPowerSmoke {
             evidence.put("headlessTapReachedActivity", true);
             main.post(() -> {
                 try {
-                    SurfaceControl.Builder builder = new SurfaceControl.Builder().setName("Operit preview regression");
+                    SurfaceControl.Builder builder = new SurfaceControl.Builder().setName("Anima-Bot preview regression");
                     SurfaceControl.Builder.class.getMethod("setContainerLayer").invoke(builder);
                     SurfaceControl parent = builder.build();
                     try {
@@ -205,7 +205,7 @@ public final class ShellDisplayPowerSmoke {
 
     /** Reads the activity's freshly reset click record instead of trusting injection acceptance. */
     private static void checkTap(int display) throws Exception {
-        Process result = new ProcessBuilder("run-as", "app.operit.windowsmoke", "cat", "files/background-clicks").start();
+        Process result = new ProcessBuilder("run-as", "com.animabot.windowsmoke", "cat", "files/background-clicks").start();
         String clicks = new String(result.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
         if (result.waitFor() != 0 || Integer.parseInt(clicks) < 1)
             throw new IllegalStateException("Tap did not reach test activity on display " + display + ": " + clicks);

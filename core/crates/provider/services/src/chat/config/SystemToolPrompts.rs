@@ -1,8 +1,8 @@
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::{self, Display};
 
-use operit_host_api::HostEnvironmentDescriptor;
-use operit_tools::PackageExecution::{PACKAGE_WAIT_MAX_MS, PACKAGE_WAIT_MS};
+use animabot_host_api::HostEnvironmentDescriptor;
+use animabot_tools::PackageExecution::{PACKAGE_WAIT_MAX_MS, PACKAGE_WAIT_MS};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -865,7 +865,7 @@ fn basic_tools_cn() -> SystemToolPromptCategory {
 
 fn file_system_tools_en() -> SystemToolPromptCategory {
     category("File System Tools", vec![
-        tool("list_files", "List files in a directory.", vec![param("path", "string", "VFS directory path, e.g. \"/operitapp/workspaces/<workspace-id>\" or \"/virtual/android/sdcard/Download\"", true, None)]),
+        tool("list_files", "List files in a directory.", vec![param("path", "string", "VFS directory path, e.g. \"/animabot/workspaces/<workspace-id>\" or \"/virtual/android/sdcard/Download\"", true, None)]),
         tool("read_file", "Read a file. Text output is limited to 2000 lines or 50 KiB, whichever comes first. Use offset/limit for a range; truncated results specify the next offset. Media handling is selected by the runtime.", vec![
             param("path", "string", "VFS file path", true, None),
             param("offset", "integer", "Starting line, 1-indexed. Defaults to 1.", false, Some("1")),
@@ -886,7 +886,7 @@ fn file_system_tools_en() -> SystemToolPromptCategory {
 
 fn file_system_tools_cn() -> SystemToolPromptCategory {
     category("文件系统工具", vec![
-        tool("list_files", "列出目录中的文件。", vec![param("path", "string", "VFS 目录路径，例如 \"/operitapp/workspaces/<workspace-id>\" 或 \"/virtual/android/sdcard/Download\"", true, None)]),
+        tool("list_files", "列出目录中的文件。", vec![param("path", "string", "VFS 目录路径，例如 \"/animabot/workspaces/<workspace-id>\" 或 \"/virtual/android/sdcard/Download\"", true, None)]),
         tool("read_file", "读取文件。文本输出最多 2000 行或 50 KiB，先达到哪个就截断。通过 offset/limit 读取分段，截断结果会给出下一次 offset。媒体处理方式由运行时决定。", vec![
             param("path", "string", "VFS 文件路径", true, None),
             param("offset", "integer", "起始行号，从 1 开始；默认 1。", false, Some("1")),

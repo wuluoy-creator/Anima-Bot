@@ -5,12 +5,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../core/host/AppToastController.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'ApiErrorText.dart';
-import 'OperitLogoMark.dart';
+import 'AnimaBotLogoMark.dart';
 import 'PackageErrorText.dart';
 
 /// Presents the process-wide notice stack at the top-right of the window.
@@ -355,7 +355,7 @@ class _MacNoticeCard extends StatelessWidget {
                     ),
                     child: const SizedBox.square(
                       dimension: 36,
-                      child: Center(child: OperitLogoMark(size: 22)),
+                      child: Center(child: AnimaBotLogoMark(size: 22)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -364,11 +364,11 @@ class _MacNoticeCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Operit',
+                          'Anima-Bot',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: onSurface.withValues(alpha: 0.62),
                             fontSize: 12,
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                             height: 1.2,
                           ),
                         ),

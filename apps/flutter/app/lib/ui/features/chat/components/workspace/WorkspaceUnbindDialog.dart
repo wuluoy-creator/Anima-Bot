@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Confirms a workspace or folder detachment and keeps failures available for retry.
 class WorkspaceUnbindDialog extends StatefulWidget {

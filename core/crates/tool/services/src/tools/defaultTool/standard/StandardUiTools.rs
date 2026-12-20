@@ -1,10 +1,10 @@
 //! Accessibility tools shared by every host, without platform dispatch.
-use operit_host_api::UiAutomation::{UiAction, UiAutomationHost, UiNode, UiScope};
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_host_api::UiAutomation::{UiAction, UiAutomationHost, UiNode, UiScope};
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, JsonResultData, SimplifiedUINode, ToolResultData, UIActionResultData, UIPageResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolAccessSpec, ToolBoundary, ToolEffect, AsyncToolExecutor, ToolInvocationContext, ToolInvocationFuture, ToolValidationResult,
 };
 use serde_json::{Map, Value};
@@ -207,14 +207,14 @@ fn plugin_node(node: UiNode) -> SimplifiedUINode {
 }
 
 /// Samples native frames locally and registers only images that the planner will consume.
-fn frame_result(frame: operit_host_api::UiAutomation::UiSurfaceFrame, include_image: bool) -> Result<ToolResultData, String> {
-    use operit_util::{ImagePoolManager::ImagePoolManager, MediaLinkBuilder::MediaLinkBuilder};
+fn frame_result(frame: animabot_host_api::UiAutomation::UiSurfaceFrame, include_image: bool) -> Result<ToolResultData, String> {
+    use animabot_util::{ImagePoolManager::ImagePoolManager, MediaLinkBuilder::MediaLinkBuilder};
     let image = image::load_from_memory(&frame.bytes).map_err(|error| error.to_string())?;
     if (image.width(), image.height()) != (frame.width, frame.height) || frame.source_width == 0 || frame.source_height == 0 {
         return Err("Invalid surface frame dimensions".into());
     }
     let luma = image.thumbnail_exact(32, 24).into_luma8().into_raw();
-    let mut result = operit_plugin_sdk::js_sdk::ui::UIFrame {
+    let mut result = animabot_plugin_sdk::js_sdk::ui::UIFrame {
         width: image.width(), height: image.height(), sourceWidth: frame.source_width, sourceHeight: frame.source_height,
         luma, imageLink: None,
     };
@@ -429,11 +429,11 @@ fn bounds_center(bounds: &str) -> Result<(f64, f64), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::{
+    use animabot_host_api::{
         HostResult,
         UiAutomation::{UiPage, UiScope},
     };
-    use operit_tools::ToolExecutionManager::ToolParameter;
+    use animabot_tools::ToolExecutionManager::ToolParameter;
     use std::sync::Mutex;
 
     struct FakeHost {
@@ -446,7 +446,7 @@ mod tests {
         let image = image::GrayImage::from_pixel(64, 48, image::Luma([80]));
         let mut bytes = std::io::Cursor::new(Vec::new());
         image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
-        let frame = operit_host_api::UiAutomation::UiSurfaceFrame {
+        let frame = animabot_host_api::UiAutomation::UiSurfaceFrame {
             bytes: bytes.into_inner(), width: 64, height: 48, source_width: 128, source_height: 96,
         };
         let ToolResultData::JsonResultData(result) = frame_result(frame, false).unwrap() else { panic!("Expected frame") };
@@ -455,15 +455,15 @@ mod tests {
         assert_eq!(result.value["luma"], serde_json::json!(vec![80; 32 * 24]));
         assert!(result.value["imageLink"].is_null());
     }
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl UiAutomationHost for FakeHost {
         /// Rejects screenshots in tests that exercise only tree and input operations.
         async fn capture_screenshot(&self) -> HostResult<Vec<u8>> {
-            Err(operit_host_api::HostError::new("Unexpected screenshot"))
+            Err(animabot_host_api::HostError::new("Unexpected screenshot"))
         }
         /// Supplies a stable native window identity for discovery tests.
-        async fn list_windows(&self) -> HostResult<Vec<operit_host_api::UiAutomation::UiWindow>> {
-            Ok(vec![operit_host_api::UiAutomation::UiWindow {
+        async fn list_windows(&self) -> HostResult<Vec<animabot_host_api::UiAutomation::UiWindow>> {
+            Ok(vec![animabot_host_api::UiAutomation::UiWindow {
                 window_id: "editor:1".into(), title: "editor".into(), package_name: "test".into(),
                 bounds: Some("[0,0][400,400]".into()), input_bounds: None, is_active: true, is_focused: true, is_minimized: false,
             }])
@@ -471,7 +471,7 @@ mod tests {
         /// Supplies a real nested canonical snapshot to the common executor.
         async fn get_page_info(&self, window_id: Option<&str>) -> HostResult<UiPage> {
             if window_id.is_some_and(|id| id != "editor:1") {
-                return Err(operit_host_api::HostError::new("Window no longer exists"));
+                return Err(animabot_host_api::HostError::new("Window no longer exists"));
             }
             let node = |text: &str, bounds: &str| UiNode {
                 class_name: Some("Button".into()),

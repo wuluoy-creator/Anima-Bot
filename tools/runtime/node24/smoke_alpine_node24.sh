@@ -23,9 +23,9 @@ esac
 case "$package_layout" in
     preinstalled) ;;
     offline)
-        mapfile -t packages < "$root/etc/operit/packages.list"
+        mapfile -t packages < "$root/etc/animabot/packages.list"
         "${guest[@]}" /sbin/apk --no-network --allow-untrusted --no-scripts \
-            --repositories-file /etc/operit/repositories --repository /etc/operit/packages \
+            --repositories-file /etc/animabot/repositories --repository /etc/animabot/packages \
             add --upgrade "${packages[@]}"
         "${guest[@]}" /bin/busybox --install -s
         ;;

@@ -49,7 +49,7 @@ test('the connector sidebar and toolbox share one registered route',()=>{
   const main=createRequire(import.meta.url)('../dist/main.js');
   assert.equal(main.registerToolPkg(),true);
   assert.equal(routes.length,1);
-  assert.equal(routes[0].route,'toolpkg:com.operit.connector_hub:ui:connector_console');
+  assert.equal(routes[0].route,'toolpkg:com.animabot.connector_hub:ui:connector_console');
   assert.deepEqual(entries.map(entry=>[entry.surface,entry.route]),[['main_sidebar_plugins',routes[0].route],['toolbox',routes[0].route]]);
 });
 
@@ -63,7 +63,7 @@ test('pinned Bot tabs reach their own controls and registered native screens',as
   assert.equal(f.get('tab-wechat').props.selected,true);
   assert.ok(f.get('qr-start'));assert.equal(f.get('settings-qq-body'),undefined);
   await f.click('native-wechat');
-  assert.deepEqual(f.navigation,['toolpkg:com.operit.qqbot_bundle:ui:qqbot_settings','toolpkg:com.operit.wechat_bot:ui:wechat_settings']);
+  assert.deepEqual(f.navigation,['toolpkg:com.animabot.qqbot_bundle:ui:qqbot_settings','toolpkg:com.animabot.wechat_bot:ui:wechat_settings']);
 });
 
 test('unavailable Bots show a package manager shortcut instead of a broken settings link',async()=>{

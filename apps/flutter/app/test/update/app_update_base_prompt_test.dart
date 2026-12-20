@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/update/AppUpdateController.dart';
-import 'package:operit2/core/update/AppUpdateModels.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/common/OperitLogoMark.dart';
-import 'package:operit2/ui/features/settings/about/AboutOperitScreen.dart';
-import 'package:operit2/ui/features/update/AppUpdateBadge.dart';
-import 'package:operit2/ui/features/update/AppUpdateDialog.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/update/AppUpdateController.dart';
+import 'package:animabot/core/update/AppUpdateModels.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/common/AnimaBotLogoMark.dart';
+import 'package:animabot/ui/features/settings/about/AboutAnimaBotScreen.dart';
+import 'package:animabot/ui/features/update/AppUpdateBadge.dart';
+import 'package:animabot/ui/features/update/AppUpdateDialog.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class _Backend extends AppUpdateBackend {
@@ -31,7 +31,7 @@ class _Backend extends AppUpdateBackend {
     AppUpdateRelease release,
     String? source,
   ) async => Uri.parse(
-    'https://github.com/wuluoy-creator/Anima-Bot/releases/download/v1.1.0/operit.apk',
+    'https://github.com/wuluoy-creator/Anima-Bot/releases/download/v1.1.0/animabot.apk',
   );
 
   bool fullAvailable = true;
@@ -118,7 +118,7 @@ class _Backend extends AppUpdateBackend {
 }
 
 /// Renders real update components with their application theme dependencies.
-Widget _app(Widget child) => OperitTheme(
+Widget _app(Widget child) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -259,8 +259,8 @@ void main() {
     'about exposes a failed check and retries without starting a download',
     (tester) async {
       PackageInfo.setMockInitialValues(
-        appName: 'Operit2',
-        packageName: 'app.operit',
+        appName: 'Anima-Bot',
+        packageName: 'com.animabot',
         version: '2.0.0',
         buildNumber: '43',
         buildSignature: '',
@@ -272,7 +272,7 @@ void main() {
         _app(
           AppUpdateScope(
             controller: controller,
-            child: const AboutOperitScreen(),
+            child: const AboutAnimaBotScreen(),
           ),
         ),
       );
@@ -297,8 +297,8 @@ void main() {
     'about keeps the logo centered without an indicator and uses a settings update row',
     (tester) async {
       PackageInfo.setMockInitialValues(
-        appName: 'Operit2',
-        packageName: 'app.operit',
+        appName: 'Anima-Bot',
+        packageName: 'com.animabot',
         version: '2.0.0',
         buildNumber: '42',
         buildSignature: '',
@@ -309,7 +309,7 @@ void main() {
         _app(
           AppUpdateScope(
             controller: controller,
-            child: const AboutOperitScreen(),
+            child: const AboutAnimaBotScreen(),
           ),
         ),
       );
@@ -318,11 +318,11 @@ void main() {
       expect(find.byKey(const ValueKey('app-update-logo')), findsNothing);
       expect(find.text('检查更新'), findsOneWidget);
       expect(find.byType(FilledButton), findsNothing);
-      final logoBefore = tester.getRect(find.byType(OperitLogoMark));
+      final logoBefore = tester.getRect(find.byType(AnimaBotLogoMark));
       backend.hasUpdate = true;
       await controller.check(force: true);
       await tester.pumpAndSettle();
-      expect(tester.getRect(find.byType(OperitLogoMark)), logoBefore);
+      expect(tester.getRect(find.byType(AnimaBotLogoMark)), logoBefore);
       expect(find.byKey(const ValueKey('app-update-badge')), findsNothing);
       expect(find.text('发现新版本 2.0.0-preview.36'), findsOneWidget);
       await tester.tap(find.text('检查更新'));

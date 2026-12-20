@@ -389,7 +389,7 @@ function buildImportedEntry(
   };
 }
 
-function parseOperitEntryArray(rawEntries: unknown[]): ParsedImportPayload | null {
+function parseAnimaBotEntryArray(rawEntries: unknown[]): ParsedImportPayload | null {
   const warnings: string[] = [];
   const entries: NormalizedImportEntry[] = [];
 
@@ -398,8 +398,8 @@ function parseOperitEntryArray(rawEntries: unknown[]): ParsedImportPayload | nul
       continue;
     }
 
-    const name = requireStringField(rawEntry, "name", currentWorldBookI18n().service.field("Operit", "name"));
-    const content = requireStringField(rawEntry, "content", currentWorldBookI18n().service.field("Operit", "content"));
+    const name = requireStringField(rawEntry, "name", currentWorldBookI18n().service.field("Anima-Bot", "name"));
+    const content = requireStringField(rawEntry, "content", currentWorldBookI18n().service.field("Anima-Bot", "content"));
     if (!name || !content) {
       continue;
     }
@@ -407,16 +407,16 @@ function parseOperitEntryArray(rawEntries: unknown[]): ParsedImportPayload | nul
     entries.push({
       name,
       content,
-      keywords: readOptionalKeywordArrayField(rawEntry, "keywords", currentWorldBookI18n().service.field("Operit", "keywords")),
-      is_regex: readOptionalBooleanField(rawEntry, "is_regex", false, currentWorldBookI18n().service.field("Operit", "is_regex")),
-      case_sensitive: readOptionalBooleanField(rawEntry, "case_sensitive", false, currentWorldBookI18n().service.field("Operit", "case_sensitive")),
-      always_active: readOptionalBooleanField(rawEntry, "always_active", false, currentWorldBookI18n().service.field("Operit", "always_active")),
-      enabled: readOptionalBooleanField(rawEntry, "enabled", true, currentWorldBookI18n().service.field("Operit", "enabled")),
-      priority: readOptionalNumberField(rawEntry, "priority", 50, currentWorldBookI18n().service.field("Operit", "priority")),
-      scan_depth: readOptionalNumberField(rawEntry, "scan_depth", 0, currentWorldBookI18n().service.field("Operit", "scan_depth")),
+      keywords: readOptionalKeywordArrayField(rawEntry, "keywords", currentWorldBookI18n().service.field("Anima-Bot", "keywords")),
+      is_regex: readOptionalBooleanField(rawEntry, "is_regex", false, currentWorldBookI18n().service.field("Anima-Bot", "is_regex")),
+      case_sensitive: readOptionalBooleanField(rawEntry, "case_sensitive", false, currentWorldBookI18n().service.field("Anima-Bot", "case_sensitive")),
+      always_active: readOptionalBooleanField(rawEntry, "always_active", false, currentWorldBookI18n().service.field("Anima-Bot", "always_active")),
+      enabled: readOptionalBooleanField(rawEntry, "enabled", true, currentWorldBookI18n().service.field("Anima-Bot", "enabled")),
+      priority: readOptionalNumberField(rawEntry, "priority", 50, currentWorldBookI18n().service.field("Anima-Bot", "priority")),
+      scan_depth: readOptionalNumberField(rawEntry, "scan_depth", 0, currentWorldBookI18n().service.field("Anima-Bot", "scan_depth")),
       inject_target: normalizeInjectTarget(rawEntry.inject_target),
       inject_position: normalizeInjectPosition(rawEntry.inject_position),
-      insertion_depth: readOptionalNumberField(rawEntry, "insertion_depth", 0, currentWorldBookI18n().service.field("Operit", "insertion_depth"))
+      insertion_depth: readOptionalNumberField(rawEntry, "insertion_depth", 0, currentWorldBookI18n().service.field("Anima-Bot", "insertion_depth"))
     });
   }
 
@@ -425,7 +425,7 @@ function parseOperitEntryArray(rawEntries: unknown[]): ParsedImportPayload | nul
   }
 
   return {
-    sourceType: "operit_entries",
+    sourceType: "animabot_entries",
     warnings,
     entries
   };
@@ -600,9 +600,9 @@ function parseCharacterBook(rawBook: Record<string, unknown>): ParsedImportPaylo
 
 function parseImportedWorldBookPayload(raw: unknown): ParsedImportPayload {
   if (Array.isArray(raw)) {
-    const parsedOperit = parseOperitEntryArray(raw);
-    if (parsedOperit) {
-      return parsedOperit;
+    const parsedAnimaBot = parseAnimaBotEntryArray(raw);
+    if (parsedAnimaBot) {
+      return parsedAnimaBot;
     }
   }
 
@@ -879,7 +879,7 @@ export async function toggleWorldBookEntry(id: string): Promise<WorldBookListEnt
 
 export async function listWorldBookCharacterCards(): Promise<CharacterCardOption[]> {
   const cards = await ToolPkg.callDependency<Record<string, never>, CharacterCardSummary[]>(
-    "com.operit.character_cards", "character.list", {}
+    "com.animabot.character_cards", "character.list", {}
   );
   if (!Array.isArray(cards)) throw new Error(currentWorldBookI18n().service.characterDirectoryInvalid);
   return cards

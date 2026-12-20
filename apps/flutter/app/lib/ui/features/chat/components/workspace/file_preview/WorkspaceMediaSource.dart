@@ -5,9 +5,9 @@ import 'dart:typed_data';
 
 import 'package:mime/mime.dart';
 import 'package:file_selector/file_selector.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 import '../html_preview/WorkspaceHtmlPreviewServer_io.dart' as host;
 

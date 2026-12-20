@@ -4,12 +4,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 import 'package:flutter/services.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/TerminalLabels.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
 import '../components/SettingsControlStyles.dart';
@@ -1000,7 +1000,7 @@ class _SatinAddProfileButtonState extends State<_SatinAddProfileButton> {
                       widget.label,
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         color: _hovered && widget.enabled
                             ? scheme.onSurface
                             : scheme.onSurface.withValues(alpha: 0.9),
@@ -1069,7 +1069,7 @@ class _SatinRefreshIconButton extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -1272,8 +1272,8 @@ class _TerminalProfileTileState extends State<_TerminalProfileTile> {
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: active
-                                        ? OperitFontWeight.medium
-                                        : OperitFontWeight.medium,
+                                        ? AnimaBotFontWeight.medium
+                                        : AnimaBotFontWeight.medium,
                                     color: scheme.onSurface,
                                   ),
                                 ),

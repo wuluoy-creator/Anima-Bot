@@ -1,8 +1,8 @@
-use operit_node_runtime::RuntimeRemoteLinkService::{
+use animabot_node_runtime::RuntimeRemoteLinkService::{
     RuntimeDeviceSpaceDevice, RuntimeDeviceSpaceTopology,
 };
-use operit_store::NetworkControlStore::NetworkControlRole;
-use operit_store::NetworkControlStore::NetworkControlState;
+use animabot_store::NetworkControlStore::NetworkControlRole;
+use animabot_store::NetworkControlStore::NetworkControlState;
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
@@ -187,7 +187,7 @@ mod capability_tests {
 #[cfg(test)]
 mod role_id_tests {
     use super::network_role_id;
-    use operit_store::NetworkControlStore::{NetworkControlRole, NetworkControlState};
+    use animabot_store::NetworkControlStore::{NetworkControlRole, NetworkControlState};
 
     #[test]
     fn resolves_exact_role_id_before_display_names() {

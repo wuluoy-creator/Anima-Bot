@@ -2,9 +2,9 @@
 
 ## 1. 简介
 
-开发、路径核验、安装、同 ID 更新和发布的当前流程见 [插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)。本指南中的包名和目录树是格式示例，具体 API 以 Operit 插件开发套件 的当前版本 `types/` 为准。
+开发、路径核验、安装、同 ID 更新和发布的当前流程见 [插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)。本指南中的包名和目录树是格式示例，具体 API 以 Anima-Bot 插件开发套件 的当前版本 `types/` 为准。
 
-**ToolPkg** 是 Operit 项目中用于打包和分发工具包的标准格式。它允许开发者将多个相关的工具脚本、资源文件和 UI 模块打包成一个单一的、易于分发和管理的文件。
+**ToolPkg** 是 Anima-Bot 项目中用于打包和分发工具包的标准格式。它允许开发者将多个相关的工具脚本、资源文件和 UI 模块打包成一个单一的、易于分发和管理的文件。
 
 ### 1.1 什么是 ToolPkg？
 
@@ -29,13 +29,13 @@
 
 | 应用 | ToolPkg API 版本 | 支持范围 |
 |------|-----------------|----------|
-| Operit2 | `2.0.0`、`2.0.1` | 面向多平台开发，当前 SDK 类型对应 `2.0.1` |
-| Operit2 | `1.0.0`、`1.0.1` | 旧版兼容加载支持并不完整，需要逐项验证 |
-| Operit1 | `1.0.0`、`1.0.1` | 完整支持，主要面向 Android 的旧版 API 形式 |
+| Anima-Bot | `2.0.0`、`2.0.1` | 面向多平台开发，当前 SDK 类型对应 `2.0.1` |
+| Anima-Bot | `1.0.0`、`1.0.1` | 旧版兼容加载支持并不完整，需要逐项验证 |
+| legacy v1 | `1.0.0`、`1.0.1` | 完整支持，主要面向 Android 的旧版 API 形式 |
 
-Operit2 的 ToolPkg API 支持版本为 `2.0.0` 和 `2.0.1`；对 `1.0.0` 和 `1.0.1` 的加载支持并不完整。Operit1 完整支持 ToolPkg API `1.0.0` 和 `1.0.1`，这两个版本主要面向 Android，是旧版 API 形式。
+Anima-Bot 的 ToolPkg API 支持版本为 `2.0.0` 和 `2.0.1`；对 `1.0.0` 和 `1.0.1` 的加载支持并不完整。legacy v1 完整支持 ToolPkg API `1.0.0` 和 `1.0.1`，这两个版本主要面向 Android，是旧版 API 形式。
 
-Operit2 新建 ToolPkg 显式声明 `"api_version": "2.0.1"`。接受某个版本号、成功导入包和完整支持该版本的接口是不同的事情；旧包迁移不能只改版本号，还需检查接口、路径与平台行为。
+Anima-Bot 新建 ToolPkg 显式声明 `"api_version": "2.0.1"`。接受某个版本号、成功导入包和完整支持该版本的接口是不同的事情；旧包迁移不能只改版本号，还需检查接口、路径与平台行为。
 
 ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统一 host 能力提供跨平台兼容。常规功能直接使用当前版本接口即可，不必为每个平台重复实现。作者仍需注重跨平台兼容性：遇到平台特异接口时，明确其适用范围，考虑并验证其他平台的安装、界面与核心功能；不能把某个平台的专用能力当作所有平台都具备的接口。
 
@@ -58,7 +58,7 @@ windows_control.toolpkg (ZIP 压缩包)
 ├── resources/                             # 资源文件目录
 │   ├── logo.svg                           # 包 LOGO（可选，由 manifest 的 logo 引用）
 │   └── pc_agent/
-│       └── operit-pc-agent/              # 目录资源（readResource 时自动导出为 zip）
+│       └── animabot-pc-agent/              # 目录资源（readResource 时自动导出为 zip）
 └── i18n/                                  # 国际化文件（可选）
     ├── zh-CN.js
     └── en-US.js
@@ -89,9 +89,9 @@ windows_control.toolpkg (ZIP 压缩包)
 {
   "schema_version": 1,
   "api_version": "2.0.1",
-  "toolpkg_id": "com.operit.windows_bundle",
+  "toolpkg_id": "com.animabot.windows_bundle",
   "version": "0.2.0",
-  "author": ["Operit Team", "Alice"],
+  "author": ["Anima-Bot Team", "Alice"],
   "main": "main.js",
   "display_name": {
     "zh": "Windows 工具包",
@@ -112,8 +112,8 @@ windows_control.toolpkg (ZIP 压缩包)
         "en": "Windows Control"
       },
       "description": {
-        "zh": "通过 Operit PC Agent 控制 Windows",
-        "en": "Control Windows via Operit PC Agent"
+        "zh": "通过 Anima-Bot PC Agent 控制 Windows",
+        "en": "Control Windows via Anima-Bot PC Agent"
       }
     }
   ],
@@ -125,7 +125,7 @@ windows_control.toolpkg (ZIP 压缩包)
     },
     {
       "key": "pc_agent_zip",
-      "path": "resources/pc_agent/operit-pc-agent.zip",
+      "path": "resources/pc_agent/animabot-pc-agent.zip",
       "mime": "application/zip"
     }
   ],
@@ -160,8 +160,8 @@ windows_control.toolpkg (ZIP 压缩包)
         "en": "Quick Start Workspace"
       },
       "description": {
-        "zh": "包含 .operit/config.json 的最小工作区模板。",
-        "en": "A minimal workspace template containing .operit/config.json."
+        "zh": "包含 .animabot/config.json 的最小工作区模板。",
+        "en": "A minimal workspace template containing .animabot/config.json."
       },
       "resource_key": "demo_workspace_template",
       "project_type": "template_try"
@@ -177,8 +177,8 @@ windows_control.toolpkg (ZIP 压缩包)
 | 字段 | 类型 | 必需 | 说明 |
 |------|------|------|------|
 | `schema_version` | number | 是 | 清单格式版本，当前为 `1`；不是 ToolPkg API 版本 |
-| `api_version` | string | 否 | ToolPkg API 契约版本。Operit2 新建包显式填写 `2.0.1`；省略时按旧版 `1.0.0` 契约加载，启用对应适配和运行依赖。`1.0.0`、`1.0.1` 的兼容加载支持并不完整 |
-| `toolpkg_id` | string | 是 | 包的唯一标识符，建议使用反向域名格式（如 `com.operit.windows_bundle`） |
+| `api_version` | string | 否 | ToolPkg API 契约版本。Anima-Bot 新建包显式填写 `2.0.1`；省略时按旧版 `1.0.0` 契约加载，启用对应适配和运行依赖。`1.0.0`、`1.0.1` 的兼容加载支持并不完整 |
+| `toolpkg_id` | string | 是 | 包的唯一标识符，建议使用反向域名格式（如 `com.animabot.windows_bundle`） |
 | `version` | string | 否 | 插件自身的发布版本，建议使用语义化版本（如 `0.2.0`）；与 `api_version`、`schema_version` 分别声明 |
 | `author` | string \| string[] | 否 | 作者信息，支持单个作者字符串或作者字符串数组 |
 | `main` | string | 是 | ToolPkg 主入口脚本路径（相对于 ZIP 根目录），用于执行注册函数 |
@@ -231,8 +231,8 @@ windows_control.toolpkg (ZIP 压缩包)
     "en": "Windows Control"
   },
   "description": {
-    "zh": "通过 Operit PC Agent 控制 Windows",
-    "en": "Control Windows via Operit PC Agent"
+    "zh": "通过 Anima-Bot PC Agent 控制 Windows",
+    "en": "Control Windows via Anima-Bot PC Agent"
   }
 }
 ```
@@ -669,7 +669,7 @@ await ToolPkg.ipc.call(
 ```json
 {
   "key": "pc_agent_zip",
-  "path": "resources/pc_agent/operit-pc-agent.zip",
+  "path": "resources/pc_agent/animabot-pc-agent.zip",
   "mime": "application/zip"
 }
 ```
@@ -679,7 +679,7 @@ await ToolPkg.ipc.call(
 ```json
 {
   "key": "pc_agent_zip",
-  "path": "resources/pc_agent/operit-pc-agent",
+  "path": "resources/pc_agent/animabot-pc-agent",
   "mime": "inode/directory"
 }
 ```
@@ -770,8 +770,8 @@ ToolPkg 也可以通过 `manifest` 注册工作区模板。注册后，模板会
         "en": "Quick Start Workspace"
       },
       "description": {
-        "zh": "包含 .operit/config.json 的最小工作区模板。",
-        "en": "A minimal workspace template containing .operit/config.json."
+        "zh": "包含 .animabot/config.json 的最小工作区模板。",
+        "en": "A minimal workspace template containing .animabot/config.json."
       },
       "resource_key": "demo_workspace_template",
       "project_type": "template_try"
@@ -792,7 +792,7 @@ ToolPkg 也可以通过 `manifest` 注册工作区模板。注册后，模板会
 
 要求：
 - `resource_key` 必须引用一个目录资源，常见 `mime` 可写 `inode/directory` 或 `application/x-directory`
-- 目录内容里必须包含 `.operit/config.json`
+- 目录内容里必须包含 `.animabot/config.json`
 - 宿主导入时会把整个目录复制到当前 chat 的 workspace 目录
 
 建议目录结构：
@@ -801,7 +801,7 @@ ToolPkg 也可以通过 `manifest` 注册工作区模板。注册后，模板会
 resources/
   workspaces/
     quick_start/
-      .operit/
+      .animabot/
         config.json
       README.md
       src/
@@ -849,7 +849,7 @@ await Tools.Files.zip(sourceVfsPath, artifactVfsPath, false);
 
 ### 4.2 主仓库的内置资源同步
 
-以下仅适用于贡献 Operit 主仓库，不是安装后的 Skill 自带命令。源码位于 `plugins/packages/buildin/` 和 `plugins/packages/external/`；资源同步脚本为 `plugins/tools/sync_plugin_packages.py`。
+以下仅适用于贡献 Anima-Bot 主仓库，不是安装后的 Skill 自带命令。源码位于 `plugins/packages/buildin/` 和 `plugins/packages/external/`；资源同步脚本为 `plugins/tools/sync_plugin_packages.py`。
 
 在已经配置的项目 Python 虚拟环境中，从仓库根目录运行：
 
@@ -875,16 +875,16 @@ python plugins/tools/sync_plugin_packages.py --source runtime --no-hot-reload
     "name": "windows_control",
     "api_version": "2.0.1",
     "description": {
-        "zh": "通过 HTTP 调用 Operit PC Agent 控制 Windows 电脑",
-        "en": "Control a Windows PC through Operit PC Agent over HTTP"
+        "zh": "通过 HTTP 调用 Anima-Bot PC Agent 控制 Windows 电脑",
+        "en": "Control a Windows PC through Anima-Bot PC Agent over HTTP"
     },
     "enabledByDefault": false,
     "env": [
         {
             "name": "WINDOWS_AGENT_BASE_URL",
             "description": {
-                "zh": "Operit PC Agent 地址",
-                "en": "Operit PC Agent URL"
+                "zh": "Anima-Bot PC Agent 地址",
+                "en": "Anima-Bot PC Agent URL"
             },
             "required": true
         }
@@ -1306,7 +1306,7 @@ const iconPath = await ToolPkg.readResource('icon');
 
 ### 9.1 命名规范
 
-- **toolpkg_id**：使用反向域名格式，如 `com.operit.windows_bundle`
+- **toolpkg_id**：使用反向域名格式，如 `com.animabot.windows_bundle`
 - **subpackage id**：使用小写字母和下划线，如 `windows_control`
 - **resource key**：使用小写字母和下划线，如 `pc_agent_zip`
 - **ui_module id**：使用小写字母和下划线，如 `windows_setup`
@@ -1415,7 +1415,7 @@ ToolPkg 涉及 main、子包、UI、hook 与 provider 等上下文，单次执�
 
 ## 11. 按需查阅已安装插件
 
-本套件不复制插件示例或维护归档文件索引。AI 从 `/operitapp/data/extensions/device/packages/` 与 `/operitapp/data/extensions/space/packages/` 自行列举用户安装的插件，并按需读取 `/operitapp/data/cache/toolpkg/` 中已有的 ToolPkg 缓存。缓存可能不存在或过期，应与实际安装文件核验，不能当作完整安装列表。
+本套件不复制插件示例或维护归档文件索引。AI 从 `/animabot/data/extensions/device/packages/` 与 `/animabot/data/extensions/space/packages/` 自行列举用户安装的插件，并按需读取 `/animabot/data/cache/toolpkg/` 中已有的 ToolPkg 缓存。缓存可能不存在或过期，应与实际安装文件核验，不能当作完整安装列表。
 
 需要查看某个归档而没有可读缓存时，只将选中的 `.toolpkg` 解压到独立临时目录，不覆盖运行缓存或批量解压其他包。按所选插件实际附带的 manifest、`package.json` 和源码确定构建方式；成品未附带源码时明确说明，不把它当作完整开发项目。完整步骤见 [插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)。
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.qqbot_bundle",
+  "toolpkg_id": "com.animabot.qqbot_bundle",
   "version": "1.5.1",
   "api_version": "2.0.0",
   "main": "dist/main.js",
@@ -23,11 +23,11 @@
   "resources": [],
   "optional_requires": [
     {
-      "id": "com.operit.waifu",
+      "id": "com.animabot.waifu",
       "min_version": "1.0.0"
     },
     {
-      "id": "com.operit.character_cards",
+      "id": "com.animabot.character_cards",
       "min_version": "0.1.0"
     }
   ],

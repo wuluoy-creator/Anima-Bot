@@ -1,5 +1,5 @@
 declare global {
-    /** Operit2 runtime extension: alias of the standard global object. */
+    /** Anima-Bot runtime extension: alias of the standard global object. */
     var global: typeof globalThis;
 
     interface Console {

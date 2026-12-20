@@ -49,7 +49,7 @@ Edge 是共享节点架构中的对等节点。Peer 负责身份、配对和会�
 
 ## 聊天展示
 
-生产依赖由中立的 `operit-edge-contract` 描述。设备不依赖 Core 的聊天、工具或 proxy 实现。
+生产依赖由中立的 `animabot-edge-contract` 描述。设备不依赖 Core 的聊天、工具或 proxy 实现。
 
 Core 从标准消息 parts 投影普通正文、图片占位文字和工具公开名称。Thinking、ToolResult、
 工具参数、调用 ID 和工具执行状态不进入设备展示数据。工具名称是普通文字，不是私有

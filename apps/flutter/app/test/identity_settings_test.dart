@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/profile/UserProfileSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/runtime/RuntimeBootstrapManager.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/profile/UserProfileSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Exercises the real profile panel with isolated sample identities.
 void main() {
@@ -21,7 +21,7 @@ void main() {
   var rejectWrite = false;
   setUp(() async {
     rejectWrite = false;
-    const channel = MethodChannel('operit/runtime');
+    const channel = MethodChannel('animabot/runtime');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     persisted = const LocalRuntimeStorageConfig(
@@ -125,7 +125,7 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: boundary,
-          child: OperitTheme(
+          child: AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeMode: ThemeMode.light,

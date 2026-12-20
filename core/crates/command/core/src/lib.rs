@@ -9,7 +9,7 @@ pub use output::CoreCommandOutput;
 
 /// Runs a core command against an already initialized application.
 pub async fn run_core_command(
-    application: &mut operit_runtime::core::application::OperitApplication::OperitApplication,
+    application: &mut animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication,
     args: &[String],
 ) -> Result<CoreCommandOutput, String> {
     let jsonMode = args.iter().any(|arg| arg == "--json");
@@ -32,7 +32,7 @@ pub async fn run_core_command(
     let mut output = CoreCommandOutput::new();
     output.setJsonMode(jsonMode);
     if let Some(directory) = directory {
-        use operit_tools::ToolExecutionManager::{
+        use animabot_tools::ToolExecutionManager::{
             ToolExecutionManager, ToolRuntimeContext,
         };
         let mut context =

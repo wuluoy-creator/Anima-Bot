@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 import type { TtsGetCurrentConfigIdResultData, TtsListConfigsResultData, TtsSetCurrentConfigIdResultData, TtsSpeakResultData, TtsSynthesizeResultData } from "./results";
 

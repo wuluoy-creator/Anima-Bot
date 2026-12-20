@@ -8,11 +8,11 @@ use ratatui::widgets::{
 use ratatui::Frame;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use operit_node_runtime::PeerStateStore::PeerHostPortMode;
-use operit_node_runtime::RuntimeRemoteLinkService::{
+use animabot_node_runtime::PeerStateStore::PeerHostPortMode;
+use animabot_node_runtime::RuntimeRemoteLinkService::{
     RuntimeDeviceSpaceConnectionStatus, RuntimeDeviceSpaceDevice,
 };
-use operit_util::GithubReleaseUtil::FullUpdateStage;
+use animabot_util::GithubReleaseUtil::FullUpdateStage;
 
 use super::app::{
     approval_settings_mode, hub_member_status_label, join_status_label, network_hub_rows,
@@ -20,7 +20,7 @@ use super::app::{
     space_join_is_active,
     ControlPanelMode, ControlPanelTab, DeviceManagerAction, DeviceManagerMode, DeviceManagerModal,
     DeviceManagerRow, FocusArea, FullUpdateDownloadState, ListenerField, NetworkHubModal,
-    NetworkHubRow, OperitTui, OverlayKind, PairField, PairStage, PAIR_WIZARD_TRANSPORTS,
+    NetworkHubRow, AnimaBotTui, OverlayKind, PairField, PairStage, PAIR_WIZARD_TRANSPORTS,
     StartupInstallState,
 };
 use crate::cli::network_control_ui::{network_device_label_by_id, network_role_summary};
@@ -40,7 +40,7 @@ use super::transcript::render_transcript_lines;
 
 const INPUT_PROMPT: &str = "> ";
 
-impl OperitTui {
+impl AnimaBotTui {
     pub(super) fn render(&mut self, frame: &mut Frame) {
         let root = Layout::default()
             .direction(Direction::Vertical)

@@ -3,7 +3,7 @@ use super::*;
 /// Exercises a real group approval and propagates migration through B-C-D-(E,F)-G only.
 #[tokio::test]
 async fn source_space_chain_merges_all_members_profiles_policy_and_routes() {
-    use operit_store::CoreSpaceStore::CoreSpaceLinkAdvertisement;
+    use animabot_store::CoreSpaceStore::CoreSpaceLinkAdvertisement;
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let nodes = [
@@ -34,7 +34,7 @@ async fn source_space_chain_merges_all_members_profiles_policy_and_routes() {
             .into_iter()
             .collect::<Vec<_>>();
         router.spaceStore.setDirectPeers(adjacent.clone()).unwrap();
-        let now = operit_host_api::TimeUtils::currentTimeMillis();
+        let now = animabot_host_api::TimeUtils::currentTimeMillis();
         for node in adjacent {
             router
                 .spaceStore

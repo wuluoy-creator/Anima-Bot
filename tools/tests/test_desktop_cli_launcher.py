@@ -18,12 +18,12 @@ class DesktopCliLauncherTests(unittest.TestCase):
     # Compile only the small native entry point and a fake Core export once per suite.
     @classmethod
     def setUpClass(cls):
-        cls.temporary = tempfile.TemporaryDirectory(prefix="operit-launcher-abi-")
+        cls.temporary = tempfile.TemporaryDirectory(prefix="animabot-launcher-abi-")
         cls.addClassCleanup(cls.temporary.cleanup)
         cls.root = Path(cls.temporary.name)
         artifacts = cls.root / "artifacts"
-        cls.launcher = artifacts / "operit2-cli.exe"
-        cls.core = artifacts / "operit-core.exe"
+        cls.launcher = artifacts / "animabot-cli.exe"
+        cls.core = artifacts / "animabot-core.exe"
         cls.library = artifacts / "abi_fixture.dll"
         (cls.root / "CMakeLists.txt").write_text(f'''
 cmake_minimum_required(VERSION 3.14)
@@ -32,7 +32,7 @@ add_subdirectory("{REPO_ROOT.as_posix()}/hosts/desktop-cli-launcher" launcher)
 add_library(abi_fixture SHARED "{REPO_ROOT.as_posix()}/tools/tests/fixtures/desktop_cli_runtime.cpp")
 target_compile_features(abi_fixture PRIVATE cxx_std_17)
 target_link_libraries(abi_fixture PRIVATE shell32)
-set_target_properties(operit2-cli operit-core abi_fixture PROPERTIES
+set_target_properties(animabot-cli animabot-core abi_fixture PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "{artifacts.as_posix()}/$<0:>"
   LIBRARY_OUTPUT_DIRECTORY "{artifacts.as_posix()}/$<0:>")
 ''', encoding="utf-8")
@@ -49,10 +49,10 @@ set_target_properties(operit2-cli operit-core abi_fixture PROPERTIES
         self.directory = Path(self.case.name)
         self.app = self.directory / "App with spaces 中文"
         self.app.mkdir()
-        self.executable = self.app / "operit2-cli.exe"
+        self.executable = self.app / "animabot-cli.exe"
         shutil.copy2(self.launcher, self.executable)
         self.executable.with_suffix(".runtime").write_text(".\n", encoding="utf-8")
-        self.runtime = self.app / "operit_flutter_bridge.dll"
+        self.runtime = self.app / "animabot_flutter_bridge.dll"
         shutil.copy2(self.library, self.runtime)
         self.core_executable = self.app / self.core.name
         shutil.copy2(self.core, self.core_executable)
@@ -74,15 +74,14 @@ set_target_properties(operit2-cli operit-core abi_fixture PROPERTIES
                                                      'quote"slash\\', "中文", "redirected input"])
         self.assertEqual(result.stderr, "runtime stderr\n")
 
-    # Installed operit2 and operit commands bind the original App without copying its Core.
-    def test_installed_aliases_use_original_app(self):
-        for name in ("operit2", "operit"):
-            executable = self.directory / (name + ".exe")
-            shutil.copy2(self.launcher, executable)
-            executable.with_suffix(".runtime").write_text(str(self.app), encoding="utf-8")
-            result = self.invoke(executable)
-            self.assertEqual(result.returncode, 23, result.stderr)
-            self.assertEqual(result.stdout.splitlines()[0], str(self.app.resolve()))
+    # The installed command binds the original App without copying its Core.
+    def test_installed_command_uses_original_app(self):
+        executable = self.directory / "animabot.exe"
+        shutil.copy2(self.launcher, executable)
+        executable.with_suffix(".runtime").write_text(str(self.app), encoding="utf-8")
+        result = self.invoke(executable)
+        self.assertEqual(result.returncode, 23, result.stderr)
+        self.assertEqual(result.stdout.splitlines()[0], str(self.app.resolve()))
 
     # The Core must load the shared library even when the CLI executable is absent.
     def test_core_runs_independently_of_cli_launcher(self):
@@ -103,7 +102,7 @@ set_target_properties(operit2-cli operit-core abi_fixture PROPERTIES
         self.runtime.unlink()
         result = self.invoke()
         self.assertEqual(result.returncode, 1)
-        self.assertIn("operit2:", result.stderr)
+        self.assertIn("animabot:", result.stderr)
 
 
 if __name__ == "__main__":

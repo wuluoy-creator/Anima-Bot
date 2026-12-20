@@ -7,7 +7,7 @@ mod storage;
 #[cfg(test)]
 mod tests;
 
-use operit_edge_sdk::{
+use animabot_edge_sdk::{
     device::{createRobotFaceService, EdgeNode},
     host::{
         HostError, HostManager::HostManager, HostResult, RobotFaceExpressionRequest, RobotFaceHost,
@@ -21,9 +21,9 @@ use operit_edge_sdk::{
     },
     space::{NodeSpaceContext, PeerRuntimeLimits, SpaceDevice},
 };
-use operit_host_native_common::NativeTcpHost;
-use operit_host_native_common::ServiceDiscovery::localNetworkAddresses;
-use operit_host_native_scheduler::LocalHostRuntimeTaskSchedulerHost;
+use animabot_host_native_common::NativeTcpHost;
+use animabot_host_native_common::ServiceDiscovery::localNetworkAddresses;
+use animabot_host_native_scheduler::LocalHostRuntimeTaskSchedulerHost;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{

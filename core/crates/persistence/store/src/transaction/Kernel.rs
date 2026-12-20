@@ -188,7 +188,7 @@ impl<'a> Registry<'a> {
         } else {
             self.journal.skipOperations(operations).map_err(|e|e.to_string())?;
             report.skipped += operations.len();
-            operit_util::AppLogger::AppLogger::w("TransactionSync", &format!(
+            animabot_util::AppLogger::AppLogger::w("TransactionSync", &format!(
                 "sync_apply.skipped owner={path} kind=capability count={} reason={error}", operations.len()));
         }
         report.outcomes.insert(path.to_owned(), Err(error.to_string()));
@@ -237,7 +237,7 @@ impl<'a> Registry<'a> {
             let first = &operations[0];
             #[cfg(feature = "full")]
             let nonSpaceFile = first.domain == crate::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN
-                && operit_util::RuntimeStorageLayout::runtimeStorageOwnership(&first.entityId) != Ok(operit_util::RuntimeStorageLayout::RuntimeStorageOwnership::Space);
+                && animabot_util::RuntimeStorageLayout::runtimeStorageOwnership(&first.entityId) != Ok(animabot_util::RuntimeStorageLayout::RuntimeStorageOwnership::Space);
             #[cfg(not(feature = "full"))]
             let nonSpaceFile = false;
             if first.domain == "preferences" && !self.owners.contains_key(&path) || nonSpaceFile {

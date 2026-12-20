@@ -90,10 +90,10 @@ def cargo_build_environment(
     ]
     target_dir = argument("--target-dir") or env.get("CARGO_TARGET_DIR") or env.get("CARGO_BUILD_TARGET_DIR")
     if target_dir and not absolute(Path(target_dir)).is_relative_to(repo_root):
-        mappings.append((absolute(Path(target_dir)), "/operit-target"))
+        mappings.append((absolute(Path(target_dir)), "/animabot-target"))
     # rustc uses the last matching mapping: keep repository paths more useful
     # than the general home/cache mappings, also for a symlinked checkout.
-    mappings.append((repo_root, "/operit"))
+    mappings.append((repo_root, "/animabot"))
     for source, destination in mappings:
         source = absolute(source)
         for path in dict.fromkeys((source, source.resolve())):

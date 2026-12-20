@@ -1,17 +1,17 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::{
+use animabot_host_api::{
     HostRuntimeEventSchedule, HostRuntimeEventScheduleFire, HostRuntimeEventScheduleKind,
 };
 use serde_json::Value;
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_HOST_EVENT;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgHostEventRegistration;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_HOST_EVENT;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgHostEventRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 
 /// One host event state per assembled application runtime, keyed by its tool handler.
 struct HostEventState {
@@ -81,7 +81,7 @@ impl ToolPkgHostEventHookBridge {
             PLUGIN_CHAIN,
             "plugin.toolpkg.host_event.sync",
             &[("hookCount", hookCount.to_string())],
-            operit_util::AppLogger::VERBOSE_LEVEL_4,
+            animabot_util::AppLogger::VERBOSE_LEVEL_4,
         );
         syncHostEventSchedules(runtime, &state);
     }
@@ -96,7 +96,7 @@ impl ToolPkgHostEventHookBridge {
         let runtime = runtime.to_owned();
         let source = source.to_owned();
         super::ToolPkgHookBridgeSupport::scheduleToolPkgNotification(
-            "operit-toolpkg-notification",
+            "animabot-toolpkg-notification",
             move || {
                 Box::pin(async move {
                 let runtime = &runtime;
@@ -127,7 +127,7 @@ impl ToolPkgHostEventHookBridge {
                                 ("hookId", hook.hookId.clone()),
                                 ("function", hook.functionName.clone()),
                             ],
-                            operit_util::AppLogger::VERBOSE_LEVEL_3,
+                            animabot_util::AppLogger::VERBOSE_LEVEL_3,
                         );
                         let payload = serde_json::json!({
                             "eventSource": source,
@@ -158,7 +158,7 @@ impl ToolPkgHostEventHookBridge {
                                     ("package", hook.containerPackageName.clone()),
                                     ("hookId", hook.hookId.clone()),
                                 ],
-                                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                                animabot_util::AppLogger::VERBOSE_LEVEL_3,
                             ),
                             Err(error) => ChainLogger::error(
                                 PLUGIN_CHAIN,

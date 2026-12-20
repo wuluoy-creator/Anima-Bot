@@ -6,12 +6,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditor.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditor.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Captures identical host dimensions, typography, theme and actual native widgets.
 Future<Uint8List> captureWorkspace(
@@ -28,7 +28,7 @@ Future<Uint8List> captureWorkspace(
   tester.view.physicalSize = Size(width, 600);
   tester.view.devicePixelRatio = 1;
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -95,7 +95,7 @@ void main() {
           buildComposeDslLayoutForTest(
             node: fixtures[name] as Map<String, dynamic>,
             hostContext: ComposeDslWebViewHostContext(
-              packageName: 'com.operit.change_review',
+              packageName: 'com.animabot.change_review',
               routeInstanceId: 'workspace-parity',
               executionContextKey: 'workspace-parity',
               dispatchAction: (_, [payload]) async => null,
@@ -121,7 +121,7 @@ void main() {
               (widget) =>
                   widget is CodeEditor &&
                   widget.text == 'tree file body' &&
-                  widget.filePath == '/operitapp/workspaces/test/readme.txt' &&
+                  widget.filePath == '/animabot/workspaces/test/readme.txt' &&
                   widget.readOnly,
             ),
             findsOneWidget,

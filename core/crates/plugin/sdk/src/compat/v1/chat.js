@@ -5,7 +5,7 @@
  * @param {(name: string, params: Record<string, unknown>) => Promise<{text: string}>} callTool
  * @param {(path: string) => Promise<{new: number, updated: number, skipped: number, currentChatId: string | null, refreshed: boolean, summaryTimestamps: Record<string, number | null>, diagnosticError: string | null}>} importArchive
  */
-function __operitInstallV1MigratorChat(java, isLegacyMigrator, callTool, importArchive) {
+function __animabotInstallV1MigratorChat(java, isLegacyMigrator, callTool, importArchive) {
     var originalType = java.type;
     var originalApplicationContext = java.getApplicationContext;
     /** @type {WeakMap<object, {role: string, content: string}>} */
@@ -16,7 +16,7 @@ function __operitInstallV1MigratorChat(java, isLegacyMigrator, callTool, importA
     var files = new WeakMap();
     /** @type {WeakMap<object, string>} */
     var uris = new WeakMap();
-    var format = Object.freeze({OPERIT: 'OPERIT'});
+    var format = Object.freeze({ANIMABOT: 'ANIMABOT'});
     var slot = Object.freeze({MAIN: 'MAIN'});
 
     /** Rejects retained legacy objects outside the migrator's v1 invocation. */
@@ -74,7 +74,7 @@ function __operitInstallV1MigratorChat(java, isLegacyMigrator, callTool, importA
                  */
                 async callSuspend(method, arg, archiveFormat) {
                     requireMigrator();
-                    if (method === 'importChatHistoriesFromUri' && archiveFormat === format.OPERIT) {
+                    if (method === 'importChatHistoriesFromUri' && archiveFormat === format.ANIMABOT) {
                         if (typeof arg !== 'object' || arg === null) throw new TypeError('Expected a legacy file URI');
                         var path = uris.get(arg);
                         if (path === undefined) throw new TypeError('Expected a legacy file URI');
@@ -191,11 +191,11 @@ function __operitInstallV1MigratorChat(java, isLegacyMigrator, callTool, importA
                 case 'java.io.File': return File;
                 case 'android.net.Uri': return uriClass;
                 case 'kotlin.Pair': return Pair;
-                case 'com.ai.assistance.operit.api.chat.EnhancedAIService': return summaryClass;
-                case 'com.ai.assistance.operit.api.chat.ChatRuntimeHolder': return runtimeHolderClass;
-                case 'com.ai.assistance.operit.api.chat.ChatRuntimeSlot': return slot;
-                case 'com.ai.assistance.operit.data.repository.ChatHistoryManager': return historyClass;
-                case 'com.ai.assistance.operit.data.converter.ChatFormat': return format;
+                case 'com.animabot.api.chat.EnhancedAIService': return summaryClass;
+                case 'com.animabot.api.chat.ChatRuntimeHolder': return runtimeHolderClass;
+                case 'com.animabot.api.chat.ChatRuntimeSlot': return slot;
+                case 'com.animabot.data.repository.ChatHistoryManager': return historyClass;
+                case 'com.animabot.data.converter.ChatFormat': return format;
             }
         }
         return originalType.call(this, className);
@@ -207,7 +207,7 @@ function __operitInstallV1MigratorChat(java, isLegacyMigrator, callTool, importA
  * @param {typeof import('../../../../../../../plugins/types/v201/chat').Chat.call} currentCall
  * @returns {typeof import('../../../../../../../plugins/types/v100/chat').Chat.call}
  */
-function __operitCreateV1ChatCall(currentCall) {
+function __animabotCreateV1ChatCall(currentCall) {
     /**
      * Validates a JSON boundary value without widening the legacy metadata contract.
      * @param {unknown} value
@@ -299,7 +299,7 @@ function __operitCreateV1ChatCall(currentCall) {
  * @param {(params: Record<string, unknown>) => Promise<import('../../../../../../../plugins/types/v201/results').MessageSendResultData>} sendLegacy
  * @param {() => Promise<import('../../../../../../../plugins/types/v100/results').CharacterCardListResultData>} listCards
  */
-function __operitCreateV1Chat(current, requireCard, sendLegacy, listCards) {
+function __animabotCreateV1Chat(current, requireCard, sendLegacy, listCards) {
     /** Builds one persisted submission for controls supported by structured streaming.
      * @param {string} message
      * @param {string | undefined} chatId
@@ -327,7 +327,7 @@ function __operitCreateV1Chat(current, requireCard, sendLegacy, listCards) {
             if (characterCardId !== undefined) await requireCard(characterCardId);
             var result = await current.createNew({ ...(setAsCurrentChat === undefined ? {} : { setAsCurrentChat }),
                 sourceChatId: null,
-                input: characterCardId === undefined ? null : { 'com.operit.character_cards': { version: 1, selection: 'card:' + characterCardId } } });
+                input: characterCardId === undefined ? null : { 'com.animabot.character_cards': { version: 1, selection: 'card:' + characterCardId } } });
             if (group !== undefined) await current.updateGroup([result.chatId], group);
             return result;
         },

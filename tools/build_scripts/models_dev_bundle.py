@@ -17,7 +17,7 @@ _prepared = False
 def download_catalog(name: str) -> dict:
     """Read and validate one upstream catalog before replacing the bundled pair."""
     request = urllib.request.Request(
-        f"https://models.dev/{name}.json", headers={"User-Agent": "Operit-build"})
+        f"https://models.dev/{name}.json", headers={"User-Agent": "Anima-Bot-build"})
     with urllib.request.urlopen(request, timeout=60) as response:
         catalog = json.load(response)
     if not isinstance(catalog, dict) or not catalog:

@@ -3,8 +3,8 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use tokio::sync::oneshot;
 
-use operit_host_api::{HostRuntimeTaskSchedulerHost, TtsPlaybackHost, TtsPlaybackStatus};
-use operit_util::AppLogger::AppLogger;
+use animabot_host_api::{HostRuntimeTaskSchedulerHost, TtsPlaybackHost, TtsPlaybackStatus};
+use animabot_util::AppLogger::AppLogger;
 
 pub(super) type SpeechStart =
     Box<dyn for<'a> FnOnce(&'a dyn TtsPlaybackHost) -> futures_util::future::BoxFuture<'a, Result<TtsPlaybackStatus, String>> + Send>;
@@ -234,8 +234,8 @@ async fn run_speech(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::{HostResult, TtsPlaybackRequest};
-    use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+    use animabot_host_api::{HostResult, TtsPlaybackRequest};
+    use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
     use std::sync::{mpsc, Condvar};
     use std::time::Duration;
 
@@ -285,7 +285,7 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl TtsPlaybackHost for TestHost {
         fn supportsSystemSpeech(&self) -> bool {
             true

@@ -47,7 +47,7 @@ test('serializes shared hidden executor commands and requires bounded output',as
  let active=0,max=0;
  const verifier=new GitVerifier(async()=>{
   active++; max=Math.max(max,active); await new Promise(r=>setTimeout(r,5)); active--;
-  return {output:'shell prompt\nOPERIT_MAINTENANCE_GIT_BEGIN\n'+ 'a'.repeat(40)+'\n\nOPERIT_MAINTENANCE_GIT_END\nshell prompt',exitCode:0,timedOut:false};
+  return {output:'shell prompt\nANIMABOT_MAINTENANCE_GIT_BEGIN\n'+ 'a'.repeat(40)+'\n\nANIMABOT_MAINTENANCE_GIT_END\nshell prompt',exitCode:0,timedOut:false};
  });
  assert.deepEqual(await Promise.all([verifier.head('/one'),verifier.head('/two')]),['a'.repeat(40),'a'.repeat(40)]); assert.equal(max,1);
  const malformed=new GitVerifier(async()=>({output:'a'.repeat(40),exitCode:0,timedOut:false}));

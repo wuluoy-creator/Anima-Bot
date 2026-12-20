@@ -5,12 +5,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/features/packages/screens/compose_dsl/automation_cursor.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/compose_dsl/automation_cursor.dart';
 
 /// Fixture exported through the production SDK with
-/// OPERIT_AUTOMATION_PREVIEW_TREE=apps/flutter/app/test/fixtures/automation_indicator.json
+/// ANIMABOT_AUTOMATION_PREVIEW_TREE=apps/flutter/app/test/fixtures/automation_indicator.json
 /// node --test tools/tests/automatic_ui_base.test.mjs
 void main() {
   final tree =
@@ -35,7 +35,7 @@ void main() {
           },
           onTextInput: (_, _) async => null,
           hostContext: ComposeDslWebViewHostContext(
-            packageName: 'com.operit.ui_automation',
+            packageName: 'com.animabot.ui_automation',
             routeInstanceId: 'indicator',
             executionContextKey: 'indicator-test',
             dispatchAction: (_, [payload]) async => null,

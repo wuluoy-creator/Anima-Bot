@@ -4,20 +4,20 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolDisplayComponents.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolDisplayComponents.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 void main() {
   testWidgets(
     'real expanded tool result and retained plugin UI export editable text with owner identity',
     (tester) async {
       expect(
-        operitDesignBridgeEnabled,
+        animabotDesignBridgeEnabled,
         isTrue,
-        reason: 'Run with --dart-define=OPERIT_DESIGN_BRIDGE=true',
+        reason: 'Run with --dart-define=ANIMABOT_DESIGN_BRIDGE=true',
       );
       final key = GlobalKey();
       await tester.pumpWidget(
@@ -53,7 +53,7 @@ void main() {
                       ],
                     },
                     hostContext: ComposeDslWebViewHostContext(
-                      packageName: 'org.operit.design-fixture',
+                      packageName: 'org.animabot.design-fixture',
                       routeInstanceId: 'settings',
                       executionContextKey: 'design-test',
                       dispatchAction: (id, [payload]) async => null,
@@ -73,7 +73,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Deep tool payload'), findsOneWidget);
       final document = await tester.runAsync(
-        () => captureOperitDesign(
+        () => captureAnimaBotDesign(
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary,
           name: 'Real tools and plugin',
         ),
@@ -96,14 +96,14 @@ void main() {
         (n) => n['text'] == 'Nested plugin controls',
       );
       expect((tool['source'] as Map)['tool'], 'read_file');
-      expect((plugin['source'] as Map)['package'], 'org.operit.design-fixture');
+      expect((plugin['source'] as Map)['package'], 'org.animabot.design-fixture');
       expect((plugin['source'] as Map)['composeId'], isNotEmpty);
-      final file = File('.dart_tool/figma-deep-capture.operit-design.json');
+      final file = File('.dart_tool/figma-deep-capture.animabot-design.json');
       file.parent.createSync(recursive: true);
       file.writeAsStringSync(jsonEncode(document));
       expect(tester.takeException(), isNull);
     },
-    skip: !operitDesignBridgeEnabled,
+    skip: !animabotDesignBridgeEnabled,
   );
   testWidgets(
     'runtime operates real tool expansion and plugin callbacks while retaining edits',
@@ -150,7 +150,7 @@ void main() {
                           ],
                         },
                         hostContext: ComposeDslWebViewHostContext(
-                          packageName: 'org.operit.design-fixture',
+                          packageName: 'org.animabot.design-fixture',
                           routeInstanceId: 'live-settings',
                           executionContextKey: 'live-design-test',
                           dispatchAction: (id, [payload]) async {
@@ -172,7 +172,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final runtime = OperitDesignRuntime(
+      final runtime = AnimaBotDesignRuntime(
         root: () =>
             boundary.currentContext!.findRenderObject()!
                 as RenderRepaintBoundary,
@@ -210,7 +210,7 @@ void main() {
         isTrue,
       );
       final label = all.singleWhere((n) => n['text'] == 'Plugin count 0');
-      expect((label['source'] as Map)['package'], 'org.operit.design-fixture');
+      expect((label['source'] as Map)['package'], 'org.animabot.design-fixture');
       runtime.edit(target(label), {'text': 'Designer plugin label'});
       all = await nodes();
       runtime.dispatch({
@@ -230,7 +230,7 @@ void main() {
       expect(all.any((n) => n['text'] == 'Plugin count 1'), isTrue);
       expect(tester.takeException(), isNull);
     },
-    skip: !operitDesignBridgeEnabled,
+    skip: !animabotDesignBridgeEnabled,
   );
   testWidgets(
     'registered DOM surface replaces only the platform subtree and preserves Flutter overlays',
@@ -248,7 +248,7 @@ void main() {
                     top: 20,
                     width: 300,
                     height: 200,
-                    child: OperitDesignSurface(
+                    child: AnimaBotDesignSurface(
                       readScene: () async => {
                         'scene': {
                           'id': 'dom-root',
@@ -297,7 +297,7 @@ void main() {
       );
       await tester.pump();
       final document = await tester.runAsync(
-        () => captureOperitDesign(
+        () => captureAnimaBotDesign(
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary,
           includeReference: false,
         ),
@@ -309,6 +309,6 @@ void main() {
       expect(exported, isNot(contains('Platform placeholder')));
       await tester.pumpWidget(const SizedBox());
     },
-    skip: !operitDesignBridgeEnabled,
+    skip: !animabotDesignBridgeEnabled,
   );
 }

@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_RUNTIME;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatRuntimeHookRegistration;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_RUNTIME;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatRuntimeHookRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
 
@@ -99,7 +99,7 @@ impl ToolPkgChatRuntimeHookBridge {
         let chatId = chatId.to_owned();
         let state = state.to_owned();
         super::ToolPkgHookBridgeSupport::scheduleToolPkgNotification(
-            "operit-toolpkg-notification",
+            "animabot-toolpkg-notification",
             move || {
                 Box::pin(async move {
                     let chatId = &chatId;
@@ -133,7 +133,7 @@ impl ToolPkgChatRuntimeHookBridge {
                                 ("hookId", hook.hookId.clone()),
                                 ("function", hook.functionName.clone()),
                             ],
-                            operit_util::AppLogger::VERBOSE_LEVEL_3,
+                            animabot_util::AppLogger::VERBOSE_LEVEL_3,
                         );
                         match manager
                             .runToolPkgMainHook(
@@ -158,7 +158,7 @@ impl ToolPkgChatRuntimeHookBridge {
                                     ("package", hook.containerPackageName.clone()),
                                     ("hookId", hook.hookId.clone()),
                                 ],
-                                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                                animabot_util::AppLogger::VERBOSE_LEVEL_3,
                             ),
                             Err(error) => ChainLogger::error(
                                 PLUGIN_CHAIN,
@@ -206,7 +206,7 @@ fn buildPayload(
         "currentTurnToolInvocationCount": currentTurnToolInvocationCount,
         "activeConversationCount": activeConversationCount,
         "currentSessionToolCount": currentSessionToolCount,
-        "timestamp": operit_host_api::TimeUtils::currentTimeMillis(),
+        "timestamp": animabot_host_api::TimeUtils::currentTimeMillis(),
     })
 }
 

@@ -1,16 +1,16 @@
 #![allow(non_snake_case)]
 
 use super::ToolArguments::{decodeArguments, RequestArguments};
-use operit_vfs::VfsPath;
+use animabot_vfs::VfsPath;
 use crate::tools::ToolInvocation::prepareInvocation;
 use crate::tools::ToolResultDataClasses::{StorageRequestResultData, ToolResultData};
 use crate::ToolExecutionManager::{
     PreparedToolInvocation, SharedToolExecutor, ToolCall, ToolEffect, ToolInvocationContext,
 };
-use operit_plugin_sdk::js_sdk::storage::StorageRequest;
+use animabot_plugin_sdk::js_sdk::storage::StorageRequest;
 
-use operit_store::SyncOperationStore::SyncOperationStore;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_store::SyncOperationStore::SyncOperationStore;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 
 /// Executes owner-authenticated storage operations through the registered tool pipeline.
 pub(crate) struct StorageToolExecutor;
@@ -78,10 +78,10 @@ pub(crate) fn resolve_plugin_storage_path(
     let normalized = path.replace('\\', "/");
     if normalized.starts_with("runtime/") {
         let path = VfsPath::runtimeDataPath(&normalized)?;
-        let relative = VfsPath::relativePath("/operitapp/data", &path)?.ok_or("Storage path is outside runtime data")?;
+        let relative = VfsPath::relativePath("/animabot/data", &path)?.ok_or("Storage path is outside runtime data")?;
         return Ok(format!("runtime/{relative}"));
     }
-    for root in ["/app/data", "/operitapp/data"] {
+    for root in ["/app/data", "/animabot/data"] {
         if normalized != root && !normalized.starts_with(&format!("{root}/")) { continue; }
         let relative = VfsPath::relativePath(root, &normalized)
             .map_err(|error| error.to_string())?;

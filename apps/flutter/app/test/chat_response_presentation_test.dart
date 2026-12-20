@@ -3,13 +3,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/ChatResponsePresentation.dart';
-import 'package:operit2/ui/features/chat/components/style/ThemedChatMessage.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/ChatResponsePresentation.dart';
+import 'package:animabot/ui/features/chat/components/style/ThemedChatMessage.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Exercises generic native response delivery through the actual production message renderer.
 void main() {
@@ -286,7 +286,7 @@ Future<void> pumpMessage(
     'showMessageTimestamp': false,
   });
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot: snapshot,
       initialThemeIsReady: false,
       unconfiguredChildEnabled: true,

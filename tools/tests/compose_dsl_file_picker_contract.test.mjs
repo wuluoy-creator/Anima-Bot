@@ -13,12 +13,12 @@ for (const entry of contract.valid) {
     const selected = { cancelled: false, files: [{ size: 3, contentBase64: 'AAH/' }] };
     const context = vm.createContext({
       /** Captures the structured native request after SDK serialization. */
-      __operitNativeComposeFilePickerCommand(payload) { requests.push(JSON.parse(JSON.stringify(payload))); return selected; },
+      __animabotNativeComposeFilePickerCommand(payload) { requests.push(JSON.parse(JSON.stringify(payload))); return selected; },
       /** Preserves asynchronous host delivery through the production SDK call. */
-      async __operitInvokeHostAsync(command, args) { return command(...args); },
+      async __animabotInvokeHostAsync(command, args) { return command(...args); },
     });
     vm.runInContext(composeContextScript(), context);
-    const runtime = context.OperitComposeDslRuntime.createContext(entry.request);
+    const runtime = context.AnimaBotComposeDslRuntime.createContext(entry.request);
     assert.equal(await runtime.ctx.openFilePicker(entry.request.options), selected);
     assert.deepEqual(requests, [entry.request]);
   });

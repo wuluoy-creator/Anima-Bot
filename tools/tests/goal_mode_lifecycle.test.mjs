@@ -44,10 +44,10 @@ function runtime(records = new Map(), decision = 'completed') {
         }
       } },
     },
-    __operitExpose(name, value) { context[name] = value; },
+    __animabotExpose(name, value) { context[name] = value; },
   });
   vm.runInContext(readFileSync(new URL('core/crates/plugin/sdk/src/js_sdk/storage_runtime.js', root), 'utf8'), context);
-  vm.runInContext('__operitInstallStorageFacade()', context);
+  vm.runInContext('__animabotInstallStorageFacade()', context);
   function load(url) {
     if (modules.has(url.href)) return modules.get(url.href).exports;
     const module = { exports: {} };

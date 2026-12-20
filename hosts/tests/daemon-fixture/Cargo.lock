@@ -335,24 +335,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "operit-daemon-host-fixture"
+name = "animabot-daemon-host-fixture"
 version = "0.1.0"
 dependencies = [
- "operit-host-native-common",
+ "animabot-host-native-common",
  "tokio",
  "windows-sys 0.59.0",
 ]
 
 [[package]]
-name = "operit-host-api"
+name = "animabot-host-api"
 version = "0.1.0"
 dependencies = [
- "operit-host-contract",
- "operit-vfs",
+ "animabot-host-contract",
+ "animabot-vfs",
 ]
 
 [[package]]
-name = "operit-host-contract"
+name = "animabot-host-contract"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -367,35 +367,35 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-host-native-common"
+name = "animabot-host-native-common"
 version = "0.1.0"
 dependencies = [
  "bytes",
  "flume",
  "if-addrs",
  "mdns-sd",
- "operit-host-api",
- "operit-host-native-scheduler",
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
  "tokio",
  "uuid",
 ]
 
 [[package]]
-name = "operit-host-native-scheduler"
+name = "animabot-host-native-scheduler"
 version = "0.1.0"
 dependencies = [
  "bytes",
  "libc",
- "operit-host-api",
+ "animabot-host-api",
  "serde_json",
  "tokio",
 ]
 
 [[package]]
-name = "operit-vfs"
+name = "animabot-vfs"
 version = "0.1.0"
 dependencies = [
- "operit-host-contract",
+ "animabot-host-contract",
  "serde",
  "serde_json",
  "uuid",

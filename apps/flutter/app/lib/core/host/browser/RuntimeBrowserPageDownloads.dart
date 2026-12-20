@@ -142,7 +142,7 @@ class RuntimeBrowserPageDownloads {
     String action,
     int sequence,
   ) => runJavaScript(
-    'globalThis.__operitPageDownloads.control(${jsonEncode(id)},${jsonEncode(action)},$sequence);',
+    'globalThis.__animabotPageDownloads.control(${jsonEncode(id)},${jsonEncode(action)},$sequence);',
   );
 }
 
@@ -159,9 +159,9 @@ class _PageTransfer {
 /// Captures explicit blob/data downloads while preserving normal native navigation.
 const runtimeBrowserPageDownloadScript = r'''
 (() => {
-  if (globalThis.__operitPageDownloads) return;
+  if (globalThis.__animabotPageDownloads) return;
   const transfers = new Map();
-  const post = (message) => globalThis.OperitBrowserDownloads.postMessage(JSON.stringify(message));
+  const post = (message) => globalThis.AnimaBotBrowserDownloads.postMessage(JSON.stringify(message));
   const control = (id, action, sequence) => {
     const transfer = transfers.get(id);
     if (transfer) {
@@ -174,11 +174,11 @@ const runtimeBrowserPageDownloadScript = r'''
       return;
     }
     for (let index = 0; index < frames.length; index++) {
-      frames[index].postMessage({operitDownloadControl: true, id, action, sequence}, '*');
+      frames[index].postMessage({animabotDownloadControl: true, id, action, sequence}, '*');
     }
   };
   addEventListener('message', (event) => {
-    if (event.source !== parent || !event.data || event.data.operitDownloadControl !== true) return;
+    if (event.source !== parent || !event.data || event.data.animabotDownloadControl !== true) return;
     const {id, action, sequence} = event.data;
     control(id, action, sequence);
   });
@@ -227,7 +227,7 @@ const runtimeBrowserPageDownloadScript = r'''
       transfers.delete(id);
     }
   };
-  globalThis.__operitPageDownloads = {start, control};
+  globalThis.__animabotPageDownloads = {start, control};
   addEventListener('click', (event) => {
     const anchor = event.composedPath().find((node) => node && node.tagName === 'A');
     if (!anchor || !anchor.hasAttribute('download')) return;

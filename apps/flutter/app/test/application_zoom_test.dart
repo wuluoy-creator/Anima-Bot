@@ -3,9 +3,9 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/components/AdaptiveSidePanel.dart';
-import 'package:operit2/ui/common/layout/ApplicationZoom.dart';
-import 'package:operit2/ui/common/layout/OverlayGeometry.dart';
+import 'package:animabot/ui/common/components/AdaptiveSidePanel.dart';
+import 'package:animabot/ui/common/layout/ApplicationZoom.dart';
+import 'package:animabot/ui/common/layout/OverlayGeometry.dart';
 
 /// Verifies explicit interface zoom, input preservation, and local geometry.
 void main() {

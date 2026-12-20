@@ -1,5 +1,5 @@
 use super::*;
-use operit_model::TtsCatalog::TtsCatalog;
+use animabot_model::TtsCatalog::TtsCatalog;
 
 /// Creates a speech configuration from the production catalog without accessing a provider.
 fn catalog_config(provider: &str) -> TtsConfig {
@@ -27,7 +27,7 @@ fn catalog_config(provider: &str) -> TtsConfig {
 /// Renders real provider request templates with JSON escaping and numeric speed values.
 #[test]
 fn catalog_requests_preserve_text_and_provider_fields() {
-    let text = "你好，\"Operit\"。\nC:\\voices & <speech>";
+    let text = "你好，\"Anima-Bot\"。\nC:\\voices & <speech>";
     for (provider, text_path, model_path, voice_path) in [
         ("QWEN_TTS", "/input/text", "/model", "/input/voice"),
         ("CARTESIA_TTS", "/transcript", "/model_id", "/voice/id"),

@@ -1,6 +1,6 @@
 //! A Windows example of a headless device using the Edge SDK.
 #[cfg(windows)]
-use operit_edge_sdk::{
+use animabot_edge_sdk::{
     agent::*,
     device::EdgeNode,
     host::{HostEnvironmentDescriptor, HostManager::HostManager},
@@ -12,9 +12,9 @@ use operit_edge_sdk::{
     space::{NodeSpaceContext, PeerRuntimeLimits, SpaceDevice},
 };
 #[cfg(windows)]
-use operit_host_native_common::{NativeRuntimeStorageHost, NativeTcpHost};
+use animabot_host_native_common::{NativeRuntimeStorageHost, NativeTcpHost};
 #[cfg(windows)]
-use operit_host_native_scheduler::LocalHostRuntimeTaskSchedulerHost;
+use animabot_host_native_scheduler::LocalHostRuntimeTaskSchedulerHost;
 #[cfg(windows)]
 use std::{path::PathBuf, sync::Arc};
 #[cfg(windows)]
@@ -76,7 +76,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("{}", agent()?.run("Read the sensor", "temperature").await?);
         return Ok(());
     }
-    let state = std::env::var_os("OPERIT_SENSOR_STATE")
+    let state = std::env::var_os("ANIMABOT_SENSOR_STATE")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(".sensor-state"));
     let host = HostManager::default()
@@ -106,7 +106,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Ok(text) => CoreCallResponse::ok(request.requestId, toCoreValue(text).unwrap()),
                 Err(error) => CoreCallResponse::err(
                     request.requestId,
-                    operit_edge_sdk::link::CoreLinkError::new("SENSOR_ERROR", error),
+                    animabot_edge_sdk::link::CoreLinkError::new("SENSOR_ERROR", error),
                 ),
             })
         })

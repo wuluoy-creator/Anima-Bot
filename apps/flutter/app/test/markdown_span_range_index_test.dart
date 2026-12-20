@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/markdown/MarkdownSpanRangeIndex.dart';
+import 'package:animabot/ui/common/markdown/MarkdownSpanRangeIndex.dart';
 
 /// Verifies paragraph ranges preserve text, formatting, widgets and bounded traversal.
 void main() {

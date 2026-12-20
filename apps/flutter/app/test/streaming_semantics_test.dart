@@ -4,9 +4,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/features/chat/components/ChatMessageExtent.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/features/chat/components/ChatMessageExtent.dart';
 
 import 'support/markdown_event_fixture.dart';
 import 'support/semantic_markdown_fixture.dart';

@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
 
 /// A real protocol fixture with a native workspace and no registered plugins.
-class NativeSidebarBridge extends OperitRuntimeBridge {
+class NativeSidebarBridge extends AnimaBotRuntimeBridge {
   @override
   Future<Uint8List> callBytes(CoreCallRequest request) async {
     final value = switch (request.methodName) {

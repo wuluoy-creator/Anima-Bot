@@ -31,12 +31,12 @@ for (const [length, tagCount] of [[100, 2], [10000, 2], [100000, 2], [100, 100],
   vm.runInContext(composeExecutionScript(), runtime.context);
   const stream = composeStreamFixture(runtime.context, { projectTree: false, inspectStorage: false });
   const frames = [];
-  runtime.context.__operit_call_runtime_ref = {
-    ...runtime.context.__operit_call_runtime_ref,
+  runtime.context.__animabot_call_runtime_ref = {
+    ...runtime.context.__animabot_call_runtime_ref,
     /** Captures exact binary transactions without decoding them inside the timed boundary. */
     sendComposeResponse(phase, frame) { frames.push({ phase, frame }); },
   };
-  const options = { packageName: 'com.operit.character_cards', executionContextKey: 'character-editor-perf' };
+  const options = { packageName: 'com.animabot.character_cards', executionContextKey: 'character-editor-perf' };
   /** Measures dispatch, then independently validates committed production transactions. */
   async function measure(name, operation) {
     frames.length = 0;
@@ -49,13 +49,13 @@ for (const [length, tagCount] of [[100, 2], [10000, 2], [100000, 2], [100, 100],
       name, length, tagCount, ms, frames: frames.length,
       bytes: frames.reduce((sum, { frame }) => sum + frame.byteLength, 0),
       changedInstances: update?.instances.length ?? 0,
-      metrics: runtime.context.__operit_compose_bundle.composition.metrics(),
-      reactive: runtime.context.OperitComposeReactive.metrics(runtime.context.__operit_compose_bundle.ctx),
+      metrics: runtime.context.__animabot_compose_bundle.composition.metrics(),
+      reactive: runtime.context.AnimaBotComposeReactive.metrics(runtime.context.__animabot_compose_bundle.ctx),
     };
     writeFileSync(new URL(scenario + '-' + name + '.cpb', output), frames.at(-1).frame);
     return result;
   }
-  const initial = await measure('initial', () => runtime.context.__operit_render_compose_dsl({ ...options, state: {
+  const initial = await measure('initial', () => runtime.context.__animabot_render_compose_dsl({ ...options, state: {
     presentation: { requestId: 'editor-perf', input: { mode: 'edit', entity: 'card', id: card.id } },
     'native-entity-state': state,
   } }));
@@ -64,7 +64,7 @@ for (const [length, tagCount] of [[100, 2], [10000, 2], [100000, 2], [100, 100],
   const actionId = fields[0].props.onValueChange.__actionId;
   const samples = [];
   for (let index = 0; index < 25; index++) {
-    samples.push(await measure('input-' + index, () => runtime.context.__operit_dispatch_compose_dsl_action({
+    samples.push(await measure('input-' + index, () => runtime.context.__animabot_dispatch_compose_dsl_action({
       ...options, actionId, payload: '编辑角色名称' + index,
     })));
     const field = [...stream.nodes.values()].find(node => node.props.key === 'entity-field-name');
@@ -73,7 +73,7 @@ for (const [length, tagCount] of [[100, 2], [10000, 2], [100000, 2], [100, 100],
   const setting = [...stream.nodes.values()].find(node => node.props.key === 'entity-field-characterSetting');
   const contentSamples = [];
   for (let index = 0; index < 15; index++) {
-    contentSamples.push(await measure('content-' + index, () => runtime.context.__operit_dispatch_compose_dsl_action({
+    contentSamples.push(await measure('content-' + index, () => runtime.context.__animabot_dispatch_compose_dsl_action({
       ...options, actionId: setting.props.onValueChange.__actionId, payload: card.characterSetting + 'a'.repeat(index + 1),
     })));
   }
@@ -81,7 +81,7 @@ for (const [length, tagCount] of [[100, 2], [10000, 2], [100000, 2], [100, 100],
   const tabs = [];
   for (const tab of [1, 2, 0]) {
     const node = [...stream.nodes.values()].find(node => node.props.key === 'entity-tab-' + tab);
-    tabs.push(await measure('tab-' + tab, () => runtime.context.__operit_dispatch_compose_dsl_action({ ...options, actionId: node.props.onClick.__actionId })));
+    tabs.push(await measure('tab-' + tab, () => runtime.context.__animabot_dispatch_compose_dsl_action({ ...options, actionId: node.props.onClick.__actionId })));
   }
   const sorted = samples.slice(5).map(sample => sample.ms).sort((a, b) => a - b);
   const report = { length, tagCount, initial, tabs, content: { p50Ms: contentSorted[Math.ceil(contentSorted.length * .5) - 1], p95Ms: contentSorted[Math.ceil(contentSorted.length * .95) - 1], first: contentSamples[0] }, input: {

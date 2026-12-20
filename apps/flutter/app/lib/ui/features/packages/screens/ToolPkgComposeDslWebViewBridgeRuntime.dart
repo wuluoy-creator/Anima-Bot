@@ -9,7 +9,7 @@ const String composeDslWebViewInternalBridgeName =
 const String composeDslWebViewBridgeChannelName =
     '__ComposeDslWebViewHostBridgeChannel__';
 const String _composeDslWebViewBridgeHtmlMarker =
-    'data-operit-webview-bridge-runtime="1"';
+    'data-animabot-webview-bridge-runtime="1"';
 
 /// Embeds the bridge for explicit HTML loads using the Kotlin host markup contract.
 String injectComposeDslWebViewBridgeRuntimeIntoHtml(
@@ -71,8 +71,8 @@ String buildComposeDslWebViewBridgeRuntimeScript({
       var hiddenBridgeName = $hiddenBridgeNameJson;
       var channelName = $channelNameJson;
       var initialInterfaces = $interfacesJson;
-      if (typeof window.__operitInstallComposeDslJavascriptInterfaces === 'function') {
-        window.__operitInstallComposeDslJavascriptInterfaces(initialInterfaces);
+      if (typeof window.__animabotInstallComposeDslJavascriptInterfaces === 'function') {
+        window.__animabotInstallComposeDslJavascriptInterfaces(initialInterfaces);
         return;
       }
       var sequence = 0;
@@ -112,7 +112,7 @@ String buildComposeDslWebViewBridgeRuntimeScript({
         });
       }
       // Resolve only the request identified by the native response envelope.
-      window.__operitComposeDslWebViewHostReceive = function(message) {
+      window.__animabotComposeDslWebViewHostReceive = function(message) {
         var envelope = typeof message === 'string' ? JSON.parse(message) : message;
         if (!envelope || !envelope.id || !pending[envelope.id]) {
           return;
@@ -173,7 +173,7 @@ String buildComposeDslWebViewBridgeRuntimeScript({
           }
         }
         installed = {};
-        window.__operitComposeDslInstalledJavascriptInterfaces = installed;
+        window.__animabotComposeDslInstalledJavascriptInterfaces = installed;
         for (var interfaceName in descriptors) {
           if (!Object.prototype.hasOwnProperty.call(descriptors, interfaceName)) {
             continue;
@@ -196,13 +196,13 @@ String buildComposeDslWebViewBridgeRuntimeScript({
               });
             })(hostObject, interfaceName, methodNames[i]);
           }
-          window.__operitComposeDslInstalledJavascriptInterfaces[interfaceName] = true;
+          window.__animabotComposeDslInstalledJavascriptInterfaces[interfaceName] = true;
         }
         // Host lifecycle refreshes resume queued calls without timers or deadlines.
         flushQueuedMessages();
-        window.dispatchEvent(new Event('operitComposeDslInterfacesReady'));
+        window.dispatchEvent(new Event('animabotComposeDslInterfacesReady'));
       }
-      window.__operitInstallComposeDslJavascriptInterfaces = installInterfaces;
+      window.__animabotInstallComposeDslJavascriptInterfaces = installInterfaces;
       installInterfaces(initialInterfaces);
     })();
     $scrollScript

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use operit_plugin_sdk::js_sdk::toolpkg::ToolPkgCoreCommandPicker;
+use animabot_plugin_sdk::js_sdk::toolpkg::ToolPkgCoreCommandPicker;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CoreCommandOutput {

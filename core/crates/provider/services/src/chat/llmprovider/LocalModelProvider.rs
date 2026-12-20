@@ -5,9 +5,9 @@ use super::OpenAIProvider::OpenAIProvider;
 use super::ThinkingDialect::ThinkingDialect;
 use crate::runtime_support::ProviderRuntimeContext;
 use async_trait::async_trait;
-use operit_model::ModelConfigData::LocalModelRuntimeSettings;
-use operit_model::AiResponseStream::AiResponseStream;
-use operit_model::AiResponseStream::AiResponseEvent;
+use animabot_model::ModelConfigData::LocalModelRuntimeSettings;
+use animabot_model::AiResponseStream::AiResponseStream;
+use animabot_model::AiResponseStream::AiResponseEvent;
 use serde_json::Value;
 
 #[cfg(test)]
@@ -23,7 +23,7 @@ pub struct LocalChatAIProvider {
     enable_tool_call: bool,
     inputTokens: i64,
     outputTokens: i64,
-    reportedUsage: Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
+    reportedUsage: Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
 }
 impl LocalChatAIProvider {
     /// Configures native model tools or the explicitly selected XML compatibility protocol.
@@ -73,7 +73,7 @@ impl LocalChatAIProvider {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for LocalChatAIProvider {
     /// Returns the inference runtime's measured token counts.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         self.reportedUsage.clone()
     }
 
@@ -116,7 +116,7 @@ impl AIService for LocalChatAIProvider {
         let input = response["metadata"]["inputTokens"].as_i64().filter(|n| *n >= 0);
         let output = response["metadata"]["outputTokens"].as_i64().filter(|n| *n >= 0);
         self.reportedUsage = (input.is_some() || output.is_some()).then_some(
-            operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot {
+            animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot {
                 uncachedInputTokens: input,
                 totalInputTokens: input,
                 cachedInputTokens: Some(0),
@@ -129,8 +129,8 @@ impl AIService for LocalChatAIProvider {
     }
     async fn calculate_input_tokens(
         &self,
-        history: &[operit_model::PromptTurn::PromptTurn],
-        tools: &[operit_model::ToolPrompt::ToolPrompt],
+        history: &[animabot_model::PromptTurn::PromptTurn],
+        tools: &[animabot_model::ToolPrompt::ToolPrompt],
     ) -> Result<i64, AiServiceError> {
         self.serializer.calculate_input_tokens(history, tools).await
     }
@@ -176,11 +176,11 @@ fn decode_local_response(response: &Value, native: bool) -> Result<Vec<AiRespons
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_model::AiResponseStream::collect_response_parts;
-    use operit_model::MessagePart::{MessagePart, MessagePartKind};
-    use operit_model::MessagePartData::ToolCallArguments;
-    use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-    use operit_model::ToolPrompt::ToolPrompt;
+    use animabot_model::AiResponseStream::collect_response_parts;
+    use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+    use animabot_model::MessagePartData::ToolCallArguments;
+    use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+    use animabot_model::ToolPrompt::ToolPrompt;
     use serde_json::json;
 
     /// Builds local requests through the production serializer with a complete tool round.

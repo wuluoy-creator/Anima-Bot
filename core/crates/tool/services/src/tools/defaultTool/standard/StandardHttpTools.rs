@@ -4,19 +4,19 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use operit_host_api::{
+use animabot_host_api::{
     HttpFilePart, HttpHost, HttpRequestData, HttpTlsProfile, RuntimeStorageHost,
     HttpResponseData as HostHttpResponseData,
 };
 use serde_json::{json, Map, Value};
 use url::Url;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, HttpResponseData, ToolResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, AsyncToolExecutor, ToolAccessSpec, ToolBoundary, ToolEffect,
     ToolInvocationContext, ToolInvocationFuture, ToolValidationResult,
 };
@@ -332,7 +332,7 @@ impl StandardHttpTools {
                     "Error parsing file data: field_name and file_path are required".to_string(),
                 );
             }
-            let context = operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
+            let context = animabot_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
             let directory = context.as_ref()
                 .map(|context| context.fileDirectory(self.runtimeStorageHost.clone()))
                 .transpose()?.flatten();
@@ -353,7 +353,7 @@ impl StandardHttpTools {
 
 #[allow(non_snake_case)]
 fn readUploadFile(vfs: &VisualFileSystem, directory: Option<&str>, path: &str) -> Result<Vec<u8>, String> {
-    operit_host_api::FileSource::readBytes(&vfs.fileResource(directory, path)?).map_err(|error| error.message)
+    animabot_host_api::FileSource::readBytes(&vfs.fileResource(directory, path)?).map_err(|error| error.message)
 }
 
 impl AsyncToolExecutor for HttpToolExecutor {
@@ -1003,15 +1003,15 @@ mod binary_body_tests {
     #[test]
     fn multipart_reads_virtual_paths_from_runtime_storage() {
         use super::*;
-        use operit_host_native_filesystem::PosixFileSystemHost;
-        let root = std::env::temp_dir().join(format!("operit-upload-test-{}", uuid::Uuid::new_v4()));
+        use animabot_host_native_filesystem::PosixFileSystemHost;
+        let root = std::env::temp_dir().join(format!("animabot-upload-test-{}", uuid::Uuid::new_v4()));
 
         let host = Arc::new(PosixFileSystemHost::new());
         let vfs = VisualFileSystem::builtinOnly(host.clone(), root.clone(), root.join("workspaces"));
-        vfs.makeDirectory("/operitapp/data/uploads", true).unwrap();
-        vfs.writeFileBytes("/operitapp/data/uploads/file.bin", &[0, 255, 1]).unwrap();
-        for path in ["/operitapp/data/uploads/file.bin", "/app/data/uploads/file.bin", "file.bin", "./file.bin", "../uploads/file.bin"] {
-            assert_eq!(readUploadFile(&vfs, Some("/operitapp/data/uploads"), path).unwrap(), [0, 255, 1]);
+        vfs.makeDirectory("/animabot/data/uploads", true).unwrap();
+        vfs.writeFileBytes("/animabot/data/uploads/file.bin", &[0, 255, 1]).unwrap();
+        for path in ["/animabot/data/uploads/file.bin", "/app/data/uploads/file.bin", "file.bin", "./file.bin", "../uploads/file.bin"] {
+            assert_eq!(readUploadFile(&vfs, Some("/animabot/data/uploads"), path).unwrap(), [0, 255, 1]);
         }
         assert!(readUploadFile(&vfs, None, "file.bin").is_err());
         std::fs::remove_dir_all(root).unwrap();
@@ -1021,9 +1021,9 @@ mod binary_body_tests {
 #[cfg(test)]
 mod response_tests {
     use super::{HttpRequestData, HostHttpResponseData as HttpResponseData};
-    use operit_host_api::HttpResponseHead;
+    use animabot_host_api::HttpResponseHead;
     use std::sync::{Arc, Mutex};
-    use operit_host_api::{
+    use animabot_host_api::{
         HostError, HostResult, HttpHost, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
         HttpDownloadResult, HttpImageDelivery, HttpStreamChunkCallback, HttpStreamClosedCallback,
         HttpStreamHost, HttpStreamOpenedCallback, HttpStreamResponseCallback,

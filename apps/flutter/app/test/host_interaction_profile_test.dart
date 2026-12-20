@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/HostInteractionProfile.dart';
-import 'package:operit2/ui/common/components/AdaptiveSidePanel.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceLayoutMetrics.dart';
-import 'package:operit2/ui/window/OperitWindowArguments.dart';
-import 'package:operit2/ui/window/OperitWindowPlatform.dart';
+import 'package:animabot/core/host/HostInteractionProfile.dart';
+import 'package:animabot/ui/common/components/AdaptiveSidePanel.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceLayoutMetrics.dart';
+import 'package:animabot/ui/window/AnimaBotWindowArguments.dart';
+import 'package:animabot/ui/window/AnimaBotWindowPlatform.dart';
 
 void main() {
   testWidgets(
@@ -12,8 +12,8 @@ void main() {
     (tester) async {
       expect(HostInteraction.profile, HostInteractionProfile.touch);
       expect(workspaceSidePanelLayout, SidePanelLayout.overlay);
-      expect(operitSupportsDesktopMultiWindow, isFalse);
-      expect(await readOperitWindowArguments(), isA<MainWindowArguments>());
+      expect(animabotSupportsDesktopMultiWindow, isFalse);
+      expect(await readAnimaBotWindowArguments(), isA<MainWindowArguments>());
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
@@ -23,7 +23,7 @@ void main() {
     (tester) async {
       expect(HostInteraction.profile, HostInteractionProfile.desktop);
       expect(workspaceSidePanelLayout, SidePanelLayout.split);
-      expect(operitSupportsDesktopMultiWindow, isTrue);
+      expect(animabotSupportsDesktopMultiWindow, isTrue);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );

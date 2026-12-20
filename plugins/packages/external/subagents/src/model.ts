@@ -1,7 +1,7 @@
 import type { Chat } from "../../../../types/v200/chat.js";
 import type { MessageSendOutcome } from "../../../../types/v200/results.js";
 
-export const PACKAGE_ID = "com.operit.subagents";
+export const PACKAGE_ID = "com.animabot.subagents";
 export const CHANNEL = "subagents.control";
 export const SCHEMA_VERSION = 1;
 export const DEFAULT_WAIT_MS = 30_000;

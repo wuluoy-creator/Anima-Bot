@@ -1,14 +1,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use operit_host_api::RuntimeStorageHost;
-use operit_model::ModelConfigData::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_model::ModelConfigData::{
     ProviderAuthMethod, ProviderCatalogEntry, ProviderEndpointOption, ProviderOperationResultSpec,
     ProviderOperationSpec,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgAiProviderRegistration;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::{ToolPkgAiProviderRuntime, ToolPkgContainerRuntime};
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgAiProviderRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::{ToolPkgAiProviderRuntime, ToolPkgContainerRuntime};
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 
 type RegistrySources = Vec<(Weak<dyn RuntimeStorageHost>, Weak<Mutex<RuntimePackageManager>>)>;
 

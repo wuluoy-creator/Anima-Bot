@@ -2,8 +2,8 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use operit_host_api::{HostError, HostResult};
-use operit_host_api::TerminalProfiles::TerminalMount;
+use animabot_host_api::{HostError, HostResult};
+use animabot_host_api::TerminalProfiles::TerminalMount;
 
 pub(crate) const PROOT_NO_SECCOMP: &str = "PROOT_NO_SECCOMP";
 
@@ -28,7 +28,7 @@ pub(crate) fn validateRootfsExecutable(executable: &str) -> HostResult<()> {
     if !executable.starts_with('/') {
         return Ok(());
     }
-    let rootfsDir = requiredAndroidRuntimePath("OPERIT_ANDROID_ROOTFS_DIR")?;
+    let rootfsDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_ROOTFS_DIR")?;
     let candidate = rootfsDir.join(executable.trim_start_matches('/'));
     if candidate.is_file() {
         Ok(())
@@ -41,19 +41,19 @@ pub(crate) fn validateRootfsExecutable(executable: &str) -> HostResult<()> {
 
 #[allow(non_snake_case)]
 pub(crate) fn buildAndroidProotCommand(executable: &str, cwd: Option<&str>) -> HostResult<Command> {
-    let rootfsDir = requiredAndroidRuntimePath("OPERIT_ANDROID_ROOTFS_DIR")?;
+    let rootfsDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_ROOTFS_DIR")?;
     buildAndroidProotCommandWithRootfs(executable, cwd, &rootfsDir, &[])
 }
 
 /// Builds proot with one explicit rootfs while preserving the standard app/workspace mounts.
 pub(crate) fn buildAndroidProotCommandWithRootfs(executable: &str, cwd: Option<&str>, rootfsDir: &Path, mounts: &[TerminalMount]) -> HostResult<Command> {
-    let runtimeDir = requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_DIR")?;
-    let runtimeRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_ROOT")?;
-    let workspaceRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_WORKSPACE_ROOT")?;
-    let internalRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?;
-    let tmpDir = requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_TMP")?;
-    let proot = requiredAndroidRuntimePath("OPERIT_ANDROID_PROOT")?;
-    let loader = requiredAndroidRuntimePath("OPERIT_ANDROID_LOADER")?;
+    let runtimeDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_DIR")?;
+    let runtimeRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_ROOT")?;
+    let workspaceRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_WORKSPACE_ROOT")?;
+    let internalRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?;
+    let tmpDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_TMP")?;
+    let proot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_PROOT")?;
+    let loader = requiredAndroidRuntimePath("ANIMABOT_ANDROID_LOADER")?;
     let workingDir = androidProotWorkingDir(cwd)?;
 
     if !proot.is_file() {
@@ -103,7 +103,7 @@ pub(crate) fn buildAndroidProotCommandWithRootfs(executable: &str, cwd: Option<&
     );
     command.arg("-0");
     if let Some(endpoint) = endpoint {
-        command.arg(format!("--operit-document-fs={endpoint}"));
+        command.arg(format!("--animabot-document-fs={endpoint}"));
     }
     // Emulate hard links for package databases on Android filesystems restricted by SELinux.
     command.arg("--link2symlink");
@@ -128,9 +128,9 @@ pub(crate) fn buildAndroidProotCommandWithRootfs(executable: &str, cwd: Option<&
 
 /// Selects only the endpoint belonging to this process's directory.
 pub(crate) fn documentEndpoint(cwd: Option<&str>) -> HostResult<Option<String>> {
-    if let Some(root) = cwd.filter(|path| path.starts_with("/mnt/operit/")) {
-        operit_host_native_common::TerminalDirectory::directory(root)?;
-        return Ok(Some(format!("operit-peer-{}", root.rsplit('/').next().unwrap())));
+    if let Some(root) = cwd.filter(|path| path.starts_with("/mnt/animabot/")) {
+        animabot_host_native_common::TerminalDirectory::directory(root)?;
+        return Ok(Some(format!("animabot-peer-{}", root.rsplit('/').next().unwrap())));
     }
     if !requiresAndroidDocumentBridge(cwd) { return Ok(None); }
     crate::document_filesystem::terminalBridgeEndpoint()?.map(Some)
@@ -160,7 +160,7 @@ mod document_bridge_tests {
         }
         for path in [
             None,
-            Some("/operitapp/workspaces/project"),
+            Some("/animabot/workspaces/project"),
             Some("/virtual/android/documents-old/project"),
             Some("/virtual/linux/home/project"),
         ] {

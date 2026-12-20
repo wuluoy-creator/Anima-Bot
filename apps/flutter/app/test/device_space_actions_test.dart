@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/DeviceSpaceDiscoveryPanel.dart';
-import 'package:operit2/ui/common/components/OperitDialog.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/DeviceSpaceDiscoveryPanel.dart';
+import 'package:animabot/ui/common/components/AnimaBotDialog.dart';
 import 'space_join_dialog_test.dart' show JoinBridge, joinRequest;
 
 class DeviceBridge extends JoinBridge {
@@ -169,14 +169,14 @@ void main() {
     await mount(tester, bridge);
     await tester.tap(find.text('添加设备'));
     await tester.pumpAndSettle();
-    expect(find.byType(OperitDialogScaffold), findsOneWidget);
+    expect(find.byType(AnimaBotDialogScaffold), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('附近设备'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.byIcon(Icons.refresh_rounded), findsOneWidget);
     expect(find.text('我的 iPhone'), findsOneWidget);
     expect(find.text('通过地址连接'), findsOneWidget);
-    final dialog = find.byType(OperitDialogScaffold);
+    final dialog = find.byType(AnimaBotDialogScaffold);
     final title = find.descendant(of: dialog, matching: find.text('添加设备'));
     expect(
       (tester.getCenter(title).dy -
@@ -186,7 +186,7 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.byType(OperitDialogActionBar),
+        of: find.byType(AnimaBotDialogActionBar),
         matching: find.text('通过地址连接'),
       ),
       findsOneWidget,
@@ -239,7 +239,7 @@ void main() {
     await mount(tester, bridge);
     await tester.tap(find.text('添加设备'));
     await tester.pumpAndSettle();
-    final dialog = find.byType(OperitDialogScaffold);
+    final dialog = find.byType(AnimaBotDialogScaffold);
     final refresh = find.descendant(
       of: dialog,
       matching: find.byType(IconButton),
@@ -378,7 +378,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byType(OperitDialogScaffold), findsOneWidget);
+    expect(find.byType(AnimaBotDialogScaffold), findsOneWidget);
     expect(
       tester
           .widget<IconButton>(
@@ -389,7 +389,7 @@ void main() {
     );
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
-    expect(find.byType(OperitDialogScaffold), findsNothing);
+    expect(find.byType(AnimaBotDialogScaffold), findsNothing);
     await dispose(tester, bridge);
   });
   testWidgets(
@@ -590,7 +590,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('连接设置'));
       await tester.pumpAndSettle();
-      expect(find.byType(OperitDialogScaffold), findsOneWidget);
+      expect(find.byType(AnimaBotDialogScaffold), findsOneWidget);
       expect(find.byType(Switch), findsOneWidget);
       expect(find.byType(FilterChip), findsNothing);
       expect(find.text('保存'), findsOneWidget);
@@ -605,7 +605,7 @@ void main() {
       await tester.tap(find.text('保存'));
       await tester.pumpAndSettle();
       expect(bridge.config!['discoveryEnabled'], false);
-      expect(find.byType(OperitDialogScaffold), findsNothing);
+      expect(find.byType(AnimaBotDialogScaffold), findsNothing);
       await dispose(tester, bridge);
     },
   );
@@ -655,7 +655,7 @@ void main() {
       await mount(tester, bridge, textScale: 1.8, themeMode: ThemeMode.dark);
       await tester.tap(find.text('添加设备'));
       await tester.pumpAndSettle();
-      expect(find.byType(OperitDialogScaffold), findsOneWidget);
+      expect(find.byType(AnimaBotDialogScaffold), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
         find.text('暂未发现可连接的设备'),
@@ -665,7 +665,7 @@ void main() {
       expect(find.text('暂未发现可连接的设备'), findsOneWidget);
       await tester.tap(find.text('取消'));
       await tester.pumpAndSettle();
-      expect(find.byType(OperitDialogScaffold), findsNothing);
+      expect(find.byType(AnimaBotDialogScaffold), findsNothing);
       await dispose(tester, bridge);
     });
   }

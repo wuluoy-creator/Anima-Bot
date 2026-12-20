@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use super::OpenAIProvider::OpenAIProvider;
 use crate::chat::llmprovider::AIService::{AIService, AiServiceError, SendMessageRequest};
-use operit_model::AiResponseStream::AiResponseStream;
+use animabot_model::AiResponseStream::AiResponseStream;
 
 pub struct OllamaProvider {
     inner: OpenAIProvider,
@@ -50,7 +50,7 @@ impl OllamaProvider {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for OllamaProvider {
     /// Forwards server usage independently of the live display counters.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         self.inner.reported_token_usage()
     }
 
@@ -86,8 +86,8 @@ impl AIService for OllamaProvider {
     }
     async fn calculate_input_tokens(
         &self,
-        chat_history: &[operit_model::PromptTurn::PromptTurn],
-        available_tools: &[operit_model::ToolPrompt::ToolPrompt],
+        chat_history: &[animabot_model::PromptTurn::PromptTurn],
+        available_tools: &[animabot_model::ToolPrompt::ToolPrompt],
     ) -> Result<i64, AiServiceError> {
         self.inner
             .calculate_input_tokens(chat_history, available_tools)

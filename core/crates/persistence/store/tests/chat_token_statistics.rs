@@ -1,11 +1,11 @@
 //! Conversation accounting follows persisted assistant usage, including interrupted replies.
 use std::sync::Arc;
 
-use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::{ChatEntity::ChatEntity, ChatMessage::ChatMessage};
-use operit_store::{
+use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::{ChatEntity::ChatEntity, ChatMessage::ChatMessage};
+use animabot_store::{
     db::AppDatabase::AppDatabase,
     repository::ChatHistoryManager::ChatHistoryManager,
     sync::SqlChatSyncStore::{ChatSyncPayload, SqlChatSyncStore},
@@ -19,7 +19,7 @@ use operit_store::{
 /// Exercises the repository and its persisted/synchronized totals through a real storage host.
 #[test]
 fn assistant_usage_updates_conversation_totals_once_with_or_without_a_window() {
-    let root = std::env::temp_dir().join(format!("operit-chat-tokens-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-chat-tokens-{}", uuid::Uuid::new_v4()));
     let runtime = root.join("runtime");
     let workspaces = root.join("workspaces");
     std::fs::create_dir_all(&runtime).unwrap();
@@ -32,8 +32,8 @@ fn assistant_usage_updates_conversation_totals_once_with_or_without_a_window() {
         .writeNodeId("token-statistics-source".into())
         .unwrap();
     setDefaultHostRuntimeTaskSchedulerHost(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-    let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), paths.clone()).unwrap();
-    let manager = ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), paths.clone()).unwrap();
+    let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), paths.clone()).unwrap();
+    let manager = ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), paths.clone()).unwrap();
     for id in ["chat", "other"] {
         database
             .chatDao()
@@ -103,7 +103,7 @@ fn assistant_usage_updates_conversation_totals_once_with_or_without_a_window() {
         .unwrap();
     assert_totals(500, 90, 210);
 
-    let sync = SqlChatSyncStore::newWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), paths.clone(), &database).unwrap();
+    let sync = SqlChatSyncStore::newWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), paths.clone(), &database).unwrap();
     let operations = sync.operationsSince(&SyncClock::empty(), &[], 100).unwrap();
     let payload: ChatSyncPayload =
         serde_json::from_value(operations.last().unwrap().payload.clone()).unwrap();
@@ -122,7 +122,7 @@ fn assistant_usage_updates_conversation_totals_once_with_or_without_a_window() {
         (200, 40)
     );
     AppDatabase::closeDatabase();
-    let reopened = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), paths).unwrap();
+    let reopened = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), paths).unwrap();
     let chat = reopened.chatDao().getChatById("chat").unwrap().unwrap();
     assert_eq!(
         (chat.inputTokens, chat.outputTokens, chat.currentWindowSize),

@@ -2,14 +2,14 @@ import 'support/native_sidebar_bridge.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/main/components/CollapsedDrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/PhoneLayout.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/theme/OperitGlassSurface.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/main/components/CollapsedDrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/PhoneLayout.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/theme/AnimaBotGlassSurface.dart';
 
 /// Verifies edge-to-edge drawer backgrounds with safely inset controls.
 void main() {
@@ -39,7 +39,7 @@ void main() {
           final selectedEntries = <String>[];
 
           await tester.pumpWidget(
-            OperitTheme(
+            AnimaBotTheme(
               initialThemePreferenceSnapshot:
                   UserPreferencesManager.defaultThemePreferenceSnapshot,
               initialThemeIsReady: false,
@@ -88,7 +88,7 @@ void main() {
           void expectActionsAboveNavigationBar(double inset, double topInset) {
             final surface = find.descendant(
               of: find.byKey(const ValueKey<String>('phoneDrawerLayer')),
-              matching: find.byType(OperitGlassSurface),
+              matching: find.byType(AnimaBotGlassSurface),
             );
             // The spring can settle with a subpixel horizontal translation.
             expect(tester.getSize(surface), const Size(300, 800));

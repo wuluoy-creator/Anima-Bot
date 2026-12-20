@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/web_visit/RuntimeWebVisitRegistry.dart';
-import 'package:operit2/core/web_visit/WebVisitModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/automation/WorkspaceWebVisitContent.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/web_visit/RuntimeWebVisitRegistry.dart';
+import 'package:animabot/core/web_visit/WebVisitModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/automation/WorkspaceWebVisitContent.dart';
 import 'package:webview_all/webview_all.dart';
 
 /// Builds the native snapshot shape used by execution and presentation.

@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:operit_folder_access/operit_folder_access.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/SelectedFileInput.dart';
+import 'package:animabot/core/host/SelectedFileInput.dart';
 
 const _uploadChunkBytes = 1024 * 1024;
 
@@ -25,8 +25,8 @@ Stream<Uint8List> _failingFileEvents() async* {
 /// Checks bounded upload chunking, content preservation, and source lifecycle errors.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final originalFileAccess = OperitFolderAccessPlatform.instance;
-  tearDown(() => OperitFolderAccessPlatform.instance = originalFileAccess);
+  final originalFileAccess = AnimaBotFolderAccessPlatform.instance;
+  tearDown(() => AnimaBotFolderAccessPlatform.instance = originalFileAccess);
 
   test('coalesces 64 KiB file events into 1 MiB upload chunks', () async {
     final original = Uint8List.fromList(
@@ -112,9 +112,9 @@ void main() {
   });
 
   test('the document channel requests bounded 1 MiB upload chunks', () async {
-    const channel = MethodChannel('operit/snapshot_import_input');
+    const channel = MethodChannel('animabot/snapshot_import_input');
     final methods = <String>[];
-    OperitFolderAccessAndroid.registerWith();
+    AnimaBotFolderAccessAndroid.registerWith();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           methods.add(call.method);

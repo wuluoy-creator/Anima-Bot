@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/common/components/AnimatedLazyIndexedStack.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/common/components/AnimatedLazyIndexedStack.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/test_platform_view.dart';
 
@@ -276,7 +276,7 @@ Future<void> _pumpMainPages(
     ),
   );
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -339,7 +339,7 @@ class _PageCounts {
   final painted = List<int>.filled(3, 0);
 }
 
-class _ProbeScreen extends OperitScreen {
+class _ProbeScreen extends AnimaBotScreen {
   /// Creates a route with observable page lifecycle events.
   const _ProbeScreen({
     required this.index,

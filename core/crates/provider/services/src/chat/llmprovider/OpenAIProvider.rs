@@ -1,4 +1,4 @@
-use operit_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
+use animabot_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
 use super::ApiKeyProvider::KeyGetter;
 use super::FirstOutputDeadline::FirstOutputDeadline;
 use super::ProviderHttp::KeyAuthentication;
@@ -24,21 +24,21 @@ use crate::chat::llmprovider::AIService::{
     parse_extended_usage_counts,
 };
 use crate::chat::llmprovider::MediaLinkParser::{MediaLink, MediaLinkParser};
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::ModelParameter::ModelParameter;
-use operit_model::ModelParameter::ParameterValueType;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot;
-use operit_model::ToolPrompt::ToolPrompt;
-use operit_util::stream::RevisableTextStream::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::ModelParameter::ModelParameter;
+use animabot_model::ModelParameter::ParameterValueType;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot;
+use animabot_model::ToolPrompt::ToolPrompt;
+use animabot_util::stream::RevisableTextStream::{
      TextStreamEvent, TextStreamEventType,
 };
-use operit_util::AppLogger::AppLogger;
-use operit_util::ChatMarkupRegex::ChatMarkupRegex;
-use operit_util::ChatUtils::ChatUtils;
-use operit_util::TokenCacheManager::TokenCacheManager;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::ChatMarkupRegex::ChatMarkupRegex;
+use animabot_util::ChatUtils::ChatUtils;
+use animabot_util::TokenCacheManager::TokenCacheManager;
 
 const PROVIDER_TRANSPORT_LOG_TAG: &str = "ProviderTransport";
 
@@ -504,7 +504,7 @@ impl OpenAIProvider {
                 "provider.http.request.start providerModel={} endpoint={}",
                 provider_model, endpoint
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         let receiver = self.cancel_receiver();
         let observedGeneration = *receiver.borrow();
@@ -525,7 +525,7 @@ impl OpenAIProvider {
                     response.status(),
                     currentTimeMillis().saturating_sub(started_at),
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             ),
             Err(error) => AppLogger::e(
                 PROVIDER_TRANSPORT_LOG_TAG,
@@ -1035,7 +1035,7 @@ impl OpenAIProvider {
                             provider_model,
                             currentTimeMillis().saturating_sub(stream_started_at),
                         ),
-                        operit_util::AppLogger::VERBOSE_LEVEL_3,
+                        animabot_util::AppLogger::VERBOSE_LEVEL_3,
                     );
                 }
                 for data in decoder.push(&bytes)? {
@@ -1085,7 +1085,7 @@ impl OpenAIProvider {
                     state.regularContentBytes,
                     state.nativeToolCallDeltaCount,
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
             Ok(())
         }
@@ -1173,7 +1173,7 @@ impl OpenAIProvider {
             if !call.published && !call.name.is_empty() {
                 if let Some(callback) = on_tool_invocation { callback(call.name.clone()); }
             }
-            let mut part = operit_model::MessagePart::MessagePart::new(partId, 0, operit_model::MessagePart::MessagePartKind::ToolCall, call.arguments.clone());
+            let mut part = animabot_model::MessagePart::MessagePart::new(partId, 0, animabot_model::MessagePart::MessagePartKind::ToolCall, call.arguments.clone());
             part.toolCallId = (!call.id.is_empty()).then(|| call.id.clone());
             part.toolName = (!call.name.is_empty()).then(|| call.name.clone());
             part.incomplete = true;
@@ -1181,7 +1181,7 @@ impl OpenAIProvider {
             call.published = true;
         } else if !snapshot && call.arguments.len() > previousLength {
             state.chunks.push(AiResponseEvent::TextDelta {
-                partId, kind: operit_model::MessagePart::MessagePartKind::ToolCall,
+                partId, kind: animabot_model::MessagePart::MessagePartKind::ToolCall,
                 text: call.arguments[previousLength..].to_owned(),
             });
         }
@@ -1260,7 +1260,7 @@ impl OpenAIProvider {
                 "ProviderTransport",
                 &format!("provider.stream.no_text providerModel={} finishReason={:?} hasModelOutput={}",
                     self.provider_model(), normalizedFinishReason, state.hasModelOutput),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
         }
         state.streamCompletionConfirmed = true;
@@ -2149,7 +2149,7 @@ impl OpenAIProvider {
                                     provider.provider_model(),
                                     attempt,
                                 ),
-                                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                                animabot_util::AppLogger::VERBOSE_LEVEL_3,
                             );
                             let first_output = FirstOutputDeadline::default();
                             let result = first_output

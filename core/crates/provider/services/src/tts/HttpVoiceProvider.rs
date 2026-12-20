@@ -3,14 +3,14 @@
 use std::collections::BTreeMap;
 
 use base64::Engine;
-use operit_host_api::HttpRequestData;
+use animabot_host_api::HttpRequestData;
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
 use crate::tts::HttpTtsResponsePipelineStep::HttpTtsResponsePipelineStepType;
 use crate::tts::VoiceService::{normalizedAudioExtension, VoiceService};
-use operit_host_api::HostManager::defaultHttpHost;
-use operit_model::TtsConfig::{TtsConfig, TtsHttpHeader, TtsHttpResponsePipelineStep};
+use animabot_host_api::HostManager::defaultHttpHost;
+use animabot_model::TtsConfig::{TtsConfig, TtsHttpHeader, TtsHttpResponsePipelineStep};
 
 pub struct HttpVoiceProvider;
 
@@ -20,7 +20,7 @@ impl HttpVoiceProvider {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl VoiceService for HttpVoiceProvider {
     async fn synthesize(&self, config: &TtsConfig, text: &str) -> Result<Vec<u8>, String> {
         let placeholders = placeholders(config, text);

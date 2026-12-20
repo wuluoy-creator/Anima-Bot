@@ -13,20 +13,20 @@ function registeredPackage(modules, registrationOnly = false) {
   const channels = new Map();
   const runtime = packageRuntime(modules, {}, registrationOnly);
   let main;
-  runtime.context.__operitCurrentCallId = "compose-route-registration";
-  runtime.context.__operitGetCallState = () => ({ params: { __operit_toolpkg_api_version: "2.0.0", toolPkgId: "com.operit.character_cards" } });
-  runtime.context.__operitGetActiveModuleExports = () => main;
-  runtime.context.__operitExpose = (name, value) => { runtime.context[name] = value; };
+  runtime.context.__animabotCurrentCallId = "compose-route-registration";
+  runtime.context.__animabotGetCallState = () => ({ params: { __animabot_toolpkg_api_version: "2.0.0", toolPkgId: "com.animabot.character_cards" } });
+  runtime.context.__animabotGetActiveModuleExports = () => main;
+  runtime.context.__animabotExpose = (name, value) => { runtime.context[name] = value; };
   vm.runInContext(sdkScript("ToolPkgApiRuntimeScript.rs"), runtime.context);
-  vm.runInContext(sdkScript("ToolPkgRegistrationBridge.rs").replace("__OPERIT_TOOLPKG_REGISTRATION_ONLY__", "true"), runtime.context);
+  vm.runInContext(sdkScript("ToolPkgRegistrationBridge.rs").replace("__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__", "true"), runtime.context);
   runtime.context.ToolPkg.ipc = { on(name, callback) {
     assert.equal(channels.has(name), false, "Duplicate IPC registration: " + name);
     channels.set(name, callback);
   } };
   main = runtime.load("dist/main.js");
   assert.equal(main.registerToolPkg(), true);
-  const routes = JSON.parse(vm.runInContext("JSON.stringify(__operitToolPkgRegistrationCapture.uiRoutes.map(JSON.parse))", runtime.context));
-  const apis = JSON.parse(vm.runInContext("JSON.stringify(__operitToolPkgRegistrationCapture.publicApis.map(JSON.parse))", runtime.context));
+  const routes = JSON.parse(vm.runInContext("JSON.stringify(__animabotToolPkgRegistrationCapture.uiRoutes.map(JSON.parse))", runtime.context));
+  const apis = JSON.parse(vm.runInContext("JSON.stringify(__animabotToolPkgRegistrationCapture.publicApis.map(JSON.parse))", runtime.context));
   return { ...runtime, main, routes, apis };
 }
 
@@ -38,7 +38,7 @@ function renderRoute(modules, route, state) {
   const wrapper = sdkScript("ToolPkgComposeDslRuntimeScript.rs");
   vm.runInContext(wrapper, runtime.context);
   composeStreamFixture(runtime.context).adapt();
-  return runtime.context.__operit_render_compose_dsl({ state, moduleSpec: route });
+  return runtime.context.__animabot_render_compose_dsl({ state, moduleSpec: route });
 }
 
 /** Traverses only serialized tree nodes to verify which actual screen was rendered. */
@@ -157,7 +157,7 @@ test("editing packaged UI JavaScript changes the rendered text without build-tim
   const route = registeredPackage(modules).routes.find(route => route.id === "main");
   const source = Buffer.from(modules[route.screen]).toString("utf8");
   const originalText = "尚未读取成功，请重试", editedText = "用户直接修改了界面 JS：请重试";
-  assert.doesNotMatch(source, /^\/\/ @operit-compose-artifact /u);
+  assert.doesNotMatch(source, /^\/\/ @animabot-compose-artifact /u);
   assert.match(source, /\.UI\.[A-Za-z_$]/u);
   const original = await renderRoute(modules, route, {});
   assert.ok(nodes(original.tree).some(node => node.props.text === originalText));

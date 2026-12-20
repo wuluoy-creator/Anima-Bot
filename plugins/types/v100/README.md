@@ -2,9 +2,9 @@
 
 These 25 declaration files originate from `assistance/examples/types`.
 The v1 handwritten TypeScript contract remains authoritative; it is not generated
-from the v2 Rust SDK. Operit2 adds one local declaration in `quickjs-runtime.d.ts`:
-`global: typeof globalThis`, matching the alias supplied by the shared engine
-bootstrap.
+from the v2 Rust SDK. The Operit2 snapshot adds `global: typeof globalThis`
+in `quickjs-runtime.d.ts`. Anima-Bot preserves that alias and uses its own
+runtime path constants and plugin configuration directory.
 `source.json` records the upstream commit, local extensions, and current file
 identities. `LICENSE` is copied from that repository.
 
@@ -45,8 +45,8 @@ tsc -p core/crates/plugin/sdk/src/compat/v1/tsconfig.json
 node --test tools/tests/toolpkg_api_compatibility.test.mjs tools/tests/toolpkg_v1_adapters.test.mjs
 ```
 
-Importing reads the committed source bytes, applies the documented `global`
-alias extension, and records the resulting hashes. Git preserves the snapshot's
+Importing reads the committed source bytes, applies the local declarations and
+path names, and records the resulting hashes. Git preserves the snapshot's
 bytes across platforms. Importing updates the declarations and provenance only.
 It does not establish runtime support for newly declared capabilities. Review
 adapter and fixture changes before committing an upstream update. The verification command does not

@@ -5,12 +5,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/components/PageActivityMixin.dart';
 import '../../../main/navigation/AppNavigationModels.dart';
 import '../../settings/components/SettingsControlStyles.dart';
@@ -319,7 +319,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
       actions: entry == null
@@ -1984,7 +1984,7 @@ class _EnableToggle extends StatelessWidget {
               label,
               key: ValueKey<String>(label),
               style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
           ),
@@ -2028,7 +2028,7 @@ class _ContentCount extends StatelessWidget {
           Text(
             '$count',
             style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
               color: active
                   ? theme.colorScheme.onSurface
                   : theme.colorScheme.onSurfaceVariant,

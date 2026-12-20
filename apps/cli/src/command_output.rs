@@ -1,7 +1,7 @@
-use operit_command_core::progress::{CoreCommandEvent, CoreCommandProgress};
-use operit_command_core::CoreCommandOutput;
-use operit_link::{CoreEventKind, CoreEventStream};
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_command_core::progress::{CoreCommandEvent, CoreCommandProgress};
+use animabot_command_core::CoreCommandOutput;
+use animabot_link::{CoreEventKind, CoreEventStream};
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
 use serde::Serialize;
 use std::io::Write;
 
@@ -13,7 +13,7 @@ pub(crate) async fn consume_command_stream(
     let mut renderer = CommandProgressRenderer::default();
     while let Some(frame) = stream.recv().await {
         let event: CoreCommandEvent =
-            operit_link::fromCoreValue(frame.value).map_err(|error| error.to_string())?;
+            animabot_link::fromCoreValue(frame.value).map_err(|error| error.to_string())?;
         validate_command_frame(&event, frame.kind == CoreEventKind::Completed)?;
         match event {
             CoreCommandEvent::Progress { progress } => renderer.write(progress, json)?,

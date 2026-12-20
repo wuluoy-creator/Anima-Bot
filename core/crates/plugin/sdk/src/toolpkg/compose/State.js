@@ -1,5 +1,5 @@
 /// Owns keyed hooks and coalesces state notifications.
-var OperitComposeState = function () {
+var AnimaBotComposeState = function () {
   function create(runtime) {
     function notifyStateChanged() {
       runtime.stateDirty = true;
@@ -56,7 +56,7 @@ var OperitComposeState = function () {
       api: {
         /// Registers cancellable work with composition-owned dependency and disposal tracking.
         useEffect: function (key, setup, dependencies) {
-          OperitComposeReactive.effect(runtime.ctx, key, setup, dependencies);
+          AnimaBotComposeReactive.effect(runtime.ctx, key, setup, dependencies);
         },
         useState: function (key, initialValue) {
           var stateKey = String(key || '').trim();
@@ -68,7 +68,7 @@ var OperitComposeState = function () {
           }
           return [runtime.stateStore[stateKey], function (nextValue) {
             runtime.stateStore[stateKey] = nextValue;
-            OperitComposeReactive.stateChanged(runtime.ctx, stateKey);
+            AnimaBotComposeReactive.stateChanged(runtime.ctx, stateKey);
             notifyStateChanged();
           }];
         },
@@ -101,7 +101,7 @@ var OperitComposeState = function () {
           var current = runtime.memoStore[memoKey];
           var values = Array.isArray(deps) ? deps : [];
           var changed = !current;
-          var previous = current && current.__operitDeps;
+          var previous = current && current.__animabotDeps;
           if (!changed && Array.isArray(previous) && previous.length === values.length) {
             changed = false;
             for (var index = 0; index < values.length; index += 1) {
@@ -115,11 +115,11 @@ var OperitComposeState = function () {
             // are unchanged; cross-session stores still use the old structural
             // representation below.
             if (!changed) {
-              var generated = OperitComposeReactive.memoValue(runtime.ctx, memoKey,
+              var generated = AnimaBotComposeReactive.memoValue(runtime.ctx, memoKey,
                 current.generated, false, factory);
               if (current.generated !== generated) {
                 var refreshed = { depsJson: current.depsJson, value: generated.value, generated: generated };
-                Object.defineProperty(refreshed, '__operitDeps', {
+                Object.defineProperty(refreshed, '__animabotDeps', {
                   value: previous.slice(),
                   writable: true,
                   configurable: true,
@@ -133,17 +133,17 @@ var OperitComposeState = function () {
           }
           var depsJson = JSON.stringify(values);
           changed = !current || current.depsJson !== depsJson;
-          var generated = OperitComposeReactive.memoValue(runtime.ctx, memoKey,
+          var generated = AnimaBotComposeReactive.memoValue(runtime.ctx, memoKey,
             current && current.generated, changed, factory);
           if (!current || current.generated !== generated || current.depsJson !== depsJson) {
             current = { depsJson: depsJson, value: generated.value, generated: generated };
             runtime.memoStore[memoKey] = current;
           }
-          if (current && current.__operitDeps !== values) {
+          if (current && current.__animabotDeps !== values) {
             // Keep the identity cache private to the live JS session. It is
             // deliberately non-enumerable so persisted memo output remains a
             // plain JSON value and can still cross a fresh runtime boundary.
-            Object.defineProperty(current, '__operitDeps', {
+            Object.defineProperty(current, '__animabotDeps', {
               value: values.slice(),
               writable: true,
               configurable: true,

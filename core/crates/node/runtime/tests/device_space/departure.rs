@@ -1,4 +1,4 @@
-use operit_util::RuntimeStorageLayout::{RUNTIME_SPACE_DEPARTURES_PATH, RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH};
+use animabot_util::RuntimeStorageLayout::{RUNTIME_SPACE_DEPARTURES_PATH, RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH};
 use super::*;
 use crate::NodeSpaceService::{space_departure, peerSpaceSnapshotForPeer};
 
@@ -216,7 +216,7 @@ async fn departure_discards_corrupt_approval_records_and_missing_local_profile()
     ] {
         storage.writeBytes(path, b"invalid JSON").unwrap();
     }
-    operit_store::PreferencesDataStore::CoreNodeStateStore::newWithStorage(storage.clone(),
+    animabot_store::PreferencesDataStore::CoreNodeStateStore::newWithStorage(storage.clone(),
         format!("{RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH}/{local}.preferences.json")).delete().unwrap();
     let fresh = services[1].leaveDeviceSpace().unwrap();
     assert_ne!(fresh.spaceId, original.spaceId);
@@ -238,7 +238,7 @@ async fn topology_keeps_other_members_when_one_profile_is_missing() {
     let (routers, services, _) = revocationMesh("profile-missing", 3, &[(0,1),(1,2)]);
     let missing = routers[1].localNodeId();
     let before = services[0].deviceSpaceTopology().unwrap();
-    operit_store::PreferencesDataStore::CoreNodeStateStore::newWithStorage(routers[0].localCore.runtimeStorageHost(),
+    animabot_store::PreferencesDataStore::CoreNodeStateStore::newWithStorage(routers[0].localCore.runtimeStorageHost(),
         format!("{RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH}/{missing}.preferences.json")).delete().unwrap();
     let after = services[0].deviceSpaceTopology().unwrap();
     assert_eq!(after.devices.len(), before.devices.len());

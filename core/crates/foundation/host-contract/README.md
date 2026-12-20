@@ -1,6 +1,6 @@
-# operit-host-contract
+# animabot-host-contract
 
-`operit-host-contract` defines the stable host boundary used by Operit2 core.
+`animabot-host-contract` defines the stable host boundary used by Anima-Bot core.
 Platform crates implement these traits, while runtime crates consume them
 through trait objects and data models.
 
@@ -13,10 +13,10 @@ through trait objects and data models.
   operation, and Plugin SDK IPC traits.
 - Define `PluginSdkIpcHost` for connection, framed send/receive, close, session,
   and stream lifetime of third-party Plugin SDK clients. Hosts carry bytes only;
-  Link call/watch/push semantics stay in `operit-link`.
+  Link call/watch/push semantics stay in `animabot-link`.
 - Define `HttpHost` batch download requests with bounded concurrency,
   aggregate progress events, file destinations, and cancellation controls.
-- Keep platform code outside `operit-runtime` by routing host capabilities
+- Keep platform code outside `animabot-runtime` by routing host capabilities
   through explicit Rust traits.
 - Define `SerialPortHost` and `SerialPortConnection` for opening platform
   serial devices/accessories and exchanging ordered bytes. Link framing and
@@ -52,8 +52,8 @@ implementation layers.
 ## Design Notes
 
 The crate intentionally contains no platform implementation. Native and web
-hosts provide concrete behavior, and `operit-runtime` remains coupled only to
+hosts provide concrete behavior, and `animabot-runtime` remains coupled only to
 this contract.
 
-Runtime assembly belongs to `operit-host-api`; filesystem mapping belongs to
-`operit-vfs`. This crate has no dependency on either implementation.
+Runtime assembly belongs to `animabot-host-api`; filesystem mapping belongs to
+`animabot-vfs`. This crate has no dependency on either implementation.

@@ -3,9 +3,9 @@ use std::path::PathBuf;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Once};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use operit_host_api::{HostError, HostSecretStore};
-use operit_host_api::{HostResult, RuntimeSqliteConnection, RuntimeSqliteHost};
-use operit_host_native_storage::NativeRuntimeStorageHost;
+use animabot_host_api::{HostError, HostSecretStore};
+use animabot_host_api::{HostResult, RuntimeSqliteConnection, RuntimeSqliteHost};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
 
 pub(crate) struct TransactionJournalHost {
     root: PathBuf,
@@ -16,7 +16,7 @@ impl Default for TransactionJournalHost {
     /// Installs the shared test capabilities and creates an isolated journal namespace.
     fn default() -> Self {
         installTestHosts();
-        let root = std::env::temp_dir().join(format!("operit-transaction-test-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-transaction-test-{}", uuid::Uuid::new_v4()));
         let host = NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces"));
         Self { root, host }
     }
@@ -38,8 +38,8 @@ fn installTestHosts() {
     static INSTALL: Once = Once::new();
     INSTALL.call_once(|| {
         crate::RuntimeStorageHost::setDefaultHostSecretStore(Arc::new(MemorySecretStore::default()));
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
     });
 }
@@ -57,7 +57,7 @@ impl MemorySecretStore {
 
 impl HostSecretStore for MemorySecretStore {
     /// Reads secret bytes from the in-memory test secret store.
-    fn readSecret(&self, key: &str) -> operit_host_api::HostResult<Option<Vec<u8>>> {
+    fn readSecret(&self, key: &str) -> animabot_host_api::HostResult<Option<Vec<u8>>> {
         let secrets = self
             .secrets
             .lock()
@@ -66,7 +66,7 @@ impl HostSecretStore for MemorySecretStore {
     }
 
     /// Writes secret bytes into the in-memory test secret store.
-    fn writeSecret(&self, key: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeSecret(&self, key: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         let mut secrets = self
             .secrets
             .lock()
@@ -77,7 +77,7 @@ impl HostSecretStore for MemorySecretStore {
     }
 
     /// Deletes secret bytes from the in-memory test secret store.
-    fn deleteSecret(&self, key: &str) -> operit_host_api::HostResult<()> {
+    fn deleteSecret(&self, key: &str) -> animabot_host_api::HostResult<()> {
         let mut secrets = self
             .secrets
             .lock()
@@ -87,9 +87,9 @@ impl HostSecretStore for MemorySecretStore {
     }
 }
 
-impl operit_host_api::RuntimeSqliteHost for TransactionJournalHost {
+impl animabot_host_api::RuntimeSqliteHost for TransactionJournalHost {
     /// Opens the test database through the same native SQLite test adapter.
-    fn openSqliteDatabase(&self, path: &str) -> operit_host_api::HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> {
+    fn openSqliteDatabase(&self, path: &str) -> animabot_host_api::HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> {
         self.open(path)
     }
 }

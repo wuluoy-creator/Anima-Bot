@@ -65,7 +65,7 @@ try {
           const legacyContext = await browser.newContext(), legacyPage = await legacyContext.newPage();
           await legacyPage.addInitScript(store => {
             if (!sessionStorage.getItem('migration-seeded')) {
-              localStorage.setItem('operit.music.studio.preview.v1', JSON.stringify(store));
+              localStorage.setItem('animabot.music.studio.preview.v1', JSON.stringify(store));
               sessionStorage.setItem('migration-seeded', '1');
             }
           }, { version: 1, activeId: original.id, projects: [original] });
@@ -75,7 +75,7 @@ try {
             const p = window.__musicTest.project();
             await window.__musicTest.request({ action: 'batch', projectId: p.id, revision: p.revision, operations: [{ type: 'project.set', patch: { name: 'Migrated session' } }] });
           });
-          assert.equal(await legacyPage.evaluate(() => localStorage.getItem('operit.music.studio.preview.v1')), null);
+          assert.equal(await legacyPage.evaluate(() => localStorage.getItem('animabot.music.studio.preview.v1')), null);
           await legacyPage.reload(); await legacyPage.waitForFunction(() => window.__musicTest);
           const migrated = await legacyPage.evaluate(() => window.__musicTest.project());
           assert.equal(migrated.name, 'Migrated session'); assert.deepEqual(migrated.tracks, original.tracks);

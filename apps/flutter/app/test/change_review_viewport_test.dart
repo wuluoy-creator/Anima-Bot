@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditor.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorInput.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorText.dart';
-import 'package:operit2/ui/common/code_editor/CodeTextLayout.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorZoomTransform.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditor.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorInput.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorText.dart';
+import 'package:animabot/ui/common/code_editor/CodeTextLayout.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorZoomTransform.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Exercises the real plugin renderer and its shared lazy-list scroll controller.
 Widget _review({
@@ -74,7 +74,7 @@ Widget _review({
                 ],
               },
           hostContext: ComposeDslWebViewHostContext(
-            packageName: 'com.operit.change_review',
+            packageName: 'com.animabot.change_review',
             routeInstanceId: 'viewport-test',
             executionContextKey: 'viewport-test',
             dispatchAction: (_, [payload]) async => null,
@@ -168,7 +168,7 @@ void main() {
             body: buildComposeDslLayoutForTest(
               node: tree,
               hostContext: ComposeDslWebViewHostContext(
-                packageName: 'com.operit.change_review',
+                packageName: 'com.animabot.change_review',
                 routeInstanceId: name,
                 executionContextKey: name,
                 dispatchAction: (id, [payload]) async {

@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use serde_json::Value;
 
 use crate::toolpkg::ToolPkgCommonPluginConstants::{
@@ -108,7 +108,7 @@ impl ToolPkgComposeDslScriptSource {
             let export_name = serde_json::to_string(&export_name)
                 .expect("registered screen export name must serialize");
             script.push_str(&format!(
-                "\n;Object.defineProperty(module.exports, '__operit_compose_entry_export', {{value: {export_name}}});\n"
+                "\n;Object.defineProperty(module.exports, '__animabot_compose_entry_export', {{value: {export_name}}});\n"
             ));
         }
         Some(script)
@@ -620,13 +620,13 @@ impl<'a> ToolPkgPackageService<'a> {
                 .copyFile(&sourcePath, &destinationEntryPath, true)
                 .map_err(|error| error.to_string())?;
         }
-        let configPath = joinHostPath(&destinationPath, ".operit/config.json");
+        let configPath = joinHostPath(&destinationPath, ".animabot/config.json");
         let configInfo = filesystem
             .fileExists(&configPath)
             .map_err(|error| error.to_string())?;
         if !configInfo.exists || configInfo.isDirectory {
             return Err(format!(
-                "Workspace template is missing .operit/config.json: {}",
+                "Workspace template is missing .animabot/config.json: {}",
                 template.id
             ));
         }

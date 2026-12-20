@@ -1,4 +1,3 @@
-// Copyright 2026 The Operit Authors.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
@@ -167,7 +166,7 @@ final class FileSelectorSaveChannel
     final android.content.Context context = binding.getActivity().getApplicationContext();
     saveExecutor.execute(() -> {
       try {
-        final File target = File.createTempFile("operit-selected-", ".backup", context.getCacheDir());
+        final File target = File.createTempFile("animabot-selected-", ".backup", context.getCacheDir());
         long completed = 0;
         long lastReport = 0;
         reportRead(0, null);

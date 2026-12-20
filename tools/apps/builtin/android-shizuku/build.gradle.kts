@@ -8,7 +8,7 @@ plugins {
 apply(from = "ui-theme.gradle")
 
 android {
-    namespace = "app.operit.embeddedshizuku"
+    namespace = "com.animabot.embeddedshizuku"
     compileSdk = 36
     defaultConfig {
         minSdk = 24

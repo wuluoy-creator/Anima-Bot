@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 
 void main() {
   test(
@@ -55,7 +55,7 @@ void main() {
   );
 }
 
-class _GuidanceBridge extends OperitRuntimeBridge {
+class _GuidanceBridge extends AnimaBotRuntimeBridge {
   _GuidanceBridge(this.response);
 
   final Uint8List response;

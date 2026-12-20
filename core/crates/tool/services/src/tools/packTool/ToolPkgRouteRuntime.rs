@@ -2,11 +2,11 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_link::{CoreLinkError, CoreStream, CoreStreamSource, CoreValue};
-use operit_plugin_sdk::javascript::JsToolPkgIpcRequest;
-use operit_plugin_sdk::toolpkg::ToolPkgManager::ToolPkgExecutionEngineLease;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_link::{CoreLinkError, CoreStream, CoreStreamSource, CoreValue};
+use animabot_plugin_sdk::javascript::JsToolPkgIpcRequest;
+use animabot_plugin_sdk::toolpkg::ToolPkgManager::ToolPkgExecutionEngineLease;
 use serde_json::{json, Value};
 
 use crate::tools::packTool::RuntimePackageManager::RuntimePackageManager;
@@ -26,10 +26,10 @@ pub fn requireSpacePackage(handler: &AIToolHandler, package: &str) -> Result<(),
 
 /// Requires a Space-owned package installation using an explicit runtime storage host.
 pub fn requireSpacePackageForStorage(
-    storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     package: &str,
 ) -> Result<(), String> {
-    let store = operit_store::ExtensionStore::ExtensionStore::new(storageHost);
+    let store = animabot_store::ExtensionStore::ExtensionStore::new(storageHost);
     let record = store.record("package", package)?;
     if record.scope != "space" {
         return Err("Device-installed plugin methods cannot be routed".into());
@@ -49,9 +49,9 @@ pub struct Invocation {
 }
 
 /// Decodes the ordinary Core argument map without interpreting method signatures.
-pub fn decode(arguments: CoreValue) -> Result<Invocation, operit_link::CoreLinkError> {
-    operit_link::fromCoreValue(arguments)
-        .map_err(|error| operit_link::CoreLinkError::new("INVALID_ARGS", error.to_string()))
+pub fn decode(arguments: CoreValue) -> Result<Invocation, animabot_link::CoreLinkError> {
+    animabot_link::fromCoreValue(arguments)
+        .map_err(|error| animabot_link::CoreLinkError::new("INVALID_ARGS", error.to_string()))
 }
 
 /// Dispatches a plugin call after the Core borrower has released its lock.
@@ -59,24 +59,24 @@ pub async fn dispatch(
     handler: AIToolHandler,
     method: &str,
     args: CoreValue,
-) -> Result<CoreValue, operit_link::CoreLinkError> {
+) -> Result<CoreValue, animabot_link::CoreLinkError> {
     let args = decode(args)?;
-    requireSpacePackage(&handler, &args.package_name).map_err(operit_link::CoreLinkError::internal)?;
+    requireSpacePackage(&handler, &args.package_name).map_err(animabot_link::CoreLinkError::internal)?;
     match method {
         "callToolPkgRoute" => {
-            let value = invoke(handler, args.package_name, json!({ "op": "call", "bindingKey": args.binding_key, "methodName": args.method_name, "arguments": args.arguments })).await.map_err(operit_link::CoreLinkError::internal)?;
-            operit_link::toCoreValue(value)
-                .map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))
+            let value = invoke(handler, args.package_name, json!({ "op": "call", "bindingKey": args.binding_key, "methodName": args.method_name, "arguments": args.arguments })).await.map_err(animabot_link::CoreLinkError::internal)?;
+            animabot_link::toCoreValue(value)
+                .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))
         }
-        "watchToolPkgRoute" => operit_link::toCoreValue(stream(
+        "watchToolPkgRoute" => animabot_link::toCoreValue(stream(
             handler,
             args.package_name,
             args.binding_key,
             args.method_name,
             args.arguments,
         ))
-        .map_err(|error| operit_link::CoreLinkError::internal(error.to_string())),
-        _ => Err(operit_link::CoreLinkError::new(
+        .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string())),
+        _ => Err(animabot_link::CoreLinkError::new(
             "INVALID_ROUTE_KIND",
             "Plugin input streams require Link Push",
         )),
@@ -94,7 +94,7 @@ pub fn invoke(
         return Box::pin(async move { Err(error) });
     }
     let scheduled = defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask(
-        "operit-plugin-route-local",
+        "animabot-plugin-route-local",
         Box::new(move || {
             Box::pin(async move {
                 let result = tokio::select! {
@@ -145,14 +145,14 @@ struct PluginOutputStream {
     receiver: tokio::sync::mpsc::Receiver<Value>,
 }
 
-impl operit_util::stream::Stream::Stream for PluginOutputStream {
+impl animabot_util::stream::Stream::Stream for PluginOutputStream {
     type Item = Value;
 
     /// Collects ordered values until the generator completes or its collector is released.
     fn collect<'a>(
         &'a mut self,
         collector: &'a mut dyn FnMut(Value),
-    ) -> operit_util::stream::Stream::CollectFuture<'a> {
+    ) -> animabot_util::stream::Stream::CollectFuture<'a> {
         Box::pin(async move {
             while let Some(value) = self.receiver.recv().await {
                 collector(value);
@@ -174,7 +174,7 @@ pub fn stream(
         let handler = handler.clone();
         let package = package.clone();
         let payload = json!({ "op":"open", "bindingKey":binding, "methodName":method, "arguments":arguments });
-        defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask("operit-plugin-route-stream", Box::new(move || Box::pin(async move {
+        defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask("animabot-plugin-route-stream", Box::new(move || Box::pin(async move {
             let result = async {
                 let _engine = leaseEngine(&handler, &package).await?;
                 let id = invoke(handler.clone(), package.clone(), payload).await?;
@@ -209,7 +209,7 @@ pub fn stream(
             }.await;
             if let Err(error) = result { let _ = sender.send(json!({ "error":error })).await; }
         }))).map_err(|error| CoreLinkError::internal(error.to_string()))?;
-        Ok(operit_rslink_runtime::core_json_event_stream(
+        Ok(animabot_rslink_runtime::core_json_event_stream(
             PluginOutputStream { receiver },
             request,
         ))
@@ -230,7 +230,7 @@ pub async fn consume(
     handler: AIToolHandler,
     package: String,
     payload: Value,
-    mut input: operit_util::stream::ReverseStream::ReverseStream<Value>,
+    mut input: animabot_util::stream::ReverseStream::ReverseStream<Value>,
 ) -> Result<(), String> {
     let engine = leaseEngine(&handler, &package).await?;
     let id = invoke(handler.clone(), package.clone(), payload).await?;
@@ -274,11 +274,11 @@ impl Drop for PluginInputLease {
                 json!({ "op":"pushAbort", "id":id }),
             );
             let _ = defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask(
-                "operit-plugin-route-input-release",
+                "animabot-plugin-route-input-release",
                 Box::new(move || {
                     Box::pin(async move {
                         if let Err(error) = work.await {
-                            operit_util::AppLogger::AppLogger::e("ToolPkgRoute", &error);
+                            animabot_util::AppLogger::AppLogger::e("ToolPkgRoute", &error);
                         }
                         drop(engine);
                     })

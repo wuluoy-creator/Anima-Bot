@@ -2,25 +2,25 @@
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use operit_host_api::HostManager::{setDefaultHostRuntimeTaskSchedulerHost, HostManager};
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::{setDefaultHostRuntimeTaskSchedulerHost, HostManager};
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost,
     PosixFileSystemHost,
 };
-use operit_link::{toCoreValue, CorePushRequest};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_store::RuntimeFileSyncStore::{RuntimeFileSyncReference, RuntimeFileSyncStore};
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_link::{toCoreValue, CorePushRequest};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_store::RuntimeFileSyncStore::{RuntimeFileSyncReference, RuntimeFileSyncStore};
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde_json::json;
 
 /// Isolates process-owned application databases and logger handles until the child exits.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn generated_blob_stream_accepts_schema_target_and_persists_chunks() {
-    const CHILD_ROOT: &str = "OPERIT_REVERSE_STREAM_TEST_CHILD_ROOT";
+    const CHILD_ROOT: &str = "ANIMABOT_REVERSE_STREAM_TEST_CHILD_ROOT";
     let Some(root) = std::env::var_os(CHILD_ROOT) else {
-        let root = std::env::temp_dir().join(format!("operit-reverse-stream-{}-{}",
+        let root = std::env::temp_dir().join(format!("animabot-reverse-stream-{}-{}",
             std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "generated_blob_stream_accepts_schema_target_and_persists_chunks"])
@@ -46,7 +46,7 @@ async fn generated_blob_stream_accepts_schema_target_and_persists_chunks() {
         hostRuntimeTaskSchedulerHost: Some(scheduler),
         ..HostManager::default()
     };
-    let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(host));
+    let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(host));
     let target =
         LocalCoreProxy::generatedTargetForSchema("services.syncBlobTransferManager").unwrap();
     assert_eq!(target, "core/services.syncBlobTransferManager");
@@ -88,7 +88,7 @@ async fn generated_blob_stream_accepts_schema_target_and_persists_chunks() {
     assert!(proxy.isReverseStreamRequest(&request));
     let mut stream = proxy.openPushLocal(request).unwrap();
     stream
-        .send(operit_link::CoreValue::Bytes(b"abcdef".to_vec().into()))
+        .send(animabot_link::CoreValue::Bytes(b"abcdef".to_vec().into()))
         .await
         .unwrap();
     stream.close().await.unwrap();

@@ -111,9 +111,9 @@ class CargoBuildTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("cargo"), "Cargo is required for source path verification")
     def test_compiled_generated_source_dependency_and_backtrace_hide_private_paths(self):
-        with tempfile.TemporaryDirectory(prefix="operit privacy ") as temporary:
+        with tempfile.TemporaryDirectory(prefix="animabot privacy ") as temporary:
             private = Path(temporary) / "private-username"
-            repo = private / "My Projects" / "Operit"
+            repo = private / "My Projects" / "Anima-Bot"
             crate = repo / "app"
             cache = private / "cargo cache"
             dependency = cache / "fixture-dependency"
@@ -157,7 +157,7 @@ fn main() {
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=15)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("/cargo/fixture-dependency/src/lib.rs", result.stdout.replace("\\", "/"))
-            self.assertIn("/operit-target/debug/build/", result.stdout.replace("\\", "/"))
+            self.assertIn("/animabot-target/debug/build/", result.stdout.replace("\\", "/"))
             self.assertIn("generated_core_dispatch.rs:", result.stdout)
             self.assertNotIn("private-username", result.stdout + result.stderr)
             self.assertNotIn(str(private), result.stdout + result.stderr)

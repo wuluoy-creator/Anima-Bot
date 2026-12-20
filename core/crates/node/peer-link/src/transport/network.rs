@@ -2,7 +2,7 @@
 //! Platform sockets and HTTP parsing stay in Host; Core selects the Link carrier.
 use crate::{PeerConnection, PeerListener, PeerTransport};
 use async_trait::async_trait;
-use operit_host_api::{HostManager::HostManager, HostResult, HttpServer::*, TcpConnection};
+use animabot_host_api::{HostManager::HostManager, HostResult, HttpServer::*, TcpConnection};
 use std::{
     collections::BTreeMap,
     sync::{Arc, Mutex as StdMutex, Weak},
@@ -210,9 +210,9 @@ pub(super) async fn serve(
 }
 
 async fn serveShared(
-    listener: Arc<dyn operit_host_api::TcpListener>,
+    listener: Arc<dyn animabot_host_api::TcpListener>,
     http: Arc<dyn HttpServerHost>,
-    scheduler: Arc<dyn operit_host_api::HostRuntimeTaskSchedulerHost>,
+    scheduler: Arc<dyn animabot_host_api::HostRuntimeTaskSchedulerHost>,
     handlers: Handlers,
     handler: HttpServerHandler,
     mut stopped: watch::Receiver<bool>,
@@ -327,12 +327,12 @@ async fn classify(
     let mut chunks = std::collections::VecDeque::new();
     let isHttp = loop {
         let Some(bytes) = connection.read().await? else {
-            return Err(operit_host_api::HostError::new(
+            return Err(animabot_host_api::HostError::new(
                 "Connection closed before protocol header",
             ));
         };
         if bytes.is_empty() || bytes.len() > 64 * 1024 {
-            return Err(operit_host_api::HostError::new("Invalid Host TCP chunk"));
+            return Err(animabot_host_api::HostError::new("Invalid Host TCP chunk"));
         }
         // A method, space and target byte need at most 66 bytes. Keep the
         // full Host chunk for replay without copying its payload for detection.

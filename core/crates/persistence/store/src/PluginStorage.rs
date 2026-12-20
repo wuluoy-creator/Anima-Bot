@@ -9,11 +9,11 @@ use crate::SyncOperationStore::{
     subscribeSyncMutations, SyncClock, SyncOperation,
     SyncOperationSemantics, SyncOperationKnowledge, SyncReceipt, publishSyncMutation,
 };
-use operit_host_api::PluginStorage::*;
-use operit_host_api::{RuntimeSqliteHost, RuntimeStorageHost, SqliteValue};
-use operit_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
-pub use operit_util::PluginStoragePaths::resolveStoragePath;
-use operit_util::PluginStoragePaths::storageNamespace;
+use animabot_host_api::PluginStorage::*;
+use animabot_host_api::{RuntimeSqliteHost, RuntimeStorageHost, SqliteValue};
+use animabot_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
+pub use animabot_util::PluginStoragePaths::resolveStoragePath;
+use animabot_util::PluginStoragePaths::storageNamespace;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -32,36 +32,36 @@ pub const PLUGIN_STORAGE_SYNC_DOMAIN: &str = "plugin_storage";
 const CATALOG_PATH: &str = "runtime/extensions/device/storage/catalog.sqlite";
 
 const DATABASE_SCHEMA: &str = r#"
-CREATE TABLE IF NOT EXISTS _operit_manifest (id INTEGER PRIMARY KEY CHECK(id=1), owner TEXT NOT NULL, path TEXT NOT NULL, kind TEXT NOT NULL, sync INTEGER NOT NULL, merge TEXT);
-CREATE TABLE IF NOT EXISTS _operit_origins (device TEXT PRIMARY KEY, origin TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS _operit_tables (name TEXT PRIMARY KEY, definition TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS _operit_values (collection TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, version TEXT NOT NULL, PRIMARY KEY(collection,key));
-CREATE TABLE IF NOT EXISTS _operit_dirty (collection TEXT NOT NULL, key TEXT NOT NULL, deleted INTEGER NOT NULL, PRIMARY KEY(collection,key));
-CREATE TABLE IF NOT EXISTS _operit_log (revision INTEGER PRIMARY KEY AUTOINCREMENT, origin TEXT NOT NULL, sequence INTEGER NOT NULL, created_at INTEGER NOT NULL, payload TEXT NOT NULL, outgoing INTEGER NOT NULL, UNIQUE(origin,sequence));
-CREATE INDEX IF NOT EXISTS _operit_log_time ON _operit_log(created_at);
-CREATE TABLE IF NOT EXISTS _operit_versions (collection TEXT NOT NULL, key TEXT NOT NULL, created_at INTEGER NOT NULL, origin TEXT NOT NULL, sequence INTEGER NOT NULL, PRIMARY KEY(collection,key));
-CREATE TABLE IF NOT EXISTS _operit_merge_map (collection TEXT NOT NULL, origin TEXT NOT NULL, remote_key TEXT NOT NULL, canonical_key TEXT NOT NULL, PRIMARY KEY(collection,origin,remote_key));
-CREATE TABLE IF NOT EXISTS _operit_merge_names (collection TEXT NOT NULL, key TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY(collection,key));
+CREATE TABLE IF NOT EXISTS _animabot_manifest (id INTEGER PRIMARY KEY CHECK(id=1), owner TEXT NOT NULL, path TEXT NOT NULL, kind TEXT NOT NULL, sync INTEGER NOT NULL, merge TEXT);
+CREATE TABLE IF NOT EXISTS _animabot_origins (device TEXT PRIMARY KEY, origin TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS _animabot_tables (name TEXT PRIMARY KEY, definition TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS _animabot_values (collection TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, version TEXT NOT NULL, PRIMARY KEY(collection,key));
+CREATE TABLE IF NOT EXISTS _animabot_dirty (collection TEXT NOT NULL, key TEXT NOT NULL, deleted INTEGER NOT NULL, PRIMARY KEY(collection,key));
+CREATE TABLE IF NOT EXISTS _animabot_log (revision INTEGER PRIMARY KEY AUTOINCREMENT, origin TEXT NOT NULL, sequence INTEGER NOT NULL, created_at INTEGER NOT NULL, payload TEXT NOT NULL, outgoing INTEGER NOT NULL, UNIQUE(origin,sequence));
+CREATE INDEX IF NOT EXISTS _animabot_log_time ON _animabot_log(created_at);
+CREATE TABLE IF NOT EXISTS _animabot_versions (collection TEXT NOT NULL, key TEXT NOT NULL, created_at INTEGER NOT NULL, origin TEXT NOT NULL, sequence INTEGER NOT NULL, PRIMARY KEY(collection,key));
+CREATE TABLE IF NOT EXISTS _animabot_merge_map (collection TEXT NOT NULL, origin TEXT NOT NULL, remote_key TEXT NOT NULL, canonical_key TEXT NOT NULL, PRIMARY KEY(collection,origin,remote_key));
+CREATE TABLE IF NOT EXISTS _animabot_merge_names (collection TEXT NOT NULL, key TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY(collection,key));
 "#;
 const OBJECT_CHANGE_SCHEMA: &[&str] = &[
-    r#"CREATE TABLE IF NOT EXISTS _operit_changes (revision INTEGER PRIMARY KEY AUTOINCREMENT, collection TEXT NOT NULL, key TEXT NOT NULL)"#,
-    r#"CREATE TRIGGER IF NOT EXISTS _operit_changes_insert AFTER INSERT ON _operit_values BEGIN
-  INSERT INTO _operit_changes(collection,key) VALUES(NEW.collection,NEW.key);
+    r#"CREATE TABLE IF NOT EXISTS _animabot_changes (revision INTEGER PRIMARY KEY AUTOINCREMENT, collection TEXT NOT NULL, key TEXT NOT NULL)"#,
+    r#"CREATE TRIGGER IF NOT EXISTS _animabot_changes_insert AFTER INSERT ON _animabot_values BEGIN
+  INSERT INTO _animabot_changes(collection,key) VALUES(NEW.collection,NEW.key);
 END;"#,
-    r#"CREATE TRIGGER IF NOT EXISTS _operit_changes_update AFTER UPDATE OF value,collection,key ON _operit_values BEGIN
-  INSERT INTO _operit_changes(collection,key) VALUES(NEW.collection,NEW.key);
+    r#"CREATE TRIGGER IF NOT EXISTS _animabot_changes_update AFTER UPDATE OF value,collection,key ON _animabot_values BEGIN
+  INSERT INTO _animabot_changes(collection,key) VALUES(NEW.collection,NEW.key);
 END;"#,
-    r#"CREATE TRIGGER IF NOT EXISTS _operit_changes_delete AFTER DELETE ON _operit_values BEGIN
-  INSERT INTO _operit_changes(collection,key) VALUES(OLD.collection,OLD.key);
+    r#"CREATE TRIGGER IF NOT EXISTS _animabot_changes_delete AFTER DELETE ON _animabot_values BEGIN
+  INSERT INTO _animabot_changes(collection,key) VALUES(OLD.collection,OLD.key);
 END;"#,
-    r#"CREATE TRIGGER IF NOT EXISTS _operit_changes_trim AFTER INSERT ON _operit_changes WHEN NEW.revision % 1024 = 0 BEGIN
-  DELETE FROM _operit_changes WHERE revision <= NEW.revision - 65536;
+    r#"CREATE TRIGGER IF NOT EXISTS _animabot_changes_trim AFTER INSERT ON _animabot_changes WHEN NEW.revision % 1024 = 0 BEGIN
+  DELETE FROM _animabot_changes WHERE revision <= NEW.revision - 65536;
 END;"#,
 ];
 const CATALOG_SCHEMA: &str = r#"
 CREATE TABLE IF NOT EXISTS plugin_databases (path TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, sync INTEGER NOT NULL, merge TEXT);
 "#;
-const BUSINESS_TABLES: &str = "SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB '_operit_*' AND name NOT GLOB 'sqlite_*' ORDER BY name";
+const BUSINESS_TABLES: &str = "SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB '_animabot_*' AND name NOT GLOB 'sqlite_*' ORDER BY name";
 
 /// Owns all handles for one authenticated JavaScript execution host.
 #[derive(Clone, Default)]
@@ -294,7 +294,7 @@ impl TokenStream for SqlAccessValidator {
         let name = Name::from_string(value.ok_or_else(|| failure("SQL identifier is missing"))?)
             .as_str()
             .to_ascii_lowercase();
-        if name.starts_with("_operit_")
+        if name.starts_with("_animabot_")
             || name.starts_with("sqlite_")
             || name.starts_with("pragma_")
             || matches!(
@@ -316,7 +316,7 @@ fn identifier(value: &str) -> Result<String, SqliteStoreError> {
             .bytes()
             .enumerate()
             .all(|(i, b)| b.is_ascii_alphabetic() || b == b'_' || (i > 0 && b.is_ascii_digit()))
-        || value.to_ascii_lowercase().starts_with("_operit_")
+        || value.to_ascii_lowercase().starts_with("_animabot_")
         || value.to_ascii_lowercase().starts_with("sqlite_")
     {
         return Err(failure("Invalid or reserved SQLite identifier"));
@@ -362,7 +362,7 @@ fn tableSql(table: &StorageTable) -> Result<String, SqliteStoreError> {
 fn defineTable(tx: &mut SqliteTransaction<'_>, table: &StorageTable) -> Result<bool, SqliteStoreError> {
     let sql = tableSql(table)?;
     let definition = serde_json::to_string(table).map_err(|e| failure(e.to_string()))?;
-    let created = if let Some(row) = tx.queryOne("SELECT definition FROM _operit_tables WHERE name=?1", vec![SqliteValue::Text(table.name.clone())])? {
+    let created = if let Some(row) = tx.queryOne("SELECT definition FROM _animabot_tables WHERE name=?1", vec![SqliteValue::Text(table.name.clone())])? {
         let previous: StorageTable = serde_json::from_str(&row.get::<_, String>(0)?).map_err(|e| failure(e.to_string()))?;
         if previous.primary_key == table.primary_key
             && table.columns.iter().all(|column| previous.columns.contains(column)) {
@@ -384,7 +384,7 @@ fn defineTable(tx: &mut SqliteTransaction<'_>, table: &StorageTable) -> Result<b
         tx.execute(&sql, Vec::new())?;
         true
     };
-    tx.execute("INSERT INTO _operit_tables VALUES(?1,?2) ON CONFLICT(name) DO UPDATE SET definition=excluded.definition",
+    tx.execute("INSERT INTO _animabot_tables VALUES(?1,?2) ON CONFLICT(name) DO UPDATE SET definition=excluded.definition",
         vec![SqliteValue::Text(table.name.clone()), SqliteValue::Text(definition)])?;
     if created { installDirtyTracking(tx, table)?; }
     Ok(created)
@@ -409,7 +409,7 @@ fn installDirtyTracking(tx: &mut SqliteTransaction<'_>, table: &StorageTable) ->
             "insert",
             "INSERT",
             format!(
-                "INSERT INTO _operit_dirty VALUES('{}',NEW.{key},0) ON CONFLICT(collection,key) DO UPDATE SET deleted=excluded.deleted;",
+                "INSERT INTO _animabot_dirty VALUES('{}',NEW.{key},0) ON CONFLICT(collection,key) DO UPDATE SET deleted=excluded.deleted;",
                 table.name
             ),
         ),
@@ -417,7 +417,7 @@ fn installDirtyTracking(tx: &mut SqliteTransaction<'_>, table: &StorageTable) ->
             "delete",
             "DELETE",
             format!(
-                "INSERT INTO _operit_dirty VALUES('{}',OLD.{key},1) ON CONFLICT(collection,key) DO UPDATE SET deleted=excluded.deleted;",
+                "INSERT INTO _animabot_dirty VALUES('{}',OLD.{key},1) ON CONFLICT(collection,key) DO UPDATE SET deleted=excluded.deleted;",
                 table.name
             ),
         ),
@@ -425,13 +425,13 @@ fn installDirtyTracking(tx: &mut SqliteTransaction<'_>, table: &StorageTable) ->
             "update",
             "UPDATE",
             format!(
-                "INSERT INTO _operit_dirty VALUES('{}',OLD.{key},1) ON CONFLICT(collection,key) DO UPDATE SET deleted=excluded.deleted; INSERT INTO _operit_dirty VALUES('{}',NEW.{key},0) ON CONFLICT(collection,key) DO UPDATE SET deleted=excluded.deleted;",
+                "INSERT INTO _animabot_dirty VALUES('{}',OLD.{key},1) ON CONFLICT(collection,key) DO UPDATE SET deleted=excluded.deleted; INSERT INTO _animabot_dirty VALUES('{}',NEW.{key},0) ON CONFLICT(collection,key) DO UPDATE SET deleted=excluded.deleted;",
                 table.name, table.name
             ),
         ),
     ] {
-        tx.execute(&format!("DROP TRIGGER IF EXISTS \"_operit_track_{}_{suffix}\"", table.name), Vec::new())?;
-        tx.execute(&format!("CREATE TRIGGER \"_operit_track_{}_{suffix}\" AFTER {event} ON {name} BEGIN {body} END", table.name), Vec::new())?;
+        tx.execute(&format!("DROP TRIGGER IF EXISTS \"_animabot_track_{}_{suffix}\"", table.name), Vec::new())?;
+        tx.execute(&format!("CREATE TRIGGER \"_animabot_track_{}_{suffix}\" AFTER {event} ON {name} BEGIN {body} END", table.name), Vec::new())?;
     }
     Ok(())
 }
@@ -467,19 +467,19 @@ fn openDatabase(
     let effectiveMerge = store.transaction(|tx| {
         let mut effectiveMerge = manifest.merge.clone();
         let tables = tx.queryRows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'", Vec::new())?;
-        if !tables.is_empty() && !tables.iter().any(|row| matches!(row.values.first(), Some(SqliteValue::Text(name)) if name == "_operit_manifest")) {
+        if !tables.is_empty() && !tables.iter().any(|row| matches!(row.values.first(), Some(SqliteValue::Text(name)) if name == "_animabot_manifest")) {
             return Err(failure("Existing database does not carry a plugin storage manifest"));
         }
         let existing = !tables.is_empty();
         for sql in DATABASE_SCHEMA.split(';').chain(crate::Transaction::compaction::SCHEMA.split(';')).filter(|sql| !sql.trim().is_empty()) { tx.execute(sql, Vec::new())?; }
         if manifest.kind == StorageKind::Objects { for sql in OBJECT_CHANGE_SCHEMA { tx.execute(sql, Vec::new())?; } }
-        let manifestColumns = tx.queryRows("PRAGMA table_info(_operit_manifest)", Vec::new())?;
+        let manifestColumns = tx.queryRows("PRAGMA table_info(_animabot_manifest)", Vec::new())?;
         if !manifestColumns.iter().any(|row| row.get::<_, String>(1).ok().as_deref() == Some("merge")) {
-            tx.execute("ALTER TABLE _operit_manifest ADD COLUMN merge TEXT", Vec::new())?;
+            tx.execute("ALTER TABLE _animabot_manifest ADD COLUMN merge TEXT", Vec::new())?;
         }
 
         if let Some(row) = tx.queryOne(
-            "SELECT owner,path,kind,sync,merge FROM _operit_manifest WHERE id=1",
+            "SELECT owner,path,kind,sync,merge FROM _animabot_manifest WHERE id=1",
             Vec::new(),
         )? {
             if row.get::<_, String>(0)? != manifest.owner
@@ -498,14 +498,14 @@ fn openDatabase(
             let encoding = merge.as_ref().map(serde_json::to_string).transpose().map_err(|error| failure(error.to_string()))?;
             if encoding != storedEncoding {
                 tx.execute(
-                    "UPDATE _operit_manifest SET merge=?1 WHERE id=1",
+                    "UPDATE _animabot_manifest SET merge=?1 WHERE id=1",
                     vec![match encoding { Some(value) => SqliteValue::Text(value), None => SqliteValue::Null }],
                 )?;
             }
         } else {
             if existing { return Err(failure("Existing database has no persisted plugin identity")); }
             tx.execute(
-                "INSERT INTO _operit_manifest VALUES(1,?1,?2,?3,?4,?5)",
+                "INSERT INTO _animabot_manifest VALUES(1,?1,?2,?3,?4,?5)",
                 vec![
                     SqliteValue::Text(manifest.owner.clone()),
                     SqliteValue::Text(manifest.path.clone()),
@@ -522,11 +522,11 @@ fn openDatabase(
             )?;
         }
         if manifest.kind == StorageKind::Objects {
-            tx.execute("CREATE VIEW IF NOT EXISTS plugin_objects AS SELECT collection,key,value,version FROM _operit_values", Vec::new())?;
+            tx.execute("CREATE VIEW IF NOT EXISTS plugin_objects AS SELECT collection,key,value,version FROM _animabot_values", Vec::new())?;
         }
         // Upgrade existing databases once; fresh databases already have UPSERT triggers.
         let legacy = tx.queryRows(
-            "SELECT DISTINCT t.definition FROM _operit_tables t JOIN sqlite_master s ON s.tbl_name=t.name WHERE s.type='trigger' AND s.name GLOB '_operit_track_*' AND instr(s.sql,'INSERT OR REPLACE INTO _operit_dirty')>0",
+            "SELECT DISTINCT t.definition FROM _animabot_tables t JOIN sqlite_master s ON s.tbl_name=t.name WHERE s.type='trigger' AND s.name GLOB '_animabot_track_*' AND instr(s.sql,'INSERT OR REPLACE INTO _animabot_dirty')>0",
             Vec::new(),
         )?;
         for row in legacy {
@@ -535,24 +535,24 @@ fn openDatabase(
             installDirtyTracking(tx, &table)?;
         }
         if !origin.is_empty() {
-            let row = tx.queryOne("SELECT origin FROM _operit_origins WHERE device=?1", vec![SqliteValue::Text(origin.clone())])?;
+            let row = tx.queryOne("SELECT origin FROM _animabot_origins WHERE device=?1", vec![SqliteValue::Text(origin.clone())])?;
             match row {
                 Some(row) => origin = row.get(0)?,
                 None => {
                     let actual = format!("{origin}:{}", Uuid::new_v4());
-                    tx.execute("INSERT INTO _operit_origins VALUES(?1,?2)",vec![SqliteValue::Text(origin.clone()),SqliteValue::Text(actual.clone())])?;
+                    tx.execute("INSERT INTO _animabot_origins VALUES(?1,?2)",vec![SqliteValue::Text(origin.clone()),SqliteValue::Text(actual.clone())])?;
                     origin = actual;
                 }
             }
         }
-        if tx.queryOne("SELECT 1 FROM _operit_compaction_progress WHERE version=1",vec![])?.is_none() {
-            for row in tx.queryRows("SELECT origin,sequence,created_at,payload FROM _operit_log ORDER BY created_at,origin,sequence",vec![])? {
+        if tx.queryOne("SELECT 1 FROM _animabot_compaction_progress WHERE version=1",vec![])?.is_none() {
+            for row in tx.queryRows("SELECT origin,sequence,created_at,payload FROM _animabot_log ORDER BY created_at,origin,sequence",vec![])? {
                 if let Ok(payload) = serde_json::from_str(&row.get::<_,String>(3)?) {
                     let operation = storageOperation(&row.get::<_,String>(0)?,row.get(1)?,row.get(2)?,payload);
                     if decodePayload(operation.payload.clone()).is_ok() { compactRecord(tx,&operation)?; }
                 }
             }
-            tx.execute("INSERT INTO _operit_compaction_progress VALUES(1)",vec![])?;
+            tx.execute("INSERT INTO _animabot_compaction_progress VALUES(1)",vec![])?;
         }
         Ok(effectiveMerge)
     })?;
@@ -640,7 +640,7 @@ impl Database {
     ) -> Result<Vec<Change>, SqliteStoreError> {
         let mut changes = Vec::new();
         for row in tx.queryRows(
-            "SELECT collection,key,deleted FROM _operit_dirty ORDER BY collection,key",
+            "SELECT collection,key,deleted FROM _animabot_dirty ORDER BY collection,key",
             Vec::new(),
         )? {
             let collection: String = row.get(0)?;
@@ -650,7 +650,7 @@ impl Database {
             } else {
                 let definition = tx
                     .queryOne(
-                        "SELECT definition FROM _operit_tables WHERE name=?1",
+                        "SELECT definition FROM _animabot_tables WHERE name=?1",
                         vec![SqliteValue::Text(collection.clone())],
                     )?
                     .ok_or_else(|| failure("Dirty table has no declaration"))?;
@@ -687,7 +687,7 @@ impl Database {
                 value: value.unwrap_or(Value::Null),
             });
         }
-        tx.execute("DELETE FROM _operit_dirty", Vec::new())?;
+        tx.execute("DELETE FROM _animabot_dirty", Vec::new())?;
         Ok(changes)
     }
 
@@ -700,27 +700,27 @@ impl Database {
     ) -> Result<String, SqliteStoreError> {
         let sequence = tx
             .queryOne(
-                "SELECT MAX(COALESCE((SELECT MAX(sequence) FROM _operit_log WHERE origin=?1),0),COALESCE((SELECT MAX(sequence) FROM _operit_compacted WHERE origin=?1),0))+1",
+                "SELECT MAX(COALESCE((SELECT MAX(sequence) FROM _animabot_log WHERE origin=?1),0),COALESCE((SELECT MAX(sequence) FROM _animabot_compacted WHERE origin=?1),0))+1",
                 vec![SqliteValue::Text(self.origin.clone())],
             )?
             .ok_or_else(|| failure("Missing local sequence"))?
             .get::<_, i64>(0)?;
         let logical = tx
             .queryOne(
-                "SELECT MAX(COALESCE((SELECT MAX(created_at) FROM _operit_log),0),COALESCE((SELECT MAX(business_time) FROM _operit_compacted),0))+1",
+                "SELECT MAX(COALESCE((SELECT MAX(created_at) FROM _animabot_log),0),COALESCE((SELECT MAX(business_time) FROM _animabot_compacted),0))+1",
                 Vec::new(),
             )?
             .ok_or_else(|| failure("Missing logical time"))?
             .get::<_, i64>(0)?;
-        let createdAt = operit_host_api::TimeUtils::tryCurrentTimeMillis()
+        let createdAt = animabot_host_api::TimeUtils::tryCurrentTimeMillis()
             .map_err(|e| failure(e.to_string()))?
             .max(logical);
         let version = format!("{}:{sequence}", self.origin);
         for change in &changes {
-            tx.execute("INSERT INTO _operit_versions VALUES(?1,?2,?3,?4,?5) ON CONFLICT(collection,key) DO UPDATE SET created_at=excluded.created_at,origin=excluded.origin,sequence=excluded.sequence", vec![SqliteValue::Text(change.collection.clone()), SqliteValue::Text(change.key.clone()), SqliteValue::Integer(createdAt), SqliteValue::Text(self.origin.clone()), SqliteValue::Integer(sequence)])?;
+            tx.execute("INSERT INTO _animabot_versions VALUES(?1,?2,?3,?4,?5) ON CONFLICT(collection,key) DO UPDATE SET created_at=excluded.created_at,origin=excluded.origin,sequence=excluded.sequence", vec![SqliteValue::Text(change.collection.clone()), SqliteValue::Text(change.key.clone()), SqliteValue::Integer(createdAt), SqliteValue::Text(self.origin.clone()), SqliteValue::Integer(sequence)])?;
             if self.kind != StorageKind::Sqlite {
                 tx.execute(
-                    "UPDATE _operit_values SET version=?3 WHERE collection=?1 AND key=?2",
+                    "UPDATE _animabot_values SET version=?3 WHERE collection=?1 AND key=?2",
                     vec![
                         SqliteValue::Text(change.collection.clone()),
                         SqliteValue::Text(change.key.clone()),
@@ -738,7 +738,7 @@ impl Database {
             {
                 let row = tx
                     .queryOne(
-                        "SELECT definition FROM _operit_tables WHERE name=?1",
+                        "SELECT definition FROM _animabot_tables WHERE name=?1",
                         vec![SqliteValue::Text(collection.clone())],
                     )?
                     .ok_or_else(|| failure("Changed table has no declaration"))?;
@@ -758,7 +758,7 @@ impl Database {
             changes,
         })
         .map_err(|e| failure(e.to_string()))?;
-        tx.execute("INSERT INTO _operit_log(origin,sequence,created_at,payload,outgoing) VALUES(?1,?2,?3,?4,1)", vec![SqliteValue::Text(self.origin.clone()), SqliteValue::Integer(sequence), SqliteValue::Integer(createdAt), SqliteValue::Text(payload.clone())])?;
+        tx.execute("INSERT INTO _animabot_log(origin,sequence,created_at,payload,outgoing) VALUES(?1,?2,?3,?4,1)", vec![SqliteValue::Text(self.origin.clone()), SqliteValue::Integer(sequence), SqliteValue::Integer(createdAt), SqliteValue::Text(payload.clone())])?;
         compactRecord(tx, &storageOperation(&self.origin, sequence, createdAt, serde_json::from_str(&payload).map_err(|e|failure(e.to_string()))?))?;
         Ok(version)
     }
@@ -841,7 +841,7 @@ impl PluginStorageSession {
                 validateCollection(&database, &collection)?;
                 database.store.transaction(|tx| {
                     let row = tx.queryOne(
-                        "SELECT value,version FROM _operit_values WHERE collection=?1 AND key=?2",
+                        "SELECT value,version FROM _animabot_values WHERE collection=?1 AND key=?2",
                         vec![SqliteValue::Text(collection.clone()), SqliteValue::Text(key.clone())],
                     )?;
                     row.map(|row| -> Result<StorageValueEntry, SqliteStoreError> {
@@ -904,7 +904,7 @@ impl PluginStorageSession {
                 database.store.transaction(|tx| {
                     if hasDurableAlias(tx)? {
                         reconcileDurableMappings(tx, manifest.kind, &descriptor)?;
-                        tx.execute("DELETE FROM _operit_dirty", Vec::new())?;
+                        tx.execute("DELETE FROM _animabot_dirty", Vec::new())?;
                     }
                     Ok(())
                 })?;
@@ -986,7 +986,7 @@ impl PluginStorageSession {
             StorageRequest::Execute {statement,..} => executeStatements(&database, tx, vec![statement]).map(StorageResponse::Execute),
             StorageRequest::Transaction {statements, when_absent, ..} => {
                 if let Some(identity) = when_absent {
-                    let definition = tx.queryOne("SELECT definition FROM _operit_tables WHERE name=?1",
+                    let definition = tx.queryOne("SELECT definition FROM _animabot_tables WHERE name=?1",
                         vec![SqliteValue::Text(identity.collection.clone())])?
                         .ok_or_else(|| failure("Transaction guard table is not declared"))?;
                     let table: StorageTable = serde_json::from_str(&definition.get::<_, String>(0)?)
@@ -1019,8 +1019,8 @@ impl PluginStorageSession {
             StorageRequest::List {collection,after,limit,..} => {
                 validateCollection(&database, &collection)?; bounded(limit)?;
                 let rows = match after {
-                    Some(after) => tx.queryRows("SELECT key,value,version FROM _operit_values WHERE collection=?1 AND key>?2 ORDER BY key LIMIT ?3",vec![SqliteValue::Text(collection),SqliteValue::Text(after),SqliteValue::Integer(i64::from(limit))])?,
-                    None => tx.queryRows("SELECT key,value,version FROM _operit_values WHERE collection=?1 ORDER BY key LIMIT ?2",vec![SqliteValue::Text(collection),SqliteValue::Integer(i64::from(limit))])?,
+                    Some(after) => tx.queryRows("SELECT key,value,version FROM _animabot_values WHERE collection=?1 AND key>?2 ORDER BY key LIMIT ?3",vec![SqliteValue::Text(collection),SqliteValue::Text(after),SqliteValue::Integer(i64::from(limit))])?,
+                    None => tx.queryRows("SELECT key,value,version FROM _animabot_values WHERE collection=?1 ORDER BY key LIMIT ?2",vec![SqliteValue::Text(collection),SqliteValue::Integer(i64::from(limit))])?,
                 };
                 rows.into_iter().map(|row| Ok(StorageKeyValueEntry {
                     key: row.get::<_, String>(0)?,
@@ -1059,7 +1059,7 @@ fn readValue(
 ) -> Result<Option<StorageValueEntry>, SqliteStoreError> {
     validateObjectKey(key)?;
     tx.queryOne(
-        "SELECT value,version FROM _operit_values WHERE collection=?1 AND key=?2",
+        "SELECT value,version FROM _animabot_values WHERE collection=?1 AND key=?2",
         vec![SqliteValue::Text(collection.into()), SqliteValue::Text(key.into())],
     )?.map(|row| Ok(StorageValueEntry {
         value: serde_json::from_str(&row.get::<_, String>(0)?).map_err(|error| failure(error.to_string()))?,
@@ -1128,7 +1128,7 @@ fn executeStatements(
         });
     }
     let dirty = tx
-        .queryOne("SELECT COUNT(*) FROM _operit_dirty", Vec::new())?
+        .queryOne("SELECT COUNT(*) FROM _animabot_dirty", Vec::new())?
         .ok_or_else(|| failure("Missing dirty row count"))?
         .get::<_, i64>(0)?;
     if dirty > 1000 {
@@ -1190,7 +1190,7 @@ fn redirectAliasedMutations(
 fn objectChanges(database: &Database, tx: &mut SqliteTransaction<'_>, after: Option<String>, limit: u32) -> Result<StorageChangePage, SqliteStoreError> {
     if database.kind != StorageKind::Objects { return Err(failure("Changes require an object database")); }
     if limit == 0 || limit > 1000 { return Err(failure("Change page limit must be between 1 and 1000")); }
-    let bounds = tx.queryOne("SELECT COALESCE((SELECT revision FROM _operit_changes ORDER BY revision LIMIT 1),0),COALESCE((SELECT revision FROM _operit_changes ORDER BY revision DESC LIMIT 1),0)", Vec::new())?.ok_or_else(|| failure("Missing change journal bounds"))?;
+    let bounds = tx.queryOne("SELECT COALESCE((SELECT revision FROM _animabot_changes ORDER BY revision LIMIT 1),0),COALESCE((SELECT revision FROM _animabot_changes ORDER BY revision DESC LIMIT 1),0)", Vec::new())?.ok_or_else(|| failure("Missing change journal bounds"))?;
     let oldest = bounds.get::<_, i64>(0)?;
     let head = bounds.get::<_, i64>(1)?;
     let cursor = |revision| format!("{}#{revision}", database.origin);
@@ -1201,7 +1201,7 @@ fn objectChanges(database: &Database, tx: &mut SqliteTransaction<'_>, after: Opt
     if origin != database.origin || position > head || (oldest > 0 && position < oldest - 1) {
         return Ok(StorageChangePage { cursor: cursor(head), reset: true, has_more: false, changes: Vec::new() });
     }
-    let rows = tx.queryRows("SELECT revision,collection,key FROM _operit_changes WHERE revision>?1 ORDER BY revision LIMIT ?2", vec![SqliteValue::Integer(position), SqliteValue::Integer(limit.into())])?;
+    let rows = tx.queryRows("SELECT revision,collection,key FROM _animabot_changes WHERE revision>?1 ORDER BY revision LIMIT ?2", vec![SqliteValue::Integer(position), SqliteValue::Integer(limit.into())])?;
     let mut last = position;
     let mut identities = BTreeMap::new();
     for row in rows {
@@ -1246,7 +1246,7 @@ fn commitValues(
         ];
         let current = tx
             .queryOne(
-                "SELECT version FROM _operit_values WHERE collection=?1 AND key=?2",
+                "SELECT version FROM _animabot_values WHERE collection=?1 AND key=?2",
                 args.clone(),
             )?
             .map(|r| r.get::<_, String>(0))
@@ -1259,10 +1259,10 @@ fn commitValues(
         }
         if !mutation.deleted {
             let value = &mutation.value;
-            tx.execute("INSERT INTO _operit_values VALUES(?1,?2,?3,'pending') ON CONFLICT(collection,key) DO UPDATE SET value=excluded.value,version=excluded.version",vec![args[0].clone(),args[1].clone(),SqliteValue::Text(serde_json::to_string(value).map_err(|e| failure(e.to_string()))?)])?;
+            tx.execute("INSERT INTO _animabot_values VALUES(?1,?2,?3,'pending') ON CONFLICT(collection,key) DO UPDATE SET value=excluded.value,version=excluded.version",vec![args[0].clone(),args[1].clone(),SqliteValue::Text(serde_json::to_string(value).map_err(|e| failure(e.to_string()))?)])?;
         } else {
             tx.execute(
-                "DELETE FROM _operit_values WHERE collection=?1 AND key=?2",
+                "DELETE FROM _animabot_values WHERE collection=?1 AND key=?2",
                 args,
             )?;
         }
@@ -1304,7 +1304,7 @@ fn manifestRow(row: crate::SqliteStore::SqliteRow) -> Result<Manifest, SqliteSto
 
 /// Excludes registered databases and exact SQLite sidecars from whole-file replication.
 pub fn ownsFile(host: Arc<dyn RuntimeStorageHost>, path: &str) -> Result<bool, SqliteStoreError> {
-    let database = [".operit-storage.json", "-wal", "-shm", "-journal"]
+    let database = [".animabot-storage.json", "-wal", "-shm", "-journal"]
         .iter()
         .find_map(|suffix| path.strip_suffix(suffix))
         .unwrap_or(path);
@@ -1318,7 +1318,7 @@ pub fn ownsFile(host: Arc<dyn RuntimeStorageHost>, path: &str) -> Result<bool, S
         resolveStoragePath(database).map_err(failure)?;
         return Ok(true);
     }
-    let marker = format!("{database}.operit-storage.json");
+    let marker = format!("{database}.animabot-storage.json");
     if !host.exists(&marker)? {
         return Ok(false);
     }
@@ -1354,7 +1354,7 @@ fn registerFile(
     host: Arc<dyn RuntimeStorageHost>,
     manifest: &Manifest,
 ) -> Result<(), SqliteStoreError> {
-    let marker = format!("{}.operit-storage.json", manifest.path);
+    let marker = format!("{}.animabot-storage.json", manifest.path);
     let mut current = manifest.clone();
     if host.exists(&marker)? {
         let stored = readStorageMarker(host.as_ref(), &marker)?;
@@ -1389,7 +1389,7 @@ pub fn localClock(host: Arc<dyn RuntimeSqliteHost>) -> Result<SyncClock, SqliteS
         let store = openSyncedDatabase(host.clone(), &path)?.store;
             crate::Transaction::compaction::prepare(&store)?;
         for row in store.queryRows(
-            "SELECT origin,MAX(sequence) FROM (SELECT origin,sequence FROM _operit_log UNION ALL SELECT origin,sequence FROM _operit_compacted) GROUP BY origin",
+            "SELECT origin,MAX(sequence) FROM (SELECT origin,sequence FROM _animabot_log UNION ALL SELECT origin,sequence FROM _animabot_compacted) GROUP BY origin",
             Vec::new(),
         )? {
             let origin: String = row.get(0)?;
@@ -1414,7 +1414,7 @@ pub fn receipt(
             let store = openSyncedDatabase(host.clone(), &path)?.store;
             crate::Transaction::compaction::prepare(&store)?;
             store.visitRows(
-                "SELECT origin,sequence FROM _operit_log UNION SELECT origin,sequence FROM _operit_compacted ORDER BY origin,sequence",
+                "SELECT origin,sequence FROM _animabot_log UNION SELECT origin,sequence FROM _animabot_compacted ORDER BY origin,sequence",
                 Vec::new(), &mut |row| {
                     receipt.observe(&row.valueAt(0)?.asString()?, row.valueAt(1)?.asI64()?);
                     Ok(())
@@ -1436,9 +1436,9 @@ fn withSyncDataset<R>(host: Arc<dyn RuntimeSqliteHost>, path: &str, node: &str,
     action: impl FnOnce(crate::Transaction::SqlDataset<'_>) -> Result<R, String>) -> Result<R, String> {
     let database = openSyncedDatabase(host, path).map_err(|e| e.to_string())?;
     let store = database.store;
-    let mut tables = vec!["_operit_versions".to_owned(), "_operit_merge_map".into(), "_operit_merge_names".into(), "_operit_tables".into()];
+    let mut tables = vec!["_animabot_versions".to_owned(), "_animabot_merge_map".into(), "_animabot_merge_names".into(), "_animabot_tables".into()];
     tables.extend(if database.kind == StorageKind::Objects {
-        vec!["_operit_values".into()]
+        vec!["_animabot_values".into()]
     } else {
         store.queryRows(BUSINESS_TABLES, vec![]).map_err(|e| e.to_string())?.iter()
             .map(|row| row.get::<_, String>(0).map_err(|e| e.to_string())).collect::<Result<Vec<_>, _>>()?
@@ -1447,9 +1447,9 @@ fn withSyncDataset<R>(host: Arc<dyn RuntimeSqliteHost>, path: &str, node: &str,
     action(crate::Transaction::SqlDataset { store: &store,
         owner: crate::Transaction::Owner { backend: crate::Transaction::Backend::Sql, path: path.into(), format: 1, layout: 1 },
         node: node.into(), tables: &names,
-        cleanup: "DELETE FROM _operit_dirty",
+        cleanup: "DELETE FROM _animabot_dirty",
         migrations: &[], restore_schema: Some(restoreSnapshotSchema),
-        revisions: "SELECT origin || ':' || sequence,created_at,origin,sequence FROM _operit_log UNION SELECT id,business_time,origin,sequence FROM _operit_compacted" })
+        revisions: "SELECT origin || ':' || sequence,created_at,origin,sequence FROM _animabot_log UNION SELECT id,business_time,origin,sequence FROM _animabot_compacted" })
 }
 
 /// Every catalog access performs the same identity checks and internal migrations as a plugin open.
@@ -1470,7 +1470,7 @@ pub fn snapshotDefinition(host: Arc<dyn RuntimeSqliteHost>, path: &str) -> Resul
 
 /// Captures physical column order, including columns appended by earlier additive migrations.
 fn snapshotTables(tx: &mut SqliteTransaction<'_>) -> Result<Vec<StorageTable>, SqliteStoreError> {
-    tx.queryRows("SELECT definition FROM _operit_tables ORDER BY name", vec![])?.iter().map(|row| {
+    tx.queryRows("SELECT definition FROM _animabot_tables ORDER BY name", vec![])?.iter().map(|row| {
         let mut table: StorageTable = serde_json::from_str(&row.get::<_, String>(0)?).map_err(|e| failure(e.to_string()))?;
         let columns = tx.queryRows(&format!("PRAGMA table_info({})", identifier(&table.name)?), vec![])?.iter()
             .map(|row| row.get::<_, String>("name")).collect::<Result<Vec<_>, _>>()?;
@@ -1495,7 +1495,7 @@ pub fn provisionSnapshotDatabase(host: Arc<dyn RuntimeSqliteHost>, storage: Arc<
 /// Rebuilds the complete synchronized schema while preserving the local identity and transaction ledger.
 fn restoreSnapshotSchema(tx: &mut SqliteTransaction<'_>, definition: &Value) -> Result<(Vec<String>, bool), SqliteStoreError> {
     let manifest = decodeManifest(definition["manifest"].clone())?;
-    let stored = tx.queryOne("SELECT owner,path,kind,sync FROM _operit_manifest WHERE id=1", vec![])?.ok_or_else(|| failure("Missing database identity"))?;
+    let stored = tx.queryOne("SELECT owner,path,kind,sync FROM _animabot_manifest WHERE id=1", vec![])?.ok_or_else(|| failure("Missing database identity"))?;
     if stored.get::<_, String>(0)? != manifest.owner || stored.get::<_, String>(1)? != manifest.path
         || stored.get::<_, String>(2)? != kindName(&manifest.kind) || stored.get::<_, i64>(3)? != i64::from(manifest.sync) {
         return Err(failure("Snapshot database identity differs"));
@@ -1510,8 +1510,8 @@ fn restoreSnapshotSchema(tx: &mut SqliteTransaction<'_>, definition: &Value) -> 
         tableSql(table)?;
     }
     tables.sort_by(|a, b| a.name.cmp(&b.name));
-    let mut names = vec!["_operit_versions".to_owned(), "_operit_merge_map".into(), "_operit_merge_names".into(), "_operit_tables".into()];
-    if manifest.kind == StorageKind::Objects { names.push("_operit_values".into()); }
+    let mut names = vec!["_animabot_versions".to_owned(), "_animabot_merge_map".into(), "_animabot_merge_names".into(), "_animabot_tables".into()];
+    if manifest.kind == StorageKind::Objects { names.push("_animabot_values".into()); }
     let previous = tx.queryRows(BUSINESS_TABLES, vec![])?.into_iter()
         .map(|row| row.get::<_, String>(0)).collect::<Result<Vec<_>, _>>()?;
     for name in previous.iter().chain(&names) { tx.execute(&format!("DROP TABLE IF EXISTS {}", crate::Transaction::sql_identifier(name)), vec![])?; }
@@ -1550,16 +1550,16 @@ pub fn syncManifest(host: Arc<dyn RuntimeSqliteHost>, path: &str, node: &str) ->
 /// Validates declared synchronized tables independently of their business row payloads.
 fn validateSnapshotSchema(values: &BTreeMap<String, Value>) -> Result<(), String> {
     for (name, columns) in [
-        ("_operit_versions", &["collection", "key", "created_at", "origin", "sequence"][..]),
-        ("_operit_merge_map", &["collection", "origin", "remote_key", "canonical_key"][..]),
-        ("_operit_merge_names", &["collection", "key", "name"][..]),
-        ("_operit_tables", &["name", "definition"][..]),
+        ("_animabot_versions", &["collection", "key", "created_at", "origin", "sequence"][..]),
+        ("_animabot_merge_map", &["collection", "origin", "remote_key", "canonical_key"][..]),
+        ("_animabot_merge_names", &["collection", "key", "name"][..]),
+        ("_animabot_tables", &["name", "definition"][..]),
     ] {
         if values.get(name).and_then(|table|table.get("columns")) != Some(&serde_json::json!(columns)) {
             return Err(format!("Invalid synchronized SQL schema: {name}"));
         }
     }
-    let declarations: crate::Transaction::Table = serde_json::from_value(values["_operit_tables"].clone()).map_err(|e|e.to_string())?;
+    let declarations: crate::Transaction::Table = serde_json::from_value(values["_animabot_tables"].clone()).map_err(|e|e.to_string())?;
     let mut declared = BTreeSet::new();
     for row in declarations.rows {
         let table: StorageTable = match row.get(1) { Some(crate::Transaction::Cell::Text(value)) => serde_json::from_str(value).map_err(|e|e.to_string())?, _ => return Err("Invalid SQL table declaration".into()) };
@@ -1571,7 +1571,7 @@ fn validateSnapshotSchema(values: &BTreeMap<String, Value>) -> Result<(), String
             return Err(format!("SQL table declaration differs: {}", table.name));
         }
     }
-    if values.keys().filter(|name|!name.starts_with("_operit_")).cloned().collect::<BTreeSet<_>>() != declared {
+    if values.keys().filter(|name|!name.starts_with("_animabot_")).cloned().collect::<BTreeSet<_>>() != declared {
         return Err("Synchronized SQL declarations are incomplete".into());
     }
     Ok(())
@@ -1582,7 +1582,7 @@ pub fn snapshotContentSummary(snapshot: &crate::Transaction::Snapshot) -> Result
     if let Some(sql) = &snapshot.data.sql {
         let mut schema = sql.columns.iter().map(|(name, columns)|
             (name.clone(), serde_json::json!({"columns":columns}))).collect::<BTreeMap<_, _>>();
-        schema.insert("_operit_tables".into(), sql.table("_operit_tables")?);
+        schema.insert("_animabot_tables".into(), sql.table("_animabot_tables")?);
         validateSnapshotSchema(&schema)?;
     } else { validateSnapshotSchema(&snapshot.data.values)?; }
     crate::Transaction::sql_state::snapshot(snapshot, true).map(|summary| (summary.hash, summary.bytes))
@@ -1606,7 +1606,7 @@ pub fn operationIdsSince<K: SyncOperationKnowledge>(
         let result = (|| -> Result<(), SqliteStoreError> {
             let store = openSyncedDatabase(host.clone(), &path)?.store;
             crate::Transaction::compaction::prepare(&store)?;
-            for row in store.queryRows("SELECT origin,sequence FROM _operit_log WHERE outgoing=1", Vec::new())? {
+            for row in store.queryRows("SELECT origin,sequence FROM _animabot_log WHERE outgoing=1", Vec::new())? {
                 let origin: String = row.get(0)?;
                 let sequence: i64 = row.get(1)?;
                 if !clock.containsSequence(&origin, sequence) { ids.insert(format!("{origin}:{sequence}")); }
@@ -1694,20 +1694,20 @@ pub fn planOperationsSince<K: SyncOperationKnowledge>(
                 // cover the sealed history rebuild it from ordinary records.
                 if !clock.containsSequence(&origin,sequence) {
                     if let Some(reason) = crate::Transaction::compaction::initialization_transfer_reason(&store,clock)? {
-                        let size: i64 = store.queryOne("SELECT length(CAST(original AS BLOB)) FROM _operit_transaction_initialization WHERE id=1", vec![])?.ok_or_else(||failure("Missing initialization"))?.get(0)?;
+                        let size: i64 = store.queryOne("SELECT length(CAST(original AS BLOB)) FROM _animabot_transaction_initialization WHERE id=1", vec![])?.ok_or_else(||failure("Missing initialization"))?.get(0)?;
                         let shortOrigin = origin.trim_start_matches("~init:").get(..12).unwrap_or(origin.trim_start_matches("~init:"));
-                        operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
+                        animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
                             "sync_checkpoint.export path={path} origin={shortOrigin} sequence={sequence} bytes={size} reason={}",
                             reason.as_str()));
                         entries.push((0,origin,sequence,stores.len()));
                     } else {
-                        operit_util::AppLogger::AppLogger::trace("CoreSyncTrace", &format!(
+                        animabot_util::AppLogger::AppLogger::trace("CoreSyncTrace", &format!(
                             "sync_checkpoint.covered path={path} origin={}", origin.trim_start_matches("~init:")));
                     }
                 }
             }
             for row in store.queryRows(
-                "SELECT DISTINCT origin FROM _operit_log WHERE outgoing=1",
+                "SELECT DISTINCT origin FROM _animabot_log WHERE outgoing=1",
                 Vec::new(),
             )? {
                 let origin: String = row.get(0)?;
@@ -1718,7 +1718,7 @@ pub fn planOperationsSince<K: SyncOperationKnowledge>(
                         break;
                     };
                     let rows = store.queryRows(
-                        "SELECT sequence,created_at FROM _operit_log WHERE origin=?1 AND sequence>=?2 AND outgoing=1 ORDER BY sequence LIMIT ?3",
+                        "SELECT sequence,created_at FROM _animabot_log WHERE origin=?1 AND sequence>=?2 AND outgoing=1 ORDER BY sequence LIMIT ?3",
                         vec![SqliteValue::Text(origin.clone()), SqliteValue::Integer(next), SqliteValue::Integer(limit.min(256) as i64)],
                     )?;
                     if rows.is_empty() {
@@ -1767,7 +1767,7 @@ pub fn planOperationsSince<K: SyncOperationKnowledge>(
                 id: format!("{origin}:{sequence}"), revision: crate::Transaction::Revision {
                     createdAt, originDeviceId: origin.clone(), sequence,
                 }, read: Box::new(move || {
-                    let row = store.queryOne("SELECT payload FROM _operit_log WHERE origin=?1 AND sequence=?2",
+                    let row = store.queryOne("SELECT payload FROM _animabot_log WHERE origin=?1 AND sequence=?2",
                         vec![SqliteValue::Text(origin.clone()),SqliteValue::Integer(sequence)]).map_err(|error|error.to_string())?
                         .ok_or("Missing synchronization payload")?;
                     let payload: String = row.get(0).map_err(|error|error.to_string())?;
@@ -1783,7 +1783,7 @@ pub fn planOperationsSince<K: SyncOperationKnowledge>(
 pub fn prepareSpaceJoin(host: Arc<dyn RuntimeSqliteHost>) -> Result<(), SqliteStoreError> {
     for manifest in manifests(host.clone())?.into_iter().filter(|m| m.sync) {
         SqliteStore::openWithHost(host.clone(), &manifest.path)?
-            .execute("UPDATE _operit_log SET outgoing=0 WHERE origin IN (SELECT origin FROM _operit_origins)", Vec::new())?;
+            .execute("UPDATE _animabot_log SET outgoing=0 WHERE origin IN (SELECT origin FROM _animabot_origins)", Vec::new())?;
     }
     Ok(())
 }
@@ -1824,7 +1824,7 @@ fn validateRow(
 fn applyRow(tx: &mut SqliteTransaction<'_>, change: &Change) -> Result<(), SqliteStoreError> {
     let row = tx
         .queryOne(
-            "SELECT definition FROM _operit_tables WHERE name=?1",
+            "SELECT definition FROM _animabot_tables WHERE name=?1",
             vec![SqliteValue::Text(change.collection.clone())],
         )?
         .ok_or_else(|| failure("Synchronized row references an undeclared table"))?;
@@ -1875,7 +1875,7 @@ fn projectHistoricalRows(
 ) -> Result<(), SqliteStoreError> {
     for incoming in &mut payload.tables {
         let definition = tx.queryOne(
-            "SELECT definition FROM _operit_tables WHERE name=?1",
+            "SELECT definition FROM _animabot_tables WHERE name=?1",
             vec![SqliteValue::Text(incoming.name.clone())],
         )?.ok_or_else(|| failure("Historical projection requires an installed table"))?;
         let current: StorageTable = serde_json::from_str(&definition.get::<_, String>(0)?)
@@ -2060,7 +2060,7 @@ impl MergeCollection {
     fn open(tx: &mut SqliteTransaction<'_>, kind: StorageKind, name: &str) -> Result<Self, SqliteStoreError> {
         let table = match kind {
             StorageKind::Sqlite => {
-                let row = tx.queryOne("SELECT definition FROM _operit_tables WHERE name=?1", vec![SqliteValue::Text(name.into())])?
+                let row = tx.queryOne("SELECT definition FROM _animabot_tables WHERE name=?1", vec![SqliteValue::Text(name.into())])?
                     .ok_or_else(|| failure("Storage merge table is not declared"))?;
                 Some(serde_json::from_str(&row.get::<_, String>(0)?).map_err(|error| failure(error.to_string()))?)
             }
@@ -2084,7 +2084,7 @@ impl MergeCollection {
         match &self.table {
             Some(table) => readTableRows(tx, table)?.into_iter().map(|(key, values)|
                 Ok((key, serde_json::to_value(values).map_err(|error| failure(error.to_string()))?))).collect(),
-            None => tx.queryRows("SELECT key,value FROM _operit_values WHERE collection=?1 ORDER BY key", vec![SqliteValue::Text(self.name.clone())])?
+            None => tx.queryRows("SELECT key,value FROM _animabot_values WHERE collection=?1 ORDER BY key", vec![SqliteValue::Text(self.name.clone())])?
                 .into_iter().map(|row| Ok((row.get(0)?, serde_json::from_str(&row.get::<_, String>(1)?).map_err(|error| failure(error.to_string()))?))).collect(),
         }
     }
@@ -2094,7 +2094,7 @@ impl MergeCollection {
         let row = match &self.table {
             Some(table) => tx.queryOne(&format!("SELECT 1 FROM {} WHERE {}=?1",
                 identifier(&self.name)?, identifier(&table.primary_key)?), vec![SqliteValue::Text(key.into())])?,
-            None => tx.queryOne("SELECT 1 FROM _operit_values WHERE collection=?1 AND key=?2",
+            None => tx.queryOne("SELECT 1 FROM _animabot_values WHERE collection=?1 AND key=?2",
                 vec![SqliteValue::Text(self.name.clone()), SqliteValue::Text(key.into())])?,
         };
         Ok(row.is_some())
@@ -2172,10 +2172,10 @@ impl MergeCollection {
             Some(value) => {
                 let encoded = serde_json::to_string(value).map_err(|error| failure(error.to_string()))?;
                 let version = Uuid::new_v4().to_string();
-                tx.execute("INSERT INTO _operit_values(collection,key,value,version) VALUES(?1,?2,?3,?4) ON CONFLICT(collection,key) DO UPDATE SET value=excluded.value,version=excluded.version",
+                tx.execute("INSERT INTO _animabot_values(collection,key,value,version) VALUES(?1,?2,?3,?4) ON CONFLICT(collection,key) DO UPDATE SET value=excluded.value,version=excluded.version",
                     vec![SqliteValue::Text(self.name.clone()), SqliteValue::Text(key.into()), SqliteValue::Text(encoded), SqliteValue::Text(version)])?;
             }
-            None => { tx.execute("DELETE FROM _operit_values WHERE collection=?1 AND key=?2", vec![SqliteValue::Text(self.name.clone()), SqliteValue::Text(key.into())])?; }
+            None => { tx.execute("DELETE FROM _animabot_values WHERE collection=?1 AND key=?2", vec![SqliteValue::Text(self.name.clone()), SqliteValue::Text(key.into())])?; }
         }
         Ok(())
     }
@@ -2453,7 +2453,7 @@ fn mergeMapping(
     loop {
         if !visited.insert(current.clone()) { return Err(failure("Storage merge identity cycle")); }
         let rows = tx.queryRows(
-            "SELECT DISTINCT canonical_key FROM _operit_merge_map WHERE collection=?1 AND remote_key=?2",
+            "SELECT DISTINCT canonical_key FROM _animabot_merge_map WHERE collection=?1 AND remote_key=?2",
             vec![SqliteValue::Text(collection.to_string()), SqliteValue::Text(current.clone())])?;
         if rows.len() > 1 { return Err(failure("Storage merge UUID maps to conflicting canonical identities")); }
         let Some(row) = rows.into_iter().next() else { break; };
@@ -2469,9 +2469,9 @@ fn saveMergeMapping(
     tx: &mut SqliteTransaction<'_>, collection: &str, origin: &str,
     remoteKey: &str, canonicalKey: &str,
 ) -> Result<(), SqliteStoreError> {
-    tx.execute("UPDATE _operit_merge_map SET canonical_key=?3 WHERE collection=?1 AND canonical_key=?2",
+    tx.execute("UPDATE _animabot_merge_map SET canonical_key=?3 WHERE collection=?1 AND canonical_key=?2",
         vec![SqliteValue::Text(collection.to_string()), SqliteValue::Text(remoteKey.to_string()), SqliteValue::Text(canonicalKey.to_string())])?;
-    tx.execute("INSERT INTO _operit_merge_map VALUES(?1,?2,?3,?4) ON CONFLICT(collection,origin,remote_key) DO UPDATE SET canonical_key=excluded.canonical_key",
+    tx.execute("INSERT INTO _animabot_merge_map VALUES(?1,?2,?3,?4) ON CONFLICT(collection,origin,remote_key) DO UPDATE SET canonical_key=excluded.canonical_key",
         vec![SqliteValue::Text(collection.to_string()), SqliteValue::Text(origin.to_string()),
             SqliteValue::Text(remoteKey.to_string()), SqliteValue::Text(canonicalKey.to_string())])?;
     Ok(())
@@ -2485,7 +2485,7 @@ fn durablePreferenceAliases(
     tx: &mut SqliteTransaction<'_>,
 ) -> Result<BTreeMap<String, String>, SqliteStoreError> {
     tx.queryRows(
-        "SELECT remote_key,canonical_key FROM _operit_merge_map WHERE collection=?1 ORDER BY remote_key",
+        "SELECT remote_key,canonical_key FROM _animabot_merge_map WHERE collection=?1 ORDER BY remote_key",
         vec![SqliteValue::Text(PREFERENCE_ALIAS_COLLECTION.to_string())],
     )?
     .into_iter()
@@ -2507,7 +2507,7 @@ fn recordPreferenceAliases(
 /// Reports whether any durable alias actually redirects one identity onto another.
 fn hasDurableAlias(tx: &mut SqliteTransaction<'_>) -> Result<bool, SqliteStoreError> {
     let row = tx.queryOne(
-        "SELECT EXISTS(SELECT 1 FROM _operit_merge_map WHERE canonical_key<>remote_key)",
+        "SELECT EXISTS(SELECT 1 FROM _animabot_merge_map WHERE canonical_key<>remote_key)",
         Vec::new(),
     )?
     .ok_or_else(|| failure("Merge alias probe returned no row"))?;
@@ -2535,18 +2535,18 @@ fn rekeyEntity(
             // writer resurrected the retired key; the moved row replaces it so
             // the published content and its version stay one atomic truth.
             tx.execute(
-                "INSERT INTO _operit_versions(collection,key,created_at,origin,sequence) SELECT collection,?3,created_at,origin,sequence FROM _operit_versions WHERE collection=?1 AND key=?2 ON CONFLICT(collection,key) DO UPDATE SET created_at=excluded.created_at,origin=excluded.origin,sequence=excluded.sequence",
+                "INSERT INTO _animabot_versions(collection,key,created_at,origin,sequence) SELECT collection,?3,created_at,origin,sequence FROM _animabot_versions WHERE collection=?1 AND key=?2 ON CONFLICT(collection,key) DO UPDATE SET created_at=excluded.created_at,origin=excluded.origin,sequence=excluded.sequence",
                 vec![SqliteValue::Text(name.clone()), SqliteValue::Text(key.clone()), SqliteValue::Text(rewritten.clone())],
             )?;
-            tx.execute("DELETE FROM _operit_versions WHERE collection=?1 AND key=?2",
+            tx.execute("DELETE FROM _animabot_versions WHERE collection=?1 AND key=?2",
                 vec![SqliteValue::Text(name.clone()), SqliteValue::Text(key)])?;
         }
     }
     tx.execute(
-        "INSERT INTO _operit_merge_names(collection,key,name) SELECT collection,?3,name FROM _operit_merge_names WHERE collection=?1 AND key=?2 ON CONFLICT(collection,key) DO UPDATE SET name=excluded.name",
+        "INSERT INTO _animabot_merge_names(collection,key,name) SELECT collection,?3,name FROM _animabot_merge_names WHERE collection=?1 AND key=?2 ON CONFLICT(collection,key) DO UPDATE SET name=excluded.name",
         vec![SqliteValue::Text(entity.collection.clone()), SqliteValue::Text(old.to_string()), SqliteValue::Text(new.to_string())],
     )?;
-    tx.execute("DELETE FROM _operit_merge_names WHERE collection=?1 AND key=?2",
+    tx.execute("DELETE FROM _animabot_merge_names WHERE collection=?1 AND key=?2",
         vec![SqliteValue::Text(entity.collection.clone()), SqliteValue::Text(old.to_string())])?;
     for dependent in &descriptor.entities {
         for reference in &dependent.key_references {
@@ -2560,7 +2560,7 @@ fn rekeyEntity(
 
 /// Retains a declared original display name independently from deterministic collision rendering.
 fn rememberMergeName(tx: &mut SqliteTransaction<'_>, collection: &str, key: &str, name: &str) -> Result<(), SqliteStoreError> {
-    tx.execute("INSERT INTO _operit_merge_names VALUES(?1,?2,?3) ON CONFLICT(collection,key) DO UPDATE SET name=excluded.name",
+    tx.execute("INSERT INTO _animabot_merge_names VALUES(?1,?2,?3) ON CONFLICT(collection,key) DO UPDATE SET name=excluded.name",
         vec![SqliteValue::Text(collection.to_string()), SqliteValue::Text(key.to_string()), SqliteValue::Text(name.to_string())])?;
     Ok(())
 }
@@ -2572,7 +2572,7 @@ fn rememberPayloadNames(tx: &mut SqliteTransaction<'_>, kind: StorageKind, descr
         let Some(field) = &entity.name_column else { continue; };
         for change in changes.iter().filter(|change| change.collection == entity.collection) {
             if change.deleted {
-                tx.execute("DELETE FROM _operit_merge_names WHERE collection=?1 AND key=?2",
+                tx.execute("DELETE FROM _animabot_merge_names WHERE collection=?1 AND key=?2",
                     vec![SqliteValue::Text(entity.collection.clone()), SqliteValue::Text(change.key.clone())])?;
             } else {
                 let collection = MergeCollection::open(tx, kind, &entity.collection)?;
@@ -2590,7 +2590,7 @@ fn reconcileMergeNames(tx: &mut SqliteTransaction<'_>, kind: StorageKind, descri
         let collection = MergeCollection::open(tx, kind, &entity.collection)?;
         let mut rows = Vec::new();
         for (key, value) in collection.read(tx)? {
-            let stored = tx.queryOne("SELECT name FROM _operit_merge_names WHERE collection=?1 AND key=?2",
+            let stored = tx.queryOne("SELECT name FROM _animabot_merge_names WHERE collection=?1 AND key=?2",
                 vec![SqliteValue::Text(entity.collection.clone()), SqliteValue::Text(key.clone())])?;
             let name = match stored { Some(row) => row.get(0)?, None => collection.text(&value, field)? };
             rememberMergeName(tx, &entity.collection, &key, &name)?;
@@ -2862,7 +2862,7 @@ pub fn reconcilePreferenceReferences(
     SqliteStore::openWithHost(host, path)?.transaction(|tx| {
         reconcileLocalReferences(tx, kind, &descriptor, preferenceReferences)?;
         recordPreferenceAliases(tx, preferenceReferences)?;
-        tx.execute("DELETE FROM _operit_dirty", Vec::new())?;
+        tx.execute("DELETE FROM _animabot_dirty", Vec::new())?;
         Ok(())
     })
 }
@@ -3035,7 +3035,7 @@ fn applyIncrementalOperation(tx: &mut SqliteTransaction<'_>, database: &Database
     operation: &SyncOperation, payload: &Payload, preferences: &BTreeMap<String, String>,
 ) -> Result<(), SqliteStoreError> {
         if crate::Transaction::compaction::retired(tx.raw(), operation)? { return Ok(()); }
-        if let Some(row) = tx.queryOne("SELECT payload,created_at FROM _operit_log WHERE origin=?1 AND sequence=?2",vec![SqliteValue::Text(operation.originDeviceId.clone()),SqliteValue::Integer(operation.sequence)])? {
+        if let Some(row) = tx.queryOne("SELECT payload,created_at FROM _animabot_log WHERE origin=?1 AND sequence=?2",vec![SqliteValue::Text(operation.originDeviceId.clone()),SqliteValue::Integer(operation.sequence)])? {
             let recorded: Value = serde_json::from_str(&row.get::<_,String>(0)?).map_err(|e|failure(e.to_string()))?;
             if recorded != operation.payload || row.get::<_,i64>(1)? != operation.createdAt { return Err(failure("Remote operation identity has conflicting content")); }
             return Ok(());
@@ -3047,7 +3047,7 @@ fn applyIncrementalOperation(tx: &mut SqliteTransaction<'_>, database: &Database
         {
             applyRecordedPayload(tx, &database, &payload, operation, preferences)?;
         }
-        tx.execute("INSERT INTO _operit_log(origin,sequence,created_at,payload,outgoing) VALUES(?1,?2,?3,?4,1) ON CONFLICT(origin,sequence) DO NOTHING",vec![SqliteValue::Text(operation.originDeviceId.clone()),SqliteValue::Integer(operation.sequence),SqliteValue::Integer(operation.createdAt),SqliteValue::Text(serde_json::to_string(&operation.payload).map_err(|e|failure(e.to_string()))?)])?;
+        tx.execute("INSERT INTO _animabot_log(origin,sequence,created_at,payload,outgoing) VALUES(?1,?2,?3,?4,1) ON CONFLICT(origin,sequence) DO NOTHING",vec![SqliteValue::Text(operation.originDeviceId.clone()),SqliteValue::Integer(operation.sequence),SqliteValue::Integer(operation.createdAt),SqliteValue::Text(serde_json::to_string(&operation.payload).map_err(|e|failure(e.to_string()))?)])?;
         compactRecord(tx, operation)?;
         Ok(())
 }
@@ -3079,7 +3079,7 @@ fn applyRecordedPayload(tx: &mut SqliteTransaction<'_>, database: &Database, pay
             if payload.changes.len()>1000 {return Err(failure("Remote transaction exceeds mutation limit"));}
             for change in &payload.changes {
                 if change.key.is_empty() || change.key.len() > 2048 || change.key.chars().any(char::is_control) || !seen.insert((&change.collection,&change.key)) {return Err(failure("Invalid or duplicate remote key"));}
-                if let Some(row)=tx.queryOne("SELECT created_at,origin,sequence FROM _operit_versions WHERE collection=?1 AND key=?2",vec![SqliteValue::Text(change.collection.clone()),SqliteValue::Text(change.key.clone())])? {
+                if let Some(row)=tx.queryOne("SELECT created_at,origin,sequence FROM _animabot_versions WHERE collection=?1 AND key=?2",vec![SqliteValue::Text(change.collection.clone()),SqliteValue::Text(change.key.clone())])? {
                     let current = crate::Transaction::Revision { createdAt: row.get(0)?,originDeviceId: row.get(1)?,sequence: row.get(2)? };
                     if !crate::Transaction::newer(&crate::Transaction::Revision::fromOperation(operation),&current) { continue; }
                 }
@@ -3090,11 +3090,11 @@ fn applyRecordedPayload(tx: &mut SqliteTransaction<'_>, database: &Database, pay
                 }
                 if database.kind==StorageKind::Sqlite {applyRow(tx,change)?;} else {
                     validateCollection(&database,&change.collection)?;
-                    if !change.deleted { let value = &change.value; tx.execute("INSERT INTO _operit_values VALUES(?1,?2,?3,?4) ON CONFLICT(collection,key) DO UPDATE SET value=excluded.value,version=excluded.version",vec![SqliteValue::Text(change.collection.clone()),SqliteValue::Text(change.key.clone()),SqliteValue::Text(serde_json::to_string(value).map_err(|e|failure(e.to_string()))?),SqliteValue::Text(operation.opId.clone())])?;
-                    } else { tx.execute("DELETE FROM _operit_values WHERE collection=?1 AND key=?2",vec![SqliteValue::Text(change.collection.clone()),SqliteValue::Text(change.key.clone())])?;
+                    if !change.deleted { let value = &change.value; tx.execute("INSERT INTO _animabot_values VALUES(?1,?2,?3,?4) ON CONFLICT(collection,key) DO UPDATE SET value=excluded.value,version=excluded.version",vec![SqliteValue::Text(change.collection.clone()),SqliteValue::Text(change.key.clone()),SqliteValue::Text(serde_json::to_string(value).map_err(|e|failure(e.to_string()))?),SqliteValue::Text(operation.opId.clone())])?;
+                    } else { tx.execute("DELETE FROM _animabot_values WHERE collection=?1 AND key=?2",vec![SqliteValue::Text(change.collection.clone()),SqliteValue::Text(change.key.clone())])?;
                     }
                 }
-                tx.execute("INSERT INTO _operit_versions VALUES(?1,?2,?3,?4,?5) ON CONFLICT(collection,key) DO UPDATE SET created_at=excluded.created_at,origin=excluded.origin,sequence=excluded.sequence",vec![SqliteValue::Text(change.collection.clone()),SqliteValue::Text(change.key.clone()),SqliteValue::Integer(operation.createdAt),SqliteValue::Text(operation.originDeviceId.clone()),SqliteValue::Integer(operation.sequence)])?;
+                tx.execute("INSERT INTO _animabot_versions VALUES(?1,?2,?3,?4,?5) ON CONFLICT(collection,key) DO UPDATE SET created_at=excluded.created_at,origin=excluded.origin,sequence=excluded.sequence",vec![SqliteValue::Text(change.collection.clone()),SqliteValue::Text(change.key.clone()),SqliteValue::Integer(operation.createdAt),SqliteValue::Text(operation.originDeviceId.clone()),SqliteValue::Integer(operation.sequence)])?;
             }
             if let Some(descriptor) = &database.merge {
                 if identities_changed {
@@ -3104,20 +3104,20 @@ fn applyRecordedPayload(tx: &mut SqliteTransaction<'_>, database: &Database, pay
                     reconcileMergeNames(tx, database.kind, descriptor)?;
                 }
             }
-            tx.execute("DELETE FROM _operit_dirty",Vec::new())?;
+            tx.execute("DELETE FROM _animabot_dirty",Vec::new())?;
     Ok(())
 }
 
 fn reconcileInitialization(tx: &mut SqliteTransaction<'_>, snapshot: &crate::Transaction::Snapshot,
     replay: Option<(&Database, &BTreeMap<String,String>)>) -> Result<(),SqliteStoreError> {
-    let rows = tx.queryRows("SELECT origin,sequence,created_at,payload FROM _operit_log",vec![])?;
+    let rows = tx.queryRows("SELECT origin,sequence,created_at,payload FROM _animabot_log",vec![])?;
     let mut retained = Vec::new();
     for row in rows {
         let origin: String = row.get(0)?; let sequence:i64 = row.get(1)?; let time:i64 = row.get(2)?;
         let id = format!("{origin}:{sequence}");
         if snapshot.covered.contains(&id) {
             crate::Transaction::compaction::seal_identity(tx.raw(),&id,&origin,sequence,time,"")?;
-            tx.execute("DELETE FROM _operit_log WHERE origin=?1 AND sequence=?2",vec![SqliteValue::Text(origin),SqliteValue::Integer(sequence)])?;
+            tx.execute("DELETE FROM _animabot_log WHERE origin=?1 AND sequence=?2",vec![SqliteValue::Text(origin),SqliteValue::Integer(sequence)])?;
         } else if replay.is_some() {
             retained.push(storageOperation(&origin,sequence,time,serde_json::from_str(&row.get::<_,String>(3)?).map_err(|e|failure(e.to_string()))?));
         }
@@ -3170,7 +3170,7 @@ fn compactRecord(tx: &mut SqliteTransaction<'_>, operation: &SyncOperation) -> R
     } else { None };
     for id in crate::Transaction::compaction::record(tx.raw(),operation,scopes)? {
         let (origin,sequence) = id.rsplit_once(':').ok_or_else(||failure("Invalid compacted identity"))?;
-        tx.execute("DELETE FROM _operit_log WHERE origin=?1 AND sequence=?2",vec![SqliteValue::Text(origin.into()),SqliteValue::Integer(sequence.parse().map_err(|_|failure("Invalid compacted sequence"))?)])?;
+        tx.execute("DELETE FROM _animabot_log WHERE origin=?1 AND sequence=?2",vec![SqliteValue::Text(origin.into()),SqliteValue::Integer(sequence.parse().map_err(|_|failure("Invalid compacted sequence"))?)])?;
     }
     Ok(())
 }

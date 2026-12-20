@@ -1,6 +1,6 @@
 use super::*;
-use operit_store::CoreSpaceStore::CoreSpaceLinkAdvertisement;
-use operit_store::NetworkControlStore::NetworkControlIdentityAssignment;
+use animabot_store::CoreSpaceStore::CoreSpaceLinkAdvertisement;
+use animabot_store::NetworkControlStore::NetworkControlIdentityAssignment;
 
 mod watch_distribution {
     include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/device_space/watch_distribution.rs"));
@@ -31,7 +31,7 @@ fn routedMesh(prefix: &str) -> (Vec<CoreNodeRouter>, Vec<Arc<ApprovalMeshPeer>>)
 
 /// Publishes only active direct links and replicates measured topology through the production store.
 fn publishMesh(routers: &[CoreNodeRouter], peers: &[Arc<ApprovalMeshPeer>]) {
-    let now = operit_host_api::TimeUtils::currentTimeMillis();
+    let now = animabot_host_api::TimeUtils::currentTimeMillis();
     for (router, peer) in routers.iter().zip(peers) {
         let adjacent = peer.activePeerNodeIds().unwrap();
         router
@@ -262,7 +262,7 @@ async fn binding_owner_changes_replicate_and_reject_stale_writers() {
     let stores = routers
         .iter()
         .map(|router| {
-            operit_store::CoreNodeBindingStore::CoreNodeBindingStore::new(
+            animabot_store::CoreNodeBindingStore::CoreNodeBindingStore::new(
                 router.localCore.runtimeStorageHost(),
             )
             .unwrap()

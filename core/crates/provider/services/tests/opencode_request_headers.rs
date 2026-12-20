@@ -2,10 +2,10 @@
 
 #![allow(non_snake_case, dead_code)]
 
-use operit_model::ModelConfigData::ApiProviderType;
-use operit_providers::chat::llmprovider::AIService::AIService;
-use operit_providers::chat::llmprovider::OpenCodeProvider::{OpenCodeProvider, OpenCodeRouting};
-use operit_providers::{chat, runtime_support};
+use animabot_model::ModelConfigData::ApiProviderType;
+use animabot_providers::chat::llmprovider::AIService::AIService;
+use animabot_providers::chat::llmprovider::OpenCodeProvider::{OpenCodeProvider, OpenCodeRouting};
+use animabot_providers::{chat, runtime_support};
 
 #[path = "../../tests/ProviderMediaTestSupport.rs"]
 mod fixtures;
@@ -15,15 +15,15 @@ use crate::chat::llmprovider::AIServiceFactory::{
     AIServiceFactory, ProviderCreateParams, ProviderCreateRequest,
 };
 use fixtures::{send_request, test_runtime_context};
-use operit_host_api::HostManager::setDefaultHttpHost;
-use operit_host_api::{
+use animabot_host_api::HostManager::setDefaultHttpHost;
+use animabot_host_api::{
     HostError, HostResult, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
     HttpDownloadResult, HttpHost, HttpImageDelivery, HttpRequestData, HttpResponseData,
     HttpResponseHead, HttpStreamChunkCallback, HttpStreamClosedCallback, HttpStreamHost,
     HttpStreamOpenedCallback, HttpStreamResponseCallback,
 };
-use operit_model::ModelConfigData::ResolvedModelConfig;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ModelConfigData::ResolvedModelConfig;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
 use std::sync::{Arc, Mutex};
 
 #[derive(Default)]
@@ -70,7 +70,7 @@ impl HttpStreamHost for CapturingHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for CapturingHost {
     /// Declares the fixture's image transport capability.
     fn imageDelivery(&self) -> HttpImageDelivery {
@@ -270,12 +270,12 @@ async fn opencode_go_preserves_identity_headers_for_every_protocol() {
                     assert_header(
                         &request,
                         "User-Agent",
-                        concat!("Operit/", env!("CARGO_PKG_VERSION")),
+                        concat!("Anima-Bot/", env!("CARGO_PKG_VERSION")),
                     );
                     assert_header(
                         &request,
                         "x-opencode-session",
-                        &format!("operit-{provider_id}"),
+                        &format!("animabot-{provider_id}"),
                     );
                     assert_header(&request, "X-Custom", "keep");
                     assert_header(&request, auth_header, auth);

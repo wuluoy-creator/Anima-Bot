@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 /// Verifies that page navigation and effect edits retain loaded background media.
 void main() {
@@ -56,7 +56,7 @@ void main() {
             key: boundary,
             child: MaterialApp(
               navigatorKey: navigator,
-              theme: buildOperitThemeData(
+              theme: buildAnimaBotThemeData(
                 ColorScheme.fromSeed(seedColor: Colors.blue),
                 snapshot,
                 fontFamily: 'sans-serif',

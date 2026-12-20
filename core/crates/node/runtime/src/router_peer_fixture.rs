@@ -47,8 +47,8 @@ impl RuntimePeerService for TestPeerService {
     async fn finishPairing(&self, _: &str, _: &str) -> Result<PairedPeer, CoreLinkError> { Err(Self::unsupported()) }
     async fn cancelPairing(&self, _: &str) -> Result<(), CoreLinkError> { Err(Self::unsupported()) }
     /// Declares that this routing fixture owns no listener or discovery Host.
-    fn listenerCapabilities(&self) -> operit_peer_link::PeerListenerCapabilities {
-        operit_peer_link::PeerListenerCapabilities { transports: Vec::new(), discoveryAdvertisement: false }
+    fn listenerCapabilities(&self) -> animabot_peer_link::PeerListenerCapabilities {
+        animabot_peer_link::PeerListenerCapabilities { transports: Vec::new(), discoveryAdvertisement: false }
     }
     async fn startListening(&self, _: &[PeerTransport]) -> Result<(), CoreLinkError> { Err(Self::unsupported()) }
     async fn stop(&self) -> Result<(), CoreLinkError> { self.close(); Ok(()) }

@@ -1,4 +1,4 @@
-use operit_host_api::TimeUtils::currentTimeMillisU128;
+use animabot_host_api::TimeUtils::currentTimeMillisU128;
 use serde_json::{json, Value};
 
 /// Listener for observable events emitted by JavaScript execution.

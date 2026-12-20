@@ -14,15 +14,15 @@ use super::RuntimeHostInteractionService::{
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult,
 };
 
-use operit_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
+use animabot_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
 
 /// Reads the Host clock without selecting process-global storage or capabilities.
 fn current_time_millis_u64() -> u64 {
-    operit_host_api::TimeUtils::currentTimeMillisU128().min(u64::MAX as u128) as u64
+    animabot_host_api::TimeUtils::currentTimeMillisU128().min(u64::MAX as u128) as u64
 }
 
 /// Forwards web visits from the runtime to the Flutter owner.
@@ -36,12 +36,12 @@ impl OwnerWebVisitHost {
     }
 }
 
-impl operit_host_api::WebVisitHost for OwnerWebVisitHost {
+impl animabot_host_api::WebVisitHost for OwnerWebVisitHost {
     /// Visits one web page through the Flutter owner.
     fn visitWeb(
         &self,
-        request: operit_host_api::WebVisitRequest,
-    ) -> operit_host_api::HostOperationFuture<'_, operit_host_api::WebVisitResult> {
+        request: animabot_host_api::WebVisitRequest,
+    ) -> animabot_host_api::HostOperationFuture<'_, animabot_host_api::WebVisitResult> {
         Box::pin(async move {
             static NEXT_WEB_VISIT_REQUEST_ID: AtomicU64 = AtomicU64::new(1);
             let requestId = format!(
@@ -62,20 +62,20 @@ impl operit_host_api::WebVisitHost for OwnerWebVisitHost {
                 requestedAtMillis: current_time_millis_u64(),
             };
             let response = requestOwnerWebVisit(&self.scope, pending, Duration::from_secs(60)).await
-                .map_err(operit_host_api::HostError::new)?;
+                .map_err(animabot_host_api::HostError::new)?;
             if response.requestId != requestId {
-                return Err(operit_host_api::HostError::new(format!(
+                return Err(animabot_host_api::HostError::new(format!(
                     "web visit response requestId mismatch: {} != {requestId}",
                     response.requestId
                 )));
             }
             if response.success {
                 let Some(result) = response.result else {
-                    return Err(operit_host_api::HostError::new(
+                    return Err(animabot_host_api::HostError::new(
                         "web visit result is missing",
                     ));
                 };
-                return Ok(operit_host_api::WebVisitResult {
+                return Ok(animabot_host_api::WebVisitResult {
                     url: result.url,
                     title: result.title,
                     content: result.content,
@@ -87,7 +87,7 @@ impl operit_host_api::WebVisitHost for OwnerWebVisitHost {
                     links: result
                         .links
                         .into_iter()
-                        .map(|link| operit_host_api::WebVisitLinkData {
+                        .map(|link| animabot_host_api::WebVisitLinkData {
                             url: link.url,
                             text: link.text,
                         })
@@ -96,11 +96,11 @@ impl operit_host_api::WebVisitHost for OwnerWebVisitHost {
                 });
             }
             let Some(error) = response.error else {
-                return Err(operit_host_api::HostError::new(
+                return Err(animabot_host_api::HostError::new(
                     "web visit error is missing",
                 ));
             };
-            Err(operit_host_api::HostError::new(error))
+            Err(animabot_host_api::HostError::new(error))
         })
     }
 }
@@ -114,7 +114,7 @@ pub struct OwnerComposeDslWebViewHost {
 
 impl OwnerComposeDslWebViewHost {
     /// Binds Compose host responses to the owning runtime's VFS capabilities.
-    pub fn new(host: &operit_host_api::HostManager::HostManager) -> HostResult<Self> {
+    pub fn new(host: &animabot_host_api::HostManager::HostManager) -> HostResult<Self> {
         Ok(Self {
             vfs: (host).vfs().map_err(HostError::new)?,
             scope: host.ownerInteractionScope.clone(),
@@ -150,7 +150,7 @@ impl OwnerComposeDslWebViewHost {
                     "Selected resource URI must identify its VFS path",
                 ));
             }
-            let canonical = operit_vfs::VfsPath::canonicalizeVfsPath(path).map_err(HostError::new)?;
+            let canonical = animabot_vfs::VfsPath::canonicalizeVfsPath(path).map_err(HostError::new)?;
             if canonical != path {
                 return Err(HostError::new(
                     "Selected resource requires a canonical VFS path",
@@ -174,12 +174,12 @@ impl OwnerComposeDslWebViewHost {
     }
 }
 
-impl operit_host_api::ComposeDslWebViewHost for OwnerComposeDslWebViewHost {
+impl animabot_host_api::ComposeDslWebViewHost for OwnerComposeDslWebViewHost {
     /// Handles one Compose DSL controller command through the Flutter owner.
     fn handleControllerCommand(
         &self,
         payload: serde_json::Value,
-    ) -> operit_host_api::HostOperationFuture<'_, serde_json::Value> {
+    ) -> animabot_host_api::HostOperationFuture<'_, serde_json::Value> {
         Box::pin(async move {
             let response = requestOwnerComposeWebViewControllerScoped(&self.scope,
                 RuntimeHostInteractionComposeWebViewControllerPayload {
@@ -187,9 +187,9 @@ impl operit_host_api::ComposeDslWebViewHost for OwnerComposeDslWebViewHost {
                 },
                 Duration::from_secs(60),
             ).await
-            .map_err(operit_host_api::HostError::new)?;
+            .map_err(animabot_host_api::HostError::new)?;
             serde_json::from_str(&response.result).map_err(|error| {
-                operit_host_api::HostError::new(format!(
+                animabot_host_api::HostError::new(format!(
                     "Invalid Compose controller owner response: {error}"
                 ))
             })
@@ -199,11 +199,11 @@ impl operit_host_api::ComposeDslWebViewHost for OwnerComposeDslWebViewHost {
     /// Opens one Compose DSL file picker through the Flutter owner surface.
     fn openFilePicker(
         &self,
-        request: operit_host_api::ComposeDslFilePickerRequest,
-    ) -> operit_host_api::HostOperationFuture<'_, serde_json::Value> {
+        request: animabot_host_api::ComposeDslFilePickerRequest,
+    ) -> animabot_host_api::HostOperationFuture<'_, serde_json::Value> {
         Box::pin(async move {
             let requestJson = serde_json::to_string(&request).map_err(|error| {
-                operit_host_api::HostError::new(format!(
+                animabot_host_api::HostError::new(format!(
                     "Compose DSL file picker request encode failed: {error}"
                 ))
             })?;
@@ -211,21 +211,21 @@ impl operit_host_api::ComposeDslWebViewHost for OwnerComposeDslWebViewHost {
                 RuntimeHostInteractionComposeFilePickerPayload { requestJson },
                 Duration::from_secs(600),
             ).await
-            .map_err(operit_host_api::HostError::new)?;
+            .map_err(animabot_host_api::HostError::new)?;
             let result = serde_json::from_str(&response.resultJson).map_err(|error| {
                 HostError::new(format!("Invalid Compose file-picker owner response: {error}"))
             })?;
             self.validateFilePickerResult(
                 result,
-                request.picker == operit_host_api::ComposeDslFilePickerMode::Directory,
+                request.picker == animabot_host_api::ComposeDslFilePickerMode::Directory,
             )
         })
     }
     /// Saves text or binary content through the same Flutter owner as file selection.
     fn saveFile(
         &self,
-        request: operit_host_api::ComposeDslFileSaveRequest,
-    ) -> operit_host_api::HostOperationFuture<'_, serde_json::Value> {
+        request: animabot_host_api::ComposeDslFileSaveRequest,
+    ) -> animabot_host_api::HostOperationFuture<'_, serde_json::Value> {
         Box::pin(async move {
             let requestJson = serde_json::to_string(&request).map_err(|error| {
                 HostError::new(format!("Compose DSL file save request encode failed: {error}"))
@@ -258,7 +258,7 @@ pub async fn ownerSystemOperation<T: serde::de::DeserializeOwned>(
     ).await
     .map_err(HostError::new)?;
     if operation == "ui_automation" {
-        return operit_host_api::UiAutomation::decode_ui_json(response.resultJson.as_bytes());
+        return animabot_host_api::UiAutomation::decode_ui_json(response.resultJson.as_bytes());
     }
     serde_json::from_str(&response.resultJson)
         .map_err(|error| HostError::new(format!("{operation} response decode failed: {error}")))
@@ -296,11 +296,11 @@ pub async fn ownerConfirmed(scope: &str, operation: &str, params: serde_json::Va
 pub fn presentOwnerToast(scope: &str, message: &str) -> HostResult<()> {
     let scope = scope.to_owned();
     let params = serde_json::json!({ "message": message });
-    operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask(
+    animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask(
         "owner-toast",
         Box::new(move || Box::pin(async move {
             if let Err(error) = ownerConfirmed(&scope, "toast", params).await {
-                operit_util::AppLogger::AppLogger::e("OwnerToast", &error.message);
+                animabot_util::AppLogger::AppLogger::e("OwnerToast", &error.message);
             }
         })),
     )
@@ -328,16 +328,16 @@ pub async fn setOwnerClipboardText(scope: &str, text: &str) -> HostResult<String
 
 struct OwnerClipboardHost(String);
 
-impl operit_host_api::ClipboardHost for OwnerClipboardHost {
+impl animabot_host_api::ClipboardHost for OwnerClipboardHost {
     /// Waits asynchronously for the owner to commit the clipboard write.
-    fn setClipboardText(&self, text: &str) -> operit_host_api::HostOperationFuture<'_, String> {
+    fn setClipboardText(&self, text: &str) -> animabot_host_api::HostOperationFuture<'_, String> {
         let text = text.to_owned();
         Box::pin(async move { setOwnerClipboardText(&self.0, &text).await })
     }
 }
 
 /// Installs App-owned presentation capabilities on the runtime's explicit owner scope.
-pub fn installOwnerViewHosts(mut context: operit_host_api::HostManager::HostManager) -> HostResult<operit_host_api::HostManager::HostManager> {
+pub fn installOwnerViewHosts(mut context: animabot_host_api::HostManager::HostManager) -> HostResult<animabot_host_api::HostManager::HostManager> {
     use super::OwnerBrowserHosts::{OwnerBrowserAutomationHost, OwnerBrowserSessionHost};
     let browser = OwnerBrowserAutomationHost::new(&context)?;
     let session = OwnerBrowserSessionHost::withContext(&context);

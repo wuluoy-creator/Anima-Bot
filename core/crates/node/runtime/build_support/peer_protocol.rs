@@ -5,8 +5,8 @@ use std::{fs, path::Path};
 /// Hashes route signatures and the authenticated session wire contract.
 pub fn fingerprint(routes: &str) -> String {
     let mut hash = Sha256::new();
-    hash.update(b"operit-peer-route-signatures-v1\0");
-    hash.update(b"operit-peer-session-fragments-v1\0");
+    hash.update(b"animabot-peer-route-signatures-v1\0");
+    hash.update(b"animabot-peer-session-fragments-v1\0");
     hash.update(routes.as_bytes());
     format!("{:x}", hash.finalize())
 }

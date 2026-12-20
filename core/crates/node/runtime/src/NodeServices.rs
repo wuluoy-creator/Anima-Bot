@@ -1,6 +1,6 @@
 //! 节点服务的共享注入容器；不重复声明 RuntimePeerService 的业务接口。
 use super::RuntimePeerService::RuntimePeerService;
-pub use operit_peer_link::{PeerEndpoint, PeerListenerCapabilities, PeerTransport};
+pub use animabot_peer_link::{PeerEndpoint, PeerListenerCapabilities, PeerTransport};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
@@ -81,7 +81,7 @@ pub struct SpaceClientIdentity {
 
 pub struct SpaceClientConnection {
     pub identity: SpaceClientIdentity,
-    pub client: Arc<dyn operit_link::CoreLinkSharedClient + Send + Sync>,
+    pub client: Arc<dyn animabot_link::CoreLinkSharedClient + Send + Sync>,
 }
 
 /// 一个节点共享一个实例；业务操作由注入的 RuntimePeerService 负责。
@@ -108,7 +108,7 @@ impl NodeServices {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use operit_link::*;
+    use animabot_link::*;
     use std::sync::Mutex;
 
     struct RecordingPeerService {
@@ -205,8 +205,8 @@ mod tests {
             Ok(())
         }
         /// Declares the listener operations recorded by this injected test service.
-        fn listenerCapabilities(&self) -> operit_peer_link::PeerListenerCapabilities {
-            operit_peer_link::PeerListenerCapabilities { transports: vec![PeerTransport::Tcp, PeerTransport::Http, PeerTransport::WebSocket, PeerTransport::Serial, PeerTransport::Bluetooth], discoveryAdvertisement: false }
+        fn listenerCapabilities(&self) -> animabot_peer_link::PeerListenerCapabilities {
+            animabot_peer_link::PeerListenerCapabilities { transports: vec![PeerTransport::Tcp, PeerTransport::Http, PeerTransport::WebSocket, PeerTransport::Serial, PeerTransport::Bluetooth], discoveryAdvertisement: false }
         }
         async fn startListening(&self, transports: &[PeerTransport]) -> Result<(), CoreLinkError> {
             self.calls

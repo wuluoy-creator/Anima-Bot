@@ -305,48 +305,48 @@ pub fn generate_js_tools_runtime(
     }
 
     let parameter_rules = generate_parameter_rules(bindings_path, &methods)?;
-    let mut output = format!("var __operitToolParameterRules = {parameter_rules};\n");
+    let mut output = format!("var __animabotToolParameterRules = {parameter_rules};\n");
     output.push_str(
         r#"// Generated from canonical Rust Tools traits and bindings. Do not edit.
 var Tools = {};
 var tools = Tools;
 
 /** Converts public argument spelling to the executor naming convention. */
-function __operitToolsSnakeCase(name) {
+function __animabotToolsSnakeCase(name) {
     return String(name).replace(/[A-Z]/g, function(character) {
         return "_" + character.toLowerCase();
     });
 }
 
 /** Selects object expansion using the parameter conventions declared in the SDK contract. */
-function __operitToolsFlattens(name) {
-    return __operitToolParameterRules.flattenArguments.indexOf(name) !== -1 ||
-        __operitToolParameterRules.scalarUnionSuffixes.some(function(suffix) { return name.endsWith(suffix); });
+function __animabotToolsFlattens(name) {
+    return __animabotToolParameterRules.flattenArguments.indexOf(name) !== -1 ||
+        __animabotToolParameterRules.scalarUnionSuffixes.some(function(suffix) { return name.endsWith(suffix); });
 }
 
 /** Resolves the scalar branch name of a declared union argument. */
-function __operitToolsScalarField(name) {
-    for (var suffix of __operitToolParameterRules.scalarUnionSuffixes) {
-        if (name.endsWith(suffix)) return __operitToolsSnakeCase(name.slice(0, -suffix.length));
+function __animabotToolsScalarField(name) {
+    for (var suffix of __animabotToolParameterRules.scalarUnionSuffixes) {
+        if (name.endsWith(suffix)) return __animabotToolsSnakeCase(name.slice(0, -suffix.length));
     }
-    return __operitToolsSnakeCase(name);
+    return __animabotToolsSnakeCase(name);
 }
 
 /** Resolves an exact positional alias or applies the declared snake-case naming convention. */
-function __operitToolsWireName(namespace, method, name) {
+function __animabotToolsWireName(namespace, method, name) {
     var key = namespace + "." + method + "." + name;
-    if (Object.prototype.hasOwnProperty.call(__operitToolParameterRules.argumentNames, key)) {
-        return __operitToolParameterRules.argumentNames[key];
+    if (Object.prototype.hasOwnProperty.call(__animabotToolParameterRules.argumentNames, key)) {
+        return __animabotToolParameterRules.argumentNames[key];
     }
-    return __operitToolsSnakeCase(name);
+    return __animabotToolsSnakeCase(name);
 }
 
 /** Selects the declared object or positional overload from the actual arguments. */
-function __operitToolsSelectOverload(overloads, args) {
+function __animabotToolsSelectOverload(overloads, args) {
     if (overloads.length === 1) return overloads[0];
     if (args.length > 0 && args[0] !== null && typeof args[0] === "object" && !Array.isArray(args[0])) {
         for (var index = 0; index < overloads.length; index += 1) {
-            if (overloads[index].length === 1 && __operitToolsFlattens(overloads[index][0])) {
+            if (overloads[index].length === 1 && __animabotToolsFlattens(overloads[index][0])) {
                 return overloads[index];
             }
         }
@@ -359,24 +359,24 @@ function __operitToolsSelectOverload(overloads, args) {
 }
 
 /** Maps declared SDK arguments and fixed fields to one executor request. */
-function __operitToolsBuildParameters(namespace, method, overloads, args, fixedParameters) {
-    var names = __operitToolsSelectOverload(overloads, args);
+function __animabotToolsBuildParameters(namespace, method, overloads, args, fixedParameters) {
+    var names = __animabotToolsSelectOverload(overloads, args);
     var parameters = {};
     for (var index = 0; index < names.length; index += 1) {
         var name = names[index];
         var value = args[index];
-        if (__operitToolsFlattens(name)) {
+        if (__animabotToolsFlattens(name)) {
             if (value === undefined || value === null) continue;
             if (typeof value === "object" && !Array.isArray(value)) {
                 Object.keys(value).forEach(function(field) {
-                    var wireField = __operitToolParameterRules.preserveObjectNamespaces.indexOf(namespace) !== -1 ? field : __operitToolsSnakeCase(field);
+                    var wireField = __animabotToolParameterRules.preserveObjectNamespaces.indexOf(namespace) !== -1 ? field : __animabotToolsSnakeCase(field);
                     parameters[wireField] = value[field];
                 });
             } else {
-                parameters[__operitToolsScalarField(name)] = value;
+                parameters[__animabotToolsScalarField(name)] = value;
             }
         } else if (value !== undefined) {
-            parameters[__operitToolsWireName(namespace, method, name)] = value;
+            parameters[__animabotToolsWireName(namespace, method, name)] = value;
         }
     }
     for (var fixed of fixedParameters) parameters[fixed[0]] = fixed[1];
@@ -384,11 +384,11 @@ function __operitToolsBuildParameters(namespace, method, overloads, args, fixedP
 }
 
 /** Sends one mapped request through the existing structured tool transport. */
-function __operitInvokeToolsBinding(namespace, method, toolName, overloads, args, fixedParameters, receiver) {
-    var parameters = __operitToolsBuildParameters(namespace, method, overloads, args, fixedParameters);
-    if (receiver && receiver.__operitDeviceContext) {
-        var device = receiver.__operitDeviceContext;
-        return __operitDeviceToolCall(device.nodeId, "default", toolName, parameters, device.options);
+function __animabotInvokeToolsBinding(namespace, method, toolName, overloads, args, fixedParameters, receiver) {
+    var parameters = __animabotToolsBuildParameters(namespace, method, overloads, args, fixedParameters);
+    if (receiver && receiver.__animabotDeviceContext) {
+        var device = receiver.__animabotDeviceContext;
+        return __animabotDeviceToolCall(device.nodeId, "default", toolName, parameters, device.options);
     }
     return toolCall(toolName, parameters);
 }
@@ -446,13 +446,13 @@ function __operitInvokeToolsBinding(namespace, method, toolName, overloads, args
                         [(key, value)] if key == "op" => format!(", {value:?}"),
                         _ => return Err("Stream bindings accept only a fixed opening operation".into()),
                     };
-                    Ok(format!("function({signature}) {{ if (arguments.length !== 1) throw new Error(\"{namespace}.{method} requires exactly one request\"); return __operitCreateToolStream(\"{}\", {signature}{operation}); }}", binding.tool))
+                    Ok(format!("function({signature}) {{ if (arguments.length !== 1) throw new Error(\"{namespace}.{method} requires exactly one request\"); return __animabotCreateToolStream(\"{}\", {signature}{operation}); }}", binding.tool))
                 }
-                "TerminalCallback" => Ok("function(sessionId, command, options) { return __operitExecTerminalStreaming(sessionId, command, options); }".to_string()),
-                "TerminalOpen" => Ok("function(request) { if (arguments.length !== 1) throw new TypeError('Terminal open requires one request'); return __operitOpenTerminal(request); }".to_string()),
-                "TerminalRun" => Ok("function(request) { if (arguments.length !== 1) throw new TypeError('Terminal run requires one request'); return __operitRunTerminal(request); }".to_string()),
-                "TerminalRunStream" => Ok("function(request) { if (arguments.length !== 1) throw new TypeError('Terminal runStream requires one request'); return __operitCreateToolStream('terminal_observe', request, 'runstream'); }".to_string()),
-                "TerminalWait" => Ok("function(sessionId, waitMs) { if (arguments.length !== 2) throw new TypeError('Terminal wait requires sessionId and waitMs'); return __operitWaitTerminal(sessionId, waitMs); }".to_string()),
+                "TerminalCallback" => Ok("function(sessionId, command, options) { return __animabotExecTerminalStreaming(sessionId, command, options); }".to_string()),
+                "TerminalOpen" => Ok("function(request) { if (arguments.length !== 1) throw new TypeError('Terminal open requires one request'); return __animabotOpenTerminal(request); }".to_string()),
+                "TerminalRun" => Ok("function(request) { if (arguments.length !== 1) throw new TypeError('Terminal run requires one request'); return __animabotRunTerminal(request); }".to_string()),
+                "TerminalRunStream" => Ok("function(request) { if (arguments.length !== 1) throw new TypeError('Terminal runStream requires one request'); return __animabotCreateToolStream('terminal_observe', request, 'runstream'); }".to_string()),
+                "TerminalWait" => Ok("function(sessionId, waitMs) { if (arguments.length !== 2) throw new TypeError('Terminal wait requires sessionId and waitMs'); return __animabotWaitTerminal(sessionId, waitMs); }".to_string()),
                 "Promise" | "Storage" => {
                     let validation = if binding.strict_arguments {
                         Some(argument_checks(sdk_src, &namespace, &method)?)
@@ -465,7 +465,7 @@ function __operitInvokeToolsBinding(namespace, method, toolName, overloads, args
         let function = if binding.api_variants.is_empty() {
             make_function(&canonical_signature, &canonical_overloads)?
         } else {
-            let mut expression = "__operitToolPkgApi.method()".to_string();
+            let mut expression = "__animabotToolPkgApi.method()".to_string();
             for variant in &binding.api_variants {
                 let signature = variant.arguments.as_ref().map(|args| args.join(", ")).unwrap_or_else(|| canonical_signature.clone());
                 let overloads = variant.arguments.as_ref().map(|args| format!("[{}]", args.iter().map(|arg| format!("{arg:?}")).collect::<Vec<_>>().join(", "))).unwrap_or_else(|| canonical_overloads.clone());
@@ -480,7 +480,7 @@ function __operitInvokeToolsBinding(namespace, method, toolName, overloads, args
         };
         if namespace == "Chat" {
             if !chat_namespace_open {
-                output.push_str("Tools[\"Chat\"] = __operitToolPkgApi.namespace(\"Tools.Chat\", {\n");
+                output.push_str("Tools[\"Chat\"] = __animabotToolPkgApi.namespace(\"Tools.Chat\", {\n");
                 chat_namespace_open = true;
             }
             output.push_str(&format!("\"{method}\": {function},\n"));
@@ -488,21 +488,21 @@ function __operitInvokeToolsBinding(namespace, method, toolName, overloads, args
             let function = if binding.api_variants.is_empty() { function } else { format!("{function}.build(\"Tools.{namespace}.{method}\")") };
             output.push_str(&format!("{expression}[\"{method}\"] = {function};\n"));
         }
-        if binding.facade == "Storage" { output.push_str("__operitInstallStorageFacade();\n"); }
+        if binding.facade == "Storage" { output.push_str("__animabotInstallStorageFacade();\n"); }
     }
     if chat_namespace_open {
         output.push_str("});\n");
     }
     output.push_str(r#"
-function __operitCopyToolsNamespaces(source) {
+function __animabotCopyToolsNamespaces(source) {
     var target = {};
     Object.keys(source).forEach(function(key) {
         var value = source[key];
-        target[key] = value && typeof value === "object" ? __operitCopyToolsNamespaces(value) : value;
+        target[key] = value && typeof value === "object" ? __animabotCopyToolsNamespaces(value) : value;
     });
     return target;
 }
-var __operitCanonicalTools = __operitCopyToolsNamespaces(Tools);
+var __animabotCanonicalTools = __animabotCopyToolsNamespaces(Tools);
 "#);
     // Embed the handwritten legacy adapters after the canonical Tools namespace exists.
     for relative_path in [
@@ -549,7 +549,7 @@ fn argument_checks(sdk_src: &Path, namespace: &str, method: &str) -> Result<Stri
             let name = name.ident.to_string();
             match &*argument.ty {
                 syn::Type::Path(path) if path.path.is_ident("String") => checks.push(format!("if (typeof {name} !== 'string' || {name}.trim() === '' || {name}.trim() !== {name}) throw new TypeError('Identifier must be exact nonblank text');")),
-                syn::Type::Path(_) => checks.push(format!("{name} = __operitSnapshotJsonObject({name});")),
+                syn::Type::Path(_) => checks.push(format!("{name} = __animabotSnapshotJsonObject({name});")),
                 _ => return Err("Unsupported validated tool argument type".into()),
             }
         }
@@ -634,7 +634,7 @@ fn generated_js_function(
     validation: Option<&str>,
 ) -> String {
     let fixed_parameters = format!("[{}]", fixed_parameters.iter().map(|(key, value)| format!("[{key:?}, {value:?}]")).collect::<Vec<_>>().join(", "));
-    let invoke = format!("return __operitInvokeToolsBinding(\"{namespace}\", \"{method}\", \"{tool}\", [{overloads}], Array.prototype.slice.call(arguments), {fixed_parameters}, this);");
+    let invoke = format!("return __animabotInvokeToolsBinding(\"{namespace}\", \"{method}\", \"{tool}\", [{overloads}], Array.prototype.slice.call(arguments), {fixed_parameters}, this);");
     match validation {
         Some(validation) => {
             let count = overloads_count(signature);

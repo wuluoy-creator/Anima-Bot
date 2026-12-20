@@ -883,11 +883,11 @@ class WeChatService {
           ToolPkg.callDependency<
             Record<string, never>,
             { id: string; name: string }[]
-          >("com.operit.character_cards", "character.list", {}),
+          >("com.animabot.character_cards", "character.list", {}),
           ToolPkg.callDependency<
             Record<string, never>,
             { id: string; name: string }[]
-          >("com.operit.character_cards", "group.list", {}),
+          >("com.animabot.character_cards", "group.list", {}),
         ]);
         return {
           success: true,
@@ -1027,7 +1027,7 @@ class WeChatService {
       if(session.chatId)return session;
       const retained=this.config.bindings[`${session.accountId}:${session.conversationId}`];
       if(retained)return this.sessions.bind(key,retained);
-      const config=this.config.autoReply,input=config.characterSelection===""?null:{"com.operit.character_cards":{version:1,selection:config.characterSelection}};
+      const config=this.config.autoReply,input=config.characterSelection===""?null:{"com.animabot.character_cards":{version:1,selection:config.characterSelection}};
       const chatId=(await Tools.Chat.createNew({setAsCurrentChat:false,input})).chatId;
       this.config.bindings={...this.config.bindings,[`${session.accountId}:${session.conversationId}`]:chatId};await PluginConfig.flush(this.config);
       const bound=await this.sessions.bind(key,chatId);

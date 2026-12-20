@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations_en.dart';
-import 'package:operit2/l10n/generated/app_localizations_fr.dart';
-import 'package:operit2/l10n/generated/app_localizations_zh.dart';
-import 'package:operit2/ui/common/ApiErrorText.dart';
+import 'package:animabot/l10n/generated/app_localizations_en.dart';
+import 'package:animabot/l10n/generated/app_localizations_fr.dart';
+import 'package:animabot/l10n/generated/app_localizations_zh.dart';
+import 'package:animabot/ui/common/ApiErrorText.dart';
 
 /// Verifies status recognition boundaries and lossless error presentation.
 void main() {

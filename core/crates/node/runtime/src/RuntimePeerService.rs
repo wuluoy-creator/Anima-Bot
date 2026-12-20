@@ -4,11 +4,11 @@
 
 use super::NodeServices::{PairedPeer, PairingDirection, PairingPrompt, PendingPairing};
 use async_trait::async_trait;
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkError,
     CoreLinkPushSession, CorePushRequest, CoreWatchRequest, RoutedCoreRequest,
 };
-use operit_peer_link::{PeerEndpoint, PeerTransport};
+use animabot_peer_link::{PeerEndpoint, PeerTransport};
 
 /// 一个本地节点的通信服务；Router 不接触 socket、连接收发或配对握手。
 /// 生产实现见 HostRuntimePeerService；契约不依赖具体传输。
@@ -47,14 +47,14 @@ pub trait RuntimePeerService: Send + Sync {
     }
 
     /// Volatile, admitted Space return route; not reverse pairing permission.
-    fn spaceClient(&self) -> Option<std::sync::Arc<dyn operit_link::CoreLinkSharedClient + Send + Sync>> { None }
+    fn spaceClient(&self) -> Option<std::sync::Arc<dyn animabot_link::CoreLinkSharedClient + Send + Sync>> { None }
 
     /// Selects an admitted entry together with its volatile identity for UI reconnection.
     fn spaceConnection(&self) -> Option<super::NodeServices::SpaceClientConnection> { None }
 
     /// Budget for logical payloads assembled by Space projection callers.
     /// Physical session frames can be smaller and use authenticated fragmentation.
-    fn maxMessageBytes(&self) -> usize { operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES }
+    fn maxMessageBytes(&self) -> usize { animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES }
 
     /// Returns unpaired LAN and configured relay discovery candidates for every application using this Core.
     /// Excludes local and paired node IDs in either authorization direction, including offline peers.
@@ -137,7 +137,7 @@ pub trait RuntimePeerService: Send + Sync {
     async fn cancelPairing(&self, pairingId: &str) -> Result<(), CoreLinkError>;
 
     /// Reports independent listener and discovery capabilities without opening resources.
-    fn listenerCapabilities(&self) -> operit_peer_link::PeerListenerCapabilities;
+    fn listenerCapabilities(&self) -> animabot_peer_link::PeerListenerCapabilities;
 
     /// 启动指定传输的接收服务；内部调用 PeerLink::listen 并管理 accept/receive。
     /// bindAddress 和发现选项从 runtime 持有的原配置文件读取，不另建一套默认配置。

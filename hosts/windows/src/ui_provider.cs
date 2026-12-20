@@ -10,7 +10,7 @@ using System.Windows.Automation;
 using System.Windows.Forms;
 
 /// Implements the shared line protocol for one-shot calls, persistent workers and previews.
-public static partial class OperitUiInput {
+public static partial class AnimaBotUiInput {
     private static readonly JavaScriptSerializer wire = new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 };
     private static readonly Dictionary<string, ushort> keys = new Dictionary<string, ushort>(StringComparer.OrdinalIgnoreCase) {
         {"ENTER",13}, {"SPACE",32}, {"TAB",9}, {"ESCAPE",27}, {"BACKSPACE",8}, {"DELETE",46}, {"HOME",36},
@@ -245,13 +245,13 @@ public static partial class OperitUiInput {
         var frame = Frame(window);
         int ox = selected ? frame[0] : desktop.Left, oy = selected ? frame[1] : desktop.Top;
         if (operation == "capture_screenshot") return Screenshot(window, frame);
-        if (operation == "get_page_info") return OperitUiTree.Read(window, ox, oy, selected);
+        if (operation == "get_page_info") return AnimaBotUiTree.Read(window, ox, oy, selected);
         if (selected && !p.hosted_window && GetForegroundWindow() != window)
             throw new InvalidOperationException("Focus the selected window before sending input");
         switch (operation) {
             case "tap":
                 if (p.hosted_window)
-                    OperitUiTree.Tap(window, Convert.ToInt32(p.x.Value), Convert.ToInt32(p.y.Value), ox, oy);
+                    AnimaBotUiTree.Tap(window, Convert.ToInt32(p.x.Value), Convert.ToInt32(p.y.Value), ox, oy);
                 else await Gesture(operation, p, window, frame, ox, oy);
                 break;
             case "scroll":
@@ -341,7 +341,7 @@ public static partial class OperitUiInput {
             var request = wire.Deserialize<Request>(await input.ReadLineAsync());
             if (request.operation == "preview_window") {
                 try {
-                    var preview = new OperitWindowPreview(SelectedWindow(request.parameters.window_id), input);
+                    var preview = new AnimaBotWindowPreview(SelectedWindow(request.parameters.window_id), input);
                     preview.FormClosed += (s, e) => Application.ExitThread();
                     preview.Show();
                     return;

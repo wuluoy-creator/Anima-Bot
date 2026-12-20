@@ -74,7 +74,7 @@ async def directory(a, b):
 async def execute_profile(node, identity, provider, tts, error=False):
     """Resolve an execution profile without making a model-provider network request."""
     arguments = {
-        'packageName': 'com.operit.character_cards', 'methodName': 'chat.configuration.resolve',
+        'packageName': 'com.animabot.character_cards', 'methodName': 'chat.configuration.resolve',
         'payload': {'purpose': 'execution', 'chatId': None,
                     'chatExtension': {'version': 1, 'selection': 'card:' + identity},
                     'participantId': None, 'promptFunctionType': 'CHAT',

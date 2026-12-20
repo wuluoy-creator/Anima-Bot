@@ -1,6 +1,6 @@
-use operit_providers::chat::llmprovider::AIService::{collect_response_text, AiServiceError};
-use operit_model::AiResponseStream::{AiResponseEvent, ColdAiResponseStream, TerminalFailureState};
-use operit_util::stream::Stream::VecStream;
+use animabot_providers::chat::llmprovider::AIService::{collect_response_text, AiServiceError};
+use animabot_model::AiResponseStream::{AiResponseEvent, ColdAiResponseStream, TerminalFailureState};
+use animabot_util::stream::Stream::VecStream;
 
 /// Summaries use the same final-response collector and must discard interrupted attempts.
 #[tokio::test]

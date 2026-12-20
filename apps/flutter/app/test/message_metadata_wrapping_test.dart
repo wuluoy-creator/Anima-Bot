@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/style/MessageHeaderMetadata.dart';
-import 'package:operit2/ui/features/chat/components/style/ThemedChatMessage.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/style/MessageHeaderMetadata.dart';
+import 'package:animabot/ui/features/chat/components/style/ThemedChatMessage.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Keeps complete response metadata visible on narrow screens and at large fonts.
 void main() {
@@ -89,7 +89,7 @@ void main() {
             contentStream: null,
           );
           await tester.pumpWidget(
-            OperitTheme(
+            AnimaBotTheme(
               initialThemePreferenceSnapshot: snapshot,
               initialThemeIsReady: false,
               unconfiguredChildEnabled: true,

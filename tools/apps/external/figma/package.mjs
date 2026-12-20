@@ -1,11 +1,11 @@
 /** Build a self-contained local development plugin for designers. */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { zipSync, strToU8 } from "fflate";
-import fixture from "../../../../apps/flutter/packages/operit_ui/assets/fixtures/theme-v1.json" with { type: "json" };
+import fixture from "../../../../apps/flutter/packages/animabot_ui/assets/fixtures/theme-v1.json" with { type: "json" };
 import { themeDocument } from "./src/theme_scene.ts";
 import "./build.mjs";
 
-const quickstart = `# Operit · Figma 静态图层插件
+const quickstart = `# Anima-Bot · Figma 静态图层插件
 
 这个包用于在 Figma Design 桌面端导入静态图层和导出设计修改。多页面场景可分别编辑，不会恢复原应用的交互。
 
@@ -13,11 +13,11 @@ const quickstart = `# Operit · Figma 静态图层插件
 
 1. 保留解压后的整个目录，打开 Figma Design 桌面端的设计文件。
 2. 选择 Plugins → Development → Import plugin from manifest，打开本目录的 manifest.json。
-3. 运行 Operit · UI Design Bridge，点击「导入静态图层包 / 场景」。
-4. 选择已有的 .operit-design.json 或静态场景 ZIP；本包不包含完整软件界面。
+3. 运行 Anima-Bot · UI Design Bridge，点击「导入静态图层包 / 场景」。
+4. 选择已有的 .animabot-design.json 或静态场景 ZIP；本包不包含完整软件界面。
 5. 修改导入的原生图层，选中画板或其内部图层，点击「导出当前画板」或「导出整包修改」。
 
-examples/theme-starter.operit-design.json 是用于验证插件导入的主题组件示例。
+examples/theme-starter.animabot-design.json 是用于验证插件导入的主题组件示例。
 
 ## 修改的实际效果
 
@@ -44,10 +44,10 @@ const files = new Map([
     new Uint8Array(await readFile(new URL("./dist/ui.html", import.meta.url))),
   ],
   [
-    "examples/theme-starter.operit-design.json",
+    "examples/theme-starter.animabot-design.json",
     strToU8(
       JSON.stringify(
-        themeDocument(fixture, [], "Operit 主题组件示例"),
+        themeDocument(fixture, [], "Anima-Bot 主题组件示例"),
         null,
         2,
       ),
@@ -65,11 +65,11 @@ for (const [path, bytes] of files) {
   const target = new URL(path, root);
   await mkdir(new URL(".", target), { recursive: true });
   await writeFile(target, bytes);
-  archive[`operit-figma/${path}`] = bytes;
+  archive[`animabot-figma/${path}`] = bytes;
 }
 await writeFile(
-  new URL("./dist/operit-figma-designer.zip", import.meta.url),
+  new URL("./dist/animabot-figma-designer.zip", import.meta.url),
   zipSync(archive),
 );
-console.log("静态图层插件包：tools/apps/external/figma/dist/operit-figma-designer.zip");
-console.log("解压后在 Figma Design 桌面端导入 operit-figma/manifest.json。");
+console.log("静态图层插件包：tools/apps/external/figma/dist/animabot-figma-designer.zip");
+console.log("解压后在 Figma Design 桌面端导入 animabot-figma/manifest.json。");

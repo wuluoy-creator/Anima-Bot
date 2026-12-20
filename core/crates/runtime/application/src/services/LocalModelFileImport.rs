@@ -1,13 +1,13 @@
 use std::collections::BTreeSet;
 
-use operit_host_api::{RuntimeStorageHost, RuntimeStorageWriteHost};
-use operit_local_models::LocalEngineManifest::LocalEngineManifest;
-use operit_local_models::LocalModelManifest::{
+use animabot_host_api::{RuntimeStorageHost, RuntimeStorageWriteHost};
+use animabot_local_models::LocalEngineManifest::LocalEngineManifest;
+use animabot_local_models::LocalModelManifest::{
     LocalEngineKind, LocalEngineRequirement, LocalModelDriver, LocalModelFile,
     LocalModelInstallSource, LocalModelKind, LocalModelManifest,
 };
-use operit_local_models::LocalModelStorage::{buildLocalModelStoragePath, validatedStorageSegment};
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_local_models::LocalModelStorage::{buildLocalModelStoragePath, validatedStorageSegment};
+use animabot_util::stream::ReverseStream::ReverseStream;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -289,7 +289,7 @@ async fn receiveFile(
         }
         Err(error) => {
             if let Err(cleanup) = writer.discard() {
-                operit_host_api::logHostError("LocalModelImport", &cleanup.to_string());
+                animabot_host_api::logHostError("LocalModelImport", &cleanup.to_string());
             }
             Err(error)
         }

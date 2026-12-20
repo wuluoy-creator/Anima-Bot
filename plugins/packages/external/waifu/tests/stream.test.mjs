@@ -24,7 +24,7 @@ async function fixture(charDelayMs = 0, controls) {
   const settings = await p.call("settings.get", { profile: "default" });
   await p.call("settings.set", { profile: "default", settings: { ...settings, charDelayMs, enableEmoticons: true } });
   const Tools = { Chat: { sendMessageStreaming() { return source; }, async cancel(chatId) { cancellations.push(chatId); return { cancelRequested: true }; } } };
-  const client = load("api", { ...time, Tools, ToolPkg: { async callDependency(packageName, method, payload) { assert.equal(packageName, "com.operit.waifu"); calls.push(method); return p.call(method, payload); } } });
+  const client = load("api", { ...time, Tools, ToolPkg: { async callDependency(packageName, method, payload) { assert.equal(packageName, "com.animabot.waifu"); calls.push(method); return p.call(method, payload); } } });
   const request = { kind: "submit", chatId: "chat", runtime: "main", input: { text: "hello", attachments: [], replyToMessageTimestamp: null }, turn: { kind: "execute" }, notifyReply: false };
   const stream = client.stream(request, "default", controls);
   /** Publishes a real semantic snapshot containing text plus hidden thinking and tool content. */

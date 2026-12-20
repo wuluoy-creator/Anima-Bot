@@ -22,11 +22,11 @@ def main() -> None:
     target = args.target
     parts = target.split("-")
     if target in ANDROID_ABIS or parts[2] == "linux":
-        filename = "liboperit_plugin_sdk.so"
+        filename = "libanimabot_plugin_sdk.so"
     elif parts[2] == "windows":
-        filename = "operit_plugin_sdk.dll"
+        filename = "animabot_plugin_sdk.dll"
     elif parts[2] in ("darwin", "ios"):
-        filename = "liboperit_plugin_sdk.dylib"
+        filename = "libanimabot_plugin_sdk.dylib"
     else:
         raise ValueError(f"Unsupported SDK target: {target}")
     if not args.no_build:
@@ -44,8 +44,8 @@ def main() -> None:
         ]
     else:
         destinations = [
-            SDK / "clients/typescript/native/liboperit_plugin_sdk.so",
-            SDK / "clients/dart/native/liboperit_plugin_sdk.so",
+            SDK / "clients/typescript/native/libanimabot_plugin_sdk.so",
+            SDK / "clients/dart/native/libanimabot_plugin_sdk.so",
             SDK / "clients/kotlin/native" / filename,
         ]
     for destination in destinations:

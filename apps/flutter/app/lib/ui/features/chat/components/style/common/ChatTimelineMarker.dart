@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../viewmodel/ChatViewModel.dart';
 
@@ -45,7 +45,7 @@ class ChatTimelineMarker extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: textColor.withValues(alpha: 0.72),
-                  fontWeight: OperitFontWeight.medium,
+                  fontWeight: AnimaBotFontWeight.medium,
                 ),
                 child: child,
               ),

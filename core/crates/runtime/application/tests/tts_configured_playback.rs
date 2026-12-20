@@ -2,19 +2,19 @@
 use std::sync::{mpsc, Arc, Condvar, Mutex};
 use std::time::Duration;
 
-use operit_host_api::HostManager::{setDefaultHttpHost, HostManager};
-use operit_host_api::*;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::TtsConfig::TtsConfig;
-use operit_plugin_sdk::js_sdk::{results::TtsSpeakResultData, tts::TtsSpeakRequest};
-use operit_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
-use operit_runtime::data::preferences::TtsConfigManager::TtsConfigManager;
-use operit_runtime::services::ToolRuntimeSupportService::ToolRuntimeSupportService;
-use operit_runtime::services::TtsPlaybackService::TtsPlaybackService;
-use operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
-use operit_tools::runtime_support::ToolRuntimeSupport;
+use animabot_host_api::HostManager::{setDefaultHttpHost, HostManager};
+use animabot_host_api::*;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::TtsConfig::TtsConfig;
+use animabot_plugin_sdk::js_sdk::{results::TtsSpeakResultData, tts::TtsSpeakRequest};
+use animabot_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
+use animabot_runtime::data::preferences::TtsConfigManager::TtsConfigManager;
+use animabot_runtime::services::ToolRuntimeSupportService::ToolRuntimeSupportService;
+use animabot_runtime::services::TtsPlaybackService::TtsPlaybackService;
+use animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
+use animabot_tools::runtime_support::ToolRuntimeSupport;
 
 #[derive(Default)]
 struct SpeechHttpHost(Mutex<Vec<serde_json::Value>>);
@@ -35,7 +35,7 @@ impl HttpStreamHost for SpeechHttpHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for SpeechHttpHost {
     fn downloadFiles(
         &self,
@@ -106,7 +106,7 @@ impl PlaybackHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl TtsPlaybackHost for PlaybackHost {
     fn supportsSystemSpeech(&self) -> bool {
         true
@@ -199,31 +199,31 @@ fn request(text: &str) -> TtsSpeakRequest {
 
 #[tokio::test]
 async fn public_speech_uses_selected_provider_overrides_and_all_generated_segments() {
-    let root = std::env::temp_dir().join(format!("operit-public-speech-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-public-speech-{}", uuid::Uuid::new_v4()));
     let storage = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
         root.join("workspaces"),
     ));
     setDefaultRuntimeStorageHost(storage.clone());
-    operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
-    operit_store::RuntimeStorageHost::setDefaultHostSecretStore(Arc::new(
-        operit_host_native_storage::NativeFileSecretStore(root.join("secrets")),
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
+    animabot_store::RuntimeStorageHost::setDefaultHostSecretStore(Arc::new(
+        animabot_host_native_storage::NativeFileSecretStore(root.join("secrets")),
     ));
     let http = Arc::new(SpeechHttpHost::default());
     setDefaultHttpHost(http.clone());
     let playback_host = Arc::new(PlaybackHost::new());
     let scheduler = Arc::new(NativeHostRuntimeTaskSchedulerHost::new());
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(scheduler.clone());
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(scheduler.clone());
     let mut context = HostManager::withFileSystemHost(Arc::new(PosixFileSystemHost::new()));
     context.runtimeStorageHost = Some(storage);
     context.hostRuntimeTaskSchedulerHost = Some(scheduler.clone());
     context.ttsPlaybackHost = Some(playback_host.clone());
     let holder = Arc::new(tokio::sync::Mutex::new(ChatRuntimeHolder::new(Arc::new(
         context.vfs().unwrap(),
-    ), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost())));
+    ), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost())));
     let support = ToolRuntimeSupportService::create(context.clone(), holder);
     let controls = TtsPlaybackService::getInstance(&context).unwrap();
-    let manager = TtsConfigManager::newWithStorage(operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let manager = TtsConfigManager::newWithStorage(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let http_config = manager.createTtsConfig(config("HTTP_TTS")).unwrap();
     manager.setCurrentTtsConfigId(&http_config.id).unwrap();
 

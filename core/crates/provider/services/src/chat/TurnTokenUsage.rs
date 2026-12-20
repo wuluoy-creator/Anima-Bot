@@ -3,15 +3,15 @@ use std::sync::{Arc, Mutex};
 use super::enhance::MultiServiceManager::SharedAIServiceHandle;
 use super::llmprovider::AIService::{ExtendedTokenCounts, TokenCounts};
 use crate::runtime_support::ProviderRuntimeSupport;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::FunctionType::FunctionType;
-use operit_model::ProviderQuota::{
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ProviderQuota::{
     UsageRequestStatus,
 };
-use operit_store::repository::UsageStatisticsStore::{
+use animabot_store::repository::UsageStatisticsStore::{
     UsageRequestCapture, UsageRequestSource, UsageStatisticsStore,
 };
-use operit_util::AppLogger::AppLogger;
+use animabot_util::AppLogger::AppLogger;
 
 const TAG: &str = "TurnTokenUsage";
 
@@ -221,13 +221,13 @@ impl TurnTokenUsage {
                         .ok()
                 })
                 .and_then(|config| {
-                    operit_model::ProviderQuota::resolve_effective_model_pricing_now(
+                    animabot_model::ProviderQuota::resolve_effective_model_pricing_now(
                         &config,
                     )
                 });
             let (estimatedCost, currency) = match pricing.as_ref().and_then(|pricing| {
                 reportedUsage.and_then(|usage| usage.estimated_cost(pricing))
-                    .map(|cost| (cost, operit_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
+                    .map(|cost| (cost, animabot_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
             }) {
                 Some(cost) => cost,
                 None => (0.0, String::new()),
@@ -281,7 +281,7 @@ impl TurnTokenUsage {
             &str,
             &TokenCounts,
             &ExtendedTokenCounts,
-            Option<&operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
+            Option<&animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
         ) -> Result<(), String>,
     ) -> TokenCounts {
         let mut result = request.result.lock().await;

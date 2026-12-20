@@ -1,6 +1,6 @@
 # Daily Life Toolkit
 
-`daily_life` is a standard ToolPkg. The container is `com.operit.daily_life`; the subpackage remains `daily_life`, so tool names stay `daily_life:<tool>`.
+`daily_life` is a standard ToolPkg. The container is `com.animabot.daily_life`; the subpackage remains `daily_life`, so tool names stay `daily_life:<tool>`.
 
 ## Connected tools
 

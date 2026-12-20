@@ -1,7 +1,7 @@
 use super::*;
 use crate::NodeSpaceService::space_reconcile;
-use operit_store::NetworkControlStore::{NetworkControlIdentityAssignment, NetworkControlState};
-use operit_store::SyncOperationStore::SyncOperation;
+use animabot_store::NetworkControlStore::{NetworkControlIdentityAssignment, NetworkControlState};
+use animabot_store::SyncOperationStore::SyncOperation;
 use std::collections::BTreeMap;
 
 /// Deterministic xorshift generator: the property suite must be reproducible

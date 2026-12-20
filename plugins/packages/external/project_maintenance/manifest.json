@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.project_maintenance",
+  "toolpkg_id": "com.animabot.project_maintenance",
   "version": "0.4.1",
   "api_version": "2.0.1",
   "main": "dist/main.js",
@@ -16,7 +16,7 @@
   "installation_scope": "space",
   "requires": [
     {
-      "id": "com.operit.subagents",
+      "id": "com.animabot.subagents",
       "min_version": "0.1.4"
     }
   ],
@@ -36,7 +36,7 @@
   ],
   "optional_requires": [
     {
-      "id": "com.operit.connector_hub",
+      "id": "com.animabot.connector_hub",
       "min_version": "1.0.0"
     }
   ]

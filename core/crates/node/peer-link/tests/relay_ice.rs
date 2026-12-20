@@ -1,9 +1,9 @@
 //! Real ICE/STUN, path agreement, relay fallback and ordinary Link framing over both paths.
-use operit_host_api::{HostManager::HostManager, *};
-use operit_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeIceHost};
-use operit_host_native_http::NativeHttpHost;
-use operit_link::*;
-use operit_peer_link::*;
+use animabot_host_api::{HostManager::HostManager, *};
+use animabot_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeIceHost};
+use animabot_host_native_http::NativeHttpHost;
+use animabot_link::*;
+use animabot_peer_link::*;
 use std::{sync::Arc, time::Duration};
 
 struct Server {
@@ -25,12 +25,12 @@ async fn server() -> Server {
     let address = listener.local_addr().unwrap();
     let udp = tokio::net::UdpSocket::bind(address).await.unwrap();
     let stun = tokio::spawn(async move {
-        operit_relay::stun::serve(udp).await.unwrap();
+        animabot_relay::stun::serve(udp).await.unwrap();
     });
     let http = tokio::spawn(async move {
         axum::serve(
             listener,
-            operit_relay::Relay::new(relay_protocol::digest("test", "registration"))
+            animabot_relay::Relay::new(relay_protocol::digest("test", "registration"))
                 .unwrap()
                 .router(),
         )

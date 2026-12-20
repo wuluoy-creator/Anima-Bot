@@ -1,8 +1,8 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../settings/components/SettingsControlStyles.dart';
@@ -598,7 +598,7 @@ class _SummaryBar extends StatelessWidget {
               TextSpan(
                 text: '$total',
                 style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -607,7 +607,7 @@ class _SummaryBar extends StatelessWidget {
                 text: '$enabled',
                 style: TextStyle(
                   color: colorScheme.primary,
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
               TextSpan(text: context.l10n.uiExtensionsPaneText2),
@@ -756,7 +756,7 @@ class _EmptyLibrary extends StatelessWidget {
                 ? context.l10n.uiExtensionsPaneChildren4
                 : context.l10n.uiExtensionsPaneChildren5((query).toString()),
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
           const SizedBox(height: 4),

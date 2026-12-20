@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/LocalSpeechRecorder.dart';
-import 'package:operit2/core/host/RuntimeWindowRecording.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
+import 'package:animabot/core/host/LocalSpeechRecorder.dart';
+import 'package:animabot/core/host/RuntimeWindowRecording.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
 import 'package:record/record.dart';
 
 import 'support/record_platform_fake.dart';

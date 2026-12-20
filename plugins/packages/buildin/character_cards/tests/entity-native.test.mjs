@@ -340,12 +340,12 @@ test("management creation is a native unsaved draft and commits only on save for
   }
 });
 
-test("native export saves canonical Operit and Tavern data through the host selector and preserves cancelled or failed previews", async t => {
+test("native export saves canonical Anima-Bot and Tavern data through the host selector and preserves cancelled or failed previews", async t => {
   let saveOutcome = "cancel", destination, plugin;
   const saves = [];
   plugin = await environment(t, [], {
     /** Models only the external host save selector; serialization and actions use production code. */
-    async __operitNativeComposeFileSaveCommand(payload) {
+    async __animabotNativeComposeFileSaveCommand(payload) {
       saves.push(plain(payload));
       assert.equal(payload.executionContextKey, "selector-test");
       assert.equal(payload.routeInstanceId, "native-selector-test");
@@ -371,7 +371,7 @@ test("native export saves canonical Operit and Tavern data through the host sele
     const path = plugin.disk.directory + "/export-" + format + ".json";
     destination = path; saveOutcome = "save";
     await click(ui, "entity-export-save");
-    assert.equal(saves.at(-1).options.suggestedName, "唯一原生导出-" + (format === "json" ? "operit" : "tavern") + ".json");
+    assert.equal(saves.at(-1).options.suggestedName, "唯一原生导出-" + (format === "json" ? "animabot" : "tavern") + ".json");
     assert.equal(saves.at(-1).options.mimeType, "application/json");
     assert.deepEqual(saves.at(-1).options.extensions, ["json"]);
     assert.equal((await plugin.disk.readBytes(path)).toString(), saves.at(-1).options.content);
@@ -388,7 +388,7 @@ test("native export saves canonical Operit and Tavern data through the host sele
   await click(ui, "entity-export"); await click(ui, "entity-export-json");
   destination = plugin.disk.directory + "/group.json";
   await click(ui, "entity-export-save");
-  assert.equal(saves.at(-1).options.suggestedName, "宿主保存群组-operit.json");
+  assert.equal(saves.at(-1).options.suggestedName, "宿主保存群组-animabot.json");
   assert.equal((await plugin.disk.readBytes(destination)).toString(), (await plugin.api("group.export", { id: group.id })).content);
 });
 
@@ -577,15 +577,15 @@ test("native memory binding can explicitly switch to character memory with no sh
 
 
 test("native avatar selection copies picker bytes into shared data independently of the installation config directory", async t => {
-  const image = await readFile(new URL("../resources/operit-avatar.png", import.meta.url));
+  const image = await readFile(new URL("../resources/animabot-avatar.png", import.meta.url));
   const picked = { path: "/private/var/mobile/tmp/selector/avatar.png", uri: "file:///private/var/mobile/tmp/selector/avatar.png", name: "avatar.png", size: image.length, contentBase64: image.toString("base64") };
   const requests = [];
   const plugin = await environment(t, [], {
-    async __operitNativeComposeFilePickerCommand(payload) {
+    async __animabotNativeComposeFilePickerCommand(payload) {
       requests.push(plain(payload));
       return { cancelled: false, files: [picked] };
     },
-    async __operitInvokeHostAsync(command, args) { return command(...args); },
+    async __animabotInvokeHostAsync(command, args) { return command(...args); },
   });
   // Neither the native source path nor its mount exists in the plugin's IO host.
   const card = await plugin.api("character.create", { values: { name: "独立保存的头像" } });
@@ -610,10 +610,10 @@ test("native avatar selection copies picker bytes into shared data independently
 test("cancelled or invalid avatar selections preserve the saved avatar and do not write files", async t => {
   let selection = { cancelled: true, files: [] };
   const plugin = await environment(t, [], {
-    async __operitNativeComposeFilePickerCommand() { return selection; },
-    async __operitInvokeHostAsync(command, args) { return command(...args); },
+    async __animabotNativeComposeFilePickerCommand() { return selection; },
+    async __animabotInvokeHostAsync(command, args) { return command(...args); },
   });
-  const card = await plugin.api("character.create", { values: { name: "保留现有头像", avatarUri: "/operitapp/data/existing.image" } });
+  const card = await plugin.api("character.create", { values: { name: "保留现有头像", avatarUri: "/animabot/data/existing.image" } });
   const ui = mount(plugin, "edit", "card", card.id); await ui.load();
   for (const value of [selection, { cancelled: false, files: [{ path: "/not-mounted.png", size: 4 }] }, { cancelled: false, files: [{ path: "/large.png", size: 8 * 1024 * 1024 + 1 }] }]) {
     selection = value;
@@ -625,10 +625,10 @@ test("cancelled or invalid avatar selections preserve the saved avatar and do no
 
 /** Keeps live member composition in new drafts and persists only an explicitly selected custom image. */
 test("group creation and editing share live member portraits and durable custom avatar controls", async t => {
-  const image = await readFile(new URL("../resources/operit-avatar.png", import.meta.url));
+  const image = await readFile(new URL("../resources/animabot-avatar.png", import.meta.url));
   const plugin = await environment(t, [], {
-    async __operitNativeComposeFilePickerCommand() { return { cancelled: false, files: [{ name: "group.png", size: image.length, contentBase64: image.toString("base64") }] }; },
-    async __operitInvokeHostAsync(command, args) { return command(...args); },
+    async __animabotNativeComposeFilePickerCommand() { return { cancelled: false, files: [{ name: "group.png", size: image.length, contentBase64: image.toString("base64") }] }; },
+    async __animabotInvokeHostAsync(command, args) { return command(...args); },
   });
   const first = await plugin.api("character.create", { values: { name: "成员一", avatarUri: "first.png" } });
   const second = await plugin.api("character.create", { values: { name: "成员二", avatarUri: "second.png" } });

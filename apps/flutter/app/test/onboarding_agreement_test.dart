@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/onboarding/OnboardingAgreement.dart';
-import 'package:operit2/ui/features/onboarding/OnboardingStartupRoute.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/onboarding/OnboardingAgreement.dart';
+import 'package:animabot/ui/features/onboarding/OnboardingStartupRoute.dart';
 
 void main() {
   test('versions the Anima-Bot terms in every app language', () {

@@ -1,9 +1,9 @@
 use super::*;
 use crate::NodeSpaceService::NodeSpaceContext;
 use crate::NodeSpaceService::space_doctor;
-use operit_store::NetworkControlStore::NetworkControlIdentityAssignment;
-use operit_store::SyncOperationStore::SyncOperationStore;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_store::NetworkControlStore::NetworkControlIdentityAssignment;
+use animabot_store::SyncOperationStore::SyncOperationStore;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 
 /// Writes garbage over the last control-domain journal line (the identity
 /// grant in this fixture) so the doctor has pollution to find. Journal length

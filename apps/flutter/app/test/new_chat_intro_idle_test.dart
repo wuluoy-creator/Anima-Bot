@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/NewChatIntro.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/NewChatIntro.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
 
 /// Builds the intro with the same localization delegates as the application.
 Widget _app(

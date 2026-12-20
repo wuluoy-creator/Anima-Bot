@@ -1,7 +1,7 @@
 import 'dart:isolate';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/link/CoreLinkRequestId.dart';
+import 'package:animabot/core/link/CoreLinkRequestId.dart';
 
 /// Allocates a burst of ids from the current isolate's namespace.
 List<String> _allocateBatch() =>

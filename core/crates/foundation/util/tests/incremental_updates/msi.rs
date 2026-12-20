@@ -1,5 +1,5 @@
 use super::*;
-use operit_host_api::*;
+use animabot_host_api::*;
 use std::io::Read;
 use std::path::Path;
 
@@ -8,7 +8,7 @@ struct MsiHost;
 /// Parallel Windows CAB work reports bounded counters through the same Core update stream.
 #[tokio::test]
 async fn msi_update_reports_expansion_and_recompression_progress() {
-    use operit_util::GithubReleaseUtil::UpdatePreparationPhase::*;
+    use animabot_util::GithubReleaseUtil::UpdatePreparationPhase::*;
     super::preparation_progress::phases(
         fixture(),
         &[
@@ -25,7 +25,7 @@ async fn msi_update_reports_expansion_and_recompression_progress() {
     .await;
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl SystemOperationHost for MsiHost {
     /// Calls the production Windows codec with the same native capability boundary as its owner.
     fn transformApplicationUpdate(
@@ -47,7 +47,7 @@ impl SystemOperationHost for MsiHost {
     }
 
     /// Rejects notifications outside the installer fixture's scope.
-    fn sendNotification(&self, _: SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
+    fn sendNotification(&self, _: SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
         panic!("Unexpected host call: sendNotification")
     }
 
@@ -153,10 +153,10 @@ fn parallel_cab_folders_preserve_layout_and_clean_up_worker_failures() {
         .unwrap();
     let vfs = fixture.context.vfs().unwrap();
     let expanded = vfs
-        .file("/operitapp/data/temp/application_updates/test/expanded")
+        .file("/animabot/data/temp/application_updates/test/expanded")
         .unwrap();
     let restored = vfs
-        .file("/operitapp/data/temp/application_updates/test/restored")
+        .file("/animabot/data/temp/application_updates/test/restored")
         .unwrap();
     let host = fixture.context.systemOperationHost.as_ref().unwrap();
     host.transformApplicationUpdate(
@@ -216,22 +216,22 @@ fn parallel_cab_folders_preserve_layout_and_clean_up_worker_failures() {
 fn msi_real_release_round_trip() {
     let mut fixture = fixture();
     fixture.manifest = serde_json::from_slice(
-        &std::fs::read(std::env::var("OPERIT_MSI_TEST_MANIFEST").unwrap()).unwrap(),
+        &std::fs::read(std::env::var("ANIMABOT_MSI_TEST_MANIFEST").unwrap()).unwrap(),
     )
     .unwrap();
     std::fs::copy(
-        std::env::var("OPERIT_MSI_TEST_BASE").unwrap(),
+        std::env::var("ANIMABOT_MSI_TEST_BASE").unwrap(),
         FileSource::nativePath(&fixture.base).unwrap(),
     )
     .unwrap();
     std::fs::copy(
-        std::env::var("OPERIT_MSI_TEST_PATCH").unwrap(),
+        std::env::var("ANIMABOT_MSI_TEST_PATCH").unwrap(),
         FileSource::nativePath(&fixture.patch).unwrap(),
     )
     .unwrap();
     fixture.apply(&HttpDownloadControl::new()).unwrap();
     assert_eq!(
         fixture.output(),
-        std::fs::read(std::env::var("OPERIT_MSI_TEST_TARGET").unwrap()).unwrap()
+        std::fs::read(std::env::var("ANIMABOT_MSI_TEST_TARGET").unwrap()).unwrap()
     );
 }

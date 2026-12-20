@@ -46,7 +46,7 @@ export const WORLDBOOK_I18N_ZH_CN: WorldBookI18n = {
   buttonBack: "返回",
   buttonPickImportFile: "选择文件",
   sectionImport: "导入世界书",
-  sectionImportDesc: "支持 Operit、SillyTavern 独立 lorebook，以及角色卡内嵌 character_book。",
+  sectionImportDesc: "支持 Anima-Bot、SillyTavern 独立 lorebook，以及角色卡内嵌 character_book。",
   fieldImportPath: "导入文件路径",
   fieldImportPathPlaceholder: "/storage/emulated/0/Download/xxx.json 或 content://...",
   importFormatsTitle: "兼容格式",

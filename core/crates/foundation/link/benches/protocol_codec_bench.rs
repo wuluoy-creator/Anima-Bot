@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::hint::black_box;
 
 use criterion::{criterion_group, criterion_main, Criterion};
-use operit_link::{decodeLink, encodeLink, CoreCallRequest, CoreValue};
+use animabot_link::{decodeLink, encodeLink, CoreCallRequest, CoreValue};
 
 /// Builds a representative small Link call request.
 fn small_call_request() -> CoreCallRequest {

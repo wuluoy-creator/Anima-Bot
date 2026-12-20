@@ -8,10 +8,10 @@ use std::sync::Mutex;
 use crate::PreferencesDataStore::PreferencesDataStoreError;
 use crate::RuntimeStorageHost::defaultHostSecretStoreOption;
 
-const ENCRYPTION_HOST_SECRET_KEY: &str = "operit.preferences.encryption_key.v1";
-const ENCRYPTION_KEY_FORMAT: &str = "operit.preferences.encryption.key";
+const ENCRYPTION_HOST_SECRET_KEY: &str = "animabot.preferences.encryption_key.v1";
+const ENCRYPTION_KEY_FORMAT: &str = "animabot.preferences.encryption.key";
 const ENCRYPTION_KEY_VERSION: u32 = 1;
-const ENCRYPTED_PREFERENCES_FORMAT: &str = "operit.preferences.encrypted";
+const ENCRYPTED_PREFERENCES_FORMAT: &str = "animabot.preferences.encrypted";
 const ENCRYPTED_PREFERENCES_VERSION: u32 = 1;
 const ENCRYPTION_ALGORITHM: &str = "XChaCha20Poly1305";
 const KEY_LENGTH: usize = 32;
@@ -60,7 +60,7 @@ impl PreferencesEncryption {
     }
 
     fn loadExistingWithSecretStore(
-        secretStore: Option<&dyn operit_host_api::HostSecretStore>,
+        secretStore: Option<&dyn animabot_host_api::HostSecretStore>,
     ) -> Result<Self, PreferencesDataStoreError> {
         let content = Self::readExistingKeyBytes(secretStore)?;
         Self::decodeKeyBytes(&content)
@@ -68,7 +68,7 @@ impl PreferencesEncryption {
 
     /// Reads the host key for normal access and exports, without consulting ordinary files.
     pub fn readExistingKeyBytes(
-        secretStore: Option<&dyn operit_host_api::HostSecretStore>,
+        secretStore: Option<&dyn animabot_host_api::HostSecretStore>,
     ) -> Result<Vec<u8>, PreferencesDataStoreError> {
         let secretStore = Self::requireSecretStore(secretStore)?;
         Self::readHostKeyBytes(secretStore)?.ok_or_else(|| PreferencesDataStoreError::Encryption(
@@ -78,7 +78,7 @@ impl PreferencesEncryption {
 
     /// Explicit encrypted writes keep their key in the host secret store on every platform.
     fn loadOrCreateWithSecretStore(
-        secretStore: Option<&dyn operit_host_api::HostSecretStore>,
+        secretStore: Option<&dyn animabot_host_api::HostSecretStore>,
     ) -> Result<Self, PreferencesDataStoreError> {
         let _guard = KEY_INITIALIZATION_LOCK.lock().map_err(|_| {
             PreferencesDataStoreError::Encryption("preferences key initialization lock is poisoned".into())
@@ -91,8 +91,8 @@ impl PreferencesEncryption {
     }
 
     fn requireSecretStore(
-        secretStore: Option<&dyn operit_host_api::HostSecretStore>,
-    ) -> Result<&dyn operit_host_api::HostSecretStore, PreferencesDataStoreError> {
+        secretStore: Option<&dyn animabot_host_api::HostSecretStore>,
+    ) -> Result<&dyn animabot_host_api::HostSecretStore, PreferencesDataStoreError> {
         secretStore.ok_or_else(|| PreferencesDataStoreError::Encryption(
             "host secret storage is unavailable; encrypted preferences require a host secret store".into(),
         ))
@@ -100,7 +100,7 @@ impl PreferencesEncryption {
 
     /// A failed host read must never be treated as an absent key.
     fn readHostKeyBytes(
-        secretStore: &dyn operit_host_api::HostSecretStore,
+        secretStore: &dyn animabot_host_api::HostSecretStore,
     ) -> Result<Option<Vec<u8>>, PreferencesDataStoreError> {
         secretStore.readSecret(ENCRYPTION_HOST_SECRET_KEY).map_err(|error| {
             PreferencesDataStoreError::Encryption(format!(
@@ -145,7 +145,7 @@ impl PreferencesEncryption {
     }
 
     fn createWithHostSecret(
-        secretStore: &dyn operit_host_api::HostSecretStore,
+        secretStore: &dyn animabot_host_api::HostSecretStore,
     ) -> Result<Self, PreferencesDataStoreError> {
         let stored = Self::newStoredKey()?;
         let content = serde_json::to_vec_pretty(&stored)?;
@@ -273,14 +273,14 @@ pub(crate) mod tests {
     pub(crate) const ENCRYPTION_HOST_SECRET_KEY_FOR_TEST: &str = super::ENCRYPTION_HOST_SECRET_KEY;
 
     pub(crate) fn loadExistingWithSecretStoreForTest(
-        secretStore: Option<&dyn operit_host_api::HostSecretStore>,
+        secretStore: Option<&dyn animabot_host_api::HostSecretStore>,
     ) -> Result<super::PreferencesEncryption, crate::PreferencesDataStore::PreferencesDataStoreError> {
         super::PreferencesEncryption::loadExistingWithSecretStore(secretStore)
     }
 
     /// Loads or creates preferences encryption with an explicit secret store for tests.
     pub(crate) fn loadOrCreateWithSecretStoreForTest(
-        secretStore: Option<&dyn operit_host_api::HostSecretStore>,
+        secretStore: Option<&dyn animabot_host_api::HostSecretStore>,
     ) -> Result<super::PreferencesEncryption, crate::PreferencesDataStore::PreferencesDataStoreError>
     {
         super::PreferencesEncryption::loadOrCreateWithSecretStore(secretStore)

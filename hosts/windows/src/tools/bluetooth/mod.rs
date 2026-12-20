@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use operit_host_api::{
+use animabot_host_api::{
     BluetoothBleCharacteristicAddress, BluetoothBleCharacteristicData, BluetoothBleConnectRequest,
     BluetoothBleNotificationData, BluetoothBleNotificationEntry, BluetoothBleServiceData,
     BluetoothBleServicesData, BluetoothBleSubscribeRequest, BluetoothBleWriteAndReadRequest,
@@ -95,19 +95,19 @@ impl Default for WindowsBluetoothHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl BluetoothHost for WindowsBluetoothHost {
     /// Declares whether this Host implements inbound classic Bluetooth sessions.
     fn supportsClassicListening(&self) -> bool { true }
 
     async fn requestBluetoothPermission(&self) -> HostResult<String> {
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             Ok("windows_bluetooth_permission_not_required".to_string())
         }).await
     }
 
     async fn bluetoothState(&self) -> HostResult<BluetoothStateData> {
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let radios = enumerate_radios();
             Ok(BluetoothStateData {
                 supported: !radios.is_empty(),
@@ -123,7 +123,7 @@ impl BluetoothHost for WindowsBluetoothHost {
     }
 
     async fn requestEnableBluetooth(&self) -> HostResult<String> {
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             Err(HostError::new(
                 "Windows Bluetooth enable must be changed in system settings",
             ))
@@ -131,7 +131,7 @@ impl BluetoothHost for WindowsBluetoothHost {
     }
 
     async fn listBluetoothBondedDevices(&self) -> HostResult<BluetoothBondedDevicesData> {
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let devices = enumerate_devices(false)
                 .into_values()
                 .filter(|device| device.authenticated || device.remembered)
@@ -145,7 +145,7 @@ impl BluetoothHost for WindowsBluetoothHost {
         &self,
         request: BluetoothScanRequest,
     ) -> HostResult<BluetoothScanResultData> {
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let durationMs = request.durationMs.max(0);
             let inquiry = durationMs > 0;
             let devices = enumerate_devices(inquiry)
@@ -175,7 +175,7 @@ impl BluetoothHost for WindowsBluetoothHost {
         request: BluetoothClassicConnectRequest,
     ) -> HostResult<BluetoothSessionData> {
         let host = self.clone();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             ensure_winsock()?;
             let address = bluetooth_address_value(&request.address)?;
             let serviceClassId = parse_uuid(&request.uuid)?;
@@ -221,7 +221,7 @@ impl BluetoothHost for WindowsBluetoothHost {
         request: BluetoothClassicListenRequest,
     ) -> HostResult<BluetoothSessionData> {
         let host = self.clone();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             ensure_winsock()?;
             let serviceClassId = parse_uuid(&request.uuid)?;
             let socket = bluetooth_socket()?;
@@ -273,7 +273,7 @@ impl BluetoothHost for WindowsBluetoothHost {
         request: BluetoothClassicAcceptRequest,
     ) -> HostResult<BluetoothSessionData> {
         let host = self.clone();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let listener = {
                 let sessions = host.lockSessions()?;
                 match sessions.get(&request.listenerSessionId).ok_or_else(|| {
@@ -333,7 +333,7 @@ impl BluetoothHost for WindowsBluetoothHost {
     ) -> HostResult<BluetoothTransferData> {
         let host = self.clone();
         let sessionId = sessionId.to_owned();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let sessionId = sessionId.as_str();
             let bytes = bluetooth_payload_bytes(payload)?;
             let session = host.classicSession(sessionId)?;
@@ -357,7 +357,7 @@ impl BluetoothHost for WindowsBluetoothHost {
 
     async fn bluetoothRead(&self, request: BluetoothReadRequest) -> HostResult<BluetoothReadData> {
         let host = self.clone();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let session = host.classicSession(&request.sessionId)?;
             let mut buffer = vec![
                 0u8;
@@ -393,7 +393,7 @@ impl BluetoothHost for WindowsBluetoothHost {
     async fn bluetoothClose(&self, sessionId: &str) -> HostResult<String> {
         let host = self.clone();
         let sessionId = sessionId.to_owned();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let sessionId = sessionId.as_str();
             if let Some(session) = host.lockSessions()?.remove(sessionId) {
                 match session {
@@ -418,7 +418,7 @@ impl BluetoothHost for WindowsBluetoothHost {
         request: BluetoothBleConnectRequest,
     ) -> HostResult<BluetoothSessionData> {
         let host = self.clone();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let address = bluetooth_address_value(&request.address)?;
             let device = BluetoothLEDevice::FromBluetoothAddressAsync(address)
                 .map_err(winrt_error("create Windows BLE connect operation"))?
@@ -449,7 +449,7 @@ impl BluetoothHost for WindowsBluetoothHost {
     ) -> HostResult<BluetoothBleServicesData> {
         let host = self.clone();
         let sessionId = sessionId.to_owned();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let sessionId = sessionId.as_str();
             let session = host.bleSession(sessionId)?;
             let result = session
@@ -524,7 +524,7 @@ impl BluetoothHost for WindowsBluetoothHost {
         address: BluetoothBleCharacteristicAddress,
     ) -> HostResult<BluetoothReadData> {
         let host = self.clone();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let characteristic = host.bleCharacteristic(
                 &address.sessionId,
                 &address.serviceUuid,
@@ -558,7 +558,7 @@ impl BluetoothHost for WindowsBluetoothHost {
         request: BluetoothBleWriteRequest,
     ) -> HostResult<BluetoothTransferData> {
         let host = self.clone();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let characteristic = host.bleCharacteristic(
                 &request.sessionId,
                 &request.serviceUuid,
@@ -608,7 +608,7 @@ impl BluetoothHost for WindowsBluetoothHost {
         request: BluetoothBleSubscribeRequest,
     ) -> HostResult<BluetoothTransferData> {
         let host = self.clone();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let characteristic = host.bleCharacteristic(
                 &request.sessionId,
                 &request.serviceUuid,
@@ -698,7 +698,7 @@ impl BluetoothHost for WindowsBluetoothHost {
     ) -> HostResult<BluetoothBleNotificationData> {
         let host = self.clone();
         let sessionId = sessionId.to_owned();
-        operit_host_native_common::runNativeBlockingOperation("bluetooth", move || {
+        animabot_host_native_common::runNativeBlockingOperation("bluetooth", move || {
             let sessionId = sessionId.as_str();
             let mut sessions = host.lockSessions()?;
             let session = match sessions.get_mut(sessionId) {

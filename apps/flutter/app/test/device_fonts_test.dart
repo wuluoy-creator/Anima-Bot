@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_system_fonts/operit_system_fonts.dart';
-import 'package:operit_system_fonts/src/font_face.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/appearance/DeviceFontPicker.dart';
-import 'package:operit2/ui/theme/DeviceFontService.dart';
+import 'package:animabot_system_fonts/animabot_system_fonts.dart';
+import 'package:animabot_system_fonts/src/font_face.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/appearance/DeviceFontPicker.dart';
+import 'package:animabot/ui/theme/DeviceFontService.dart';
 
 /// Verifies native catalog ownership, exact font faces, and the searchable selection flow.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('operit/system_fonts');
+  const channel = MethodChannel('animabot/system_fonts');
 
   test(
     'native catalog is unique and sorted and face reads use the selected family',
@@ -129,7 +129,7 @@ void main() {
       final preview = tester.widget<Text>(
         find.text('The quick brown fox · 0123456789\n字体预览：你好，世界'),
       );
-      expect(preview.style!.fontFamily, startsWith('OperitThemeFont_'));
+      expect(preview.style!.fontFamily, startsWith('AnimaBotThemeFont_'));
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(selected!.name, '微软雅黑');

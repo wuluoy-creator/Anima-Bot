@@ -8,12 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:operit2/core/bridge/PlatformCoreProxy.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/host/RuntimeHostInteractionSubscriber.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/core/bridge/PlatformCoreProxy.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/host/RuntimeHostInteractionSubscriber.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Uses the real plugin UI, native engine and storage, controlling only the external picker.
 void main() {
@@ -36,7 +36,7 @@ void main() {
     await LiquidGlassWidgets.initialize();
     RuntimeHostInteractionSubscriber.install();
     addTearDown(RuntimeHostInteractionSubscriber.uninstall);
-    final image = await rootBundle.load('assets/images/operit_avatar.png');
+    final image = await rootBundle.load('assets/images/animabot_avatar.png');
     final bytes = image.buffer.asUint8List(
       image.offsetInBytes,
       image.lengthInBytes,
@@ -52,7 +52,7 @@ void main() {
     addTearDown(() => FileSelectorPlatform.instance = original);
     const clients = GeneratedCoreProxyClients(ProxyCoreRuntimeBridge());
     final manager = clients.application.packageManager();
-    const package = 'com.operit.character_cards';
+    const package = 'com.animabot.character_cards';
     await manager.getToolPkgPublicApiOwners(
       apiName: 'chat.configuration.resolve',
     );
@@ -126,10 +126,10 @@ void main() {
         .whereType<String>()
         .firstWhere(
           (value) =>
-              value.startsWith('/operitapp/data/') && value.contains('/avatars/'),
+              value.startsWith('/animabot/data/') && value.contains('/avatars/'),
         );
     expect(imported, isNot(source.path));
-    final stored = File('$runtime/${imported.substring('/operitapp/data/'.length)}');
+    final stored = File('$runtime/${imported.substring('/animabot/data/'.length)}');
     expect(await stored.readAsBytes(), bytes);
     await source.delete();
     expect(await source.exists(), false);

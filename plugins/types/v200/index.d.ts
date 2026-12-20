@@ -266,12 +266,12 @@ declare global {
     /** Returns the opaque execution participant authenticated by the host. */
     function getCallerParticipantId(): string | undefined;
 
-    const OPERIT_DOWNLOAD_DIR: string;
+    const ANIMABOT_DOWNLOAD_DIR: string;
     /**
      * Absolute VFS directory for temporary files removed on exit.
      * Use with Tools.Files; this is not a physical path for shell commands.
      */
-    const OPERIT_CLEAN_ON_EXIT_DIR: string;
+    const ANIMABOT_CLEAN_ON_EXIT_DIR: string;
 
     // Utility objects
     const _: {

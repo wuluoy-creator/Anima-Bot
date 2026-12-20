@@ -19,7 +19,7 @@ async function resolveDraft(plugin, input) {
   await plugin.main.beforeChatCreate({ eventName: "before_create", eventPayload: {
     eventName: "before_create", creationKind: "new", chat: { id: input.chatId, title: "Draft", workspaceId: null, parentChatId: null },
     sourceChatId: null, sourceMessageTimestamp: null, sourceExtension: null,
-    input: { "com.operit.character_cards": input.chatExtension },
+    input: { "com.animabot.character_cards": input.chatExtension },
   } });
   return plugin.api("chat.configuration.draft.resolve", input);
 }

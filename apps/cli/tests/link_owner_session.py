@@ -19,14 +19,14 @@ class ListenerSession(Session):
     def environment(self):
         """Select this test identity without inheriting an SDK endpoint override."""
         return {**{key: value for key, value in os.environ.items()
-                   if key not in ('OPERIT_PLUGIN_SDK_SOCKET_DIR', 'OPERIT_PLUGIN_SDK_INSTANCE')},
-                'OPERIT_CLI_CONFIG_DIR': str(self.config), 'OPERIT_CLI_SECRET_STORE': 'file'}
+                   if key not in ('ANIMABOT_PLUGIN_SDK_SOCKET_DIR', 'ANIMABOT_PLUGIN_SDK_INSTANCE')},
+                'ANIMABOT_CLI_CONFIG_DIR': str(self.config), 'ANIMABOT_CLI_SECRET_STORE': 'file'}
 
     async def invoke(self, *args, config=None):
         """Collect one bounded management process and its exact exit status."""
         environment = self.environment()
         if config is not None:
-            environment['OPERIT_CLI_CONFIG_DIR'] = str(config)
+            environment['ANIMABOT_CLI_CONFIG_DIR'] = str(config)
         process = await asyncio.create_subprocess_exec(
             str(self.run.binary), *args, cwd=REPO, env=environment,
             stdout=asyncio.subprocess.PIPE, stderr=self.stderr)

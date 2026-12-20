@@ -32,7 +32,7 @@ function fixture({ platform = 'android', defaultType = 'bash', implementations =
   const context = vm.createContext({
     exports: {},
     Date: class extends Date { /** Supplies a deterministic idle clock. */ static now() { return now; } },
-    OPERIT_CLEAN_ON_EXIT_DIR: '/operitapp/data/temp/clean_on_exit',
+    ANIMABOT_CLEAN_ON_EXIT_DIR: '/animabot/data/temp/clean_on_exit',
     /** Supplies the active chat identity without a platform-dependent branch. */
     getChatId() { return chatId; },
     /** Captures the live package execution output separately from its final return value. */

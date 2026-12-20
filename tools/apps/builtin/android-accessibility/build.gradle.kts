@@ -14,7 +14,7 @@ val providerVersion = Properties().apply {
 }
 
 android {
-    namespace = "app.operit.accessibility"
+    namespace = "com.animabot.accessibility"
     compileSdk = 35
     defaultConfig {
         applicationId = "com.animabot.accessibility"
@@ -34,19 +34,19 @@ android {
     if (embedded) {
         val main = requireNotNull(mainAndroid)
         signingConfigs.getByName("debug").initWith(requireNotNull(main.buildTypes.getByName("debug").signingConfig))
-        signingConfigs.create("operitRelease").initWith(requireNotNull(main.buildTypes.getByName("release").signingConfig))
-        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("operitRelease")
-    } else if (providers.gradleProperty("operitSigningProperties").isPresent) {
+        signingConfigs.create("animabotRelease").initWith(requireNotNull(main.buildTypes.getByName("release").signingConfig))
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("animabotRelease")
+    } else if (providers.gradleProperty("animabotSigningProperties").isPresent) {
         val signing = Properties().apply {
-            file(providers.gradleProperty("operitSigningProperties").get()).inputStream().use { load(it) }
+            file(providers.gradleProperty("animabotSigningProperties").get()).inputStream().use { load(it) }
         }
-        signingConfigs.create("operitRelease") {
+        signingConfigs.create("animabotRelease") {
             storeFile = file(requireNotNull(signing.getProperty("RELEASE_STORE_FILE")))
             storePassword = requireNotNull(signing.getProperty("RELEASE_STORE_PASSWORD"))
             keyAlias = requireNotNull(signing.getProperty("RELEASE_KEY_ALIAS"))
             keyPassword = requireNotNull(signing.getProperty("RELEASE_KEY_PASSWORD"))
         }
-        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("operitRelease")
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("animabotRelease")
     }
 }
 

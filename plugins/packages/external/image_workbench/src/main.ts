@@ -2,7 +2,7 @@ import workbench from './ui/workbench.ui.js';
 import chatImage from './ui/chat.ui.js';
 import { recoverGeneration, runGenerationQueue } from './worker';
 
-const ROUTE = 'toolpkg:com.operit.image_workbench:ui:workbench';
+const ROUTE = 'toolpkg:com.animabot.image_workbench:ui:workbench';
 const IMAGE = 'image-workbench';
 
 /** Binds explicit assistant XML to an existing job without starting or waiting for generation. */

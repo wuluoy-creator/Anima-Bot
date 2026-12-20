@@ -3,4 +3,4 @@
 MODDIR=${0%/*}
 umask 077
 mkdir -p /data/adb/animabot/users/0/logs
-"$MODDIR/bin/operit-host-ctl" start >>/data/adb/animabot/users/0/logs/supervisor.log 2>&1
+"$MODDIR/bin/animabot-host-ctl" start >>/data/adb/animabot/users/0/logs/supervisor.log 2>&1

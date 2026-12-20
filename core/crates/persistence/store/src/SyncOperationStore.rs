@@ -1,4 +1,4 @@
-use operit_host_api::AtomicCounter::AtomicU64;
+use animabot_host_api::AtomicCounter::AtomicU64;
 use std::borrow::Cow;
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -8,9 +8,9 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, Weak};
 use std::io::{BufReader, Write};
 use crate::LegacyTransactionImport::{JournalLines, JournalReader, JournalRecord, JOURNAL_READ_BYTES};
 
-use operit_host_api::RuntimeStorageHost;
-use operit_host_api::TimeUtils::tryCurrentTimeMillis;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_PREFERENCES_PAYLOADS_DIR_PATH;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_api::TimeUtils::tryCurrentTimeMillis;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_PREFERENCES_PAYLOADS_DIR_PATH;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
@@ -27,7 +27,7 @@ use crate::RuntimeStorePaths::RuntimeStorePaths;
 #[derive(Debug, Error)]
 pub enum SyncOperationStoreError {
     #[error("host error: {0}")]
-    Host(#[from] operit_host_api::HostError),
+    Host(#[from] animabot_host_api::HostError),
     #[error("journal I/O error: {0}")]
     Io(#[from] std::io::Error),
     #[error("json error: {0}")]
@@ -439,7 +439,7 @@ struct StoredEncryptedSyncPayload {
     envelope: Value,
 }
 
-const ENCRYPTED_SYNC_PAYLOAD_FORMAT: &str = "operit.sync.encrypted_payload";
+const ENCRYPTED_SYNC_PAYLOAD_FORMAT: &str = "animabot.sync.encrypted_payload";
 
 static SYNC_MUTATION_REVISION: AtomicU64 = AtomicU64::new(0);
 static SYNC_MUTATION_LISTENER_ID: AtomicUsize = AtomicUsize::new(1);
@@ -777,7 +777,7 @@ impl SyncOperationStore {
             };
             if let Err(error) = store.publishOutbox(self) {
                 let error = format!("preference outbox path={path}: {error}");
-                operit_util::AppLogger::AppLogger::w("CoreSyncTrace", &error);
+                animabot_util::AppLogger::AppLogger::w("CoreSyncTrace", &error);
                 errors.push(error);
             }
         }
@@ -1846,7 +1846,7 @@ impl SyncOperationStore {
                 // Opening owners against the empty journal rebuilds their normal replay baselines.
                 let clock = self.readJson(&self.clockPath()).unwrap_or_default();
                 journal.reset_failed_import(&clock)?;
-                operit_util::AppLogger::AppLogger::w("TransactionSync", &format!(
+                animabot_util::AppLogger::AppLogger::w("TransactionSync", &format!(
                     "sync_legacy.reset root={} reason={error}; rebuilding baselines from business data",
                     self.rootPath,
                 ));
@@ -1856,13 +1856,13 @@ impl SyncOperationStore {
             journal.retire_nonportable_files()?;
             // Also clean leftovers from earlier migrations, without importing them again.
             if let Err(error) = self.cleanLegacyJournal() {
-                operit_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_legacy.cleanup: {error}"));
+                animabot_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_legacy.cleanup: {error}"));
             }
             #[cfg(feature = "full")]
             if let Err(error) = journal.migrate_file_index(self.storageHost.as_ref()).and_then(|_| {
                 journal.collect_blobs(self.storageHost.as_ref(), &self.rootPath, currentTimeMillis()?, None)
             }) {
-                operit_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_files.upgrade: {error}"));
+                animabot_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_files.upgrade: {error}"));
             }
             *state = Some(journal);
         }
@@ -1907,14 +1907,14 @@ impl SyncOperationStore {
             journal.collect_blobs(self.storageHost.as_ref(), &self.rootPath, now, sql_paths)
         }) {
             *last = 0;
-            operit_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_files.cleanup: {error}"));
+            animabot_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_files.cleanup: {error}"));
         }
         // Only the background scanner may rebuild a legacy chat file, never a sync manifest request.
         if sql_paths.is_none() {
             let chat = self.sharedState.chatMaintenance.try_lock().ok().and_then(|slot| slot.clone());
             if let Some(chat) = chat {
                 if let Err(error) = chat.reclaim() {
-                    operit_util::AppLogger::AppLogger::w("TransactionSync", &format!("chat.reclaim: {error}"));
+                    animabot_util::AppLogger::AppLogger::w("TransactionSync", &format!("chat.reclaim: {error}"));
                 }
             }
         }
@@ -2186,7 +2186,7 @@ impl SyncOperationStore {
             }
             Ok(())
         }))?;
-        operit_util::AppLogger::AppLogger::i("TransactionSync", &format!("sync_file.ignored domain={domain} path={path} reason=excluded"));
+        animabot_util::AppLogger::AppLogger::i("TransactionSync", &format!("sync_file.ignored domain={domain} path={path} reason=excluded"));
         Ok(())
     }
 

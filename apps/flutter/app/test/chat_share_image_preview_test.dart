@@ -5,11 +5,11 @@ import 'package:file_selector_platform_interface/file_selector_platform_interfac
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart'
     show SharePlatform, ShareParams, ShareResult, ShareResultStatus;
-import 'package:operit2/ui/features/chat/components/share/ChatShareImageGenerator.dart';
-import 'package:operit2/ui/features/chat/components/share/ChatShareImagePreviewDialog.dart';
+import 'package:animabot/ui/features/chat/components/share/ChatShareImageGenerator.dart';
+import 'package:animabot/ui/features/chat/components/share/ChatShareImagePreviewDialog.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -68,7 +68,7 @@ void main() {
       expect(selector.calls, 1);
       expect(selector.bytes, png);
       expect(selector.mimeType, 'image/png');
-      expect(selector.name, matches(r'^operit_share_\d+\.png$'));
+      expect(selector.name, matches(r'^animabot_share_\d+\.png$'));
       expect(selector.groups!.single.extensions, <String>['png']);
       expect(selector.groups!.single.mimeTypes, <String>['image/png']);
       expect(selector.groups!.single.uniformTypeIdentifiers, <String>[
@@ -150,7 +150,7 @@ void main() {
     expect(params.files!.single.mimeType, 'image/png');
     expect(
       params.fileNameOverrides!.single,
-      matches(r'^operit_share_\d+\.png$'),
+      matches(r'^animabot_share_\d+\.png$'),
     );
     expect(params.sharePositionOrigin, buttonRect);
     expect(selector.calls, 0);

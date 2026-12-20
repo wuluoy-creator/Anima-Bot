@@ -4,19 +4,19 @@ use std::sync::{Arc, OnceLock, RwLock};
 #[path = "compat/v1/ChatArchive.rs"]
 mod v1_chat_archive;
 
-use operit_host_api::HostEnvironmentDescriptor;
-use operit_model::FunctionType::FunctionType;
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::{SystemToolPromptCategory, ToolParameterSchema, ToolPrompt};
-use operit_plugin_sdk::js_sdk::{results::TtsSpeakResultData, tts::TtsSpeakRequest};
-use operit_providers::chat::config::FunctionalPrompts::FunctionalPrompts;
-use operit_providers::chat::config::SystemToolPrompts as ProviderToolPrompts;
-use operit_providers::chat::llmprovider::AIService::{ensure_response_completed, SendMessageRequest};
-use operit_providers::chat::llmprovider::ThinkingDialect::RequestThinking;
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_providers::runtime_support::ProviderRuntimeContext;
-use operit_tools::runtime_support::{
+use animabot_host_api::HostEnvironmentDescriptor;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::{SystemToolPromptCategory, ToolParameterSchema, ToolPrompt};
+use animabot_plugin_sdk::js_sdk::{results::TtsSpeakResultData, tts::TtsSpeakRequest};
+use animabot_providers::chat::config::FunctionalPrompts::FunctionalPrompts;
+use animabot_providers::chat::config::SystemToolPrompts as ProviderToolPrompts;
+use animabot_providers::chat::llmprovider::AIService::{ensure_response_completed, SendMessageRequest};
+use animabot_providers::chat::llmprovider::ThinkingDialect::RequestThinking;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_providers::runtime_support::ProviderRuntimeContext;
+use animabot_tools::runtime_support::{
     CoreNodeToolRuntime, CoreRouteChangeHandler, CoreRouteResumeContext,
     RuntimeBundledExternalSkillAsset,
     RuntimeChatCallRequest, RuntimeChatSendRequest,
@@ -24,10 +24,10 @@ use operit_tools::runtime_support::{
     ToolRuntimeSupport,
     ToolRuntimeSupportFuture,
 };
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_tools::tools::skill::SkillManager::SkillManager;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::stream::Stream::Stream;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::skill::SkillManager::SkillManager;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::stream::Stream::Stream;
 use tokio::sync::Mutex as AsyncMutex;
 
 use crate::services::core::ChatTurnTransport::{
@@ -49,7 +49,7 @@ pub struct ToolRuntimeSupportService;
 impl ToolRuntimeSupportService {
     /// Creates tool runtime support for one application instance.
     pub fn create(
-        hostManager: operit_host_api::HostManager::HostManager,
+        hostManager: animabot_host_api::HostManager::HostManager,
         chatRuntimeHolder: Arc<AsyncMutex<ChatRuntimeHolder>>,
     ) -> Arc<RuntimeToolSupport> {
         Arc::new(RuntimeToolSupport {
@@ -76,16 +76,16 @@ struct RuntimeToolBindings {
 
 /// Bridges tool-owned interfaces to runtime-owned managers and registries.
 pub struct RuntimeToolSupport {
-    coreLinkCommandHandler: OnceLock<operit_tools::runtime_support::CoreLinkCommandHandler>,
+    coreLinkCommandHandler: OnceLock<animabot_tools::runtime_support::CoreLinkCommandHandler>,
     preparedChatDelivery: crate::services::PreparedChatDeliveryService::PreparedChatDeliveryService,
-    hostManager: operit_host_api::HostManager::HostManager,
+    hostManager: animabot_host_api::HostManager::HostManager,
     chatRuntimeHolder: Arc<AsyncMutex<ChatRuntimeHolder>>,
     chatTurnTransport: SharedChatTurnTransport,
     runtimeBindings: OnceLock<RuntimeToolBindings>,
     chatProcessingState: OnceLock<ChatRuntimeProcessingState>,
-    chatHistoryManager: OnceLock<operit_store::repository::ChatHistoryManager::ChatHistoryManager>,
+    chatHistoryManager: OnceLock<animabot_store::repository::ChatHistoryManager::ChatHistoryManager>,
     coreNodeToolRuntime: RwLock<Option<Arc<dyn CoreNodeToolRuntime>>>,
-    deviceToolRuntime: OnceLock<Arc<dyn operit_tools::tools::DeviceTools::DeviceToolRuntime>>,
+    deviceToolRuntime: OnceLock<Arc<dyn animabot_tools::tools::DeviceTools::DeviceToolRuntime>>,
     coreRouteChangeHandler: RwLock<Option<CoreRouteChangeHandler>>,
 }
 
@@ -98,7 +98,7 @@ impl RuntimeToolSupport {
             .clone()
             .expect("Tool runtime support requires runtime storage");
         crate::data::preferences::TtsConfigManager::TtsConfigManager::newWithStorage(
-            operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+            animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(),
             storage,
         )
     }
@@ -148,7 +148,7 @@ impl RuntimeToolSupport {
             if file.get("uri").and_then(serde_json::Value::as_str) != Some(path) {
                 return Err("Selected resource URI must identify its VFS path".into());
             }
-            let canonical = operit_vfs::VfsPath::canonicalizeVfsPath(path)?;
+            let canonical = animabot_vfs::VfsPath::canonicalizeVfsPath(path)?;
             if canonical != path {
                 return Err("Selected resource requires a canonical VFS path".into());
             }
@@ -175,13 +175,13 @@ impl RuntimeToolSupport {
         let weak = Arc::downgrade(self);
         scheduler.scheduleHostRuntimeAsyncTask("scheduled-chat-messages", Box::new(move || Box::pin(async move {
             if let Err(error) = readiness.wait_until_ready().await {
-                operit_util::AppLogger::AppLogger::e("ScheduledChatMessages", &error);
+                animabot_util::AppLogger::AppLogger::e("ScheduledChatMessages", &error);
                 return;
             }
             loop {
                 let Some(runtime) = weak.upgrade() else { break; };
                 if let Err(error) = runtime.preparedChatDelivery.reconcile(&runtime.hostManager, &runtime.chatRuntimeHolder).await {
-                    operit_util::AppLogger::AppLogger::e("ScheduledChatMessages", &error);
+                    animabot_util::AppLogger::AppLogger::e("ScheduledChatMessages", &error);
                 }
                 drop(runtime);
                 if timer.waitForHostRuntimeDelay(1000).await.is_err() { break; }
@@ -217,7 +217,7 @@ impl RuntimeToolSupport {
     /// Captures the canonical manager shared with this runtime's chat delegates and execution leases.
     pub fn bindChatHistoryManager(
         &self,
-        manager: operit_store::repository::ChatHistoryManager::ChatHistoryManager,
+        manager: animabot_store::repository::ChatHistoryManager::ChatHistoryManager,
     ) -> Result<(), String> {
         self.chatHistoryManager
             .set(manager)
@@ -227,7 +227,7 @@ impl RuntimeToolSupport {
     /// Returns the captured record manager without reacquiring a chat holder or resolving global store roots.
     fn runtimeChatHistoryManager(
         &self,
-    ) -> Result<&operit_store::repository::ChatHistoryManager::ChatHistoryManager, String> {
+    ) -> Result<&animabot_store::repository::ChatHistoryManager::ChatHistoryManager, String> {
         self.chatHistoryManager
             .get()
             .ok_or_else(|| "Tool runtime chat record store is not bound".to_string())
@@ -250,7 +250,7 @@ impl RuntimeToolSupport {
 
 impl ToolRuntimeSupport for RuntimeToolSupport {
     /// Installs the live command handler once when the owning Core is composed.
-    fn bindCoreLinkCommandHandler(&self, handler: operit_tools::runtime_support::CoreLinkCommandHandler) -> Result<(), String> {
+    fn bindCoreLinkCommandHandler(&self, handler: animabot_tools::runtime_support::CoreLinkCommandHandler) -> Result<(), String> {
         self.coreLinkCommandHandler.set(handler).map_err(|_| "Core network command handler is already installed".into())
     }
 
@@ -263,7 +263,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     }
 
     /// Shares the same identity-bound repository used by chat execution.
-    fn chatHistoryManager(&self) -> Result<operit_store::repository::ChatHistoryManager::ChatHistoryManager, String> {
+    fn chatHistoryManager(&self) -> Result<animabot_store::repository::ChatHistoryManager::ChatHistoryManager, String> {
         self.runtimeChatHistoryManager().cloned()
     }
 
@@ -276,15 +276,15 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
             #[serde(rename = "list")]
             List,
             #[serde(rename = "respond", rename_all = "camelCase")]
-            Respond { chat_id: String, request_id: String, result: operit_plugin_sdk::js_sdk::toolpkg::ToolPkgToolPermissionDecision },
+            Respond { chat_id: String, request_id: String, result: animabot_plugin_sdk::js_sdk::toolpkg::ToolPkgToolPermissionDecision },
         }
         match serde_json::from_value(payload).map_err(|error| error.to_string())? {
             Command::List => serde_json::to_value(pendingToolPermissions(&self.hostManager.ownerInteractionScope)).map_err(|error| error.to_string()),
             Command::Respond { chat_id, request_id, result } => {
                 let decision = match result {
-                    operit_plugin_sdk::js_sdk::toolpkg::ToolPkgToolPermissionDecision::Allow => "allow",
-                    operit_plugin_sdk::js_sdk::toolpkg::ToolPkgToolPermissionDecision::Deny => "deny",
-                    operit_plugin_sdk::js_sdk::toolpkg::ToolPkgToolPermissionDecision::AllowSession => "allow_session",
+                    animabot_plugin_sdk::js_sdk::toolpkg::ToolPkgToolPermissionDecision::Allow => "allow",
+                    animabot_plugin_sdk::js_sdk::toolpkg::ToolPkgToolPermissionDecision::Deny => "deny",
+                    animabot_plugin_sdk::js_sdk::toolpkg::ToolPkgToolPermissionDecision::AllowSession => "allow_session",
                 };
                 respondChatToolPermission(&self.hostManager.ownerInteractionScope, chat_id, request_id, decision.into())?;
                 Ok(serde_json::Value::Null)
@@ -298,7 +298,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     }
 
     /// Executes one Compose DSL WebView controller command through the attached UI owner.
-    fn composeWebViewControllerCommand(&self, payload: serde_json::Value) -> operit_tools::runtime_support::ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
+    fn composeWebViewControllerCommand(&self, payload: serde_json::Value) -> animabot_tools::runtime_support::ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
         Box::pin(async move {
             use crate::services::RuntimeHostInteractionService::{
                 requestOwnerComposeWebViewControllerScoped, RuntimeHostInteractionComposeWebViewControllerPayload,
@@ -315,12 +315,12 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     }
 
     /// Opens one Compose DSL file picker through the attached UI owner.
-    fn composeFilePickerCommand(&self, request: operit_host_api::ComposeDslFilePickerRequest) -> operit_tools::runtime_support::ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
+    fn composeFilePickerCommand(&self, request: animabot_host_api::ComposeDslFilePickerRequest) -> animabot_tools::runtime_support::ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
         Box::pin(async move {
             use crate::services::RuntimeHostInteractionService::{
                 requestOwnerComposeFilePickerScoped, RuntimeHostInteractionComposeFilePickerPayload,
             };
-            let directory = request.picker == operit_host_api::ComposeDslFilePickerMode::Directory;
+            let directory = request.picker == animabot_host_api::ComposeDslFilePickerMode::Directory;
             let requestJson = serde_json::to_string(&request)
                 .map_err(|error| format!("Compose DSL file picker request encode failed: {error}"))?;
             let response = requestOwnerComposeFilePickerScoped(&self.hostManager.ownerInteractionScope,
@@ -334,7 +334,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     }
 
     /// Saves a Compose DSL export through the attached UI owner.
-    fn composeFileSaveCommand(&self, request: operit_host_api::ComposeDslFileSaveRequest) -> operit_tools::runtime_support::ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
+    fn composeFileSaveCommand(&self, request: animabot_host_api::ComposeDslFileSaveRequest) -> animabot_tools::runtime_support::ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
         Box::pin(async move {
             use crate::services::RuntimeHostInteractionService::{
                 requestOwnerComposeFileSaveScoped, RuntimeHostInteractionComposeFileSavePayload,
@@ -350,18 +350,18 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         })
     }
 
-    fn bindDeviceToolRuntime(&self, runtime: Arc<dyn operit_tools::tools::DeviceTools::DeviceToolRuntime>) -> Result<(), String> {
+    fn bindDeviceToolRuntime(&self, runtime: Arc<dyn animabot_tools::tools::DeviceTools::DeviceToolRuntime>) -> Result<(), String> {
         self.deviceToolRuntime.set(runtime).map_err(|_| "Device tool routing is already initialized".into())
     }
     fn closeDeviceTransports(&self, owner: &str) {
         if let Some(runtime)=self.deviceToolRuntime.get() {runtime.close_transports(owner);}
     }
 
-    fn executeDeviceTool(&self, request: operit_plugin_sdk::javascript::JsToolCallRequest)
-        -> operit_plugin_sdk::javascript::JsExecutionCompletion<operit_plugin_sdk::javascript::JsToolCallResult> {
+    fn executeDeviceTool(&self, request: animabot_plugin_sdk::javascript::JsToolCallRequest)
+        -> animabot_plugin_sdk::javascript::JsExecutionCompletion<animabot_plugin_sdk::javascript::JsToolCallResult> {
         match self.deviceToolRuntime.get() {
             Some(runtime) => runtime.dispatch(request),
-            None => Box::pin(async { operit_tools::tools::DeviceTools::failure("Device tool routing is not initialized") }),
+            None => Box::pin(async { animabot_tools::tools::DeviceTools::failure("Device tool routing is not initialized") }),
         }
     }
 
@@ -426,7 +426,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     #[allow(non_snake_case)]
     fn listModelSummaries(
         &self,
-    ) -> Result<Vec<operit_plugin_sdk::js_sdk::models::ModelsSummary>, String>
+    ) -> Result<Vec<animabot_plugin_sdk::js_sdk::models::ModelsSummary>, String>
     {
         let manager = self.modelConfigManager();
         let bindings = crate::data::preferences::FunctionalConfigManager::FunctionalConfigManager::forModelConfig(manager.clone())
@@ -434,7 +434,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         let summaries = manager
             .getAllModelSummaries()
             .map_err(|error| error.to_string())?;
-        let mut models: Vec<operit_plugin_sdk::js_sdk::models::ModelsSummary> =
+        let mut models: Vec<animabot_plugin_sdk::js_sdk::models::ModelsSummary> =
             serde_json::from_value(serde_json::to_value(summaries).map_err(|error| error.to_string())?)
                 .map_err(|error| error.to_string())?;
         for model in &mut models {
@@ -446,8 +446,8 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     }
 
     /// Synthesizes speech with the selected provider and waits for its audio.
-    fn synthesizeSpeech(&self, request: operit_plugin_sdk::js_sdk::tts::TtsSynthesizeRequest)
-        -> futures_util::future::BoxFuture<'_, Result<operit_plugin_sdk::js_sdk::results::TtsSynthesizeResultData, String>> {
+    fn synthesizeSpeech(&self, request: animabot_plugin_sdk::js_sdk::tts::TtsSynthesizeRequest)
+        -> futures_util::future::BoxFuture<'_, Result<animabot_plugin_sdk::js_sdk::results::TtsSynthesizeResultData, String>> {
         Box::pin(async move {
             let id = match request.configId {
                 Some(id) => id,
@@ -487,7 +487,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
             let interrupt = request.interrupt.unwrap_or(true);
             let pitch = request.pitch.unwrap_or(1.0);
             let providerType =
-                operit_model::TtsConfig::TtsProviderType::normalize(&config.providerType);
+                animabot_model::TtsConfig::TtsProviderType::normalize(&config.providerType);
             let speed = config.speed;
             let status = TtsPlaybackService::speakConfigured(
                 &self.hostManager,
@@ -517,15 +517,15 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         })
     }
 
-    fn transcribeSpeech(&self, request: operit_plugin_sdk::js_sdk::stt::SttTranscribeRequest)
-        -> futures_util::future::BoxFuture<'_, Result<operit_plugin_sdk::js_sdk::results::SttTranscribeResultData, String>> {
+    fn transcribeSpeech(&self, request: animabot_plugin_sdk::js_sdk::stt::SttTranscribeRequest)
+        -> futures_util::future::BoxFuture<'_, Result<animabot_plugin_sdk::js_sdk::results::SttTranscribeResultData, String>> {
         Box::pin(async move {
             let service = crate::services::SttRecognitionService::SttRecognitionService::getInstance(&self.hostManager);
             let result = match request.configId {
                 Some(id) => service.transcribeWithConfigId(id, request.audio, request.fileName, request.contentType, request.language).await?,
                 None => service.transcribeCurrent(request.audio, request.fileName, request.contentType, request.language).await?,
             };
-            Ok(operit_plugin_sdk::js_sdk::results::SttTranscribeResultData { text: result.text })
+            Ok(animabot_plugin_sdk::js_sdk::results::SttTranscribeResultData { text: result.text })
         })
     }
 
@@ -533,7 +533,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     #[allow(non_snake_case)]
     fn listTtsConfigs(
         &self,
-    ) -> Result<Vec<operit_plugin_sdk::js_sdk::tts::TtsConfig>, String> {
+    ) -> Result<Vec<animabot_plugin_sdk::js_sdk::tts::TtsConfig>, String> {
         let configs = self.ttsConfigManager()
             .getAllTtsConfigs()?;
         serde_json::from_value(serde_json::to_value(configs).map_err(|error| error.to_string())?)
@@ -542,7 +542,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
 
     /// Reads full named appearance records from the canonical ordinary preference ledger.
     #[allow(non_snake_case)]
-    fn listThemeConfigs(&self) -> Result<Vec<operit_plugin_sdk::js_sdk::theme::ThemeConfig>, String> {
+    fn listThemeConfigs(&self) -> Result<Vec<animabot_plugin_sdk::js_sdk::theme::ThemeConfig>, String> {
         let configs = self.runtimeThemeConfigManager()?.list().map_err(|error| error.to_string())?;
         serde_json::from_value(serde_json::to_value(configs).map_err(|error| error.to_string())?)
             .map_err(|error| error.to_string())
@@ -550,7 +550,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
 
     /// Applies only an exact existing named theme using the canonical ordinary appearance transaction.
     #[allow(non_snake_case)]
-    fn applyThemeConfig(&self, id: String) -> Result<operit_plugin_sdk::js_sdk::theme::ThemeConfig, String> {
+    fn applyThemeConfig(&self, id: String) -> Result<animabot_plugin_sdk::js_sdk::theme::ThemeConfig, String> {
         if id.trim().is_empty() || id.trim() != id {
             return Err("Theme configuration ID must be exact nonblank text".to_string());
         }
@@ -582,7 +582,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         Box<
             dyn std::future::Future<
                     Output = Result<
-                        operit_plugin_sdk::js_sdk::catalog::CatalogToolSources,
+                        animabot_plugin_sdk::js_sdk::catalog::CatalogToolSources,
                         String,
                     >,
                 > + Send
@@ -590,7 +590,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         >,
     > {
         Box::pin(async move {
-            use operit_plugin_sdk::js_sdk::catalog::{CatalogToolSource, CatalogToolSources};
+            use animabot_plugin_sdk::js_sdk::catalog::{CatalogToolSource, CatalogToolSources};
             let mut handler = self.runtimeBindings()?.toolHandler.clone();
             let manager =
                 RuntimePackageManager::readySnapshot(handler.getOrCreatePackageManager()).await?;
@@ -828,7 +828,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         Ok(())
     }
 
-    fn chatAgentStatus(&self, chatId: &str) -> Result<operit_plugin_sdk::js_sdk::results::AgentStatusResultData, String> {
+    fn chatAgentStatus(&self, chatId: &str) -> Result<animabot_plugin_sdk::js_sdk::results::AgentStatusResultData, String> {
         self.chatProcessingState.get()
             .ok_or_else(|| "Tool runtime chat processing state is not bound".to_string())?
             .agentStatus(chatId)
@@ -893,16 +893,16 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     }
 
     fn listScheduledChatMessages<'a>(&'a self, owner: &'a str)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>> {
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>> {
         Box::pin(self.preparedChatDelivery.list(&self.hostManager, owner))
     }
-    fn deliverPreparedChatMessage<'a>(&'a self, request: operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>> {
+    fn deliverPreparedChatMessage<'a>(&'a self, request: animabot_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>> {
         Box::pin(crate::services::PreparedChatDeliveryService::PreparedChatDeliveryService::deliver(
             &self.hostManager, &self.chatRuntimeHolder, request))
     }
-    fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: operit_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduleMessageResultData, String>> {
+    fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: animabot_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatScheduleMessageResultData, String>> {
         Box::pin(async move {
             let service = match &request.generation {
                 Some(_) => {
@@ -915,7 +915,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         })
     }
     fn cancelScheduledChatMessage<'a>(&'a self, owner: &'a str, id: String)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatCancelScheduledMessageResultData, String>> {
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatCancelScheduledMessageResultData, String>> {
         Box::pin(self.preparedChatDelivery.cancel(&self.hostManager, owner, id))
     }
 
@@ -923,8 +923,8 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     fn readChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
-    ) -> Result<Option<operit_plugin_sdk::js_sdk::core::JsonObject>, String> {
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+    ) -> Result<Option<animabot_plugin_sdk::js_sdk::core::JsonObject>, String> {
         let target = canonicalExtensionTarget(target)?;
         let value = self
             .runtimeChatHistoryManager()?
@@ -942,9 +942,9 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     fn writeChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
-        value: operit_plugin_sdk::js_sdk::core::JsonObject,
-    ) -> Result<operit_plugin_sdk::js_sdk::core::JsonObject, String> {
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+        value: animabot_plugin_sdk::js_sdk::core::JsonObject,
+    ) -> Result<animabot_plugin_sdk::js_sdk::core::JsonObject, String> {
         let target = canonicalExtensionTarget(target)?;
         let persistedValue = serde_json::Value::Object(
             value
@@ -962,7 +962,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     fn deleteChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
     ) -> Result<bool, String> {
         let target = canonicalExtensionTarget(target)?;
         self.runtimeChatHistoryManager()?
@@ -972,9 +972,9 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
 
     /// Admits exactly one authenticated send and owns its generation, finalized receipt and cleanup.
     fn openPluginChatMessage(
-        &self, owner: &str, request: operit_plugin_sdk::js_sdk::chat::ChatSendRequest, observeParts: bool,
-    ) -> Result<operit_plugin_sdk::js_sdk::JsAsyncIterable<operit_plugin_sdk::js_sdk::chat::ChatSendEvent>, String> {
-        use operit_plugin_sdk::js_sdk::chat::ChatSendRequest;
+        &self, owner: &str, request: animabot_plugin_sdk::js_sdk::chat::ChatSendRequest, observeParts: bool,
+    ) -> Result<animabot_plugin_sdk::js_sdk::JsAsyncIterable<animabot_plugin_sdk::js_sdk::chat::ChatSendEvent>, String> {
+        use animabot_plugin_sdk::js_sdk::chat::ChatSendRequest;
         use crate::services::core::ChatSendStream::ChatSendObservation;
         let chatId = match &request { ChatSendRequest::Submit { chatId, .. } | ChatSendRequest::Continue { chatId, .. } => chatId.clone() };
         let (observation, iterator) = ChatSendObservation::create(chatId);
@@ -985,7 +985,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         let taskOwner = owner.clone();
         let holder = self.chatRuntimeHolder.clone();
         let transport = self.chatTurnTransport.clone();
-        let schedule = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        let schedule = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask("native-chat-send", Box::new(move || Box::pin(async move {
                 // Keep native lease cleanup armed even when finalization returns an actual error.
                 let _executionGuard = admitted.lease.requestGuard();
@@ -1001,7 +1001,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                         Err(error) => format!("{error}; native commit receipt capture failed: {capture}") }), None),
                 };
                 let finalized = finalizeAdmittedChatSend(&taskOwner, holder, transport, &admitted, result, captured).await;
-                if let Err(error) = &finalized { operit_util::AppLogger::AppLogger::e("NativeChatSend", error); }
+                if let Err(error) = &finalized { animabot_util::AppLogger::AppLogger::e("NativeChatSend", error); }
                 observation.finish(finalized);
             })));
         if let Err(error) = schedule {
@@ -1016,8 +1016,8 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     /// Captures exact ownership synchronously so queued cancellation cannot target a later execution.
     fn requestPluginChatCancellation(
         &self, owner: &str, chatId: &str,
-    ) -> Result<operit_plugin_sdk::js_sdk::chat::ChatCancelResult, String> {
-        use operit_plugin_sdk::js_sdk::chat::ChatCancelResult;
+    ) -> Result<animabot_plugin_sdk::js_sdk::chat::ChatCancelResult, String> {
+        use animabot_plugin_sdk::js_sdk::chat::ChatCancelResult;
         let captured = {
             let mut transport = self.chatTurnTransport.lock().map_err(|_| "Native chat transport mutex poisoned".to_string())?;
             match transport.ownedActiveExecution(owner, chatId)? {
@@ -1029,14 +1029,14 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
             return Ok(ChatCancelResult { chatId: chatId.to_string(), cancelRequested: false });
         };
         let holder = self.chatRuntimeHolder.clone();
-        operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask("native-chat-cancel", Box::new(move || Box::pin(async move {
                 let pending = {
                     let mut runtime = holder.lock().await;
                     runtime.getCore(slot).cancelNativeChatExecution(&capturedChatId, &executionId)
                 };
                 if let Err(error) = pending.await {
-                    operit_util::AppLogger::AppLogger::e("NativeChatCancel", &error);
+                    animabot_util::AppLogger::AppLogger::e("NativeChatCancel", &error);
                 }
                 holder.lock().await.observeStats();
             }))).map_err(|error| format!("Native chat cancellation scheduling failed: {error}"))?;
@@ -1047,11 +1047,11 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     #[allow(non_snake_case)]
     fn sendChatMessage<'a>(
         &'a self, mut request: RuntimeChatSendRequest,
-    ) -> ToolRuntimeSupportFuture<'a, Result<operit_plugin_sdk::js_sdk::results::MessageSendResultData, String>> {
+    ) -> ToolRuntimeSupportFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::MessageSendResultData, String>> {
         Box::pin(async move {
             use crate::plugins::toolpkg::ToolPkgChatInputHookBridge::{ToolPkgChatInputHookBridge, CHAT_INPUT_EVENT_SUBMITTED,
                 CHAT_INPUT_SUBMIT_ACTION_BLOCK, CHAT_INPUT_SUBMIT_ACTION_CONSUME, CHAT_INPUT_SUBMIT_ACTION_ALLOW, CHAT_INPUT_SUBMIT_ACTION_REPLACE};
-            use operit_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendResultData};
+            use animabot_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendResultData};
             let slot = runtimeChatSlotToRuntimeSlot(request.slot);
             let (mut context, chatInputHandler) = {
                 let mut holder = self.chatRuntimeHolder.lock().await;
@@ -1077,7 +1077,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                             } else { MessageSendOutcome::Blocked { message: decision.message } };
                             return Ok(MessageSendResultData { chatId: context.chatId, message: request.message,
                                 aiResponse: JsOptional::Null, receivedAt: JsOptional::Null,
-                                sentAt: operit_host_api::TimeUtils::currentTimeMillis(), outcome });
+                                sentAt: animabot_host_api::TimeUtils::currentTimeMillis(), outcome });
                         }
                         CHAT_INPUT_SUBMIT_ACTION_ALLOW | CHAT_INPUT_SUBMIT_ACTION_REPLACE => {
                             if let Some(text) = decision.text { request.message = text; }
@@ -1116,7 +1116,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         request: RuntimeChatCallRequest,
     ) -> ToolRuntimeSupportFuture<'a, Result<String, String>> {
         Box::pin(async move {
-            let chatId = operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext()
+            let chatId = animabot_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext()
                 .and_then(|context| context.callerChatId);
             let modelErrors = self.chatRuntimeHolder.lock().await
                 .getCore(ChatRuntimeSlot::MAIN).messageProcessingDelegate.toastEventFlow.clone();
@@ -1132,7 +1132,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                 let provider = aiService.lock().await;
                 provider.provider_model()
             };
-            let startedAtMs = operit_host_api::TimeUtils::currentTimeMillis();
+            let startedAtMs = animabot_host_api::TimeUtils::currentTimeMillis();
             let stream = request.snapshots.is_some();
             let mut firstOutputAtMs = None::<i64>;
             let mut response = {
@@ -1162,16 +1162,16 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                         message
                     })?
             };
-            let mut state = operit_model::AiResponseStream::AiResponseState::default();
+            let mut state = animabot_model::AiResponseStream::AiResponseState::default();
             let mut eventError = None;
             response.collect(&mut |event| {
-                if event.has_model_output() && firstOutputAtMs.is_none() { firstOutputAtMs = Some(operit_host_api::TimeUtils::currentTimeMillis()); }
+                if event.has_model_output() && firstOutputAtMs.is_none() { firstOutputAtMs = Some(animabot_host_api::TimeUtils::currentTimeMillis()); }
                 if eventError.is_some() { return; }
                 eventError = state.apply(&event).err();
                 if let Some(snapshots) = &request.snapshots {
                     if eventError.is_some() { return; }
                     let text: String = state.parts().iter()
-                        .filter(|part| part.kind == operit_model::MessagePart::MessagePartKind::Markdown)
+                        .filter(|part| part.kind == animabot_model::MessagePart::MessagePartKind::Markdown)
                         .map(|part| part.content.as_str()).collect();
                     if snapshots.borrow().as_ref() != Ok(&text) {
                         let _ = snapshots.send_replace(Ok(text));
@@ -1179,13 +1179,13 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                 }
             }).await;
             if let Some(error) = eventError { return Err(error); }
-            let output = operit_model::MessagePartCodec::MessagePartCodec::assistantMarkup(state.parts());
+            let output = animabot_model::MessagePartCodec::MessagePartCodec::assistantMarkup(state.parts());
             ensure_response_completed(response.as_ref()).map_err(|error| {
                 let message = error.to_string();
                 modelErrors.set_value(Some(message.clone()));
                 message
             })?;
-            let completedAtMs = operit_host_api::TimeUtils::currentTimeMillis();
+            let completedAtMs = animabot_host_api::TimeUtils::currentTimeMillis();
             if request.recordTokenUsage {
                 let (inputTokens, cachedInputTokens, cacheWriteTokens, reasoningTokens, outputTokens, reportedUsage) = {
                     let provider = aiService.lock().await;
@@ -1213,23 +1213,23 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                 let outputDurationMs = firstOutputAtMs
                     .map(|first| (completedAtMs - first).max(0))
                     .unwrap_or(0);
-                let effectivePricing = operit_model::ProviderQuota::resolve_effective_model_pricing_now(
+                let effectivePricing = animabot_model::ProviderQuota::resolve_effective_model_pricing_now(
                     &modelConfig,
                 );
                 let (estimatedCost, currency) = match effectivePricing.as_ref().and_then(|pricing| {
                     reportedUsage.as_ref().and_then(|usage| usage.estimated_cost(pricing))
-                        .map(|cost| (cost, operit_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
+                        .map(|cost| (cost, animabot_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
                 }) {
                     Some(cost) => cost,
                     None => (0.0, String::new()),
                 };
-                operit_store::repository::UsageStatisticsStore::UsageStatisticsStore::new(self.hostManager.runtimeStorageHost.clone().ok_or("Runtime storage is unavailable")?, self.hostManager.runtimeSqliteHost.clone().ok_or("Runtime SQLite is unavailable")?)
+                animabot_store::repository::UsageStatisticsStore::UsageStatisticsStore::new(self.hostManager.runtimeStorageHost.clone().ok_or("Runtime storage is unavailable")?, self.hostManager.runtimeSqliteHost.clone().ok_or("Runtime SQLite is unavailable")?)
                     .recordProviderModelRequestDetailed(
-                        operit_store::repository::UsageStatisticsStore::UsageRequestCapture {
+                        animabot_store::repository::UsageStatisticsStore::UsageRequestCapture {
                             reportedUsage,
                             providerModel,
                             functionType: request.functionType,
-                            source: operit_store::repository::UsageStatisticsStore::UsageRequestSource::CHAT_RESPONSE,
+                            source: animabot_store::repository::UsageStatisticsStore::UsageRequestSource::CHAT_RESPONSE,
                             chatId,
                             inputTokens,
                             outputTokens,
@@ -1239,11 +1239,11 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                             waitDurationMs,
                             outputDurationMs,
                             totalDurationMs,
-                            status: operit_model::ProviderQuota::UsageRequestStatus::COMPLETED,
+                            status: animabot_model::ProviderQuota::UsageRequestStatus::COMPLETED,
                             originNodeId: String::new(),
                             providerId: modelConfig.providerId.clone(),
                             keyId: String::new(),
-                            keyFingerprint: operit_model::ProviderQuota::mask_api_key_fingerprint(
+                            keyFingerprint: animabot_model::ProviderQuota::mask_api_key_fingerprint(
                                 &modelConfig.apiKey,
                             ),
                             estimatedCost,
@@ -1262,10 +1262,10 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
 /// Finalizes only the originating native records and always attempts the canonical lease release.
 async fn finalizeAdmittedChatSend(
     owner: &str, holder: Arc<AsyncMutex<ChatRuntimeHolder>>, transport: SharedChatTurnTransport,
-    admitted: &AdmittedChatTurn, result: Result<operit_plugin_sdk::js_sdk::results::MessageSendResultData, String>,
-    captured: Option<operit_plugin_sdk::js_sdk::results::MessageSendResultData>,
-) -> Result<operit_plugin_sdk::js_sdk::results::MessageSendResultData, String> {
-    use operit_plugin_sdk::js_sdk::results::MessageSendOutcome;
+    admitted: &AdmittedChatTurn, result: Result<animabot_plugin_sdk::js_sdk::results::MessageSendResultData, String>,
+    captured: Option<animabot_plugin_sdk::js_sdk::results::MessageSendResultData>,
+) -> Result<animabot_plugin_sdk::js_sdk::results::MessageSendResultData, String> {
+    use animabot_plugin_sdk::js_sdk::results::MessageSendOutcome;
     let prepared = {
         let mut registry = transport.lock().map_err(|_| "Native chat transport mutex poisoned".to_string())?;
         registry.settle(&admitted.handle.executionId, result.clone(), captured)?;
@@ -1312,11 +1312,11 @@ async fn finalizeAdmittedChatSend(
 /// Executes an admitted native turn through the same real pipeline while keeping hooks and terminal waits outside Holder.
 async fn runAdmittedChatTurn(
     holder: Arc<AsyncMutex<ChatRuntimeHolder>>, admitted: &AdmittedChatTurn,
-) -> Result<operit_plugin_sdk::js_sdk::results::MessageSendResultData, String> {
+) -> Result<animabot_plugin_sdk::js_sdk::results::MessageSendResultData, String> {
     use std::sync::atomic::Ordering;
-    use operit_plugin_sdk::js_sdk::chat::ChatInitialTurn;
-    use operit_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendResultData};
-    use operit_model::ChatTurnOptions::{ChatTurnContinuation, ChatTurnOptions};
+    use animabot_plugin_sdk::js_sdk::chat::ChatInitialTurn;
+    use animabot_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendResultData};
+    use animabot_model::ChatTurnOptions::{ChatTurnContinuation, ChatTurnOptions};
     use crate::plugins::toolpkg::ToolPkgChatInputHookBridge::{
         ToolPkgChatInputHookBridge, CHAT_INPUT_EVENT_SUBMITTED, CHAT_INPUT_SUBMIT_ACTION_ALLOW,
         CHAT_INPUT_SUBMIT_ACTION_REPLACE, CHAT_INPUT_SUBMIT_ACTION_BLOCK, CHAT_INPUT_SUBMIT_ACTION_CONSUME,
@@ -1325,7 +1325,7 @@ async fn runAdmittedChatTurn(
     let chatId = &admitted.handle.chatId;
     let (participantId, message, attachments, replyTimestamp, continuation, hideUserMessage) = match &admitted.work {
         AdmittedChatTurnWork::Submit { input, turn } => {
-            let attachments = input.attachments.iter().map(|attachment| operit_model::AttachmentInfo::AttachmentInfo {
+            let attachments = input.attachments.iter().map(|attachment| animabot_model::AttachmentInfo::AttachmentInfo {
                 vfsPath: attachment.vfsPath.as_value().cloned(),
                 filePath: attachment.filePath.clone(), nodeId: attachment.nodeId.as_value().cloned(), fileName: attachment.fileName.clone(),
                 mimeType: attachment.mimeType.clone(), fileSize: attachment.fileSize, content: attachment.content.clone(),
@@ -1350,7 +1350,7 @@ async fn runAdmittedChatTurn(
                         } else { MessageSendOutcome::Blocked { message: decision.message } };
                         return Ok(MessageSendResultData { chatId: chatId.clone(), message: text,
                             aiResponse: JsOptional::Null, receivedAt: JsOptional::Null,
-                            sentAt: operit_host_api::TimeUtils::currentTimeMillis(), outcome });
+                            sentAt: animabot_host_api::TimeUtils::currentTimeMillis(), outcome });
                     }
                     CHAT_INPUT_SUBMIT_ACTION_ALLOW | CHAT_INPUT_SUBMIT_ACTION_REPLACE => {
                         if let Some(replacement) = decision.text { text = replacement; }
@@ -1412,8 +1412,8 @@ async fn runAdmittedChatTurn(
 }
 
 /// Reports cancellation before execution with only the existing continuation identity, never a manufactured user row.
-fn cancelledBeforeNativeTurn(admitted: &AdmittedChatTurn) -> operit_plugin_sdk::js_sdk::results::MessageSendResultData {
-    use operit_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendResultData, MessageSendStatus};
+fn cancelledBeforeNativeTurn(admitted: &AdmittedChatTurn) -> animabot_plugin_sdk::js_sdk::results::MessageSendResultData {
+    use animabot_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendResultData, MessageSendStatus};
     let (message, outcome) = match &admitted.work {
         AdmittedChatTurnWork::Submit { input, .. } => (input.text.clone(), MessageSendOutcome::NotPersisted { status: MessageSendStatus::Cancelled }),
         AdmittedChatTurnWork::Continue { userMessageTimestamp, .. } => (String::new(), MessageSendOutcome::Committed {
@@ -1421,7 +1421,7 @@ fn cancelledBeforeNativeTurn(admitted: &AdmittedChatTurn) -> operit_plugin_sdk::
         }),
     };
     MessageSendResultData { chatId: admitted.handle.chatId.clone(), message, aiResponse: JsOptional::Null,
-        receivedAt: JsOptional::Null, sentAt: operit_host_api::TimeUtils::currentTimeMillis(), outcome }
+        receivedAt: JsOptional::Null, sentAt: animabot_host_api::TimeUtils::currentTimeMillis(), outcome }
 }
 
 /// Converts provider prompt categories into the shared model shape.
@@ -1489,10 +1489,10 @@ fn runtimeBundledExternalSkillAssets() -> &'static [RuntimeBundledExternalSkillA
 
 /// Converts the validated SDK target explicitly without adding or interpreting an owner namespace.
 fn canonicalExtensionTarget(
-    target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
-) -> Result<operit_model::PluginExtensionTarget::PluginExtensionTarget, String> {
-    use operit_model::PluginExtensionTarget::PluginExtensionTarget;
-    use operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget;
+    target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+) -> Result<animabot_model::PluginExtensionTarget::PluginExtensionTarget, String> {
+    use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
+    use animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget;
     target.validate()?;
     Ok(match target {
         ChatExtensionTarget::Chat { chatId } => PluginExtensionTarget::Chat {

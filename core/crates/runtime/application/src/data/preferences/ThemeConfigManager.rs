@@ -2,14 +2,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_host_api::TimeUtils::tryCurrentTimeMillis;
-use operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
-use operit_util::RuntimeStorageLayout::{RUNTIME_SYNC_DIR_PATH, RUNTIME_THEME_ASSETS_DIR_PATH};
-use operit_store::PreferencesDataStore::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_api::TimeUtils::tryCurrentTimeMillis;
+use animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
+use animabot_util::RuntimeStorageLayout::{RUNTIME_SYNC_DIR_PATH, RUNTIME_THEME_ASSETS_DIR_PATH};
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, Flow, Preferences, PreferencesDataStore, PreferencesDataStoreError,
 };
-use operit_util::OperitPaths;
+use animabot_util::AnimaBotPaths;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use uuid::Uuid;
@@ -83,7 +83,7 @@ impl ThemeConfigManager {
     pub(super) fn collectAssets(&self, released: Option<BTreeSet<String>>) {
         let files = RuntimeFileSyncStore::new(self.storage.clone(), RUNTIME_SYNC_DIR_PATH);
         let cleanup = self.dataStore.try_edit_result(|preferences| {
-            if operit_store::Transaction::preference::has_pending_changes(&self.dataStore)? {
+            if animabot_store::Transaction::preference::has_pending_changes(&self.dataStore)? {
                 return Ok(());
             }
             readState(preferences)?;
@@ -108,7 +108,7 @@ impl ThemeConfigManager {
             Ok::<_, PreferencesDataStoreError>(())
         });
         if let Err(error) = cleanup {
-            operit_util::AppLogger::AppLogger::w("ThemeConfigManager", &format!("Theme asset cleanup failed: {error}"));
+            animabot_util::AppLogger::AppLogger::w("ThemeConfigManager", &format!("Theme asset cleanup failed: {error}"));
         }
     }
 

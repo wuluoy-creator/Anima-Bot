@@ -1,16 +1,16 @@
-use operit_host_native_common::{scheduleNativeServiceTask, NativeTaskHandle as JoinHandle};
+use animabot_host_native_common::{scheduleNativeServiceTask, NativeTaskHandle as JoinHandle};
 use std::collections::HashMap;
 use std::fs::File;
 use std::os::windows::io::{FromRawHandle, OwnedHandle, RawHandle};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use operit_host_native_plugin_sdk_ipc::stream::{
+use animabot_host_native_plugin_sdk_ipc::stream::{
     closePluginSdkIpcStream, sendPluginSdkIpcStream, spawnPluginSdkIpcReadLoop,
     PluginSdkIpcStreamSession,
 };
 
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, PluginSdkIpcEndpoint, PluginSdkIpcHost, PluginSdkIpcSessionCallbacks,
     PluginSdkIpcSessionId,
 };
@@ -30,7 +30,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
 #[path = "plugin_sdk_pipe.rs"]
 mod pipe_io;
-const ACTIVATION_URI: &str = "operit2://plugin-sdk";
+const ACTIVATION_URI: &str = "animabot://plugin-sdk";
 const PIPE_READY_TIMEOUT_MS: u32 = 30_000;
 
 /// Windows named-pipe Plugin SDK IPC carrier.
@@ -57,7 +57,7 @@ fn joinPipeThread(thread: JoinHandle<()>) -> HostResult<()> {
 impl WindowsPluginSdkIpcHost {
     /// Creates a Windows named-pipe Plugin SDK IPC carrier.
     pub fn new() -> Self {
-        Self::withInstance(&std::env::var("OPERIT_PLUGIN_SDK_INSTANCE").unwrap_or_default())
+        Self::withInstance(&std::env::var("ANIMABOT_PLUGIN_SDK_INSTANCE").unwrap_or_default())
     }
 
     /// Gives each application profile its own named-pipe address.
@@ -77,7 +77,7 @@ impl WindowsPluginSdkIpcHost {
     /// Maps the logical endpoint name to the Windows named-pipe path.
     #[allow(non_snake_case)]
     fn pipeName(&self, endpoint: &PluginSdkIpcEndpoint) -> String {
-        let name = operit_host_native_plugin_sdk_ipc::pluginSdkIpcInstanceName(
+        let name = animabot_host_native_plugin_sdk_ipc::pluginSdkIpcInstanceName(
             &endpoint.name,
             &self.instance,
         );
@@ -162,7 +162,7 @@ impl Default for WindowsPluginSdkIpcHost {
 }
 
 impl PluginSdkIpcHost for WindowsPluginSdkIpcHost {
-    /// Starts Operit through the registered operit2 URI protocol and waits for the named pipe.
+    /// Starts Anima-Bot through the registered animabot URI protocol and waits for the named pipe.
     fn activate(&self, endpoint: PluginSdkIpcEndpoint) -> HostResult<()> {
         let pipeName = Self::wide(&self.pipeName(&endpoint));
         if unsafe { WaitNamedPipeW(pipeName.as_ptr(), 0) } != 0 {
@@ -187,7 +187,7 @@ impl PluginSdkIpcHost for WindowsPluginSdkIpcHost {
         };
         if result as isize <= 32 {
             return Err(HostError::new(format!(
-                "ShellExecuteW failed to start Operit for Plugin SDK: {}",
+                "ShellExecuteW failed to start Anima-Bot for Plugin SDK: {}",
                 result as isize
             )));
         }
@@ -200,12 +200,12 @@ impl PluginSdkIpcHost for WindowsPluginSdkIpcHost {
             let error = unsafe { GetLastError() };
             if !matches!(error, 2 | 121 | 231) {
                 return Err(HostError::new(format!(
-                    "Operit Plugin SDK pipe readiness failed: {error}"
+                    "Anima-Bot Plugin SDK pipe readiness failed: {error}"
                 )));
             }
             if std::time::Instant::now() >= deadline {
                 return Err(HostError::new(
-                    "Operit Plugin SDK named pipe did not become ready within 30 seconds",
+                    "Anima-Bot Plugin SDK named pipe did not become ready within 30 seconds",
                 ));
             }
             std::thread::sleep(std::time::Duration::from_millis(20));
@@ -231,7 +231,7 @@ impl PluginSdkIpcHost for WindowsPluginSdkIpcHost {
         let host = self.inner.clone();
         let nextSession = self.nextSession.clone();
         let instance = self.instance.clone();
-        let thread = scheduleNativeServiceTask("operit-plugin-sdk-ipc-listener", move || {
+        let thread = scheduleNativeServiceTask("animabot-plugin-sdk-ipc-listener", move || {
             let wide = WindowsPluginSdkIpcHost::wide(&pipeName);
             while !stop.load(Ordering::SeqCst) {
                 let handle = unsafe {
@@ -255,7 +255,7 @@ impl PluginSdkIpcHost for WindowsPluginSdkIpcHost {
                 };
                 if let Err(error) = pipe_io::accept(&file, &stop) {
                     if !stop.load(Ordering::SeqCst) {
-                        operit_host_api::logHostError(
+                        animabot_host_api::logHostError(
                             "WindowsPluginSdkIpc",
                             &format!("Plugin SDK pipe accept failed: {error}"),
                         );
@@ -271,7 +271,7 @@ impl PluginSdkIpcHost for WindowsPluginSdkIpcHost {
                     nextSession: nextSession.clone(),
                 };
                 if let Err(error) = carrier.attachFile(file, callbacks.clone(), true) {
-                    operit_host_api::logHostError(
+                    animabot_host_api::logHostError(
                         "WindowsPluginSdkIpc",
                         &format!("Plugin SDK pipe accept failed: {error}"),
                     );
@@ -283,7 +283,7 @@ impl PluginSdkIpcHost for WindowsPluginSdkIpcHost {
         Ok(())
     }
 
-    /// Starts Operit and connects to the named-pipe Plugin SDK listener.
+    /// Starts Anima-Bot and connects to the named-pipe Plugin SDK listener.
     fn connect(
         &self,
         endpoint: PluginSdkIpcEndpoint,
@@ -379,7 +379,7 @@ mod tests {
     #[test]
     fn named_pipe_session_closes_reader() {
         let endpoint = PluginSdkIpcEndpoint {
-            name: format!("operit-sdk-test-{}", std::process::id()),
+            name: format!("animabot-sdk-test-{}", std::process::id()),
         };
         let instance = format!("test-{}", std::process::id());
         let server = WindowsPluginSdkIpcHost::withInstance(&instance);

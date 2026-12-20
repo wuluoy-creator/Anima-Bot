@@ -6,19 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/runtime/PeerQrImage.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/PeerQrCodeDialog.dart';
-import 'package:operit2/ui/common/DeviceSpaceDiscoveryPanel.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/runtime/PeerQrImage.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/PeerQrCodeDialog.dart';
+import 'package:animabot/ui/common/DeviceSpaceDiscoveryPanel.dart';
 import 'device_space_actions_test.dart' show DeviceBridge;
 
 const sampleCode =
-    'operit://connect/v2/eyJwIjp7InZlcnNpb24iOjIsIm5vZGVJZCI6ImNvcmUtdGFyZ2V0IiwiZGlzcGxheU5hbWUiOiJNYWMiLCJhZGRyZXNzZXMiOlsiaHR0cDovLzE5Mi4xNjguMS41OjM3MTk1Il19LCJpIjoiMDE5YjdiMTAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicyI6IkJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2MifQ';
-const iceOfferCode = 'operit://ice/v1/offer/test-offer';
-const iceAnswerCode = 'operit://ice/v1/answer/test-answer';
+    'animabot://connect/v2/eyJwIjp7InZlcnNpb24iOjIsIm5vZGVJZCI6ImNvcmUtdGFyZ2V0IiwiZGlzcGxheU5hbWUiOiJNYWMiLCJhZGRyZXNzZXMiOlsiaHR0cDovLzE5Mi4xNjguMS41OjM3MTk1Il19LCJpIjoiMDE5YjdiMTAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicyI6IkJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2MifQ';
+const iceOfferCode = 'animabot://ice/v1/offer/test-offer';
+const iceAnswerCode = 'animabot://ice/v1/answer/test-answer';
 
 class QrBridge extends DeviceBridge {
   bool failCode = false;
@@ -211,7 +211,7 @@ void main() {
     (tester) async {
       final camera = installCamera();
       final bridge = QrBridge()
-        ..code = 'operit://connect/v3/test-invitation'
+        ..code = 'animabot://connect/v3/test-invitation'
         ..version = 3;
       String? result;
       await mount(
@@ -244,7 +244,7 @@ void main() {
     tester,
   ) async {
     final bridge = QrBridge()
-      ..code = 'operit://connect/v3/test-invitation'
+      ..code = 'animabot://connect/v3/test-invitation'
       ..version = 3;
     await mount(tester, bridge, mode: PeerQrMode.show);
     expect(find.text('ABCD-EFGH-JKMN'), findsNothing);

@@ -27,9 +27,9 @@ export interface ModelSiteEntry {
 
 export const MODEL_SITES_ENV_KEY = "sidebar_model_sites.selected_site_id";
 export const MODEL_SITES_LIST_ROUTE =
-  "toolpkg:com.operit.sidebar_model_sites:ui:model_sites_list";
+  "toolpkg:com.animabot.sidebar_model_sites:ui:model_sites_list";
 export const MODEL_SITES_VIEWER_ROUTE =
-  "toolpkg:com.operit.sidebar_model_sites:ui:model_sites_viewer";
+  "toolpkg:com.animabot.sidebar_model_sites:ui:model_sites_viewer";
 
 /** Exposes the entry as plain strings in the current host language. */
 export interface LocalizedSite {

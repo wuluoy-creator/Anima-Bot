@@ -94,7 +94,7 @@ test('an unavailable workspace owner propagates its error without local executio
 });
 
 test('real repository preserves branch comparison when lazily selecting a diff', async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'operit-review-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'animabot-review-'));
   try {
     /** Executes setup commands and fails immediately on any unexpected exit code. */
     async function command(...args) {
@@ -140,7 +140,7 @@ test('real repository preserves branch comparison when lazily selecting a diff',
     assert.equal(renamed.originalPath, 'a file.ts');
   } finally {
     assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
-    assert.ok(path.basename(root).startsWith('operit-review-'));
+    assert.ok(path.basename(root).startsWith('animabot-review-'));
     await rm(root, { recursive: true, force: true });
   }
 });

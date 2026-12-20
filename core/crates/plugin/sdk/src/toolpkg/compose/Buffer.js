@@ -1,5 +1,5 @@
 /// Owns the single indexed binary representation produced during Compose construction.
-var OperitComposeBuffer = function () {
+var AnimaBotComposeBuffer = function () {
   var nextEpoch = 0;
   /// Allocates a transaction arena whose payload is written before ownership is submitted.
   function create() {

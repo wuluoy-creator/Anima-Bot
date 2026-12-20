@@ -1,4 +1,4 @@
-# operit-rslink-codegen
+# animabot-rslink-codegen
 
 Shared code-generation model utilities for Rust-to-Link-to-Rust bridges.
 
@@ -12,4 +12,4 @@ Shared code-generation model utilities for Rust-to-Link-to-Rust bridges.
 
 - Does not scan core-app registered roots.
 - Does not generate Rust, Dart, or other language output.
-- Does not contain runtime Link conversion logic; runtime conversion lives in `operit-rslink-runtime`.
+- Does not contain runtime Link conversion logic; runtime conversion lives in `animabot-rslink-runtime`.

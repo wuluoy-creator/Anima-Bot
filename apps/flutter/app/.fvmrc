@@ -1,5 +1,4 @@
 {
-  "flutter": "3.41.10-ohos-0.0.2-beta.operit.24",
-  "flutterUrl": "https://github.com/AAswordman/flutter-ohos.git",
+  "sdkInputsSha256": "940db9b7bc0950656a4ead6a717dfb2b2175eb067de03bae741ca8eb229e649b",
   "updateVscodeSettings": false
 }

@@ -1,7 +1,7 @@
 //! Framing only. Chat hooks, persistence and generation remain in sendUserMessage.
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTurnFuture;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTurnFuture;
+use animabot_util::stream::ReverseStream::ReverseStream;
 const MAX_TEXT: usize = 16384;
 const CHUNK: usize = 2048;
 

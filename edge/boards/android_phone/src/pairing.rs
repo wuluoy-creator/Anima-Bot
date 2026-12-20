@@ -1,4 +1,4 @@
-use operit_edge_sdk::{
+use animabot_edge_sdk::{
     runtime::{
         NodeServices::{PairedPeer, PeerEndpoint, PeerTransport},
         PeerConnectionCode::{self, ConnectionInvitation},
@@ -14,7 +14,7 @@ pub(super) fn decode_invitation(code: &str, node_id: &str) -> Result<ConnectionI
         matches!(PeerConnectionCode::endpointTransport(address), Ok(PeerTransport::Tcp))
     });
     if invitation.info.addresses.is_empty() {
-        return Err("请在 Operit 设备空间开启 TCP 监听，再生成二维码".into());
+        return Err("请在 Anima-Bot 设备空间开启 TCP 监听，再生成二维码".into());
     }
     Ok(invitation)
 }

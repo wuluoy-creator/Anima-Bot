@@ -1,25 +1,25 @@
-use operit_link::CoreBuffer;
+use animabot_link::CoreBuffer;
 use arc_swap::ArcSwap;
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::TerminalProfiles::{
+use animabot_host_api::TerminalProfiles::{
     TerminalDistribution, TerminalDistributionStorage, TerminalInstallProgressCallback, TerminalProfileSettings,
     TerminalProfileSupport,
 };
-use operit_host_api::{HostRuntimeTaskSchedulerHost, TerminalHost, TerminalSessionListEntry};
-use operit_store::{
+use animabot_host_api::{HostRuntimeTaskSchedulerHost, TerminalHost, TerminalSessionListEntry};
+use animabot_store::{
     CoreNodeIdentityStore::CoreNodeIdentityStore,
     PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow},
     RuntimeStorePaths::RuntimeStorePaths,
 };
 use serde::{Deserialize, Serialize};
 
-use operit_host_api::HostManager::HostManager;
-use operit_util::stream::HotStream::MutableSharedStreamImpl;
-use operit_util::stream::Stream::{CollectFuture, Stream};
-use operit_vfs::VfsPath;
+use animabot_host_api::HostManager::HostManager;
+use animabot_util::stream::HotStream::MutableSharedStreamImpl;
+use animabot_util::stream::Stream::{CollectFuture, Stream};
+use animabot_vfs::VfsPath;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 /// Published terminal session metadata for UI session lists.
@@ -82,7 +82,7 @@ pub struct RuntimeTerminalInstall {
 
 struct TerminalInstallJob {
     host: std::sync::Weak<dyn TerminalHost>,
-    control: operit_host_api::HttpDownloadControl,
+    control: animabot_host_api::HttpDownloadControl,
     snapshot: RuntimeTerminalInstall,
 }
 
@@ -232,7 +232,7 @@ fn start_terminal_pty_output_reader(
 ) {
     taskScheduler
         .scheduleHostRuntimeAsyncTask(
-            "operit-terminal-pty-output",
+            "animabot-terminal-pty-output",
             Box::new(move || {
                 Box::pin(async move {
                     loop {
@@ -265,7 +265,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Lists terminal sessions currently known by the host.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn listTerminalSessions(
         &self,
         targetNodeId: Option<String>,
@@ -285,7 +285,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Returns the host-declared terminal type for manual PTY creation.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn defaultTerminalType(&self, targetNodeId: Option<String>) -> Result<String, String> {
         let _ = targetNodeId;
         self.terminalHost
@@ -296,7 +296,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Returns every terminal type that the active host exposes to users.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn terminalInfo(
         &self,
         targetNodeId: Option<String>,
@@ -379,7 +379,7 @@ impl RuntimeTerminalService {
     fn distributionStorageTask<T: Send + 'static>(
         &self,
         name: &'static str,
-        operation: impl FnOnce(Arc<dyn TerminalHost>) -> operit_host_api::HostResult<T> + Send + 'static,
+        operation: impl FnOnce(Arc<dyn TerminalHost>) -> animabot_host_api::HostResult<T> + Send + 'static,
     ) -> impl Future<Output = Result<T, String>> + 'static {
         let host = self.terminalHost.clone();
         let scheduler = self.context.hostRuntimeTaskSchedulerHost.clone();
@@ -445,7 +445,7 @@ impl RuntimeTerminalService {
             profileId: None,
             error: None,
         };
-        let control = operit_host_api::HttpDownloadControl::new();
+        let control = animabot_host_api::HttpDownloadControl::new();
         {
             let mut jobs = terminal_install_jobs()
                 .lock()
@@ -565,7 +565,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Starts a PTY on the host's blocking pool without holding the Core proxy lock.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn startTerminalPty(
         &self,
         sessionName: String,
@@ -633,7 +633,7 @@ impl RuntimeTerminalService {
                 &terminalType,
                 localWorkingDir,
                 &|path| resolve_terminal_working_dir(&self.context, self.terminalHost.as_ref(), path)
-                    .map_err(operit_host_api::HostError::new),
+                    .map_err(animabot_host_api::HostError::new),
             )
             .map_err(|error| format!(
                 "Cannot resolve terminal working directory for {terminal}/{terminalType} at {workingDir}: {}",
@@ -650,7 +650,7 @@ impl RuntimeTerminalService {
                 cols as u16,
             )
             .map_err(|error| error.message)?;
-        if let Err(error) = operit_host_api::TerminalWorkingDirectory::enterTerminalDirectory(
+        if let Err(error) = animabot_host_api::TerminalWorkingDirectory::enterTerminalDirectory(
             self.terminalHost.as_ref(),
             &sessionId,
             &terminalType,
@@ -666,7 +666,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Returns the shared output stream for a PTY session.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute", stream)]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute", stream)]
     pub fn terminalPtyOutput(
         &self,
         sessionId: String,
@@ -678,7 +678,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Writes binary bytes directly to a PTY session.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn writeTerminalPty(
         &self,
         sessionId: String,
@@ -694,7 +694,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Resizes a PTY session.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn resizeTerminalPty(
         &self,
         sessionId: String,
@@ -710,7 +710,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Polls the exit code for a PTY session.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn pollTerminalPtyExit(
         &self,
         sessionId: String,
@@ -724,7 +724,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Closes a PTY session and removes its output stream.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn closeTerminalPty(
         &self,
         sessionId: String,
@@ -741,7 +741,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Sends text input to a terminal session.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn inputTerminalSession(
         &self,
         sessionId: String,
@@ -757,7 +757,7 @@ impl RuntimeTerminalService {
 
     #[allow(non_snake_case)]
     /// Reads the current screen contents for a terminal session.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn getTerminalSessionScreen(
         &self,
         sessionId: String,
@@ -819,11 +819,11 @@ fn resolve_terminal_working_dir(
     let filesystem = context.vfs()?;
     let path = filesystem.resolveResourcePath(None, workingDir.trim())?;
     if path.rsplit_once('/').is_some_and(|(parent, name)| {
-        parent == "/operitapp/outputs" && !name.is_empty()
+        parent == "/animabot/outputs" && !name.is_empty()
     }) {
         let storage = context.runtimeStorageHost.clone()
             .ok_or("RuntimeStorageHost is required for terminal output directories")?;
-        operit_store::ChatOutputStore::ChatOutputStore::new(storage).prepareDirectory(&path)?;
+        animabot_store::ChatOutputStore::ChatOutputStore::new(storage).prepareDirectory(&path)?;
     }
     filesystem.terminalDirectory(terminalHost, &path)
 }
@@ -862,13 +862,13 @@ mod binary_output_tests {
     /// Verifies the actual stream item serializes as binary rather than an integer array.
     #[test]
     fn pty_stream_replay_keeps_shared_binary_ownership() {
-        let bytes = operit_link::CoreBytes::from(vec![0, 255, 195, 169, 27]);
+        let bytes = animabot_link::CoreBytes::from(vec![0, 255, 195, 169, 27]);
         let stream = MutableSharedStreamImpl::new(2);
         stream.emit(CoreBuffer::from(bytes.clone()));
         let replay = stream.replay_cache();
-        let value = operit_link::toCoreValue(replay[0].clone()).unwrap();
+        let value = animabot_link::toCoreValue(replay[0].clone()).unwrap();
         match value {
-            operit_link::CoreValue::Bytes(decoded) => {
+            animabot_link::CoreValue::Bytes(decoded) => {
                 assert_eq!(decoded.as_ref(), bytes.as_ref());
                 assert_eq!(decoded.as_ptr(), bytes.as_ptr());
             }

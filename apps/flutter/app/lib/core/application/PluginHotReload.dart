@@ -78,7 +78,7 @@ class PluginHotReload {
     if (!kDebugMode || _registered) return;
     _registered = true;
     final uploads = <String, StringBuffer>{};
-    developer.registerExtension('ext.operit.reloadPlugins', (
+    developer.registerExtension('ext.animabot.reloadPlugins', (
       method,
       args,
     ) async {

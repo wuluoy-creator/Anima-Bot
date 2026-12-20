@@ -1,5 +1,5 @@
 //! The equation compares complete states, including future conflict behavior.
-use operit_store::Transaction::{
+use animabot_store::Transaction::{
     migration::{Context, Definition},
     *,
 };
@@ -37,7 +37,7 @@ fn definition(rules: Vec<Rule>) -> Definition {
     Definition::new(move |_, context| {
         for rule in &rules {
             rule.apply(context)
-                .map_err(operit_store::PreferencesDataStore::PreferencesDataStoreError::Message)?;
+                .map_err(animabot_store::PreferencesDataStore::PreferencesDataStoreError::Message)?;
         }
         Ok(())
     })
@@ -380,7 +380,7 @@ fn failed_structural_steps_leave_state_and_transaction_intact() {
 
 #[test]
 fn codecs_convert_repeated_effects_using_their_intermediate_context() {
-    use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
+    use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
     let step = Definition::from_preferences(|_, state| {
         let key = stringPreferencesKey("encoded");
         if let Some(value) = state.get(&key) {
@@ -441,7 +441,7 @@ fn transaction_conversion_must_use_the_same_state_function_as_file_migration() {
 
 #[test]
 fn codecs_preserve_unrelated_nested_versions_and_additions() {
-    use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
+    use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
     let step = Definition::from_preferences(|_, state| {
         let key = stringPreferencesKey("provider");
         if let Some(value) = state.get(&key) {
@@ -497,7 +497,7 @@ fn codecs_preserve_unrelated_nested_versions_and_additions() {
 
 #[test]
 fn default_projection_maps_root_and_field_deletion_to_the_same_versioned_default() {
-    use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
+    use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
     let step = Definition::from_preferences(|_, state| {
         let key = stringPreferencesKey("record");
         let mut value = state.get(&key).cloned().unwrap_or(json!({}));
@@ -542,7 +542,7 @@ fn default_projection_maps_root_and_field_deletion_to_the_same_versioned_default
 
 #[test]
 fn default_records_survive_atomic_namespace_replacement() {
-    use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
+    use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
     let step = Definition::from_preferences(|_, state| {
         let key = stringPreferencesKey("profile_default");
         if !state.contains(&key) {

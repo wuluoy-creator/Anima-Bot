@@ -373,7 +373,7 @@ function normalizeOptionalString(value?: string): string | undefined {
 function buildLargeOutputFilename(prefix: string, extension: string): string {
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     const rand = Math.floor(Math.random() * 1000000);
-    return OPERIT_CLEAN_ON_EXIT_DIR + "/browser_" + prefix + "_" + timestamp + "_" + rand + "." + extension;
+    return ANIMABOT_CLEAN_ON_EXIT_DIR + "/browser_" + prefix + "_" + timestamp + "_" + rand + "." + extension;
 }
 
 function browserResultText(result: BrowserToolResult): string {
@@ -389,7 +389,7 @@ async function maybePersistLargeBrowserResponse(
     if (text.length <= MAX_INLINE_BROWSER_TEXT_CHARS) {
         return result;
     }
-    await Tools.Files.mkdir(OPERIT_CLEAN_ON_EXIT_DIR, true);
+    await Tools.Files.mkdir(ANIMABOT_CLEAN_ON_EXIT_DIR, true);
     const filename = buildLargeOutputFilename(prefix, extension);
     await Tools.Files.write(filename, text, false);
     const normalizedPath = filename.replace(/\\/g, "/");
@@ -536,7 +536,7 @@ async function take_screenshot(params: ScreenshotPayload = {}) {
     }
     const path = normalizeOptionalString(filename) || buildLargeOutputFilename("screenshot", match[1] === "jpeg" ? "jpg" : "png");
     if (!normalizeOptionalString(filename)) {
-        await Tools.Files.mkdir(OPERIT_CLEAN_ON_EXIT_DIR, true);
+        await Tools.Files.mkdir(ANIMABOT_CLEAN_ON_EXIT_DIR, true);
     }
     await Tools.Files.writeBinary(path, match[2]);
     const image = await Tools.Media.registerFromPath({ type: "image", path });

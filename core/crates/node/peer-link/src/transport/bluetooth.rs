@@ -7,7 +7,7 @@ use super::{
 use crate::{PeerConnection, PeerEndpoint, PeerListener, PeerTransport};
 use async_trait::async_trait;
 use base64::{engine::general_purpose::STANDARD, Engine};
-use operit_host_api::{HostManager::HostManager, *};
+use animabot_host_api::{HostManager::HostManager, *};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,

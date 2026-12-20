@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use base64::Engine;
-use operit_util::ChatMarkupRegex::{attr_value, tag_body, tag_ranges, ChatMarkupRegex};
+use animabot_util::ChatMarkupRegex::{attr_value, tag_body, tag_ranges, ChatMarkupRegex};
 
 use super::MessagePart::{MessagePart, MessagePartKind};
 use super::MessagePartData::MessageProviderData;

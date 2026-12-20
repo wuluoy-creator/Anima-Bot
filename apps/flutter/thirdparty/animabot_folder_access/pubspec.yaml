@@ -1,0 +1,26 @@
+name: animabot_folder_access
+description: Unified folder selection with Android SAF and Windows native paths.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  file_selector: ^1.1.0
+  file_selector_platform_interface: ^2.7.0
+
+dependency_overrides:
+  file_selector_platform_interface:
+    path: ../file_selector_platform_interface
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.animabot.folder_access
+        pluginClass: AnimaBotFolderAccessPlugin
+        dartPluginClass: AnimaBotFolderAccessAndroid

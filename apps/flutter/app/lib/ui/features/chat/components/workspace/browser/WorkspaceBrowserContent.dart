@@ -7,10 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../../../core/host/AppToastController.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../../common/layout/ApplicationZoom.dart';
 import '../../../../../common/layout/OverlayGeometry.dart';
-import '../../../../../theme/OperitGlassSurface.dart';
+import '../../../../../theme/AnimaBotGlassSurface.dart';
 import 'WorkspaceBrowserViewStore.dart';
 import 'bookmarks/WorkspaceBrowserBookmarkSheet.dart';
 import 'chrome/WorkspaceBrowserMenuSheet.dart';
@@ -354,9 +354,9 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
                   }
                   return AnimatedBuilder(
                     animation: tab,
-                    builder: (context, child) => OperitGlassSurface(
+                    builder: (context, child) => AnimaBotGlassSurface(
                       color: Theme.of(context).colorScheme.surfaceContainer,
-                      layer: OperitGlassSurfaceLayer.card,
+                      layer: AnimaBotGlassSurfaceLayer.card,
                       transparentAlpha: 1,
                       enableBackdropFilter: false,
                       borderRadius: BorderRadius.circular(8),
@@ -613,11 +613,11 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {},
-                child: OperitGlassSurface(
+                child: AnimaBotGlassSurface(
                   color: Theme.of(
                     context,
                   ).colorScheme.surfaceContainer.withValues(alpha: 0.62),
-                  layer: OperitGlassSurfaceLayer.card,
+                  layer: AnimaBotGlassSurfaceLayer.card,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: Theme.of(

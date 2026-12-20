@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../../core/runtime/RuntimeBootstrapManager.dart';
 import '../../../../../../util/ChatMarkupRegex.dart';
-import '../../../../../theme/OperitTheme.dart';
+import '../../../../../theme/AnimaBotTheme.dart';
 import '../../attachments/ChatMessageImageAttachments.dart';
 import '../bubble/BubbleSurface.dart';
 import '../common/HiddenUserMessagePlaceholder.dart';
@@ -56,7 +56,7 @@ class _UserMessageComposableState extends State<UserMessageComposable> {
       );
     }
     final parseResult = parseMessageContent(widget.message.displayText);
-    final themePreferenceSnapshot = OperitTheme.of(
+    final themePreferenceSnapshot = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot;
     final isProxySender =

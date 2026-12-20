@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/application/AppVisibilityService.dart';
+import 'package:animabot/core/application/AppVisibilityService.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

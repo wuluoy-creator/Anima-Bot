@@ -6,4 +6,4 @@ WebView 的导航和接口注册方法返回 `Promise<void>`，Host 确认后完
 
 `ctx.setEnv()`、`ctx.setEnvs()`、`ctx.navigate()` 和 `ctx.showToast()` 统一声明为 `Promise<void>`。`navigate()` 完成时表示请求已进入当前页面的导航队列。
 
-通过 `operit-plugin-sdk-codegen` 从 Rust SDK 重新生成本目录的声明。
+通过 `animabot-plugin-sdk-codegen` 从 Rust SDK 重新生成本目录的声明。

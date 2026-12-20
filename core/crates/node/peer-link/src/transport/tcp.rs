@@ -2,10 +2,10 @@
 use super::stream::{ByteConnection, FramedPeerConnection};
 use crate::{PeerConnection, PeerEndpoint, PeerListener, PeerTransport};
 use async_trait::async_trait;
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 use std::sync::Arc;
 
-struct TcpBytes(Arc<dyn operit_host_api::Tcp::TcpConnection>);
+struct TcpBytes(Arc<dyn animabot_host_api::Tcp::TcpConnection>);
 #[async_trait]
 impl ByteConnection for TcpBytes {
     fn remoteAddress(&self) -> Option<std::net::SocketAddr> { self.0.remote_address() }
@@ -20,7 +20,7 @@ impl ByteConnection for TcpBytes {
     }
 }
 struct TcpPeerListener {
-    listener: Arc<dyn operit_host_api::Tcp::TcpListener>,
+    listener: Arc<dyn animabot_host_api::Tcp::TcpListener>,
     source: PeerEndpoint,
     maxMessageBytes: usize,
 }

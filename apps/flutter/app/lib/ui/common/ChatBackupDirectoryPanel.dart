@@ -3,7 +3,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/backup/ChatBackupService.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Shares directory selection and status across onboarding and repair.
 class ChatBackupDirectoryPanel extends StatefulWidget {

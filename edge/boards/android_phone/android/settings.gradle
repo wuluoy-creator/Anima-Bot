@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         maven { url 'https://maven.aliyun.com/repository/public' }
     }
 }
-rootProject.name = 'OperitEdgePhone'
+rootProject.name = 'AnimaBotEdgePhone'
 include ':app'

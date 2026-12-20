@@ -4,7 +4,7 @@ use crate::SqliteStore::{
     toSqliteValue, SqliteRow, SqliteRowGet, SqliteStore, SqliteStoreError, SqliteValue,
 };
 
-use operit_model::MessageVariantEntity::MessageVariantEntity;
+use animabot_model::MessageVariantEntity::MessageVariantEntity;
 
 const SELECT_VARIANT_COLUMNS: &str = r#"
     SELECT variantId, chatId, messageTimestamp, variantIndex, roleName,

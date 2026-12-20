@@ -1,7 +1,7 @@
 use std::env;
 use std::path::PathBuf;
 
-use operit_plugin_sdk_codegen::check_tool_registration_contract;
+use animabot_plugin_sdk_codegen::check_tool_registration_contract;
 #[path = "build_support/native_filesystem.rs"]
 mod native_filesystem;
 

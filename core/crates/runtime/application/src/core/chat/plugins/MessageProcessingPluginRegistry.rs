@@ -1,5 +1,5 @@
-use operit_model::PromptTurn::PromptTurn;
-use operit_model::AiResponseStream::SharedAiResponseStream;
+use animabot_model::PromptTurn::PromptTurn;
+use animabot_model::AiResponseStream::SharedAiResponseStream;
 
 pub struct MessageProcessingHookParams {
     pub chat_id: Option<String>,

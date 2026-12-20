@@ -1,6 +1,6 @@
 import 'package:xml/xml.dart' as xml;
 
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 /// Models Core's semantic block classification instead of treating XML as text.
 Future<List<MarkdownStreamEvent>> splitMarkdownEventFixture(

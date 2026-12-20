@@ -28,7 +28,7 @@ function fixture() {
   const pending=[];
   const sandbox=vm.createContext({pending});
   const registry=installScopedHostRuntime(sandbox);
-  sandbox.__operitNativeCallToolStructured=registry.binding((requestId,type,name,parameters)=>{
+  sandbox.__animabotNativeCallToolStructured=registry.binding((requestId,type,name,parameters)=>{
     assert.equal(type,"default"); assert.equal(name,"storage_request");
     pending.push({requestId,request:parameters.request});
   });
@@ -96,8 +96,8 @@ test("record proxies persist only on flush and retain pending edits after a vers
 
 /** Restores the originating execution before the awaiting caller resumes, including errors. */
 test("storage promises restore their owner without publishing callback functions",async()=>{
-  const f=fixture();const promise=f.run("Tools.Storage.request({op:'close',handle:'x'}).catch(error=>({message:error.message,owner:__operitCurrentCallId}))");
-  const globals=Object.keys(f.sandbox);assert.equal(typeof f.pending[0].requestId,"number");f.run("__operitCurrentCallId='unrelated'");f.reply("closed on host",true);const value=await promise;
+  const f=fixture();const promise=f.run("Tools.Storage.request({op:'close',handle:'x'}).catch(error=>({message:error.message,owner:__animabotCurrentCallId}))");
+  const globals=Object.keys(f.sandbox);assert.equal(typeof f.pending[0].requestId,"number");f.run("__animabotCurrentCallId='unrelated'");f.reply("closed on host",true);const value=await promise;
   assert.equal(value.owner,"owner");assert.equal(value.message,"closed on host");assert.deepEqual(Object.keys(f.sandbox),globals);assert.equal(f.sandbox.refs,0);
 });
 
@@ -113,8 +113,8 @@ test("storage open forwards declarative merge metadata without dropping its fiel
 
 /** Observes one exact key through the real facade and releases only its owned handle. */
 test("record watch sends exact collection and key, emits initial absence and cancels pending reads", async () => {
-  const f=fixture();const registry=f.sandbox.__operitHostPromiseRegistry;const waits=[];
-  f.sandbox.__operitNativeWaitPluginStorageRecord=registry.binding((id,handle,collection,key,after)=>waits.push({id,handle,collection,key,after}));
+  const f=fixture();const registry=f.sandbox.__animabotHostPromiseRegistry;const waits=[];
+  f.sandbox.__animabotNativeWaitPluginStorageRecord=registry.binding((id,handle,collection,key,after)=>waits.push({id,handle,collection,key,after}));
   const opening=f.run("Tools.Storage.objects.open({path:'runtime/owned/live.sqlite'}).then(value=>{globalThis.db=value})");
   f.reply({handle:"parent",path:"runtime/owned/live.sqlite"});await opening;
   assert.equal(f.run("typeof db.watch"),"undefined");assert.equal(f.run("typeof db.changes"),"function");
@@ -146,9 +146,9 @@ test("record watch return before next allocates no resources", async()=>{
 
 /** Observes native preference snapshots and cancels the collector's retained handle. */
 test("DataStore flow abort closes its exact retained handle",async()=>{
-  const f=fixture();const registry=f.sandbox.__operitHostPromiseRegistry;const waits=[];const listeners=new Set();
+  const f=fixture();const registry=f.sandbox.__animabotHostPromiseRegistry;const waits=[];const listeners=new Set();
   f.sandbox.signal={aborted:false,addEventListener(name,listener){assert.equal(name,"abort");listeners.add(listener);},removeEventListener(name,listener){listeners.delete(listener);}};
-  f.sandbox.__operitNativeWaitPluginStorageRecord=registry.binding((id,handle,collection,key,after)=>waits.push({id,handle,collection,key,after}));
+  f.sandbox.__animabotNativeWaitPluginStorageRecord=registry.binding((id,handle,collection,key,after)=>waits.push({id,handle,collection,key,after}));
   const opening=f.run("Tools.Storage.dataStore.open({path:'runtime/owned/settings.preferences.json'}).then(value=>{globalThis.db=value})");f.reply({handle:"parent",path:"runtime/owned/settings.preferences.json"});await opening;
   f.run("globalThis.stream=db.dataFlow({signal})");const pending=f.run("stream.next()");
   await new Promise(resolve=>setImmediate(resolve));

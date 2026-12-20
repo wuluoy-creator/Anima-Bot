@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 import 'package:flutter/material.dart';
 
 /// Keeps application typography on the shared three-tier weight scale.
@@ -9,12 +9,12 @@ void main() {
   test('application UI declares raw font weights only in the shared scale', () {
     final rawWeight = RegExp(r'\bFontWeight\.(w[1-9]00|normal|bold|values)\b');
     final violations = <String>[];
-    for (final root in ['lib', '../packages/operit_ui/lib']) {
+    for (final root in ['lib', '../packages/animabot_ui/lib']) {
       for (final file in Directory(
         root,
       ).listSync(recursive: true).whereType<File>()) {
         if (!file.path.endsWith('.dart') ||
-            file.uri.pathSegments.last == 'operit_font_weight.dart') {
+            file.uri.pathSegments.last == 'animabot_font_weight.dart') {
           continue;
         }
         if (rawWeight.hasMatch(file.readAsStringSync())) {
@@ -22,22 +22,22 @@ void main() {
         }
       }
     }
-    expect(violations, isEmpty, reason: 'Use OperitFontWeight constants.');
+    expect(violations, isEmpty, reason: 'Use AnimaBotFontWeight constants.');
   });
 
   test('every inherited text role uses a shared weight', () {
-    final theme = OperitFontWeight.applyTo(
+    final theme = AnimaBotFontWeight.applyTo(
       Typography.material2021().englishLike,
     );
-    expect(theme.bodyMedium!.fontWeight, OperitFontWeight.regular);
-    expect(theme.titleSmall!.fontWeight, OperitFontWeight.medium);
+    expect(theme.bodyMedium!.fontWeight, AnimaBotFontWeight.regular);
+    expect(theme.titleSmall!.fontWeight, AnimaBotFontWeight.medium);
     expect(
-      OperitFontWeight.regular.value,
-      lessThan(OperitFontWeight.medium.value),
+      AnimaBotFontWeight.regular.value,
+      lessThan(AnimaBotFontWeight.medium.value),
     );
     expect(
-      OperitFontWeight.medium.value,
-      lessThan(OperitFontWeight.bold.value),
+      AnimaBotFontWeight.medium.value,
+      lessThan(AnimaBotFontWeight.bold.value),
     );
   });
 }

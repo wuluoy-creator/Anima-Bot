@@ -1,18 +1,18 @@
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('operit/folder_access');
+  const channel = MethodChannel('animabot/folder_access');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  final originalFolderAccess = OperitFolderAccessPlatform.instance;
+  final originalFolderAccess = AnimaBotFolderAccessPlatform.instance;
   final originalFileSelector = FileSelectorPlatform.instance;
 
   tearDown(() {
-    OperitFolderAccessPlatform.instance = originalFolderAccess;
+    AnimaBotFolderAccessPlatform.instance = originalFolderAccess;
     FileSelectorPlatform.instance = originalFileSelector;
     messenger.setMockMethodCallHandler(channel, null);
   });
@@ -32,9 +32,9 @@ void main() {
           'name': 'Project',
         };
       });
-      OperitFolderAccessAndroid.registerWith();
+      AnimaBotFolderAccessAndroid.registerWith();
       expect(
-        (await OperitFolderAccess.pickWorkspaceDirectory(
+        (await AnimaBotFolderAccess.pickWorkspaceDirectory(
           initialDirectory: 'content://provider/tree/initial',
         ))!.root,
         'content://com.termux.documents/tree/opaque%2Fproject',
@@ -92,9 +92,9 @@ void main() {
         'Workspace picker must not be used for storage roots',
       ),
     );
-    OperitFolderAccessAndroid.registerWith();
+    AnimaBotFolderAccessAndroid.registerWith();
     expect(
-      await OperitFolderAccess.pickDirectory(),
+      await AnimaBotFolderAccess.pickDirectory(),
       '/storage/emulated/0/Documents',
     );
     expect(picker.calls, 1);
@@ -102,8 +102,8 @@ void main() {
 
   test('cancelled workspace selection is null rather than a mount', () async {
     messenger.setMockMethodCallHandler(channel, (_) async => null);
-    OperitFolderAccessAndroid.registerWith();
-    expect(await OperitFolderAccess.pickWorkspaceDirectory(), isNull);
+    AnimaBotFolderAccessAndroid.registerWith();
+    expect(await AnimaBotFolderAccess.pickWorkspaceDirectory(), isNull);
   });
 
   test(
@@ -116,9 +116,9 @@ void main() {
           message: 'Access denied',
         ),
       );
-      OperitFolderAccessAndroid.registerWith();
+      AnimaBotFolderAccessAndroid.registerWith();
       await expectLater(
-        OperitFolderAccess.pickWorkspaceDirectory(),
+        AnimaBotFolderAccess.pickWorkspaceDirectory(),
         throwsA(
           isA<PlatformException>().having(
             (e) => e.code,
@@ -133,9 +133,9 @@ void main() {
   test(
     'other platforms retain their own folder authorization implementation',
     () async {
-      OperitFolderAccessPlatform.instance = _OtherPlatform();
+      AnimaBotFolderAccessPlatform.instance = _OtherPlatform();
       expect(
-        (await OperitFolderAccess.pickWorkspaceDirectory(
+        (await AnimaBotFolderAccess.pickWorkspaceDirectory(
           initialDirectory: r'C:\Work',
         ))!.root,
         r'C:\Work/Project',
@@ -158,7 +158,7 @@ class _NativePathPicker extends FileSelectorPlatform {
   }
 }
 
-class _OtherPlatform extends OperitFolderAccessPlatform {
+class _OtherPlatform extends AnimaBotFolderAccessPlatform {
   @override
   Future<String?> pickDirectory({String? initialDirectory}) async =>
       '$initialDirectory/Project';

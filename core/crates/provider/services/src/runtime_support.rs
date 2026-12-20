@@ -9,9 +9,9 @@ use serde_json::Value;
 /// Contains only JSON object properties in provider configuration requests and snapshots.
 pub type JsonObject = serde_json::Map<String, Value>;
 
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::{ModelCapabilities, ProviderProfile, ResolvedModelConfig};
-use operit_model::PromptFunctionType::PromptFunctionType;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::{ModelCapabilities, ProviderProfile, ResolvedModelConfig};
+use animabot_model::PromptFunctionType::PromptFunctionType;
 
 /// Future returned by provider runtime continuation boundaries.
 pub type ProviderRuntimeSupportFuture<'a, T> = Pin<Box<dyn Future<Output = T> + 'a>>;
@@ -27,7 +27,7 @@ pub struct ProviderFunctionModelBinding {
 
 /// Describes a ToolPkg-backed AI provider registration.
 pub type ProviderToolPkgAiProviderRegistration =
-    operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgAiProviderRegistration;
+    animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgAiProviderRegistration;
 
 /// The account facts Core keeps for a signed-in ToolPkg provider profile.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -290,7 +290,7 @@ impl ChatConfigurationResult {
 /// Supplies runtime-owned data and plugin operations to provider code.
 pub trait ProviderRuntimeSupport: Send + Sync {
     /// Persists request accounting through the runtime that owns the request.
-    fn recordProviderModelRequest(&self, _capture: operit_store::repository::UsageStatisticsStore::UsageRequestCapture) -> Result<operit_store::repository::UsageStatisticsStore::UsageRequestRecord, String> {
+    fn recordProviderModelRequest(&self, _capture: animabot_store::repository::UsageStatisticsStore::UsageRequestCapture) -> Result<animabot_store::repository::UsageStatisticsStore::UsageRequestRecord, String> {
         Err("Usage accounting is unavailable in this runtime".into())
     }
 

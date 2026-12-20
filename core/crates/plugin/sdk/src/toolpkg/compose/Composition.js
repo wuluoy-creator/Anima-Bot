@@ -1,5 +1,5 @@
 /// Writes shared layout programs and dynamic instance transactions without building a JS node tree.
-var OperitComposeComposition = function () {
+var AnimaBotComposeComposition = function () {
   var runtimes = new WeakMap();
   /// Compares boundary values that have already been normalized once.
   function equal(left, right) {
@@ -17,14 +17,14 @@ var OperitComposeComposition = function () {
   function evaluate(ctx, site, program, values) {
     var runtime = runtimes.get(ctx);
     if (!runtime) throw new Error('Compose expressions require the original SDK context');
-    return runtime.composition.instance(OperitComposeReactive.scope(ctx, site), program, values);
+    return runtime.composition.instance(AnimaBotComposeReactive.scope(ctx, site), program, values);
   }
   /// Owns source instances and their pending operations, independently of Flutter mount identity.
   function create(runtime) {
     var programs = new Map(), announced = new Set(), pendingPrograms = new Map();
     var live = new Map(), dirty = new Set(), staged = new Set();
     var sequence = 0, revision = 0, epoch = 0;
-    var wire = OperitComposeBuffer.create(), programOffsets = new Map();
+    var wire = AnimaBotComposeBuffer.create(), programOffsets = new Map();
     var stats = { instances: 0, normalizedValues: 0, projections: 0, releasedInstances: 0, commits: 0 };
     /// Installs immutable bytecode once per session and module version.
     function install(program) {
@@ -36,7 +36,7 @@ var OperitComposeComposition = function () {
       stats.normalizedValues += 1;
       if (typeof value === 'function') { var event = runtime.actions.bind(entry, path, value); events.add(event.__actionId); wire.action(event.__actionId); return event; }
       if (value === null || typeof value !== 'object') { wire.scalar(value); return value === undefined ? { __composeUndefined: true } : value; }
-      var reference = OperitComposeNodes.resolve(value);
+      var reference = AnimaBotComposeNodes.resolve(value);
       if (reference) {
         if (reference.entry.owner !== api) throw new Error('Compose node belongs to another context');
         refs.add(reference.entry); wire.reference(reference.entry.id, reference.node);
@@ -121,7 +121,7 @@ var OperitComposeComposition = function () {
         /// Resolves cached direct children even while both sources are detached.
         function (candidate) { if (candidate.id === value.__composeRef[0]) target = candidate; });
         if (!target) target = find(value.__composeRef[0]);
-        return OperitComposeNodes.reference(target, value.__composeRef[1]);
+        return AnimaBotComposeNodes.reference(target, value.__composeRef[1]);
       }
       var result = Array.isArray(value) ? [] : {};
       Object.keys(value).forEach(
@@ -162,8 +162,8 @@ var OperitComposeComposition = function () {
         writeInstance(entry, wire.container(true, null, addresses));
       } else { wire.rewind(checkpoint); }
       entry.refs = entry.patches.size === 0 ? refs : structuralRefs(entry, new Set(Array.from(refs).concat(Array.from(entry.refs))));
-      OperitComposeReactive.created(runtime.ctx);
-      return OperitComposeNodes.reference(entry, program.root);
+      AnimaBotComposeReactive.created(runtime.ctx);
+      return AnimaBotComposeNodes.reference(entry, program.root);
     }
     /// Records an explicit public mutation as an operation against a local instruction.
     function patch(entry, node, field, value) {
@@ -270,7 +270,7 @@ var OperitComposeComposition = function () {
     }
     /// Flushes ordered source changes; the host owns all mounted occurrence state.
     function finish(root, skipUnchanged) {
-      var reference = OperitComposeNodes.resolve(root);
+      var reference = AnimaBotComposeNodes.resolve(root);
       if (!reference || reference.entry.owner !== api) throw new Error('compose render must return a node');
       epoch += 1;
       mark(reference.entry);
@@ -299,7 +299,7 @@ var OperitComposeComposition = function () {
       var reset = revision === 0;
       revision += 1;
       var transaction = wire.container(true, null, [wire.scalar(reset), wire.scalar(revision), wire.string(reference.entry.id), wire.scalar(reference.node), wire.container(true, null, definitions), wire.container(true, null, instances), wire.write(removed)]);
-      var storage = wire; wire = OperitComposeBuffer.create();
+      var storage = wire; wire = AnimaBotComposeBuffer.create();
       return { revision: revision,
         /// Seals the already indexed update and transfers it through the sole response contract.
         seal: function (phase, actionResult, navigation) { return storage.seal(phase, transaction, actionResult, navigation); } };
@@ -307,7 +307,7 @@ var OperitComposeComposition = function () {
     }
     /// Reads a root lifecycle event without projecting a public node or its descendants.
     function lifecycle(root, name) {
-      var ref = OperitComposeNodes.resolve(root);
+      var ref = AnimaBotComposeNodes.resolve(root);
       var patch = ref.entry.patches.get(ref.node);
       var props = patch && patch.props ? patch.props : operand(ref.entry, ref.entry.program.nodes[ref.node].props);
       return props && props[name];
@@ -318,7 +318,7 @@ var OperitComposeComposition = function () {
       /// Carries callback ownership into an explicit public proxy.
       alias: runtime.actions.alias,
       /// Seals a response with no layout update using the same binary contract.
-      response: function (phase, actionResult, navigation) { var storage = wire; wire = OperitComposeBuffer.create(); return storage.seal(phase, 0, actionResult, navigation); },
+      response: function (phase, actionResult, navigation) { var storage = wire; wire = AnimaBotComposeBuffer.create(); return storage.seal(phase, 0, actionResult, navigation); },
       /// Reports work in terms of instances and dynamic values, never internal layout nodes.
       metrics: function () { return Object.assign({}, stats); } };
     runtimes.set(runtime.ctx, runtime);

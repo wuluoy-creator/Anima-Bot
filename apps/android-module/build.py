@@ -22,11 +22,11 @@ APP_ROOT = Path(__file__).resolve().parent
 PACKAGE = APP_ROOT / "package"
 DEFAULT_OUTPUT = APP_ROOT / "build/module-arm64-v8a"
 SYSTEM_APP = "system/app/AnimaBot"
-APK_ENTRY = "payload/operit-android.apk"
+APK_ENTRY = "payload/animabot-android.apk"
 ROOTFS_ENTRY = "assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin"
 APP_MARKER = {"runtime": "external", "protocol": 1, "app": "android-module", "bootstrap": "app_process",
               "applicationId": "com.animabot.module"}
-APP_JNI = b"Java_app_operit_ModuleMain_runRuntime\0"
+APP_JNI = b"Java_com_animabot_ModuleMain_runRuntime\0"
 
 
 def parse_args() -> argparse.Namespace:
@@ -58,7 +58,7 @@ def build_apk(build_name: str | None = None, build_number: str | None = None,
     generate_dart_proxy_artifacts()
     flutter_pub_get(enforce_lockfile=enforce_lockfile)
     command = [flutter, "build", "apk", "--release", "--split-per-abi",
-               "--target-platform", "android-arm64", "--android-project-arg=operitRuntime=module"]
+               "--target-platform", "android-arm64", "--android-project-arg=animabotRuntime=module"]
     if build_name:
         command.extend(["--build-name", build_name])
     if build_number:
@@ -97,15 +97,15 @@ def assemble(apk: Path, output: Path, *, release_version: str | None = None,
         names = application.namelist()
         if len(names) != len(set(names)):
             raise ValueError("APK contains duplicate ZIP entries")
-        marker = "assets/operit-android-module.json"
+        marker = "assets/animabot-android-module.json"
         if marker not in names or json.loads(application.read(marker)) != APP_MARKER:
-            raise ValueError("APK is not the shared Android module build for com.animabot.module; rebuild with operitRuntime=module")
+            raise ValueError("APK is not the shared Android module build for com.animabot.module; rebuild with animabotRuntime=module")
         dex_entries = [name for name in names if re.fullmatch(r"classes(?:\d+)?\.dex", name)]
-        if not any(b"Lapp/operit/ModuleMain;" in application.read(name) for name in dex_entries):
+        if not any(b"Lcom/animabot/ModuleMain;" in application.read(name) for name in dex_entries):
             raise ValueError("APK is missing the module app_process entry point")
         native_names = sorted(name for name in names if name.startswith("lib/arm64-v8a/") and name.endswith(".so"))
-        required = {"libbash.so", "liboperit_busybox.so", "liboperit_proot.so", "liboperit_loader.so",
-                    "liboperit_local_llm.so", "liboperit_flutter_bridge.so", "libflutter.so", "libapp.so"}
+        required = {"libbash.so", "libanimabot_busybox.so", "libanimabot_proot.so", "libanimabot_loader.so",
+                    "libanimabot_local_llm.so", "libanimabot_flutter_bridge.so", "libflutter.so", "libapp.so"}
         present = {Path(name).name for name in native_names}
         if not required <= present:
             raise ValueError(f"APK is missing module runtime libraries: {sorted(required - present)}")
@@ -115,7 +115,7 @@ def assemble(apk: Path, output: Path, *, release_version: str | None = None,
                 raise ValueError(f"Invalid module library path: {name}")
             data = application.read(name)
             elf_arm64(data, name)
-            if library == "liboperit_flutter_bridge.so" and APP_JNI not in data:
+            if library == "libanimabot_flutter_bridge.so" and APP_JNI not in data:
                 raise ValueError("APK JNI library has no module entry point; rebuild the shared bridge")
             installed[f"{SYSTEM_APP}/lib/arm64/{library}"] = hashlib.sha256(data).hexdigest()
         rootfs = application.read(ROOTFS_ENTRY)
@@ -133,16 +133,16 @@ def assemble(apk: Path, output: Path, *, release_version: str | None = None,
     entries["payload/installed.sha256"] = (checksum_lines(installed), False)
     for path in sorted(PACKAGE.iterdir()):
         if path.is_file():
-            name = "bin/operit-host-ctl" if path.name == "operit-host-ctl" else path.name
+            name = "bin/animabot-host-ctl" if path.name == "animabot-host-ctl" else path.name
             data = path.read_bytes().replace(b"\r\n", b"\n")
             if name == "module.prop" and release_version is not None:
                 properties = dict(line.split("=", 1) for line in data.decode().splitlines() if "=" in line)
                 properties.update(version=release_version, versionCode=build_number, name="Anima-Bot Android Module")
                 data = "".join(f"{key}={value}\n" for key, value in properties.items()).encode()
-            entries[name] = (data, path.suffix == ".sh" or path.name == "operit-host-ctl")
+            entries[name] = (data, path.suffix == ".sh" or path.name == "animabot-host-ctl")
     manifest = {"format": 3, "app": "android-module", "moduleProtocol": 1, "abi": "arm64-v8a",
                 "bootstrap": "app_process", "uiDeployment": "system-app", "systemApk": "/" + SYSTEM_APP + "/AnimaBot.apk",
-                "requiresMountProvider": True, "requiresReboot": True, "sharedCoreLibrary": "liboperit_flutter_bridge.so",
+                "requiresMountProvider": True, "requiresReboot": True, "sharedCoreLibrary": "libanimabot_flutter_bridge.so",
                 "archiveFiles": {name: hashlib.sha256(data).hexdigest() for name, (data, _) in entries.items()},
                 "installedFiles": installed}
     entries["deployment-manifest.json"] = ((json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode(), False)

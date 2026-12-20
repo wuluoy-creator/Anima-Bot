@@ -1,18 +1,18 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use operit_host_contract::{FileEntry, RuntimeStorageHost};
-use operit_host_contract::FileSystemResource::FileSystemResource;
-use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+use animabot_host_contract::{FileEntry, RuntimeStorageHost};
+use animabot_host_contract::FileSystemResource::FileSystemResource;
+use animabot_host_contract::HostFileSystemRoots::HostFileSystemRoots;
 use super::MountRegistry::{mountRelativePath, MountRegistry};
-use operit_host_contract::RuntimeStorageLayout::{
+use animabot_host_contract::RuntimeStorageLayout::{
     EXTENSIONS_PLUGIN_CONFIGS_DIR_PATH, EXTENSIONS_PLUGIN_DATA_DIR_PATH,
     RUNTIME_ROOT_PATH_PREFIX, WORKSPACE_DIR_PATH,
 };
 
 const ROOT_APP: &str = "app";
 const ROOT_MNT: &str = "mnt";
-const ROOT_OPERITAPP: &str = "operitapp";
+const ROOT_ANIMABOT: &str = "animabot";
 const ROOT_VIRTUAL: &str = "virtual";
 const ROOT_SDCARD: &str = "sdcard";
 const ROOT_DATA: &str = "data";
@@ -25,7 +25,7 @@ struct VfsRoot {
 
 const VFS_ROOTS: &[VfsRoot] = &[
     VfsRoot { name: ROOT_APP, hidden: true },
-    VfsRoot { name: ROOT_OPERITAPP, hidden: false },
+    VfsRoot { name: ROOT_ANIMABOT, hidden: false },
     VfsRoot { name: ROOT_MNT, hidden: true },
     VfsRoot { name: ROOT_VIRTUAL, hidden: false },
     VfsRoot { name: ROOT_SDCARD, hidden: true },
@@ -52,7 +52,7 @@ pub struct ResolvedVfsPath {
 
 impl ResolvedVfsPath {
     /// Lets the selected terminal host mount resource-backed directories into its filesystem.
-    pub fn terminalDirectory(&self, host: &dyn operit_host_contract::TerminalHost) -> Result<String, String> {
+    pub fn terminalDirectory(&self, host: &dyn animabot_host_contract::TerminalHost) -> Result<String, String> {
         host.mountWorkingDirectory(&self.vfsPath, &self.physicalPath)
             .map_err(|error| format!("{}: {}", self.vfsPath, error.message))
     }
@@ -140,7 +140,7 @@ impl PathMapper {
     /// Returns the VFS root containing all runtime workspaces.
     #[allow(non_snake_case)]
     pub fn workspaceCollectionPath() -> &'static str {
-        operit_host_contract::RuntimeStorageLayout::VFS_WORKSPACE_ROOT
+        animabot_host_contract::RuntimeStorageLayout::VFS_WORKSPACE_ROOT
     }
 
     /// Builds a VFS path for a workspace id under the workspace collection root.
@@ -165,7 +165,7 @@ impl PathMapper {
     pub fn runtimeDataPath(storagePath: &str) -> Result<String, String> {
         let relative = storagePath.strip_prefix(RUNTIME_ROOT_PATH_PREFIX)
             .ok_or("Runtime storage paths must belong to runtime/")?;
-        Self::joinVfsPath(operit_host_contract::RuntimeStorageLayout::VFS_RUNTIME_ROOT, relative)
+        Self::joinVfsPath(animabot_host_contract::RuntimeStorageLayout::VFS_RUNTIME_ROOT, relative)
     }
 
     /// Converts legacy shared-storage aliases into identity-owned plugin storage paths.
@@ -178,9 +178,9 @@ impl PathMapper {
             _ => return Ok(normalized),
         };
         let (storageRoot, relative) = match rest {
-            ["Download", "Operit", "plugins", relative @ ..] =>
+            ["Download", "Anima-Bot", "plugins", relative @ ..] =>
                 (EXTENSIONS_PLUGIN_CONFIGS_DIR_PATH, relative),
-            ["Download", "Operit", relative @ ..] =>
+            ["Download", "Anima-Bot", relative @ ..] =>
                 (EXTENSIONS_PLUGIN_DATA_DIR_PATH, relative),
             relative => (EXTENSIONS_PLUGIN_DATA_DIR_PATH, relative),
         };
@@ -256,7 +256,7 @@ impl PathMapper {
         if path.starts_with('/') {
             let normalized = normalizeAbsoluteVfsPath(&path)?;
             match normalized.split('/').nth(1) {
-                Some(ROOT_OPERITAPP | ROOT_APP | ROOT_VIRTUAL | ROOT_MNT) => Self::canonicalizeVfsPath(&normalized),
+                Some(ROOT_ANIMABOT | ROOT_APP | ROOT_VIRTUAL | ROOT_MNT) => Self::canonicalizeVfsPath(&normalized),
                 _ => normalizeAbsoluteHostPath(&normalized, hostRoots),
             }
         } else if let Some(path) = normalizeWindowsHostWorkspacePath(&path)? {
@@ -355,7 +355,7 @@ impl PathMapper {
         }
         let inside = rootSegments.iter().zip(&fullSegments).enumerate().all(|(index, (root, path))| {
             match (index, *root, *path) {
-                (0, ROOT_APP | ROOT_OPERITAPP, ROOT_APP | ROOT_OPERITAPP)
+                (0, ROOT_APP | ROOT_ANIMABOT, ROOT_APP | ROOT_ANIMABOT)
                 | (0, ROOT_MNT | ROOT_VIRTUAL, ROOT_MNT | ROOT_VIRTUAL) => true,
                 _ => root == path,
             }
@@ -382,7 +382,7 @@ impl PathMapper {
         let pathSegments = pathSegments(&path);
         let shared = baseSegments.iter().zip(&pathSegments).enumerate().take_while(|(index, (left, right))| {
             match (*index, **left, **right) {
-                (0, ROOT_APP | ROOT_OPERITAPP, ROOT_APP | ROOT_OPERITAPP)
+                (0, ROOT_APP | ROOT_ANIMABOT, ROOT_APP | ROOT_ANIMABOT)
                 | (0, ROOT_MNT | ROOT_VIRTUAL, ROOT_MNT | ROOT_VIRTUAL) => true,
                 _ => left == right,
             }
@@ -410,8 +410,8 @@ impl PathMapper {
                     .map(|root| directoryEntry(root.name))
                     .collect())
             }
-            [ROOT_APP | ROOT_OPERITAPP] => Some(vec![directoryEntry(APP_DATA), directoryEntry(APP_WORKSPACES), directoryEntry(APP_OUTPUTS)]),
-            [ROOT_APP | ROOT_OPERITAPP, APP_DATA, "data"] => Some(vec![directoryEntry("local_workspaces")]),
+            [ROOT_APP | ROOT_ANIMABOT] => Some(vec![directoryEntry(APP_DATA), directoryEntry(APP_WORKSPACES), directoryEntry(APP_OUTPUTS)]),
+            [ROOT_APP | ROOT_ANIMABOT, APP_DATA, "data"] => Some(vec![directoryEntry("local_workspaces")]),
             [ROOT_MNT | ROOT_VIRTUAL] => { let entries = mntMountEntries(self.hostRoots); if entries.is_empty() { None } else { Some(entries) } }
             [ROOT_MNT | ROOT_VIRTUAL, MNT_ANDROID] if self.hostRoots.androidPathExists("/") => {
                 let mut entries = vec![directoryEntry(MNT_ANDROID_ROOT)];
@@ -458,23 +458,23 @@ impl PathMapper {
         }
         match segments.as_slice() {
             [] => Err("VFS root is a virtual directory".to_string()),
-            [ROOT_APP | ROOT_OPERITAPP] | [ROOT_MNT | ROOT_VIRTUAL] => Err(format!("{normalizedPath} is a virtual directory")),
-            [root @ (ROOT_APP | ROOT_OPERITAPP), APP_DATA, "data", "local_workspaces", rest @ ..] => {
+            [ROOT_APP | ROOT_ANIMABOT] | [ROOT_MNT | ROOT_VIRTUAL] => Err(format!("{normalizedPath} is a virtual directory")),
+            [root @ (ROOT_APP | ROOT_ANIMABOT), APP_DATA, "data", "local_workspaces", rest @ ..] => {
                 let base = self.localWorkspaceRoot.as_ref().map_err(Clone::clone)?;
                 Ok(ResolvedVfsPath {
                     vfsPath: joinNormalizedSegments(&[root, APP_DATA, "data", "local_workspaces"], rest),
                     physicalPath: physicalPathString(joinPhysical(base, rest)),
                 })
             }
-            [root @ (ROOT_APP | ROOT_OPERITAPP), APP_DATA, rest @ ..] => Ok(ResolvedVfsPath {
+            [root @ (ROOT_APP | ROOT_ANIMABOT), APP_DATA, rest @ ..] => Ok(ResolvedVfsPath {
                 vfsPath: joinNormalizedSegments(&[root, APP_DATA], rest),
                 physicalPath: physicalPathString(joinPhysical(&self.runtimeStoreRoot, rest)),
             }),
-            [root @ (ROOT_APP | ROOT_OPERITAPP), APP_OUTPUTS, rest @ ..] => Ok(ResolvedVfsPath {
+            [root @ (ROOT_APP | ROOT_ANIMABOT), APP_OUTPUTS, rest @ ..] => Ok(ResolvedVfsPath {
                 vfsPath: joinNormalizedSegments(&[root, APP_OUTPUTS], rest),
                 physicalPath: physicalPathString(joinPhysical(&self.runtimeStoreRoot.join("data/chat_outputs"), rest)),
             }),
-            [root @ (ROOT_APP | ROOT_OPERITAPP), APP_WORKSPACES, rest @ ..] => Ok(ResolvedVfsPath {
+            [root @ (ROOT_APP | ROOT_ANIMABOT), APP_WORKSPACES, rest @ ..] => Ok(ResolvedVfsPath {
                 vfsPath: joinNormalizedSegments(&[root, APP_WORKSPACES], rest),
                 physicalPath: physicalPathString(joinPhysical(&self.workspaceCollectionRoot, rest)),
             }),
@@ -525,7 +525,7 @@ impl PathMapper {
             _ => {
                 let entries = self.virtualDirectoryEntries("/")?.unwrap_or_default();
                 let roots = entries.iter().map(|entry| format!("/{}", entry.name)).collect::<Vec<_>>().join(", ");
-                Err(format!("Unknown VFS root: {normalizedPath}. Available roots: {roots}. List these directories to discover valid paths; /operitapp contains data, workspaces and outputs."))
+                Err(format!("Unknown VFS root: {normalizedPath}. Available roots: {roots}. List these directories to discover valid paths; /animabot contains data, workspaces and outputs."))
             },
         }
     }
@@ -649,7 +649,7 @@ fn pathSegments(path: &str) -> Vec<&str> {
 fn normalizeWorkspaceBindingVfsPath(path: &str, hostRoots: HostFileSystemRoots) -> Result<Option<String>, String> {
     let segments = pathSegments(path);
     match segments.as_slice() {
-        [root @ (ROOT_APP | ROOT_OPERITAPP), APP_WORKSPACES, workspaceId, rest @ ..] => Ok(Some(joinNormalizedSegments(
+        [root @ (ROOT_APP | ROOT_ANIMABOT), APP_WORKSPACES, workspaceId, rest @ ..] => Ok(Some(joinNormalizedSegments(
             &[root, APP_WORKSPACES, workspaceId],
             rest,
         ))),
@@ -677,8 +677,8 @@ fn normalizeWorkspaceBindingVfsPath(path: &str, hostRoots: HostFileSystemRoots) 
         [root @ (ROOT_MNT | ROOT_VIRTUAL), platform, kind, id, rest @ ..] => Ok(Some(joinNormalizedSegments(
             &[root, platform, kind, id], rest,
         ))),
-        [ROOT_APP | ROOT_OPERITAPP, ..] | [ROOT_MNT | ROOT_VIRTUAL, ..] => Err(format!(
-            "Workspace binding must use /operitapp/workspaces/<id> or a mounted VFS path: {path}"
+        [ROOT_APP | ROOT_ANIMABOT, ..] | [ROOT_MNT | ROOT_VIRTUAL, ..] => Err(format!(
+            "Workspace binding must use /animabot/workspaces/<id> or a mounted VFS path: {path}"
         )),
         _ => Ok(None),
     }
@@ -717,8 +717,8 @@ fn normalizeAbsoluteHostPath(path: &str, hostRoots: HostFileSystemRoots) -> Resu
     match segments.as_slice() {
         [] => Err("Workspace binding cannot use VFS root".to_string()),
         ["workspace", ..] => Err("Workspace binding cannot use /workspace".to_string()),
-        [ROOT_APP | ROOT_OPERITAPP, ..] | [ROOT_MNT | ROOT_VIRTUAL, ..] => Err(format!(
-            "Workspace binding must use /operitapp/workspaces/<id> or a mounted VFS path: {path}"
+        [ROOT_APP | ROOT_ANIMABOT, ..] | [ROOT_MNT | ROOT_VIRTUAL, ..] => Err(format!(
+            "Workspace binding must use /animabot/workspaces/<id> or a mounted VFS path: {path}"
         )),
         _ => {
             let (mount, consumed) = hostRoots.nativePosixMount(&segments)?;
@@ -844,7 +844,7 @@ mod tests {
             ("./src/中文 file.rs", "/app/workspaces/chat-a/src/中文 file.rs"),
             ("src/file", "/app/workspaces/chat-a/src/file"),
             ("/app/data/a", "/app/data/a"),
-            ("/operitapp/data/a", "/operitapp/data/a"),
+            ("/animabot/data/a", "/animabot/data/a"),
         ] {
             assert_eq!(PathMapper::resolveFileToolPath(base, path).unwrap(), expected);
         }
@@ -857,12 +857,12 @@ mod tests {
     #[test]
     fn attachment_relative_paths_round_trip_across_managed_directories_and_aliases() {
         for (base, target, expected) in [
-            ("/operitapp/workspaces/project", "/operitapp/workspaces/project/.operit/attachments/id/中文 & file.pdf", ".operit/attachments/id/中文 & file.pdf"),
-            ("/operitapp/outputs/family", "/operitapp/outputs/family/.operit/attachments/id/file.pdf", ".operit/attachments/id/file.pdf"),
-            ("/operitapp/workspaces/project", "/operitapp/outputs/family/file.pdf", "../../outputs/family/file.pdf"),
-            ("/app/workspaces/project", "/operitapp/workspaces/project/file.pdf", "file.pdf"),
+            ("/animabot/workspaces/project", "/animabot/workspaces/project/.animabot/attachments/id/中文 & file.pdf", ".animabot/attachments/id/中文 & file.pdf"),
+            ("/animabot/outputs/family", "/animabot/outputs/family/.animabot/attachments/id/file.pdf", ".animabot/attachments/id/file.pdf"),
+            ("/animabot/workspaces/project", "/animabot/outputs/family/file.pdf", "../../outputs/family/file.pdf"),
+            ("/app/workspaces/project", "/animabot/workspaces/project/file.pdf", "file.pdf"),
             ("/mnt/local/project", "/virtual/local/project/file.pdf", "file.pdf"),
-            ("/operitapp/workspaces/project", "/operitapp/workspaces/project", "."),
+            ("/animabot/workspaces/project", "/animabot/workspaces/project", "."),
         ] {
             let relative = PathMapper::relativeFileToolPath(base, target).unwrap();
             assert_eq!(relative, expected);
@@ -874,10 +874,10 @@ mod tests {
     /// Resolves relative, mounted and native resource paths at one runtime boundary.
     #[test]
     fn workspace_resource_locators_keep_absolute_and_relative_ownership() {
-        let base = "/operitapp/workspaces/chat-a";
+        let base = "/animabot/workspaces/chat-a";
         assert_eq!(
             PathMapper::resolveWorkspaceResourcePath(base, "src/a file.ts").unwrap(),
-            "/operitapp/workspaces/chat-a/src/a file.ts"
+            "/animabot/workspaces/chat-a/src/a file.ts"
         );
         assert_eq!(
             PathMapper::resolveWorkspaceResourcePath(base, "D:\\repo\\a.ts").unwrap(),
@@ -897,24 +897,24 @@ mod tests {
 
     fn mapper() -> PathMapper {
         PathMapper::builtinOnly(
-            PathBuf::from("D:/operit"),
-            PathBuf::from("D:/operit-workspaces"),
+            PathBuf::from("D:/animabot"),
+            PathBuf::from("D:/animabot-workspaces"),
         )
     }
 
     #[test]
     fn clean_on_exit_vfs_path_follows_the_active_identity_root() {
         for runtimeRoot in [
-            "/Users/test/Library/Containers/app.operit/Data/Library/Application Support/Operit2/runtime data/identities/identity-a",
+            "/Users/test/Library/Containers/com.animabot/Data/Library/Application Support/Anima-Bot/runtime data/identities/identity-a",
             "/Volumes/External Disk/custom runtime/identities/identity-b",
-            "/private/var/mobile/Containers/Data/Application/test/Library/Application Support/Operit2/runtime/identities/identity-c",
+            "/private/var/mobile/Containers/Data/Application/test/Library/Application Support/Anima-Bot/runtime/identities/identity-c",
         ] {
             let mapper = PathMapper::builtinOnly(
                 PathBuf::from(runtimeRoot),
                 PathBuf::from("/custom workspaces"),
             );
             for relative in ["temp/clean_on_exit", "temp/clean_on_exit/terminal_output.log"] {
-                let vfsPath = format!("/operitapp/data/{relative}");
+                let vfsPath = format!("/animabot/data/{relative}");
                 let resolved = mapper.resolve(&vfsPath).unwrap();
                 assert_eq!(resolved.vfsPath, vfsPath);
                 assert_eq!(resolved.physicalPath, format!("{runtimeRoot}/{relative}"));
@@ -938,7 +938,7 @@ mod tests {
     #[test]
     fn both_roots_preserve_addresses_and_share_storage() {
         for (first, second) in [
-            ("/app/workspaces/chat-a", "/operitapp/workspaces/chat-a"),
+            ("/app/workspaces/chat-a", "/animabot/workspaces/chat-a"),
             ("/mnt/windows/c/home", "/virtual/windows/c/home"),
         ] {
             for path in [first, second] {
@@ -952,22 +952,22 @@ mod tests {
         }
         for suffix in ["data/config/example.json", "workspaces/chat-a/file.txt"] {
             let first = mapper().resolve(&format!("/app/{suffix}")).unwrap();
-            let second = mapper().resolve(&format!("/operitapp/{suffix}")).unwrap();
+            let second = mapper().resolve(&format!("/animabot/{suffix}")).unwrap();
             assert_eq!(first.vfsPath, format!("/app/{suffix}"));
-            assert_eq!(second.vfsPath, format!("/operitapp/{suffix}"));
+            assert_eq!(second.vfsPath, format!("/animabot/{suffix}"));
             assert_eq!(first.physicalPath, second.physicalPath);
         }
-        assert_eq!(PathMapper::relativePath("/app/workspaces/chat-a", "/operitapp/workspaces/chat-ab/file.txt").unwrap(), None);
+        assert_eq!(PathMapper::relativePath("/app/workspaces/chat-a", "/animabot/workspaces/chat-ab/file.txt").unwrap(), None);
         assert!(mapper().resolve("/application/data").is_err());
         assert!(mapper().resolve("/mnt-other/windows/home").is_err());
-        assert!(mapper().resolve("/operitapp-other/data").is_err());
+        assert!(mapper().resolve("/animabot-other/data").is_err());
         assert!(mapper().resolve("/virtual-other/windows/home").is_err());
     }
 
 
     #[test]
     fn rootListShowsVisibleRootsOnly() {
-        let mut expected = vec!["operitapp".to_string()];
+        let mut expected = vec!["animabot".to_string()];
         if !mntMountEntries(HostFileSystemRoots::current()).is_empty() {
             expected.push("virtual".to_string());
         }
@@ -984,12 +984,12 @@ mod tests {
     #[test]
     fn appWorkspacesResolveIntoWorkspaceCollectionMount() {
         let resolved = mapper()
-            .resolve("/operitapp/workspaces/chat-a/src/main.rs")
+            .resolve("/animabot/workspaces/chat-a/src/main.rs")
             .unwrap();
-        assert_eq!(resolved.vfsPath, "/operitapp/workspaces/chat-a/src/main.rs");
+        assert_eq!(resolved.vfsPath, "/animabot/workspaces/chat-a/src/main.rs");
         assert_eq!(
             resolved.physicalPath,
-            "D:/operit-workspaces/chat-a/src/main.rs"
+            "D:/animabot-workspaces/chat-a/src/main.rs"
         );
     }
 
@@ -1007,10 +1007,10 @@ mod tests {
         {
             assert_eq!(
                 mapper()
-                    .resolve("/virtual/android/sdcard/Download/Operit")
+                    .resolve("/virtual/android/sdcard/Download/Anima-Bot")
                     .unwrap()
                     .physicalPath,
-                "/sdcard/Download/Operit"
+                "/sdcard/Download/Anima-Bot"
             );
         }
     }
@@ -1041,7 +1041,7 @@ mod tests {
         }
         assert_eq!(
             mapper().virtualDirectoryEntries("/app").unwrap(),
-            mapper().virtualDirectoryEntries("/operitapp").unwrap(),
+            mapper().virtualDirectoryEntries("/animabot").unwrap(),
         );
         assert_eq!(
             mapper().virtualDirectoryEntries("/mnt").unwrap(),
@@ -1049,16 +1049,16 @@ mod tests {
         );
         assert_eq!(
             mapper().resolve("/app/workspaces/demo").unwrap().physicalPath,
-            mapper().resolve("/operitapp/workspaces/demo").unwrap().physicalPath,
+            mapper().resolve("/animabot/workspaces/demo").unwrap().physicalPath,
         );
         #[cfg(target_os = "android")]
         {
             assert_eq!(
                 mapper()
-                    .resolve("/sdcard/Download/Operit")
+                    .resolve("/sdcard/Download/Anima-Bot")
                     .unwrap()
                     .physicalPath,
-                "D:/operit/extensions/device/plugins/data"
+                "D:/animabot/extensions/device/plugins/data"
             );
             assert_eq!(
                 mapper().resolve("/data/local/tmp").unwrap().physicalPath,
@@ -1067,7 +1067,7 @@ mod tests {
         }
         #[cfg(not(target_os = "android"))]
         {
-            assert_eq!(mapper().resolve("/sdcard/Download/Operit").unwrap().physicalPath, "D:/operit/extensions/device/plugins/data");
+            assert_eq!(mapper().resolve("/sdcard/Download/Anima-Bot").unwrap().physicalPath, "D:/animabot/extensions/device/plugins/data");
             assert!(mapper().resolve("/data/local/tmp").is_err());
         }
     }
@@ -1077,17 +1077,17 @@ mod tests {
     fn unknownRootSuggestsDiscoverableVfsDirectories() {
         let error = mapper().resolve("/app/results.txt").unwrap_err();
         assert!(error.contains("Unknown VFS root: /app/results.txt"));
-        assert!(error.contains("/operitapp"));
+        assert!(error.contains("/animabot"));
         assert!(error.contains("workspaces"));
     }
 
     /// Explicit virtual ingress must not guess a native interpretation for an unknown root.
     #[test]
     fn explicitWorkspaceVfsIngressRejectsNativeDirectories() {
-        for path in ["/app", "/operitapp", "/mnt", "/workspace", "/home/user/project", "D:/project"] {
+        for path in ["/app", "/animabot", "/mnt", "/workspace", "/home/user/project", "D:/project"] {
             assert!(PathMapper::normalizeWorkspaceVfsPath(path).is_err(), "{path}");
         }
-        for path in ["/operitapp/workspaces/demo", "/virtual/windows/c/app", "/virtual/windows/c/project"] {
+        for path in ["/animabot/workspaces/demo", "/virtual/windows/c/app", "/virtual/windows/c/project"] {
             assert_eq!(PathMapper::normalizeWorkspaceVfsPath(path).unwrap(), path);
         }
     }
@@ -1096,8 +1096,8 @@ mod tests {
     #[test]
     fn workspaceBindingPathUsesExplicitVfsRoots() {
         assert_eq!(
-            PathMapper::normalizeWorkspaceBindingPath("/operitapp/workspaces/chat-a").unwrap(),
-            "/operitapp/workspaces/chat-a"
+            PathMapper::normalizeWorkspaceBindingPath("/animabot/workspaces/chat-a").unwrap(),
+            "/animabot/workspaces/chat-a"
         );
         assert_eq!(
             PathMapper::normalizeWorkspaceBindingPath("/virtual/windows/D/code").unwrap(),
@@ -1123,9 +1123,9 @@ mod tests {
     /// Requires drive-absolute Windows inputs and preserves explicit VFS addresses on private hosts.
     #[test]
     fn nativeStorageIngressRejectsUnsupportedPathModels() {
-        use operit_host_contract::HostPlatform;
+        use animabot_host_contract::HostPlatform;
         let windows = HostFileSystemRoots::forPlatform(&HostPlatform::Windows);
-        assert_eq!(PathMapper::storageLocationPathForHost("D:\\用户目录\\Operit data", windows).unwrap(), "/virtual/windows/d/用户目录/Operit data");
+        assert_eq!(PathMapper::storageLocationPathForHost("D:\\用户目录\\Anima-Bot data", windows).unwrap(), "/virtual/windows/d/用户目录/Anima-Bot data");
         for roots in [windows, HostFileSystemRoots::forPlatform(&HostPlatform::Other)] {
             for path in ["/var/mobile/runtime", "/data/storage/runtime", "relative", "D:relative", "D:"] {
                 assert!(PathMapper::storageLocationPathForHost(path, roots).is_err(), "{roots:?}: {path}");
@@ -1133,10 +1133,10 @@ mod tests {
             let mut mapper = mapper();
             mapper.hostRoots = roots;
             assert!(mapper.resolve("/virtual/retired/var/mobile/runtime").is_err());
-            for path in ["/operitapp/data", "/operitapp/workspaces", "/virtual/unsupported/resources/id"] {
+            for path in ["/animabot/data", "/animabot/workspaces", "/virtual/unsupported/resources/id"] {
                 assert_eq!(PathMapper::storageLocationPathForHost(path, roots).unwrap(), path);
             }
-            assert!(mapper.resolve("/operitapp/data").is_ok());
+            assert!(mapper.resolve("/animabot/data").is_ok());
         }
     }
 
@@ -1147,8 +1147,8 @@ mod tests {
             ("runtime", "runtime/config/preferences.json", true),
             ("runtime", "runtime-other/config/preferences.json", false),
             ("/data/storage/runtime", "/data/storage/runtime/config/settings.json", true),
-            ("/sdcard/Download/Operit", "/sdcard/Download/Operit/project", true),
-            ("/sdcard/Download/Operit", "/other/runtime/extensions/device/plugins/data", false),
+            ("/sdcard/Download/Anima-Bot", "/sdcard/Download/Anima-Bot/project", true),
+            ("/sdcard/Download/Anima-Bot", "/other/runtime/extensions/device/plugins/data", false),
             ("/", "/var/mobile/runtime", true),
         ] {
             assert_eq!(PathMapper::physicalPathWithin(root, child), expected, "{root}: {child}");
@@ -1172,16 +1172,16 @@ mod tests {
                 "/virtual/android/sdcard/Documents/My Project",
             ),
             (
-                "/sdcard/Download/Operit/project",
-                "/virtual/android/sdcard/Download/Operit/project",
+                "/sdcard/Download/Anima-Bot/project",
+                "/virtual/android/sdcard/Download/Anima-Bot/project",
             ),
             (
-                "/sdcard/Download/Operit/plugins/project",
-                "/virtual/android/sdcard/Download/Operit/plugins/project",
+                "/sdcard/Download/Anima-Bot/plugins/project",
+                "/virtual/android/sdcard/Download/Anima-Bot/plugins/project",
             ),
             (
-                "/virtual/android/sdcard/Download/Operit/project",
-                "/virtual/android/sdcard/Download/Operit/project",
+                "/virtual/android/sdcard/Download/Anima-Bot/project",
+                "/virtual/android/sdcard/Download/Anima-Bot/project",
             ),
         ] {
             let normalized = PathMapper::normalizeWorkspaceBindingPathForHost(input, HostFileSystemRoots::Android).unwrap();
@@ -1204,7 +1204,7 @@ mod tests {
     #[test]
     fn workspaceBindingRejectsPluginStoragePaths() {
         assert!(PathMapper::normalizeWorkspaceBindingPath(
-            "/operitapp/data/extensions/plugins/data/Download"
+            "/animabot/data/extensions/plugins/data/Download"
         )
         .is_err());
     }
@@ -1212,13 +1212,13 @@ mod tests {
     /// Rejects parent traversal in virtual paths.
     #[test]
     fn rejectsParentSegments() {
-        assert!(mapper().resolve("/operitapp/workspaces/../x").is_err());
+        assert!(mapper().resolve("/animabot/workspaces/../x").is_err());
     }
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn registeredMountsListResolveRestoreAndUnregister() {
-        let root = std::env::temp_dir().join(format!("operit-mapper-test-{}", uuid::Uuid::new_v4()));
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let root = std::env::temp_dir().join(format!("animabot-mapper-test-{}", uuid::Uuid::new_v4()));
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             root.clone(), root.join("workspaces"),
         ));
         let registry = MountRegistry::withStorage(storage.clone());
@@ -1237,10 +1237,10 @@ mod tests {
         assert!(resolved.nativePath().is_err());
         #[cfg(unix)]
         {
-            let terminal = operit_host_native_terminal::NativePtyTerminalHost::loginShell("/bin/sh", "shell", "/").unwrap();
+            let terminal = animabot_host_native_terminal::NativePtyTerminalHost::loginShell("/bin/sh", "shell", "/").unwrap();
             // A platform without document support must still reject the opaque locator.
             assert!(resolved.terminalDirectory(&terminal).unwrap_err().contains(&path));
-            let native = mapper.resolve("/operitapp/workspaces/project").unwrap();
+            let native = mapper.resolve("/animabot/workspaces/project").unwrap();
             assert_eq!(native.terminalDirectory(&terminal).unwrap(), native.nativePath().unwrap());
         }
         let other = format!("/mnt/android/documents/{}/src/项目.py", mount.id);
@@ -1259,8 +1259,8 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn builtinOnlyExplicitlyExcludesPersistedMounts() {
-        let root = std::env::temp_dir().join(format!("operit-builtin-mapper-test-{}", uuid::Uuid::new_v4()));
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let root = std::env::temp_dir().join(format!("animabot-builtin-mapper-test-{}", uuid::Uuid::new_v4()));
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             root.clone(), root.join("workspaces"),
         ));
         let registry = MountRegistry::withStorage(storage.clone());
@@ -1271,7 +1271,7 @@ mod tests {
 
         let builtin = PathMapper::builtinOnly(root.clone(), root.join("workspaces"));
         assert!(builtin.resolve(&path).is_err());
-        assert_eq!(builtin.resolve("/operitapp/data/config/example.json").unwrap().physicalPath,
+        assert_eq!(builtin.resolve("/animabot/data/config/example.json").unwrap().physicalPath,
             root.join("config/example.json").to_string_lossy().replace('\\', "/"));
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -1280,8 +1280,8 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn nativeMountsAndResourceSearchResultsRespectTheirBoundaries() {
-        let root = std::env::temp_dir().join(format!("operit-mapper-test-{}", uuid::Uuid::new_v4()));
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let root = std::env::temp_dir().join(format!("animabot-mapper-test-{}", uuid::Uuid::new_v4()));
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             root.clone(), root.join("workspaces"),
         ));
         let registry = MountRegistry::withStorage(storage.clone());
@@ -1305,13 +1305,13 @@ mod tests {
 
     #[test]
     fn androidRootIsAnExplicitUnrewrittenMount() {
-        for path in ["/virtual/android/root", "/virtual/android/root/", "/virtual/android/root/data/data/com.termux/files/home", "/virtual/android/root/sdcard/Download/Operit"] {
+        for path in ["/virtual/android/root", "/virtual/android/root/", "/virtual/android/root/data/data/com.termux/files/home", "/virtual/android/root/sdcard/Download/Anima-Bot"] {
             let normalized = PathMapper::normalizeWorkspaceBindingPath(path).unwrap();
             assert_eq!(normalized, path.trim_end_matches('/'));
             assert_eq!(PathMapper::canonicalizeVfsPath(&normalized).unwrap(), normalized);
         }
         #[cfg(target_os = "android")]
-        for (vfs, native) in [("/virtual/android/root", "/"), ("/virtual/android/root/data", "/data"), ("/virtual/android/root/sdcard/Download/Operit", "/sdcard/Download/Operit")] {
+        for (vfs, native) in [("/virtual/android/root", "/"), ("/virtual/android/root/data", "/data"), ("/virtual/android/root/sdcard/Download/Anima-Bot", "/sdcard/Download/Anima-Bot")] {
             assert_eq!(mapper().resolve(vfs).unwrap().nativePath().unwrap(), native);
         }
         #[cfg(not(target_os = "android"))]

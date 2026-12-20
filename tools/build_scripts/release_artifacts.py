@@ -52,7 +52,7 @@ def release_asset_name(product: str, platform: str, arch: str, extension: str) -
     target = (product, platform, arch, extension)
     if target not in RELEASE_TARGETS and target != ("app", "windows", "aarch64", "msi"):
         raise ValueError(f"Unsupported release target: {target}")
-    return f"operit2-{product}-{platform}-{arch}-{release_version()}.{extension}"
+    return f"animabot-{product}-{platform}-{arch}-{release_version()}.{extension}"
 
 
 def release_asset_names() -> frozenset[str]:

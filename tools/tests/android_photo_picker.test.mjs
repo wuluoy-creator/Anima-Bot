@@ -5,11 +5,11 @@ import test from 'node:test';
 const root = new URL('../../', import.meta.url);
 const android = 'apps/flutter/app/android/app/';
 const source = path => readFileSync(new URL(path, root), 'utf8');
-const channel = source(`${android}src/main/kotlin/app/operit/DocumentInputChannel.kt`);
+const channel = source(`${android}src/main/kotlin/com/animabot/DocumentInputChannel.kt`);
 
 /** Image selection must let users choose a provider without a DocumentsUI-only route. */
 test('Android image selection offers image providers through a content chooser', () => {
-  const dart = source('apps/flutter/thirdparty/operit_folder_access/lib/operit_folder_access.dart');
+  const dart = source('apps/flutter/thirdparty/animabot_folder_access/lib/animabot_folder_access.dart');
   assert.match(dart, /imagesOnly \? 'pickImages' : 'pickFiles'/);
   assert.match(channel, /"pickImages" -> pickDocuments\(result, true, false, listOf\("image\/\*"\), imagesOnly = true\)/);
   const imageBranch = channel.slice(

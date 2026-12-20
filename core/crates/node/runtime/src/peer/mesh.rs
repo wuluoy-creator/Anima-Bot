@@ -40,7 +40,7 @@ pub(super) struct MeshState {
 #[derive(Serialize, Deserialize)]
 struct TopologyExchange {
     spaceId: String,
-    records: Vec<operit_store::CoreSpaceStore::CoreSpaceTopologyRecord>,
+    records: Vec<animabot_store::CoreSpaceStore::CoreSpaceTopologyRecord>,
 }
 
 /// Releases a dial reservation even when the availability worker is cancelled.
@@ -225,7 +225,7 @@ impl HostRuntimePeerService {
     /// Reserves both endpoint budgets before dialing and records bounded probe backoff.
     pub(super) async fn connectSpacePeer(&self, node: &str) -> Result<(), CoreLinkError> {
         let now = self.discoveryNow()?;
-        operit_util::AppLogger::AppLogger::i(
+        animabot_util::AppLogger::AppLogger::i(
             "RuntimePeerService",
             &format!(
                 "space_connection.start local={} peer={node}",
@@ -259,7 +259,7 @@ impl HostRuntimePeerService {
             .and_then(|result| result);
         match &result {
             Ok(()) => {
-                operit_util::AppLogger::AppLogger::i(
+                animabot_util::AppLogger::AppLogger::i(
                     "RuntimePeerService",
                     &format!(
                         "space_connection.established local={} peer={node}",
@@ -268,7 +268,7 @@ impl HostRuntimePeerService {
                 );
             }
             Err(failure) => {
-                operit_util::AppLogger::AppLogger::i(
+                animabot_util::AppLogger::AppLogger::i(
                     "RuntimePeerService",
                     &format!(
                         "space_connection.failed local={} peer={node} code={} error={failure}",

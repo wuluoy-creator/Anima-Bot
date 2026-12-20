@@ -12,9 +12,9 @@ use crate::tools::ToolResultDataClasses::ToolResultData;
 use crate::ToolExecutionManager::{
     PreparedToolInvocation, SharedToolExecutor, ToolCall, ToolEffect, ToolInvocationContext,
 };
-use operit_host_api::{WebSocketHost, WebSocketRequestData};
-use operit_plugin_sdk::js_sdk::network::{NetWebSocketEvent, NetWebSocketRequest};
-use operit_plugin_sdk::js_sdk::results::WebSocketResultData;
+use animabot_host_api::{WebSocketHost, WebSocketRequestData};
+use animabot_plugin_sdk::js_sdk::network::{NetWebSocketEvent, NetWebSocketRequest};
+use animabot_plugin_sdk::js_sdk::results::WebSocketResultData;
 
 const MAX_EVENTS: usize = 256;
 const MAX_BYTES: usize = 4 * 1024 * 1024;
@@ -87,7 +87,7 @@ impl Drop for Socket {
         let closed = self.state.lock().expect("WebSocket state poisoned").closed;
         if !closed {
             if let Err(error) = self.host.closeWebSocket(&self.id) {
-                operit_util::AppLogger::AppLogger::e("WebSocket", &error.to_string());
+                animabot_util::AppLogger::AppLogger::e("WebSocket", &error.to_string());
             }
         }
     }
@@ -126,7 +126,7 @@ impl WebSocketSession {
     async fn request(
         &self,
         request: NetWebSocketRequest,
-        context: &operit_host_api::HostManager::HostManager,
+        context: &animabot_host_api::HostManager::HostManager,
     ) -> Result<WebSocketResultData, String> {
         let mut sockets = self.0.lock().await;
         let binary = matches!(&request, NetWebSocketRequest::OpenBinary { .. });
@@ -185,7 +185,7 @@ impl WebSocketSession {
                         if mustClose {
                             if let Some(host) = messageHost.upgrade() {
                                 if let Err(error) = host.closeWebSocket(&messageId) {
-                                    operit_util::AppLogger::AppLogger::e(
+                                    animabot_util::AppLogger::AppLogger::e(
                                         "WebSocket",
                                         &error.to_string(),
                                     );
@@ -285,7 +285,7 @@ mod tests {
     #[tokio::test]
     async fn session_contention_and_cancellation_do_not_block_requests() {
         let session = WebSocketSession::default();
-        let context = operit_host_api::HostManager::HostManager::new();
+        let context = animabot_host_api::HostManager::HostManager::new();
         let guard = session.0.lock().await;
         let mut request = Box::pin(session.request(NetWebSocketRequest::Read { handle: "missing".into() }, &context));
         assert!(futures_util::poll!(&mut request).is_pending());

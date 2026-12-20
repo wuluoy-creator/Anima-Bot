@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/ComposeDslFilePickerService.dart';
-import 'package:operit2/core/host/SelectedFileInput.dart';
+import 'package:animabot/core/host/ComposeDslFilePickerService.dart';
+import 'package:animabot/core/host/SelectedFileInput.dart';
 
 import 'support/MemoryFilePickerStorage.dart';
 

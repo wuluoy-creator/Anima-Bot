@@ -1,20 +1,20 @@
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     BluetoothBleCharacteristicAddress, BluetoothBleConnectRequest, BluetoothBleSubscribeRequest,
     BluetoothBleWriteAndReadRequest, BluetoothBleWriteRequest, BluetoothClassicAcceptRequest,
     BluetoothClassicConnectRequest, BluetoothClassicListenRequest, BluetoothHost, BluetoothPayload,
     BluetoothReadRequest, BluetoothScanRequest, HostError,
 };
 
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, BluetoothBleNotificationData, BluetoothBleServicesData,
     BluetoothBondedDevicesData, BluetoothDeviceData, BluetoothReadData, BluetoothScanResultData,
     BluetoothSessionData, BluetoothStateData, BluetoothTransferData, FromHostResult,
     ToolResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolAccessSpec, ToolBoundary, ToolEffect, AsyncToolExecutor, ToolInvocationContext, ToolInvocationFuture, ToolValidationResult,
 };
 
@@ -164,7 +164,7 @@ impl StandardBluetoothTools {
     #[allow(non_snake_case)]
     async fn listen(&self, tool: &AITool) -> ToolResult {
         let request = BluetoothClassicListenRequest {
-            name: nonEmptyParameterValue(tool, "name", "OperitBluetooth"),
+            name: nonEmptyParameterValue(tool, "name", "AnimaBotBluetooth"),
             uuid: nonEmptyParameterValue(tool, "uuid", DEFAULT_CLASSIC_UUID),
         };
         match async { self.host()?.bluetoothListen(request).await }.await {

@@ -1,6 +1,6 @@
-# operit-link
+# animabot-link
 
-`operit-link` defines the Core values, requests, responses, events and streams
+`animabot-link` defines the Core values, requests, responses, events and streams
 used by local clients and authenticated node communication. It does not expose
 a network server or own pairing, credentials, Space authorization or sockets.
 
@@ -43,7 +43,7 @@ this feature keep the original typed visitor and encoding implementation.
 
 The local Flutter bridge carries MessagePack values to generated local dispatch. This crate does not implement an HTTP or WebSocket application server.
 
-Node transport belongs to `node/peer-link` (`operit-peer-link`). HTTP,
+Node transport belongs to `node/peer-link` (`animabot-peer-link`). HTTP,
 WebSocket, TCP, serial and Bluetooth carry `PeerMessage::Request(CoreLinkRequest)`
 or `PeerMessage::Response(CoreLinkResponse)`. Its untagged serialization preserves
 the standard Link envelope. All carriers share MessagePack framing; serial adds

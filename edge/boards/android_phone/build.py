@@ -49,7 +49,7 @@ def main():
         if not args.check:
             destination = PRODUCT / "android/app/src/main/jniLibs" / abi
             destination.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(output / target / "release/liboperit_edge_phone.so", destination)
+            shutil.copy2(output / target / "release/libanimabot_edge_phone.so", destination)
     if args.apk:
         wrapper = REPO / "apps/flutter/app/android" / ("gradlew.bat" if os.name == "nt" else "gradlew")
         subprocess.run([str(wrapper), "-p", str(PRODUCT / "android"), ":app:assembleDebug"], env=env, cwd=PRODUCT, check=True)

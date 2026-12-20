@@ -185,7 +185,7 @@ class _LocalModelFileImportDialogState
     final hasFiles = _files.isNotEmpty;
     return PopScope(
       canPop: !locked,
-      child: OperitDialogScaffold(
+      child: AnimaBotDialogScaffold(
         title: l10n.localModelsImportFromDevice,
         icon: const Icon(Icons.file_upload_outlined),
         expandContent: false,

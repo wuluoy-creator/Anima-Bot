@@ -9,8 +9,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:operit2/ui/common/code_editor/CodeEditorSurface.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorScrollController.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorSurface.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorScrollController.dart';
 
 /// Scales text while optionally fitting its wrapping width to the viewport.
 class CodeEditorZoomTransform extends SingleChildRenderObjectWidget {

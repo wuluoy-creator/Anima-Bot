@@ -9,12 +9,12 @@ import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import 'ChatToolPermissionPanel.dart';
 import '../../../../data/preferences/UserPreferencesManager.dart';
 import 'ChatCompactionMessage.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
 import '../../../common/components/ValueListenableSelector.dart';
-import '../../../theme/OperitThemeAssets.dart';
+import '../../../theme/AnimaBotThemeAssets.dart';
 import '../../../common/interactions/DrawerGestureExclusion.dart';
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import '../viewmodel/ChatViewModel.dart';
 import '../tts/TtsPlaybackController.dart';
 import '../voice_input/ChatVoiceInputSession.dart';
@@ -216,7 +216,7 @@ class ChatScreenContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final themePreferenceSnapshot = OperitTheme.of(
+    final themePreferenceSnapshot = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot;
     final inputStyle = themePreferenceSnapshot.inputStyle;

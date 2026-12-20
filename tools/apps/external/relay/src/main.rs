@@ -1,6 +1,6 @@
-//! Minimal relay deployment entry point, independent of the Operit application runtime.
+//! Minimal relay deployment entry point, independent of the Anima-Bot application runtime.
 #[cfg(windows)]
-use operit_relay::Relay;
+use animabot_relay::Relay;
 
 #[cfg(not(windows))]
 fn main() -> std::process::ExitCode {
@@ -12,20 +12,20 @@ fn main() -> std::process::ExitCode {
 #[cfg(windows)]
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let bind = std::env::var("OPERIT_RELAY_BIND").unwrap_or_else(|_| "0.0.0.0:37197".into());
-    if std::env::var_os("OPERIT_RELAY_TOKENS").is_some() {
-        return Err("OPERIT_RELAY_TOKENS is no longer supported; set OPERIT_RELAY_TOKEN for server access, and choose discovery tokens on clients".into());
+    let bind = std::env::var("ANIMABOT_RELAY_BIND").unwrap_or_else(|_| "0.0.0.0:37197".into());
+    if std::env::var_os("ANIMABOT_RELAY_TOKENS").is_some() {
+        return Err("ANIMABOT_RELAY_TOKENS is no longer supported; set ANIMABOT_RELAY_TOKEN for server access, and choose discovery tokens on clients".into());
     }
     let relay = match (
-        std::env::var_os("OPERIT_RELAY_GRANTS"),
-        std::env::var("OPERIT_RELAY_TOKEN").ok(),
+        std::env::var_os("ANIMABOT_RELAY_GRANTS"),
+        std::env::var("ANIMABOT_RELAY_TOKEN").ok(),
     ) {
         (Some(directory), None) => Relay::managed(directory.into())?,
         (None, Some(token)) => Relay::new(token)?,
-        _ => return Err("Set exactly one of OPERIT_RELAY_GRANTS and OPERIT_RELAY_TOKEN".into()),
+        _ => return Err("Set exactly one of ANIMABOT_RELAY_GRANTS and ANIMABOT_RELAY_TOKEN".into()),
     };
-    let stun_bind = std::env::var("OPERIT_RELAY_STUN_BIND").unwrap_or_else(|_| bind.clone());
-    let stun_urls = std::env::var("OPERIT_RELAY_STUN_URLS")
+    let stun_bind = std::env::var("ANIMABOT_RELAY_STUN_BIND").unwrap_or_else(|_| bind.clone());
+    let stun_urls = std::env::var("ANIMABOT_RELAY_STUN_URLS")
         .unwrap_or_default()
         .split(',')
         .map(str::trim)
@@ -33,9 +33,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(str::to_owned)
         .collect();
     let mut relay = relay.withStunServers(stun_urls)?;
-    let admin_bind = std::env::var_os("OPERIT_RELAY_ADMIN_BIND");
+    let admin_bind = std::env::var_os("ANIMABOT_RELAY_ADMIN_BIND");
     let mut admin = None;
-    let router = match std::env::var_os("OPERIT_RELAY_ADMIN_TOKEN") {
+    let router = match std::env::var_os("ANIMABOT_RELAY_ADMIN_TOKEN") {
         Some(token) => {
             let key = token.to_str().ok_or("Invalid admin token")?;
             let router = if let Some(bind) = admin_bind {
@@ -57,10 +57,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let listener = tokio::net::TcpListener::bind(&bind).await?;
     let udp = tokio::net::UdpSocket::bind(&stun_bind).await?;
-    println!("Operit relay listening on {}", listener.local_addr()?);
-    println!("Operit STUN listening on {}", udp.local_addr()?);
+    println!("Anima-Bot relay listening on {}", listener.local_addr()?);
+    println!("Anima-Bot STUN listening on {}", udp.local_addr()?);
     tokio::select! {
-        result = operit_relay::stun::serve(udp) => result?,
+        result = animabot_relay::stun::serve(udp) => result?,
         result = async move {
             match admin {
                 Some((listener, app)) => axum::serve(listener, app).await,

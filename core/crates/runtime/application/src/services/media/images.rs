@@ -2,7 +2,7 @@
 //! Callers must authorize access before requesting a preview. No chat or Edge types live here.
 use base64::{engine::general_purpose::STANDARD, Engine};
 use image::ImageReader;
-use operit_util::ImagePoolManager::ImagePoolManager;
+use animabot_util::ImagePoolManager::ImagePoolManager;
 use std::{
     collections::VecDeque,
     io::Cursor,

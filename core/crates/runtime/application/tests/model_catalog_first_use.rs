@@ -15,16 +15,16 @@ mod services {
 }
 
 mod ModelConfigManager {
-    pub use operit_runtime::data::preferences::ModelConfigManager::ModelConfigError;
+    pub use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigError;
 }
 
 use std::collections::VecDeque;
 use std::sync::{mpsc, Arc, Barrier, Mutex};
 use std::time::Duration;
 
-use operit_host_api::*;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
+use animabot_host_api::*;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
 
 const PROVIDERS: &[u8] = br#"{
     "openai": {"models": {"gpt-5": {
@@ -76,7 +76,7 @@ impl HttpStreamHost for CatalogHttpHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for CatalogHttpHost {
     /// Declares host-owned byte delivery.
     fn imageDelivery(&self) -> HttpImageDelivery {
@@ -121,15 +121,15 @@ impl HttpHost for CatalogHttpHost {
 #[tokio::test]
 async fn bundled_catalog_is_immediate_and_downloaded_catalog_replaces_it() {
     let root =
-        std::env::temp_dir().join(format!("operit-catalog-first-use-{}", std::process::id()));
+        std::env::temp_dir().join(format!("animabot-catalog-first-use-{}", std::process::id()));
     let storage = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
         root.join("workspaces"),
     ));
-    operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
     let http = Arc::new(CatalogHttpHost::default());
-    operit_host_api::HostManager::setDefaultHttpHost(http.clone());
-    let cache = operit_util::RuntimeStorageLayout::RUNTIME_MODELS_DEV_CACHE_DIR_PATH;
+    animabot_host_api::HostManager::setDefaultHttpHost(http.clone());
+    let cache = animabot_util::RuntimeStorageLayout::RUNTIME_MODELS_DEV_CACHE_DIR_PATH;
     let local = ProviderProfile::new(
         "local".into(),
         "Local".into(),

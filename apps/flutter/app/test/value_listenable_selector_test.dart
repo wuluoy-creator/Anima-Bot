@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/components/ValueListenableSelector.dart';
+import 'package:animabot/ui/common/components/ValueListenableSelector.dart';
 
 /// Verifies that local subscriptions follow only selected changes and release sources.
 void main() {

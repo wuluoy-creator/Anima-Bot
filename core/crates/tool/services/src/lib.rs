@@ -1,4 +1,4 @@
-extern crate self as operit_tools;
+extern crate self as animabot_tools;
 #[path = "ConversationMarkupManager.rs"]
 pub mod ConversationMarkupManager;
 

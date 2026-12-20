@@ -1,17 +1,17 @@
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost,
     PosixFileSystemHost,
 };
-use operit_link::{toCoreValue, CoreCallRequest, CoreLinkSharedClient};
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::Workspace::WorkspaceFolder;
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_store::repository::WorkspacePreferenceStore::WorkspacePreferenceStore;
+use animabot_link::{toCoreValue, CoreCallRequest, CoreLinkSharedClient};
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::Workspace::WorkspaceFolder;
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_store::repository::WorkspacePreferenceStore::WorkspacePreferenceStore;
 
 use serde_json::json;
 
@@ -21,7 +21,7 @@ async fn workspace_deletion_preserves_chats_and_mounted_files() {
     tokio::task::LocalSet::new()
         .run_until(async {
             let root = std::env::temp_dir().join(format!(
-                "operit-proxy-workspace-delete-{}-{}",
+                "animabot-proxy-workspace-delete-{}-{}",
                 std::process::id(),
                 SystemTime::now()
                     .duration_since(UNIX_EPOCH)
@@ -44,7 +44,7 @@ async fn workspace_deletion_preserves_chats_and_mounted_files() {
                 )),
                 ..HostManager::default()
             };
-            let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(hosts));
+            let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(hosts));
             let target = LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain").unwrap();
             let project = root.join("workspaces/project");
             let extra = root.join("workspaces/extra");
@@ -55,8 +55,8 @@ async fn workspace_deletion_preserves_chats_and_mounted_files() {
             std::fs::write(project.join("nested/keep.txt"), "shared area").unwrap();
             std::fs::write(extra.join("delete.txt"), "default area").unwrap();
             std::fs::write(external.join("keep.txt"), "mounted original").unwrap();
-            let registry = operit_vfs::MountRegistry::MountRegistry::withStorage(
-                operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(),
+            let registry = animabot_vfs::MountRegistry::MountRegistry::withStorage(
+                animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(),
             );
             let private_mount = registry
                 .register(
@@ -87,8 +87,8 @@ async fn workspace_deletion_preserves_chats_and_mounted_files() {
                     .createWorkspace(
                         "Project".into(),
                         vec![
-                            folder("project", "/operitapp/workspaces/project".into()),
-                            folder("extra", "/operitapp/workspaces/extra".into()),
+                            folder("project", "/animabot/workspaces/project".into()),
+                            folder("extra", "/animabot/workspaces/extra".into()),
                             folder("external", private_mount.vfsPath()),
                             folder("shared", shared_mount.vfsPath()),
                         ],
@@ -98,7 +98,7 @@ async fn workspace_deletion_preserves_chats_and_mounted_files() {
                     .createWorkspace(
                         "Survivor".into(),
                         vec![
-                            folder("nested", "/operitapp/workspaces/project/nested".into()),
+                            folder("nested", "/animabot/workspaces/project/nested".into()),
                             folder("shared", shared_mount.vfsPath()),
                         ],
                     )
@@ -218,7 +218,7 @@ async fn workspace_deletion_preserves_chats_and_mounted_files() {
                 let missing = manager
                     .createWorkspace(
                         "Missing".into(),
-                        vec![folder("project", "/operitapp/workspaces/project".into())],
+                        vec![folder("project", "/animabot/workspaces/project".into())],
                     )
                     .unwrap();
                 for chat in &chats {
@@ -226,7 +226,7 @@ async fn workspace_deletion_preserves_chats_and_mounted_files() {
                         .updateChatWorkspaceId(chat.id.clone(), Some(missing.id.clone()))
                         .unwrap();
                 }
-                WorkspacePreferenceStore::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost()).delete(&missing.id).unwrap();
+                WorkspacePreferenceStore::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost()).delete(&missing.id).unwrap();
                 assert!(manager.getWorkspace(&missing.id).unwrap().is_none());
                 for chat in &chats {
                     assert_eq!(

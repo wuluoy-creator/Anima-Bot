@@ -101,7 +101,7 @@ function host() {
       },
     };
     const context = vm.createContext({ Tools: tools, ToolPkg: { getLocalDataDir: () => '/device/plugin' }, Date: Clock, console: { error() {} } });
-    vm.runInContext(storageSource + '\n__operitInstallStorageFacade();', context);
+    vm.runInContext(storageSource + '\n__animabotInstallStorageFacade();', context);
     const load = sourceLoader(context);
     return { context, load, service: load(path.join(root, 'src/service.ts')) };
   }
@@ -134,8 +134,8 @@ async function screenDriver(h, lang = 'zh-CN') {
         return result === undefined ? undefined : structuredClone(result);
       },
     };
-    vm.runInContext('globalThis.__operitExpose = (name, value) => { globalThis[name] = value; }; globalThis.__operitCompileJavaScript = source => new Function(source);', context);
-    vm.runInContext(contextSource + '\nRuntimeContext.__operitEnsureContextRunnerRegistered();', context);
+    vm.runInContext('globalThis.__animabotExpose = (name, value) => { globalThis[name] = value; }; globalThis.__animabotCompileJavaScript = source => new Function(source);', context);
+    vm.runInContext(contextSource + '\nRuntimeContext.__animabotEnsureContextRunnerRegistered();', context);
   }
   bridge(main.context);
   main.load(path.join(root, 'src/main.ts'));
@@ -144,11 +144,11 @@ async function screenDriver(h, lang = 'zh-CN') {
   vm.runInContext(composeContextScript() + wrapComposeScript(), context);
   context.module.exports = sourceLoader(context)(path.join(root, 'src/ui.ts'));
   composeStreamFixture(context).adapt();
-  let frame = await context.__operit_render_compose_dsl({});
+  let frame = await context.__animabot_render_compose_dsl({});
   /** Dispatches only actions from the latest committed settings page. */
   async function invoke(action, payload) {
     assert.ok(action?.__actionId, 'Expected a settings action');
-    frame = await context.__operit_dispatch_compose_dsl_action({ actionId: action.__actionId, payload });
+    frame = await context.__animabot_dispatch_compose_dsl_action({ actionId: action.__actionId, payload });
   }
   await invoke(frame.tree.props.onLoad);
   return { invoke, find: predicate => descendants(frame.tree).find(predicate) };

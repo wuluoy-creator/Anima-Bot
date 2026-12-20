@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import 'ChatAppearancePreview.dart';
 
 /// Shows the overall palette and real background in thumbnails; opens the
@@ -28,7 +28,7 @@ class ThemeAppearancePreview extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: ExcludeSemantics(
-        child: OperitThemePreview(
+        child: AnimaBotThemePreview(
           snapshot: snapshot,
           visual: visual,
           assets: assets,
@@ -50,13 +50,13 @@ class _ThemeMoodPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final scheme = Theme.of(context).colorScheme;
     final hasMedia =
         snapshot.useBackgroundImage &&
         snapshot.backgroundImageUri != null &&
         snapshot.backgroundImageUri!.isNotEmpty;
-    return OperitThemeBackground(
+    return AnimaBotThemeBackground(
       themePreferenceSnapshot: snapshot,
       muteVideo: true,
       autoplayVideo: false,

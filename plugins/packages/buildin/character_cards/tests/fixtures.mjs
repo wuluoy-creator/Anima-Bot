@@ -2,19 +2,19 @@
 export function fixture() {
   const base = { description: "", characterSetting: "你是一位可靠、温和的助手。", openingStatement: "你好，有什么可以帮你的？", otherContentChat: "", otherContentVoice: "", avatarUri: null, attachedTagIds: ["tag-persona"], advancedCustomPrompt: "", marks: "", chatModelBindingMode: "FOLLOW_GLOBAL", chatModelId: null, chatProviderId: null, ttsConfigId: null, themeConfigId: null, memoryBindingMode: "CHARACTER", sharedMemoryId: null, sharedMemoryMounts: [], toolAccessConfig: { enabled: false, allowedBuiltinTools: [], allowedPackages: [], allowedSkills: [], allowedMcpServers: [] }, sortOrder: 0, createdAt: 1, updatedAt: 1 };
   const snapshot = {
-    memoryOwnerKeys: ["character:operit", "character:travel", "shared:shared-main"],
+    memoryOwnerKeys: ["character:animabot", "character:travel", "shared:shared-main"],
     memoryPreferences: { userDescriptionEnabled: true, autoUpdateEnabled: true },
     cards: [
-      { ...base, id: "operit", name: "Operit", description: "默认角色卡" },
+      { ...base, id: "animabot", name: "Anima-Bot", description: "默认角色卡" },
       { ...base, id: "travel", name: "旅行助理", description: "一起规划行程，记录沿途的故事。", memoryBindingMode: "SHARED", sharedMemoryId: "shared-main", attachedTagIds: ["tag-persona", "tag-travel"] },
     ],
-    groups: [{ id: "group-one", name: "日常讨论", description: "多个角色一起交流", themeConfigId: null, members: [{ characterCardId: "operit", orderIndex: 0 }, { characterCardId: "travel", orderIndex: 1 }], createdAt: 2, updatedAt: 3 }],
+    groups: [{ id: "group-one", name: "日常讨论", description: "多个角色一起交流", themeConfigId: null, members: [{ characterCardId: "animabot", orderIndex: 0 }, { characterCardId: "travel", orderIndex: 1 }], createdAt: 2, updatedAt: 3 }],
     stores: [{ id: "shared-main", name: "共享记忆", createdAt: 2, updatedAt: 3 }],
     tags: [{ id: "tag-persona", name: "友好", description: "温和的表达", promptContent: "使用友好的语言。", tagType: "TONE", createdAt: 2, updatedAt: 3 }, { id: "tag-travel", name: "旅行", description: "旅行助手", promptContent: "帮助规划旅行。", tagType: "CUSTOM", createdAt: 2, updatedAt: 3 }],
     models: [{ providerId: "dashscope", providerName: "DashScope", providerTypeId: "openai", endpoint: "https://fixture.invalid/v1", modelId: "qwen-plus", capabilities: { directImage: true, directAudio: false, directVideo: false, toolCall: true }, pricing: { billingMode: "TOKEN", inputPricePerMillion: 2, cachedInputPricePerMillion: 1, cacheWritePricePerMillion: null, outputPricePerMillion: 8, pricePerRequest: 0, currency: "CNY" } }],
     ttsConfigs: [{ id: "tts-one", name: "测试语音", providerType: "OPENAI", endpoint: "https://fixture.invalid/tts", apiKey: "fixture-key", model: "fixture-model", voice: "fixture-voice", responseFormat: "mp3", speed: 1, httpMethod: "POST", requestBody: "{}", contentType: "application/json", headers: [{ name: "X-Fixture", value: "complete" }], responsePipeline: [], createdAt: 2, updatedAt: 3 }],
     toolCatalog: { builtinTools: [{ name: "fixture-builtin", displayName: "内置工具", description: "真实形状的测试目录" }], packages: [{ name: "fixture-package", displayName: "测试包", description: "测试目录" }], skills: [{ name: "fixture-skill", displayName: "测试技能", description: "测试目录" }], mcpServers: [{ name: "fixture-mcp", displayName: "测试 MCP", description: "测试目录" }] },
-    active: { CharacterCard: { id: "operit" } },
+    active: { CharacterCard: { id: "animabot" } },
   };
   const items = [
     { id: "1", uuid: "memory-one", title: "喜欢安静的旅行", content: "偏好步行探索城市，避免拥挤的景点。", contentType: "text/plain", source: "manual", folderPath: "个人偏好", tags: [{ id: "1", name: "旅行" }], credibility: 0.9, importance: 0.8, documentPath: null, isDocumentNode: false, chunkIndexFilePath: null, createdAt: 1, updatedAt: 2, lastAccessedAt: 3, properties: [{ id: "1", key: "fixture", value: "preserved" }] },

@@ -3,19 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/settings/components/SettingsSatinControls.dart';
-import 'package:operit2/ui/features/settings/tools/ToolSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/settings/components/SettingsSatinControls.dart';
+import 'package:animabot/ui/features/settings/tools/ToolSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 void main() {
-  const channel = MethodChannel('operit/runtime');
+  const channel = MethodChannel('animabot/runtime');
   var status = 'Missing';
   var failRequest = false;
   Completer<void>? pendingRequest;
@@ -71,7 +71,7 @@ void main() {
     _SettingsBridge? bridge,
   }) async {
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -361,7 +361,7 @@ void main() {
   });
 }
 
-class _SettingsBridge extends OperitRuntimeBridge {
+class _SettingsBridge extends AnimaBotRuntimeBridge {
   _SettingsBridge(this.requirementAction);
 
   final String requirementAction;
@@ -419,7 +419,7 @@ class _SettingsBridge extends OperitRuntimeBridge {
           {
             'id': 'android.notifications',
             'title': '通知',
-            'description': '允许 Operit 发送回复完成和工具批准通知。',
+            'description': '允许 Anima-Bot 发送回复完成和工具批准通知。',
             'capabilityIds': ['system.notifications.send'],
             'isRequired': true,
             'status': 'Missing',

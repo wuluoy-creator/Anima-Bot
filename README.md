@@ -46,14 +46,14 @@ These capabilities are not identical across all platforms. Whether an operation 
 The CLI already provides entry points for pairing, discovery, connection, sessions, transport methods, and Space member management. Nodes establish authenticated connections through Link Access, and PeerLink then carries Space requests and synchronization traffic. It is suitable for experimentation on a local or controlled LAN:
 
 ```powershell
-operit2 cli link serve --bind <address:port> --token <strong-token>
-operit2 cli link discover
-operit2 cli link connect <url> --token <token> --save <session-name>
-operit2 cli link space join <session-name>
-operit2 cli link space show
+animabot cli link serve --bind <address:port> --token <strong-token>
+animabot cli link discover
+animabot cli link connect <url> --token <token> --save <session-name>
+animabot cli link space join <session-name>
+animabot cli link space show
 ```
 
-Use the actual output of `operit2 --help` and `operit2 cli` as the source of truth for command parameters. Do not listen on the public internet with the default development token, and do not put tokens, private keys, or real business data into public logs or screenshots.
+Use the actual output of `animabot --help` and `animabot cli` as the source of truth for command parameters. Do not listen on the public internet with the default development token, and do not put tokens, private keys, or real business data into public logs or screenshots.
 
 ### Plugins, Skill, ToolPkg, and MCP
 
@@ -72,14 +72,14 @@ The plugin author entry point is [`plugins/docs/README.md`](plugins/docs/README.
 
 ### Data Backup and Migration
 
-Anima-Bot treats migration as part of personal-device continuity. The CLI already provides entry points for identity, storage paths, snapshot export/restore, backup inspection, and Operit v1 snapshot inspection:
+Anima-Bot treats migration as part of personal-device continuity. The CLI already provides entry points for identity, storage paths, snapshot export/restore, backup inspection, and legacy v1 snapshot inspection:
 
 ```powershell
-operit2 cli identity list
-operit2 cli storage paths
-operit2 cli export snapshot <snapshot.zip>
-operit2 cli backup inspect <snapshot.zip>
-operit2 cli backup restore <snapshot.zip>
+animabot cli identity list
+animabot cli storage paths
+animabot cli export snapshot <snapshot.zip>
+animabot cli backup inspect <snapshot.zip>
+animabot cli backup restore <snapshot.zip>
 ```
 
 The exact scope of snapshots, configuration, and identity data is determined by the current command help and format version. Active processes and live sessions remain with the original node; having a backup must not be understood to mean that all runtime state can already be migrated seamlessly.
@@ -154,39 +154,41 @@ See [`BUILDING.md`](BUILDING.md) for complete environment, signing, release, and
 ### Windows CLI/TUI
 
 Terminal profiles and other application settings can be managed from the CLI.
-`operit2 acp` serves chats as an [ACP](https://agentclientprotocol.com) agent over stdio
+`animabot acp` serves chats as an [ACP](https://agentclientprotocol.com) agent over stdio
 for editor clients.
 
 Run from the repository root:
 
 ```powershell
 cargo check --manifest-path apps/cli/Cargo.toml
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- --help
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli version
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- tui
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- --help
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- cli version
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- tui
 ```
 
-With no arguments, `operit2` enters the TUI by default. View more entry points with:
+With no arguments, `animabot` enters the TUI by default. View more entry points with:
 
 ```powershell
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli link
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- cli
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- cli link
 ```
 
 ### Flutter App
 
-Run from the `apps/flutter/app` directory:
+Prepare the pinned SDK using the [build instructions](BUILDING.md#local-build-tools). On Windows, run from `apps/flutter/app`:
 
 ```powershell
-fvm install --skip-pub-get
-fvm dart pub get --enforce-lockfile
-fvm flutter analyze
-fvm flutter run -d windows
+$flutter = './.fvm/flutter_sdk/bin/flutter.bat'
+& $flutter pub get --enforce-lockfile
+& $flutter analyze
+& $flutter run -d windows
 ```
 
-For Android, run `fvm flutter devices` and pass the Android emulator or connected device ID to `fvm flutter run -d` instead of `windows`.
+For Android, run `& $flutter devices` and pass the connected device or emulator ID instead of `windows`.
 
 On Android, the application ID is `com.animabot` (`com.animabot.debug` for debug builds, `com.animabot.module` for the [module edition](apps/android-module/README.md)). The embedded accessibility companion uses `com.animabot.accessibility` or `com.animabot.accessibility.debug`. These are separate installations from Operit2: app-private data and Android permissions do not transfer automatically. Export a backup before attempting to migrate data, and grant permissions again in the new app as needed.
+
+For the identifier change, keep a copy of the previous installer and export important data before switching. Install the full `animabot-*` package manually; old clients do not discover the new asset names. Existing data is not automatically moved to the new paths. Update all paired app, CLI, Relay and Edge instances together, re-pair as needed, and rebuild extensions that used the old package IDs or SDK. If you need to roll back, keep the old installer and backup separate from the new data.
 
 ## Repository Structure
 
@@ -245,7 +247,7 @@ See the [upstream contributors page](https://github.com/AAswordman/Operit2/graph
 
 ## License
 
-Anima-Bot as a whole is a derivative work licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), provided in the root [`LICENSE`](LICENSE). The upstream project is [Operit2](https://github.com/AAswordman/Operit2); its existing copyright, attribution, license, and no-warranty notices are retained.
+Anima-Bot as a whole is a derivative work licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), provided in the root [`LICENSE`](LICENSE). The upstream project is [Operit2](https://github.com/AAswordman/Operit2); its existing copyright (© 2025–2026 Operit), attribution, license, and no-warranty notices are retained.
 
 Conveying modified versions requires prominent notices of the changes and relevant dates under sections 4 and 5. When conveying APKs, installers, or other binaries, provide the complete Corresponding Source for that version, including the scripts needed to build and install it, as required by section 6. For network downloads, give equivalent access to the Corresponding Source at no extra charge and provide clear directions alongside the binary download. When users interact with a modified version remotely over a network, prominently offer them free access to its Corresponding Source as required by section 13. A link to upstream source or a moving default branch alone does not provide the Corresponding Source of a modified release.
 

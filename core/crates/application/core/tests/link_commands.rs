@@ -1,12 +1,12 @@
-use operit_core_application::CoreApplication;
-use operit_host_api::HostManager::{CoreCommandExecutor, HostManager};
-use operit_host_native_common::{
+use animabot_core_application::CoreApplication;
+use animabot_host_api::HostManager::{CoreCommandExecutor, HostManager};
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeHttpHost,
     NativeRuntimeStorageHost, NativeTcpHost, PosixFileSystemHost,
 };
-use operit_link::{CoreCallRequest, CoreLinkSharedClient};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
+use animabot_link::{CoreCallRequest, CoreLinkSharedClient};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
 use serde_json::{json, Value};
 use std::sync::Arc;
 
@@ -17,7 +17,7 @@ fn core(root: &std::path::Path, name: &str) -> CoreApplication {
     std::fs::create_dir_all(&runtime).unwrap();
     std::fs::create_dir_all(&workspaces).unwrap();
     let storage = Arc::new(NativeRuntimeStorageHost::new(runtime, workspaces));
-    let application = OperitApplication::newWithContext(HostManager {
+    let application = AnimaBotApplication::newWithContext(HostManager {
         fileSystemHost: Some(Arc::new(PosixFileSystemHost::new())),
         runtimeStorageHost: Some(storage.clone()),
         runtimeStorageWriteHost: Some(storage.clone()),
@@ -36,7 +36,7 @@ fn core(root: &std::path::Path, name: &str) -> CoreApplication {
         .loadAvailablePackages();
     CoreApplication::startWithLocalClient(
         LocalCoreProxy::new(application),
-        operit_link::protocol::LinkDeviceInfo {
+        animabot_link::protocol::LinkDeviceInfo {
             platform: "test".into(),
             model: name.into(),
             pairingIncarnation: None,
@@ -64,7 +64,7 @@ async fn application_commands_pair_and_admit_a_server_without_cli_or_second_core
     tokio::task::LocalSet::new()
         .run_until(async {
             let root =
-                std::env::temp_dir().join(format!("operit-link-commands-{}", uuid::Uuid::new_v4()));
+                std::env::temp_dir().join(format!("animabot-link-commands-{}", uuid::Uuid::new_v4()));
             let phone = core(&root, "phone");
             let server = core(&root, "server");
             let phone_id = phone.localNodeId();
@@ -181,12 +181,12 @@ async fn application_commands_pair_and_admit_a_server_without_cli_or_second_core
                     "shared-link-state",
                     "core/application",
                     "runCoreCommand",
-                    operit_link::toCoreValue(json!({"args":["--json","link","space","show"]}))
+                    animabot_link::toCoreValue(json!({"args":["--json","link","space","show"]}))
                         .unwrap(),
                 ))
                 .await;
-            let output: operit_command_core::CoreCommandOutput =
-                operit_link::fromCoreValue(response.result.unwrap()).unwrap();
+            let output: animabot_command_core::CoreCommandOutput =
+                animabot_link::fromCoreValue(response.result.unwrap()).unwrap();
             assert_eq!(
                 serde_json::from_str::<Value>(&output.stdout).unwrap()["spaceId"],
                 server_space["spaceId"]

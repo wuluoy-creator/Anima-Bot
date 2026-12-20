@@ -1,5 +1,5 @@
 use crate::CoreCommandOutput;
-use operit_model::MessagePart::MessagePart;
+use animabot_model::MessagePart::MessagePart;
 use serde::{Deserialize, Serialize};
 use tokio::sync::watch;
 
@@ -77,7 +77,7 @@ pub(crate) fn current_command_progress() -> Option<CoreCommandProgressSender> {
 
 /// Runs a command under its own progress scope, including nested asynchronous dispatch.
 pub async fn run_core_command_with_progress(
-    application: &mut operit_runtime::core::application::OperitApplication::OperitApplication,
+    application: &mut animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication,
     args: &[String],
     progress: CoreCommandProgressSender,
 ) -> Result<CoreCommandOutput, String> {

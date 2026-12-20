@@ -1,4 +1,4 @@
-package app.operit
+package com.animabot
 
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
@@ -94,12 +94,12 @@ object DocumentBridgeSmoke {
 
     /** Verifies live reads, writes, aliases, read-only grants, revocation, and descriptor cleanup. */
     @JvmStatic fun main(arguments: Array<String>) {
-        val temporary = File("/data/local/tmp/operit-document-smoke-${UUID.randomUUID()}").apply { check(mkdir()) }
+        val temporary = File("/data/local/tmp/animabot-document-smoke-${UUID.randomUUID()}").apply { check(mkdir()) }
         val documents = SmokeDocuments(temporary)
         val filesystem = AndroidDocumentFileSystem(documents)
         val mount = "/virtual/android/documents/test"
         val locator = JSONObject().put("backend", "android_documents").put("root", documents.tree).put("path", "")
-        val resource = "operit-resource:$locator"
+        val resource = "animabot-resource:$locator"
         try {
             val lookup = JSONObject().put("operation", "resolveTerminalDirectory").put("path", resource)
             check(!JSONObject(filesystem.execute(lookup.toString())).getBoolean("ok"))
@@ -111,7 +111,7 @@ object DocumentBridgeSmoke {
                 override fun describe(tree: String, documentId: String) = documents.describe(tree, documentId).copy(id = "primary:Download")
             }
             AndroidDocumentFileSystem(storage).use { shared ->
-                lookup.put("path", "operit-resource:" + locator.put("root", tree))
+                lookup.put("path", "animabot-resource:" + locator.put("root", tree))
                 val result = JSONObject(shared.execute(lookup.toString()))
                 val path = result.getString("value")
                 check(path == "/sdcard/Download") { result.toString() }
@@ -132,7 +132,7 @@ object DocumentBridgeSmoke {
             check(configuration.getBoolean("hasMounts"))
             val endpoint = configuration.getString("endpoint")
             if (arguments.isNotEmpty()) {
-                val process = ProcessBuilder(arguments[0], "--operit-document-fs=$endpoint", "-r", "/", "-w", mount,
+                val process = ProcessBuilder(arguments[0], "--animabot-document-fs=$endpoint", "-r", "/", "-w", mount,
                     "--kill-on-exit", "/system/bin/sh", "-c",
                     "[ \"\u0024PWD\" = '$mount' ] && mkdir 'shell 目录' && printf 'from shell' > 'shell 目录/live.txt' && " +
                     "cat 'shell 目录/live.txt' && ls 'shell 目录' && mv 'shell 目录/live.txt' 'shell 目录/renamed.txt' && " +
@@ -144,13 +144,13 @@ object DocumentBridgeSmoke {
                 val text = process.inputStream.bufferedReader().readText()
                 check(process.waitFor() == 0 && text.contains("ANDROID_PROOT_DOCUMENT_PASSED")) { text }
                 print(text)
-                val peer = "/mnt/operit/${UUID.randomUUID().toString().replace("-", "")}"
+                val peer = "/mnt/animabot/${UUID.randomUUID().toString().replace("-", "")}"
                 val remote = SmokeDocuments(temporary, peer)
                 val id = remote.create(peer, remote.rootId(peer), "远程.txt", false)
                 remote.items.getValue(id).file.writeText("peer-data")
                 remote.writable = false
                 DocumentTerminalBridge(AndroidDocumentFileSystem(remote)::terminalOperation, peer).use { bridge ->
-                    val reader = ProcessBuilder(arguments[0], "--operit-document-fs=${bridge.endpoint}", "-r", "/", "-w", peer,
+                    val reader = ProcessBuilder(arguments[0], "--animabot-document-fs=${bridge.endpoint}", "-r", "/", "-w", peer,
                         "--kill-on-exit", "/system/bin/sh", "-c",
                         "[ \"\u0024PWD\" = '$peer' ] && ls . && cat ./远程.txt && ! touch ./blocked")
                         .redirectErrorStream(true).apply {

@@ -1,17 +1,17 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
 import 'dart:convert' as convert;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:xterm/xterm.dart';
 
-import '../../../../../theme/OperitGlassSurface.dart';
-import '../../../../../theme/OperitTheme.dart';
-import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
+import '../../../../../theme/AnimaBotGlassSurface.dart';
+import '../../../../../theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/common/markdown/MarkdownCodeTypeface.dart';
 import 'WorkspacePtyProcess.dart';
 import 'TerminalPinchZoom.dart';
 import '../WorkspaceArtifactOwner.dart';
@@ -99,7 +99,7 @@ class _WorkspaceTerminalContentState extends State<WorkspaceTerminalContent> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final themeSnapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final themeSnapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final hasBackgroundMedia =
         themeSnapshot.useBackgroundImage &&
         (themeSnapshot.backgroundImageUri?.trim().isNotEmpty ?? false);
@@ -112,11 +112,11 @@ class _WorkspaceTerminalContentState extends State<WorkspaceTerminalContent> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: OperitGlassSurface(
+          child: AnimaBotGlassSurface(
             color: theme.colorScheme.surfaceContainerHighest.withValues(
               alpha: 0.42,
             ),
-            layer: OperitGlassSurfaceLayer.card,
+            layer: AnimaBotGlassSurfaceLayer.card,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: theme.colorScheme.outlineVariant.withValues(alpha: 0.2),
@@ -135,7 +135,7 @@ class _WorkspaceTerminalContentState extends State<WorkspaceTerminalContent> {
                   Text(
                     context.l10n.uiWorkspaceTerminalContentChildren,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -163,11 +163,11 @@ class _WorkspaceTerminalContentState extends State<WorkspaceTerminalContent> {
     return Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: (_) => _focusNode.requestFocus(),
-      child: OperitGlassSurface(
+      child: AnimaBotGlassSurface(
         color: translucentTerminal
             ? Colors.black.withValues(alpha: 0.56)
             : Colors.black,
-        layer: OperitGlassSurfaceLayer.panel,
+        layer: AnimaBotGlassSurfaceLayer.panel,
         transparentAlpha: translucentTerminal ? 0.56 : 1.0,
         clip: false,
         child: Column(
@@ -571,7 +571,7 @@ class _TerminalShortcutButtonState extends State<_TerminalShortcutButton> {
                         maxLines: 1,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: foreground,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                           letterSpacing: 0,
                         ),
                       ),
@@ -597,7 +597,7 @@ class _TerminalShortcutButtonState extends State<_TerminalShortcutButton> {
                       widget.popupLabel!,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: foreground,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         letterSpacing: 0,
                       ),
                     ),
@@ -621,10 +621,10 @@ class _TerminalShortcutButtonState extends State<_TerminalShortcutButton> {
 TerminalStyle _terminalStyleFromTheme(BuildContext context, TextStyle style) {
   var fontFamily = _terminalMonospaceFontFamily;
   var fontFamilyFallback = _terminalMonospaceFontFamilies;
-  final snapshot = OperitTheme.maybeOf(context)?.themePreferenceSnapshot;
+  final snapshot = AnimaBotTheme.maybeOf(context)?.themePreferenceSnapshot;
   if (snapshot != null &&
       (snapshot.codeFontType == 'file' || snapshot.codeFontType == 'device')) {
-    final family = operitCodeFontFamily(snapshot);
+    final family = animabotCodeFontFamily(snapshot);
     if (family != markdownCodeFontFamily) {
       fontFamily = family;
       fontFamilyFallback = <String>[family, ..._terminalMonospaceFontFamilies];
@@ -641,7 +641,7 @@ TerminalStyle _terminalStyleFromTheme(BuildContext context, TextStyle style) {
   );
 }
 
-const String _terminalMonospaceFontFamily = 'OperitTerminalMono';
+const String _terminalMonospaceFontFamily = 'AnimaBotTerminalMono';
 
 const List<String> _terminalMonospaceFontFamilies = <String>[
   'Cascadia Mono',

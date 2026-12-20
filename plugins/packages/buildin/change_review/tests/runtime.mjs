@@ -26,7 +26,7 @@ export async function screen(path, state, options = {}) {
   vm.runInContext(wrapComposeScript(await bundle(path)), context);
   const fixture = composeStreamFixture(context);
   fixture.adapt();
-  await context.__operit_render_compose_dsl({ executionContextKey: 'review-test', theme: options.theme ?? { brightness: 'light', colors: {} }, state });
+  await context.__animabot_render_compose_dsl({ executionContextKey: 'review-test', theme: options.theme ?? { brightness: 'light', colors: {} }, state });
   return {
     context, fixture, errors, toasts,
     /** Reads all currently mounted nodes, including explicit named content slots. */
@@ -40,18 +40,18 @@ export async function screen(path, state, options = {}) {
     /** Invokes a live callback using the action address received by the host. */
     async click(node) {
       assert.ok(node.props.onClick?.__actionId, `Not clickable: ${node.type}`);
-      return context.__operit_dispatch_compose_dsl_action({ actionId: node.props.onClick.__actionId });
+      return context.__animabot_dispatch_compose_dsl_action({ actionId: node.props.onClick.__actionId });
     },
     /** Updates semantic host input without remounting local plugin state. */
     async update(input) {
       if (input.locale !== undefined) currentLang = input.locale;
-      return context.__operit_render_compose_dsl({ executionContextKey: 'review-test', __operit_update_inputs: true, __operit_input_state: input });
+      return context.__animabot_render_compose_dsl({ executionContextKey: 'review-test', __animabot_update_inputs: true, __animabot_input_state: input });
     },
     /** Commits asynchronous effect state using the host's normal next-render entry point. */
     async settle() {
       for (let index = 0; index < 4; index++) {
         await new Promise(resolve => setImmediate(resolve));
-        await context.__operit_render_compose_dsl({ executionContextKey: 'review-test' });
+        await context.__animabot_render_compose_dsl({ executionContextKey: 'review-test' });
       }
     },
   };

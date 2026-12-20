@@ -3,8 +3,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
-import 'package:operit2/core/host/ComposeDslFilePickerStorage.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
+import 'package:animabot/core/host/ComposeDslFilePickerStorage.dart';
 
 /// Models committed VFS resources at the runtime host boundary.
 class MemoryFilePickerStorage implements ComposeDslFilePickerStorage {
@@ -22,7 +22,7 @@ class MemoryFilePickerStorage implements ComposeDslFilePickerStorage {
   @override
   Future<String> createFile(String name) async {
     final path =
-        '/operitapp/data/temp/clean_on_exit/file_picker/${allocated.length}/$name';
+        '/animabot/data/temp/clean_on_exit/file_picker/${allocated.length}/$name';
     allocated.add(path);
     return path;
   }

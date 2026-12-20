@@ -9,9 +9,9 @@ import 'package:html/parser.dart' as html_parser;
 
 import '../../../../viewmodel/ChatViewModel.dart';
 
-const MethodChannel _runtimeChannel = MethodChannel('operit/runtime');
+const MethodChannel _runtimeChannel = MethodChannel('animabot/runtime');
 const OptionalMethodChannel _richClipboardChannel = OptionalMethodChannel(
-  'operit/runtime',
+  'animabot/runtime',
 );
 
 const List<String> _pastedImageMimeTypes = <String>[

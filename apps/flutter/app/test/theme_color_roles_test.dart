@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/ui/features/chat/components/style/ThemedChatMessage.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
-import 'package:operit2/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/ui/features/chat/components/style/ThemedChatMessage.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
+import 'package:animabot/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 import 'support/chat_voice_input_session.dart';
 
 /// Preserves existing component roles while custom palette values stay distinct.
@@ -21,8 +21,8 @@ void main() {
         ..['customPrimaryColor'] = 0xFF123456
         ..['customSecondaryColor'] = 0xFFFFB020,
     );
-    final scheme = operitColorScheme(brightness, snapshot);
-    final theme = buildOperitThemeData(
+    final scheme = animabotColorScheme(brightness, snapshot);
+    final theme = buildAnimaBotThemeData(
       scheme,
       snapshot,
       fontFamily: 'Aptos',
@@ -70,7 +70,7 @@ void main() {
                     voiceInput: createIdleVoiceInputSession(),
                   );
             await tester.pumpWidget(
-              OperitTheme(
+              AnimaBotTheme(
                 initialThemePreferenceSnapshot: snapshot,
                 initialThemeIsReady: false,
                 unconfiguredChildEnabled: true,

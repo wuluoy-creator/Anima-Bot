@@ -7,7 +7,7 @@ import { installScopedHostRuntime, installGeneratedToolsRuntime } from './fixtur
 import { readSdkScript, composeContextScript } from '../../plugins/tools/compose_scripts.mjs';
 
 // External market artifacts are deliberately not vendored. The audit report records versions/hashes.
-const directory = process.env.OPERIT_MARKET_TOP10_DIR;
+const directory = process.env.ANIMABOT_MARKET_TOP10_DIR;
 const root = resolve(new URL('../../', import.meta.url).pathname);
 const availableRanks = ['01', '02', '03', '04', '05', '06', '07', '08', '10'];
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -20,44 +20,44 @@ function engine(rank, respond = async name => { throw Error('Unexpected host cal
   const context = vm.createContext({console, getState: () => 'android', getEnv: key => env.get(key),
     getCallerName: () => manifest.toolpkg_id, getChatId: () => 'chat-one',
     setTimeout, clearTimeout, sendIntermediateResult: () => {}, complete: value => { context.completed = value; },
-    __operitNativeGetEnvForCall: (_, key) => env.get(key) ?? null,
-    __operitNativeSetEnv: (_, key, value) => { env.set(key, value); },
-    __operitNativeJavaClassExists: () => false,
-    __operitNativeJavaGetApplicationContext: () => ({__javaClass: 'android.app.Application', __javaHandle: 'context'}),
-    __operitNativeJavaGetCurrentActivity: () => null,
-    __operitNativeJavaCallInstance: () => { throw Error('Unsupported Java instance'); },
-    __operitNativeJavaNewInstance: name => ({__javaClass: name, __javaHandle: name + '-handle'}),
-    __operitNativeJavaCallStatic: name => { throw Error('Class not found: ' + name); },
-    __operitNativeJavaCallStaticSuspend: name => { throw Error('Class not found: ' + name); },
-    __operitNativeJavaGetStaticField: name => { throw Error('Class not found: ' + name); },
-    __operitNativeJavaSetStaticField: name => { throw Error('Class not found: ' + name); },
-    __operitToolPkgIpc: {on(channel, handler) { handlers.set(channel, handler); },
+    __animabotNativeGetEnvForCall: (_, key) => env.get(key) ?? null,
+    __animabotNativeSetEnv: (_, key, value) => { env.set(key, value); },
+    __animabotNativeJavaClassExists: () => false,
+    __animabotNativeJavaGetApplicationContext: () => ({__javaClass: 'android.app.Application', __javaHandle: 'context'}),
+    __animabotNativeJavaGetCurrentActivity: () => null,
+    __animabotNativeJavaCallInstance: () => { throw Error('Unsupported Java instance'); },
+    __animabotNativeJavaNewInstance: name => ({__javaClass: name, __javaHandle: name + '-handle'}),
+    __animabotNativeJavaCallStatic: name => { throw Error('Class not found: ' + name); },
+    __animabotNativeJavaCallStaticSuspend: name => { throw Error('Class not found: ' + name); },
+    __animabotNativeJavaGetStaticField: name => { throw Error('Class not found: ' + name); },
+    __animabotNativeJavaSetStaticField: name => { throw Error('Class not found: ' + name); },
+    __animabotToolPkgIpc: {on(channel, handler) { handlers.set(channel, handler); },
       async call(channel, payload) { return await handlers.get(channel)(payload); }},
   });
   const registry = installScopedHostRuntime(context);
   vm.runInContext('globalThis.window = globalThis', context);
-  context.__operitNativeCallToolStructured = registry.binding((requestId, type, name, params) => {
+  context.__animabotNativeCallToolStructured = registry.binding((requestId, type, name, params) => {
     calls.push({type, name, params: structuredClone(params)});
     queueMicrotask(async () => {
       try { registry.settle(requestId, {success: true, data: await respond(name, params)}, false); }
       catch (error) { registry.settle(requestId, {success: false, message: error.message}, false); }
     });
   });
-  context.__operitNativeReadToolPkgResource = registry.binding((requestId) => {
-    queueMicrotask(() => registry.settle(requestId, '/operitapp/data/cache/toolpkg/resource.dex', false));
+  context.__animabotNativeReadToolPkgResource = registry.binding((requestId) => {
+    queueMicrotask(() => registry.settle(requestId, '/animabot/data/cache/toolpkg/resource.dex', false));
   });
   const java = read('core/crates/plugin/javascript-bridge/src/javascript/JsJavaBridge.rs');
   vm.runInContext(java.slice(java.indexOf('r#"') + 3, java.indexOf('"#')), context);
   installGeneratedToolsRuntime(context, manifest.api_version ?? '1.0.0');
-  context.__operitGetCallState = () => ({params: {__operit_toolpkg_api_version: context.version,
-    containerPackageName: manifest.toolpkg_id, toolPkgId: manifest.toolpkg_id, __operit_package_state: 'android', __operit_package_caller_name: manifest.toolpkg_id, __operit_package_chat_id: 'chat-one'}});
-  vm.runInContext(readSdkScript('ToolPkgRegistrationBridge.rs').replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'false'), context);
+  context.__animabotGetCallState = () => ({params: {__animabot_toolpkg_api_version: context.version,
+    containerPackageName: manifest.toolpkg_id, toolPkgId: manifest.toolpkg_id, __animabot_package_state: 'android', __animabot_package_caller_name: manifest.toolpkg_id, __animabot_package_chat_id: 'chat-one'}});
+  vm.runInContext(readSdkScript('ToolPkgRegistrationBridge.rs').replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'false'), context);
   vm.runInContext(read('core/crates/plugin/javascript-bridge/src/javascript/OkHttp3.script.js'), context);
   vm.runInContext(composeContextScript(), context);
-  vm.runInContext('__operitInstallV1Runtime(globalThis)', context);
+  vm.runInContext('__animabotInstallV1Runtime(globalThis)', context);
   const modules = new Map();
   let active;
-  context.__operitGetActiveModuleExports = () => active;
+  context.__animabotGetActiveModuleExports = () => active;
   function load(path) {
     const absolute = resolve(folder, path);
     assert.ok(absolute.startsWith(folder + '/'));
@@ -72,7 +72,7 @@ function engine(rank, respond = async name => { throw Error('Unexpected host cal
         if (!request.startsWith('.')) throw Error('Cannot resolve module "' + request + '"');
         return load(relative(folder, resolve(dirname(absolute), request)));
       }, module);
-      context.OperitToolPkgExports.tag(relative(folder, absolute), module.exports);
+      context.AnimaBotToolPkgExports.tag(relative(folder, absolute), module.exports);
       return module.exports;
     } finally { active = before; }
   }
@@ -87,7 +87,7 @@ for (const rank of availableRanks) {
     const h = engine(rank);
     await h.register();
     for (const pkg of h.manifest.subpackages ?? []) h.load(pkg.entry);
-    const capture = h.context.__operitToolPkgRegistrationCapture;
+    const capture = h.context.__animabotToolPkgRegistrationCapture;
     assert.ok(Object.values(capture).some(value => Array.isArray(value) && value.length > 0));
     console.log('market registration', rank, h.manifest.toolpkg_id,
       Object.entries(capture).filter(([,v]) => Array.isArray(v) && v.length).map(([k,v]) => `${k}=${v.length}`).join(' '));
@@ -135,8 +135,8 @@ test('market #8: original Moodlet force directive and XML renderer run', {skip: 
 });
 
 function contextSafeWebView(context) {
-  context.__operitInvokeHostAsync = async (binding, args, decode) => decode(await binding("fixture", ...args));
-  context.__operitNativeComposeWebViewControllerCommandSuspend = async () => ({success: true, data: {}});
+  context.__animabotInvokeHostAsync = async (binding, args, decode) => decode(await binding("fixture", ...args));
+  context.__animabotNativeComposeWebViewControllerCommandSuspend = async () => ({success: true, data: {}});
 }
 
 /** Renders with the real Compose context; Android widgets/WebViews still need a device check. */
@@ -149,9 +149,9 @@ for (const rank of ['01', '04', '05', '06', '08', '10']) {
       const loaded = h.load(path);
       const screen = loaded.default || loaded.Screen || loaded;
       if (typeof screen !== 'function') continue;
-      const runtime = h.context.OperitComposeDslRuntime.createContext({
+      const runtime = h.context.AnimaBotComposeDslRuntime.createContext({
         packageName: h.manifest.toolpkg_id, toolPkgId: h.manifest.toolpkg_id,
-        __operit_call_runtime: {getEnv: key => h.env.get(key)},
+        __animabot_call_runtime: {getEnv: key => h.env.get(key)},
       });
       contextSafeWebView(h.context);
       const tree = await screen(runtime.ctx);
@@ -189,7 +189,7 @@ test('market #1: original precise usage tool decodes the v1 shell receipt and su
 
 test('market #7: original freeze/query/unfreeze handles structured shell receipts and timer confirmation', {skip: !directory}, async () => {
   const h = engine('07', async (name, params) => {
-    if (name === 'make_directory' || name === 'copy_file') return {successful: true, path: params.path ?? params.source ?? params.destination ?? '/operitapp/data/mock'};
+    if (name === 'make_directory' || name === 'copy_file') return {successful: true, path: params.path ?? params.source ?? params.destination ?? '/animabot/data/mock'};
     let output = '';
     if (params.command?.startsWith('pm list packages')) output = 'package:com.example.demo\n';
     else if (params.command?.includes('nohup')) output = '__APP_SUSPENDER_TIMER_STARTED__\n';
@@ -215,24 +215,24 @@ test('market #7: original freeze/query/unfreeze handles structured shell receipt
 test('market #5: pure ChatGPT conversion works; one-click import still needs removed v1 Java classes', {skip: !directory}, async () => {
   const h = engine('05', async (name, params) => terminalReceipt(name, params, 'OK'));
   const converter = h.load('dist/packages/converters/chat_gpt.js');
-  const result = await converter.convertChatGPTToOperit([{title: 'audit chat', mapping: {
+  const result = await converter.convertChatGPTToAnimaBot([{title: 'audit chat', mapping: {
     one: {message: {author: {role: 'user'}, content: {parts: ['hello']}, create_time: 1780000000}},
     two: {message: {author: {role: 'assistant'}, content: {parts: ['world']}, create_time: 1780000001}},
   }}]);
   assert.equal(result.chatCount, 1);
   assert.equal(result.messageCount, 2);
-  h.context.__operitNativeJavaCallStatic = (name) => {
+  h.context.__animabotNativeJavaCallStatic = (name) => {
     if (name === 'android.net.Uri') return {__javaClass: name, __javaHandle: 'uri'};
     throw Error('Class not found: ' + name);
   };
-  const factory = h.load('dist/packages/operit_archive_importer.js').createOperitArchiveImporter;
+  const factory = h.load('dist/packages/animabot_archive_importer.js').createAnimaBotArchiveImporter;
   const importer = factory({Tools: h.context.Tools, SESSION_ID: 'audit', JavaBridge: h.context.Java,
     shapeError: message => ({success: false, message}), shellQuote: value => "'" + value + "'",
     describePathStatus: () => '', describeReadError: (_, error) => String(error), errorText: error => String(error), getFileContent: () => ''});
-  const imported = await importer.import_operit_archive({json_path: '/sdcard/Download/test.json'});
+  const imported = await importer.import_animabot_archive({json_path: '/sdcard/Download/test.json'});
   assert.equal(imported.success, false);
   assert.equal(imported.unsupported, true);
-  assert.match(imported.message, /com.ai.assistance.operit.data.repository.ChatHistoryManager/);
+  assert.match(imported.message, /com.animabot.data.repository.ChatHistoryManager/);
 });
 
 for (const provider of ['qwen', 'minimax', 'moss', 'elevenlabs']) {
@@ -243,9 +243,9 @@ for (const provider of ['qwen', 'minimax', 'moss', 'elevenlabs']) {
         : provider === 'minimax' ? {base_resp: {status_code: 0}, data: {audio: 'https://audio.test/file.mp3'}}
         : {url: 'https://audio.test/file.mp3'}), contentBase64: 'YQ=='.repeat(50)};
       if (name === 'file_exists') return {exists: false};
-      if (name === 'read_file_full') return {path: params.path ?? '/operitapp/data/mock', content: '{}'};
-      if (name === 'make_directory' || name === 'download_file' || name === 'copy_file' || name === 'write_file_binary') return {successful: true, path: params.path ?? params.source ?? params.destination ?? '/operitapp/data/mock'};
-      if (name === 'write_file') return {operation: {successful: true, path: params.path ?? params.source ?? params.destination ?? '/operitapp/data/mock'}, aiDiffInstructions: ''};
+      if (name === 'read_file_full') return {path: params.path ?? '/animabot/data/mock', content: '{}'};
+      if (name === 'make_directory' || name === 'download_file' || name === 'copy_file' || name === 'write_file_binary') return {successful: true, path: params.path ?? params.source ?? params.destination ?? '/animabot/data/mock'};
+      if (name === 'write_file') return {operation: {successful: true, path: params.path ?? params.source ?? params.destination ?? '/animabot/data/mock'}, aiDiffInstructions: ''};
       const output = params.command?.includes('shlex.split') ? JSON.stringify({files: [], args: [], directory: '/tmp/audit-ffmpeg'})
         : params.command?.includes("subprocess.run([") ? JSON.stringify({output: 'Duration: 00:00:02.50', exitCode: 0})
         : params.command?.includes('request=json.loads') ? JSON.stringify({path: '/tmp/audit-ffmpeg', successful: true}) : '';
@@ -267,7 +267,7 @@ test('market #10: MiniMax hex-audio branch exposes the unavailable Node Buffer d
   const h = engine('10', async (name, params) => {
     if (name === 'http_request') return {statusCode: 200, content: JSON.stringify({base_resp: {status_code: 0}, data: {audio: '01020304'}})};
     if (name === 'file_exists') return {exists: false};
-    if (name === 'read_file_full') return {path: params.path ?? '/operitapp/data/mock', content: '{}'};
+    if (name === 'read_file_full') return {path: params.path ?? '/animabot/data/mock', content: '{}'};
     if (name === 'make_directory') return {successful: true};
     if (name === 'write_file') return {operation: {successful: true, path: params.path}};
     throw Error('Unexpected native call: ' + name);

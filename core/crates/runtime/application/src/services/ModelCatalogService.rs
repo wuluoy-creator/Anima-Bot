@@ -9,13 +9,13 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::HostManager::{defaultHostRuntimeTaskSchedulerHost, defaultHttpHost};
-use operit_host_api::HttpRequestData;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::ModelConfigData::ModelCatalogStatus;
-use operit_model::ModelsDevCatalog::ModelsDevCatalog;
-use operit_util::AppLogger::AppLogger;
-use operit_util::RuntimeStorageLayout::RUNTIME_MODELS_DEV_CACHE_DIR_PATH;
+use animabot_host_api::HostManager::{defaultHostRuntimeTaskSchedulerHost, defaultHttpHost};
+use animabot_host_api::HttpRequestData;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::ModelConfigData::ModelCatalogStatus;
+use animabot_model::ModelsDevCatalog::ModelsDevCatalog;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::RuntimeStorageLayout::RUNTIME_MODELS_DEV_CACHE_DIR_PATH;
 
 const PROVIDER_CATALOG_URL: &str = "https://models.dev/api.json";
 const LAB_CATALOG_URL: &str = "https://models.dev/models.json";
@@ -42,7 +42,7 @@ struct CatalogState {
     lastFailureAt: Option<i64>,
     /// Host bound at first use, so the device-wide cache is written through the
     /// runtime that claimed it rather than whichever host was installed last.
-    storageHost: Option<Arc<dyn operit_host_api::RuntimeStorageHost>>,
+    storageHost: Option<Arc<dyn animabot_host_api::RuntimeStorageHost>>,
 }
 
 static STATE: OnceLock<Mutex<CatalogState>> = OnceLock::new();
@@ -65,15 +65,15 @@ fn state() -> &'static Mutex<CatalogState> {
 /// The first runtime to reach the cache keeps ownership; later runtimes in the same process
 /// reuse the already-downloaded copy instead of overwriting another identity's files.
 pub(crate) fn bindCatalogStorage(
-    storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-) -> Arc<dyn operit_host_api::RuntimeStorageHost> {
+    storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+) -> Arc<dyn animabot_host_api::RuntimeStorageHost> {
     let mut state = state().lock().expect("model catalog state lock poisoned");
     if state.storageHost.is_none() { state.loaded = false; }
     state.storageHost.get_or_insert(storageHost).clone()
 }
 
 /// Returns the explicitly bound owner of the device catalog cache.
-fn catalogStorage() -> Arc<dyn operit_host_api::RuntimeStorageHost> {
+fn catalogStorage() -> Arc<dyn animabot_host_api::RuntimeStorageHost> {
     let bound = state()
         .lock()
         .expect("model catalog state lock poisoned")
@@ -138,7 +138,7 @@ pub(crate) async fn refreshCatalogIfStale() {
 }
 
 /// Looks at the catalog's age now and every hour after, for as long as the process runs.
-pub(crate) fn startKeepingFresh(storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>) {
+pub(crate) fn startKeepingFresh(storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>) {
     bindCatalogStorage(storageHost);
     if KEEPING_FRESH.swap(true, Ordering::SeqCst) {
         return;
@@ -233,7 +233,7 @@ async fn download(url: &str) -> Result<Vec<u8>, String> {
             tlsProfile: None,
             url: url.to_string(),
             method: "GET".to_string(),
-            headers: vec![("User-Agent".to_string(), "Operit".to_string())],
+            headers: vec![("User-Agent".to_string(), "Anima-Bot".to_string())],
             body: Vec::new(),
             formFields: Vec::new(),
             fileParts: Vec::new(),

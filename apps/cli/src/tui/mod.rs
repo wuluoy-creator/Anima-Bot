@@ -46,16 +46,16 @@ mod transcript;
 mod typewriter;
 
 use app::{
-    FullUpdateDownloadState, OperitTui, StartupInstallPrompt, StartupInstallState,
+    FullUpdateDownloadState, AnimaBotTui, StartupInstallPrompt, StartupInstallState,
     StartupUpdatePrompt, parse_peer_transport,
 };
 use i18n::TuiLanguage;
 use link_proxy_rs::tui_core;
 use network_control::TuiNetworkControl;
-use operit_node_runtime::NodeServices::{DiscoveredPeer, PairingPrompt, PeerTransport};
-use operit_node_runtime::RuntimeRemoteLinkService::SpaceJoinRequest;
-use operit_util::AppLogger::AppLogger;
-use operit_util::GithubReleaseUtil::{FullUpdateStatus, GithubReleaseUtil};
+use animabot_node_runtime::NodeServices::{DiscoveredPeer, PairingPrompt, PeerTransport};
+use animabot_node_runtime::RuntimeRemoteLinkService::SpaceJoinRequest;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::GithubReleaseUtil::{FullUpdateStatus, GithubReleaseUtil};
 use std::fs;
 use std::io::{self, Write};
 use std::path::PathBuf;
@@ -118,7 +118,7 @@ pub(crate) async fn run_tui_command(args: &[String]) -> Result<(), String> {
     }
     crate::gateway::ensure_started(&gateway_args).await?;
     let Some(client) = crate::gateway::attach_gateway_client().await else {
-        return Err("gateway did not become ready; run 'operit2 gateway status'".to_string());
+        return Err("gateway did not become ready; run 'animabot gateway status'".to_string());
     };
     let gateway_pid = crate::gateway::attached_gateway_owner_pid()
         .await
@@ -129,7 +129,7 @@ pub(crate) async fn run_tui_command(args: &[String]) -> Result<(), String> {
     let (network_event_sender, network_event_receiver) = mpsc::channel::<NetworkUiEvent>();
     let frontend_host = crate::bootstrap::create_cli_host_manager()
         .withToastHost(tui_toast_host(toast_sender));
-    operit_host_api::HostManager::setDefaultHttpHost(
+    animabot_host_api::HostManager::setDefaultHttpHost(
         frontend_host.httpHost.clone().ok_or("TUI HTTP host is not configured")?,
     );
     let mut core = tui_core(CliCoreBackend::Remote(client.clone()), Some(frontend_host.clone()));
@@ -177,7 +177,7 @@ pub(crate) async fn run_tui_command(args: &[String]) -> Result<(), String> {
         None
     };
     let network_control = TuiNetworkControl::new(client);
-    let mut tui = OperitTui::new(
+    let mut tui = AnimaBotTui::new(
         core,
         network_control,
         shell_args,
@@ -221,10 +221,10 @@ pub(crate) enum NetworkUiEvent {
 }
 
 /// Creates the toast host that feeds the active TUI event loop.
-fn tui_toast_host(sender: mpsc::Sender<String>) -> Arc<dyn operit_host_api::ToastHost> {
+fn tui_toast_host(sender: mpsc::Sender<String>) -> Arc<dyn animabot_host_api::ToastHost> {
     Arc::new(move |message: &str| {
         sender.send(message.to_string()).map_err(|error| {
-            operit_host_api::HostError::new(format!("TUI toast delivery failed: {error}"))
+            animabot_host_api::HostError::new(format!("TUI toast delivery failed: {error}"))
         })
     })
 }
@@ -232,7 +232,7 @@ fn tui_toast_host(sender: mpsc::Sender<String>) -> Arc<dyn operit_host_api::Toas
 /// Returns the TUI startup usage text, shared by `tui --help` and argument
 /// parsing errors.
 fn tui_usage_text() -> &'static str {
-    "usage: operit2 tui [--link-listen <http|ws|tcp|serial|bluetooth>[,<transport>...]] [--no-listen] [--link-join <node-id>] [--chat <chat-id>] [--resume] [--source <chat-id>] [--input <json-object>] [--update-current-version <version>]"
+    "usage: animabot tui [--link-listen <http|ws|tcp|serial|bluetooth>[,<transport>...]] [--no-listen] [--link-join <node-id>] [--chat <chat-id>] [--resume] [--source <chat-id>] [--input <json-object>] [--update-current-version <version>]"
 }
 
 /// Splits TUI Link startup arguments from normal shell startup arguments.

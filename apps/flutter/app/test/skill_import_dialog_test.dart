@@ -4,13 +4,13 @@ import 'dart:typed_data';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/features/packages/dialogs/SkillImportDialog.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/features/packages/dialogs/SkillImportDialog.dart';
 
 void main() {
   testWidgets('ZIP import applies the chosen scope to every new skill', (
@@ -146,7 +146,7 @@ class _ZipSelector extends FileSelectorPlatform {
   }) async => XFile('/tmp/skills.zip');
 }
 
-class _SkillImportBridge extends OperitRuntimeBridge {
+class _SkillImportBridge extends AnimaBotRuntimeBridge {
   _SkillImportBridge(this.newSkills);
 
   final List<String> newSkills;
@@ -165,9 +165,9 @@ class _SkillImportBridge extends OperitRuntimeBridge {
             id: SkillPackage(
               name: id,
               description: '',
-              directory: '/operitapp/data/extensions/device/skills/$id',
+              directory: '/animabot/data/extensions/device/skills/$id',
               skillFile:
-                  '/operitapp/data/extensions/device/skills/$id/SKILL.md',
+                  '/animabot/data/extensions/device/skills/$id/SKILL.md',
             ).toJson(),
         };
       case 'getSkillLoadErrors':

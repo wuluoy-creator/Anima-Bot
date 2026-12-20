@@ -4,10 +4,10 @@ use crate::sqliteParams;
 use crate::PluginExtensions::{decodePluginExtensions, encodePluginExtensions};
 use crate::SqliteStore::{SqliteRow, SqliteRowGet, SqliteStore, SqliteStoreError, SqliteTransaction, SqliteValue};
 
-use operit_model::ChatMessageLocatorPreview::ChatMessageLocatorPreview;
-use operit_model::MessageEntity::{ChatMessageCount, MessageEntity};
-use operit_model::MessagePartEntity::MessagePartEntity;
-use operit_model::MessageVariantEntity::MessageVariantEntity;
+use animabot_model::ChatMessageLocatorPreview::ChatMessageLocatorPreview;
+use animabot_model::MessageEntity::{ChatMessageCount, MessageEntity};
+use animabot_model::MessagePartEntity::MessagePartEntity;
+use animabot_model::MessageVariantEntity::MessageVariantEntity;
 
 /// Message records and their revisions read from one SQLite snapshot.
 pub(crate) struct MessageSnapshot {

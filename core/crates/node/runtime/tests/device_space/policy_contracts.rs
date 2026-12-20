@@ -1,5 +1,5 @@
 use super::*;
-use operit_store::NetworkControlStore::NetworkControlIdentityAssignment;
+use animabot_store::NetworkControlStore::NetworkControlIdentityAssignment;
 
 /// Verifies policy replay is independent of arrival order and duplicate transport delivery.
 #[tokio::test]

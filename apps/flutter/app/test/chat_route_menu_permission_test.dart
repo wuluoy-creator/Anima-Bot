@@ -4,15 +4,15 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/ChatToolPermissionPanel.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentInputMenuPopup.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/ChatToolPermissionPanel.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentInputMenuPopup.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 
 const _settings = ChatInputMenuSettings(
   permissionMode: AiPermissionMode.full,
@@ -624,7 +624,7 @@ void main() {
 }
 
 /// Serves real generic menu and permission contracts and rejects retired owner APIs.
-class _MenuBridge extends OperitRuntimeBridge {
+class _MenuBridge extends AnimaBotRuntimeBridge {
   final calls = <CoreCallRequest>[];
   bool disableStream = true;
   Completer<void>? pendingMutation;

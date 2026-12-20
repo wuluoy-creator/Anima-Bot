@@ -1,6 +1,6 @@
 use std::sync::Arc;
-use operit_host_api::RuntimeStorageHost;
-use operit_store::PreferencesDataStore::{PreferencesDataStore, PreferencesDataStoreError, stringPreferencesKey};
+use animabot_host_api::RuntimeStorageHost;
+use animabot_store::PreferencesDataStore::{PreferencesDataStore, PreferencesDataStoreError, stringPreferencesKey};
 
 /// Owns the versioned SidebarDockPreferences preference values.
 pub struct SidebarDockPreferences;
@@ -8,12 +8,12 @@ pub struct SidebarDockPreferences;
 impl SidebarDockPreferences {
     /// Opens this module's preference file and applies its declared migrations.
     pub(crate) fn store(storage: Arc<dyn RuntimeStorageHost>) -> PreferencesDataStore {
-        PreferencesDataStore::newWithStorage(storage, operit_util::RuntimeStorageLayout::SIDEBAR_DOCK_PREFERENCES_PATH)
+        PreferencesDataStore::newWithStorage(storage, animabot_util::RuntimeStorageLayout::SIDEBAR_DOCK_PREFERENCES_PATH)
 .withSchema(2, Self::migratePreferences)
     }
 
     /// Applies the local storage migration owned by this preference module.
-    fn migratePreferences(version: u32, preferences: &mut operit_store::PreferencesDataStore::Preferences) -> Result<(), PreferencesDataStoreError> {
+    fn migratePreferences(version: u32, preferences: &mut animabot_store::PreferencesDataStore::Preferences) -> Result<(), PreferencesDataStoreError> {
         match version {
                 0 => Ok(()),
                 1 => {

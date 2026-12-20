@@ -4,7 +4,7 @@ import { loadModule, plain } from "./runtime.mjs";
 import { createHostDirectoriesFixture } from "./host-directories-fixture.mjs";
 
 const directoryInput = plain(loadModule("tests/host-directories-input.ts").hostDirectoriesTestInput);
-const owner = "com.operit.character_cards", otherOwner = "controlled.sibling_package";
+const owner = "com.animabot.character_cards", otherOwner = "controlled.sibling_package";
 
 /** Creates a deterministic test rendezvous without delays, timers or speculative polling. */
 export function deferred() {

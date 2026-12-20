@@ -1,6 +1,6 @@
 //! Disk-backed logical SQL snapshots. Only a row and fixed I/O buffers enter the Rust heap.
 use std::{collections::BTreeMap, sync::Arc};
-use operit_host_api::{HostError, HostResult, RuntimeSqliteConnection, RuntimeSqliteHost, RuntimeStorageHost, SqliteValue};
+use animabot_host_api::{HostError, HostResult, RuntimeSqliteConnection, RuntimeSqliteHost, RuntimeStorageHost, SqliteValue};
 use serde::{Serialize, Serializer, ser::{SerializeMap, SerializeSeq}};
 use serde_json::Value;
 use crate::{SqliteStore::{SqliteStore, SqliteTransaction, SqliteStoreError, SqliteRowGet}, RuntimeFileSyncStore::RuntimeFileSyncStore};
@@ -215,8 +215,8 @@ mod tests {
     /// Multi-statement installation preserves typed cells and canonical snapshot bytes.
     #[test]
     fn batched_install_preserves_typed_rows_across_parameter_boundaries() {
-        let root = std::env::temp_dir().join(format!("operit-sql-install-{}", uuid::Uuid::new_v4()));
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspace")));
+        let root = std::env::temp_dir().join(format!("animabot-sql-install-{}", uuid::Uuid::new_v4()));
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspace")));
         let rows = (0..130).map(|index| vec![Cell::Integer(index),
             Cell::Text(format!("中文\n\"{index}")), Cell::Blob(vec![0, 127, 255])]).collect::<Vec<_>>();
         let source = SqlSnapshot::from_values(storage.clone(), &BTreeMap::from([("records".into(),
@@ -235,8 +235,8 @@ mod tests {
     /// Encoded SQL rows retain the historical wire bytes, ordering and duplicate rows.
     #[test]
     fn encoded_rows_preserve_canonical_bytes_and_multiplicity() {
-        let root = std::env::temp_dir().join(format!("operit-sql-row-wire-{}",uuid::Uuid::new_v4()));
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"),root.join("workspace")));
+        let root = std::env::temp_dir().join(format!("animabot-sql-row-wire-{}",uuid::Uuid::new_v4()));
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"),root.join("workspace")));
         let row = vec![Cell::Null,Cell::Integer(i64::MIN),Cell::Real((-0.0f64).to_bits()),
             Cell::Text("中文\n\t\\\"".into()),Cell::Blob(vec![0,127,255])];
         let table = serde_json::json!({"columns":["null","integer","real","text","blob"],"rows":[row.clone(),row]});
@@ -438,7 +438,7 @@ pub(crate) fn validate_initialization(wire:&crate::SyncOperationStore::SyncOpera
     Ok(initialization)
 }
 
-struct ColumnReader<'a>{tx:&'a mut dyn operit_host_api::RuntimeSqliteTransaction,table:&'static str,column:&'static str,row:i64,offset:usize,length:usize}
+struct ColumnReader<'a>{tx:&'a mut dyn animabot_host_api::RuntimeSqliteTransaction,table:&'static str,column:&'static str,row:i64,offset:usize,length:usize}
 impl Read for ColumnReader<'_>{
     fn read(&mut self,bytes:&mut [u8])->io::Result<usize>{
         let length=bytes.len().min(64*1024).min(self.length.saturating_sub(self.offset));
@@ -465,10 +465,10 @@ pub(crate) fn migrate_initialization(store:&SqliteStore)->std::result::Result<()
     let Some(storage)=&store.storage else{return Ok(());};
     let files=RuntimeFileSyncStore::new(storage.clone(),"runtime/sync");
     store.transaction(|tx|{
-        let row=tx.queryOne("SELECT i.id,c.fingerprint FROM _operit_transaction_initialization i LEFT JOIN _operit_initialization_metadata m ON m.id=i.id LEFT JOIN _operit_compacted c ON c.id=i.operation_id WHERE m.id IS NULL LIMIT 1",vec![])?;
+        let row=tx.queryOne("SELECT i.id,c.fingerprint FROM _animabot_transaction_initialization i LEFT JOIN _animabot_initialization_metadata m ON m.id=i.id LEFT JOIN _animabot_compacted c ON c.id=i.operation_id WHERE m.id IS NULL LIMIT 1",vec![])?;
         let Some(row)=row else{return Ok(());};
         let fingerprint=match row.values.get(1){Some(SqliteValue::Text(value))=>Some(value.as_str()),_=>None};
-        let reference=store_column(&files,tx,"_operit_transaction_initialization","original",row.get(0)?,fingerprint)?;
+        let reference=store_column(&files,tx,"_animabot_transaction_initialization","original",row.get(0)?,fingerprint)?;
         let (original,sql)=files.readStagedJson::<crate::SyncOperationStore::SyncOperation>(&reference,&["payload","initialization"]).map_err(fail)?;
         let mut wire=original.clone();wire.payload=serde_json::json!({"transactionBlob":reference});
         let initialization=validate_initialization(&wire,original,sql).map_err(fail)?;
@@ -477,7 +477,7 @@ pub(crate) fn migrate_initialization(store:&SqliteStore)->std::result::Result<()
 }
 pub(crate) fn migrate_checkpoint(store:&SqliteStore,tx:&mut SqliteTransaction<'_>,row:i64,domain:&str)->std::result::Result<(),SqliteStoreError>{
     let files=RuntimeFileSyncStore::new(store.storage.clone().ok_or_else(||fail("SQL host cannot stage a checkpoint"))?,"runtime/sync");
-    let reference=store_column(&files,tx,"_operit_transaction_checkpoint","snapshot",row,None)?;
+    let reference=store_column(&files,tx,"_animabot_transaction_checkpoint","snapshot",row,None)?;
     let (mut snapshot,sql)=files.readStagedJson::<super::Snapshot>(&reference,&[]).map_err(fail)?;
     snapshot.data.sql=Some(sql);
     let operation=super::compaction::Initialization::from_snapshot(&snapshot).operation(domain,false).map_err(fail)?;

@@ -5,13 +5,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:operit2/core/bridge/PlatformCoreProxy.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/host/RuntimeHostInteractionSubscriber.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/ui/common/ChatMessageIdentity.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/bridge/PlatformCoreProxy.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/host/RuntimeHostInteractionSubscriber.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/ui/common/ChatMessageIdentity.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 /// Exercises the production native engine, public API and SQL bridge with fresh
 /// storage. Durations are diagnostic; correctness never depends on machine speed.
@@ -37,7 +37,7 @@ void main() {
       addTearDown(RuntimeHostInteractionSubscriber.uninstall);
       const clients = GeneratedCoreProxyClients(ProxyCoreRuntimeBridge());
       final manager = clients.application.packageManager();
-      const package = 'com.operit.character_cards';
+      const package = 'com.animabot.character_cards';
       await manager.getToolPkgPublicApiOwners(
         apiName: 'chat.configuration.resolve',
       );
@@ -98,7 +98,7 @@ void main() {
       // A local OpenAI protocol fixture measures the complete production send path
       // without credentials, network variance or a live model's generation time.
       final runtimeTraceFile = File(
-        '${directory.path}/runtime/logs/operit.log',
+        '${directory.path}/runtime/logs/animabot.log',
       );
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
@@ -188,20 +188,20 @@ void main() {
       for (final worldbookEnabled in [false, true]) {
         if (worldbookEnabled) {
           await manager.importBundledExternalToolPkgContainer(
-            containerPackageName: 'com.operit.worldbook',
+            containerPackageName: 'com.animabot.worldbook',
           );
           expect(
             await manager.getToolPkgContainerRuntime(
-              containerPackageName: 'com.operit.worldbook',
+              containerPackageName: 'com.animabot.worldbook',
             ),
             isNotNull,
           );
           await manager.enableToolPkgContainer(
-            containerPackageName: 'com.operit.worldbook',
+            containerPackageName: 'com.animabot.worldbook',
           );
           expect(
             await manager.getEnabledPackageNames(),
-            contains('com.operit.worldbook'),
+            contains('com.animabot.worldbook'),
           );
         }
         for (var sample = 0; sample < 4; sample++) {
@@ -341,7 +341,7 @@ void main() {
         }
       }
       final trace = await File(
-        '${directory.path}/runtime/logs/operit.log',
+        '${directory.path}/runtime/logs/animabot.log',
       ).readAsString();
       // A fast machine must not conceal repeated realm creation. Each of these
       // calls must reuse the realm compiled by the service initialization hook.
@@ -388,7 +388,7 @@ Future<String> _readTraceRange(File file, int offset, int end) async {
 /// Reports all five real policy invocations and rejects changes to dispatch or source reuse.
 Map<String, Object?> _toolPolicyTiming(String trace) {
   final hooks = RegExp(
-    r'ToolPkgTiming: kind=hook package=com\.operit\.character_cards function=toolPromptPolicy stage=(\S+) prepareMs=(\d+) executeMs=(\d+) totalMs=(\d+) success=(true|false)',
+    r'ToolPkgTiming: kind=hook package=com\.animabot\.character_cards function=toolPromptPolicy stage=(\S+) prepareMs=(\d+) executeMs=(\d+) totalMs=(\d+) success=(true|false)',
   ).allMatches(trace).toList();
   final entries = RegExp(
     r'JsExecutionTiming: kind=js_start callId=(\S+) function=toolPromptPolicy scriptBytes=(\d+) sourceRegistered=(true|false) queueMs=(\d+) initializeMs=(\d+) invokeMs=(\d+)',

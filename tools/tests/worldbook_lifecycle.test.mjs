@@ -134,7 +134,7 @@ test('failed initialization is retained until the plugin owner is reloaded', asy
 
 test('legacy data migrates once and storage root changes open the new root', async () => {
   const r = runtime();
-  r.files.set('/sdcard/Download/Operit/worldbook/entries.json', JSON.stringify([entry('legacy')]));
+  r.files.set('/sdcard/Download/Anima-Bot/worldbook/entries.json', JSON.stringify([entry('legacy')]));
   assert.equal((await r.storage.readWorldBookEntries())[0].content, 'legacy');
   assert.equal(r.count('delete'), 1);
   r.changeRoot('/another/worldbook');

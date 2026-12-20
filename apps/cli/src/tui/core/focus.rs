@@ -1,6 +1,6 @@
-use super::app::{FocusArea, OperitTui};
+use super::app::{FocusArea, AnimaBotTui};
 
-impl OperitTui {
+impl AnimaBotTui {
     pub(super) fn focus_next_area(&mut self) {
         self.clamp_pending_queue_selection();
         let queue_available = !self.pending_queue_messages.is_empty();

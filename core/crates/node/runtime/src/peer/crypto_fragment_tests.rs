@@ -1,6 +1,6 @@
 //! Transparent logical-message delivery over bounded authenticated session frames.
 use super::*;
-use operit_peer_link::{PeerEndpoint, PeerTransport};
+use animabot_peer_link::{PeerEndpoint, PeerTransport};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicUsize};
 
@@ -26,7 +26,7 @@ impl PeerConnection for BoundedPeer {
     /// Applies the real wire codec and rejects any oversized physical frame.
     async fn send(&self, message: PeerMessage) -> Result<(), String> {
         let bytes = encodeLink(message).map_err(|failure| failure.to_string())?;
-        if bytes.len() > self.limit { return Err(operit_peer_link::MESSAGE_TOO_LARGE_ERROR.into()); }
+        if bytes.len() > self.limit { return Err(animabot_peer_link::MESSAGE_TOO_LARGE_ERROR.into()); }
         self.largest.fetch_max(bytes.len(), Ordering::Relaxed);
         self.count.fetch_add(1, Ordering::Relaxed);
         self.frames.lock().unwrap().push_back(PeerMessage::decodeOwned(bytes.into()).unwrap());
@@ -74,7 +74,7 @@ fn message(size: usize, response: bool) -> PeerMessage {
 /// Large requests and replies in either key direction arrive once, unchanged, with bounded frames.
 #[tokio::test]
 async fn messages_above_four_mib_are_transparent_in_both_directions() {
-    for limit in [2 * 1024, 8 * 1024, operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES] {
+    for limit in [2 * 1024, 8 * 1024, animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES] {
         for clientSends in [true, false] {
             for response in [false, true] {
                 let (raw, sender, receiver) = channels(limit, clientSends);
@@ -157,7 +157,7 @@ fn fragment(cipher: &mut Cipher, total: u64, offset: u64, payload: &[u8]) -> Pee
 async fn invalid_fragment_boundaries_fail_without_partial_delivery() {
     for (total, offset, payload) in [(12, 4, vec![1]), (2, 0, vec![1; 3]), (0, 0, vec![]), (12, 0, vec![1; 8192])] {
         let (raw, _, receiver) = channels(8192, true);
-        let key = derive(&[7; 32], b"fragments", b"operit-link-client-to-server-v1").unwrap();
+        let key = derive(&[7; 32], b"fragments", b"animabot-link-client-to-server-v1").unwrap();
         let mut cipher = Cipher::new(key, b"fragments").unwrap();
         // Bypass the carrier only for deliberately invalid oversized inbound fragment tests.
         raw.frames.lock().unwrap().push_back(fragment(&mut cipher, total, offset, &payload));
@@ -166,7 +166,7 @@ async fn invalid_fragment_boundaries_fail_without_partial_delivery() {
     }
     for (total, offset) in [(13, 4), (12, 3), (12, 0)] {
         let (raw, _, receiver) = channels(8192, true);
-        let key = derive(&[7; 32], b"fragments", b"operit-link-client-to-server-v1").unwrap();
+        let key = derive(&[7; 32], b"fragments", b"animabot-link-client-to-server-v1").unwrap();
         let mut cipher = Cipher::new(key, b"fragments").unwrap();
         raw.send(fragment(&mut cipher, 12, 0, &[1; 4])).await.unwrap();
         raw.send(fragment(&mut cipher, total, offset, &[2; 4])).await.unwrap();
@@ -203,7 +203,7 @@ async fn tampered_or_replayed_fragments_are_rejected() {
 #[tokio::test]
 async fn declared_total_does_not_preallocate_unreceived_bytes() {
     let (raw, _, receiver) = channels(8192, true);
-    let key = derive(&[7; 32], b"fragments", b"operit-link-client-to-server-v1").unwrap();
+    let key = derive(&[7; 32], b"fragments", b"animabot-link-client-to-server-v1").unwrap();
     let mut cipher = Cipher::new(key, b"fragments").unwrap();
     raw.send(fragment(&mut cipher, usize::MAX as u64, 0, &[1; 8])).await.unwrap();
     {
@@ -219,9 +219,9 @@ async fn declared_total_does_not_preallocate_unreceived_bytes() {
 /// Real carriers deliver a large request and reply over the same connection, including HTTP backpressure.
 #[tokio::test]
 async fn large_messages_round_trip_over_tcp_http_and_websocket() {
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeHttpHost, NativeHttpServerHost, NativeTcpHost};
-    use operit_peer_link::{HostPeerLink, PeerLink};
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeHttpHost, NativeHttpServerHost, NativeTcpHost};
+    use animabot_peer_link::{HostPeerLink, PeerLink};
 
     for (transport, scheme) in [(PeerTransport::Tcp, "tcp"), (PeerTransport::Http, "http"), (PeerTransport::WebSocket, "ws")] {
         let network = Arc::new(NativeHttpHost::new());
@@ -231,7 +231,7 @@ async fn large_messages_round_trip_over_tcp_http_and_websocket() {
             hostRuntimeTaskSchedulerHost: Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new())),
             ..HostManager::default()
         });
-        let limit = operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES;
+        let limit = animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES;
         let link = HostPeerLink::withMaxMessageBytes(limit).unwrap();
         let listener = link.listen(host.clone(), PeerEndpoint {
             nodeId: "server".into(), address: "127.0.0.1:0".into(),
@@ -239,7 +239,7 @@ async fn large_messages_round_trip_over_tcp_http_and_websocket() {
         let address = listener.localAddress().unwrap();
         let address = match transport {
             PeerTransport::Tcp => format!("tcp://{address}"),
-            _ => format!("{scheme}://{address}/operit/link"),
+            _ => format!("{scheme}://{address}/animabot/link"),
         };
         let outbound = tokio::time::timeout(std::time::Duration::from_secs(10), link.connect(host,
             PeerEndpoint { nodeId: "client".into(), address: String::new() },

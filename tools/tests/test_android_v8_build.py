@@ -13,7 +13,7 @@ import prepare_android_v8 as v8
 
 class AndroidV8BuildTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="operit v8 ")
+        self.temporary = tempfile.TemporaryDirectory(prefix="animabot v8 ")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.config = v8.configuration("152.2.0", "aarch64-linux-android")
@@ -35,7 +35,7 @@ class AndroidV8BuildTests(unittest.TestCase):
         with patch.object(v8, "version_from_lock", return_value="152.2.0"), \
              patch.object(v8, "find_ndk", return_value=None), \
              patch.object(v8, "build", side_effect=AssertionError("must reuse cache")):
-            v8.prepare(self.config["target"], env_file, self.cache)
+            v8.prepare(self.config["target"], env_file, self.cache, repository="example-org/prebuilts")
         self.assertTrue(v8.cache_valid(self.directory, self.config))
         self.assertIn(str(self.directory / "librusty_v8.a"), env_file.read_text())
         self.assertIn(str(self.directory / "src_binding.rs"), env_file.read_text())
@@ -75,7 +75,7 @@ class AndroidV8BuildTests(unittest.TestCase):
         self.assertFalse((self.directory / "manifest.json").exists())
 
     def test_api_level_is_part_of_the_configuration(self):
-        with patch.dict(os.environ, {"OPERIT_ANDROID_V8_API_LEVEL": "29"}):
+        with patch.dict(os.environ, {"ANIMABOT_ANDROID_V8_API_LEVEL": "29"}):
             raised = v8.configuration("152.2.0", "aarch64-linux-android")
         self.assertEqual(raised["gn"]["android_ndk_api_level"], 29)
         self.assertFalse(v8.cache_valid(self.directory, raised))
@@ -83,8 +83,8 @@ class AndroidV8BuildTests(unittest.TestCase):
             v8.store_artifacts(self.gn_out, self.root / "api29", raised)
 
     def test_api_level_below_chromium_minimum_is_rejected(self):
-        with patch.dict(os.environ, {"OPERIT_ANDROID_V8_API_LEVEL": "22"}):
-            with self.assertRaisesRegex(RuntimeError, "OPERIT_ANDROID_V8_API_LEVEL"):
+        with patch.dict(os.environ, {"ANIMABOT_ANDROID_V8_API_LEVEL": "22"}):
+            with self.assertRaisesRegex(RuntimeError, "ANIMABOT_ANDROID_V8_API_LEVEL"):
                 v8.api_level()
 
     def test_build_failure_emits_no_environment_and_never_falls_back_to_download(self):
@@ -99,10 +99,10 @@ class AndroidV8BuildTests(unittest.TestCase):
     def test_gradle_passes_its_selected_ndk_to_v8_preparation(self):
         """Keep V8 preparation on the same NDK selected for the Android app."""
         gradle = (v8.REPO_ROOT / "apps/flutter/app/android/app/build.gradle.kts").read_text()
-        preparation = gradle.split("val prepareOperitAndroidV8Tasks =", 1)[1].split(
-            "val syncOperitPlugins =", 1)[0]
+        preparation = gradle.split("val prepareAnimaBotAndroidV8Tasks =", 1)[1].split(
+            "val syncAnimaBotPlugins =", 1)[0]
         self.assertIn(
-            'environment("OPERIT_ANDROID_V8_NDK", android.ndkDirectory.absolutePath)', preparation)
+            'environment("ANIMABOT_ANDROID_V8_NDK", android.ndkDirectory.absolutePath)', preparation)
         self.assertIn(
             'inputs.property("androidNdkDirectory", android.ndkDirectory.absolutePath)', preparation)
 
@@ -112,7 +112,7 @@ class AndroidV8BuildTests(unittest.TestCase):
         clang = ndk / "toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android24-clang++"
         clang.parent.mkdir(parents=True)
         clang.touch()
-        with patch.dict(os.environ, {"OPERIT_ANDROID_V8_NDK": str(ndk)}, clear=True), \
+        with patch.dict(os.environ, {"ANIMABOT_ANDROID_V8_NDK": str(ndk)}, clear=True), \
              patch.object(v8, "HOST_TAG", "windows-x86_64"), \
              patch.object(v8, "download_fallback_ndk", side_effect=AssertionError("must use Gradle NDK")):
             self.assertEqual(v8.find_ndk(self.cache), ndk.resolve())

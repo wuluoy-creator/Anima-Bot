@@ -17,8 +17,8 @@ import {
 
 declare const __html__: string;
 figma.showUI(__html__, { width: 420, height: 660, themeColors: true });
-const META = "operit.design";
-const PART = "operit.source.part";
+const META = "animabot.design";
+const PART = "animabot.source.part";
 type Root = FrameNode;
 let fonts: Font[] = [];
 const packLayouts = new Map<
@@ -72,7 +72,7 @@ function save(root: Root, document: DesignDocument): void {
   // One bounded chunk per metadata node avoids pluginData's per-value limit.
   for (let i = 0; i < text.length; i += 16000) {
     const part = figma.createFrame();
-    part.name = "Operit source · " + i;
+    part.name = "Anima-Bot source · " + i;
     part.visible = false;
     part.setPluginData(PART, text.slice(i, i + 16000));
     root.appendChild(part);
@@ -91,7 +91,7 @@ function selectedRoot(): Root {
   let node: BaseNode | null = figma.currentPage.selection[0] ?? null;
   while (node && !node.getPluginData(META)) node = node.parent;
   if (!node || node.type !== "FRAME")
-    throw new Error("请先选中 Operit 导入的画板或其中一个图层");
+    throw new Error("请先选中 Anima-Bot 导入的画板或其中一个图层");
   return node;
 }
 function originals(doc: DesignDocument): Map<string, DesignNode> {
@@ -119,7 +119,7 @@ async function makeVariables(
     let collection = groups.get(group);
     if (!collection) {
       collection = figma.variables.createVariableCollection(
-        `Operit / ${root.id} / ${group}`,
+        `Anima-Bot / ${root.id} / ${group}`,
       );
       groups.set(group, collection);
     }
@@ -143,7 +143,7 @@ async function makeVariables(
     result.set(path, variable);
   }
   root.setPluginData(
-    "operit.variables",
+    "animabot.variables",
     JSON.stringify([...result].map(([path, v]) => [path, v.id])),
   );
   return result;
@@ -166,7 +166,7 @@ async function createLayer(
   node.resize(Math.max(0.01, n.width), Math.max(0.01, n.height));
   if (n.rotation !== undefined && "rotation" in node)
     node.rotation = n.rotation;
-  node.setPluginData("operit.id", n.id);
+  node.setPluginData("animabot.id", n.id);
   node.visible = true;
   if ("fills" in node && n.type !== "vector")
     node.fills = n.fill ? [paint(n.fill)] : [];
@@ -231,7 +231,7 @@ async function createLayer(
         replacement.x = node.x;
         replacement.y = node.y;
         replacement.fills = [];
-        replacement.setPluginData("operit.id", n.id);
+        replacement.setPluginData("animabot.id", n.id);
         replacement.appendChild(svg);
         node.remove();
         node = replacement;
@@ -245,7 +245,7 @@ async function createLayer(
           scaleMode: n.imageFit ?? "FILL",
         },
       ];
-      node.setPluginData("operit.imageHash", image.hash);
+      node.setPluginData("animabot.imageHash", image.hash);
     }
   }
   for (const binding of n.bindings ?? []) {
@@ -290,7 +290,7 @@ async function importDesign(
   const doc = parseDocument(text);
   if (software) doc.softwareContext = software;
   const root = figma.createFrame();
-  root.name = `Operit · ${doc.name}`;
+  root.name = `Anima-Bot · ${doc.name}`;
   root.fills = [];
   root.clipsContent = false;
   root.x = figma.viewport.center.x;
@@ -313,7 +313,7 @@ async function importDesign(
       Math.max(1, ...doc.scenes.map((n) => n.y + n.height)),
     );
     if (software) {
-      root.setPluginData("operit.pack", software.packId);
+      root.setPluginData("animabot.pack", software.packId);
       let layout = packLayouts.get(software.packId);
       if (!layout) {
         layout = {
@@ -360,7 +360,7 @@ async function importDesign(
 }
 async function readVariables(root: Root, theme: Theme): Promise<void> {
   const entries = JSON.parse(
-    root.getPluginData("operit.variables") || "[]",
+    root.getPluginData("animabot.variables") || "[]",
   ) as [string, string][];
   for (const [path, id] of entries) {
     const v = await figma.variables.getVariableByIdAsync(id);
@@ -388,15 +388,15 @@ async function readLayer(
   seen = new Set<string>(),
 ): Promise<DesignNode | null> {
   if (node.getPluginData(PART) || !node.visible) return null;
-  const sourceId = node.getPluginData("operit.id") || `figma-${node.id}`;
+  const sourceId = node.getPluginData("animabot.id") || `figma-${node.id}`;
   const copied = seen.has(sourceId),
     id = copied ? `figma-${node.id}` : sourceId;
   seen.add(id);
   const copySource =
-    node.getPluginData("operit.copySource") || (copied ? sourceId : "");
+    node.getPluginData("animabot.copySource") || (copied ? sourceId : "");
   if (copied) {
-    node.setPluginData("operit.id", id);
-    node.setPluginData("operit.copySource", sourceId);
+    node.setPluginData("animabot.id", id);
+    node.setPluginData("animabot.copySource", sourceId);
   }
   const original = base.get(sourceId) ?? base.get(copySource);
   const n: DesignNode = original
@@ -457,7 +457,7 @@ async function readLayer(
     if (fill?.type === "IMAGE" && fill.imageHash) {
       n.type = "image";
       if (
-        fill.imageHash !== node.getPluginData("operit.imageHash") ||
+        fill.imageHash !== node.getPluginData("animabot.imageHash") ||
         !n.asset
       ) {
         let bytes = await figma.getImageByHash(fill.imageHash)!.getBytesAsync();
@@ -682,10 +682,10 @@ async function readDesign(root: Root): Promise<DesignDocument> {
   }
   const bound = new Set<string>();
   const variableIds = new Map<string, string>(
-    JSON.parse(root.getPluginData("operit.variables") || "[]"),
+    JSON.parse(root.getPluginData("animabot.variables") || "[]"),
   );
   function readBindings(node: SceneNode): void {
-    const id = node.getPluginData("operit.id");
+    const id = node.getPluginData("animabot.id");
     for (const b of base.get(id)?.bindings ?? []) {
       const variable =
         variableIds.get(b.path) ??
@@ -718,7 +718,7 @@ async function exportDesign(): Promise<void> {
   const doc = await readDesign(selectedRoot());
   figma.ui.postMessage({
     type: "download",
-    filename: `${doc.name.replace(/[^\p{L}\p{N}_-]/gu, "_")}.operit-design.json`,
+    filename: `${doc.name.replace(/[^\p{L}\p{N}_-]/gu, "_")}.animabot-design.json`,
     text: JSON.stringify(doc, null, 2),
     changes: doc.changes?.length ?? 0,
     warnings: doc.warnings,
@@ -726,10 +726,10 @@ async function exportDesign(): Promise<void> {
 }
 async function exportSoftware(): Promise<void> {
   const selected = selectedRoot();
-  const packId = selected.getPluginData("operit.pack");
+  const packId = selected.getPluginData("animabot.pack");
   if (!packId) throw new Error("当前画板不属于软件设计包，请使用单画板导出");
   const roots = figma.currentPage.findAll(
-    (n) => n.type === "FRAME" && n.getPluginData("operit.pack") === packId,
+    (n) => n.type === "FRAME" && n.getPluginData("animabot.pack") === packId,
   ) as Root[];
   const documents = [];
   const entryIds = new Set<string>();
@@ -764,7 +764,7 @@ async function applyTheme(text: string): Promise<void> {
   // the parameter editor. Enum and asset changes are retained for real preview.
   const oldTheme = source.theme;
   const variableIds = JSON.parse(
-    root.getPluginData("operit.variables") || "[]",
+    root.getPluginData("animabot.variables") || "[]",
   ) as [string, string][];
   const retained: [string, string][] = [];
   for (const [path, id] of variableIds) {
@@ -787,7 +787,7 @@ async function applyTheme(text: string): Promise<void> {
   const collection = retained.length
     ? null
     : figma.variables.createVariableCollection(
-        `Operit / ${root.id} / Parameters`,
+        `Anima-Bot / ${root.id} / Parameters`,
       );
   let extraCollection = collection;
   for (const { path, value } of leaves(theme)) {
@@ -798,7 +798,7 @@ async function applyTheme(text: string): Promise<void> {
     )
       continue;
     extraCollection ??= figma.variables.createVariableCollection(
-      `Operit / ${root.id} / Added parameters`,
+      `Anima-Bot / ${root.id} / Added parameters`,
     );
     const isColor = typeof value === "string" && /^#[0-9A-F]{8}$/.test(value);
     const v = figma.variables.createVariable(
@@ -818,7 +818,7 @@ async function applyTheme(text: string): Promise<void> {
     );
     retained.push([path, v.id]);
   }
-  root.setPluginData("operit.variables", JSON.stringify(retained));
+  root.setPluginData("animabot.variables", JSON.stringify(retained));
   const variables = new Map<string, Variable>();
   for (const [path, id] of retained) {
     const v = await figma.variables.getVariableByIdAsync(id);
@@ -826,7 +826,7 @@ async function applyTheme(text: string): Promise<void> {
   }
   const base = originals(source);
   function update(node: SceneNode): void {
-    const model = base.get(node.getPluginData("operit.id"));
+    const model = base.get(node.getPluginData("animabot.id"));
     for (const b of model?.bindings ?? []) {
       const value = getPath(theme, b.path);
       if (JSON.stringify(value) === JSON.stringify(getPath(oldTheme, b.path)))

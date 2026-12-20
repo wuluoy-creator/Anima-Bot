@@ -55,7 +55,7 @@ class _BrowserInteractHostStats {
 class RuntimeHostInteractionSubscriber {
   RuntimeHostInteractionSubscriber._();
 
-  static const MethodChannel _channel = MethodChannel('operit/runtime');
+  static const MethodChannel _channel = MethodChannel('animabot/runtime');
   static const String _browserInputLogTag = 'RuntimeBrowserInput';
   static const int _browserInteractHostSummaryIntervalMs = 500;
   static const GeneratedCoreProxyClients _clients = GeneratedCoreProxyClients(

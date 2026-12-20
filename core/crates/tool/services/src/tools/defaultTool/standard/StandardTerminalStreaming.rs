@@ -7,12 +7,12 @@ use crate::tools::ToolInvocation::prepareInvocation;
 use crate::ToolExecutionManager::{
     PreparedToolInvocation, SharedToolExecutor, ToolCall, ToolEffect, ToolInvocationContext, ToolExecutionManager,
 };
-use operit_host_api::{HostError, HostResult, HostRuntimeTaskSchedulerHost, TerminalHost};
-use operit_plugin_sdk::js_sdk::results::{
+use animabot_host_api::{HostError, HostResult, HostRuntimeTaskSchedulerHost, TerminalHost};
+use animabot_plugin_sdk::js_sdk::results::{
     JsNullable, TerminalCommandResultData, TerminalImplementation, TerminalObservationResultData,
     TerminalType, ToolResultData,
 };
-use operit_plugin_sdk::js_sdk::system::{TerminalExecEvent, TerminalExecRequest, TerminalRunStreamRequest};
+use animabot_plugin_sdk::js_sdk::system::{TerminalExecEvent, TerminalExecRequest, TerminalRunStreamRequest};
 use std::collections::{HashMap, VecDeque};
 use std::sync::{
     atomic::{AtomicBool, AtomicUsize, Ordering},
@@ -175,7 +175,7 @@ impl TerminalStreamExecutor {
         request: TerminalExecRequest,
         receiptOnly: bool,
         continuous: bool,
-        processSession: Option<operit_host_api::TerminalSessionInfo>,
+        processSession: Option<animabot_host_api::TerminalSessionInfo>,
     ) -> Result<String, String> {
         if request.sessionId.trim().is_empty()
             || request.sessionId.trim() != request.sessionId
@@ -198,7 +198,7 @@ impl TerminalStreamExecutor {
                 let sessions = host.listSessions().map_err(|error| error.message)?;
                 let session = sessions.iter().find(|session| session.sessionId == request.sessionId)
                     .ok_or("Terminal session does not exist")?;
-                operit_host_api::TerminalSessionInfo { sessionId: session.sessionId.clone(), sessionName: session.sessionName.clone(),
+                animabot_host_api::TerminalSessionInfo { sessionId: session.sessionId.clone(), sessionName: session.sessionName.clone(),
                     platform: session.platform.clone(), terminal: session.terminal.clone(), terminalType: session.terminalType.clone(), isNewSession: false }
             }
         };
@@ -321,13 +321,13 @@ impl TerminalStreamExecutor {
                     observation.ready.notify_one();
                 }
                 Ok(())
-            }) as operit_host_api::TerminalOutputCallback
+            }) as animabot_host_api::TerminalOutputCallback
         };
         // A queued host task must retain the shared admission state even if its
         // originating tool handler is destroyed before the worker starts.
         let executorLease = self.selfRef.upgrade();
         let processObservation = observation.clone();
-        let onComplete: operit_host_api::TerminalCompletionCallback = Box::new(move |result| {
+        let onComplete: animabot_host_api::TerminalCompletionCallback = Box::new(move |result| {
                 let _executorLease = executorLease;
                 drop(permit);
                 if let Ok(mut inner) = observation.inner.lock() {
@@ -349,11 +349,11 @@ impl TerminalStreamExecutor {
             let scheduler = scheduler.clone();
             let clock = scheduler.clone();
             scheduler.scheduleHostRuntimeCooperativeAsyncTask("terminal-process-observe", Box::new(move || Box::pin(async move {
-                let result = operit_host_api::TerminalCommand::observeTerminalProcess(host, clock,
+                let result = animabot_host_api::TerminalCommand::observeTerminalProcess(host, clock,
                     request.sessionId, onOutput).await.and_then(|code| {
                     let inner = processObservation.inner.lock().map_err(|_| HostError::new("Terminal observation is poisoned"))?;
                     let metadata = &processObservation.metadata;
-                    Ok(operit_host_api::TerminalCommandOutput { sessionId: metadata.sessionId.clone(), command: metadata.command.clone(),
+                    Ok(animabot_host_api::TerminalCommandOutput { sessionId: metadata.sessionId.clone(), command: metadata.command.clone(),
                         platform: metadata.platform.clone(), terminal: metadata.terminal.as_str().into(), terminalType: metadata.terminalType.as_str().into(),
                         output: inner.output.clone(), exitCode: code, timedOut: false })
                 });
@@ -409,7 +409,7 @@ impl TerminalStreamExecutor {
         let executor = self.selfRef.upgrade().ok_or("Terminal executor was released")?;
         let context = ToolExecutionManager::currentToolInvocationContext();
         let scheduler = self.scheduler.clone().ok_or("Runtime task scheduler host is unavailable")?;
-        operit_host_api::TerminalCommand::runTerminalBlocking(scheduler, "terminal-start", move || {
+        animabot_host_api::TerminalCommand::runTerminalBlocking(scheduler, "terminal-start", move || {
             let prepare = || {
                 let session = executor.tools.openSelectedSession(&name, terminalType.as_deref(), profileId.as_deref(), cwd.as_deref(), Some(command.clone()))
                     .map_err(|error| error.message)?;
@@ -612,7 +612,7 @@ impl SharedToolExecutor for TerminalStreamExecutor {
                         let tools = self.tools.clone();
                         let context = ToolExecutionManager::currentToolInvocationContext();
                         let scheduler = self.scheduler.clone().ok_or("Runtime task scheduler host is unavailable")?;
-                        let session = operit_host_api::TerminalCommand::runTerminalBlocking(scheduler, "terminal-open", move || {
+                        let session = animabot_host_api::TerminalCommand::runTerminalBlocking(scheduler, "terminal-open", move || {
                             let open = || tools.openSelectedSession(&sessionName, terminalType.as_deref(), profileId.as_deref(), cwd.as_deref(), None);
                             match context { Some(context) => context.scopeSync(open), None => open() }
                         }).await.map_err(|error| error.message)?;
@@ -673,11 +673,11 @@ impl TerminalStreamExecutor {
         let scheduler = self.scheduler.clone().ok_or("Runtime task scheduler host is unavailable")?;
         let id = sessionId.to_string();
         let name = sessionName.to_string();
-        let result = operit_host_api::TerminalCommand::runTerminalBlocking(scheduler, "terminal-close", move || {
+        let result = animabot_host_api::TerminalCommand::runTerminalBlocking(scheduler, "terminal-close", move || {
             if idleOnly { host.closeSessionIfIdle(&id, &name) } else { host.closeSession(&id) }
         }).await.map_err(|error| format!("Error closing terminal session {sessionId}: {}", error.message))?;
         Ok(ToolResultData::TerminalSessionCloseResultData(
-            operit_plugin_sdk::js_sdk::results::TerminalSessionCloseResultData {
+            animabot_plugin_sdk::js_sdk::results::TerminalSessionCloseResultData {
                 sessionId: result.sessionId, success: result.success, message: result.message,
             },
         ))
@@ -779,7 +779,7 @@ struct OutputDecoder {
 }
 impl OutputDecoder {
     fn feed(&mut self, bytes: &[u8], finalFrame: bool) -> HostResult<String> {
-        const PREFIX: &[u8] = b"\x1b]133;OperitPrompt=";
+        const PREFIX: &[u8] = b"\x1b]133;AnimaBotPrompt=";
         self.pending.extend_from_slice(bytes);
         let mut used = 0;
         while used < self.pending.len() {
@@ -845,14 +845,14 @@ impl OutputDecoder {
 #[cfg(all(test, not(target_arch = "wasm32"), not(target_os = "windows")))]
 mod tests {
     use super::*;
-    use operit_host_native_terminal::NativePtyTerminalHost;
+    use animabot_host_native_terminal::NativePtyTerminalHost;
     use std::time::Duration;
 
     /// Holds blocking command jobs while keeping the real Host clock and async executor available.
     #[derive(Default)]
     struct QueuedScheduler {
-        clock: operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost,
-        jobs: Mutex<Vec<operit_host_api::HostRuntimeTask>>,
+        clock: animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost,
+        jobs: Mutex<Vec<animabot_host_api::HostRuntimeTask>>,
         holdStartup: AtomicBool,
     }
     impl HostRuntimeTaskSchedulerHost for QueuedScheduler {
@@ -864,7 +864,7 @@ mod tests {
         fn scheduleHostRuntimeTask(
             &self,
             name: &str,
-            task: operit_host_api::HostRuntimeTask,
+            task: animabot_host_api::HostRuntimeTask,
         ) -> HostResult<()> {
             if name != "terminal-start" || !self.holdStartup.load(Ordering::Acquire) {
                 return self.clock.scheduleHostRuntimeTask(name, task);
@@ -876,7 +876,7 @@ mod tests {
         fn scheduleHostRuntimeAsyncTask(
             &self,
             name: &str,
-            task: operit_host_api::HostRuntimeAsyncTask,
+            task: animabot_host_api::HostRuntimeAsyncTask,
         ) -> HostResult<()> {
             self.clock.scheduleHostRuntimeAsyncTask(name, task)
         }
@@ -884,7 +884,7 @@ mod tests {
         fn scheduleHostRuntimeCooperativeAsyncTask(
             &self,
             name: &str,
-            task: operit_host_api::HostRuntimeAsyncTask,
+            task: animabot_host_api::HostRuntimeAsyncTask,
         ) -> HostResult<()> {
             let (clock, name) = (self.clock, name.to_owned());
             self.jobs.lock().unwrap().push(Box::new(move || { clock.scheduleHostRuntimeCooperativeAsyncTask(&name, task).unwrap(); }));
@@ -895,12 +895,12 @@ mod tests {
             &self,
             name: &str,
             delay: u64,
-            task: operit_host_api::HostRuntimeTask,
+            task: animabot_host_api::HostRuntimeTask,
         ) -> HostResult<()> {
             self.clock.scheduleDelayedHostRuntimeTask(name, delay, task)
         }
         /// Preserves production nonblocking delays.
-        fn waitForHostRuntimeDelay(&self, delay: u64) -> operit_host_api::HostRuntimeTurnFuture {
+        fn waitForHostRuntimeDelay(&self, delay: u64) -> animabot_host_api::HostRuntimeTurnFuture {
             self.clock.waitForHostRuntimeDelay(delay)
         }
     }
@@ -1031,7 +1031,7 @@ mod tests {
     #[test]
     fn output_decoder_preserves_split_unicode_and_hides_split_native_markers() {
         let mut decoder = OutputDecoder::default();
-        let input = "雪🌍\x1b]133;OperitPrompt=cwd:0\x07done!";
+        let input = "雪🌍\x1b]133;AnimaBotPrompt=cwd:0\x07done!";
         let mut output = String::new();
         for byte in input.bytes() {
             output.push_str(&decoder.feed(&[byte], false).unwrap());
@@ -1049,7 +1049,7 @@ mod tests {
         let tools = TerminalStreamExecutor::new(
             StandardTerminalTools::new(Some(host.clone())),
             Some(Arc::new(
-                operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+                animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
             )),
         );
         (host, tools, session.sessionId)
@@ -1062,7 +1062,7 @@ mod tests {
         let tools = TerminalStreamExecutor::new(
             StandardTerminalTools::new(Some(host.clone())),
             Some(Arc::new(
-                operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+                animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
             )),
         );
         let name = uuid::Uuid::new_v4().to_string();
@@ -1134,11 +1134,11 @@ mod tests {
     async fn repeated_runs_use_fresh_processes_and_retain_completed_receipts() {
         let host = Arc::new(NativePtyTerminalHost::default());
         let tools = TerminalStreamExecutor::new(StandardTerminalTools::new(Some(host.clone())),
-            Some(Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new())));
+            Some(Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new())));
         let name = uuid::Uuid::new_v4().to_string();
         let mut ids = std::collections::BTreeSet::new();
         for round in 0..36 {
-            let command = if round == 0 { "export OPERIT_PROCESS_STATE=kept" } else { "printf 'state:%s' \"${OPERIT_PROCESS_STATE-unset}\"" };
+            let command = if round == 0 { "export ANIMABOT_PROCESS_STATE=kept" } else { "printf 'state:%s' \"${ANIMABOT_PROCESS_STATE-unset}\"" };
             let yielded = tools.runManaged("owner".into(), name.clone(), Some("bash".into()), None, None, command.into(), 0).await.unwrap();
             let result = tools.waitManaged("owner", &yielded.sessionId, 8000).await.unwrap();
             assert!(!result.timedOut);
@@ -1176,7 +1176,7 @@ mod tests {
         let tools = TerminalStreamExecutor::new(
             StandardTerminalTools::new(Some(host.clone())),
             Some(Arc::new(
-                operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+                animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
             )),
         );
         let run = tools
@@ -1209,7 +1209,7 @@ mod tests {
     #[tokio::test]
     async fn terminal_stream_delivers_output_before_exit_and_preserves_session_state() {
         let (host, tools, session) = fixture();
-        let command = "printf 'first\\n'; sleep 0.4; cd /tmp; export OPERIT_STREAM_STATE=kept; printf '雪🌍\\n'; (exit 7)";
+        let command = "printf 'first\\n'; sleep 0.4; cd /tmp; export ANIMABOT_STREAM_STATE=kept; printf '雪🌍\\n'; (exit 7)";
         let handle = tools
             .open(
                 "owner".into(),
@@ -1272,14 +1272,14 @@ mod tests {
         .unwrap();
         assert!(sawLive, "actual output must precede process completion");
         assert!(chunks.contains("雪🌍"));
-        assert!(!chunks.contains("\x1b]133;OperitPrompt="));
+        assert!(!chunks.contains("\x1b]133;AnimaBotPrompt="));
         assert_eq!(result.exitCode, 7);
         assert!(result.output.contains("雪🌍"));
         tools.close("owner", &handle).unwrap();
         let next = host
             .executeInSession(
                 &session,
-                "printf '%s:%s' \"$PWD\" \"$OPERIT_STREAM_STATE\"",
+                "printf '%s:%s' \"$PWD\" \"$ANIMABOT_STREAM_STATE\"",
                 3000,
             )
             .unwrap();

@@ -1,7 +1,7 @@
 use crate::output::CoreCommandOutput;
-use operit_host_api::HostManager::HostManager;
-use operit_util::GithubReleaseUtil::{FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil};
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_api::HostManager::HostManager;
+use animabot_util::GithubReleaseUtil::{FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil};
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
 /// Runs full-update commands.
 pub async fn run_update_command(
@@ -31,7 +31,7 @@ async fn run_update_run(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let usage = "usage: operit2 update run <current-version> <app|cli> <windows|android> <arch>";
+    let usage = "usage: animabot update run <current-version> <app|cli> <windows|android> <arch>";
     if args.len() != 5 {
         return Err(usage.to_string());
     }
@@ -43,11 +43,11 @@ async fn run_update_run(
     let channelText = channel.to_string();
     match GithubReleaseUtil::checkForFullUpdate(currentVersion, target).await? {
         FullUpdateStatus::Available(info) => {
-            let packagePath = operit_util::IncrementalUpdate::prepareUpdate(
+            let packagePath = animabot_util::IncrementalUpdate::prepareUpdate(
                 info.clone(),
                 currentAsset,
                 context,
-                operit_host_api::HttpDownloadControl::new(),
+                animabot_host_api::HttpDownloadControl::new(),
                 |_| {},
             )
             .await?;
@@ -87,7 +87,7 @@ async fn run_update_run(
 
 /// Checks whether a full update is available.
 async fn run_update_check(args: &[String], output: &mut CoreCommandOutput) -> Result<(), String> {
-    let usage = "usage: operit2 update check <current-version> <app|cli> <windows|android> <arch>";
+    let usage = "usage: animabot update check <current-version> <app|cli> <windows|android> <arch>";
     if args.len() != 5 {
         return Err(usage.to_string());
     }
@@ -135,7 +135,7 @@ async fn run_update_check(args: &[String], output: &mut CoreCommandOutput) -> Re
 /// Prints the package target resolved from explicit platform arguments.
 fn run_update_target(args: &[String], output: &mut CoreCommandOutput) -> Result<(), String> {
     let usage =
-        "usage: operit2 update target <app|cli> <windows|android> <arch>";
+        "usage: animabot update target <app|cli> <windows|android> <arch>";
     if args.len() != 4 {
         return Err(usage.to_string());
     }
@@ -174,9 +174,9 @@ fn parseTarget(
 /// Prints update command usage.
 fn print_update_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 update run <current-version> <app|cli> <windows|android> <arch>",
-        "operit2 update check <current-version> <app|cli> <windows|android> <arch>",
-        "operit2 update target <app|cli> <windows|android> <arch>",
+        "animabot update run <current-version> <app|cli> <windows|android> <arch>",
+        "animabot update check <current-version> <app|cli> <windows|android> <arch>",
+        "animabot update target <app|cli> <windows|android> <arch>",
     ];
     for line in &lines {
         output.push_stdout_line(line);

@@ -1,0 +1,108 @@
+[package]
+name = "animabot-flutter-bridge"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+autotests = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[test]]
+name = "runtime_storage_ownership"
+path = "tests/runtime_storage_ownership.rs"
+
+[features]
+android-module-app = []
+desktop-cli = ["dep:animabot-cli"]
+
+[target.'cfg(any(windows, target_os = "android"))'.dependencies]
+animabot-vfs = { version = "0.1.0", path = "../../../../core/crates/foundation/vfs" }
+animabot-data-rescue = { path = "../../../../core/crates/persistence/rescue" }
+animabot-core-application = { path = "../../../../core/crates/application/core" }
+animabot-proxy-local = { path = "../../../../core/crates/proxy/local" }
+animabot-host-api = { path = "../../../../core/crates/foundation/host-api" }
+animabot-link = { path = "../../../../core/crates/foundation/link" }
+animabot-runtime = { path = "../../../../core/crates/runtime/application", default-features = false, features = ["javascript"] }
+animabot-store = { path = "../../../../core/crates/persistence/store" }
+animabot-tools = { path = "../../../../core/crates/tool/services", default-features = false }
+animabot-util = { path = "../../../../core/crates/foundation/util" }
+async-trait = "0.1"
+futures-util = "0.3"
+flume = { version = "0.11", default-features = false, features = ["async"] }
+serde = { version = "1", features = ["derive"] }
+serde_bytes = "0.11"
+serde_json = "1"
+base64 = "0.22"
+animabot-host-local-inference = { path = "../../../../hosts/common/animabot-host-local-inference" }
+animabot-host-data-rescue = { path = "../../../../hosts/common/animabot-host-data-rescue" }
+# Android and Windows support package TLS profiles.
+animabot-host-native-common = { path = "../../../../hosts/common/animabot-host-native-common", features = ["gateway-client", "tls-profiles"] }
+animabot-host-native-filesystem = { path = "../../../../hosts/common/animabot-host-native-filesystem" }
+axum = { version = "0.7", features = ["ws"] }
+animabot-node-runtime = { path = "../../../../core/crates/node/runtime" }
+animabot-host-native-storage = { path = "../../../../hosts/common/animabot-host-native-storage" }
+hmac = "0.12"
+rand_core = { version = "0.6", features = ["getrandom"] }
+reqwest = { version = "0.12", default-features = false, features = ["http2", "rustls-tls"] }
+sha2 = "0.10"
+tokio = { version = "1", default-features = false, features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+mdns-sd = "0.12"
+uuid = { version = "1", features = ["v4"] }
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+libc = "0.2"
+fs2 = "0.4"
+animabot-host-android-native = { path = "../../../../hosts/android" }
+
+[target.'cfg(windows)'.dependencies]
+animabot-cli = { path = "../../../cli", default-features = false, optional = true }
+animabot-host-windows-native = { path = "../../../../hosts/windows", features = ["daemon"] }
+
+[profile.dev]
+debug = 1
+
+[profile.dev.package.animabot-plugin-theme]
+opt-level = 2
+
+[profile.dev.package.image]
+opt-level = 2
+
+[profile.dev.package.png]
+opt-level = 2
+
+[profile.dev.package.zune-jpeg]
+opt-level = 2
+
+[profile.dev.package.flate2]
+opt-level = 2
+
+[profile.dev.package.miniz_oxide]
+opt-level = 2
+
+[profile.dev.package.crc32fast]
+opt-level = 2
+
+[profile.dev.package.sha2]
+opt-level = 2
+
+[profile.dev.package.ttf-parser]
+opt-level = 2
+
+[profile.dev.package.zip]
+opt-level = 2
+
+[profile.dev.package.roxmltree]
+opt-level = 2
+
+# Cold-start budget: the bridge is dlopen'd on the startup critical path and its
+# page faults dominate first launch on compressed F2FS volumes. Shrink the ELF
+# (fat LTO deduplicates monomorphized generics across the 30+ core crates).
+# Mirrors edge/boards/android_phone, which already ships this profile.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1

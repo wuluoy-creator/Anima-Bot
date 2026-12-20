@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 import type { Chat } from "./chat";
 import type { ComposeDslScreen } from "./compose-dsl";
@@ -4628,7 +4628,7 @@ export namespace ToolPkg {
      */
     cameraRequiresApplicationWindow: boolean;
     /**
-     * "system", "application", or "unsupported". Application scope stays inside Operit.
+     * "system", "application", or "unsupported". Application scope stays inside Anima-Bot.
      */
     scope: string;
     systemOverlay: boolean;

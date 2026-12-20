@@ -8,10 +8,10 @@ import '../../../../../../../core/application/PluginHotReload.dart';
 import '../../../../../../../core/logging/ClientLogger.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../../packages/screens/ToolPkgUiLauncherScreen.dart';
 import '../../../../../../main/navigation/ToolPkgCatalogChangeBus.dart';
-import '../../../../../../theme/OperitTheme.dart';
+import '../../../../../../theme/AnimaBotTheme.dart';
 import '../../../../viewmodel/ChatViewModel.dart';
 
 /// Renders enabled Compose DSL contributions for the host-owned composer slot.
@@ -97,7 +97,7 @@ class _ChatComposerSlotHostState extends State<ChatComposerSlotHost> {
   /// Aligns contributions with the input surface edges and builds the current slot.
   @override
   Widget build(BuildContext context) {
-    final themeSnapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final themeSnapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: themeSnapshot.chatInputFloating ? 8 : 0,

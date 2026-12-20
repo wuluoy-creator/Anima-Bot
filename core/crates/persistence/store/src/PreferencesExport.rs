@@ -1,7 +1,7 @@
 //! Converts stored preferences into portable plaintext without changing live storage.
 use crate::PreferencesEncryption::PreferencesEncryption;
-use operit_host_api::{HostSecretStore, RuntimeStorageHost};
-use operit_util::RuntimeStorageLayout::CONFIG_PREFERENCES_DIR_PATH;
+use animabot_host_api::{HostSecretStore, RuntimeStorageHost};
+use animabot_util::RuntimeStorageLayout::CONFIG_PREFERENCES_DIR_PATH;
 
 /// Bounds the JSON document required to decode one preferences envelope.
 pub const MAX_PREFERENCES_EXPORT_BYTES: usize = 16 * 1024 * 1024;
@@ -63,7 +63,7 @@ pub fn exportPreferences(
         let value: serde_json::Value =
             serde_json::from_slice(&content).map_err(|error| error.to_string())?;
         if value.get("format").and_then(serde_json::Value::as_str)
-            == Some("operit.preferences.encrypted")
+            == Some("animabot.preferences.encrypted")
         {
             let key = readKey()?;
             let encryption =

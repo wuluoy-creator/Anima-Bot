@@ -1,6 +1,6 @@
-use operit_link::{CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkError, CoreStreamAttachment, CoreStreamSource, CoreValue, CoreWatchRequest, CORE_STREAM_TARGET};
-use operit_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
-use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+use animabot_link::{CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkError, CoreStreamAttachment, CoreStreamSource, CoreValue, CoreWatchRequest, CORE_STREAM_TARGET};
+use animabot_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
+use animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -59,7 +59,7 @@ impl SpaceRuntime {
                 ),
             );
         };
-        let (result, attachments) = operit_link::withCoreStreamCapture({
+        let (result, attachments) = animabot_link::withCoreStreamCapture({
             let holder = self.chatRuntimeHolder.clone();
             async move {
                 if matches!(request.methodName.as_str(), "callToolPkgRoute" | "watchToolPkgRoute" | "pushToolPkgRoute") {
@@ -67,7 +67,7 @@ impl SpaceRuntime {
                         let mut holder = holder.lock().await;
                         holder.getCore(ChatRuntimeSlot::MAIN).toolPkgRouteHost()
                     };
-                    return operit_tools::tools::packTool::ToolPkgRouteRuntime::dispatch(handler, &request.methodName, request.args).await;
+                    return animabot_tools::tools::packTool::ToolPkgRouteRuntime::dispatch(handler, &request.methodName, request.args).await;
                 }
                 if crate::generated_space_call_is_owned(&request.methodName) {
                     let pending = {
@@ -103,7 +103,7 @@ impl SpaceRuntime {
         let requestId = request.requestId.clone();
         let target = request.target.clone();
         let propertyName = request.propertyName.clone();
-        let (result, attachments) = operit_link::withCoreStreamCapture({
+        let (result, attachments) = animabot_link::withCoreStreamCapture({
             let holder = self.chatRuntimeHolder.clone();
             async move {
                 let mut holder = holder.lock().await;
@@ -193,14 +193,14 @@ fn decodeArgument<T: DeserializeOwned>(
     args: &mut BTreeMap<String, CoreValue>,
     name: &str,
 ) -> Result<T, CoreLinkError> {
-    operit_link::fromCoreValue(args.remove(name).unwrap_or(CoreValue::Null))
+    animabot_link::fromCoreValue(args.remove(name).unwrap_or(CoreValue::Null))
         .map_err(|error| CoreLinkError::new("INVALID_ARGS", format!("{name}: {error}")))
 }
 
 /// Full Core supplies chat execution through the existing Link service boundary.
 /// The shared router does not need to know or construct ChatRuntimeHolder.
 #[async_trait::async_trait(?Send)]
-impl operit_link::CoreLinkSharedClient for SpaceRuntime {
+impl animabot_link::CoreLinkSharedClient for SpaceRuntime {
     async fn call(&self, request: CoreCallRequest) -> CoreCallResponse {
         SpaceRuntime::call(self, request).await
     }
@@ -216,34 +216,34 @@ impl operit_link::CoreLinkSharedClient for SpaceRuntime {
     /// Opens an annotated plugin consumer after the router has authorized its Binding.
     async fn openPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         let route = crate::generated_space_push_route(&request)
             .ok_or_else(|| CoreLinkError::methodNotFound(&format!("{}::{}", request.target, request.methodName)))?;
         if route.methodName != "pushToolPkgRoute" {
             return crate::generated_space_push_on_chat_core(self.chatRuntimeHolder.clone(), request);
         }
-        let args = operit_tools::tools::packTool::ToolPkgRouteRuntime::decode(request.args)?;
+        let args = animabot_tools::tools::packTool::ToolPkgRouteRuntime::decode(request.args)?;
         let handler = {
             let mut holder = self.chatRuntimeHolder.lock().await;
             holder.getCore(ChatRuntimeSlot::MAIN).toolPkgRouteHost()
         };
-        operit_tools::tools::packTool::ToolPkgRouteRuntime::requireSpacePackage(&handler, &args.package_name).map_err(CoreLinkError::internal)?;
+        animabot_tools::tools::packTool::ToolPkgRouteRuntime::requireSpacePackage(&handler, &args.package_name).map_err(CoreLinkError::internal)?;
         let input = args.input_index.ok_or_else(|| CoreLinkError::new("INVALID_ARGS", "Push input index is required"))?;
-        let (sender, values) = operit_rslink_runtime::core_reverse_stream_channel::<serde_json::Value>();
+        let (sender, values) = animabot_rslink_runtime::core_reverse_stream_channel::<serde_json::Value>();
         let (mut completion, result) = tokio::sync::oneshot::channel();
         let payload = serde_json::json!({ "op":"pushOpen", "bindingKey":args.binding_key, "methodName":args.method_name, "arguments":args.arguments, "inputIndex":input });
-        operit_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(
-            operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(),
-            "operit-plugin-reverse-stream", Box::new(move || Box::pin(async move {
+        animabot_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(
+            animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(),
+            "animabot-plugin-reverse-stream", Box::new(move || Box::pin(async move {
                 let outcome = tokio::select! {
                     biased;
                     _ = completion.closed() => return,
-                    outcome = operit_tools::tools::packTool::ToolPkgRouteRuntime::consume(handler, args.package_name, payload, values) => outcome.map_err(CoreLinkError::internal),
+                    outcome = animabot_tools::tools::packTool::ToolPkgRouteRuntime::consume(handler, args.package_name, payload, values) => outcome.map_err(CoreLinkError::internal),
                 };
                 let _ = completion.send(outcome);
             })),
         ).map_err(|error| CoreLinkError::internal(error.to_string()))?;
-        Ok(Box::new(operit_rslink_runtime::CoreReverseStreamSession::new(sender, result)))
+        Ok(Box::new(animabot_rslink_runtime::CoreReverseStreamSession::new(sender, result)))
     }
 }

@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 import 'package:file_selector/file_selector.dart' show XTypeGroup;
-import 'package:operit_folder_access/operit_folder_access.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
 import '../logging/ClientLogger.dart';
 import '../proxy/generated/CoreProxyClients.g.dart';
 import '../proxy/generated/CoreProxyModels.g.dart';
@@ -17,7 +17,7 @@ class MountedChatBackupDirectoryStorage implements PersistentDirectoryStorage {
   /// Selects local storage through the Host and registers its authorized source.
   @override
   Future<PersistentDirectory?> select() async {
-    final source = await OperitFolderAccess.pickLocalDirectory();
+    final source = await AnimaBotFolderAccess.pickLocalDirectory();
     if (source == null) return null;
     final path = await clients.servicesFileSelectionService.mountDirectory(
       sourceJson: jsonEncode({
@@ -59,7 +59,7 @@ class MountedChatBackupDirectoryStorage implements PersistentDirectoryStorage {
   Future<String?> pickBackup() async {
     final input = await SelectedFileInput.pickSnapshot(
       acceptedTypeGroups: const [
-        XTypeGroup(label: 'Operit SQLite', extensions: ['sqlite']),
+        XTypeGroup(label: 'Anima-Bot SQLite', extensions: ['sqlite']),
       ],
     );
     if (input == null) return null;

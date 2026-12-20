@@ -10,4 +10,4 @@ pub mod ui;
 pub const CORE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub use core::chat::AIMessageManager::AIMessageManager;
-pub use operit_providers::chat::EnhancedAIService::EnhancedAIService;
+pub use animabot_providers::chat::EnhancedAIService::EnhancedAIService;

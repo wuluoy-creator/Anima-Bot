@@ -1,4 +1,4 @@
-package app.operit
+package com.animabot
 
 import android.util.Base64
 import org.json.JSONArray
@@ -57,7 +57,7 @@ private class FakeDocuments : DocumentTreeAccess {
             }
         }
     }
-    fun target(path: String) = "operit-resource:" + JSONObject().put("backend", "android_documents").put("root", tree).put("path", path)
+    fun target(path: String) = "animabot-resource:" + JSONObject().put("backend", "android_documents").put("root", tree).put("path", path)
 }
 
 private var assertions = 0
@@ -74,7 +74,7 @@ fun main() {
         check(!openFailure) { "Viewer denied opening" }
         opened.add(Triple(file, tree, id))
     })
-    val temporary = Files.createTempDirectory("operit-saf-filesystem").toFile()
+    val temporary = Files.createTempDirectory("animabot-saf-filesystem").toFile()
     fun invoke(operation: String, vararg fields: Pair<String, Any>): JSONObject = JSONObject(fs.execute(
         JSONObject().put("operation", operation).also { request -> fields.forEach { request.put(it.first, it.second) } }.toString()))
     fun success(operation: String, vararg fields: Pair<String, Any>): Any {
@@ -141,7 +141,7 @@ fun main() {
         for (path in listOf("../escape", "a/../escape", "/absolute", "a\\b")) failure("fileExists", "path" to docs.target(path))
 
         val found = success("findFiles", "path" to docs.target(""), "pattern" to "src/*.PY", "usePathPattern" to true, "caseInsensitive" to true, "maxDepth" to 2) as JSONArray
-        verify(found.length() == 1 && found.getString(0).startsWith("operit-resource:"), "Find returns resource locators")
+        verify(found.length() == 1 && found.getString(0).startsWith("animabot-resource:"), "Find returns resource locators")
         val grep = success("grepCode", "path" to docs.target("src"), "pattern" to "hello", "filePattern" to "*.py", "maxResults" to 1, "contextLines" to 1) as JSONObject
         verify(grep.getInt("totalMatches") == 1, "Grep result limit")
         val line = grep.getJSONArray("matches").getJSONObject(0).getJSONArray("lineMatches").getJSONObject(0)

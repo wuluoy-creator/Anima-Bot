@@ -1,10 +1,10 @@
 use super::{newTestJsEngine, testJavaScriptRuntimeHost, TestPluginConfigExecutionHost};
-use operit_host_api::FileSystemHost;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_plugin_sdk::javascript::{ToolPkgConfigScope, ToolPkgTextResourceHost};
-use operit_plugin_sdk::toolpkg::ToolPkgLoader::ToolPkgLoader;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::{ToolPkgArchiveParser, ToolPkgSourceType};
-use operit_plugin_sdk::JsPackageLoader::JsPackageLoader;
+use animabot_host_api::FileSystemHost;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_plugin_sdk::javascript::{ToolPkgConfigScope, ToolPkgTextResourceHost};
+use animabot_plugin_sdk::toolpkg::ToolPkgLoader::ToolPkgLoader;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::{ToolPkgArchiveParser, ToolPkgSourceType};
+use animabot_plugin_sdk::JsPackageLoader::JsPackageLoader;
 use std::collections::BTreeMap;
 use std::io::{Cursor, Write};
 use std::path::Path;
@@ -58,7 +58,7 @@ async fn validate_archive(bytes: &[u8], path: &str, builtin: bool) -> Result<(),
 #[ignore = "Run by sync_plugin_packages.py after generating the selected package outputs"]
 async fn bundled_packages_parse() {
     testJavaScriptRuntimeHost();
-    let inputs = std::env::var("OPERIT_PLUGIN_PARSE_INPUTS")
+    let inputs = std::env::var("ANIMABOT_PLUGIN_PARSE_INPUTS")
         .expect("package gate requires explicit output directories");
     let inputs: BTreeMap<String, String> =
         serde_json::from_str(&inputs).expect("package gate input JSON");

@@ -1,5 +1,5 @@
 use crate::plugins::toolpkg::ToolPkgMessageTransformBridge::ToolPkgMessageTransformBridge;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use crate::core::chat::AIMessageManager::AIMessageManager;
 use crate::data::preferences::ApiPreferences::ApiPreferences;
 use crate::data::preferences::FunctionalConfigManager::{FunctionModelBinding, FunctionalConfigManager};
@@ -32,50 +32,50 @@ use crate::ui::features::chat::webview::workspace::WorkspaceBackupManager::{
 use crate::ui::features::chat::webview::workspace::WorkspaceUtils;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_link::{
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_link::{
     CoreEvent, CoreEventKind, CoreEventStream, CoreStream, CoreStreamSource, CoreValue,
 };
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
-use operit_model::ChatHistory::ChatHistory;
-use operit_model::ChatHistoryListItem::ChatHistoryListItem;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatMessageLocatorPreview::ChatMessageLocatorPreview;
-use operit_model::ChatTurnOptions::ChatTurnOptions;
-use operit_model::ContextWindowBreakdown::ContextWindowBreakdown;
-use operit_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendResultData};
-use operit_model::FunctionType::FunctionType;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_model::MessagePart::MessagePart;
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::PendingQueueMessageItem::PendingQueueMessageItem;
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_providers::runtime_support::{
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
+use animabot_model::ChatHistory::ChatHistory;
+use animabot_model::ChatHistoryListItem::ChatHistoryListItem;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatMessageLocatorPreview::ChatMessageLocatorPreview;
+use animabot_model::ChatTurnOptions::ChatTurnOptions;
+use animabot_model::ContextWindowBreakdown::ContextWindowBreakdown;
+use animabot_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendResultData};
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_model::MessagePart::MessagePart;
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::PendingQueueMessageItem::PendingQueueMessageItem;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_providers::runtime_support::{
     ChatConfigurationDisplayResult, ChatConfigurationPurpose, ChatConfigurationRequest,
     ChatConfigurationResult, ProviderRuntimeSupport,
 };
-use operit_store::repository::ChatHistoryManager::ChatImportResult;
-use operit_store::repository::UsageStatisticsStore::UsageStatisticsStore;
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_store::PreferencesDataStore::{
+use animabot_store::repository::ChatHistoryManager::ChatImportResult;
+use animabot_store::repository::UsageStatisticsStore::UsageStatisticsStore;
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_store::PreferencesDataStore::{
     combine2, combine4, combine5, mutableStateFlow, MutableStateFlow, StateFlow,
 };
-use operit_vfs::VfsPath;
+use animabot_vfs::VfsPath;
 
-use operit_tools::runtime_support::CoreRouteResumeContext;
-use operit_tools::tools::skill_runtime::SkillRepository::SkillRepository;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::ToolPermissionSystem::{AiPermissionMode, ToolPermissionSystem};
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{AITool, ToolParameter};
-use operit_util::AppLogger::AppLogger;
-use operit_util::MarkdownRenderStream::{MarkdownRenderEventStream, MarkdownStreamEvent};
-use operit_util::MediaLinkBuilder::MediaLinkBuilder;
-use operit_util::OCRUtils::{OCRUtils, Quality as OCRQuality};
-use operit_util::OperitPaths;
+use animabot_tools::runtime_support::CoreRouteResumeContext;
+use animabot_tools::tools::skill_runtime::SkillRepository::SkillRepository;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::ToolPermissionSystem::{AiPermissionMode, ToolPermissionSystem};
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{AITool, ToolParameter};
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::MarkdownRenderStream::{MarkdownRenderEventStream, MarkdownStreamEvent};
+use animabot_util::MediaLinkBuilder::MediaLinkBuilder;
+use animabot_util::OCRUtils::{OCRUtils, Quality as OCRQuality};
+use animabot_util::AnimaBotPaths;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -248,11 +248,11 @@ impl PendingChatQueueStore {
 pub struct ChatServiceCore {
     filesystem: Arc<VisualFileSystem>,
     /// Runtime-owned persistence dependencies, fixed before any delegate is constructed.
-    storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
-    sqliteHost: std::sync::Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
+    sqliteHost: std::sync::Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     pub selectionMode: ChatSelectionMode,
     /// Carries the factory-authored slot supported by the current plugin send contract.
-    pub(crate) chatInputRuntime: Option<operit_plugin_sdk::js_sdk::chat::ChatRuntime>,
+    pub(crate) chatInputRuntime: Option<animabot_plugin_sdk::js_sdk::chat::ChatRuntime>,
     pub enhancedAiService: Option<EnhancedAIService>,
     pub messageProcessingDelegate: MessageProcessingDelegate,
     pub chatHistoryDelegate: ChatHistoryDelegate,
@@ -269,7 +269,7 @@ pub struct ChatServiceCore {
 /// Owns one send's dependencies while every runtime slot remains available to navigation and routing.
 struct ChatUserMessageStarter {
     chatId: String,
-    runtime: Option<operit_plugin_sdk::js_sdk::chat::ChatRuntime>,
+    runtime: Option<animabot_plugin_sdk::js_sdk::chat::ChatRuntime>,
     service: Option<EnhancedAIService>,
     coordinationAvailable: bool,
     delegate: MessageCoordinationDelegate,
@@ -281,7 +281,7 @@ impl ChatUserMessageStarter {
     #[allow(non_snake_case)]
     fn toolPkgHandlerForPluginHooks(
         &self,
-    ) -> Result<operit_tools::tools::AIToolHandler::AIToolHandler, String> {
+    ) -> Result<animabot_tools::tools::AIToolHandler::AIToolHandler, String> {
         self.service.as_ref().map(|service| service.tool_handler.clone())
             .ok_or_else(|| "Chat input hook runtime is not registered".to_string())
     }
@@ -307,7 +307,7 @@ impl ChatUserMessageStarter {
     async fn start(mut self, promptFunctionType: PromptFunctionType, participantId: Option<String>,
         mut messageText: String, proxySenderNameOverride: Option<String>, chatProviderIdOverride: Option<String>,
         chatModelIdOverride: Option<String>, attachments: Vec<AttachmentInfo>, replyToMessage: Option<ChatMessage>,
-        turnOptions: ChatTurnOptions, admittedLease: Option<operit_store::ChatExecutionLease::ChatExecutionLease>,
+        turnOptions: ChatTurnOptions, admittedLease: Option<animabot_store::ChatExecutionLease::ChatExecutionLease>,
     ) -> Result<ChatTurnSubmission, String> {
         let hookChatId = self.chatId.clone();
         if let Some(reply) = &replyToMessage {
@@ -387,12 +387,12 @@ impl ChatServiceCore {
     pub fn new(
         selectionMode: ChatSelectionMode,
         filesystem: Arc<VisualFileSystem>,
-        storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     ) -> Self {
         let chatInputRuntime = Some(match selectionMode {
-            ChatSelectionMode::FOLLOW_GLOBAL => operit_plugin_sdk::js_sdk::chat::ChatRuntime::Main,
-            ChatSelectionMode::LOCAL_ONLY => operit_plugin_sdk::js_sdk::chat::ChatRuntime::Floating,
+            ChatSelectionMode::FOLLOW_GLOBAL => animabot_plugin_sdk::js_sdk::chat::ChatRuntime::Main,
+            ChatSelectionMode::LOCAL_ONLY => animabot_plugin_sdk::js_sdk::chat::ChatRuntime::Floating,
         });
         Self::newWithPendingQueueStore(
             selectionMode,
@@ -407,11 +407,11 @@ impl ChatServiceCore {
     /// Creates a chat service core backed by a queue store shared with sibling runtime slots.
     pub(crate) fn newWithPendingQueueStore(
         selectionMode: ChatSelectionMode,
-        chatInputRuntime: Option<operit_plugin_sdk::js_sdk::chat::ChatRuntime>,
+        chatInputRuntime: Option<animabot_plugin_sdk::js_sdk::chat::ChatRuntime>,
         filesystem: Arc<VisualFileSystem>,
         pendingQueueStore: Arc<PendingChatQueueStore>,
-        storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     ) -> Self {
         let mut core = Self {
             filesystem,
@@ -439,12 +439,12 @@ impl ChatServiceCore {
     }
 
     /// Returns the SQLite host owned by this chat runtime.
-    fn runtimeSqliteHost(&self) -> std::sync::Arc<dyn operit_host_api::RuntimeSqliteHost> {
+    fn runtimeSqliteHost(&self) -> std::sync::Arc<dyn animabot_host_api::RuntimeSqliteHost> {
         self.sqliteHost.clone()
     }
 
     /// Returns the storage host owned by this chat runtime.
-    fn runtimeStorageHost(&self) -> std::sync::Arc<dyn operit_host_api::RuntimeStorageHost> {
+    fn runtimeStorageHost(&self) -> std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost> {
         self.storageHost.clone()
     }
 
@@ -473,9 +473,9 @@ impl ChatServiceCore {
     }
 
     /// Executes only model inference on the Binding's owner; conversation and tools keep their own routes.
-    #[operit_route_macros::operit_core_route(binding = bindingKey, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(binding = bindingKey, permission = "target:runtime.execute")]
     pub fn generateLocalLlm(&self, bindingKey: String, modelBinding: String,
-        requestJson: String, settingsJson: String) -> impl std::future::Future<Output = Result<operit_local_models::LocalInference::LocalChatResponse, String>> + 'static {
+        requestJson: String, settingsJson: String) -> impl std::future::Future<Output = Result<animabot_local_models::LocalInference::LocalChatResponse, String>> + 'static {
         let _ = bindingKey;
         let context = self.runtimeToolHandler().getContext();
         async move {
@@ -485,16 +485,16 @@ impl ChatServiceCore {
     }
 
     /// Opens the configured gateway on its owning device using ordinary route permissions.
-    #[operit_route_macros::operit_core_route(binding = bindingKey, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(binding = bindingKey, permission = "target:runtime.execute")]
     pub fn openLocalGatewayResponse(&self, bindingKey: String, requestJson: String)
-        -> Result<operit_link::CoreStream<serde_json::Value>, String> {
+        -> Result<animabot_link::CoreStream<serde_json::Value>, String> {
         super::LocalGatewayService::response(self.runtimeToolHandler().getContext(), bindingKey, requestJson)
     }
 
     /// Fetches gateway models from the same device that owns its inference requests.
-    #[operit_route_macros::operit_core_route(binding = bindingKey, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(binding = bindingKey, permission = "target:runtime.execute")]
     pub fn listLocalGatewayModels(&self, bindingKey: String)
-        -> impl std::future::Future<Output = Result<Vec<operit_model::ModelConfigData::AvailableProviderModel>, String>> + 'static {
+        -> impl std::future::Future<Output = Result<Vec<animabot_model::ModelConfigData::AvailableProviderModel>, String>> + 'static {
         let context = self.runtimeToolHandler().getContext();
         let models = ModelConfigManager::withStorage(self.storageHost.clone());
         async move {
@@ -504,34 +504,34 @@ impl ChatServiceCore {
     }
 
     /// Clones the plugin execution host before releasing the borrowed chat core.
-    #[operit_route_macros::operit_core_internal]
+    #[animabot_route_macros::animabot_core_internal]
     pub fn toolPkgRouteHost(&self) -> AIToolHandler {
         self.runtimeToolHandler()
     }
 
     /// Executes a decorated plugin method through the ordinary Binding route catalog.
-    #[operit_route_macros::operit_core_route(binding = bindingKey, permission = "target:runtime.execute")]
-    #[operit_route_macros::operit_core_internal]
+    #[animabot_route_macros::animabot_core_route(binding = bindingKey, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_internal]
     pub async fn callToolPkgRoute(&self, bindingKey: String, packageName: String, methodName: String, arguments: Vec<serde_json::Value>) -> Result<serde_json::Value, String> {
-        operit_tools::tools::packTool::ToolPkgRouteRuntime::invoke(self.runtimeToolHandler(), packageName, serde_json::json!({ "op": "call", "bindingKey": bindingKey, "methodName": methodName, "arguments": arguments })).await
+        animabot_tools::tools::packTool::ToolPkgRouteRuntime::invoke(self.runtimeToolHandler(), packageName, serde_json::json!({ "op": "call", "bindingKey": bindingKey, "methodName": methodName, "arguments": arguments })).await
     }
 
     /// Returns a captured Core stream for a decorated plugin async generator.
-    #[operit_route_macros::operit_core_route(binding = bindingKey)]
-    #[operit_route_macros::operit_core_internal]
-    pub fn watchToolPkgRoute(&self, bindingKey: String, packageName: String, methodName: String, arguments: Vec<serde_json::Value>) -> Result<operit_link::CoreStream<serde_json::Value>, String> {
-        operit_tools::tools::packTool::ToolPkgRouteRuntime::requireSpacePackage(
+    #[animabot_route_macros::animabot_core_route(binding = bindingKey)]
+    #[animabot_route_macros::animabot_core_internal]
+    pub fn watchToolPkgRoute(&self, bindingKey: String, packageName: String, methodName: String, arguments: Vec<serde_json::Value>) -> Result<animabot_link::CoreStream<serde_json::Value>, String> {
+        animabot_tools::tools::packTool::ToolPkgRouteRuntime::requireSpacePackage(
             &self.runtimeToolHandler(),
             &packageName,
         )?;
-        Ok(operit_tools::tools::packTool::ToolPkgRouteRuntime::stream(self.runtimeToolHandler(), packageName, bindingKey, methodName, arguments))
+        Ok(animabot_tools::tools::packTool::ToolPkgRouteRuntime::stream(self.runtimeToolHandler(), packageName, bindingKey, methodName, arguments))
     }
 
     /// Consumes a typed ReverseStream in the decorated plugin's owning runtime.
-    #[operit_route_macros::operit_core_route(binding = bindingKey, permission = "target:runtime.execute")]
-    #[operit_route_macros::operit_core_internal]
-    pub async fn pushToolPkgRoute(&self, bindingKey: String, packageName: String, methodName: String, arguments: Vec<serde_json::Value>, inputIndex: usize, input: operit_util::stream::ReverseStream::ReverseStream<serde_json::Value>) -> Result<(), String> {
-        operit_tools::tools::packTool::ToolPkgRouteRuntime::consume(
+    #[animabot_route_macros::animabot_core_route(binding = bindingKey, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_internal]
+    pub async fn pushToolPkgRoute(&self, bindingKey: String, packageName: String, methodName: String, arguments: Vec<serde_json::Value>, inputIndex: usize, input: animabot_util::stream::ReverseStream::ReverseStream<serde_json::Value>) -> Result<(), String> {
+        animabot_tools::tools::packTool::ToolPkgRouteRuntime::consume(
             self.runtimeToolHandler(), packageName,
             serde_json::json!({ "op":"pushOpen", "bindingKey":bindingKey, "methodName":methodName, "arguments":arguments, "inputIndex":inputIndex }), input,
         ).await
@@ -704,7 +704,7 @@ impl ChatServiceCore {
     #[allow(non_snake_case)]
     pub(crate) fn toolPkgHandlerForPluginHooks(
         &self,
-    ) -> Result<operit_tools::tools::AIToolHandler::AIToolHandler, String> {
+    ) -> Result<animabot_tools::tools::AIToolHandler::AIToolHandler, String> {
         self.messageProcessingDelegate.toolPkgHandler.clone()
             .ok_or_else(|| "Chat input hook runtime is not registered".to_string())
     }
@@ -730,7 +730,7 @@ impl ChatServiceCore {
     }
 
     /// Accepts a host-authored message through the same native turn pipeline and exposes immediate errors explicitly.
-    #[operit_route_macros::operit_core_route(binding = chatIdOverride)]
+    #[animabot_route_macros::animabot_core_route(binding = chatIdOverride)]
     pub fn sendUserMessage(
         &mut self,
         promptFunctionType: PromptFunctionType,
@@ -752,7 +752,7 @@ impl ChatServiceCore {
     /// Receives bounded UTF-8 chunks, then enters the existing turn pipeline.
     /// An explicit empty commit chunk plus EOF is required; an interrupted
     /// upload must never turn its received prefix into a chat message.
-    #[operit_route_macros::operit_core_route(binding = chatIdOverride)]
+    #[animabot_route_macros::animabot_core_route(binding = chatIdOverride)]
     pub fn sendUserMessageStream(
         &mut self,
         promptFunctionType: PromptFunctionType,
@@ -765,7 +765,7 @@ impl ChatServiceCore {
         attachments: Vec<AttachmentInfo>,
         replyToMessage: Option<ChatMessage>,
         turnOptions: ChatTurnOptions,
-        text: operit_util::stream::ReverseStream::ReverseStream<String>,
+        text: animabot_util::stream::ReverseStream::ReverseStream<String>,
     ) -> impl std::future::Future<Output = Result<(), String>> + 'static {
         let starter = self.captureUserMessageStarter(chatIdOverride, &turnOptions, None);
         async move {
@@ -789,7 +789,7 @@ impl ChatServiceCore {
         attachments: Vec<AttachmentInfo>,
         replyToMessage: Option<ChatMessage>,
         turnOptions: ChatTurnOptions,
-        admittedLease: Option<operit_store::ChatExecutionLease::ChatExecutionLease>,
+        admittedLease: Option<animabot_store::ChatExecutionLease::ChatExecutionLease>,
     ) -> impl std::future::Future<Output = Result<ChatTurnSubmission, String>> + 'static {
         let starter = self.captureUserMessageStarter(chatIdOverride, &turnOptions, admittedLease.as_ref());
         async move {
@@ -802,7 +802,7 @@ impl ChatServiceCore {
     /// Captures only shared chat state and the originating selection before any plugin or model wait.
     fn captureUserMessageStarter(
         &mut self, chatIdOverride: Option<String>, turnOptions: &ChatTurnOptions,
-        admittedLease: Option<&operit_store::ChatExecutionLease::ChatExecutionLease>,
+        admittedLease: Option<&animabot_store::ChatExecutionLease::ChatExecutionLease>,
     ) -> Result<ChatUserMessageStarter, String> {
         if admittedLease.is_some() != turnOptions.deferSequenceCompletion
             || turnOptions.deferSequenceCompletion != turnOptions.nativeExecutionId.is_some() {
@@ -823,7 +823,7 @@ impl ChatServiceCore {
     /// Commits complete original input exactly once without requesting any participant, configuration, or model.
     pub(crate) fn recordOnlySequenceInput(
         &mut self, chatId: &str, text: &str, attachments: &[AttachmentInfo], replyTimestamp: Option<i64>,
-        lease: &operit_store::ChatExecutionLease::ChatExecutionLease,
+        lease: &animabot_store::ChatExecutionLease::ChatExecutionLease,
     ) -> Result<MessageSendResultData, String> {
         self.chatHistoryDelegate.requireChatExists(chatId)?;
         let reply = replyTimestamp.map(|timestamp| self.chatHistoryDelegate.chatHistoryManager
@@ -831,14 +831,14 @@ impl ChatServiceCore {
         let content = AIMessageManager::buildRecordedUserMessageContent(text, attachments, reply.as_ref(), localAttachmentNodeId(self.runtimeStorageHost()).as_deref())?;
         let mut message = ChatMessage::new("user".to_string());
         message.roleName = "user".to_string();
-        message.parts = vec![operit_model::MessagePart::MessagePart::markdown("part-0".to_string(), 0, content)];
+        message.parts = vec![animabot_model::MessagePart::MessagePart::markdown("part-0".to_string(), 0, content)];
         lease.protectRevision(message.timestamp, 0).map_err(|error| error.to_string())?;
         let committed = self.chatHistoryDelegate.commitUserMessage(chatId, message)?;
         Ok(MessageSendResultData {
             chatId: chatId.to_string(), message: text.to_string(), aiResponse: JsOptional::Null,
             receivedAt: JsOptional::Null, sentAt: currentTimeMillis(),
             outcome: MessageSendOutcome::Committed {
-                status: operit_plugin_sdk::js_sdk::results::MessageSendStatus::Completed,
+                status: animabot_plugin_sdk::js_sdk::results::MessageSendStatus::Completed,
                 userMessageTimestamp: Some(committed.timestamp), assistant: None,
             },
         })
@@ -858,7 +858,7 @@ impl ChatServiceCore {
 
     /// Validates every aggregate locator against canonical records before publishing one sequence-level completion.
     pub(crate) fn finishNativeChatSequence(
-        &mut self, result: &operit_tools::runtime_support::ChatSequenceFinishResultData, notifyReply: bool, hasSubmittedInput: bool,
+        &mut self, result: &animabot_tools::runtime_support::ChatSequenceFinishResultData, notifyReply: bool, hasSubmittedInput: bool,
     ) -> Result<(), String> {
         self.chatHistoryDelegate.requireChatExists(&result.chatId)?;
         if let Some(timestamp) = result.userMessageTimestamp {
@@ -878,7 +878,7 @@ impl ChatServiceCore {
     }
 
     /// Resumes an AI round on the CoreNode that already owns the chat Binding.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn resume(&mut self, chatId: String) -> Result<(), String> {
         self.chatHistoryDelegate.requireChatExists(&chatId)?;
         let Some(mut service) = self.newEnhancedAiServiceForChat(&chatId) else {
@@ -887,9 +887,9 @@ impl ChatServiceCore {
             ));
         };
         let configuration = service.resolveChatConfigurationForOptions(
-            &operit_providers::chat::EnhancedAIService::SendMessageOptions {
+            &animabot_providers::chat::EnhancedAIService::SendMessageOptions {
                 chatId: Some(chatId.clone()),
-                ..operit_providers::chat::EnhancedAIService::SendMessageOptions::new()
+                ..animabot_providers::chat::EnhancedAIService::SendMessageOptions::new()
             },
         ).await.map_err(|error| error.to_string())?;
         self.chatHistoryDelegate.openChatHistory(chatId.clone(), false)?;
@@ -941,7 +941,7 @@ impl ChatServiceCore {
                 resumeContext.participantId,
                 resumeContext.extensionOwner
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         let Some(mut service) = self.newEnhancedAiServiceForChat(&chatId) else {
             return Err(format!(
@@ -988,8 +988,8 @@ impl ChatServiceCore {
     }
 
     /// Checks execution ownership before the Binding moves, preserving the current context.
-    #[operit_route_macros::before_change_route]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::before_change_route]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn beforeChangeRoute(&mut self, chatId: String) -> Result<(), String> {
         AppLogger::i(
             "ChatServiceCore",
@@ -1007,8 +1007,8 @@ impl ChatServiceCore {
     }
 
     /// Resumes the target chat after the route change reaches the selected Core.
-    #[operit_route_macros::after_change_route]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::after_change_route]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn afterChangeRoute(
         &mut self,
         chatId: String,
@@ -1022,7 +1022,7 @@ impl ChatServiceCore {
     }
 
     /// Reserves the current generation under Holder and completes cancellation after releasing it.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn cancelMessage(&mut self, chatId: String) -> impl std::future::Future<Output = Result<(), String>> + 'static {
         let turn = self.messageProcessingDelegate.readCurrentTurnCancellationSnapshot(chatId.clone());
         let processing = self.messageProcessingDelegate.clone_for_core();
@@ -1051,7 +1051,7 @@ impl ChatServiceCore {
 
     /// Guides the active logical turn without cancelling its current model or tool round.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn steerMessage(&mut self, chatId: String, messageText: String) -> Result<(), String> {
         self.chatHistoryDelegate.requireChatExists(&chatId)?;
         self.messageProcessingDelegate.steerMessage(chatId, messageText)
@@ -1059,7 +1059,7 @@ impl ChatServiceCore {
 
     /// Queues a draft and consumes its unchanged composer attachments in the same Core call.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn enqueuePendingQueueMessage(
         &mut self,
         chatId: String,
@@ -1089,7 +1089,7 @@ impl ChatServiceCore {
 
     /// Deletes one queued message from a specific chat.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn deletePendingQueueMessage(&mut self, chatId: String, messageId: i64) {
         let mut queueStateByChatId = self.pendingQueueStateFlow().value();
         let Some(queueState) = queueStateByChatId.get_mut(&chatId) else {
@@ -1101,7 +1101,7 @@ impl ChatServiceCore {
 
     /// Removes one queued message for editing or explicit user delivery.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn takePendingQueueMessage(
         &mut self,
         chatId: String,
@@ -1125,7 +1125,7 @@ impl ChatServiceCore {
 
     /// Clears a manual-send suppression after that message is not delivered.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn clearPendingQueueAutoDequeueSuppression(&mut self, chatId: String) {
         let mut queueStateByChatId = self.pendingQueueStateFlow().value();
         let Some(queueState) = queueStateByChatId.get_mut(&chatId) else {
@@ -1140,7 +1140,7 @@ impl ChatServiceCore {
 
     /// Atomically removes the next queued message after a chat becomes ready.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn takeNextPendingQueueMessageIfReady(
         &mut self,
         chatId: String,
@@ -1170,7 +1170,7 @@ impl ChatServiceCore {
 
     /// Inserts a rejected queued message back at the front of its chat queue.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn restorePendingQueueMessage(&mut self, chatId: String, message: PendingQueueMessageItem) {
         let mut queueStateByChatId = self.pendingQueueStateFlow().value();
         let queueState = queueStateByChatId
@@ -1186,7 +1186,7 @@ impl ChatServiceCore {
 
     /// Updates whether a chat's pending-message queue is expanded in the UI.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn setPendingQueueExpanded(&mut self, chatId: String, isExpanded: bool) {
         let mut queueStateByChatId = self.pendingQueueStateFlow().value();
         let queueState = queueStateByChatId
@@ -1254,7 +1254,7 @@ impl ChatServiceCore {
     }
 
     /// Creates a new chat and makes it available through chat history state.
-    #[operit_route_macros::operit_core_route(binding = chatId, create_binding = "runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(binding = chatId, create_binding = "runtime.execute")]
     pub async fn ensureRoutedChat(&mut self, chatId: String) -> Result<(), String> {
         self.chatHistoryDelegate
             .chatHistoryManager
@@ -1311,14 +1311,14 @@ impl ChatServiceCore {
     }
 
     /// Returns the effective conversation model without modifying the global chat binding.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn chatModelBinding(&self, chatId: String) -> Result<FunctionModelBinding, String> {
         self.chatHistoryDelegate.requireChatExists(&chatId)?;
         ChatModelBindingService::resolve(&self.chatHistoryDelegate.chatHistoryManager, &chatId)
     }
 
     /// Saves the conversation's SQL selection; selecting the global pair resumes inheritance.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn setChatModelBinding(
         &self,
         chatId: String,
@@ -1340,7 +1340,7 @@ impl ChatServiceCore {
     }
 
     /// Resolves and publishes only generic display identity, ordered participants and plugin-authored initialization data.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn chatConfiguration(
         &self,
         chatId: String,
@@ -1370,7 +1370,7 @@ impl ChatServiceCore {
     }
 
     /// Resolves the message author through the current chat configuration for model and voice playback.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn chatConfigurationForMessage(
         &self,
         chatId: String,
@@ -1382,7 +1382,7 @@ impl ChatServiceCore {
             "Message configuration requires an initialized AI runtime".to_string()
         })?;
         let mut api = ChatConfigurationApi::ready(&service.tool_handler).await;
-        let target = operit_model::PluginExtensionTarget::PluginExtensionTarget::Message {
+        let target = animabot_model::PluginExtensionTarget::PluginExtensionTarget::Message {
             chatId: chatId.clone(),
             messageTimestamp,
             variantIndex,
@@ -1409,7 +1409,7 @@ impl ChatServiceCore {
     }
 
     /// Resolves the exact execution participant without matching display names or changing the active binding.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn chatConfigurationForParticipant(
         &self,
         chatId: String,
@@ -1425,10 +1425,10 @@ impl ChatServiceCore {
             .ok_or_else(|| "Chat configuration requires an initialized AI runtime".to_string())?;
         let configuration = service
             .resolveChatConfigurationForOptions(
-                &operit_providers::chat::EnhancedAIService::SendMessageOptions {
+                &animabot_providers::chat::EnhancedAIService::SendMessageOptions {
                     chatId: Some(chatId),
                     executionParticipantId: Some(participantId.clone()),
-                    ..operit_providers::chat::EnhancedAIService::SendMessageOptions::new()
+                    ..animabot_providers::chat::EnhancedAIService::SendMessageOptions::new()
                 },
             )
             .await
@@ -1512,7 +1512,7 @@ impl ChatServiceCore {
 
     /// Deletes one message from an explicit chat by message timestamp.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn deleteMessage(&mut self, chatId: String, messageTimestamp: i64) {
         self.chatHistoryDelegate
             .deleteMessageInChatByTimestamp(chatId, messageTimestamp);
@@ -1520,7 +1520,7 @@ impl ChatServiceCore {
 
     /// Deletes multiple messages from an explicit chat by message timestamps.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn deleteMessages(&mut self, chatId: String, messageTimestamps: Vec<i64>) -> bool {
         self.chatHistoryDelegate
             .deleteMessagesInChatByTimestamps(chatId, messageTimestamps)
@@ -1528,7 +1528,7 @@ impl ChatServiceCore {
 
     /// Replaces the content of one message and refreshes the stable context window.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn updateMessage(
         &mut self,
         chatId: String,
@@ -1605,7 +1605,7 @@ impl ChatServiceCore {
 
     /// Deletes the selected message and every following message in an explicit chat.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn deleteMessagesFrom(&mut self, chatId: String, messageTimestamp: i64) -> bool {
         let deleted = self
             .chatHistoryDelegate
@@ -1701,9 +1701,9 @@ impl ChatServiceCore {
             return self.summaryInsertionFailed(Some(currentChatId), "chat.summary.position".to_string());
         }
         let configuration = match enhancedAiService.resolveChatConfigurationForOptions(
-            &operit_providers::chat::EnhancedAIService::SendMessageOptions {
+            &animabot_providers::chat::EnhancedAIService::SendMessageOptions {
                 chatId: Some(currentChatId.clone()),
-                ..operit_providers::chat::EnhancedAIService::SendMessageOptions::new()
+                ..animabot_providers::chat::EnhancedAIService::SendMessageOptions::new()
             },
         ).await {
             Ok(configuration) => configuration,
@@ -1717,7 +1717,7 @@ impl ChatServiceCore {
             Ok(None) => return self.summaryInsertionFailed(Some(currentChatId), "chat.summary.unavailable".into()),
             Err(error) => return self.summaryInsertionFailed(Some(currentChatId), error.to_string()),
         };
-        let summaryOptions = operit_providers::chat::EnhancedAIService::SummaryConversationOptions {
+        let summaryOptions = animabot_providers::chat::EnhancedAIService::SummaryConversationOptions {
             workspacePath: self.chatHistoryDelegate.primaryWorkspacePathForChat(&chat),
             workspaceFolders: self.chatHistoryDelegate.workspaceFolderPathsForChat(&chat),
             promptFunctionType: PromptFunctionType::CHAT,
@@ -1799,13 +1799,13 @@ impl ChatServiceCore {
     }
 
     /// Returns branch chats that were derived from the requested parent chat.
-    pub fn getBranches(&self, parentChatId: String) -> Vec<operit_model::ChatHistory::ChatHistory> {
+    pub fn getBranches(&self, parentChatId: String) -> Vec<animabot_model::ChatHistory::ChatHistory> {
         self.chatHistoryDelegate.getBranches(parentChatId)
     }
 
     /// Captures manual compaction before releasing Holder for configuration, model and storage work.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn compactChat(&mut self, chatId: Option<String>)
         -> impl std::future::Future<Output = Result<bool, String>> + 'static {
         let captured = (|| {
@@ -1990,8 +1990,8 @@ impl ChatServiceCore {
             .createWorkspace(
                 name.clone(),
                 vec![
-                    operit_model::Workspace::WorkspaceFolder { name: name.clone(), path: workspacePath.clone() },
-                    operit_model::Workspace::WorkspaceFolder { name: format!("{name}（非共享）"), path: localPath },
+                    animabot_model::Workspace::WorkspaceFolder { name: name.clone(), path: workspacePath.clone() },
+                    animabot_model::Workspace::WorkspaceFolder { name: format!("{name}（非共享）"), path: localPath },
                 ],
             )
             .map_err(|error| error.to_string())?;
@@ -2020,7 +2020,7 @@ impl ChatServiceCore {
         }
         let path = self.workspaceDirectoryPath(&workspace.name, shared)?;
         let localPath = if shared { path.clone() } else {
-            let node = operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.runtimeStorageHost()).initialize()?;
+            let node = animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.runtimeStorageHost()).initialize()?;
             VfsPath::nodePath(&node.nodeId, &path)
         };
         let existing = self.filesystem.fileExists(&path)?;
@@ -2048,13 +2048,13 @@ impl ChatServiceCore {
     fn workspaceDirectoryPath(&self, name: &str, shared: bool) -> Result<String, String> {
         let name = name.trim();
         VfsPath::workspacePath(name)?;
-        if !operit_host_api::PortableFilePath::isPortableFileName(name) {
+        if !animabot_host_api::PortableFilePath::isPortableFileName(name) {
             return Err(format!("Invalid workspace directory name: {name}"));
         }
         Ok(if shared {
             VfsPath::workspacePath(name)?
         } else {
-            format!("{}/{name}", operit_util::RuntimeStorageLayout::VFS_LOCAL_WORKSPACES_ROOT)
+            format!("{}/{name}", animabot_util::RuntimeStorageLayout::VFS_LOCAL_WORKSPACES_ROOT)
         })
     }
 
@@ -2074,7 +2074,7 @@ impl ChatServiceCore {
         if shared {
             return WorkspaceUtils::createAndGetDefaultWorkspace(storage, name.into(), Some("blank".into()));
         }
-        let node = operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone()).initialize()?;
+        let node = animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone()).initialize()?;
         self.filesystem.makeDirectory(&path, true)?;
         Ok(VfsPath::nodePath(&node.nodeId, &path))
     }
@@ -2140,7 +2140,7 @@ impl ChatServiceCore {
     /// Shows file changes that would be applied when rewinding before one message timestamp.
     /// Returns `None` when the snapshot for that message is no longer retained.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn previewWorkspaceChangesForMessage(
         &mut self,
         chatId: String,
@@ -2157,7 +2157,7 @@ impl ChatServiceCore {
 
     /// Restores the bound workspace to the snapshot before one message timestamp.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn rewindWorkspaceForMessage(
         &mut self,
         chatId: String,
@@ -2222,7 +2222,7 @@ impl ChatServiceCore {
 
     /// Rolls back history after disposing prior work outside the chat runtime Holder lock.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn rollbackToMessage(
         &mut self,
         chatId: String,
@@ -2237,7 +2237,7 @@ impl ChatServiceCore {
 
     /// Rewinds and resends through captured native state without retaining Holder across plugin calls.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn rewindAndResendMessage(
         &mut self,
         chatId: String,
@@ -2257,7 +2257,7 @@ impl ChatServiceCore {
 
     /// Regenerates one AI message in place while preserving the surrounding chat history.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn regenerateSingleAiMessage(
         &mut self,
         chatId: String,
@@ -2301,7 +2301,7 @@ impl ChatServiceCore {
     /// Clears the token counters associated with the current chat service.
     pub fn resetTokenStatistics(&mut self) {
         if let Err(error) = UsageStatisticsStore::new(self.runtimeStorageHost(), self.runtimeSqliteHost())
-            .clearUsageStatistics(operit_model::ProviderQuota::UsageResetScope::LOCAL_ONLY)
+            .clearUsageStatistics(animabot_model::ProviderQuota::UsageResetScope::LOCAL_ONLY)
         {
             AppLogger::e(
                 "TokenStatistics",
@@ -2478,7 +2478,7 @@ impl ChatServiceCore {
                 return;
             }
         };
-        if !attachmentInfo.fileName.ends_with(operit_store::FileSyncPolicy::REFERENCE_SUFFIX) {
+        if !attachmentInfo.fileName.ends_with(animabot_store::FileSyncPolicy::REFERENCE_SUFFIX) {
             attachmentInfo.mimeType = mimeType;
         }
         self.attachments.push(attachmentInfo);
@@ -2935,13 +2935,13 @@ impl ChatServiceCore {
     }
 
     /// Returns a current snapshot of all persisted chat histories.
-    pub fn chatHistories(&self) -> Vec<operit_model::ChatHistory::ChatHistory> {
+    pub fn chatHistories(&self) -> Vec<animabot_model::ChatHistory::ChatHistory> {
         self.chatHistoryDelegate.chatHistoriesFlow().value()
     }
 
     /// Returns the state flow of all persisted chat histories.
     #[allow(non_snake_case)]
-    pub fn chatHistoriesFlow(&self) -> StateFlow<Vec<operit_model::ChatHistory::ChatHistory>> {
+    pub fn chatHistoriesFlow(&self) -> StateFlow<Vec<animabot_model::ChatHistory::ChatHistory>> {
         self.chatHistoryDelegate.chatHistoriesFlow()
     }
 
@@ -2952,7 +2952,7 @@ impl ChatServiceCore {
     }
 
     /// Lists conversation metadata at the executor of the requesting chat.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn routedChatListFlow(&self, chatId: String) -> StateFlow<Vec<ChatHistoryListItem>> {
         let _ = chatId;
         self.chatHistoryDelegate
@@ -2961,7 +2961,7 @@ impl ChatServiceCore {
     }
 
     /// Creates a conversation from a real routed source without altering another device's current chat.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn createRoutedChat(
         &mut self,
         chatId: String,
@@ -2972,7 +2972,7 @@ impl ChatServiceCore {
 
     /// Returns messages from the Core selected by Binding for one explicit chat.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn chatMessagesFlow(&self, chatId: String) -> StateFlow<Vec<ChatMessage>> {
         self.localChatMessagesFlow(chatId)
     }
@@ -2980,14 +2980,14 @@ impl ChatServiceCore {
     /// Watches one bounded display window, addressed by an optional history cursor.
     /// Paging uses the message index; it never transfers complete history or tool payloads.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
-    pub async fn chatMessagesWindowFlow(&self, chatId: String, beforeTimestamp: Option<i64>, beforeTextOffset: Option<u32>, textBytes: u32, textLines: u32) -> StateFlow<operit_edge_contract::chat_display::ChatDisplayWindow> {
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
+    pub async fn chatMessagesWindowFlow(&self, chatId: String, beforeTimestamp: Option<i64>, beforeTextOffset: Option<u32>, textBytes: u32, textLines: u32) -> StateFlow<animabot_edge_contract::chat_display::ChatDisplayWindow> {
         let manager = self.chatHistoryDelegate.chatHistoryManager.clone();
         self.localChatMessagesFlow(chatId.clone()).map(move |live| {
             let messages = if let Some(timestamp) = beforeTimestamp {
                 let mut page = match manager.loadChatMessagesDescUpTo(chatId.clone(), timestamp, 14) {
                     Ok(page) => page,
-                    Err(error) => return operit_edge_contract::chat_display::ChatDisplayWindow { messages:Vec::new(), older:None, error:Some(error.to_string()) },
+                    Err(error) => return animabot_edge_contract::chat_display::ChatDisplayWindow { messages:Vec::new(), older:None, error:Some(error.to_string()) },
                 };
                 page.reverse(); page
             } else { live };
@@ -2996,7 +2996,7 @@ impl ChatServiceCore {
     }
 
     /// Authorizes image access before generic media processing. Display limits belong to callers.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn chatImagePreviewChunk(
         &self,
         chatId: String,
@@ -3034,7 +3034,7 @@ impl ChatServiceCore {
     }
 
     /// Registers validated image input and projects its pool ID into chat markup.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn registerChatImage(
         &self,
         chatId: String,
@@ -3048,7 +3048,7 @@ impl ChatServiceCore {
 
     /// Builds a routed diagnostic chat message flow with one embedded response stream.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn routeProbeChatMessagesFlow(
         &self,
         chatId: String,
@@ -3071,7 +3071,7 @@ impl ChatServiceCore {
                             target: request.target.clone(),
                             propertyName: request.propertyName.clone(),
                             kind: CoreEventKind::Changed,
-                            value: operit_link::toCoreValue(event)
+                            value: animabot_link::toCoreValue(event)
                                 .expect("MarkdownStreamEvent must serialize"),
                         })
                         .expect("route probe stream receiver must be open");
@@ -3084,7 +3084,7 @@ impl ChatServiceCore {
                                 target: request.target.clone(),
                                 propertyName: request.propertyName.clone(),
                                 kind: CoreEventKind::Changed,
-                                value: operit_link::toCoreValue(event)
+                                value: animabot_link::toCoreValue(event)
                                     .expect("MarkdownStreamEvent must serialize"),
                             })
                             .expect("route probe stream receiver must be open");
@@ -3102,7 +3102,7 @@ impl ChatServiceCore {
                             target: request.target.clone(),
                             propertyName: request.propertyName.clone(),
                             kind,
-                            value: operit_link::toCoreValue(event)
+                            value: animabot_link::toCoreValue(event)
                                 .expect("MarkdownStreamEvent must serialize"),
                         })
                         .expect("route probe stream receiver must be open");
@@ -3116,13 +3116,13 @@ impl ChatServiceCore {
         flow
     }
 
-    fn pluginPageManager(&self) -> operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager {
+    fn pluginPageManager(&self) -> animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager {
         let handler = self.runtimeToolHandler();
         ToolPkgBridgeRuntime::new(handler.clone(), handler.getContext()).package_manager()
     }
 
     /// Uses the existing package runtime; never exposes plugin management to Edge.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn chatAvailablePlugins(&self, chatId: String, offset: u32, category: Option<String>) -> ChatPluginPage {
         let _ = chatId;
         let manager = self.pluginPageManager();
@@ -3147,7 +3147,7 @@ impl ChatServiceCore {
     }
 
     /// Bounded metadata only, under the same chat Binding as the list.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn chatPluginDetails(&self, chatId: String, packageName: String, toolOffset: u32) -> ChatPluginDetails {
         let _ = chatId;
         let manager = self.pluginPageManager();
@@ -3175,7 +3175,7 @@ impl ChatServiceCore {
 
     /// Runs only the plugin-owned diagnostic export in its existing main runtime.
     /// This is execution, not a read-only module-existence check or generic invoke API.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn chatPluginStatus(&self, chatId: String, packageName: String, testKind: Option<String>) -> ChatPluginTestResult {
         // Expected diagnostic failures are bounded data, not a service exception
         // which could attach a large JS stack/source to a constrained Link frame.
@@ -3205,7 +3205,7 @@ impl ChatServiceCore {
         // ToolPkg hook runtime and nested tool permission checks remain in force.
         let raw = manager.runToolPkgMainHook(
             &packageName, function,
-            operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CORE_COMMAND,
+            animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CORE_COMMAND,
             Some("core_command"), None, None,
             serde_json::json!({"chatId":chatId,"diagnostic":true}),
             None, None, None,
@@ -3230,7 +3230,7 @@ impl ChatServiceCore {
     }
 
     /// Reads all composer behavior settings from the chat's execution Core.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn chatInputMenuSettings(
         &self,
         chatId: Option<String>,
@@ -3259,7 +3259,7 @@ impl ChatServiceCore {
     }
 
     /// Writes only the supplied fields, preserving concurrent changes to other settings.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn saveChatInputMenuSettings(
         &self,
         chatId: Option<String>,
@@ -3287,7 +3287,7 @@ impl ChatServiceCore {
         Ok(())
     }
 
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn triggerChatInputMenuToggle(
         &self,
         chatId: Option<String>,
@@ -3299,7 +3299,7 @@ impl ChatServiceCore {
 
     /// Invalidates the selected chat's summary after each live or persisted window change.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn chatContextRevisionFlow(&self, chatId: String) -> StateFlow<i64> {
         match self.getTokenStatisticsDelegate() {
             Some(stats) => stats.windowFlow(chatId).asStateFlow().map(|state| state.0),
@@ -3308,7 +3308,7 @@ impl ChatServiceCore {
     }
 
     /// Captures shared accounting handles and releases the receiver before cold prompt estimation.
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub fn chatInputMenuSummary(
         &self,
         chatId: Option<String>,
@@ -3372,7 +3372,7 @@ impl ChatServiceCore {
                                 AppLogger::v_with_level(
                                     "ChatServiceCore",
                                     &format!("Cold context breakdown estimation skipped for {}: {}", id, error),
-                                    operit_util::AppLogger::VERBOSE_LEVEL_2,
+                                    animabot_util::AppLogger::VERBOSE_LEVEL_2,
                                 );
                                 None
                             }
@@ -3424,7 +3424,7 @@ impl ChatServiceCore {
 
     /// Responds to a tool permission request through the owning chat route.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn respondChatToolPermission(
         &self,
         chatId: String,
@@ -3457,7 +3457,7 @@ impl ChatServiceCore {
 
     /// Returns runtime state from the Core selected by Binding for one explicit chat.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(binding = chatId)]
+    #[animabot_route_macros::animabot_core_route(binding = chatId)]
     pub async fn chatStateFlow(&self, chatId: String) -> StateFlow<ChatState> {
         self.localChatStateFlow(chatId)
     }
@@ -3490,7 +3490,7 @@ impl ChatServiceCore {
                 let directory = chat.and_then(|_| match manager.fileDirectoryForChat(&selectedChatId) {
                     Ok(directory) => Some(directory),
                     Err(error) => {
-                        operit_host_api::logHostError("ChatFileDirectory", &error.to_string());
+                        animabot_host_api::logHostError("ChatFileDirectory", &error.to_string());
                         None
                     }
                 });
@@ -3841,7 +3841,7 @@ fn isXmlLikeTagNameChar(value: u8) -> bool {
 
 /// Reads the identity of the node that actually imported the file, without creating one.
 #[allow(non_snake_case)]
-fn localAttachmentNodeId(storage: Arc<dyn operit_host_api::RuntimeStorageHost>) -> Option<String> {
+fn localAttachmentNodeId(storage: Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Option<String> {
     CoreNodeIdentityStore::new(storage).identity().ok().map(|identity| identity.nodeId)
 }
 
@@ -3938,7 +3938,7 @@ fn toolFailureMessage(result: &ToolResult) -> String {
 
 /// Membership is checked on every request, independently of media-cache state.
 fn authorizeChatImage(messages: &[ChatMessage], id: &str) -> Result<(), String> {
-    use operit_providers::chat::llmprovider::MediaLinkParser::MediaLinkParser;
+    use animabot_providers::chat::llmprovider::MediaLinkParser::MediaLinkParser;
     if id.is_empty()
         || id.len() > 80
         || !messages.iter().any(|message| {
@@ -3956,43 +3956,43 @@ fn authorizeChatImage(messages: &[ChatMessage], id: &str) -> Result<(), String> 
 mod chat_deletion_tests {
     use super::*;
     use crate::services::core::MessageProcessingDelegate::ChatExecutionState;
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_model::ChatEntity::ChatEntity;
-    use operit_providers::chat::llmprovider::AIService::SharedAiResponseStream;
-    use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
-    use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-    use operit_store::db::AppDatabase::AppDatabase;
-    use operit_store::sync::SqlChatSyncStore::SqlChatSyncStore;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_model::ChatEntity::ChatEntity;
+    use animabot_providers::chat::llmprovider::AIService::SharedAiResponseStream;
+    use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+    use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+    use animabot_store::db::AppDatabase::AppDatabase;
+    use animabot_store::sync::SqlChatSyncStore::SqlChatSyncStore;
 
-    use operit_util::stream::HotStream::mutable_shared_stream;
+    use animabot_util::stream::HotStream::mutable_shared_stream;
     use crate::services::core::MessageProcessingDelegate::ChatRuntime;
 
     /// Runs preference notifications while retaining unrelated plugin tasks for inspection.
     #[derive(Default)]
-    struct DeletionScheduler(Mutex<Vec<operit_host_api::HostRuntimeAsyncTask>>);
+    struct DeletionScheduler(Mutex<Vec<animabot_host_api::HostRuntimeAsyncTask>>);
 
-    impl operit_host_api::HostRuntimeTaskSchedulerHost for DeletionScheduler {
+    impl animabot_host_api::HostRuntimeTaskSchedulerHost for DeletionScheduler {
         /// Supplies a deterministic clock.
-        fn monotonicTimeMillis(&self) -> operit_host_api::HostResult<u64> { Ok(0) }
+        fn monotonicTimeMillis(&self) -> animabot_host_api::HostResult<u64> { Ok(0) }
         /// Delivers committed preference notifications immediately.
-        fn scheduleHostRuntimeTask(&self, _: &str, task: operit_host_api::HostRuntimeTask) -> operit_host_api::HostResult<()> {
+        fn scheduleHostRuntimeTask(&self, _: &str, task: animabot_host_api::HostRuntimeTask) -> animabot_host_api::HostResult<()> {
             task(); Ok(())
         }
         /// Retains plugin tasks without starting a JavaScript runtime.
-        fn scheduleHostRuntimeAsyncTask(&self, _: &str, task: operit_host_api::HostRuntimeAsyncTask) -> operit_host_api::HostResult<()> {
+        fn scheduleHostRuntimeAsyncTask(&self, _: &str, task: animabot_host_api::HostRuntimeAsyncTask) -> animabot_host_api::HostResult<()> {
             self.0.lock().unwrap().push(task); Ok(())
         }
         /// Retains cooperative tasks under the same boundary.
-        fn scheduleHostRuntimeCooperativeAsyncTask(&self, name: &str, task: operit_host_api::HostRuntimeAsyncTask) -> operit_host_api::HostResult<()> {
+        fn scheduleHostRuntimeCooperativeAsyncTask(&self, name: &str, task: animabot_host_api::HostRuntimeAsyncTask) -> animabot_host_api::HostResult<()> {
             self.scheduleHostRuntimeAsyncTask(name, task)
         }
         /// Rejects timers outside this lifecycle test.
-        fn scheduleDelayedHostRuntimeTask(&self, _: &str, _: u64, _: operit_host_api::HostRuntimeTask) -> operit_host_api::HostResult<()> {
+        fn scheduleDelayedHostRuntimeTask(&self, _: &str, _: u64, _: animabot_host_api::HostRuntimeTask) -> animabot_host_api::HostResult<()> {
             panic!("chat deletion must not schedule timers")
         }
         /// Rejects timer futures outside this lifecycle test.
-        fn waitForHostRuntimeDelay(&self, _: u64) -> operit_host_api::HostRuntimeTurnFuture {
+        fn waitForHostRuntimeDelay(&self, _: u64) -> animabot_host_api::HostRuntimeTurnFuture {
             panic!("chat deletion must not wait for timers")
         }
     }
@@ -4021,8 +4021,8 @@ mod chat_deletion_tests {
     /// Exercises deletion cleanup and route handoff against the same process-wide native history manager.
     #[tokio::test]
     async fn chat_deletion_and_route_handoff_preserve_execution_ownership() {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(DeletionScheduler::default()));
-        let root = std::env::temp_dir().join(format!("operit-chat-deletion-{}", uuid::Uuid::new_v4()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(DeletionScheduler::default()));
+        let root = std::env::temp_dir().join(format!("animabot-chat-deletion-{}", uuid::Uuid::new_v4()));
         let runtimeRoot = root.join("runtime");
         let workspaceRoot = root.join("workspaces");
         std::fs::create_dir_all(&runtimeRoot).unwrap();
@@ -4030,7 +4030,7 @@ mod chat_deletion_tests {
         let host = Arc::new(NativeRuntimeStorageHost::new(runtimeRoot.clone(), workspaceRoot.clone()));
         setDefaultRuntimeStorageHost(host.clone());
         setDefaultRuntimeSqliteHost(host.clone());
-        let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
+        let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
         for (id, timestamp) in [("deleted-chat", 30), ("live-chat", 20), ("older-chat", 10)] {
             let mut chat = ChatEntity::new(id.into(), id.into(), timestamp);
             chat.pinned = id == "older-chat";
@@ -4038,7 +4038,7 @@ mod chat_deletion_tests {
             database.chatDao().insertChat(chat).unwrap();
         }
         let filesystem = VisualFileSystem::fromStorage(Arc::new(PosixFileSystemHost::new()), host).unwrap();
-        let mut core = ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, Arc::new(filesystem), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
+        let mut core = ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, Arc::new(filesystem), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
         core.chatHistoryDelegate.openChatHistory("deleted-chat".into(), true).unwrap();
         let deletedFlow = core.chatHistoryDelegate.chatMessageFlowForChat("deleted-chat".into());
         core.chatHistoryDelegate.chatMessageFlowsByChatId.lock().unwrap()["deleted-chat"].set_value(vec![
@@ -4069,7 +4069,7 @@ mod chat_deletion_tests {
             });
             core.pendingQueueStateFlow().update(|queues| { queues.insert(id.into(), PendingChatQueueState::new()); });
             core.chatHistoryDelegate.chatConfigurationsFlow.update(|configs| {
-                configs.insert(id.into(), operit_providers::runtime_support::ChatConfigurationDisplayResult {
+                configs.insert(id.into(), animabot_providers::runtime_support::ChatConfigurationDisplayResult {
                     contextKey: None, identity: None, participants: vec![], initialMessages: vec![], extensionOwner: MODEL_CONFIGURATION_OWNER.into(),
                 });
             });
@@ -4079,7 +4079,7 @@ mod chat_deletion_tests {
         assert_late_observer_sees_live_reply(&mut core, reply);
         assert!(observer.isChatLoading("deleted-chat".into()));
         assert!(observer.isChatProcessing("deleted-chat"));
-        assert!(SqlChatSyncStore::newWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), &operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap()).unwrap().deleteChat("deleted-chat").unwrap());
+        assert!(SqlChatSyncStore::newWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), &animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap()).unwrap().deleteChat("deleted-chat").unwrap());
 
         core.applySynchronizedChatDeletion("deleted-chat".into()).await.unwrap();
         core.applySynchronizedChatDeletion("deleted-chat".into()).await.unwrap();
@@ -4092,8 +4092,8 @@ mod chat_deletion_tests {
         assert_eq!(runtimes["deleted-chat"].activeTurnId, 8);
         assert!(runtimes["deleted-chat"].responseStream.is_none());
         assert_eq!(runtimes["live-chat"].activeTurnId, 7);
-        assert!(streams[1].try_emit(operit_model::AiResponseStream::AiResponseEvent::text("still live")));
-        assert!(!streams[0].try_emit(operit_model::AiResponseStream::AiResponseEvent::text("must be closed")));
+        assert!(streams[1].try_emit(animabot_model::AiResponseStream::AiResponseEvent::text("still live")));
+        assert!(!streams[0].try_emit(animabot_model::AiResponseStream::AiResponseEvent::text("must be closed")));
         assert!(deletedFlow.value().is_empty());
         assert_eq!(core.chatHistoryDelegate.currentChatIdFlow.value().as_deref(), Some("live-chat"));
         assert_eq!(core.chatHistoryDelegate.chatHistoryManager.currentChatIdFlow().unwrap().as_deref(), Some("live-chat"));
@@ -4126,23 +4126,23 @@ mod chat_deletion_tests {
         // A local selection follows deletion without changing the main selection.
         database.chatDao().insertChat(ChatEntity::new("local-next".into(), "Local successor".into(), 15)).unwrap();
         core.chatHistoryDelegate.openChatHistory("older-chat".into(), true).unwrap();
-        let mut local = ChatHistoryDelegate::withManager(ChatSelectionMode::LOCAL_ONLY, operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
+        let mut local = ChatHistoryDelegate::withManager(ChatSelectionMode::LOCAL_ONLY, animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
         local.openChatHistory("live-chat".into(), false).unwrap();
-        assert!(SqlChatSyncStore::newWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), &operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap()).unwrap().deleteChat("live-chat").unwrap());
+        assert!(SqlChatSyncStore::newWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), &animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap()).unwrap().deleteChat("live-chat").unwrap());
         local.clearDeletedChatState("live-chat".into()).unwrap();
         core.applySynchronizedChatDeletion("live-chat".into()).await.unwrap();
         assert_eq!(local.currentChatIdFlow.value().as_deref(), Some("local-next"));
         assert_eq!(core.chatHistoryDelegate.currentChatIdFlow.value().as_deref(), Some("older-chat"));
         assert_eq!(core.chatHistoryDelegate.chatHistoryManager.currentChatIdFlow().unwrap().as_deref(), Some("older-chat"));
 
-        assert!(SqlChatSyncStore::newWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), &operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap()).unwrap().deleteChat("local-next").unwrap());
+        assert!(SqlChatSyncStore::newWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), &animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap()).unwrap().deleteChat("local-next").unwrap());
         local.clearDeletedChatState("local-next".into()).unwrap();
         core.applySynchronizedChatDeletion("local-next".into()).await.unwrap();
         assert_eq!(local.currentChatIdFlow.value().as_deref(), Some("older-chat"));
         assert_eq!(core.chatHistoryDelegate.currentChatIdFlow.value().as_deref(), Some("older-chat"));
 
         // Removing the final chat leaves an empty selection in both runtimes.
-        assert!(SqlChatSyncStore::newWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), &operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap()).unwrap().deleteChat("older-chat").unwrap());
+        assert!(SqlChatSyncStore::newWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), &animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap()).unwrap().deleteChat("older-chat").unwrap());
         core.applySynchronizedChatDeletion("older-chat".into()).await.unwrap();
         local.clearDeletedChatState("older-chat".into()).unwrap();
         assert!(core.chatHistoryDelegate.currentChatIdFlow.value().is_none());
@@ -4243,7 +4243,7 @@ mod chat_deletion_tests {
                 assert_eq!(processing.currentTurnToolInvocationCountByChatIdFlow().value()["route-chat"], 1);
                 processing.setChatExecutionStateForTest("observer-chat".into(), ChatExecutionState::idle());
                 assert!(cancellationDatabase.store().beginChatExecution("route-chat").is_err());
-                assert!(!response.try_emit(operit_model::AiResponseStream::AiResponseEvent::text("late output")));
+                assert!(!response.try_emit(animabot_model::AiResponseStream::AiResponseEvent::text("late output")));
                 observedSettlement.store(true, std::sync::atomic::Ordering::SeqCst);
                 if failSettlement { Err("partial persistence failed".into()) } else { result }
             });
@@ -4321,48 +4321,48 @@ mod chat_deletion_tests {
 #[cfg(test)]
 mod chat_input_menu_summary_tests {
     use super::*;
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_model::ChatEntity::ChatEntity;
-    use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
-    use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-    use operit_store::db::AppDatabase::AppDatabase;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_model::ChatEntity::ChatEntity;
+    use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+    use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+    use animabot_store::db::AppDatabase::AppDatabase;
 
     /// Runs preference notifications inline and keeps background work out of the assertions.
     struct SummaryScheduler;
-    impl operit_host_api::HostRuntimeTaskSchedulerHost for SummaryScheduler {
-        fn monotonicTimeMillis(&self) -> operit_host_api::HostResult<u64> { Ok(0) }
-        fn scheduleHostRuntimeTask(&self, _: &str, task: operit_host_api::HostRuntimeTask) -> operit_host_api::HostResult<()> {
+    impl animabot_host_api::HostRuntimeTaskSchedulerHost for SummaryScheduler {
+        fn monotonicTimeMillis(&self) -> animabot_host_api::HostResult<u64> { Ok(0) }
+        fn scheduleHostRuntimeTask(&self, _: &str, task: animabot_host_api::HostRuntimeTask) -> animabot_host_api::HostResult<()> {
             task(); Ok(())
         }
-        fn scheduleHostRuntimeAsyncTask(&self, _: &str, _: operit_host_api::HostRuntimeAsyncTask) -> operit_host_api::HostResult<()> { Ok(()) }
-        fn scheduleHostRuntimeCooperativeAsyncTask(&self, name: &str, task: operit_host_api::HostRuntimeAsyncTask) -> operit_host_api::HostResult<()> {
+        fn scheduleHostRuntimeAsyncTask(&self, _: &str, _: animabot_host_api::HostRuntimeAsyncTask) -> animabot_host_api::HostResult<()> { Ok(()) }
+        fn scheduleHostRuntimeCooperativeAsyncTask(&self, name: &str, task: animabot_host_api::HostRuntimeAsyncTask) -> animabot_host_api::HostResult<()> {
             self.scheduleHostRuntimeAsyncTask(name, task)
         }
-        fn scheduleDelayedHostRuntimeTask(&self, _: &str, _: u64, _: operit_host_api::HostRuntimeTask) -> operit_host_api::HostResult<()> { Ok(()) }
-        fn waitForHostRuntimeDelay(&self, _: u64) -> operit_host_api::HostRuntimeTurnFuture { Box::pin(async { Ok(()) }) }
+        fn scheduleDelayedHostRuntimeTask(&self, _: &str, _: u64, _: animabot_host_api::HostRuntimeTask) -> animabot_host_api::HostResult<()> { Ok(()) }
+        fn waitForHostRuntimeDelay(&self, _: u64) -> animabot_host_api::HostRuntimeTurnFuture { Box::pin(async { Ok(()) }) }
     }
 
     #[tokio::test]
     async fn summary_prefers_live_window_estimate_and_falls_back_to_persisted_row() {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(SummaryScheduler));
-        let root = std::env::temp_dir().join(format!("operit-context-summary-{}", uuid::Uuid::new_v4()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(SummaryScheduler));
+        let root = std::env::temp_dir().join(format!("animabot-context-summary-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         setDefaultRuntimeStorageHost(host.clone());
         setDefaultRuntimeSqliteHost(host.clone());
 
-        let models = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+        let models = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
         let providerId = models.createProvider(
             "summary-provider".into(),
             "OPENAI".into(),
             "https://example.invalid/v1".into(),
         ).unwrap();
         models.createProviderModel(&providerId, "summary-model".into()).unwrap();
-        FunctionalConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+        FunctionalConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
             .setModelForFunction(FunctionType::CHAT, providerId, "summary-model".into())
             .unwrap();
 
-        let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
+        let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
         let mut stale = ChatEntity::new("summary-stale".into(), "Stale row".into(), 1);
         stale.inputTokens = 111;
         stale.outputTokens = 22;
@@ -4375,7 +4375,7 @@ mod chat_input_menu_summary_tests {
         database.chatDao().insertChat(stuck).unwrap();
 
         let filesystem = VisualFileSystem::fromStorage(Arc::new(PosixFileSystemHost::new()), host).unwrap();
-        let mut core = ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, Arc::new(filesystem), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
+        let mut core = ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, Arc::new(filesystem), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
 
         // Cold delegate cache (e.g. after restart): the persisted row is the only source.
         let summary = core.chatInputMenuSummary(Some("summary-stale".into())).await.unwrap();
@@ -4497,14 +4497,14 @@ mod edge_plugin_metadata_tests {
 mod pending_queue_attachment_tests {
     use super::*;
     use crate::services::core::MessageProcessingDelegate::ChatExecutionState;
-    use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-    use operit_host_api::{
+    use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+    use animabot_host_api::{
         HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
         HostRuntimeTurnFuture,
     };
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
 
     /// Delivers synchronous work immediately and retains background tasks so queue
     /// flow publication never needs a platform executor.
@@ -4537,7 +4537,7 @@ mod pending_queue_attachment_tests {
 
     /// Builds a chat core whose queue store is empty and whose storage hosts are process-wide.
     fn queueTestCore() -> ChatServiceCore {
-        let root = std::env::temp_dir().join(format!("operit-queue-attach-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-queue-attach-{}", uuid::Uuid::new_v4()));
         let runtimeRoot = root.join("runtime");
         let workspaceRoot = root.join("workspaces");
         std::fs::create_dir_all(&runtimeRoot).unwrap();
@@ -4546,7 +4546,7 @@ mod pending_queue_attachment_tests {
         setDefaultRuntimeSqliteHost(host.clone());
         setDefaultHostRuntimeTaskSchedulerHost(Arc::new(QueueTestScheduler::default()));
         let filesystem = VisualFileSystem::fromStorage(Arc::new(PosixFileSystemHost::new()), host).unwrap();
-        ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, Arc::new(filesystem), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost())
+        ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, Arc::new(filesystem), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost())
     }
 
     fn sampleAttachment() -> AttachmentInfo {
@@ -4668,29 +4668,29 @@ mod pending_queue_attachment_tests {
 #[cfg(test)]
 mod identity_assembly_tests {
     use super::*;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
 
     /// Proves a second identity keeps its config, coordinator and copied delegates off the first identity's database.
     #[test]
     fn explicit_chat_assembly_preserves_identity_across_delegate_clones() {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(
             Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-        let root = std::env::temp_dir().join(format!("operit-chat-identities-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-chat-identities-{}", uuid::Uuid::new_v4()));
         let first = Arc::new(NativeRuntimeStorageHost::new(root.join("first"), root.join("first-workspaces")));
         let second = Arc::new(NativeRuntimeStorageHost::new(root.join("second"), root.join("second-workspaces")));
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(first.clone());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(first.clone());
-        let paths = operit_store::RuntimeStorePaths::RuntimeStorePaths::default();
-        let firstDb = operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(first, paths.clone()).unwrap();
-        firstDb.chatDao().insertChat(operit_model::ChatEntity::ChatEntity::new("first-chat".into(), "First".into(), 1)).unwrap();
-        let secondDb = operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(second.clone(), paths).unwrap();
-        secondDb.chatDao().insertChat(operit_model::ChatEntity::ChatEntity::new("second-chat".into(), "Second".into(), 1)).unwrap();
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(first.clone());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(first.clone());
+        let paths = animabot_store::RuntimeStorePaths::RuntimeStorePaths::default();
+        let firstDb = animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(first, paths.clone()).unwrap();
+        firstDb.chatDao().insertChat(animabot_model::ChatEntity::ChatEntity::new("first-chat".into(), "First".into(), 1)).unwrap();
+        let secondDb = animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(second.clone(), paths).unwrap();
+        secondDb.chatDao().insertChat(animabot_model::ChatEntity::ChatEntity::new("second-chat".into(), "Second".into(), 1)).unwrap();
         let filesystem = VisualFileSystem::fromStorage(Arc::new(PosixFileSystemHost::new()), second.clone()).unwrap();
-        let storage: Arc<dyn operit_host_api::RuntimeStorageHost> = second.clone();
+        let storage: Arc<dyn animabot_host_api::RuntimeStorageHost> = second.clone();
         let core = ChatServiceCore::newWithPendingQueueStore(ChatSelectionMode::FOLLOW_GLOBAL,
-            Some(operit_plugin_sdk::js_sdk::chat::ChatRuntime::Main), Arc::new(filesystem),
+            Some(animabot_plugin_sdk::js_sdk::chat::ChatRuntime::Main), Arc::new(filesystem),
             Arc::new(PendingChatQueueStore::new()), storage.clone(), second);
         let coordinator = core.messageCoordinationDelegate.as_ref().unwrap();
         for history in [&core.chatHistoryDelegate, &coordinator.chatHistoryDelegate] {

@@ -14,7 +14,7 @@ function plain(value) { return JSON.parse(JSON.stringify(value)); }
 function runtime(native) {
   const calls = [], context = vm.createContext({ console });
   const registry = installScopedHostRuntime(context);
-  context.__operitNativeCallToolStructured = registry.binding(
+  context.__animabotNativeCallToolStructured = registry.binding(
     /** Submits host-owned structured values and settles the exact production Promise. */
     function(id, type, name, parameters) {
       assert.equal(type, 'default');
@@ -185,7 +185,7 @@ test("chat metadata watch closes its handle and revision reads retain both coord
   const context = vm.createContext({ console });
   const registry = installScopedHostRuntime(context);
   const calls = [];
-  context.__operitNativeCallToolStructured = registry.binding((id, type, name, parameters) => {
+  context.__animabotNativeCallToolStructured = registry.binding((id, type, name, parameters) => {
     calls.push([name, plain(parameters)]);
     const event = [{chatId:"child",parentChatId:"parent",value:{status:"running"}}];
     const data = name === "get_chat_messages" ? {chatId:"child",messages:[]} :

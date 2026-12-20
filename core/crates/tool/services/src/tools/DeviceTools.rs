@@ -3,10 +3,10 @@ use crate::tools::AIToolHandler::AIToolHandler;
 use crate::tools::ToolResultDataClasses::ToolResultData;
 use crate::ConversationMarkupManager::ToolResult;
 use crate::ToolExecutionManager::{AITool, ToolCall, ToolExecutionPolicy, ToolParameter, ToolInvocationContext};
-use operit_link::{
+use animabot_link::{
     toCoreValue, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkError, CoreWatchRequest,
 };
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::javascript::{
     JsExecutionCompletion, JsExecutionHost, JsToolCallRequest, JsToolCallResult,
     JsToolCallResultData,
 };
@@ -81,10 +81,10 @@ impl AIToolHandler {
         origin: &str,
     ) -> JsToolCallResult {
         let call = ToolCall { name: request.qualified_tool_name(), parameters: request.parameters };
-        operit_util::AppLogger::AppLogger::v_with_level(
+        animabot_util::AppLogger::AppLogger::v_with_level(
             "DeviceTools",
             &format!("Direct execution {} from authenticated node {origin}", call.name),
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         match self.executeToolInvocation(&call, ToolExecutionPolicy::Direct).await {
             Ok(results) => result_to_js(results.into_iter().last()
@@ -121,7 +121,7 @@ impl DeviceToolService for AIToolHandler {
             ));
         }
         let invocation = if request.propertyName != "catalog" {
-            let invocation: JsToolCallRequest = operit_link::fromCoreValue(request.args.clone())
+            let invocation: JsToolCallRequest = animabot_link::fromCoreValue(request.args.clone())
                 .map_err(|error| {
                     CoreLinkError::new("DEVICE_TOOL_REQUEST_INVALID", error.to_string())
                 })?;

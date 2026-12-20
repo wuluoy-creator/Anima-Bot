@@ -54,7 +54,7 @@ class TestWindow:
                         ("name", wintypes.LPCWSTR)]
         kernel.GetModuleHandleW.restype = wintypes.HMODULE
         instance = kernel.GetModuleHandleW(None)
-        name = f"OperitVideoDeviceTest{threading.get_ident()}"
+        name = f"AnimaBotVideoDeviceTest{threading.get_ident()}"
         definition = WindowClass(0, receive, 0, 0, instance, None, None, 6, None, name)
         user.RegisterClassW.argtypes = [ctypes.POINTER(WindowClass)]
         if not user.RegisterClassW(ctypes.byref(definition)):
@@ -62,7 +62,7 @@ class TestWindow:
         user.CreateWindowExW.restype = wintypes.HWND
         user.CreateWindowExW.argtypes = [wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
             ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, ctypes.c_void_p]
-        window = user.CreateWindowExW(0, name, "Operit remote video/input test", 0x00CF0000,
+        window = user.CreateWindowExW(0, name, "Anima-Bot remote video/input test", 0x00CF0000,
             100, 120, 420, 300, None, None, instance, None)
         if not window: raise ctypes.WinError(ctypes.get_last_error())
         user.ShowWindow(wintypes.HWND(window), 4)  # SW_SHOWNOACTIVATE
@@ -88,7 +88,7 @@ class WindowsDeviceSurfaceTests(unittest.TestCase):
         """Compile the same provider as the Windows host once for the entire test suite."""
         directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(directory.cleanup)
-        cls.provider = Path(directory.name) / "operit-ui-automation.exe"
+        cls.provider = Path(directory.name) / "animabot-ui-automation.exe"
         subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", "build_automation.ps1", cls.provider],
                        cwd=ROOT / "hosts/windows", check=True, timeout=30)
 
@@ -117,7 +117,7 @@ class WindowsDeviceSurfaceTests(unittest.TestCase):
 
     def test_hardware_video_and_locked_window_input(self):
         """Checks that the captured window receives input without taking the local pointer."""
-        helper = max((ROOT / "hosts/windows/target/debug/build").glob("*/out/operit-device-video.exe"), key=lambda path: path.stat().st_mtime)
+        helper = max((ROOT / "hosts/windows/target/debug/build").glob("*/out/animabot-device-video.exe"), key=lambda path: path.stat().st_mtime)
         target = TestWindow()
         ctypes.windll.user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
         video = subprocess.Popen([str(helper)], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
@@ -151,7 +151,7 @@ class WindowsDeviceSurfaceTests(unittest.TestCase):
             events += [{"type": "pointer", "phase": "down", "button": 1, "x": session["sourceWidth"] // 2, "y": session["sourceHeight"] // 2}]
             events += [{"type": "scroll", "x": session["sourceWidth"] // 2, "y": session["sourceHeight"] // 2, "dx": 0, "dy": 120}]
             events += [{"type": "key", "usage": usage, "down": down} for usage, down in [(4, True), (4, False), (225, True), (5, True), (5, False)]]
-            events += [{"type": "release"}, {"type": "text", "text": "Operit\u6d4b"}]
+            events += [{"type": "release"}, {"type": "text", "text": "Anima-Bot\u6d4b"}]
             requests = [dict(operation="surface_worker", parameters={}), dict(operation="interact_surface",
                 parameters=dict(target_window_id=str(target.hwnd), inputs=events))]
             user = ctypes.windll.user32
@@ -179,7 +179,7 @@ class WindowsDeviceSurfaceTests(unittest.TestCase):
             self.assertTrue(any(event[0] == 0x100 and (event[2] >> 16) & 255 == 0x1e for event in target.events), target.events)
             self.assertTrue(any(event[0] == 0x101 and (event[2] >> 16) & 255 == 0x2a for event in target.events), target.events)
             text = "".join(chr(event[1]) for event in target.events if event[0] == 0x102)
-            self.assertIn("Operit\u6d4b", text)
+            self.assertIn("Anima-Bot\u6d4b", text)
             # The Host closes the lifetime pipe rather than waiting for a final output response.
         finally:
             video.stdin.close(); video.kill(); video.wait(timeout=10); video.stdout.close(); target.close()

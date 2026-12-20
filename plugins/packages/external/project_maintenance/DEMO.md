@@ -1,23 +1,23 @@
 # 本地维护演示
 
-这个实验演示如何将一个独立 Git 仓库绑定到 Operit 聊天，让聊天中的反馈形成工单并由后台代理处理。先在运行节点准备好 Git、Node.js、可用的模型配置，以及一个**干净、有初始提交的专用测试仓库**。运行节点必须持续在线；当前实验不提供离线设备唤醒，也不是系统级仓库隔离。
+这个实验演示如何将一个独立 Git 仓库绑定到 Anima-Bot 聊天，让聊天中的反馈形成工单并由后台代理处理。先在运行节点准备好 Git、Node.js、可用的模型配置，以及一个**干净、有初始提交的专用测试仓库**。运行节点必须持续在线；当前实验不提供离线设备唤醒，也不是系统级仓库隔离。
 
 ## 安装插件
 
-在 Operit2 仓库根目录构建插件（需要先安装仓库已有的 TypeScript 构建依赖）：
+在 Anima-Bot 仓库根目录构建插件（需要先安装仓库已有的 TypeScript 构建依赖）：
 
 ```sh
 node plugins/packages/external/subagents/scripts/pack.mjs
 node plugins/packages/external/project_maintenance/scripts/build.mjs
 ```
 
-使用你希望承载工单的 Operit 身份和空间，导入并启用子代理与项目维护插件。以下命令使用 CLI 当前配置的身份；如果 GUI 使用不同身份或空间，工单不会自动出现在那个 GUI 中。
+使用你希望承载工单的 Anima-Bot 身份和空间，导入并启用子代理与项目维护插件。以下命令使用 CLI 当前配置的身份；如果 GUI 使用不同身份或空间，工单不会自动出现在那个 GUI 中。
 
 ```sh
-apps/cli/target/debug/operit2 cli plugin import plugins/packages/external/subagents/dist/subagents.toolpkg
-apps/cli/target/debug/operit2 cli plugin enable com.operit.subagents
-apps/cli/target/debug/operit2 cli plugin import plugins/packages/external/project_maintenance/dist/project_maintenance.toolpkg
-apps/cli/target/debug/operit2 cli plugin enable com.operit.project_maintenance
+apps/cli/target/debug/animabot cli plugin import plugins/packages/external/subagents/dist/subagents.toolpkg
+apps/cli/target/debug/animabot cli plugin enable com.animabot.subagents
+apps/cli/target/debug/animabot cli plugin import plugins/packages/external/project_maintenance/dist/project_maintenance.toolpkg
+apps/cli/target/debug/animabot cli plugin enable com.animabot.project_maintenance
 ```
 
 如子代理属于应用内置包，按宿主提示从插件列表加载，而不是覆盖内置包。插件是否可用可用 `cli plugin list` 检查；侧边栏入口叫“维护中控”。首次使用还需要为父聊天配置可用模型、工具权限和运行节点。不要把 API 密钥放进命令、仓库或工单。

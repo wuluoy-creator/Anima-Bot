@@ -1,5 +1,5 @@
 use jni::objects::{JObject, JString, JValue};
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, LocalInferenceHost, LocalSttInferenceHostRequest,
     LocalSttInferenceHostResponse, LocalTtsInferenceHostRequest, LocalTtsInferenceHostResponse,
 };
@@ -18,7 +18,7 @@ impl AndroidLocalInferenceHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl LocalInferenceHost for AndroidLocalInferenceHost {
     /// Transcribes one local audio request through the Android Sherpa ONNX host.
     async fn transcribeLocalSpeech(

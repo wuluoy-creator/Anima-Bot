@@ -5,11 +5,11 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
-import '../bridge/OperitRuntimeBridge.dart';
+import '../bridge/AnimaBotRuntimeBridge.dart';
 import '../logging/ClientLogger.dart';
 import '../proxy/generated/CoreProxyClients.g.dart';
 
-final _materializationWatches = <OperitRuntimeBridge, _MaterializationWatch>{};
+final _materializationWatches = <AnimaBotRuntimeBridge, _MaterializationWatch>{};
 
 /// Shares one Core watch per bridge, including its latest revision for late
 /// subscribers, and releases the bridge when no failed file view needs it.

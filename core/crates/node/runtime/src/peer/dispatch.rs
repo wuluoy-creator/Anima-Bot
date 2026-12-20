@@ -342,7 +342,7 @@ pub(super) async fn watch(service: &HostRuntimePeerService, node: &str, request:
 }
 struct Push {
     channel: Option<Arc<MultiplexedChannel>>,
-    scheduler: Arc<dyn operit_host_api::HostRuntimeTaskSchedulerHost>,
+    scheduler: Arc<dyn animabot_host_api::HostRuntimeTaskSchedulerHost>,
     id: String,
     next: u64,
 }

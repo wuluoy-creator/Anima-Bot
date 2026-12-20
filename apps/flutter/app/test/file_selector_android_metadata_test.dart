@@ -47,7 +47,7 @@ void main() {
     'selected APK remains file-backed and supports bounded range reads',
     () async {
       final directory = await Directory.systemTemp.createTemp(
-        'operit-picker-metadata-',
+        'animabot-picker-metadata-',
       );
       try {
         final cache = File('${directory.path}/文档.apk');

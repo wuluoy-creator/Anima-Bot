@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditor.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorInput.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorLineNumbers.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorZoomTransform.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditor.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorInput.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorLineNumbers.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorZoomTransform.dart';
 
 Widget app(Widget child) => MaterialApp(home: Scaffold(body: child));
 

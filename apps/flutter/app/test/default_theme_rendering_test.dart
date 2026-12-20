@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 /// Checks that shared theme rendering preserves the main branch's default UI.
 void main() {
@@ -18,7 +18,7 @@ void main() {
             ...ThemePreferenceDefaults.snapshot.toJson(),
             'fontScale': scale,
           });
-          final current = buildOperitThemeData(
+          final current = buildAnimaBotThemeData(
             scheme,
             settings,
             fontFamily: 'Aptos',
@@ -60,8 +60,8 @@ void main() {
             expect(
               actualStyle.fontWeight,
               expectedStyle.fontWeight == FontWeight.w500
-                  ? OperitFontWeight.medium
-                  : OperitFontWeight.regular,
+                  ? AnimaBotFontWeight.medium
+                  : AnimaBotFontWeight.regular,
               reason: '$name weight',
             );
             expect(
@@ -161,7 +161,7 @@ void main() {
                 );
           await tester.pumpWidget(
             MaterialApp(
-              theme: buildOperitThemeData(
+              theme: buildAnimaBotThemeData(
                 scheme,
                 ThemePreferenceDefaults.snapshot,
                 fontFamily: 'Aptos',
@@ -280,7 +280,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildOperitThemeData(
+          theme: buildAnimaBotThemeData(
             scheme,
             ThemePreferenceDefaults.snapshot,
             fontFamily: 'Aptos',
@@ -312,7 +312,7 @@ void main() {
     test(
       'default $brightness system bars preserve transparent main styling',
       () {
-        final overlay = operitSystemUiOverlayStyle(scheme);
+        final overlay = animabotSystemUiOverlayStyle(scheme);
         expect(overlay.statusBarColor, Colors.transparent);
         expect(overlay.systemStatusBarContrastEnforced, false);
         expect(overlay.systemNavigationBarColor, Colors.transparent);

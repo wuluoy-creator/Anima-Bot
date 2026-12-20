@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'PeerErrorText.dart';
 
 /// Uses the shared peer explanations for every pairing surface.

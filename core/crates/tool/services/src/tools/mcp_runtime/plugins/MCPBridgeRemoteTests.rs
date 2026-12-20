@@ -1,6 +1,6 @@
 //! Deterministic tests for live legacy SSE transport, independent of public servers.
 use super::*;
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
     HttpDownloadResult, HttpImageDelivery, HttpResponseHead, HttpStreamChunkCallback,
     HttpStreamClosedCallback, HttpStreamHost, HttpStreamOpenedCallback, HttpStreamResponseCallback,
@@ -106,7 +106,7 @@ impl HttpStreamHost for StreamingHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for StreamingHost {
     fn imageDelivery(&self) -> HttpImageDelivery {
         HttpImageDelivery::Bytes

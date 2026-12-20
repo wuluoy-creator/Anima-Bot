@@ -1,13 +1,13 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../theme/OperitGlassSurface.dart';
-import '../../../theme/OperitTheme.dart';
-import '../../../theme/OperitThemeAssets.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
+import '../../../theme/AnimaBotTheme.dart';
+import '../../../theme/AnimaBotThemeAssets.dart';
 
 class UserProfileSummaryTile extends StatefulWidget {
   const UserProfileSummaryTile({
@@ -44,7 +44,7 @@ class _UserProfileSummaryTileState extends State<UserProfileSummaryTile> {
     final colorScheme = Theme.of(context).colorScheme;
     final identity = RuntimeBootstrapManager.instance.activeIdentity;
     final profileName = runtimeIdentityDisplayName(identity, l10n);
-    final avatarUri = OperitTheme.of(
+    final avatarUri = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot.customUserAvatarUri;
     final foreground = widget.selected
@@ -55,9 +55,9 @@ class _UserProfileSummaryTileState extends State<UserProfileSummaryTile> {
         : colorScheme.surfaceContainerHighest.withValues(alpha: 0.46);
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
-      child: OperitGlassSurface(
+      child: AnimaBotGlassSurface(
         color: background,
-        layer: OperitGlassSurfaceLayer.card,
+        layer: AnimaBotGlassSurfaceLayer.card,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: widget.selected
@@ -81,7 +81,7 @@ class _UserProfileSummaryTileState extends State<UserProfileSummaryTile> {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: foreground,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                 ),

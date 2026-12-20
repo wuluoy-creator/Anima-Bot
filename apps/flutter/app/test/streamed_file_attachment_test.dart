@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/host/SelectedFileInput.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/host/SelectedFileInput.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 
-class UploadBridge extends OperitRuntimeBridge {
+class UploadBridge extends AnimaBotRuntimeBridge {
   UploadBridge({this.nodeId = 'receiver'});
   final String nodeId;
   final methods = <String>[];
@@ -23,7 +23,7 @@ class UploadBridge extends OperitRuntimeBridge {
   bool completed = false;
 
   String reference(String name, int size) => jsonEncode({
-    'format': 'operit_file_reference',
+    'format': 'animabot_file_reference',
     'version': 1,
     'nodeId': nodeId,
     'path': '/virtual/local/attachments/source',
@@ -54,7 +54,7 @@ class UploadBridge extends OperitRuntimeBridge {
       case 'createReferenceAttachment':
         final source = jsonDecode(args['referenceJson'] as String) as Map;
         result = metadata(
-          '${source['fileName']}.operit-ref.json',
+          '${source['fileName']}.animabot-ref.json',
           (args['referenceJson'] as String).length,
         );
       case 'completeSelectedAttachment':
@@ -69,8 +69,8 @@ class UploadBridge extends OperitRuntimeBridge {
 
   Map<String, Object?> metadata(String name, int size) => {
     'filePath':
-        '/runtime/data/chat_outputs/family/.operit/attachments/id/$name',
-    'vfsPath': '/operitapp/outputs/family/.operit/attachments/id/$name',
+        '/runtime/data/chat_outputs/family/.animabot/attachments/id/$name',
+    'vfsPath': '/animabot/outputs/family/.animabot/attachments/id/$name',
     'nodeId': nodeId,
     'fileName': name,
     'mimeType': 'application/octet-stream',

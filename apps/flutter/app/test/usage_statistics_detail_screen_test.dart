@@ -6,19 +6,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/data/UsageBentoComponents.dart';
-import 'package:operit2/ui/features/settings/data/UsageQuotaCenterSection.dart';
-import 'package:operit2/ui/features/settings/data/UsageStatisticsDetailScreen.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/data/UsageBentoComponents.dart';
+import 'package:animabot/ui/features/settings/data/UsageQuotaCenterSection.dart';
+import 'package:animabot/ui/features/settings/data/UsageStatisticsDetailScreen.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 void main() {
   setUpAll(ClientLogger.initialize);
@@ -887,7 +887,7 @@ Future<Size> _pumpDashboard(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -993,7 +993,7 @@ class _UsageExportFileSelector extends FileSelectorPlatform {
   }
 }
 
-class _UsageStatisticsBridge extends OperitRuntimeBridge {
+class _UsageStatisticsBridge extends AnimaBotRuntimeBridge {
   _UsageStatisticsBridge({
     this.anthropicCurrency = 'USD',
     this.failPricing = false,
@@ -1178,7 +1178,7 @@ class _UsageStatisticsBridge extends OperitRuntimeBridge {
           'providerId': 'p-workbuddy',
           'providerName': 'WorkBuddy',
           'providerType': 'OTHER',
-          'providerTypeId': 'toolpkg:com.operit.workbuddy:workbuddy',
+          'providerTypeId': 'toolpkg:com.animabot.workbuddy:workbuddy',
           'accountKind': 'SUBSCRIPTION',
           'protocol': 'TOOLPKG_PLUGIN',
           'status': 'OK',
@@ -1341,7 +1341,7 @@ class _UsageStatisticsBridge extends OperitRuntimeBridge {
   @override
   Future<Uint8List> callBytes(CoreCallRequest request) async {
     if (request.methodName == 'readToolPkgLogoBytes') {
-      expect((request.args as Map)['packageName'], 'com.operit.workbuddy');
+      expect((request.args as Map)['packageName'], 'com.animabot.workbuddy');
       return encodeCoreLink({
         'Ok': <String, Object?>{
           'resourceKey': 'package_logo',
@@ -1378,13 +1378,13 @@ class _UsageStatisticsBridge extends OperitRuntimeBridge {
         return encodeCoreLink({
           'Ok': <Object?>[
             <String, Object?>{
-              'providerTypeId': 'toolpkg:com.operit.workbuddy:workbuddy',
+              'providerTypeId': 'toolpkg:com.animabot.workbuddy:workbuddy',
               'displayName': 'WorkBuddy-国内版',
               'category': 'plugin',
               'displayNames': <String, String>{'en': 'WorkBuddy (China)'},
               'logoAsset': null,
               'logoColored': false,
-              'pluginPackageName': 'com.operit.workbuddy',
+              'pluginPackageName': 'com.animabot.workbuddy',
               'authMethods': <Object?>[],
               'defaultEndpoint': '',
               'endpointOptions': <Object?>[],

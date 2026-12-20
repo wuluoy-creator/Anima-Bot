@@ -8,16 +8,16 @@ test("package is an optional device-scoped API v2 plugin with exact public depen
   const manifest = JSON.parse(
     await readFile(new URL("manifest.json", base), "utf8"),
   );
-  assert.equal(manifest.toolpkg_id, "com.operit.wechat_bot");
+  assert.equal(manifest.toolpkg_id, "com.animabot.wechat_bot");
   assert.equal(manifest.installation_scope, "device");
   assert.equal(manifest.api_version, "2.0.0");
   assert.equal(manifest.enabled_by_default, false);
   assert.ok(
     manifest.optional_requires.some(
-      (value) => value.id === "com.operit.character_cards",
+      (value) => value.id === "com.animabot.character_cards",
     ),
   );
-  assert.ok(manifest.optional_requires.some((value) => value.id === "com.operit.waifu"));
+  assert.ok(manifest.optional_requires.some((value) => value.id === "com.animabot.waifu"));
   const publicClient = await readFile(
     new URL("../../waifu/src/api.ts", import.meta.url),
     "utf8",

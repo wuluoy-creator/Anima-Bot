@@ -1,19 +1,19 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::{HostManager::HostManager, RuntimeStorageHost};
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_runtime::services::AttachmentTransferManager::AttachmentTransferManager;
-use operit_store::FileSyncPolicy::{FileReference, REFERENCE_SUFFIX};
-use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::{HostManager::HostManager, RuntimeStorageHost};
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_runtime::services::AttachmentTransferManager::AttachmentTransferManager;
+use animabot_store::FileSyncPolicy::{FileReference, REFERENCE_SUFFIX};
+use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+use animabot_util::stream::ReverseStream::ReverseStream;
 
 #[test]
 fn new_attachments_use_portable_names_through_real_storage() {
     let root =
-        std::env::temp_dir().join(format!("operit-attachment-names-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("animabot-attachment-names-{}", uuid::Uuid::new_v4()));
     let output = std::process::Command::new(std::env::current_exe().unwrap())
         .args([
             "--exact",
@@ -21,7 +21,7 @@ fn new_attachments_use_portable_names_through_real_storage() {
             "--ignored",
             "--nocapture",
         ])
-        .env("OPERIT_ATTACHMENT_NAME_TEST_ROOT", &root)
+        .env("ANIMABOT_ATTACHMENT_NAME_TEST_ROOT", &root)
         .output()
         .unwrap();
     assert!(
@@ -38,7 +38,7 @@ fn new_attachments_use_portable_names_through_real_storage() {
 #[ignore = "Run by the parent with isolated storage"]
 async fn attachment_names_worker() {
     let root =
-        std::path::PathBuf::from(std::env::var_os("OPERIT_ATTACHMENT_NAME_TEST_ROOT").unwrap());
+        std::path::PathBuf::from(std::env::var_os("ANIMABOT_ATTACHMENT_NAME_TEST_ROOT").unwrap());
     let storage = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
         root.join("workspaces"),
@@ -54,7 +54,7 @@ async fn attachment_names_worker() {
     };
     let transfer = AttachmentTransferManager::getInstance(&host).unwrap();
     let manager =
-        operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
+        animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
     let draft = manager
         .newChatDraft(
             "Portable attachments".into(),
@@ -192,7 +192,7 @@ async fn attachment_names_worker() {
         let source_path = format!("runtime/data/{original}");
         storage.writeBytes(&source_path, &bytes).unwrap();
         let attachment = transfer
-            .importNativeAttachment(chat.clone(), format!("/operitapp/data/data/{original}"))
+            .importNativeAttachment(chat.clone(), format!("/animabot/data/data/{original}"))
             .unwrap();
         assert_eq!(attachment.fileName, "attachment.jpg");
         assert_eq!(
@@ -207,7 +207,7 @@ async fn attachment_names_worker() {
     // Reusable sources keep their mount locator while their suggested name is normalized.
     let native_source = root.join("source.jpg");
     std::fs::write(&native_source, bytes).unwrap();
-    let source = operit_vfs::MountRegistry::MountSource {
+    let source = animabot_vfs::MountRegistry::MountSource {
         namespace: "/virtual/macos/files".into(),
         backend: "native".into(),
         root: native_source.to_string_lossy().into_owned(),

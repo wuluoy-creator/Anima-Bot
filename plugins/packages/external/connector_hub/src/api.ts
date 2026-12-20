@@ -1,7 +1,7 @@
 /** Self-contained connectors.v1 contract for dependent ToolPkgs. */
 export const CHANNELS = ["qq", "wechat", "feishu"] as const;
 export type Channel = typeof CHANNELS[number];
-export const PACKAGE = "com.operit.connector_hub";
+export const PACKAGE = "com.animabot.connector_hub";
 export interface Conversation {
   key: string; channel: Channel; accountId: string; conversationId: string;
   scene: "c2c" | "group"; title: string; chatId: string | null; contextChatIds?: string[]; lastMessageAt: number;

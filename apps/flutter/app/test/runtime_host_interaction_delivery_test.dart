@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/RuntimeHostInteractionDelivery.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/host/RuntimeHostInteractionDelivery.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 /// Builds a file-open event without depending on native platform channels.
 RuntimeHostInteractionRequest _request(String id) =>

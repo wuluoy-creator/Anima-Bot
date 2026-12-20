@@ -407,7 +407,7 @@ export default function settings(ctx: ComposeDslContext): ComposeNode {
 
   const children: ComposeNode[] = [
     ctx.UI.Text({ text: text("wechatBot"), style: "headlineMedium" }),
-    description(text("scanConnectChooseCharacterChatOperitWechat")),
+    description(text("scanConnectChooseCharacterChatAnimaBotWechat")),
     card("statusCard", state, [
       description(
         format("pending0Replied1", status?.queue.size ?? 0, status?.autoReply.repliedCount ?? 0),

@@ -1,12 +1,12 @@
 # Android native window payload
 
 This module is an **uninstalled app_process payload**. Its APK is a DEX archive,
-embedded as `companions/operit-ui-server.jar` by the main Android build. It has
+embedded as `companions/animabot-ui-server.jar` by the main Android build. It has
 no installed services, activities or providers. Do not install this APK.
 
 The Android owner reuses `AndroidPrivilegedCommandExecutor`, including saved Root
 execution settings and the direct Shizuku process API. It uploads the archive
-in bounded chunks directly into a unique `/data/local/tmp/operit-ui-<nonce>`
+in bounded chunks directly into a unique `/data/local/tmp/animabot-ui-<nonce>`
 directory. No external-storage staging or storage permission is needed. The
 archive is read-only before app_process opens it. Root deployments transfer
 directory ownership to UID/GID 2000. The launcher selects app_process32/64 to
@@ -161,7 +161,7 @@ unavailable system UI semantics are errors.
 The Android owner reports system-operation failures with the operation name,
 exception types and cause chain, and logs the full stack trace under
 `OwnerSystemCapabilityChannel`. When investigating a `start_app` failure, collect
-that tag together with `OperitUiServer`. An older client's
+that tag together with `AnimaBotUiServer`. An older client's
 `PlatformException(OWNER_SYSTEM_OPERATION_ERROR, null, null, null)` means the
 exception message was empty and its type and causes were omitted; that text alone
 does not identify the launch failure.
@@ -231,7 +231,7 @@ nonblank primary snapshots and remote-video mirror pixels, real primary and head
 activity without a physical preview, independent video/manual leases, another
 system sleep, and final power restoration. It writes evidence to
 `core/target/android-display-power-smoke/{awake,asleep}/evidence.json`, with captured
-screenshots alongside it, and does not replace Operit. Sampled power checks cannot
+screenshots alongside it, and does not replace Anima-Bot. Sampled power checks cannot
 prove the absence of a brief physical flash during wake or power restoration.
 
 `tools/tests/run_android_window_smoke.py --sdk <Android SDK>` builds a small

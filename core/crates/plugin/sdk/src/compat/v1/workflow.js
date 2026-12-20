@@ -3,7 +3,7 @@
  * @param {<T>(method: string, payload: object) => Promise<T>} invoke
  * @returns {import('../../../../../../../plugins/types/v100/workflow').Workflow.Runtime}
  */
-function __operitCreateV1Workflow(invoke) {
+function __animabotCreateV1Workflow(invoke) {
     return {
         /** Lists workflows owned by the prerequisite service. */
         getAll: () => invoke('getAll', {}),

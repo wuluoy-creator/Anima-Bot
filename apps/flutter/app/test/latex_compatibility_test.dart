@@ -6,7 +6,7 @@ import 'package:flutter_math_fork/src/ast/nodes/enclosure.dart'
 import 'package:flutter_math_fork/src/encoder/tex/encoder.dart';
 import 'package:flutter_math_fork/src/render/layout/reset_dimension.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/markdown/MarkdownLatexBlock.dart';
+import 'package:animabot/ui/common/markdown/MarkdownLatexBlock.dart';
 
 const _formulas = <String, String>{
   'fractions and radicals': r'\frac{a}{b}+\dfrac{x^2}{\sqrt[3]{y}}+\tfrac12',

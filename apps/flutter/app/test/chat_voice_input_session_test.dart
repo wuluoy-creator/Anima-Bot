@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/ui/features/chat/voice_input/ChatVoiceInputSession.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/ui/features/chat/voice_input/ChatVoiceInputSession.dart';
 import 'package:record/record.dart';
 
 import 'support/chat_voice_input_session.dart';

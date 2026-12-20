@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
@@ -6,7 +6,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../../core/application/PluginHotReload.dart';
 import '../../../core/logging/ClientLogger.dart';
@@ -18,7 +18,7 @@ import '../../features/chat/viewmodel/ChatMessageLookupRequests.dart';
 import '../components/M3LoadingIndicator.dart';
 import '../components/RetainedPage.dart';
 import '../../main/navigation/ToolPkgCatalogChangeBus.dart';
-import '../../theme/OperitTheme.dart';
+import '../../theme/AnimaBotTheme.dart';
 
 /// Produces an unambiguous package-and-entry namespace without decoding plugin input.
 String chatSidebarTabIdentity(String packageName, String entryId) =>
@@ -508,7 +508,7 @@ class _ChatSidebarTabHostState extends State<ChatSidebarTabHost> {
       height: 23,
       child: ThemeGlassSurface(
         color: scheme.surfaceContainerHigh,
-        surfaceStyle: OperitTheme.of(context).themePreferenceSnapshot
+        surfaceStyle: AnimaBotTheme.of(context).themePreferenceSnapshot
             .surfaceStyleFor(ThemeSurfaceRegion.sidebarButton),
         borderRadius: BorderRadius.circular(12),
         layer: ThemeGlassSurfaceLayer.control,
@@ -565,8 +565,8 @@ class _ChatSidebarTabHostState extends State<ChatSidebarTabHost> {
                                       fontSize: 10.5,
                                       letterSpacing: -0.2,
                                       fontWeight: entry.id == _selectedId
-                                          ? OperitFontWeight.bold
-                                          : OperitFontWeight.regular,
+                                          ? AnimaBotFontWeight.bold
+                                          : AnimaBotFontWeight.regular,
                                       color: entry.id == _selectedId
                                           ? scheme.onSecondaryContainer
                                           : scheme.onSurfaceVariant,

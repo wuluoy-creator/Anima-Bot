@@ -11,7 +11,7 @@ import { cardDescription, text, format } from "./lang.js";
 interface BindingDraft { selection: string; query: string; unbound: boolean; chats: BindableChat[]; selected: string[]; failures: Record<string, string>; completed: number; total: number }
 type ManagementPanel = { type: "store"; store: StoreValues; create: boolean }
   | { type: "delete-store"; id: string; name: string }
-  | { type: "import"; entity: "card" | "group"; format: "operit" | "tavern" }
+  | { type: "import"; entity: "card" | "group"; format: "animabot" | "tavern" }
   | { type: "binding"; draft: BindingDraft };
 interface ManagementState { snapshot: Snapshot | null; busy: boolean; error: string; notice: string; panel: ManagementPanel | null; memory: MemoryTarget | null; navigation: number; defaultAvatar: string | null }
 
@@ -52,7 +52,7 @@ export function renderManagement(ctx: ComposeDslContext, view: "characters" | "m
   /** Loads management data and the packaged avatar independently of network resources. */
   async function load(): Promise<void> {
     await act(async () => { try { await refresh(); } catch (error) { recovery.reportFailure(error); throw error; } });
-    try { update({ defaultAvatar: await ToolPkg.readResource("character_default_avatar", "operit-avatar.png") }); }
+    try { update({ defaultAvatar: await ToolPkg.readResource("character_default_avatar", "animabot-avatar.png") }); }
     catch (error) { update({ error: String(error) }); }
   }
   /** Opens the one existing native editor with a fresh request-scoped draft. */
@@ -104,8 +104,8 @@ export function renderManagement(ctx: ComposeDslContext, view: "characters" | "m
     switch (panel.type) {
       case "store": return [ui.field("store-name", text("name"), panel.store.name, name => update({ panel: { ...panel, store: { ...panel.store, name } } })), ui.primary("store-save", text("save"), () => act(async () => { const current = live.current.panel; if (current?.type !== "store") return; update({ snapshot: await uiRequest({ action: "saveStore", store: current.store, create: current.create }), panel: null }); }))];
       case "delete-store": return [ui.text(format("deleteSharedMemoryLibraryThisAffectsTheLinkedCharacters", panel.name)), ui.primary("store-delete-confirm", text("delete2"), () => act(async () => update({ snapshot: await uiRequest({ action: "deleteStore", id: panel.id }), panel: null })))];
-      case "import": return [...(panel.entity === "card" ? [ui.choose("import-format", text("characterFormat"), panel.format, [{ id: "operit", label: "Operit JSON" }, { id: "tavern", label: "Tavern JSON" }], format => update({ panel: { ...panel, format: format as "operit" | "tavern" } }))] : []),
-        ui.text(panel.entity === "card" ? (text("chooseACharacterCardJsonFileOperitAndTavernFormatsAreSupported")) : (text("chooseAnOperitJsonFileExportedFromAGroup"))),
+      case "import": return [...(panel.entity === "card" ? [ui.choose("import-format", text("characterFormat"), panel.format, [{ id: "animabot", label: "Anima-Bot JSON" }, { id: "tavern", label: "Tavern JSON" }], format => update({ panel: { ...panel, format: format as "animabot" | "tavern" } }))] : []),
+        ui.text(panel.entity === "card" ? (text("chooseACharacterCardJsonFileAnimaBotAndTavernFormatsAreSupported")) : (text("chooseAnAnimaBotJsonFileExportedFromAGroup"))),
         ui.primary("import-submit", text("chooseJsonFileAndImport"), () => act(async () => { const current = live.current.panel; if (current?.type !== "import") return; const imported = await readUiImport(ctx, current.entity === "card" ? current.format : undefined); if (imported === null) return; update({ snapshot: await uiRequest(current.entity === "card" ? { action: "importCharacter", ...imported } : { action: "importGroup", content: imported.content }), panel: null, notice: text("importComplete") }); }))];
       case "binding": {
         const draft = panel.draft, snapshot = state.snapshot!;
@@ -141,12 +141,12 @@ export function renderManagement(ctx: ComposeDslContext, view: "characters" | "m
           active ? ui.activePill() : ui.sectionAction("card-activate:" + card.id, text("use"), "", () => act(async () => update({ snapshot: await uiRequest({ action: "activate", type: "card", id: card.id }) }))),
         ], active, () => entity({ mode: "edit", entity: "card", id: card.id }), card.avatarUri ?? state.defaultAvatar);
       });
-      children.push(ui.section("character-section", text("characterCards"), "BadgeOutlined", [ui.menu("add-card", text("add"), "Add", [{ key: "create-card", label: text("newCharacterCard"), name: "Add", action: () => entity({ mode: "create", entity: "card", id: "" }) }, { key: "import-card", label: text("importCharacterCard"), name: "Upload", action: () => update({ panel: { type: "import", entity: "card", format: "operit" } }) }])], cards.length === 0 ? [ui.text(text("noCharacterCardsYetTapCreateToAddOne"))] : cards));
+      children.push(ui.section("character-section", text("characterCards"), "BadgeOutlined", [ui.menu("add-card", text("add"), "Add", [{ key: "create-card", label: text("newCharacterCard"), name: "Add", action: () => entity({ mode: "create", entity: "card", id: "" }) }, { key: "import-card", label: text("importCharacterCard"), name: "Upload", action: () => update({ panel: { type: "import", entity: "card", format: "animabot" } }) }])], cards.length === 0 ? [ui.text(text("noCharacterCardsYetTapCreateToAddOne"))] : cards));
       const groups = snapshot.groups.map(group => {
         const active = "CharacterGroup" in snapshot.active && snapshot.active.CharacterGroup.id === group.id;
         return ui.tile("group:" + group.id, group.name, group.members.map(member => snapshot.cards.find(card => card.id === member.characterCardId)?.name ?? (text("deletedCharacter"))).join(text("label")), [format("characterS", group.members.length)], [ui.iconButton("group-bind:" + group.id, text("bindConversations"), "ChatBubbleOutline", () => bindings("group:" + group.id)), active ? ui.activePill() : ui.sectionAction("group-activate:" + group.id, text("use"), "", () => act(async () => update({ snapshot: await uiRequest({ action: "activate", type: "group", id: group.id }) })))], active, () => entity({ mode: "edit", entity: "group", id: group.id }), null, "GroupsOutlined", renderGroupAvatar(ctx, groupPortrait(group, snapshot.cards), state.defaultAvatar, 32, "management-avatar:" + group.id));
       });
-      children.push(ui.section("group-section", text("groups"), "GroupsOutlined", [ui.menu("add-group", text("add"), "Add", [{ key: "create-group", label: text("newGroup"), name: "Add", action: () => entity({ mode: "create", entity: "group", id: "" }) }, { key: "import-group", label: text("importGroup"), name: "Upload", action: () => update({ panel: { type: "import", entity: "group", format: "operit" } }) }])], groups.length === 0 ? [ui.text(text("noGroupsYetTapAddToCreateOrImportAGroup"))] : groups));
+      children.push(ui.section("group-section", text("groups"), "GroupsOutlined", [ui.menu("add-group", text("add"), "Add", [{ key: "create-group", label: text("newGroup"), name: "Add", action: () => entity({ mode: "create", entity: "group", id: "" }) }, { key: "import-group", label: text("importGroup"), name: "Upload", action: () => update({ panel: { type: "import", entity: "group", format: "animabot" } }) }])], groups.length === 0 ? [ui.text(text("noGroupsYetTapAddToCreateOrImportAGroup"))] : groups));
     } else {
       const global: ComposeNode[] = [];
       for (const [key, label, description] of [["userDescriptionEnabled", text("provideUserProfileToModels"), text("suppliesTheUserProfileWhileChatsRunTurningThisOffDoesNotDeleteUs")], ["autoUpdateEnabled", text("autoUpdateMemoryLibraries"), text("allowsAutomaticCandidateQueuingAndScheduledExtractionTurningThis")]] as const) global.push(ctx.UI.Row({ fillMaxWidth: true, spacing: 16, paddingVertical: 10, verticalAlignment: "center" }, [ctx.UI.Column({ weight: 1, spacing: 4 }, [ctx.UI.Text({ text: label, fontSize: 14 }), ctx.UI.Text({ text: description, fontSize: 12, color: ctx.MaterialTheme.colorScheme.onSurfaceVariant })]), ctx.UI.Switch({ key: "memory-preference:" + key, checked: snapshot.memoryPreferences[key], enabled: !state.busy, onCheckedChange: value => act(async () => { const memoryPreferences = await uiRequest({ action: "writeGlobalMemoryPreference", key, value }); update({ snapshot: { ...live.current.snapshot!, memoryPreferences } }); }) })]));

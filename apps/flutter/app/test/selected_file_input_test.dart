@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:operit_folder_access/operit_folder_access.dart'
-    show OperitFolderAccessAndroid, OperitFolderAccessPlatform;
+import 'package:animabot_folder_access/animabot_folder_access.dart'
+    show AnimaBotFolderAccessAndroid, AnimaBotFolderAccessPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
-import 'package:operit2/core/host/SelectedFileInput.dart';
+import 'package:animabot/core/host/SelectedFileInput.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final originalFileAccess = OperitFolderAccessPlatform.instance;
-  tearDown(() => OperitFolderAccessPlatform.instance = originalFileAccess);
+  final originalFileAccess = AnimaBotFolderAccessPlatform.instance;
+  tearDown(() => AnimaBotFolderAccessPlatform.instance = originalFileAccess);
 
   test(
     'image picker library accepts HEIC and HEIF without altering selected files',
@@ -107,9 +107,9 @@ void main() {
   test(
     'Android photo picker returns metadata only and reads each token lazily',
     () async {
-      const channel = MethodChannel('operit/file_input');
+      const channel = MethodChannel('animabot/file_input');
       final calls = <MethodCall>[];
-      OperitFolderAccessAndroid.registerWith();
+      AnimaBotFolderAccessAndroid.registerWith();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
             calls.add(call);
@@ -163,9 +163,9 @@ void main() {
   );
 
   test('Android ordinary files still use the document picker', () async {
-    const channel = MethodChannel('operit/file_input');
+    const channel = MethodChannel('animabot/file_input');
     final calls = <MethodCall>[];
-    OperitFolderAccessAndroid.registerWith();
+    AnimaBotFolderAccessAndroid.registerWith();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           calls.add(call);
@@ -199,9 +199,9 @@ void main() {
   for (final imagesOnly in [true, false]) {
     final method = imagesOnly ? 'pickImages' : 'pickFiles';
     test('Android $method cancellation returns no attachments', () async {
-      const channel = MethodChannel('operit/file_input');
+      const channel = MethodChannel('animabot/file_input');
       final calls = <MethodCall>[];
-      OperitFolderAccessAndroid.registerWith();
+      AnimaBotFolderAccessAndroid.registerWith();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
             calls.add(call);
@@ -218,9 +218,9 @@ void main() {
     });
 
     test('Android $method releases every token on invalid metadata', () async {
-      const channel = MethodChannel('operit/file_input');
+      const channel = MethodChannel('animabot/file_input');
       final closedTokens = <String>[];
-      OperitFolderAccessAndroid.registerWith();
+      AnimaBotFolderAccessAndroid.registerWith();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
             if (call.method == method) {

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use operit_host_api::{HostResult, TtsPlaybackHost, TtsPlaybackRequest, TtsPlaybackStatus};
+use animabot_host_api::{HostResult, TtsPlaybackHost, TtsPlaybackRequest, TtsPlaybackStatus};
 
 #[derive(Clone, Debug)]
 pub struct AndroidTtsPlaybackCommand {
@@ -38,7 +38,7 @@ impl AndroidTtsPlaybackHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl TtsPlaybackHost for AndroidTtsPlaybackHost {
     /// Reports Android TextToSpeech availability through the owner host.
     fn supportsSystemSpeech(&self) -> bool {

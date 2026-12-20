@@ -24,7 +24,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/home_icon_padding"
             android:layout_weight="1"
-            android:text="@string/operit_external_title" />
+            android:text="@string/animabot_external_title" />
     </LinearLayout>
 
     <TextView
@@ -33,17 +33,17 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:layout_marginBottom="24dp"
-        android:text="@string/operit_external_description" />
+        android:text="@string/animabot_external_description" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@android:id/button1"
         style="@style/CardButton"
-        android:text="@string/operit_external_authorize"
+        android:text="@string/animabot_external_authorize"
         app:icon="@drawable/ic_baseline_link_24" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@android:id/button2"
         style="@style/CardButton"
-        android:text="@string/operit_use_sui"
+        android:text="@string/animabot_use_sui"
         app:icon="@drawable/ic_root_24dp" />
 </LinearLayout>

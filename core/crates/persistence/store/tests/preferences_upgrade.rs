@@ -1,6 +1,6 @@
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     PreferenceMerge::{applyOperations, PreferenceMergeSchema, PreferenceMergeStore},
     PreferencesDataStore::{
         stringPreferencesKey, PreferencesDataStore, PreferencesDataStoreError,
@@ -17,10 +17,10 @@ struct Fixture {
 impl Fixture {
     /// Creates isolated storage with the Host scheduler required by production replay.
     fn new() -> Self {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
         let root = std::env::temp_dir().join(format!(
-            "operit-preferences-upgrade-{}",
+            "animabot-preferences-upgrade-{}",
             uuid::Uuid::new_v4()
         ));
         std::fs::create_dir_all(&root).unwrap();
@@ -86,7 +86,7 @@ fn replay_keeps_existing_unjournaled_baseline() {
     assert_eq!(local.data().unwrap().get(&key), Some(&json!(15)));
 }
 /// Migrates local historical values through the same contract as the owner's wire decoder.
-fn migrate_old(version: u32, preferences: &mut operit_store::PreferencesDataStore::Preferences) -> Result<(), PreferencesDataStoreError> {
+fn migrate_old(version: u32, preferences: &mut animabot_store::PreferencesDataStore::Preferences) -> Result<(), PreferencesDataStoreError> {
     if version == 0 {
         for (key, value) in preferences.entries() {
             if let Some(encoded) = value.as_str() {
@@ -153,7 +153,7 @@ fn counter_schema() -> PreferenceMergeSchema {
     }
 }
 
-fn history(fixture: &Fixture) -> Vec<operit_store::SyncOperationStore::SyncOperation> {
+fn history(fixture: &Fixture) -> Vec<animabot_store::SyncOperationStore::SyncOperation> {
     SyncOperationStore::new(fixture.host.clone(), "runtime/sync")
         .preferenceHistory()
         .unwrap()
@@ -169,7 +169,7 @@ fn counter(fixture: &Fixture) -> i64 {
         .unwrap()
 }
 
-fn apply(fixture: &Fixture, operations: &[operit_store::SyncOperationStore::SyncOperation]) {
+fn apply(fixture: &Fixture, operations: &[animabot_store::SyncOperationStore::SyncOperation]) {
     applyOperations(
         fixture.host.clone(),
         &counter_schema(),
@@ -236,7 +236,7 @@ fn schema_upgrade_converts_old_transactions_and_preserves_originals() {
         let target = Fixture::new();
         let batch = if reverse { operations.iter().rev().cloned().collect::<Vec<_>>() } else { operations.clone() };
         for _ in 0..2 {
-            let outcomes = operit_store::PreferenceMerge::applyIndependentOperations(
+            let outcomes = animabot_store::PreferenceMerge::applyIndependentOperations(
                 target.host.clone(), &schema, &[], &batch, |_, _| true);
             assert!(outcomes.iter().all(|outcome| !outcome.skipped));
             assert!(outcomes.iter().any(|outcome| outcome.result.is_ok()));
@@ -347,8 +347,8 @@ fn existing_typed_roots_are_not_reimported_or_decoded_as_legacy_strings() {
 }
 
 /// Builds immutable legacy field edits and complete native assignments in one source stream.
-fn replay_operation(sequence: i64, operation: &str, mut payload: serde_json::Value) -> operit_store::SyncOperationStore::SyncOperation {
-    use operit_store::SyncOperationStore::{SyncOperation, SyncOperationSemantics};
+fn replay_operation(sequence: i64, operation: &str, mut payload: serde_json::Value) -> animabot_store::SyncOperationStore::SyncOperation {
+    use animabot_store::SyncOperationStore::{SyncOperation, SyncOperationSemantics};
     if payload.get("schemaVersion").is_none() { payload["schemaVersion"] = json!(0); }
     let path = payload["storagePath"].as_str().unwrap();
     let entity = if operation == "transaction" {
@@ -371,7 +371,7 @@ fn replay_operation(sequence: i64, operation: &str, mut payload: serde_json::Val
 }
 
 /// Builds the old field-level format without a fabricated provider creation event.
-fn legacy_provider_field(path: &str, sequence: i64) -> operit_store::SyncOperationStore::SyncOperation {
+fn legacy_provider_field(path: &str, sequence: i64) -> animabot_store::SyncOperationStore::SyncOperation {
     replay_operation(sequence, "set", json!({
         "storagePath": path, "key": "provider_DEEPSEEK", "encrypted": false,
         "value": null, "jsonPath": [{"kind":"field","value":"name"}],
@@ -404,7 +404,7 @@ fn unresolved_old_field_skips_until_initialization_while_existing_source_replays
         PreferencesDataStore::newWithStorage(fixture.host.clone(), path)
             .withSchema(4, |_, _| Ok(())).data().unwrap();
         for batch in [vec![root.clone(), field.clone()], vec![field.clone(), root.clone()]] {
-            let outcomes = operit_store::PreferenceMerge::applyIndependentOperations(
+            let outcomes = animabot_store::PreferenceMerge::applyIndependentOperations(
                 fixture.host.clone(), &fixture_merge_schema(&[&path]), &[], &batch, |_,_| true);
             assert!(outcomes.iter().all(|outcome| !outcome.skipped));
             let journal = SyncOperationStore::new(fixture.host.clone(), "runtime/sync");
@@ -416,7 +416,7 @@ fn unresolved_old_field_skips_until_initialization_while_existing_source_replays
                 let mut source = store.syncSnapshot().unwrap();
                 source.covered.extend([field.opId.clone(),root.opId.clone()]);
                 let declarations = fixture_merge_schema(&[path]);
-                let registry = operit_store::PreferenceMerge::registry(fixture.host.clone(),&declarations,[],|_,_|true).unwrap();
+                let registry = animabot_store::PreferenceMerge::registry(fixture.host.clone(),&declarations,[],|_,_|true).unwrap();
                 let current = registry.snapshot(&source.data.owner).unwrap();
                 assert!(registry.repair(&source.data.owner,&current.token().unwrap(),&source).unwrap());
             }
@@ -429,7 +429,7 @@ fn unresolved_old_field_skips_until_initialization_while_existing_source_replays
             } else {
                 assert!(!originals.contains(&field) && !originals.contains(&root));
                 assert!(originals.iter().any(|operation|
-                    operit_store::Transaction::compaction::Initialization::decode(operation).unwrap()
+                    animabot_store::Transaction::compaction::Initialization::decode(operation).unwrap()
                         .is_some_and(|initialization|initialization.covered.contains(&field.opId) && initialization.covered.contains(&root.opId))));
             }
         }
@@ -482,7 +482,7 @@ fn effective_replay_honors_deletion_and_restores_only_newer_fields() {
     // remains acknowledged even after its immutable payload is reclaimed.
     let expected = vec![originals[1].clone(), later];
     assert_eq!(history(&fixture), expected);
-    use operit_store::SyncOperationStore::SyncOperationKnowledge;
+    use animabot_store::SyncOperationStore::SyncOperationKnowledge;
     let journal = SyncOperationStore::new(fixture.host.clone(), "runtime/sync");
     assert!(journal.receipt().unwrap().containsSequence(&originals[0].originDeviceId, originals[0].sequence));
     applyOperations(fixture.host.clone(), &fixture_merge_schema(&[&path]), &[], &originals, |_,_| true).unwrap();
@@ -520,10 +520,10 @@ fn effective_replay_commits_no_sibling_of_an_invalid_transaction() {
 /// Keeps committed ordinary datasets out of an unrelated delta's replay and lock scope.
 #[test]
 fn incremental_replay_only_materializes_the_changed_dataset() {
-    use operit_store::SyncOperationStore::{SyncOperation, SyncOperationSemantics, SyncOperationKnowledge};
+    use animabot_store::SyncOperationStore::{SyncOperation, SyncOperationSemantics, SyncOperationKnowledge};
     let fixture = Fixture::new();
     let paths = (0..50).map(|dataset| format!("{}/probe-{dataset}.preferences.json",
-        operit_util::RuntimeStorageLayout::CONFIG_PREFERENCES_DIR_PATH)).collect::<Vec<_>>();
+        animabot_util::RuntimeStorageLayout::CONFIG_PREFERENCES_DIR_PATH)).collect::<Vec<_>>();
     let mut history = Vec::new();
     for dataset in 0..50 {
         for sequence in 1..=200 {
@@ -543,21 +543,21 @@ fn incremental_replay_only_materializes_the_changed_dataset() {
     let schema = fixture_merge_schema(&paths.iter().map(String::as_str).collect::<Vec<_>>());
     applyOperations(fixture.host.clone(), &schema, &[], &history, |_,_| true).unwrap();
     let journal = SyncOperationStore::new(fixture.host.clone(), "runtime/sync");
-    let start = operit_host_api::TimeUtils::currentTimeMillis();
+    let start = animabot_host_api::TimeUtils::currentTimeMillis();
     let history = journal.preferenceHistory().unwrap();
-    eprintln!("PROBE historyMs={} count={}", (operit_host_api::TimeUtils::currentTimeMillis() - start), history.len());
+    eprintln!("PROBE historyMs={} count={}", (animabot_host_api::TimeUtils::currentTimeMillis() - start), history.len());
     let mut delta = history[0].clone();
     delta.sequence = 201;
     delta.opId = format!("{}:201", delta.originDeviceId);
     delta.createdAt = 201;
     delta.payload["logicalTime"] = json!(201);
     delta.payload["value"] = json!(201);
-    let start = operit_host_api::TimeUtils::currentTimeMillis();
+    let start = animabot_host_api::TimeUtils::currentTimeMillis();
     let path = delta.payload["storagePath"].as_str().unwrap().to_owned();
-    let outcomes = operit_store::PreferenceMerge::applyIndependentOperations(
+    let outcomes = animabot_store::PreferenceMerge::applyIndependentOperations(
         fixture.host.clone(), &schema, &history, &[delta.clone()], |_,_| true,
     );
-    eprintln!("PROBE oneDeltaMs={}", (operit_host_api::TimeUtils::currentTimeMillis() - start));
+    eprintln!("PROBE oneDeltaMs={}", (animabot_host_api::TimeUtils::currentTimeMillis() - start));
     assert_eq!(outcomes.len(), 1, "unrelated history must not acquire dataset locks or replay");
     assert_eq!(outcomes[0].paths, std::collections::BTreeSet::from([path.clone()]));
     assert!(outcomes[0].result.is_ok());
@@ -612,7 +612,7 @@ fn merge_history_contains_only_declarations_and_aliases() {
         "storagePath":path,"key":"counter","value":10,"encrypted":false,"formatVersion":2
     }));
     let declaration = replay_operation(2, "set", json!({
-        "storagePath":path,"key":operit_store::PreferenceMerge::PLUGIN_MERGE_DECLARATION_KEY,
+        "storagePath":path,"key":animabot_store::PreferenceMerge::PLUGIN_MERGE_DECLARATION_KEY,
         "value":{"version":1},"encrypted":false,"formatVersion":2
     }));
     let alias = replay_operation(3, "alias", json!({
@@ -641,7 +641,7 @@ fn compaction_does_not_skip_invalid_increments_covered_by_a_later_assignment() {
         "increment",
         json!({"storagePath":path,"encrypted":false,"formatVersion":2,"key":"counter","value":1}),
     );
-    invalid.semantics = operit_store::SyncOperationStore::SyncOperationSemantics::Transaction;
+    invalid.semantics = animabot_store::SyncOperationStore::SyncOperationSemantics::Transaction;
     let reset = replay_operation(
         3,
         "set",

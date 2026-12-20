@@ -1,6 +1,6 @@
 //! Bounded JSON I/O for verified synchronization blobs. Publication remains atomic.
 use std::io::{self, BufReader, BufWriter, Read, Write};
-use operit_host_api::{RuntimeStorageHost, RuntimeStorageWriteSession};
+use animabot_host_api::{RuntimeStorageHost, RuntimeStorageWriteSession};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use crate::SyncOperationStore::SyncOperation;

@@ -23,7 +23,7 @@ class USearchBuildTests(unittest.TestCase):
             here = root / "plugins/packages/buildin/character_cards/vendor/usearch"
             here.mkdir(parents=True)
             (here / "index.cpp").write_text("adapter")
-            source = root / "operit-usearch-build" / ("USearch-" + BUILD.REVISION)
+            source = root / "animabot-usearch-build" / ("USearch-" + BUILD.REVISION)
             output = here.parent.parent / "resources/usearch.wasm"
             example = root / "plugins/packages/examples/toolpkg_usearch_demo/modules/usearch.wasm"
             for name, value in [("ROOT", root), ("HERE", here)]:

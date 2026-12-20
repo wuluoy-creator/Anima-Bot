@@ -1,17 +1,17 @@
 #![allow(non_snake_case)]
 
 use async_trait::async_trait;
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_link::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkError,
     CoreLinkPushSession, CoreRouteRuntime, CoreStreamAttachment, CoreStreamDescriptor,
     CoreStreamSource, CoreValue, CoreWatchRequest, CORE_STREAM_TARGET,
 };
-pub use operit_link::core_route_embedded_stream_open_args;
-use operit_store::PreferencesDataStore::{Flow, FlowCancellation, StateFlow};
-use operit_util::stream::ReverseStream::{ReverseStream, ReverseStreamSender};
-use operit_util::stream::Stream::Stream;
-use operit_util::AppLogger::{AppLogger, VERBOSE_LEVEL_5, VERBOSE_LEVEL_6};
+pub use animabot_link::core_route_embedded_stream_open_args;
+use animabot_store::PreferencesDataStore::{Flow, FlowCancellation, StateFlow};
+use animabot_util::stream::ReverseStream::{ReverseStream, ReverseStreamSender};
+use animabot_util::stream::Stream::Stream;
+use animabot_util::AppLogger::{AppLogger, VERBOSE_LEVEL_5, VERBOSE_LEVEL_6};
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap};
@@ -36,7 +36,7 @@ impl CoreStreamPool {
     }
 
     /// Adopts every source captured while Core values were serialized.
-    pub fn adoptAll(&self, attachments: Vec<operit_link::CoreStreamAttachment>) {
+    pub fn adoptAll(&self, attachments: Vec<animabot_link::CoreStreamAttachment>) {
         for attachment in attachments {
             self.adopt(attachment);
         }
@@ -86,7 +86,7 @@ impl CoreStreamPool {
     }
 
     /// Adopts one source captured while a Core value was serialized.
-    fn adopt(&self, attachment: operit_link::CoreStreamAttachment) {
+    fn adopt(&self, attachment: animabot_link::CoreStreamAttachment) {
         let mut sources = self
             .sources
             .lock()
@@ -127,7 +127,7 @@ trait CoreReverseStreamSender: Send {
 /// Bridges one typed reverse stream producer to Link values.
 struct TypedCoreReverseStreamSender<T> {
     sender: ReverseStreamSender<T>,
-    decode: fn(CoreValue) -> Result<T, operit_link::CoreLinkCodecError>,
+    decode: fn(CoreValue) -> Result<T, animabot_link::CoreLinkCodecError>,
 }
 
 #[async_trait]
@@ -158,13 +158,13 @@ impl CoreReverseStreamSession {
     where
         T: DeserializeOwned + Send + 'static,
     {
-        Self::newWithDecoder(sender, completion, operit_link::fromCoreValue)
+        Self::newWithDecoder(sender, completion, animabot_link::fromCoreValue)
     }
 
     /// Reuses the same stream lifecycle with a decoder for native wire representations.
     pub fn newWithDecoder<T: DeserializeOwned + Send + 'static>(
         sender: ReverseStreamSender<T>, completion: oneshot::Receiver<Result<(), CoreLinkError>>,
-        decode: fn(CoreValue) -> Result<T, operit_link::CoreLinkCodecError>,
+        decode: fn(CoreValue) -> Result<T, animabot_link::CoreLinkCodecError>,
     ) -> Self {
         Self { sender: Box::new(TypedCoreReverseStreamSender { sender, decode }), completion: Some(completion) }
     }
@@ -225,32 +225,32 @@ pub fn decode_core_arg<T: DeserializeOwned>(
     name: &str,
 ) -> Result<T, CoreLinkError> {
     let value = args.remove(name).unwrap_or(CoreValue::Null);
-    operit_link::fromCoreValue(value)
+    animabot_link::fromCoreValue(value)
         .map_err(|error| CoreLinkError::new("INVALID_ARGS", format!("{name}: {error}")))
 }
 
 /// Converts a serializable runtime value into the native Link value model.
 pub fn to_core_value(value: impl serde::Serialize) -> Result<CoreValue, CoreLinkError> {
-    operit_link::toCoreValue(value).map_err(|error| CoreLinkError::internal(error.to_string()))
+    animabot_link::toCoreValue(value).map_err(|error| CoreLinkError::internal(error.to_string()))
 }
 
 /// Encodes a reply directly into immutable indexed memory without an intermediate value tree.
 pub fn to_core_reply_value(value: impl serde::Serialize) -> Result<CoreValue, CoreLinkError> {
-    operit_link::codec::freezeLink(value).map_err(|error| CoreLinkError::internal(error.to_string()))
+    animabot_link::codec::freezeLink(value).map_err(|error| CoreLinkError::internal(error.to_string()))
 }
 
 /// Reads one revision-owned immutable snapshot without cloning the underlying state tree.
 pub fn core_state_snapshot<T: Serialize + Clone + PartialEq>(state: &StateFlow<T>) -> Result<CoreValue, CoreLinkError> {
     let (value, attachments) = state.cachedProjection("rslink.snapshot", |value| {
-        operit_link::withCoreStreamCaptureSync(|| to_core_reply_value(value))
+        animabot_link::withCoreStreamCaptureSync(|| to_core_reply_value(value))
     });
-    operit_link::retainCoreStreamAttachments(&attachments);
+    animabot_link::retainCoreStreamAttachments(&attachments);
     value
 }
 
 /// Converts a serializable caller argument into a Link request value.
 pub fn to_core_arg_value(value: impl serde::Serialize) -> Result<CoreValue, CoreLinkError> {
-    operit_link::toCoreValue(value)
+    animabot_link::toCoreValue(value)
         .map_err(|error| CoreLinkError::new("INVALID_ARGS", error.to_string()))
 }
 
@@ -259,7 +259,7 @@ pub fn to_named_core_arg_value(
     name: &str,
     value: impl serde::Serialize,
 ) -> Result<CoreValue, CoreLinkError> {
-    operit_link::toCoreValue(value)
+    animabot_link::toCoreValue(value)
         .map_err(|error| CoreLinkError::new("INVALID_ARGS", format!("{name}: {error}")))
 }
 
@@ -273,7 +273,7 @@ pub fn core_arg_entry(
 
 /// Decodes a Link response value into the generated caller return type.
 pub fn from_core_response_value<T: DeserializeOwned>(value: CoreValue) -> Result<T, CoreLinkError> {
-    operit_link::fromCoreValue(value)
+    animabot_link::fromCoreValue(value)
         .map_err(|error| CoreLinkError::new("INVALID_RESPONSE", error.to_string()))
 }
 
@@ -295,8 +295,8 @@ pub fn core_route_args(fields: impl IntoIterator<Item = (String, CoreValue)>) ->
 /// Builds the internal Link call request used by annotation-generated routes.
 pub fn core_route_call_request(method_name: &str, args: CoreValue) -> CoreCallRequest {
     CoreCallRequest::new(
-        operit_link::nextCoreRouteRequestId(method_name),
-        operit_link::CORE_INTERNAL_TARGET,
+        animabot_link::nextCoreRouteRequestId(method_name),
+        animabot_link::CORE_INTERNAL_TARGET,
         method_name,
         args,
     )
@@ -305,8 +305,8 @@ pub fn core_route_call_request(method_name: &str, args: CoreValue) -> CoreCallRe
 /// Builds the internal Link watch request used by annotation-generated routes.
 pub fn core_route_watch_request(method_name: &str, args: CoreValue) -> CoreWatchRequest {
     CoreWatchRequest::new(
-        operit_link::nextCoreRouteRequestId(method_name),
-        operit_link::CORE_INTERNAL_TARGET,
+        animabot_link::nextCoreRouteRequestId(method_name),
+        animabot_link::CORE_INTERNAL_TARGET,
         method_name,
         args,
     )
@@ -322,12 +322,12 @@ pub async fn core_route_reverse_stream<T>(
 where
     T: serde::Serialize + Send,
 {
-    let request = operit_link::CorePushRequest::new(
-        operit_link::nextCoreRouteRequestId(method_name), operit_link::CORE_INTERNAL_TARGET, method_name,
+    let request = animabot_link::CorePushRequest::new(
+        animabot_link::nextCoreRouteRequestId(method_name), animabot_link::CORE_INTERNAL_TARGET, method_name,
     ).withArgs(args);
     let mut session = runtime.openPush(request).await?;
     while let Some(value) = input.recv().await {
-        let value = operit_link::toCoreValue(value).map_err(|error| CoreLinkError::internal(error.to_string()))?;
+        let value = animabot_link::toCoreValue(value).map_err(|error| CoreLinkError::internal(error.to_string()))?;
         session.send(value).await?;
     }
     session.close().await
@@ -408,13 +408,13 @@ pub fn require_empty_core_stream_attachments() -> CoreStreamAttachmentAdopter {
 fn send_core_watch_value_with_attachments<T: Serialize>(
     sender: &tokio::sync::mpsc::UnboundedSender<CoreEvent>,
     previous_value: &StdMutex<Option<CoreValue>>,
-    request_id: &operit_link::CoreRequestId,
+    request_id: &animabot_link::CoreRequestId,
     target_route: String,
     property_name: &str,
     attachment_adopter: &CoreStreamAttachmentAdopter,
     value: T,
 ) {
-    let (encoded_value, attachments) = operit_link::withCoreStreamCaptureSync(|| {
+    let (encoded_value, attachments) = animabot_link::withCoreStreamCaptureSync(|| {
         to_core_value(value).expect("Core watch value must serialize")
     });
     attachment_adopter(attachments);
@@ -481,7 +481,7 @@ where
     let mut previous = None;
     let subscription_state_flow = state_flow.clone();
     let subscription_id = state_flow.subscribe(move |value| {
-        let ((kind, value), attachments) = operit_link::withCoreStreamCaptureSync(|| {
+        let ((kind, value), attachments) = animabot_link::withCoreStreamCaptureSync(|| {
             CoreValue::watchEvent(&mut previous, value).expect("Core watch value must serialize")
         });
         attachment_adopter(attachments);
@@ -584,7 +584,7 @@ where
     }
     let initial_value = first.value.clone();
     let initial = decoder(initial_value.clone())?;
-    let state_flow = operit_store::PreferencesDataStore::mutableStateFlow(initial).asStateFlow();
+    let state_flow = animabot_store::PreferencesDataStore::mutableStateFlow(initial).asStateFlow();
     let cancellation = FlowCancellation::new();
     let (cancel, mut cancelled) = oneshot::channel();
     let cancel = StdMutex::new(Some(cancel));
@@ -663,7 +663,7 @@ fn adopt_routed_watch_value<T: Serialize>(
     value: T,
     adopter: &CoreStreamAttachmentAdopter,
 ) -> Result<(), CoreLinkError> {
-    let (encoded, attachments) = operit_link::withCoreStreamCaptureSync(|| to_core_value(value));
+    let (encoded, attachments) = animabot_link::withCoreStreamCaptureSync(|| to_core_value(value));
     encoded?;
     adopter(attachments);
     Ok(())
@@ -683,7 +683,7 @@ where
         runtime.clone(), request.propertyName.clone(), request.args.clone(),
     );
     let routed_request = CoreWatchRequest {
-        target: operit_link::CORE_INTERNAL_TARGET.to_string(),
+        target: animabot_link::CORE_INTERNAL_TARGET.to_string(),
         ..request.clone()
     };
     let mut upstream = runtime.watch(routed_request).await?;
@@ -878,7 +878,7 @@ where
                 descriptor,
             )
         });
-        operit_link::withCoreStreamSourceResolverSync(resolver, || {
+        animabot_link::withCoreStreamSourceResolverSync(resolver, || {
             from_core_response_value::<T>(value)
         })
     })
@@ -1080,7 +1080,7 @@ fn core_route_embedded_stream_source(
                                         }
                                     }
                                     Err(error) => {
-                                        operit_util::AppLogger::AppLogger::e(
+                                        animabot_util::AppLogger::AppLogger::e(
                                             "CoreRouteStream",
                                             &format!(
                                                 "embedded_stream_open_failed requestId={} streamId={} property={} code={} error={}",
@@ -1324,7 +1324,7 @@ where
             "core-rslinkrs-json-events",
             Box::new(move || {
                 Box::pin(async move {
-                    let profile = std::env::var_os("OPERIT_PROFILE_COMPOSE_STAGES").is_some();
+                    let profile = std::env::var_os("ANIMABOT_PROFILE_COMPOSE_STAGES").is_some();
                     let mut collector = |item| {
                         let started = profile.then(std::time::Instant::now);
                         let value = to_core_value(item).expect("stream item must serialize");
@@ -1370,7 +1370,7 @@ pub fn core_reverse_stream_channel<T>() -> (ReverseStreamSender<T>, ReverseStrea
 
 /// Generates one Core proxy request id using the host clock.
 pub fn generated_proxy_request_id() -> String {
-    let millis = operit_host_api::TimeUtils::currentTimeMillis();
+    let millis = animabot_host_api::TimeUtils::currentTimeMillis();
     format!("core-proxy-{millis}")
 }
 
@@ -1384,9 +1384,9 @@ mod tests {
         let (sender, mut input) = core_reverse_stream_channel::<Vec<u8>>();
         let (done, completion) = oneshot::channel();
         let mut session = CoreReverseStreamSession::newWithDecoder(sender, completion, |value| match value {
-            CoreValue::Bytes(bytes) => Ok(bytes.to_vec()), other => operit_link::fromCoreValue(other),
+            CoreValue::Bytes(bytes) => Ok(bytes.to_vec()), other => animabot_link::fromCoreValue(other),
         });
-        for value in [CoreValue::Bytes(vec![0, 255, 1].into()), operit_link::toCoreValue(vec![0u8,255,1]).unwrap()] {
+        for value in [CoreValue::Bytes(vec![0, 255, 1].into()), animabot_link::toCoreValue(vec![0u8,255,1]).unwrap()] {
             session.pushItem(value).await.unwrap();
             assert_eq!(input.recv().await.unwrap(), vec![0,255,1]);
         }
@@ -1415,7 +1415,7 @@ mod tests {
     fn watch_sender_optimizes_without_request_capabilities() {
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
         let previous = StdMutex::new(None);
-        let request_id = operit_link::CoreRequestId::new("automatic-delta");
+        let request_id = animabot_link::CoreRequestId::new("automatic-delta");
         let adopter = require_empty_core_stream_attachments();
         let first = BTreeMap::from([("stable", "x".repeat(2048)), ("changed", "before".into())]);
         let mut second = first.clone();
@@ -1431,11 +1431,11 @@ mod tests {
         assert_eq!(core_route_args([]), CoreValue::emptyMap());
     }
 
-    use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-    use operit_host_api::{
+    use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+    use animabot_host_api::{
         HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     };
-    use operit_link::{
+    use animabot_link::{
         CoreEventKind, CoreRequestId, CoreRouteRuntime, CoreStream, CORE_INTERNAL_TARGET,
         CORE_ROUTE_STREAM_SOURCE_ARGS_ARGUMENT, CORE_ROUTE_STREAM_SOURCE_METHOD_ARGUMENT,
         CORE_ROUTE_STREAM_SOURCE_MODE_ARGUMENT,
@@ -1515,7 +1515,7 @@ mod tests {
         }
 
         /// Completes one test runtime delay immediately.
-        fn waitForHostRuntimeDelay(&self, _delayMs: u64) -> operit_host_api::HostRuntimeTurnFuture {
+        fn waitForHostRuntimeDelay(&self, _delayMs: u64) -> animabot_host_api::HostRuntimeTurnFuture {
             Box::pin(async { Ok(()) })
         }
     }
@@ -1706,7 +1706,7 @@ mod tests {
             .descriptor
             .clone();
         let (_encodedValue, attachments) =
-            operit_link::withCoreStreamCaptureSync(|| to_core_value(value).unwrap());
+            animabot_link::withCoreStreamCaptureSync(|| to_core_value(value).unwrap());
         assert_eq!(attachments.len(), 1);
 
         let streamPool = Arc::new(CoreStreamPool::new());

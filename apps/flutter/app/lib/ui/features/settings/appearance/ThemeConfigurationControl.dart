@@ -4,17 +4,17 @@ import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart'
-    show OperitFontWeight, PreparedThemeVisual;
+import 'package:animabot_ui/animabot_ui.dart'
+    show AnimaBotFontWeight, PreparedThemeVisual;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
 import '../../../../data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../common/components/OperitDialog.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../common/components/AnimaBotDialog.dart';
 import '../../../main/navigation/ToolPkgCatalogChangeBus.dart';
-import '../../../theme/OperitThemeAssets.dart';
+import '../../../theme/AnimaBotThemeAssets.dart';
 import '../../../theme/ThemeTemplateService.dart';
 import 'ThemeCreationDialog.dart';
 import 'ThemeGalleryComponents.dart';
@@ -244,7 +244,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
                                     l10n.settingsAppearanceThemeLibrary,
                                     style: theme.textTheme.titleSmall?.copyWith(
                                       color: scheme.onSurfaceVariant,
-                                      fontWeight: OperitFontWeight.bold,
+                                      fontWeight: AnimaBotFontWeight.bold,
                                     ),
                                   ),
                                 ),
@@ -263,7 +263,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
                                     '${state.configs.length}',
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: scheme.onSurfaceVariant,
-                                      fontWeight: OperitFontWeight.medium,
+                                      fontWeight: AnimaBotFontWeight.medium,
                                     ),
                                   ),
                                 ),
@@ -412,7 +412,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
     final l10n = context.l10n;
     final accepted = await showDialog<bool>(
       context: context,
-      builder: (context) => OperitDialogScaffold(
+      builder: (context) => AnimaBotDialogScaffold(
         title: l10n.settingsAppearanceThemeDeleteTitle,
         expandContent: false,
         actions: [
@@ -581,7 +581,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
     final form = GlobalKey<FormState>();
     return showDialog<String>(
       context: context,
-      builder: (dialogContext) => OperitDialogScaffold(
+      builder: (dialogContext) => AnimaBotDialogScaffold(
         title: title,
         expandContent: false,
         actions: [

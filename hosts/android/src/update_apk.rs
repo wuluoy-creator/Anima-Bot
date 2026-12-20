@@ -1,11 +1,11 @@
 //! Reversible APK entry transforms using the Android Host's standard zlib encoder.
-use operit_host_api::{ApplicationUpdateTransform, FileSource, FileTarget, HttpDownloadControl};
+use animabot_host_api::{ApplicationUpdateTransform, FileSource, FileTarget, HttpDownloadControl};
 use serde::Deserialize;
 use std::fs::{File, OpenOptions};
 use std::io::{self, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::Path;
 
-const MAGIC: &[u8; 8] = b"O2APK1\0\0";
+const MAGIC: &[u8; 8] = b"ABAPK1\0\0";
 const BUFFER: usize = 1024 * 1024;
 const LIMIT: u64 = 16 * 1024 * 1024 * 1024;
 

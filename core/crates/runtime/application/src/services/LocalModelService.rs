@@ -4,32 +4,32 @@ use std::collections::BTreeMap;
 
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_host_api::{HttpDownloadControl, HttpHost, RuntimeStorageHost};
-use operit_local_models::LocalEngineCatalog::LocalEngineCatalog;
-use operit_local_models::LocalEngineDownload::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_host_api::{HttpDownloadControl, HttpHost, RuntimeStorageHost};
+use animabot_local_models::LocalEngineCatalog::LocalEngineCatalog;
+use animabot_local_models::LocalEngineDownload::{
     LocalEngineDownloadProgress, LocalEngineDownloadProgressCallback, LocalEngineInstallRequest,
     LocalEngineInstaller,
 };
-use operit_local_models::LocalEngineManifest::{
+use animabot_local_models::LocalEngineManifest::{
     LocalEngineArtifact, LocalEngineDelivery, LocalEngineManifest, LocalPlatformTarget,
 };
-use operit_local_models::LocalModelCatalog::LocalModelCatalog;
-use operit_local_models::LocalModelHub::{LocalModelHubClient, LocalModelHubRepoSummary};
-use operit_local_models::LocalModelDownload::{
+use animabot_local_models::LocalModelCatalog::LocalModelCatalog;
+use animabot_local_models::LocalModelHub::{LocalModelHubClient, LocalModelHubRepoSummary};
+use animabot_local_models::LocalModelDownload::{
     LocalModelDownloadProgress, LocalModelDownloadProgressCallback, LocalModelInstallRequest,
     LocalModelInstaller,
 };
-use operit_local_models::LocalModelManifest::{
+use animabot_local_models::LocalModelManifest::{
     LocalEngineKind, LocalModelManifest, LocalModelSourceKind,
 };
-use operit_local_models::LocalModelRegistry::{
+use animabot_local_models::LocalModelRegistry::{
     InstalledLocalEngine, InstalledLocalModel, LocalModelRegistrySnapshot,
 };
-use operit_local_models::LocalModelRegistryStore::LocalModelRegistryStore;
-use operit_local_models::LocalModelStorage::buildLocalEngineStoragePath;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_local_models::LocalModelRegistryStore::LocalModelRegistryStore;
+use animabot_local_models::LocalModelStorage::buildLocalEngineStoragePath;
+use animabot_util::stream::ReverseStream::ReverseStream;
 use serde::{Deserialize, Serialize};
 
 #[path = "LocalModelFileImport.rs"]
@@ -167,7 +167,7 @@ impl LocalModelService {
                     .cloned(),
                 None => None,
             };
-            let inferenceBindingKey = if installedModel.as_ref().is_some_and(|model| model.manifest.kind == operit_local_models::LocalModelManifest::LocalModelKind::Chat) {
+            let inferenceBindingKey = if installedModel.as_ref().is_some_and(|model| model.manifest.kind == animabot_local_models::LocalModelManifest::LocalModelKind::Chat) {
                 Some(super::LocalLlmService::ensureLocalLlmBinding(self.runtimeStorageHost.clone(), &manifest.registryKey())?)
             } else { None };
             statuses.push(LocalModelCatalogStatus {
@@ -183,8 +183,8 @@ impl LocalModelService {
         modelId: String,
         version: String,
         prompt: String,
-        settings: operit_model::ModelConfigData::LocalModelRuntimeSettings,
-    ) -> Result<operit_local_models::LocalInference::LocalChatResponse, String> {
+        settings: animabot_model::ModelConfigData::LocalModelRuntimeSettings,
+    ) -> Result<animabot_local_models::LocalInference::LocalChatResponse, String> {
         let modelBinding = format!("{modelId}@{version}");
         let key = super::LocalLlmService::ensureLocalLlmBinding(
             self.runtimeStorageHost.clone(),
@@ -332,7 +332,7 @@ impl LocalModelService {
             });
         if result.is_err() {
             if let Err(cleanup) = self.runtimeStorageHost.delete(&import.storagePath, true) {
-                operit_host_api::logHostError("LocalModelImport", &cleanup.to_string());
+                animabot_host_api::logHostError("LocalModelImport", &cleanup.to_string());
             }
         }
         result
@@ -588,7 +588,7 @@ impl LocalModelService {
             modelInstallProgressCallback(operationId, engineDownloadedBytes),
         );
         let modelResult = modelResult.map_err(errorString)?;
-        if modelResult.installedModel.manifest.kind == operit_local_models::LocalModelManifest::LocalModelKind::Chat {
+        if modelResult.installedModel.manifest.kind == animabot_local_models::LocalModelManifest::LocalModelKind::Chat {
             super::LocalLlmService::ensureLocalLlmBinding(self.runtimeStorageHost.clone(), &modelResult.installedModel.manifest.registryKey())?;
         }
         Ok(LocalModelBundleInstallResult {
@@ -629,7 +629,7 @@ impl LocalModelService {
         let operationId = installOperationId(&modelId, &version);
         removeTerminalInstallOperation(&operationId)?;
         let manifest = self.catalogModel(&modelId, &version)?;
-        if manifest.kind == operit_local_models::LocalModelManifest::LocalModelKind::Chat {
+        if manifest.kind == animabot_local_models::LocalModelManifest::LocalModelKind::Chat {
             self.context.localInferenceHost.as_ref().ok_or("LocalInferenceHost is not configured")?.unloadLocalChat().map_err(errorString)?;
         }
         let target = LocalPlatformTarget::current()?;

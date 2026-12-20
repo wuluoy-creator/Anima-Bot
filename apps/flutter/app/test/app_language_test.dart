@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/global_behavior/AppLanguageControl.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart' show operitColorScheme;
-import 'package:operit_ui/operit_ui.dart' show ThemeRenderRoot;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/global_behavior/AppLanguageControl.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart' show animabotColorScheme;
+import 'package:animabot_ui/animabot_ui.dart' show ThemeRenderRoot;
 
 /// Verifies language selection, root localization, and system language changes.
 void main() {
@@ -111,8 +111,8 @@ Widget _application(UserPreferencesManager preferences) {
     valueListenable: UserPreferencesManager.appLanguage,
     builder: (context, language, _) => ThemeRenderRoot(
       themePreferenceSnapshot: snapshot,
-      lightColorScheme: operitColorScheme(Brightness.light, snapshot),
-      darkColorScheme: operitColorScheme(Brightness.dark, snapshot),
+      lightColorScheme: animabotColorScheme(Brightness.light, snapshot),
+      darkColorScheme: animabotColorScheme(Brightness.dark, snapshot),
       fontFamily: 'Roboto',
       fontFamilyFallback: const <String>[],
       themeMode: ThemeMode.light,

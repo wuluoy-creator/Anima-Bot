@@ -105,7 +105,7 @@ abstract class PlatformWebViewController extends PlatformInterface {
   /// Applies the embedding application's color preference through its native host.
   Future<void> setPreferredColorScheme(Brightness brightness) {
     return const MethodChannel(
-      'operit/webview_theme',
+      'animabot/webview_theme',
     ).invokeMethod<void>('setPreferredColorScheme', brightness.name);
   }
 

@@ -29,7 +29,7 @@ CLI_MANIFEST = REPO_ROOT / "apps" / "cli" / "Cargo.toml"
 CLI_WORK_DIR = REPO_ROOT / "tools" / "release" / "work"
 CLI_RELEASE_ARCHES = ("x86_64", "aarch64")
 CLI_ARCH_CHOICES = ("host", "all", *CLI_RELEASE_ARCHES)
-CLI_BINARY_NAME = "operit2.exe"
+CLI_BINARY_NAME = "animabot.exe"
 CLI_RUST_TARGETS = {
     ("windows", "x86_64"): "x86_64-pc-windows-msvc",
     ("windows", "aarch64"): "aarch64-pc-windows-msvc",
@@ -89,10 +89,10 @@ def write_windows_cli_installer_files(package_dir: Path) -> None:
         r'''@echo off
 setlocal
 
-set "SOURCE=%~dp0operit2.exe"
+set "SOURCE=%~dp0animabot.exe"
 
 if not exist "%SOURCE%" (
-  echo operit2.exe not found next to install.bat 1>&2
+  echo animabot.exe not found next to install.bat 1>&2
   exit /b 1
 )
 
@@ -105,10 +105,10 @@ exit /b %ERRORLEVEL%
         r'''@echo off
 setlocal
 
-set "SOURCE=%~dp0operit2.exe"
+set "SOURCE=%~dp0animabot.exe"
 
 if not exist "%SOURCE%" (
-  echo operit2.exe not found next to uninstall.bat 1>&2
+  echo animabot.exe not found next to uninstall.bat 1>&2
   exit /b 1
 )
 
@@ -118,7 +118,7 @@ exit /b %ERRORLEVEL%
     )
     write_text_file(
         package_dir / "README.txt",
-        """Operit2 CLI for Windows
+        """Anima-Bot CLI for Windows
 
 Install:
   install.bat
@@ -127,8 +127,8 @@ Uninstall:
   uninstall.bat
 
 Command after install:
-  operit2
-  operit
+  animabot
+  animabot
 """,
     )
 
@@ -232,7 +232,7 @@ def package_cli_binary(target: CliBuildTarget, binary_source: Path) -> Path:
     write_windows_cli_installer_files(package_dir)
     prepare_windows_bash(package_dir, target.arch)
     prepare_windows_powershell(package_dir, target.arch)
-    copy_required_file(binary_source.with_name("operit_local_llm.dll"), package_dir / "operit_local_llm.dll")
+    copy_required_file(binary_source.with_name("animabot_local_llm.dll"), package_dir / "animabot_local_llm.dll")
     compress_zip(package_dir, package_path)
 
     print(f"CLI archive: {package_path}", flush=True)

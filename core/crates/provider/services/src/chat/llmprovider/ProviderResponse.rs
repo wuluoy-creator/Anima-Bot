@@ -1,20 +1,20 @@
 use std::collections::{BTreeMap, HashMap};
 
-use operit_model::AiResponseStream::{
+use animabot_model::AiResponseStream::{
     AiResponseEvent, AiResponseStream, ColdAiResponseStream, TerminalFailureState,
 };
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
-use operit_model::MessagePartCodec::AssistantMarkupStreamState;
-use operit_model::MessagePartData::{MessageProviderData, ToolArgumentValue, ToolCallArguments};
-use operit_util::stream::Stream::FnStream;
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_model::MessagePartCodec::AssistantMarkupStreamState;
+use animabot_model::MessagePartData::{MessageProviderData, ToolArgumentValue, ToolCallArguments};
+use animabot_util::stream::Stream::FnStream;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use super::AIService::AiServiceError;
 
 /// Identifies turns that start a new context for tool calls and results.
-pub(super) fn is_tool_history_boundary(kind: &operit_model::PromptTurn::PromptTurnKind) -> bool {
-    use operit_model::PromptTurn::PromptTurnKind;
+pub(super) fn is_tool_history_boundary(kind: &animabot_model::PromptTurn::PromptTurnKind) -> bool {
+    use animabot_model::PromptTurn::PromptTurnKind;
     matches!(
         kind,
         PromptTurnKind::USER | PromptTurnKind::SYSTEM | PromptTurnKind::SUMMARY | PromptTurnKind::SWITCH
@@ -23,9 +23,9 @@ pub(super) fn is_tool_history_boundary(kind: &operit_model::PromptTurn::PromptTu
 
 /// Rejects invalid semantic histories before vendor encoding can fabricate or misassociate tool results.
 pub fn validate_history(
-    history: &[operit_model::PromptTurn::PromptTurn],
+    history: &[animabot_model::PromptTurn::PromptTurn],
 ) -> Result<(), AiServiceError> {
-    use operit_model::PromptTurn::PromptTurnKind;
+    use animabot_model::PromptTurn::PromptTurnKind;
     let mut pending = std::collections::HashSet::new();
     let mut seen = std::collections::HashSet::new();
     for turn in history {
@@ -97,8 +97,8 @@ fn compact_tool_call_id(part: &mut MessagePart) {
 }
 
 /// Normalizes legacy IDs and excludes invalid tool relationships only in the provider copy.
-pub fn prepare_history(history: &mut [operit_model::PromptTurn::PromptTurn]) {
-    use operit_model::PromptTurn::PromptTurnKind;
+pub fn prepare_history(history: &mut [animabot_model::PromptTurn::PromptTurn]) {
+    use animabot_model::PromptTurn::PromptTurnKind;
     let mut calls = HashMap::<String, (usize, usize)>::new();
     let mut paired = std::collections::HashSet::<((usize, usize), (usize, usize), String)>::new();
     let mut invalid = std::collections::HashSet::new();
@@ -346,7 +346,7 @@ pub fn native_tool_calls(calls: &[Value]) -> Result<Vec<AiResponseEvent>, AiServ
 /// Normalizes only explicitly selected model-authored text protocols at the AIService boundary.
 pub fn normalize_text_protocol(
     mut source: Box<dyn AiResponseStream>,
-    tools: Vec<operit_model::ToolPrompt::ToolPrompt>,
+    tools: Vec<animabot_model::ToolPrompt::ToolPrompt>,
 ) -> Box<dyn AiResponseStream> {
     let failure = TerminalFailureState::new();
     let producer_failure = failure.clone();
@@ -411,12 +411,12 @@ struct TextProtocolDecoder {
     emitted: HashMap<usize, MessagePart>,
     textBytes: HashMap<usize, usize>,
     prefix: String,
-    tools: Vec<operit_model::ToolPrompt::ToolPrompt>,
+    tools: Vec<animabot_model::ToolPrompt::ToolPrompt>,
 }
 
 impl TextProtocolDecoder {
     /// Allocates an independent ID namespace for one model text segment.
-    fn new(tools: Vec<operit_model::ToolPrompt::ToolPrompt>) -> Self {
+    fn new(tools: Vec<animabot_model::ToolPrompt::ToolPrompt>) -> Self {
         Self {
             parser: AssistantMarkupStreamState::new(),
             emitted: HashMap::new(),
@@ -562,9 +562,9 @@ impl TextProtocolDecoder {
 
 /// Removes only provider reasoning records when the request explicitly disables thinking.
 pub fn history_for_thinking(
-    history: &[operit_model::PromptTurn::PromptTurn],
+    history: &[animabot_model::PromptTurn::PromptTurn],
     enabled: bool,
-) -> Vec<operit_model::PromptTurn::PromptTurn> {
+) -> Vec<animabot_model::PromptTurn::PromptTurn> {
     history
         .iter()
         .cloned()
@@ -584,7 +584,7 @@ pub fn history_for_thinking(
 pub(crate) fn response_parts(
     events: impl IntoIterator<Item = AiResponseEvent>,
 ) -> Vec<MessagePart> {
-    let mut state = operit_model::AiResponseStream::AiResponseState::default();
+    let mut state = animabot_model::AiResponseStream::AiResponseState::default();
     for event in events {
         state.apply(&event).unwrap();
     }

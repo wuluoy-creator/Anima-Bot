@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use operit_model::ContextWindowBreakdown::ContextWindowBreakdown;
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
+use animabot_model::ContextWindowBreakdown::ContextWindowBreakdown;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
 
 type WindowSnapshot = (i64, Option<ContextWindowBreakdown>);
 type WindowState = (i64, Option<WindowSnapshot>);

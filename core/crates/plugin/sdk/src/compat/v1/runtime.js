@@ -1,27 +1,27 @@
 /** Installs the v1 compatibility surface as an SDK-internal adapter. @param {Record<string, any>} runtime */
-function __operitInstallV1Runtime(runtime) {
-    var api = runtime.__operitToolPkgApi;
-    var canonical = runtime.__operitCanonicalTools;
+function __animabotInstallV1Runtime(runtime) {
+    var api = runtime.__animabotToolPkgApi;
+    var canonical = runtime.__animabotCanonicalTools;
     var originalToolCall = runtime.toolCall;
-    var internal = runtime.__operitV1InternalRuntime;
+    var internal = runtime.__animabotV1InternalRuntime;
     if (!internal) throw new Error('Internal V1 runtime implementation is unavailable');
-    var migratorOwner = 'com.operit.chathistory_migrator';
+    var migratorOwner = 'com.animabot.chathistory_migrator';
 
     /** Identifies the migrator's v1 page and tool invocations. */
     function isLegacyMigrator() {
         var version = api.currentVersion();
         return (version === '1.0.0' || version === '1.0.1') &&
-            runtime.__operitGetCallState(api.currentCallId()).params.__operit_ui_package_name === migratorOwner;
+            runtime.__animabotGetCallState(api.currentCallId()).params.__animabot_ui_package_name === migratorOwner;
     }
 
-    if (runtime.Java) __operitInstallV1MigratorChat(runtime.Java, isLegacyMigrator, originalToolCall,
+    if (runtime.Java) __animabotInstallV1MigratorChat(runtime.Java, isLegacyMigrator, originalToolCall,
         /** Retains the owning call until the native import has delivered its receipt. @param {string} path */
         function(path) {
-            return runtime.__operitInvokeHostAsync(runtime.__operitNativeImportV1MigratorArchive, [path]);
+            return runtime.__animabotInvokeHostAsync(runtime.__animabotNativeImportV1MigratorArchive, [path]);
         },
     );
-    if (runtime.OperitComposeDslRuntime) {
-        var createComposeContext = runtime.OperitComposeDslRuntime.createContext;
+    if (runtime.AnimaBotComposeDslRuntime) {
+        var createComposeContext = runtime.AnimaBotComposeDslRuntime.createContext;
         /**
          * Translates the migrator page's calls to the arguments its v1.20.2 tool metadata declares.
          * @param {...any} args
@@ -52,7 +52,7 @@ function __operitInstallV1Runtime(runtime) {
             .between('1.0.0', '2.0.0', composeToolCall)
             .build('ComposeContext.toolCall');
         /** Adds the historical UI bridge to the v1 context. @param {Record<string, any>} options */
-        runtime.OperitComposeDslRuntime.createContext = function(options) {
+        runtime.AnimaBotComposeDslRuntime.createContext = function(options) {
             var bundle = createComposeContext(options);
             Object.defineProperty(bundle.ctx, 'toolCall', {
                 /** Checks the active contract even when a page retains its context. */
@@ -64,7 +64,7 @@ function __operitInstallV1Runtime(runtime) {
             return bundle;
         };
     }
-    runtime.__operitV1CanonicalTools = canonical;
+    runtime.__animabotV1CanonicalTools = canonical;
     var routes = Object.freeze({
         'super_admin:terminal': 'terminal',
         'code_runner:run_javascript_node': 'run_javascript_node',
@@ -124,9 +124,9 @@ function __operitInstallV1Runtime(runtime) {
      * @returns {{source: string, destination: string, pattern: RegExp} | null}
      */
     function cacheAddress() {
-        var state = runtime.__operitGetCallState(runtime.__operitCurrentCallId);
+        var state = runtime.__animabotGetCallState(runtime.__animabotCurrentCallId);
         var params = state && state.params || {};
-        var owner = params.containerPackageName || params.__operit_ui_package_name || params.toolPkgId;
+        var owner = params.containerPackageName || params.__animabot_ui_package_name || params.toolPkgId;
         if (typeof owner !== 'string' || !/^[A-Za-z0-9._-]+$/.test(owner)) return null;
         // Same Java UTF-16 hash used by the existing ToolPkg resource cache.
         var hash = 0;
@@ -134,9 +134,9 @@ function __operitInstallV1Runtime(runtime) {
         var directory = owner + '-' + (hash >>> 0).toString(16);
         var escaped = owner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         return {
-            source: '/operitapp/data/cache/toolpkg/' + directory,
-            destination: '/tmp/operit-v1/toolpkg/' + directory,
-            pattern: new RegExp('/data/(?:user/0|data)/com\\.ai\\.assistance\\.operit/files/toolpkg_cache/' +
+            source: '/animabot/data/cache/toolpkg/' + directory,
+            destination: '/tmp/animabot-v1/toolpkg/' + directory,
+            pattern: new RegExp('/data/(?:user/0|data)/com\\.animabot/files/toolpkg_cache/' +
                 escaped + '-(?:\\*|[a-fA-F0-9]+)(?=/|$|[\\s\\x22\\x27;|&<>)])', 'g')
         };
     }
@@ -272,7 +272,7 @@ function __operitInstallV1Runtime(runtime) {
         }
         return originalToolCall.apply(runtime, args);
     }
-    runtime.__operitExpose('toolCall', api.method()
+    runtime.__animabotExpose('toolCall', api.method()
         .between('1.0.0', '2.0.0', legacyToolCall)
         .since('2.0.0', originalToolCall)
         .build('toolCall'));
@@ -290,8 +290,8 @@ function __operitInstallV1Runtime(runtime) {
         if (typeof command !== 'string' || !command.trim() || command.includes('\0')) {
             throw new TypeError('Tools.System.shell requires a nonblank command without NUL');
         }
-        var callState = runtime.__operitGetCallState(runtime.__operitCurrentCallId);
-        if (!callState || !callState.params || callState.params.__operit_package_state !== 'android') {
+        var callState = runtime.__animabotGetCallState(runtime.__animabotCurrentCallId);
+        if (!callState || !callState.params || callState.params.__animabot_package_state !== 'android') {
             throw new Error('Tools.System.shell requires Android');
         }
         // Each invocation owns its session, including concurrent callers and timeout cleanup.
@@ -449,7 +449,7 @@ function __operitInstallV1Runtime(runtime) {
             };
         })(method);
     }
-    var legacyFiles = __operitCreateV1Files(files);
+    var legacyFiles = __animabotCreateV1Files(files);
     for (var name of Object.keys(legacyFiles)) {
         /** Keeps v1 methods that the current API family retired on the legacy range only. */
         var methodBuilder = api.method()

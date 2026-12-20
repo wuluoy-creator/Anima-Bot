@@ -6,19 +6,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/LocalDirectoryPickerCopy.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/LocalDirectoryPickerCopy.dart';
 
 /// Exercises the real Material picker and channel adapter without a DocumentsUI activity.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('operit/runtime');
-  const documentChannel = MethodChannel('operit/folder_access');
+  const channel = MethodChannel('animabot/runtime');
+  const documentChannel = MethodChannel('animabot/folder_access');
   const captureKey = ValueKey('picker-preview');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  final originalPlatform = OperitFolderAccessPlatform.instance;
+  final originalPlatform = AnimaBotFolderAccessPlatform.instance;
   late _Folders folders;
   FolderMountSource? selected;
   var completed = false;
@@ -27,7 +27,7 @@ void main() {
     folders = _Folders();
     selected = null;
     completed = false;
-    OperitFolderAccessAndroid.registerWith();
+    AnimaBotFolderAccessAndroid.registerWith();
     messenger.setMockMethodCallHandler(channel, folders.handle);
     messenger.setMockMethodCallHandler(documentChannel, (call) async {
       throw StateError('Local selection must never launch the SAF picker');
@@ -35,7 +35,7 @@ void main() {
   });
 
   tearDown(() {
-    OperitFolderAccessPlatform.instance = originalPlatform;
+    AnimaBotFolderAccessPlatform.instance = originalPlatform;
     messenger.setMockMethodCallHandler(channel, null);
     messenger.setMockMethodCallHandler(documentChannel, null);
   });
@@ -77,7 +77,7 @@ void main() {
               body: Center(
                 child: FilledButton(
                   onPressed: () async {
-                    selected = await OperitFolderAccess.pickLocalDirectory();
+                    selected = await AnimaBotFolderAccess.pickLocalDirectory();
                     completed = true;
                   },
                   child: const Text('Open picker'),
@@ -112,13 +112,13 @@ void main() {
       await open(tester);
       await tester.tap(find.text('Documents'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Operit'));
+      await tester.tap(find.text('Anima-Bot'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('使用此文件夹'));
       await tester.pumpAndSettle();
       expect(completed, isTrue);
       expect(selected!.backend, 'native');
-      expect(selected!.root, '/storage/emulated/0/Documents/Operit');
+      expect(selected!.root, '/storage/emulated/0/Documents/Anima-Bot');
       expect(selected!.namespace, '/virtual/local/folders');
       expect(folders.calls.first.method, 'localDirectoryRoots');
       expect(
@@ -261,7 +261,7 @@ void main() {
       folders.failListing = false;
       await tester.tap(find.text('重试'));
       await tester.pumpAndSettle();
-      expect(find.text('Operit'), findsOneWidget);
+      expect(find.text('Anima-Bot'), findsOneWidget);
       expect(folders.calls.last.arguments, {
         'path': '/storage/emulated/0/Documents',
       });
@@ -415,11 +415,11 @@ class _Folders {
     '/storage/emulated/0/Documents': [
       'Books',
       'Notes',
-      'Operit',
+      'Anima-Bot',
       'Projects',
       '工作文档',
     ],
-    '/storage/emulated/0/Documents/Operit': ['Backups'],
+    '/storage/emulated/0/Documents/Anima-Bot': ['Backups'],
     '/storage/ABCD-1234': [],
   };
 

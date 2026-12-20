@@ -1,4 +1,4 @@
-//! Source character and memory formats projected by the Operit1 snapshot importer.
+//! Source character and memory formats projected by the legacy v1 snapshot importer.
 //! This module contains source records and readers, with no business repositories or writers.
 use serde::{Deserialize, Serialize};
 
@@ -183,7 +183,7 @@ impl MemoryAutoSaveCandidate {
     pub const SOURCE_TYPE_SELECTED_USER_MESSAGE: &'static str = "selected_user_message";
 }
 
-/// Kotlin memory-space settings, addressed by Operit2's character/shared owner key.
+/// Kotlin memory-space settings, addressed by Anima-Bot's character/shared owner key.
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct MemorySettings {

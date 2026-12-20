@@ -14,15 +14,15 @@
 
 use std::sync::Arc;
 
-use operit_model::ModelCatalog::ModelCatalog;
-use operit_model::ModelConfigData::{
+use animabot_model::ModelCatalog::ModelCatalog;
+use animabot_model::ModelConfigData::{
     AnthropicPromptCachePolicy, ApiProviderType, AvailableProviderModel,
     AvailableProviderModelSource, ModelBuiltinTool, ModelCapabilities, ModelCapabilityOverrides,
     ModelCatalogEntry, ModelConfigDefaults, ModelContextSpec, ModelListedSpec, ModelPricing,
     ModelProfile, ModelRequestOverrides, ModelRequestSpec, ProviderProfile,
 };
-use operit_model::ModelThinking::{ModelThinkingSpec, ThinkingSpecSource};
-use operit_model::ModelsDevCatalog::{contextSpec, ModelsDevCatalog};
+use animabot_model::ModelThinking::{ModelThinkingSpec, ThinkingSpecSource};
+use animabot_model::ModelsDevCatalog::{contextSpec, ModelsDevCatalog};
 
 use super::ModelConfigManager::ModelConfigError;
 use crate::services::ModelCatalogService;

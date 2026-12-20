@@ -5,21 +5,21 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/bridge/PlatformCoreProxy.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/core/runtime/RuntimeFileBytes.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/bridge/PlatformCoreProxy.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/runtime/RuntimeFileBytes.dart';
 import 'package:webview_all/webview_all.dart';
 
-import 'package:operit2/ui/features/chat/components/workspace/browser/WorkspaceBrowserStores.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/WorkspaceBrowserUrlUtils.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadStore.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/permissions/WorkspaceBrowserPermissionStore.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/tabs/WorkspaceBrowserTabModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewServer.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/WorkspaceBrowserStores.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/WorkspaceBrowserUrlUtils.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadStore.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/permissions/WorkspaceBrowserPermissionStore.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/tabs/WorkspaceBrowserTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewServer.dart';
 
 import 'RuntimeBrowserAutomationController.dart';
 import 'RuntimeBrowserSurfaceStream.dart';
@@ -800,7 +800,7 @@ class RuntimeBrowserOwner extends ChangeNotifier {
       );
       _pageDownloads[tab.id] = downloads;
       await tab.controller.addJavaScriptChannel(
-        'OperitBrowserDownloads',
+        'AnimaBotBrowserDownloads',
         onMessageReceived: (message) {
           unawaited(downloads.handle(message.message));
         },
@@ -816,26 +816,26 @@ class RuntimeBrowserOwner extends ChangeNotifier {
           stores.userscripts.addLog('console', message.message);
         })
         ..addJavaScriptChannel(
-          'OperitUserscriptStorage',
+          'AnimaBotUserscriptStorage',
           onMessageReceived: (message) {
             stores.userscripts.handleStorageMessage(message.message);
           },
         )
         ..addJavaScriptChannel(
-          'OperitUserscriptRuntime',
+          'AnimaBotUserscriptRuntime',
           onMessageReceived: (message) {
             stores.userscripts.handleRuntimeMessage(message.message);
             notifyListeners();
           },
         )
         ..addJavaScriptChannel(
-          'OperitBrowserPopup',
+          'AnimaBotBrowserPopup',
           onMessageReceived: (message) {
             unawaited(_handlePopupMessage(tab.id, message.message));
           },
         )
         ..addJavaScriptChannel(
-          'OperitBrowserNetwork',
+          'AnimaBotBrowserNetwork',
           onMessageReceived: (message) {
             _automation[tab.id]?.addNetworkRequest(message.message);
           },
@@ -888,7 +888,7 @@ class RuntimeBrowserOwner extends ChangeNotifier {
               (Uri.parse(logicalUrl).scheme == 'blob' ||
                   Uri.parse(logicalUrl).scheme == 'data')) {
             await tab.controller.runJavaScript(
-              'globalThis.__operitPageDownloads.start(${jsonEncode(logicalUrl)});',
+              'globalThis.__animabotPageDownloads.start(${jsonEncode(logicalUrl)});',
             );
             return NavigationDecision.prevent;
           }
@@ -1124,12 +1124,12 @@ class RuntimeBrowserOwner extends ChangeNotifier {
     }
     return tab.controller.runJavaScript(r'''
 (function() {
-  if (window.__operitBrowserChromeHooksInstalled) return;
-  window.__operitBrowserChromeHooksInstalled = true;
+  if (window.__animabotBrowserChromeHooksInstalled) return;
+  window.__animabotBrowserChromeHooksInstalled = true;
   const originalOpen = window.open;
   window.open = function(url, target, features) {
-    if (url && window.OperitBrowserPopup && window.OperitBrowserPopup.postMessage) {
-      window.OperitBrowserPopup.postMessage(JSON.stringify({
+    if (url && window.AnimaBotBrowserPopup && window.AnimaBotBrowserPopup.postMessage) {
+      window.AnimaBotBrowserPopup.postMessage(JSON.stringify({
         action: 'open',
         url: String(url)
       }));
@@ -1139,15 +1139,15 @@ class RuntimeBrowserOwner extends ChangeNotifier {
   };
   const originalClose = window.close;
   window.close = function() {
-    if (window.OperitBrowserPopup && window.OperitBrowserPopup.postMessage) {
-      window.OperitBrowserPopup.postMessage(JSON.stringify({ action: 'close' }));
+    if (window.AnimaBotBrowserPopup && window.AnimaBotBrowserPopup.postMessage) {
+      window.AnimaBotBrowserPopup.postMessage(JSON.stringify({ action: 'close' }));
       return;
     }
     originalClose.call(window);
   };
   function reportNetwork(entry) {
-    if (window.OperitBrowserNetwork && window.OperitBrowserNetwork.postMessage) {
-      window.OperitBrowserNetwork.postMessage(JSON.stringify(entry));
+    if (window.AnimaBotBrowserNetwork && window.AnimaBotBrowserNetwork.postMessage) {
+      window.AnimaBotBrowserNetwork.postMessage(JSON.stringify(entry));
     }
   }
   const originalFetch = window.fetch;

@@ -1,13 +1,13 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
 
 import '../../../../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'

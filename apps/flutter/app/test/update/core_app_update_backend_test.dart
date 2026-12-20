@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/update/AppUpdateModels.dart';
-import 'package:operit2/core/update/CoreAppUpdateBackend.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/update/AppUpdateModels.dart';
+import 'package:animabot/core/update/CoreAppUpdateBackend.dart';
 
 import '../support/native_sidebar_bridge.dart';
 
@@ -34,7 +34,7 @@ class UpdateBridge extends NativeSidebarBridge {
       case 'applicationUpdateDownloadUrl':
         expect(request.args, {'version': '1.1.0', 'source': 'direct'});
         value =
-            'https://github.com/wuluoy-creator/Anima-Bot/releases/download/v1.1.0/operit.apk';
+            'https://github.com/wuluoy-creator/Anima-Bot/releases/download/v1.1.0/animabot.apk';
       case 'checkApplicationUpdate':
         value = {
           'fullAvailable': true,
@@ -72,7 +72,7 @@ class UpdateBridge extends NativeSidebarBridge {
         if (baseError != null) throw baseError!;
         expect(request.args, {
           'version': '1.1.0',
-          'sourcePath': '/operitapp/data/temp/selection/original.zip',
+          'sourcePath': '/animabot/data/temp/selection/original.zip',
         });
         value = {
           'mode': 'incremental',
@@ -126,7 +126,7 @@ void main() {
   test(
     'update restart waits for gateway shutdown before closing the frontend',
     () async {
-      const channel = MethodChannel('operit/runtime');
+      const channel = MethodChannel('animabot/runtime');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       final stopped = Completer<String>();
@@ -156,7 +156,7 @@ void main() {
   );
 
   test('failed gateway shutdown keeps the update frontend open', () async {
-    const channel = MethodChannel('operit/runtime');
+    const channel = MethodChannel('animabot/runtime');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final methods = <String>[];
@@ -197,7 +197,7 @@ void main() {
       await backend.selectSource('direct');
       expect(
         (await backend.fullDownloadUrl(release, 'direct')).path,
-        endsWith('/operit.apk'),
+        endsWith('/animabot.apk'),
       );
       unawaited(bridge.progress.close());
       await bridge.progress.stream.drain<void>();
@@ -288,7 +288,7 @@ void main() {
       expect((await backend.chooseFull(release)).mode, AppUpdateMode.full);
       final supplied = await backend.supplyBase(
         release,
-        '/operitapp/data/temp/selection/original.zip',
+        '/animabot/data/temp/selection/original.zip',
       );
       expect(supplied.mode, AppUpdateMode.incremental);
       expect(supplied.fullAvailable, isFalse);

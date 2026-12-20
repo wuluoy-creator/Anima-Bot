@@ -1,19 +1,19 @@
 use std::sync::Arc;
 
-use operit_host_api::{AudioPlaybackHost, HostError, MusicPlaybackRequest};
+use animabot_host_api::{AudioPlaybackHost, HostError, MusicPlaybackRequest};
 
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, FromHostResult, MusicPlaybackResultData, ToolResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolAccessSpec, ToolBoundary, ToolEffect, AsyncToolExecutor, ToolInvocationContext, ToolInvocationFuture, ToolValidationResult,
 };
 
 #[derive(Clone)]
 pub struct StandardMusicTools {
-    filesystem: operit_vfs::VisualFileSystem::VisualFileSystem,
-    storage: Arc<dyn operit_host_api::RuntimeStorageHost>,
+    filesystem: animabot_vfs::VisualFileSystem::VisualFileSystem,
+    storage: Arc<dyn animabot_host_api::RuntimeStorageHost>,
     audioPlaybackHost: Option<Arc<dyn AudioPlaybackHost>>,
 }
 
@@ -38,8 +38,8 @@ impl StandardMusicTools {
     /// Binds local audio resources to the owning virtual filesystem.
     pub fn new(
         audioPlaybackHost: Option<Arc<dyn AudioPlaybackHost>>,
-        filesystem: operit_vfs::VisualFileSystem::VisualFileSystem,
-        storage: Arc<dyn operit_host_api::RuntimeStorageHost>,
+        filesystem: animabot_vfs::VisualFileSystem::VisualFileSystem,
+        storage: Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             audioPlaybackHost,

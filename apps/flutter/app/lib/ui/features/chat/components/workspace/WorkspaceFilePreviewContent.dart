@@ -8,7 +8,7 @@ import '../../../../common/components/RetainedPage.dart';
 import '../../../packages/screens/ComposeDslImageSource.dart';
 import '../../../../common/markdown/StreamMarkdownRenderer.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'file_preview/WorkspaceDocumentPreviewWidgets.dart';
 import 'file_preview/WorkspaceFilePreviewActionBar.dart';
 import 'file_preview/WorkspaceImagePreview.dart';

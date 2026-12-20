@@ -30,44 +30,44 @@ function transport() {
   const pending = [];
   let retained = 0;
   const context = vm.createContext({
-    __operitCurrentCallId: 'caller',
+    __animabotCurrentCallId: 'caller',
     /** Returns the caller execution parameters. */
-    __operitGetCallState() { return { params: { __operit_toolpkg_api_version: '2.0.0' } }; },
+    __animabotGetCallState() { return { params: { __animabot_toolpkg_api_version: '2.0.0' } }; },
     /** Installs the API namespace. */
-    __operitExpose(name, value) { context[name] = value; },
+    __animabotExpose(name, value) { context[name] = value; },
     /** Retains the owner while the native request is pending. */
-    __operitRetainCallReference() { retained++; },
+    __animabotRetainCallReference() { retained++; },
     /** Releases the matching owner reference. */
-    __operitReleaseCallReference() { retained--; },
+    __animabotReleaseCallReference() { retained--; },
     /** Restores the owner before delivering an asynchronous completion. */
-    __operitActivateCall(id) { context.__operitCurrentCallId = id; },
+    __animabotActivateCall(id) { context.__animabotCurrentCallId = id; },
     /** Captures the native ABI, which contains no caller identity argument. */
-    __operitNativeCallDependency(...args) {
+    __animabotNativeCallDependency(...args) {
       calls.push(args);
       return new Promise((resolve, reject) => pending.push({ resolve, reject }));
     },
   });
   vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgApiRuntimeScript.rs'), context);
   vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgRegistrationBridge.rs')
-    .replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
+    .replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
   return { context, calls, pending, retained: () => retained };
 }
 
 /** Keeps local directory lookup independent of shared config and rejects failed or malformed Host results. */
 test('local data directory resolves through the current owner without changing shared config',()=>{
   const {context}=transport();
-  context.__operitGetCallState=()=>({params:{toolPkgId:'space_plugin',__operit_toolpkg_api_version:'2.0.0'}});
+  context.__animabotGetCallState=()=>({params:{toolPkgId:'space_plugin',__animabot_toolpkg_api_version:'2.0.0'}});
   const owners=[];
-  context.__operitNativeGetScopedPluginConfigDir=(owner,target)=>`/operitapp/data/extensions/space/plugins/configs/${target}`;
-  context.__operitNativeGetPluginLocalDataDir=owner=>{owners.push(owner);return `/operitapp/data/plugin_data/device/${owner}`;};
-  context.__operitNativeGetPluginSpaceDataDir=owner=>`/operitapp/data/plugin_data/space/${owner}`;
-  assert.equal(context.ToolPkg.getConfigDir(),'/operitapp/data/extensions/space/plugins/configs/space_plugin');
-  assert.equal(context.ToolPkg.getLocalDataDir(),'/operitapp/data/plugin_data/device/space_plugin');
+  context.__animabotNativeGetScopedPluginConfigDir=(owner,target)=>`/animabot/data/extensions/space/plugins/configs/${target}`;
+  context.__animabotNativeGetPluginLocalDataDir=owner=>{owners.push(owner);return `/animabot/data/plugin_data/device/${owner}`;};
+  context.__animabotNativeGetPluginSpaceDataDir=owner=>`/animabot/data/plugin_data/space/${owner}`;
+  assert.equal(context.ToolPkg.getConfigDir(),'/animabot/data/extensions/space/plugins/configs/space_plugin');
+  assert.equal(context.ToolPkg.getLocalDataDir(),'/animabot/data/plugin_data/device/space_plugin');
   assert.deepEqual(owners,['space_plugin']);
-  assert.equal(context.ToolPkg.getSpaceDataDir(),'/operitapp/data/plugin_data/space/space_plugin');
-  context.__operitNativeGetPluginLocalDataDir=()=>{throw new Error('fixture local directory failure');};
+  assert.equal(context.ToolPkg.getSpaceDataDir(),'/animabot/data/plugin_data/space/space_plugin');
+  context.__animabotNativeGetPluginLocalDataDir=()=>{throw new Error('fixture local directory failure');};
   assert.throws(()=>context.ToolPkg.getLocalDataDir(),/fixture local directory failure/);
-  context.__operitNativeGetPluginLocalDataDir=()=>'';
+  context.__animabotNativeGetPluginLocalDataDir=()=>'';
   assert.throws(()=>context.ToolPkg.getLocalDataDir(),/absolute VFS path/);
 });
 
@@ -78,10 +78,10 @@ test('registerApi captures public names independently from implementation names'
     /** Implements the public operation in the fixture package. */
     async function actualRun(event) { return event.payload; }
     /** Exposes the module's durable function identity. */
-    __operitGetActiveModuleExports = function() { return { actualRun: actualRun }; };
+    __animabotGetActiveModuleExports = function() { return { actualRun: actualRun }; };
     ToolPkg.registerApi({ name: 'run', function: actualRun });
   `, context);
-  assert.deepEqual(JSON.parse(context.__operitToolPkgRegistrationCapture.publicApis[0]), { id: 'run', function: 'actualRun' });
+  assert.deepEqual(JSON.parse(context.__animabotToolPkgRegistrationCapture.publicApis[0]), { id: 'run', function: 'actualRun' });
   assert.throws(() => vm.runInContext("ToolPkg.registerApi({name: 'bad', function: 'privateName'})", context), /function reference/);
   assert.throws(() => vm.runInContext("ToolPkg.registerApi({name: '', function: actualRun})", context), /name/);
 });
@@ -98,7 +98,7 @@ test('dependency call preserves application results and releases the owning call
   assert.deepEqual(plain(await result), { success: false, application: 'value' });
   await Promise.resolve();
   assert.equal(retained(), 0);
-  assert.equal(Object.keys(context).some(key => key.startsWith('__operit_dependency_')), false);
+  assert.equal(Object.keys(context).some(key => key.startsWith('__animabot_dependency_')), false);
 });
 
 /** Checks registration, remote failures, and submission errors never execute another route. */
@@ -109,11 +109,11 @@ test('dependency call rejects forbidden phases and failures without retry', asyn
   await assert.rejects(failed, /Public API not found/);
   await Promise.resolve();
   assert.equal(retained(), 0);
-  context.__operitNativeCallDependency = () => { throw new Error('transport stopped'); };
+  context.__animabotNativeCallDependency = () => { throw new Error('transport stopped'); };
   await assert.rejects(context.ToolPkg.callDependency('provider', 'run', {}), /transport stopped/);
   await Promise.resolve();
   assert.equal(retained(), 0);
-  context.__operitGetCallState = () => ({ params: { __operit_registration_mode: true } });
+  context.__animabotGetCallState = () => ({ params: { __animabot_registration_mode: true } });
   await assert.rejects(context.ToolPkg.callDependency('provider', 'run', {}), /registration/);
   assert.equal(calls.length, 1);
 });
@@ -140,7 +140,7 @@ function workflowRuntime() {
       registerApi(definition) { publicMethods.set(definition.name, definition.function); },
       /** Executes only an explicitly published public operation. */
       async callDependency(packageName, method, payload) {
-        assert.equal(packageName, 'com.operit.workflow');
+        assert.equal(packageName, 'com.animabot.workflow');
         assert.ok(publicMethods.has(method));
         return publicMethods.get(method)({ callerPackage: 'consumer', payload: plain(payload) });
       },
@@ -169,7 +169,7 @@ function workflowRuntime() {
   }
   const client = load('api').workflow;
   vm.runInContext(source('core/crates/plugin/sdk/src/compat/v1/workflow.js'), context);
-  const legacy = context.__operitCreateV1Workflow((name, payload) => context.ToolPkg.callDependency('com.operit.workflow', name, payload));
+  const legacy = context.__animabotCreateV1Workflow((name, payload) => context.ToolPkg.callDependency('com.animabot.workflow', name, payload));
   return { context, client, legacy, service: load('service') };
 }
 

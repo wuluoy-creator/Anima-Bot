@@ -1,19 +1,19 @@
 use std::io::{Seek, Write};
 use std::sync::Arc;
 
-use operit_data_rescue::secrets::{PortableSecrets, SYSTEM_SECRETS};
-use operit_data_rescue::{archive, secrets, RescueFile, RescueManifest};
+use animabot_data_rescue::secrets::{PortableSecrets, SYSTEM_SECRETS};
+use animabot_data_rescue::{archive, secrets, RescueFile, RescueManifest};
 
-use operit_host_api::{HostSecretStore, RuntimeStorageHost, RuntimeStorageWriteHost};
-use operit_util::RuntimeStorageLayout;
+use animabot_host_api::{HostSecretStore, RuntimeStorageHost, RuntimeStorageWriteHost};
+use animabot_util::RuntimeStorageLayout;
 use serde::{Deserialize, Serialize};
 use zip::ZipArchive;
 
 use crate::data::archive::ArchiveSource::{ArchiveSource, ArchiveSourceReader};
 
-const SNAPSHOT_LAYOUT: &str = "operit.runtime.v1";
+const SNAPSHOT_LAYOUT: &str = "animabot.runtime.v1";
 const LIVE_ONLY_PATHS: [&str; 6] = [
-    RuntimeStorageLayout::OPERIT1_STAGING.path,
+    RuntimeStorageLayout::LEGACY_V1_STAGING.path,
     RuntimeStorageLayout::FILE_CACHE_LIMIT.path,
     "runtime/logs",
     "runtime/sync.rollback",
@@ -66,7 +66,7 @@ impl RawSnapshotBackupManager {
         archive::write_archive_with_skips(
             output,
             SNAPSHOT_LAYOUT,
-            |_| Ok(serde_json::json!({"createdAt": operit_host_api::TimeUtils::currentTimeMillis(), "skippedFiles": skipped})),
+            |_| Ok(serde_json::json!({"createdAt": animabot_host_api::TimeUtils::currentTimeMillis(), "skippedFiles": skipped})),
             files,
             |path, offset, length| {
                 if path == SYSTEM_SECRETS {
@@ -79,8 +79,8 @@ impl RawSnapshotBackupManager {
                 self.storageHost
                     .readBytesRange(path, offset, length)
                     .map_err(|error| {
-                        if operit_host_api::FileScan::isSkippable(&error) {
-                            operit_util::AppLogger::AppLogger::w("RawSnapshotBackupManager",
+                        if animabot_host_api::FileScan::isSkippable(&error) {
+                            animabot_util::AppLogger::AppLogger::w("RawSnapshotBackupManager",
                                 &format!("Skipping inaccessible snapshot file {path}: {error}"));
                             archive::ArchiveReadError::Skip(error.to_string())
                         } else { archive::ArchiveReadError::Fatal(error.to_string()) }
@@ -188,8 +188,8 @@ impl RawSnapshotBackupManager {
     #[allow(non_snake_case)]
     fn collectFileEntries(&self, prefix: &str, skipped: &mut Vec<serde_json::Value>) -> Result<Vec<RescueFile>, String> {
         let mut files = Vec::new();
-        let Some(entries) = operit_host_api::FileScan::read(self.storageHost.list(prefix), |error| {
-            operit_util::AppLogger::AppLogger::w("RawSnapshotBackupManager",
+        let Some(entries) = animabot_host_api::FileScan::read(self.storageHost.list(prefix), |error| {
+            animabot_util::AppLogger::AppLogger::w("RawSnapshotBackupManager",
                 &format!("Skipping inaccessible snapshot directory {prefix}: {error}"));
             skipped.push(serde_json::json!({"path": prefix, "reason": error.to_string()}));
         }).map_err(|error| error.to_string())? else { return Ok(files); };
@@ -232,12 +232,12 @@ impl RawSnapshotBackupManager {
 mod tests {
     use super::*;
     use base64::Engine;
-    use operit_host_native_storage::{NativeFileSecretStore, NativeRuntimeStorageHost};
-    use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
-    use operit_store::PreferencesEncryption::PreferencesEncryption;
-    use operit_store::SyncOperationStore::{SyncClock, SyncOperationStore};
-    use operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore;
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_host_native_storage::{NativeFileSecretStore, NativeRuntimeStorageHost};
+    use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+    use animabot_store::PreferencesEncryption::PreferencesEncryption;
+    use animabot_store::SyncOperationStore::{SyncClock, SyncOperationStore};
+    use animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     use serde_json::json;
     use std::io::{Cursor, Read, SeekFrom};
     use zip::{write::SimpleFileOptions, ZipWriter};
@@ -266,7 +266,7 @@ mod tests {
         /// Creates isolated source or newly installed destination storage.
         fn new() -> Self {
             let root =
-                std::env::temp_dir().join(format!("operit-snapshot-test-{}", uuid::Uuid::new_v4()));
+                std::env::temp_dir().join(format!("animabot-snapshot-test-{}", uuid::Uuid::new_v4()));
             std::fs::create_dir_all(&root).unwrap();
             let root = std::fs::canonicalize(root).unwrap();
             Self {
@@ -323,14 +323,14 @@ mod tests {
                 .file_name()
                 .unwrap()
                 .to_string_lossy()
-                .starts_with("operit-snapshot-test-"));
+                .starts_with("animabot-snapshot-test-"));
             std::fs::remove_dir_all(&self.root).unwrap();
         }
     }
 
     /// Builds a registered preferences key with deterministic fixture material.
     fn key() -> Vec<u8> {
-        serde_json::to_vec(&json!({"format":"operit.preferences.encryption.key","version":1,"algorithm":"XChaCha20Poly1305","keyId":"snapshot-test-key","key":base64::engine::general_purpose::STANDARD_NO_PAD.encode([9u8;32])})).unwrap()
+        serde_json::to_vec(&json!({"format":"animabot.preferences.encryption.key","version":1,"algorithm":"XChaCha20Poly1305","keyId":"snapshot-test-key","key":base64::engine::general_purpose::STANDARD_NO_PAD.encode([9u8;32])})).unwrap()
     }
 
     #[test]
@@ -338,10 +338,10 @@ mod tests {
         for includeSync in [false, true] {
             let source = Fixture::new();
             let output = "runtime/data/chat_outputs/chat";
-            let policy = format!("{output}/.operit/sync.json");
+            let policy = format!("{output}/.animabot/sync.json");
             let database =
                 format!("{output}/identities/old/runtime/plugin_data/space/demo/example.sqlite");
-            let marker = format!("{database}.operit-storage.json");
+            let marker = format!("{database}.animabot-storage.json");
             let markerBytes = br#"{"path":"runtime/plugin_data/space/demo/example.sqlite","owner":"demo","kind":"sqlite","sync":true}"#;
             source.host.writeBytes(&database, b"copied file").unwrap();
             source.host.writeBytes(&marker, markerBytes).unwrap();
@@ -508,11 +508,11 @@ mod tests {
         }
 
         let source = Fixture::new();
-        let log = "runtime/logs/operit.log";
+        let log = "runtime/logs/animabot.log";
         source.host.writeBytes(log, b"before").unwrap();
         source
             .host
-            .writeBytes("runtime/logs/operit.log.manual-test.bak", b"old log")
+            .writeBytes("runtime/logs/animabot.log.manual-test.bak", b"old log")
             .unwrap();
         source
             .host
@@ -523,17 +523,17 @@ mod tests {
             .writeBytes("runtime/logs-extra/keep", b"user data")
             .unwrap();
         let versions = "runtime/sync/entity_versions.jsonl";
-        let database = "runtime/data/database/operit2.sqlite";
+        let database = "runtime/data/database/animabot.sqlite";
         let preferences = RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH;
         let staging = "runtime/temp/clean_on_exit/raw_snapshot_export";
         let downloaded = "runtime/temp/clean_on_exit/workspace_downloads/device/release.apk";
         source.host.writeBytes(downloaded, b"cached file").unwrap();
         source.host.writeBytes(RuntimeStorageLayout::FILE_CACHE_LIMIT.path, b"512").unwrap();
-        source.host.writeBytes(RuntimeStorageLayout::OPERIT1_SNAPSHOT_SQLITE_INSPECTION_PATH, b"staging").unwrap();
+        source.host.writeBytes(RuntimeStorageLayout::LEGACY_V1_SNAPSHOT_SQLITE_INSPECTION_PATH, b"staging").unwrap();
         for (path, bytes) in [
             (versions, b"original versions".as_slice()),
             (database, b"before".as_slice()),
-            ("runtime/data/database/operit2.sqlite-wal", b"live WAL".as_slice()),
+            ("runtime/data/database/animabot.sqlite-wal", b"live WAL".as_slice()),
             (preferences, b"opaque, non-JSON preferences".as_slice()),
             ("runtime/sync/transactions.sqlite", b"opaque sync database".as_slice()),
             ("runtime/sync/transactions.sqlite-shm", b"excluded sidecar".as_slice()),
@@ -559,7 +559,7 @@ mod tests {
             .restoreSnapshotSource(archive)
             .unwrap();
         for path in ["runtime/logs", "runtime/sync.rollback", staging, "runtime/sync/transactions.sqlite-shm",
-            downloaded, RuntimeStorageLayout::FILE_CACHE_LIMIT.path, RuntimeStorageLayout::OPERIT1_STAGING.path] {
+            downloaded, RuntimeStorageLayout::FILE_CACHE_LIMIT.path, RuntimeStorageLayout::LEGACY_V1_STAGING.path] {
             assert!(
                 !destination.host.exists(path).unwrap(),
                 "unexpected restore: {path}"
@@ -578,7 +578,7 @@ mod tests {
         );
         assert_eq!(destination.host.readBytes(database).unwrap(), b"beforeafter");
         assert_eq!(destination.host.readBytes(preferences).unwrap(), b"opaque, non-JSON preferences");
-        assert_eq!(destination.host.readBytes("runtime/data/database/operit2.sqlite-wal").unwrap(), b"live WAL");
+        assert_eq!(destination.host.readBytes("runtime/data/database/animabot.sqlite-wal").unwrap(), b"live WAL");
         assert_eq!(destination.host.readBytes("runtime/sync/transactions.sqlite").unwrap(), b"opaque sync database");
     }
 
@@ -591,7 +591,7 @@ mod tests {
             .secrets
             .writeSecret(secrets::SECRET_KEYS[0], &key)
             .unwrap();
-        operit_store::setDefaultHostSecretStore(source.secrets.clone());
+        animabot_store::setDefaultHostSecretStore(source.secrets.clone());
         let path = RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH;
         let store = PreferencesDataStore::newEncryptedWithStorage(source.host.clone(), path);
         store
@@ -627,7 +627,7 @@ mod tests {
             .unwrap();
         for existingSecrets in [false, true] {
             let destination = Fixture::new();
-            operit_store::setDefaultHostSecretStore(destination.secrets.clone());
+            animabot_store::setDefaultHostSecretStore(destination.secrets.clone());
             assert!(PreferencesEncryption::load_existing().is_err());
             if existingSecrets {
                 destination.secrets.writeSecret(secrets::SECRET_KEYS[0], b"old-key").unwrap();

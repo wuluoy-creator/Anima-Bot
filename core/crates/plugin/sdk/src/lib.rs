@@ -1,4 +1,4 @@
-//! Public contracts for building, validating, and loading Operit plugins.
+//! Public contracts for building, validating, and loading Anima-Bot plugins.
 
 pub mod execution_result;
 pub mod javascript;

@@ -1,5 +1,5 @@
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_store::PreferencesDataStore::StateFlow;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_store::PreferencesDataStore::StateFlow;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;

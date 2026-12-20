@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.feishu_bot",
+  "toolpkg_id": "com.animabot.feishu_bot",
   "version": "1.0.1",
   "api_version": "2.0.0",
   "main": "dist/main.js",

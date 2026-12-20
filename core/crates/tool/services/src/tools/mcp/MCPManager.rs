@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use crate::tools::mcp_runtime::plugins::MCPBridgeClient::MCPBridgeClient;
-use operit_host_api::HostManager::HostManager;
-use operit_tools::tools::mcp::MCPServerConfig::MCPServerConfig;
+use animabot_host_api::HostManager::HostManager;
+use animabot_tools::tools::mcp::MCPServerConfig::MCPServerConfig;
 
 #[derive(Clone)]
 pub struct MCPManager {
@@ -17,7 +17,7 @@ struct MCPManagerState {
     connectionFailureReasons: BTreeMap<String, String>,
 }
 
-type RuntimeManagers = Vec<(Weak<dyn operit_host_api::RuntimeStorageHost>, Arc<Mutex<MCPManagerState>>)>;
+type RuntimeManagers = Vec<(Weak<dyn animabot_host_api::RuntimeStorageHost>, Arc<Mutex<MCPManagerState>>)>;
 static INSTANCES: OnceLock<Mutex<RuntimeManagers>> = OnceLock::new();
 
 impl MCPManager {
@@ -154,12 +154,12 @@ mod tests {
     /// Keeps identical server names and cached connections isolated across runtime owners.
     #[test]
     fn managers_share_only_with_their_storage_owner() {
-        let root = std::env::temp_dir().join(format!("operit-mcp-owners-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-mcp-owners-{}", uuid::Uuid::new_v4()));
         let firstHost = HostManager::new().withRuntimeStorageHost(Arc::new(
-            operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("first"), root.join("first-workspaces")),
+            animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("first"), root.join("first-workspaces")),
         ));
         let secondHost = HostManager::new().withRuntimeStorageHost(Arc::new(
-            operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("second"), root.join("second-workspaces")),
+            animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("second"), root.join("second-workspaces")),
         ));
         let first = MCPManager::getInstance(firstHost.clone());
         first.registerServerFromEndpoint("same-name".into(), "https://first.test".into(), "first".into());

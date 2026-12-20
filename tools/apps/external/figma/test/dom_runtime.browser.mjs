@@ -4,17 +4,17 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
 const require=createRequire(import.meta.url);
-const {chromium}=require(process.env.OPERIT_PLAYWRIGHT_MODULE ?? resolve('../../../../.ci-tools/browser/node_modules/playwright'));
-const raw=async name=>(await readFile(new URL(`../../../../../apps/flutter/packages/operit_ui/lib/src/design/${name}`,import.meta.url),'utf8')).match(/r'''([\s\S]*?)'''/)[1];
+const {chromium}=require(process.env.ANIMABOT_PLAYWRIGHT_MODULE ?? resolve('../../../../.ci-tools/browser/node_modules/playwright'));
+const raw=async name=>(await readFile(new URL(`../../../../../apps/flutter/packages/animabot_ui/lib/src/design/${name}`,import.meta.url),'utf8')).match(/r'''([\s\S]*?)'''/)[1];
 const bootstrap=await raw('design_dom_runtime.dart');
 const capture=bootstrap+'\n'+await raw('design_dom_capture.dart');
-const browser=await chromium.launch({headless:true,...(process.env.OPERIT_BROWSER_EXECUTABLE?{executablePath:process.env.OPERIT_BROWSER_EXECUTABLE}:{})});
+const browser=await chromium.launch({headless:true,...(process.env.ANIMABOT_BROWSER_EXECUTABLE?{executablePath:process.env.ANIMABOT_BROWSER_EXECUTABLE}:{})});
 try {
   const page=await browser.newPage({viewport:{width:900,height:700}});
   await page.setContent(`<!doctype html><html><body>
     <p id="count">Count 0</p><button id="increment">Increment</button>
     <input id="input" maxlength="5"><output id="input-state"></output>
-    <div id="holder"><p data-operit-design-id="stable">Original label</p></div>
+    <div id="holder"><p data-animabot-design-id="stable">Original label</p></div>
     <div id="shadow"></div><iframe id="frame" srcdoc="<button id='nested'>Frame button</button>"></iframe>
     <script>
       let count=0;increment.onclick=()=>document.querySelector('#count').textContent='Count '+(++count);
@@ -30,7 +30,7 @@ try {
   const byText=text=>all.find(n=>n.text===text);
   const byId=id=>all.find(n=>n.source?.domId===id);
   const target=n=>n.source.domRuntimeTarget;
-  const request=async message=>page.evaluate(m=>window.__operitDesignDomRuntime.request(m),message);
+  const request=async message=>page.evaluate(m=>window.__animabotDesignDomRuntime.request(m),message);
   await request({operation:'event',target:target(byText('Increment')),event:{type:'tap'}});
   assert.equal(await page.locator('#count').textContent(),'Count 1');
   await request({operation:'event',target:target(byId('input')),event:{type:'input',text:'abcdef'}});
@@ -38,11 +38,11 @@ try {
   const original=byText('Original label'), id=target(original);
   await request({operation:'edit',target:id,properties:{text:'Edited label'}});
   assert.equal(await page.getByText('Edited label').textContent(),'Edited label');
-  await page.locator('[data-operit-design-id="stable"]').evaluate(el=>{const replacement=document.createElement('p');replacement.dataset.operitDesignId='stable';replacement.textContent='New business label';el.replaceWith(replacement);});
+  await page.locator('[data-animabot-design-id="stable"]').evaluate(el=>{const replacement=document.createElement('p');replacement.dataset.animabotDesignId='stable';replacement.textContent='New business label';el.replaceWith(replacement);});
   all=flatten(await collect());
   assert.equal(target(byText('Edited label')),id);
   await request({operation:'clear',target:id});
-  assert.equal(await page.locator('[data-operit-design-id="stable"]').textContent(),'New business label');
+  assert.equal(await page.locator('[data-animabot-design-id="stable"]').textContent(),'New business label');
   all=flatten(await collect());
   await request({operation:'edit',target:target(byId('increment')),properties:{width:240,fill:'#FF2200FF',radius:14}});
   assert.equal(await page.locator('#increment').evaluate(el=>getComputedStyle(el).width),'240px');

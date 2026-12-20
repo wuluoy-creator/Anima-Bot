@@ -5,17 +5,17 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/host/SelectedFileInput.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
 import '../../../common/components/PageActivityMixin.dart';
-import '../../../common/components/OperitDialog.dart';
-import '../../../theme/OperitGlassSurface.dart';
+import '../../../common/components/AnimaBotDialog.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
 
 part 'LocalModelFileImportDialog.dart';
 
@@ -710,7 +710,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                   child: Text(
                     l10n.localModelsCatalog,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                 ),
@@ -756,7 +756,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
     final m = status.manifest;
     await showDialog<void>(
       context: context,
-      builder: (context) => OperitDialogScaffold(
+      builder: (context) => AnimaBotDialogScaffold(
         title: m.displayName,
         showCloseButton: true,
         expandContent: false,
@@ -937,9 +937,9 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
           ),
       ],
     );
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: colors.surfaceContainerLow.withValues(alpha: 0.72),
-      layer: OperitGlassSurfaceLayer.control,
+      layer: AnimaBotGlassSurfaceLayer.control,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.35)),
       child: Padding(
@@ -976,7 +976,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     if (!isFileImport) ...[
@@ -1119,7 +1119,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                             '${((installStatus.downloadedBytes / installStatus.totalBytes) * 100).clamp(0, 100).toStringAsFixed(1)}%',
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
-                                  fontWeight: OperitFontWeight.bold,
+                                  fontWeight: AnimaBotFontWeight.bold,
                                   color: colors.primary,
                                 ),
                           ),
@@ -1143,9 +1143,9 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
   ) {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: colors.surfaceContainerLow.withValues(alpha: 0.72),
-      layer: OperitGlassSurfaceLayer.control,
+      layer: AnimaBotGlassSurfaceLayer.control,
       borderRadius: BorderRadius.circular(8),
       border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.3)),
       child: Padding(
@@ -1173,7 +1173,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                   Text(
                     '${engine.manifest.displayName} ${engine.manifest.version}',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -1528,7 +1528,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       maxWidth: 680,
       maxHeight: 560,
       title: l10n.localModelsExploreHub,
@@ -1637,9 +1637,9 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
           ] else ...<Widget>[
             Expanded(
               child: SingleChildScrollView(
-                child: OperitGlassSurface(
+                child: AnimaBotGlassSurface(
                   color: colors.surfaceContainerLow.withValues(alpha: 0.65),
-                  layer: OperitGlassSurfaceLayer.control,
+                  layer: AnimaBotGlassSurfaceLayer.control,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: colors.outlineVariant.withValues(alpha: 0.3),
@@ -1771,9 +1771,9 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
         final item = results[index];
         final isThisImporting =
             _isImporting && _importingRepo == item.repository;
-        return OperitGlassSurface(
+        return AnimaBotGlassSurface(
           color: colors.surfaceContainerLow.withValues(alpha: 0.65),
-          layer: OperitGlassSurfaceLayer.control,
+          layer: AnimaBotGlassSurfaceLayer.control,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: colors.outlineVariant.withValues(alpha: 0.25),
@@ -1791,7 +1791,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
                             ? item.displayName
                             : item.repository,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 2),

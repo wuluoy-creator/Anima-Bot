@@ -6,8 +6,8 @@ use std::task::{Context, Poll};
 use futures_util::{Stream, StreamExt};
 use http::header::{HeaderMap, HeaderName, HeaderValue, CONTENT_TYPE};
 use http::StatusCode;
-use operit_host_api::HostManager::{defaultHostRuntimeTaskSchedulerHost, defaultHttpHost};
-use operit_host_api::{HostRuntimeTaskSchedulerHost, HttpHost, HttpRequestData, HttpResponseHead};
+use animabot_host_api::HostManager::{defaultHostRuntimeTaskSchedulerHost, defaultHttpHost};
+use animabot_host_api::{HostRuntimeTaskSchedulerHost, HttpHost, HttpRequestData, HttpResponseHead};
 use serde::{de::DeserializeOwned, Serialize};
 
 use super::AIService::AiServiceError;
@@ -142,7 +142,7 @@ pub(super) async fn execute_with_key_getter(
     request: HttpRequestData,
     getter: KeyGetter,
     auth: KeyAuthentication,
-) -> Result<operit_host_api::HttpResponseData, String> {
+) -> Result<animabot_host_api::HttpResponseData, String> {
     let getter = auth.getter(&request, getter);
     let mut attempted = HashSet::new();
     let mut previous = None;
@@ -155,13 +155,13 @@ pub(super) async fn execute_with_key_getter(
         };
         let mut request = request.clone();
         apply_key(&mut request, &auth, &key).map_err(|error| error.to_string())?;
-        let started = operit_host_api::TimeUtils::currentTimeMillis();
+        let started = animabot_host_api::TimeUtils::currentTimeMillis();
         match host.executeHttpRequest(request).await {
             Ok(response) => {
                 if let Some(outcome) = key_outcome(
                     response.statusCode,
                     &response.headers,
-                    operit_host_api::TimeUtils::currentTimeMillis(),
+                    animabot_host_api::TimeUtils::currentTimeMillis(),
                 ) {
                     getter.report(&key, started, outcome)?;
                     previous = Some(Ok(response));
@@ -332,14 +332,14 @@ impl RequestBuilder {
                 let attempt = KeyAttempt {
                     getter: getter.clone(),
                     key,
-                    started_at: operit_host_api::TimeUtils::currentTimeMillis(),
+                    started_at: animabot_host_api::TimeUtils::currentTimeMillis(),
                 };
                 match Self::open_response(host.clone(), request, self.gateway_binding.clone()).await {
                     Ok(mut response) => {
                         if let Some(outcome) = key_outcome(
                             response.head.statusCode,
                             &response.head.headers,
-                            operit_host_api::TimeUtils::currentTimeMillis(),
+                            animabot_host_api::TimeUtils::currentTimeMillis(),
                         ) {
                             attempt.report(outcome)?;
                             previous = Some(Ok(response));
@@ -465,7 +465,7 @@ impl ResponseBody {
     /// Owns the routed stream until completion or cancellation by the response consumer.
     fn open_gateway(binding: String, request: HttpRequestData) -> Result<Self, AiServiceError> {
         let (sender, events) = tokio::sync::mpsc::unbounded_channel();
-        operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask("local-gateway-response", Box::new(move || Box::pin(async move {
                 let result = super::LocalGatewayTransport::forward_response(binding, request, &sender).await;
                 if let Err(error) = result {
@@ -510,7 +510,7 @@ impl ResponseBody {
 
 /// Waits for the configured inter-chunk limit on the platform scheduler.
 async fn stream_idle_error() -> AiServiceError {
-    let millis = std::env::var("OPERIT_PROVIDER_STREAM_IDLE_TIMEOUT_MS")
+    let millis = std::env::var("ANIMABOT_PROVIDER_STREAM_IDLE_TIMEOUT_MS")
         .ok().and_then(|value| value.parse::<u64>().ok())
         .filter(|millis| *millis >= 10_000)
         .unwrap_or(90_000);

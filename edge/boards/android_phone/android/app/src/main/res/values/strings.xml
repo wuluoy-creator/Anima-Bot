@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Operit Edge</string>
+    <string name="app_name">Anima-Bot Edge</string>
     <string name="channel_name">边缘节点</string>
     <string name="notification_text">设备节点正在运行，点按查看表情和配对设置</string>
     <string name="notification_failed">节点启动失败，点按查看详情</string>
@@ -21,7 +21,7 @@
     <string name="keep_screen">表情界面保持亮屏</string>
     <string name="error_title">操作失败</string>
     <string name="local_addresses">本机连接地址</string>
-    <string name="pairing_help">两台设备需网络可达。连接本机时，在 Operit 中手动选择 TCP 地址；由对端发起配对后，本机显示验证码。配对完成后仍需单独申请加入空间。</string>
+    <string name="pairing_help">两台设备需网络可达。连接本机时，在 Anima-Bot 中手动选择 TCP 地址；由对端发起配对后，本机显示验证码。配对完成后仍需单独申请加入空间。</string>
     <string name="incoming_code">%1$s 的配对码：%2$s</string>
     <string name="node_info">节点：%1$s\n空间：%2$s</string>
     <string name="no_address">未找到可用的网络地址，请检查 Wi-Fi</string>

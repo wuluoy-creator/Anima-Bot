@@ -6,16 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/TabletLayout.dart';
-import 'package:operit2/ui/main/layout/NavigationSidebarState.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/window/DesktopWindowChrome.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/TabletLayout.dart';
+import 'package:animabot/ui/main/layout/NavigationSidebarState.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/window/DesktopWindowChrome.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import 'support/native_sidebar_bridge.dart';
 
@@ -36,7 +36,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.resetPhysicalSize);
           addTearDown(tester.view.resetDevicePixelRatio);
-          const channel = MethodChannel('operit/window_chrome');
+          const channel = MethodChannel('animabot/window_chrome');
           tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
             channel,
             (call) async => call.method == 'configure' ? 32.0 : null,
@@ -87,7 +87,7 @@ void main() {
               locale: const Locale('en'),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: OperitThemePreview(
+              home: AnimaBotThemePreview(
                 snapshot: snapshot,
                 child: DesktopWindowChrome(
                   themeMode: ThemeMode.light,
@@ -260,7 +260,7 @@ void main() {
                   'Caption, rail and outer edges share one surrounding material',
             );
           }
-          final captureDir = Platform.environment['OPERIT_THEME_RENDER_DIR'];
+          final captureDir = Platform.environment['ANIMABOT_THEME_RENDER_DIR'];
           if (captureDir != null) {
             await tester.runAsync(() async {
               final png = await image!.toByteData(

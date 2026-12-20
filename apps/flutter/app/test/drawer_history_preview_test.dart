@@ -3,25 +3,25 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatMessageLookupRequests.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatMessageLookupRequests.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart' show ThemeGlassSurface;
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/main/components/CollapsedDrawerContent.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatSelectionTransition.dart';
-import 'package:operit2/ui/main/components/DrawerContent.dart';
-import 'package:operit2/ui/main/components/ChatHistoryTree.dart';
-import 'package:operit2/ui/main/components/NavigationDrawerAppearance.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/main/layout/SidebarDockPreferences.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot_ui/animabot_ui.dart' show ThemeGlassSurface;
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/main/components/CollapsedDrawerContent.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatSelectionTransition.dart';
+import 'package:animabot/ui/main/components/DrawerContent.dart';
+import 'package:animabot/ui/main/components/ChatHistoryTree.dart';
+import 'package:animabot/ui/main/components/NavigationDrawerAppearance.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/main/layout/SidebarDockPreferences.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
 
 /// Verifies independent previews preserve conversation context and workspace isolation.
 void main() {
@@ -744,7 +744,7 @@ void main() {
                   child: SizedBox(
                     width: headerWidth,
                     child: SidebarInfoCard(
-                      brandName: 'Operit',
+                      brandName: 'Anima-Bot',
                       appearance: const NavigationDrawerAppearance(
                         containerColor: Colors.white,
                         titleColor: Colors.black,
@@ -773,7 +773,7 @@ void main() {
         final tabs = tester.getRect(
           find.byKey(const ValueKey('test-tab-switch')),
         );
-        final brand = tester.getRect(find.text('Operit'));
+        final brand = tester.getRect(find.text('Anima-Bot'));
         expect(tabs.right, lessThanOrEqualTo(headerWidth));
         expect(brand.right, lessThanOrEqualTo(tabs.left));
         expect(brand.width, greaterThan(0));
@@ -1790,7 +1790,7 @@ Future<void> _pumpDrawer(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -1895,7 +1895,7 @@ core.ChatHistoryListItem _history(
   pinned: pinned,
 );
 
-class _DrawerBridge extends OperitRuntimeBridge {
+class _DrawerBridge extends AnimaBotRuntimeBridge {
   _DrawerBridge({
     this.deleteAllowed = true,
     this.workspaceDeleteAllowed = true,

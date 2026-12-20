@@ -3,7 +3,7 @@
 ## Status: extraction in progress, not a production replacement
 
 The package owns character cards and memory in one ToolPkg
-(`com.operit.character_cards`). Memory stays inside the character workflow.
+(`com.animabot.character_cards`). Memory stays inside the character workflow.
 The offline Material UI is present, but passing Node or browser tests does **not**
 mean the application is connected or the original feature has been fully extracted.
 
@@ -236,13 +236,13 @@ resources, resolves saved chat associations, and deletes migrated legacy owners 
 the four dedicated preference files. An interrupted migration blocks plugin reads;
 completed imports and cleanup have durable markers.
 
-Operit1 snapshot restore uses the same writer directly. It adopts characters,
+legacy v1 snapshot restore uses the same writer directly. It adopts characters,
 groups, prompt tags, memory profiles, USER.md, memories, properties, document chunks,
 links, pending extraction tasks and declared memory preferences. Source Room schemas
 remain explicit; chat name/group bindings resolve to plugin selection markers before
 Core chat import. Historical message send profiles are not reconstructed. Derived
 binary embedding vectors are not imported. Explicit rebuilds derive current source vectors using the configured provider.
-See `docs/migration-acceptance.md` and `docs/operit1-restore-boundary.md` for evidence.
+See `docs/migration-acceptance.md` and `docs/legacy-v1-restore-boundary.md` for evidence.
 
 ## Ownership boundary
 
@@ -284,7 +284,7 @@ It is distinct from production Rust Host integration.
 
 Rust migration tests use the production `PluginStorageSession`, SQLite and native
 storage Hosts. Database migration tests exercise actual schema upgrades, every
-transaction failure boundary and complete persisted rows. Operit1 tests cover real
+transaction failure boundary and complete persisted rows. legacy v1 tests cover real
 Room source databases and structured settings; they do not constitute a complete
 application launch or a full import of a user-supplied ObjectBox archive.
 
@@ -296,11 +296,11 @@ startup require their own integration acceptance.
 
 `manifest.json` publishes the self-contained client `src/api.ts`. Consumers
 copy that file into their own source tree, import it locally and declare
-`com.operit.character_cards >= 0.2.0` in `requires`, following
+`com.animabot.character_cards >= 0.2.0` in `requires`, following
 `plugins/docs/PUBLIC_API.md`. Public calls use `ToolPkg.callDependency`.
 
-`characterCards.defaultAvatar()` requires `com.operit.character_cards >= 0.2.8`.
-It returns the shared VFS path of the default Operit avatar for dependency UIs.
+`characterCards.defaultAvatar()` requires `com.animabot.character_cards >= 0.2.8`.
+It returns the shared VFS path of the default Anima-Bot avatar for dependency UIs.
 
 `characterCards.chat.identity({ chatId })` requires version 0.2.9 and returns
 `{ title, avatarUri }` for a role or role group. Pass `null` to preview the active
@@ -334,7 +334,7 @@ owner-scoped deduplication across calls. Calls sharing an owner and snapshot
 serialize exclusion reads, page retrieval and successful result registration,
 so concurrent callers receive disjoint pages without losing available matches.
 A failed query releases the snapshot and does not consume its memory IDs;
-other owners and snapshots remain independent. Like Operit1, snapshots are
+other owners and snapshots remain independent. Like legacy v1, snapshots are
 in memory only and each owner retains at most 32, evicting the least recently
 used. A runtime restart or snapshot eviction can allow previously returned
 memories to be recalled again in a later user turn.
@@ -421,7 +421,7 @@ placeholder controls:
   suppresses the runtime profile text, without modifying its saved opaque marker. Disabling automatic updates stops automatic candidate enqueueing
   and scheduler batch claims, but does not cancel explicit history rebuilds.
 - Core's migration boundary transfers the original global flags (including
-  already-completed v27 migrations) and Operit1 flags once. Existing plugin metadata
+  already-completed v27 migrations) and legacy v1 flags once. Existing plugin metadata
   without flags upgrades to its previously active behavior; malformed stored flags
   fail reads instead of guessing values. Provider prompt assembly trusts the plugin
   execution profile, not a second retired Core preference gate.
@@ -430,7 +430,7 @@ placeholder controls:
   contributions and its threshold decision; normal retrieval filters the same results.
 - Backup export/import includes full records, chunks, relationships, settings and USER.md.
   Relationship tools query exact IDs or endpoint titles directly in SQLite.
-- Character imports accept Operit/Tavern JSON and Tavern PNG (`tEXt` metadata,
+- Character imports accept Anima-Bot/Tavern JSON and Tavern PNG (`tEXt` metadata,
   `ccv3` preferred over `chara`). PNG imports also copy the original image into
   shared avatar storage; deleting the selected source does not remove the avatar.
   PNG avatars use the existing 8 MiB limit. Exports invoke the corresponding
@@ -485,7 +485,7 @@ serialization with 50,000 memories and 49,999 relationships. It reports elapsed 
 and process heap use. This desktop fixture does not establish device performance.
 
 The browser/main-IPC suite covers these flows, failed writes, runtime reopening,
-owner isolation and a real local HTTP vector provider. `cargo check -p operit-runtime
+owner isolation and a real local HTTP vector provider. `cargo check -p animabot-runtime
 --lib` checks the changed production Rust chain; native-device acceptance still
 requires running the updated application.
 
@@ -560,8 +560,8 @@ observe the original await; they do not introduce deadlines, retries or change
 the retained initializer after a failure. File logs retain verbose events even
 when the default console only shows Info and above.
 
-When a startup hangs, preserve both `/operitapp/data/logs/toolpkg.log` and
-`/operitapp/data/logs/operit.log` (current runtime VFS paths) before restarting,
+When a startup hangs, preserve both `/animabot/data/logs/toolpkg.log` and
+`/animabot/data/logs/animabot.log` (current runtime VFS paths) before restarting,
 together with app/package versions,
 platform and the exact loading surface. Compare starts with settlements for the
 same operation and ID. A pending `storage.open.*` or `storage.initialize` locates

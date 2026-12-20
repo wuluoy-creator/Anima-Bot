@@ -49,7 +49,7 @@ class IncrementalUpdateTests(unittest.TestCase):
             with path.open("ab") as shell:
                 shell.write(b"unaltered signing/alignment trailer")
         info = delta.build(base, target, self.patch)
-        self.assertEqual(gzip.decompress(self.patch.read_bytes())[:9], b"O2PATCH4\0")
+        self.assertEqual(gzip.decompress(self.patch.read_bytes())[:9], b"ABPATCH4\0")
         delta.apply(base, self.patch, self.output)
         self.assertEqual(self.output.read_bytes(), target.read_bytes())
         self.assertLess(info["size"], info["targetSize"] // 3)
@@ -112,7 +112,7 @@ class IncrementalUpdateTests(unittest.TestCase):
         delta.apply(base, self.patch, self.output)
         self.assertEqual(self.output.read_bytes(), target.read_bytes())
         self.assertLess(self.patch.stat().st_size, target.stat().st_size // 20)
-        self.assertEqual(gzip.decompress(self.patch.read_bytes())[:9], b"O2PATCH3\0")
+        self.assertEqual(gzip.decompress(self.patch.read_bytes())[:9], b"ABPATCH3\0")
         self.output.unlink()
         stream = bytearray(gzip.decompress(self.patch.read_bytes()))
         recipe_size, = struct.unpack_from("<I", stream, 89)
@@ -185,10 +185,10 @@ class IncrementalUpdateTests(unittest.TestCase):
     # Prepared releases accept only target-bound manifests and the declared patch set.
     def test_prepare_and_publisher_validate_the_complete_asset_set(self):
         version = release_artifacts.release_version()
-        name = f"operit2-cli-windows-x86_64-{version}.zip"
+        name = f"animabot-cli-windows-x86_64-{version}.zip"
         dist, old = self.root / "dist", self.root / "old"
         dist.mkdir(); old.mkdir()
-        (old / "operit2-cli-windows-x86_64-1.0.0.zip").write_bytes(b"PK\x03\x04" + self.data)
+        (old / "animabot-cli-windows-x86_64-1.0.0.zip").write_bytes(b"PK\x03\x04" + self.data)
         (dist / name).write_bytes(b"PK\x03\x04" + self.data + b"new signed target")
         prepare.prepare(dist, [old])
         assets = list(dist.iterdir())
@@ -204,7 +204,7 @@ class IncrementalUpdateTests(unittest.TestCase):
     def test_first_release_has_an_empty_patch_set(self):
         version = release_artifacts.release_version()
         dist = self.root / "dist"; dist.mkdir()
-        name = f"operit2-cli-windows-x86_64-{version}.zip"
+        name = f"animabot-cli-windows-x86_64-{version}.zip"
         (dist / name).write_bytes(b"PK\x03\x04" + self.data)
         prepare.prepare(dist, [])
         release_artifacts.validate_release_assets(list(dist.iterdir()))
@@ -215,8 +215,8 @@ class IncrementalUpdateTests(unittest.TestCase):
         version = release_artifacts.release_version()
         dist, old = self.root / "dist", self.root / "old"
         dist.mkdir(); old.mkdir()
-        name = f"operit2-cli-windows-x86_64-{version}.zip"
-        (old / "operit2-cli-windows-x86_64-1.0.0.zip").write_bytes(b"PK\x03\x04" + self.data)
+        name = f"animabot-cli-windows-x86_64-{version}.zip"
+        (old / "animabot-cli-windows-x86_64-1.0.0.zip").write_bytes(b"PK\x03\x04" + self.data)
         (dist / name).write_bytes(b"PK\x03\x04" + random.Random(7).randbytes(len(self.data)))
         prepare.prepare(dist, [old])
         release_artifacts.validate_release_assets(list(dist.iterdir()))
@@ -225,10 +225,10 @@ class IncrementalUpdateTests(unittest.TestCase):
 
     # Both channels build byte-exact patches for matching Android and Windows distributions.
     def test_release_and_preview_generate_platform_deltas(self):
-        families = [("operit2-cli-windows-x86_64", "zip"), ("operit2-app-android-arm64-v8a", "apk")]
+        families = [("animabot-cli-windows-x86_64", "zip"), ("animabot-app-android-arm64-v8a", "apk")]
         msi_fixture = None
         if os.name == "nt":
-            families.append(("operit2-app-windows-x86_64", "msi"))
+            families.append(("animabot-app-windows-x86_64", "msi"))
             fixture = json.loads((ROOT / "tools/tests/fixtures/msi_cabinet_delta.json").read_text())
             msi_fixture = {key: base64.b64decode(fixture[key]) for key in ("base", "target")}
         for base_version, version in (("1.9.0", "2.0.0"), ("2.0.0-preview.9", "2.0.0-preview.10"), ("2.0.0-preview.10", "2.0.0")):

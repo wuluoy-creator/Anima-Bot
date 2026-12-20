@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:webview_all/webview_all.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebViewResourceLoader.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebViewResourceLoader.dart';
 
 void main() {
   ComposeDslWebViewResourceLoader create({
@@ -26,7 +26,7 @@ void main() {
   Future<Uri> map(ComposeDslWebViewResourceLoader loader, String url) =>
       loader.localUriFor(url, isMainFrame: true);
 
-  for (final scheme in ['https', 'operit-vfs']) {
+  for (final scheme in ['https', 'animabot-vfs']) {
     test('$scheme inline voice bubble loads WAV through native VFS', () async {
       const audioPath =
           '/storage/emulated/0/Download/voice_bar_voices/测试 & 1.wav';
@@ -112,8 +112,8 @@ void main() {
       final loader = create();
       final result = await loader.prepareHtml(
         '<base href="../media/"><audio><source src="voice.wav"></audio>'
-        '<img src="/operitapp/image.png"><script>var path="file:///unchanged";</script>',
-        baseUrl: 'file:///operitapp/ui/index.html',
+        '<img src="/animabot/image.png"><script>var path="file:///unchanged";</script>',
+        baseUrl: 'file:///animabot/ui/index.html',
       );
       expect(result.html, contains('var path="file:///unchanged";'));
       final source = RegExp(
@@ -121,7 +121,7 @@ void main() {
       ).firstMatch(result.html)!.group(1)!;
       expect(
         loader.originalUrlFor(source),
-        'file:///operitapp/media/voice.wav',
+        'file:///animabot/media/voice.wav',
       );
     },
   );
@@ -140,7 +140,7 @@ void main() {
         final loader = create(
           dispatch: (_) async => {
             'action': 'respond',
-            'response': {'filePath': '/operitapp/avatar.image'},
+            'response': {'filePath': '/animabot/avatar.image'},
           },
           read: (_) async => entry.value,
         );
@@ -163,7 +163,7 @@ void main() {
       final loader = create(
         dispatch: (_) async => {
           'action': 'respond',
-          'response': {'filePath': '/operitapp/avatar.image'},
+          'response': {'filePath': '/animabot/avatar.image'},
         },
         read: (_) {
           reads++;
@@ -210,7 +210,7 @@ void main() {
     final loader = create(
       dispatch: (_) async => {
         'action': 'respond',
-        'response': {'filePath': '/operitapp/avatar.image'},
+        'response': {'filePath': '/animabot/avatar.image'},
       },
       read: (_) => pending.future,
     );
@@ -224,7 +224,7 @@ void main() {
     expect((await response).statusCode, 410);
   });
 
-  for (final scheme in ['https', 'operit-vfs']) {
+  for (final scheme in ['https', 'animabot-vfs']) {
     group(scheme, () {
       test(
         'origin is stable across instances and file export directories',
@@ -236,7 +236,7 @@ void main() {
           expect(a.scheme, scheme);
           expect(a.host, b.host);
           expect(a.hasPort, false);
-          expect(a.host.endsWith('.operit.invalid'), true);
+          expect(a.host.endsWith('.animabot.invalid'), true);
           expect(a.host.split('.').every((label) => label.length <= 63), true);
           await first.close();
           expect(
@@ -275,7 +275,7 @@ void main() {
         () async {
           final loader = create(scheme: scheme);
           const url =
-              'file:///vfs/a%20b/index.html?a=1&a=2&encoded=%2F&__operit_main_frame=7#hello';
+              'file:///vfs/a%20b/index.html?a=1&a=2&encoded=%2F&__animabot_main_frame=7#hello';
           final uri = await map(loader, url);
           expect(loader.originalUrlFor(uri.toString()), url);
           expect(
@@ -411,7 +411,7 @@ void main() {
       final loader = create();
       final uri = await map(loader, 'file:///index.html');
       for (final bad in [
-        uri.replace(host: 'other.operit.invalid'),
+        uri.replace(host: 'other.animabot.invalid'),
         uri.replace(userInfo: 'user'),
         uri.replace(port: 8123),
       ]) {
@@ -425,7 +425,7 @@ void main() {
       for (final bad in [
         'file://remote/a',
         'javascript:alert(1)',
-        'https://spoof.operit.invalid/a',
+        'https://spoof.animabot.invalid/a',
       ]) {
         await expectLater(map(loader, bad), throwsArgumentError);
       }

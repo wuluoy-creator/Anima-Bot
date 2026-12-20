@@ -5,17 +5,17 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/theme/OperitThemeAssets.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/common/AppToastHost.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/theme/AnimaBotThemeAssets.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/common/AppToastHost.dart';
 
 /// Verifies storage failures retain context without editing appearance values.
 void main() {
@@ -203,7 +203,7 @@ void main() {
       home: SizedBox(
         width: 400,
         height: 240,
-        child: OperitThemePreview(
+        child: AnimaBotThemePreview(
           snapshot: snapshot,
           assets: assets,
           child: const Column(children: [
@@ -301,7 +301,7 @@ Future<ThemeAssetFailure> _failure(Future<Object?> operation) async {
 }
 
 /// Uses the real Link codec, rejecting any preference, selection or watch call.
-class _AssetStorageBridge extends OperitRuntimeBridge {
+class _AssetStorageBridge extends AnimaBotRuntimeBridge {
   final files = <String, Uint8List>{};
   final readErrors = <String, CoreLinkError>{};
   final calls = <CoreCallRequest>[];

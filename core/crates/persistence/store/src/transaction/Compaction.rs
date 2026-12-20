@@ -1,24 +1,24 @@
 //! Equivalent history replacement. Payloads retire only after their whole atomic effect is covered.
 use super::{digest, newer, Data, Edit, Path, Revision, Snapshot, Target, Transaction};
 use crate::SyncOperationStore::{SyncOperation, SyncOperationSemantics};
-use operit_host_api::{HostError, HostResult, RuntimeSqliteTransaction, SqliteValue};
+use animabot_host_api::{HostError, HostResult, RuntimeSqliteTransaction, SqliteValue};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS _operit_compacted(
+CREATE TABLE IF NOT EXISTS _animabot_compacted(
  id TEXT PRIMARY KEY, origin TEXT NOT NULL, sequence INTEGER NOT NULL,
  business_time INTEGER NOT NULL, fingerprint TEXT NOT NULL, retired INTEGER NOT NULL DEFAULT 0);
-CREATE INDEX IF NOT EXISTS _operit_compacted_origin ON _operit_compacted(origin,sequence);
-CREATE INDEX IF NOT EXISTS _operit_compacted_time ON _operit_compacted(business_time);
-CREATE TABLE IF NOT EXISTS _operit_compaction_scopes(
+CREATE INDEX IF NOT EXISTS _animabot_compacted_origin ON _animabot_compacted(origin,sequence);
+CREATE INDEX IF NOT EXISTS _animabot_compacted_time ON _animabot_compacted(business_time);
+CREATE TABLE IF NOT EXISTS _animabot_compaction_scopes(
  scope TEXT NOT NULL,id TEXT NOT NULL,PRIMARY KEY(scope,id));
-CREATE INDEX IF NOT EXISTS _operit_compaction_ids ON _operit_compaction_scopes(id);
-CREATE TABLE IF NOT EXISTS _operit_transaction_initialization(id INTEGER PRIMARY KEY CHECK(id=1),
+CREATE INDEX IF NOT EXISTS _animabot_compaction_ids ON _animabot_compaction_scopes(id);
+CREATE TABLE IF NOT EXISTS _animabot_transaction_initialization(id INTEGER PRIMARY KEY CHECK(id=1),
  operation_id TEXT NOT NULL,origin TEXT NOT NULL,sequence INTEGER NOT NULL,original TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS _operit_initialization_metadata(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS _operit_initialization_coverage(id TEXT PRIMARY KEY);
-CREATE TABLE IF NOT EXISTS _operit_compaction_progress(version INTEGER PRIMARY KEY);";
+CREATE TABLE IF NOT EXISTS _animabot_initialization_metadata(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS _animabot_initialization_coverage(id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS _animabot_compaction_progress(version INTEGER PRIMARY KEY);";
 
 fn text(value: &str) -> SqliteValue {
     SqliteValue::Text(value.into())
@@ -318,7 +318,7 @@ pub(crate) fn retired(
     operation: &SyncOperation,
 ) -> HostResult<bool> {
     let rows = tx.query(
-        "SELECT fingerprint,retired FROM _operit_compacted WHERE id=?1",
+        "SELECT fingerprint,retired FROM _animabot_compacted WHERE id=?1",
         vec![text(&operation.opId)],
     )?;
     let Some(row) = rows.first() else {
@@ -331,7 +331,7 @@ pub(crate) fn retired(
             if fingerprint != super::digest(operation).map_err(error)? {
                 return Err(error(format!("Conflicting immutable operation {}", operation.opId)));
             }
-            tx.execute("UPDATE _operit_compacted SET fingerprint=?1 WHERE id=?2",
+            tx.execute("UPDATE _animabot_compacted SET fingerprint=?1 WHERE id=?2",
                 vec![text(&canonical), text(&operation.opId)])?;
         }
     }
@@ -360,8 +360,8 @@ pub(crate) fn replace_scopes(
     if let Some(id) = owner { candidates.insert(id.to_owned()); }
     for scope in scopes {
         let rows = tx.query(
-            "SELECT c.id,c.origin,c.sequence,c.business_time FROM _operit_compaction_scopes s
-            JOIN _operit_compacted c ON c.id=s.id WHERE s.scope=?1",
+            "SELECT c.id,c.origin,c.sequence,c.business_time FROM _animabot_compaction_scopes s
+            JOIN _animabot_compacted c ON c.id=s.id WHERE s.scope=?1",
             vec![text(&scope)],
         )?;
         let mut covered = false;
@@ -374,7 +374,7 @@ pub(crate) fn replace_scopes(
             };
             if newer(revision, &previous) {
                 tx.execute(
-                    "DELETE FROM _operit_compaction_scopes WHERE scope=?1 AND id=?2",
+                    "DELETE FROM _animabot_compaction_scopes WHERE scope=?1 AND id=?2",
                     vec![text(&scope), text(&id)],
                 )?;
                 candidates.insert(id);
@@ -384,7 +384,7 @@ pub(crate) fn replace_scopes(
         }
         if let Some(id) = owner.filter(|_| !covered) {
             tx.execute(
-                "INSERT INTO _operit_compaction_scopes(scope,id) VALUES(?1,?2)",
+                "INSERT INTO _animabot_compaction_scopes(scope,id) VALUES(?1,?2)",
                 vec![text(&scope), text(id)],
             )?;
         }
@@ -396,7 +396,7 @@ fn register(tx: &mut dyn RuntimeSqliteTransaction, operation: &SyncOperation) ->
     if retired(tx, operation)? { return Ok(false); }
     let revision = Revision::fromOperation(operation);
     Ok(tx.execute(
-        "INSERT OR IGNORE INTO _operit_compacted(id,origin,sequence,business_time,fingerprint) VALUES(?1,?2,?3,?4,?5)",
+        "INSERT OR IGNORE INTO _animabot_compacted(id,origin,sequence,business_time,fingerprint) VALUES(?1,?2,?3,?4,?5)",
         vec![text(&operation.opId), text(&revision.originDeviceId), SqliteValue::Integer(revision.sequence),
             SqliteValue::Integer(revision.createdAt), text(&super::operation_digest(operation).map_err(error)?)],
     )? != 0)
@@ -407,13 +407,13 @@ fn retire_unscoped(tx: &mut dyn RuntimeSqliteTransaction, candidates: BTreeSet<S
     for id in candidates {
         if tx
             .query(
-                "SELECT 1 FROM _operit_compaction_scopes WHERE id=?1 LIMIT 1",
+                "SELECT 1 FROM _animabot_compaction_scopes WHERE id=?1 LIMIT 1",
                 vec![text(&id)],
             )?
             .is_empty()
         {
             tx.execute(
-                "UPDATE _operit_compacted SET retired=1 WHERE id=?1",
+                "UPDATE _animabot_compacted SET retired=1 WHERE id=?1",
                 vec![text(&id)],
             )?;
             retired.push(id);
@@ -464,19 +464,19 @@ pub(crate) fn record_preference(
             "s.scope>=?1 AND s.scope<?4"
         } else { "s.scope=?1" };
         let rows = tx.query(&format!(
-            "SELECT s.scope,s.id FROM _operit_compaction_scopes s
-             CROSS JOIN _operit_compacted c ON c.id=s.id WHERE {predicate}
+            "SELECT s.scope,s.id FROM _animabot_compaction_scopes s
+             CROSS JOIN _animabot_compacted c ON c.id=s.id WHERE {predicate}
              AND c.origin=?2 AND c.sequence<?3"),
             params)?;
         for row in rows {
             let id = row.valueAt(1)?.asString()?;
-            tx.execute("DELETE FROM _operit_compaction_scopes WHERE scope=?1 AND id=?2",
+            tx.execute("DELETE FROM _animabot_compaction_scopes WHERE scope=?1 AND id=?2",
                 vec![row.valueAt(0)?.clone(), text(&id)])?;
             candidates.insert(id);
         }
     }
     for scope in scopes {
-        tx.execute("INSERT INTO _operit_compaction_scopes(scope,id) VALUES(?1,?2)",
+        tx.execute("INSERT INTO _animabot_compaction_scopes(scope,id) VALUES(?1,?2)",
             vec![text(&scope), text(&operation.opId)])?;
     }
     retire_unscoped(tx, candidates)
@@ -488,11 +488,11 @@ pub(crate) fn seal(
 ) -> HostResult<()> {
     record(tx, operation, None)?;
     tx.execute(
-        "UPDATE _operit_compacted SET retired=1 WHERE id=?1",
+        "UPDATE _animabot_compacted SET retired=1 WHERE id=?1",
         vec![text(&operation.opId)],
     )?;
     tx.execute(
-        "DELETE FROM _operit_compaction_scopes WHERE id=?1",
+        "DELETE FROM _animabot_compaction_scopes WHERE id=?1",
         vec![text(&operation.opId)],
     )?;
     Ok(())
@@ -504,7 +504,7 @@ pub(crate) fn initialization(
 ) -> Result<Option<SyncOperation>, crate::SqliteStore::SqliteStoreError> {
     use crate::SqliteStore::SqliteRowGet;
     tx.queryOne(
-        "SELECT original FROM _operit_transaction_initialization WHERE id=1",
+        "SELECT original FROM _animabot_transaction_initialization WHERE id=1",
         vec![],
     )?
     .map(|row| {
@@ -524,7 +524,7 @@ pub(crate) fn save_initialization(
 ) -> Result<(), crate::SqliteStore::SqliteStoreError> {
     use crate::SqliteStore::{SqliteStoreError, SqliteRowGet};
     let fail = |e: String| SqliteStoreError::Message(e);
-    if let Some(row) = tx.queryOne("SELECT operation_id,origin,sequence FROM _operit_transaction_initialization WHERE id=1",vec![])? {
+    if let Some(row) = tx.queryOne("SELECT operation_id,origin,sequence FROM _animabot_transaction_initialization WHERE id=1",vec![])? {
         let id: String = row.get(0)?;
         if id != operation.opId {
             seal_identity(tx.raw(), &id, &row.get::<_,String>(1)?, row.get(2)?, 0, "")?;
@@ -532,14 +532,14 @@ pub(crate) fn save_initialization(
     }
     record(tx.raw(), operation, None)?;
     let original = serde_json::to_string(operation).map_err(|e|fail(e.to_string()))?;
-    tx.execute("INSERT INTO _operit_transaction_initialization(id,operation_id,origin,sequence,original) VALUES(1,?1,?2,?3,?4)
+    tx.execute("INSERT INTO _animabot_transaction_initialization(id,operation_id,origin,sequence,original) VALUES(1,?1,?2,?3,?4)
         ON CONFLICT(id) DO UPDATE SET operation_id=excluded.operation_id,origin=excluded.origin,sequence=excluded.sequence,original=excluded.original",
         vec![text(&operation.opId),text(&operation.originDeviceId),SqliteValue::Integer(operation.sequence),SqliteValue::Text(original)])?;
-    tx.execute("INSERT INTO _operit_initialization_metadata VALUES(1,?1) ON CONFLICT(id) DO UPDATE SET data=excluded.data",vec![text(&serde_json::to_string(&serde_json::json!({"owner":data.owner,"revision":data.revision,"restoration":data.restoration,"originalFingerprint":super::digest(operation).map_err(fail)?})).map_err(|e|fail(e.to_string()))?)])?;
-    tx.execute("DELETE FROM _operit_initialization_coverage", vec![])?;
+    tx.execute("INSERT INTO _animabot_initialization_metadata VALUES(1,?1) ON CONFLICT(id) DO UPDATE SET data=excluded.data",vec![text(&serde_json::to_string(&serde_json::json!({"owner":data.owner,"revision":data.revision,"restoration":data.restoration,"originalFingerprint":super::digest(operation).map_err(fail)?})).map_err(|e|fail(e.to_string()))?)])?;
+    tx.execute("DELETE FROM _animabot_initialization_coverage", vec![])?;
     for id in covered {
         tx.execute(
-            "INSERT INTO _operit_initialization_coverage VALUES(?1)",
+            "INSERT INTO _animabot_initialization_coverage VALUES(?1)",
             vec![text(id)],
         )?;
     }
@@ -551,7 +551,7 @@ pub(crate) fn initialization_identity(
     store: &crate::SqliteStore::SqliteStore,
 ) -> Result<Option<(String, String, i64)>, crate::SqliteStore::SqliteStoreError> {
     use crate::SqliteStore::SqliteRowGet;
-    store.queryOne("SELECT operation_id,origin,sequence FROM _operit_transaction_initialization WHERE id=1",vec![])?.map(|row|
+    store.queryOne("SELECT operation_id,origin,sequence FROM _animabot_transaction_initialization WHERE id=1",vec![])?.map(|row|
         Ok((row.get(0)?,row.get(1)?,row.get(2)?))).transpose()
 }
 
@@ -596,7 +596,7 @@ pub(crate) fn initialization_transfer_reason<K: crate::SyncOperationStore::SyncO
     use crate::SqliteStore::SqliteRowGet;
     let mut covered = 0usize;
     let mut missing = None;
-    store.visitRows("SELECT id FROM _operit_initialization_coverage", vec![], &mut |row| {
+    store.visitRows("SELECT id FROM _animabot_initialization_coverage", vec![], &mut |row| {
         let id = row.valueAt(0)?.asString()?;
         if id.starts_with("~init:") { return Ok(()); }
         covered += 1;
@@ -636,10 +636,10 @@ pub(crate) fn seal_identity(
     time: i64,
     fingerprint: &str,
 ) -> HostResult<()> {
-    tx.execute("INSERT INTO _operit_compacted(id,origin,sequence,business_time,fingerprint,retired) VALUES(?1,?2,?3,?4,?5,1)
+    tx.execute("INSERT INTO _animabot_compacted(id,origin,sequence,business_time,fingerprint,retired) VALUES(?1,?2,?3,?4,?5,1)
         ON CONFLICT(id) DO UPDATE SET retired=1",vec![text(id),text(origin),SqliteValue::Integer(sequence),SqliteValue::Integer(time),text(fingerprint)])?;
     tx.execute(
-        "DELETE FROM _operit_compaction_scopes WHERE id=?1",
+        "DELETE FROM _animabot_compaction_scopes WHERE id=?1",
         vec![text(id)],
     )?;
     Ok(())
@@ -650,7 +650,7 @@ pub(crate) fn observe_coverage(
     store: &crate::SqliteStore::SqliteStore,
     receipt: &mut crate::SyncOperationStore::SyncReceipt,
 ) -> Result<(), crate::SqliteStore::SqliteStoreError> {
-    store.visitRows("SELECT id FROM _operit_initialization_coverage", vec![], &mut |row| {
+    store.visitRows("SELECT id FROM _animabot_initialization_coverage", vec![], &mut |row| {
         observe_id(receipt, &row.valueAt(0)?.asString()?);
         Ok(())
     })

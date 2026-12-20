@@ -1,6 +1,6 @@
 import 'dart:typed_data';
-import 'package:operit2/core/compose/compose_program_buffer.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/core/compose/compose_program_buffer.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
 
 /// Writes fixture data into the sole production binary transaction format.
 core.ToolPkgComposeDslTransaction composeBufferTransaction({

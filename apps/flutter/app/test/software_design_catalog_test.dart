@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/ui/main/design/SoftwareDesignCatalog.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/ui/main/design/SoftwareDesignCatalog.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -83,10 +83,10 @@ void main() {
     () async {
       final owner = Object();
       var opened = 0, restored = 0;
-      OperitDesignScenarios.install(
+      AnimaBotDesignScenarios.install(
         owner: owner,
         list: () => [
-          OperitDesignScenario(
+          AnimaBotDesignScenario(
             id: 'settings',
             name: 'Settings',
             group: 'settings',
@@ -99,18 +99,18 @@ void main() {
           restored++;
         },
       );
-      expect(OperitDesignScenarios.list().single['group'], 'settings');
-      await OperitDesignScenarios.open('settings');
+      expect(AnimaBotDesignScenarios.list().single['group'], 'settings');
+      await AnimaBotDesignScenarios.open('settings');
       expect(opened, 1);
       expect(restored, 1);
       await expectLater(
-        OperitDesignScenarios.open('unknown'),
+        AnimaBotDesignScenarios.open('unknown'),
         throwsStateError,
       );
-      OperitDesignScenarios.uninstall(Object());
-      expect(OperitDesignScenarios.list().length, 1);
-      OperitDesignScenarios.uninstall(owner);
-      expect(OperitDesignScenarios.list, throwsStateError);
+      AnimaBotDesignScenarios.uninstall(Object());
+      expect(AnimaBotDesignScenarios.list().length, 1);
+      AnimaBotDesignScenarios.uninstall(owner);
+      expect(AnimaBotDesignScenarios.list, throwsStateError);
     },
   );
 }

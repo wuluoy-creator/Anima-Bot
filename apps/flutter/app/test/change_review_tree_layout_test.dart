@@ -4,8 +4,8 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 import 'change_review_workspace_parity_test.dart' show captureWorkspace;
 
@@ -47,7 +47,7 @@ void main() {
           buildComposeDslLayoutForTest(
             node: tree,
             hostContext: ComposeDslWebViewHostContext(
-              packageName: 'com.operit.change_review',
+              packageName: 'com.animabot.change_review',
               routeInstanceId: 'tree-layout',
               executionContextKey: 'tree-layout',
               dispatchAction: (id, [payload]) async {

@@ -5,22 +5,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies synchronized ordinary appearance through generated clients.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(ClientLogger.initialize);
 
-  OperitThemeController controller(_SharedThemeBridge bridge) {
+  AnimaBotThemeController controller(_SharedThemeBridge bridge) {
     final clients = GeneratedCoreProxyClients(bridge);
-    return OperitThemeController(
+    return AnimaBotThemeController(
       onChanged: () {},
       preferencesManager: UserPreferencesManager(clients: clients),
       saveStartupThemeMode: (_) async {},
@@ -53,7 +53,7 @@ void main() {
       final bridge = _SharedThemeBridge();
       var changes = 0;
       final startupModes = <ThemeMode>[];
-      final theme = OperitThemeController(
+      final theme = AnimaBotThemeController(
         onChanged: () => changes++,
         preferencesManager: UserPreferencesManager(
           clients: GeneratedCoreProxyClients(bridge),
@@ -134,8 +134,8 @@ void main() {
       expect(snapshot.bubbleUserUseCustomFont, isFalse);
       expect(snapshot.bubbleAiUseCustomFont, isFalse);
       expect(
-        operitMessageFontFamily(snapshot, isUser: true),
-        operitMessageFontFamily(snapshot, isUser: false),
+        animabotMessageFontFamily(snapshot, isUser: true),
+        animabotMessageFontFamily(snapshot, isUser: false),
       );
     },
   );
@@ -213,7 +213,7 @@ void main() {
       final visual =
           jsonDecode(
                 await rootBundle.loadString(
-                  'packages/operit_ui/assets/fixtures/theme-v1.json',
+                  'packages/animabot_ui/assets/fixtures/theme-v1.json',
                 ),
               )
               as Map<String, dynamic>;
@@ -319,7 +319,7 @@ void main() {
 }
 
 /// Exercises ordinary appearance calls and watches through the real Link codecs.
-class _SharedThemeBridge extends OperitRuntimeBridge {
+class _SharedThemeBridge extends AnimaBotRuntimeBridge {
   final List<String> calls = <String>[];
   final List<String> watches = <String>[];
   final List<Map<String, Object?>> updates = <Map<String, Object?>>[];

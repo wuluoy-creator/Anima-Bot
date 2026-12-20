@@ -1,23 +1,23 @@
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     HiddenTerminalCommandOutput, HostError, HostResult, TerminalCloseOutput, TerminalCommandOutput,
     TerminalHost, TerminalInfo, TerminalScreenOutput, TerminalSessionInfo,
 };
 
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_tools::tools::ToolResultDataClasses::{
     HiddenTerminalCommandResultData, JsOptional, StringResultData, TerminalCommandResultData,
     TerminalImplementation, TerminalInfoResultData, TerminalProfileInfoData, TerminalSessionCloseResultData,
     TerminalSessionCreationResultData, TerminalSessionScreenResultData,
     TerminalType, TerminalTypeInfoData, ToolResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolExecutionManager, ToolAccessSpec, ToolBoundary, ToolEffect, AsyncToolExecutor, ToolInvocationContext, ToolInvocationFuture, ToolValidationResult,
 };
-use operit_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
-use operit_host_api::TerminalWorkingDirectory::{directoryChangeCommand, enterTerminalDirectory};
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
+use animabot_host_api::TerminalWorkingDirectory::{directoryChangeCommand, enterTerminalDirectory};
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
 use crate::files::RemoteFileGateway::{PeerDirectory, toolRuntimeFileGateway};
 use crate::runtime_support::{QualifiedVfsResolution, RuntimeCoreNodeRouteState};
 
@@ -28,7 +28,7 @@ const HIDDEN_TERMINAL_TIMEOUT_MS: u64 = 120000;
 pub struct StandardTerminalTools {
     pub terminalHost: Option<Arc<dyn TerminalHost>>,
     filesystem: Option<VisualFileSystem>,
-    storage: Option<Arc<dyn operit_host_api::RuntimeStorageHost>>,
+    storage: Option<Arc<dyn animabot_host_api::RuntimeStorageHost>>,
 }
 
 #[derive(Clone, Copy)]
@@ -127,7 +127,7 @@ impl StandardTerminalTools {
             Some((node, root)) => Some(Arc::new(PeerDirectory {
                 gateway: gateway.ok_or_else(|| HostError::new("Remote file routing is unavailable"))?,
                 node: node.into(), root: root.into(),
-            }) as Arc<dyn operit_host_api::TerminalDirectory>),
+            }) as Arc<dyn animabot_host_api::TerminalDirectory>),
             None => None,
         };
         let mut mounts = std::collections::BTreeSet::new();
@@ -138,7 +138,7 @@ impl StandardTerminalTools {
         for folder in base.iter().chain(folders).filter(|path| Some(*path) != primary.as_ref()) {
             if let Ok((_, Some(native))) = resolve(folder, false) { mounts.insert(native); }
         }
-        host.openTerminalSession(&operit_host_api::TerminalSessionRequest {
+        host.openTerminalSession(&animabot_host_api::TerminalSessionRequest {
             sessionName, terminal, terminalType, workingDir, remoteDirectory, workspaceDirectories: mounts.into_iter().collect(), command,
         })
     }
@@ -207,7 +207,7 @@ impl StandardTerminalTools {
         self
     }
 
-    pub fn withStorage(mut self, storage: Arc<dyn operit_host_api::RuntimeStorageHost>) -> Self {
+    pub fn withStorage(mut self, storage: Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Self {
         self.storage = Some(storage);
         self
     }
@@ -405,9 +405,9 @@ impl StandardTerminalTools {
         }
     }
 
-    fn host(&self) -> Result<&dyn TerminalHost, operit_host_api::HostError> {
+    fn host(&self) -> Result<&dyn TerminalHost, animabot_host_api::HostError> {
         self.terminalHost.as_deref().ok_or_else(|| {
-            operit_host_api::HostError::new("TerminalHost is not registered for this runtime.")
+            animabot_host_api::HostError::new("TerminalHost is not registered for this runtime.")
         })
     }
 }
@@ -442,7 +442,7 @@ impl AsyncToolExecutor for TerminalToolExecutor {
             let executor = self.clone();
             let request = tool.clone();
             let context = context.clone();
-            match operit_host_api::TerminalCommand::runTerminalBlocking(scheduler, "terminal-tool", move || {
+            match animabot_host_api::TerminalCommand::runTerminalBlocking(scheduler, "terminal-tool", move || {
                 Ok(context.scopeSync(|| executor.invoke(&request)))
             }).await {
                 Ok(results) => results,
@@ -717,14 +717,14 @@ fn timeoutParameterValue(tool: &AITool, name: &str, defaultValue: u64) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::TerminalTypeInfo;
+    use animabot_host_api::TerminalTypeInfo;
 
     /// Exercises paths emitted by the workspace prompt on every host, including Windows.
     #[test]
     fn cwd_matches_file_tools_for_local_folders_only() {
         let tools = StandardTerminalTools::new(None);
-        let base = "/operitapp/workspaces/demo";
-        let folders = ["/operitapp/data/data/local_workspaces/demo", "/virtual/android/documents/id"].map(String::from);
+        let base = "/animabot/workspaces/demo";
+        let folders = ["/animabot/data/data/local_workspaces/demo", "/virtual/android/documents/id"].map(String::from);
         for root in &folders {
             let relative = VfsPath::relativeFileToolPath(base, root).unwrap();
             let cwd = format!("{relative}/项目 A");
@@ -740,13 +740,13 @@ mod tests {
     #[test]
     fn cwd_checks_node_before_using_the_workspace_path() {
         let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         CoreNodeIdentityStore::new(storage.clone()).writeNodeId("this-core".into()).unwrap();
         let tools = StandardTerminalTools::new(None).withStorage(storage);
-        let base = Some("/operitapp/workspaces/demo");
-        let local = "this-core://operitapp/workspaces/demo/src";
-        assert_eq!(tools.workspaceCwd(base, &[], local, None).unwrap(), "/operitapp/workspaces/demo/src");
-        assert!(tools.workspaceCwd(base, &[], "other-core://operitapp/workspaces/demo/src", None).is_err());
+        let base = Some("/animabot/workspaces/demo");
+        let local = "this-core://animabot/workspaces/demo/src";
+        assert_eq!(tools.workspaceCwd(base, &[], local, None).unwrap(), "/animabot/workspaces/demo/src");
+        assert!(tools.workspaceCwd(base, &[], "other-core://animabot/workspaces/demo/src", None).is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -891,8 +891,8 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn zsh_session_executes_through_terminal_tools() {
-        use operit_host_native_terminal::NativePtyTerminalHost;
-        use operit_tools::ToolExecutionManager::ToolParameter;
+        use animabot_host_native_terminal::NativePtyTerminalHost;
+        use animabot_tools::ToolExecutionManager::ToolParameter;
 
         let home = std::env::temp_dir().to_string_lossy().into_owned();
         let host = Arc::new(NativePtyTerminalHost::loginShell("/bin/zsh", "zsh", &home).unwrap());
@@ -916,13 +916,13 @@ mod tests {
         let ToolResultData::TerminalSessionCreationResultData(session) = created.result else {
             panic!("expected session creation result");
         };
-        let output = host.executeInSession(&session.sessionId, "printf 'operit-zsh-ok\n'", 5000).unwrap();
+        let output = host.executeInSession(&session.sessionId, "printf 'animabot-zsh-ok\n'", 5000).unwrap();
         let command = terminalCommandResultData(&output).unwrap();
         host.closeSession(&session.sessionId).unwrap();
         assert!(matches!(command.terminalType, TerminalType::Zsh));
         assert_eq!(command.exitCode, 0);
         assert!(
-            command.output.contains("operit-zsh-ok"),
+            command.output.contains("animabot-zsh-ok"),
             "output: {:?}",
             command.output
         );
@@ -932,12 +932,12 @@ mod tests {
     #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
     #[tokio::test(flavor = "current_thread")]
     async fn shells_enter_workspace_or_persistent_outputs_and_reject_missing_directories() {
-        use operit_host_api::RuntimeStorageHost;
-        use operit_host_native_storage::NativeRuntimeStorageHost;
-        use operit_host_native_terminal::NativePtyTerminalHost;
-        use operit_tools::ToolExecutionManager::{ToolParameter, ToolRuntimeContext};
+        use animabot_host_api::RuntimeStorageHost;
+        use animabot_host_native_storage::NativeRuntimeStorageHost;
+        use animabot_host_native_terminal::NativePtyTerminalHost;
+        use animabot_tools::ToolExecutionManager::{ToolParameter, ToolRuntimeContext};
         let root = std::env::temp_dir().join(format!(
-            "operit-terminal-directory-{}",
+            "animabot-terminal-directory-{}",
             uuid::Uuid::new_v4()
         ));
         std::fs::create_dir_all(root.join("workspaces/project")).unwrap();
@@ -949,14 +949,14 @@ mod tests {
         CoreNodeIdentityStore::new(storage.clone())
             .writeNodeId("shell-test".into())
             .unwrap();
-        let output = operit_store::ChatOutputStore::ChatOutputStore::new(storage.clone())
+        let output = animabot_store::ChatOutputStore::ChatOutputStore::new(storage.clone())
             .bind("chat", 1793740800123, None)
             .unwrap();
         let filesystem = VisualFileSystem::fromStorage(
-            Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new()), storage.clone(),
+            Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new()), storage.clone(),
         ).unwrap();
         let shell = Arc::new(NativePtyTerminalHost::loginShell("/bin/bash", "bash", "/").unwrap());
-        let host = Arc::new(operit_host_api::ProfileTerminalHost::ProfileTerminalHost::new(shell, storage.clone()));
+        let host = Arc::new(animabot_host_api::ProfileTerminalHost::ProfileTerminalHost::new(shell, storage.clone()));
         let tools = StandardTerminalTools::new(Some(host.clone()))
             .withVfs(filesystem.clone())
             .withStorage(storage.clone());
@@ -972,8 +972,8 @@ mod tests {
         };
         for workspace in [
             None,
-            Some("shell-test://operitapp/workspaces/project"),
-            Some("/operitapp/workspaces/missing"),
+            Some("shell-test://animabot/workspaces/project"),
+            Some("/animabot/workspaces/missing"),
         ] {
             let context = ToolRuntimeContext {
                 callerName: None,
@@ -990,7 +990,7 @@ mod tests {
                     "terminal_create",
                     &[("session_name", "directory-test")],
                 ));
-                if workspace == Some("/operitapp/workspaces/missing") {
+                if workspace == Some("/animabot/workspaces/missing") {
                     assert!(!created.success);
                     let hidden = tools.executeHiddenCommand(&tool(
                         "terminal_execute",
@@ -1003,10 +1003,10 @@ mod tests {
                 let ToolResultData::TerminalSessionCreationResultData(session) = created.result else {
                     panic!("Expected session");
                 };
-                let base = operit_vfs::VfsPath::localPath(workspace.unwrap_or(&output), Some("shell-test")).unwrap();
-                let pwd_command = "printf '__operit_pwd__%s__operit_pwd_end__\\n' \"$PWD\"";
-                let expected = operit_host_api::FileSource::nativePath(&filesystem.file(base).unwrap()).unwrap();
-                let marker = format!("__operit_pwd__{expected}__operit_pwd_end__");
+                let base = animabot_vfs::VfsPath::localPath(workspace.unwrap_or(&output), Some("shell-test")).unwrap();
+                let pwd_command = "printf '__animabot_pwd__%s__animabot_pwd_end__\\n' \"$PWD\"";
+                let expected = animabot_host_api::FileSource::nativePath(&filesystem.file(base).unwrap()).unwrap();
+                let marker = format!("__animabot_pwd__{expected}__animabot_pwd_end__");
                 let process = tools.openSelectedSession("current-directory", None, Some("builtin_0"), None, Some(pwd_command.into())).unwrap();
                 let mut output = Vec::new();
                 while let Some(chunk) = host.nextPtySessionOutput(&process.sessionId).await.unwrap() {
@@ -1044,8 +1044,8 @@ mod tests {
         }
         assert!(storage
             .exists(&format!(
-                "{}/.operit/sync.json",
-                operit_store::ChatOutputStore::ChatOutputStore::storagePath(&output).unwrap()
+                "{}/.animabot/sync.json",
+                animabot_store::ChatOutputStore::ChatOutputStore::storagePath(&output).unwrap()
             ))
             .unwrap());
         std::fs::remove_dir_all(root).unwrap();
@@ -1054,7 +1054,7 @@ mod tests {
     #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
     #[test]
     fn invalid_host_terminal_info_becomes_tool_error() {
-        use operit_host_native_terminal::NativePtyTerminalHost;
+        use animabot_host_native_terminal::NativePtyTerminalHost;
 
         let home = std::env::temp_dir().to_string_lossy().into_owned();
         let host = NativePtyTerminalHost::loginShell("/bin/sh", "unknown-shell", &home).unwrap();

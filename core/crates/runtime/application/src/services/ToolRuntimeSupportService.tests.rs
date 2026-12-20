@@ -1,28 +1,28 @@
 use super::*;
 use crate::services::core::MessageProcessingDelegate::ChatExecutionState;
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
 
 /// Keeps status queries live under holder contention and across every core's stop/restart lifecycle.
 #[tokio::test]
 async fn chat_status_reads_live_execution_states_without_locking_the_holder() {
-    let root = std::env::temp_dir().join(format!("operit-chat-status-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-chat-status-{}", uuid::Uuid::new_v4()));
     let storage = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
         root.join("workspaces"),
     ));
     setDefaultRuntimeStorageHost(storage.clone());
     setDefaultRuntimeSqliteHost(storage.clone());
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
         NativeHostRuntimeTaskSchedulerHost::new(),
     ));
     let host = HostManager::withFileSystemHost(Arc::new(PosixFileSystemHost::new()))
         .withRuntimeStorageHost(storage);
-    let runtime = ChatRuntimeHolder::new(Arc::new(host.vfs().unwrap()), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
+    let runtime = ChatRuntimeHolder::new(Arc::new(host.vfs().unwrap()), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
     let state = runtime.processingState();
     let holder = Arc::new(AsyncMutex::new(runtime));
     let support = ToolRuntimeSupportService::create(host, holder.clone());

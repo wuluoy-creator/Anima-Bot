@@ -1,5 +1,5 @@
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_providers::chat::llmprovider::CodexOAuth::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_providers::chat::llmprovider::CodexOAuth::{
     account_id_from_tokens, browser_authorization, ensure_fresh_tokens, exchange_browser_code,
     poll_device_authorization_once, start_device_authorization, CodexBrowserAuthorization,
     CodexDeviceAuthorization, CodexOAuthTokens,
@@ -27,13 +27,13 @@ pub struct CodexSessionStatus {
 
 /// Owns ChatGPT Codex login, refresh, and credential lookup.
 pub struct CodexOAuthService {
-    dataStore: operit_store::PreferencesDataStore::CoreNodeSecretStore,
+    dataStore: animabot_store::PreferencesDataStore::CoreNodeSecretStore,
 }
 
 impl CodexOAuthService {
     /// Creates the Codex authorization service for one runtime storage host.
     pub fn getInstance(
-        context: &operit_host_api::HostManager::HostManager,
+        context: &animabot_host_api::HostManager::HostManager,
     ) -> Self {
         Self::withStorage(
             context
@@ -45,7 +45,7 @@ impl CodexOAuthService {
 
     /// Creates the Codex authorization service over an explicit runtime storage host.
     pub fn withStorage(
-        storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             dataStore: CodexAuthPreferences::store(storageHost),
@@ -112,7 +112,7 @@ impl CodexOAuthService {
     }
 
     /// Returns a fresh access token and the ChatGPT account id for inference.
-    #[operit_route_macros::operit_core_internal]
+    #[animabot_route_macros::animabot_core_internal]
     pub async fn accessForRequest(&self) -> Result<(String, String), String> {
         let stored = self.credentials()
             .load()?
@@ -147,10 +147,10 @@ impl CodexOAuthService {
 async fn poll_codex_device(
     authorization: &CodexDeviceAuthorization,
 ) -> Result<CodexOAuthTokens, String> {
-    let startedAtMillis = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let startedAtMillis = animabot_host_api::TimeUtils::currentTimeMillisU128();
     let timeoutMillis = 15 * 60 * 1000;
     loop {
-        if operit_host_api::TimeUtils::currentTimeMillisU128().saturating_sub(startedAtMillis)
+        if animabot_host_api::TimeUtils::currentTimeMillisU128().saturating_sub(startedAtMillis)
             >= timeoutMillis
         {
             return Err("Codex device authorization timed out".to_string());

@@ -1,8 +1,8 @@
 //! Owns piped subprocesses and cancellable readers for native managed-runtime hosts.
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, ManagedRuntimeProcess, RuntimeCommandOutput, RuntimeProcessRequest,
 };
-use operit_host_native_common::{scheduleNativeServiceTasks, NativeTaskHandle};
+use animabot_host_native_common::{scheduleNativeServiceTasks, NativeTaskHandle};
 use std::{
     collections::VecDeque,
     io::{self, BufRead, BufReader, Read, Write},
@@ -46,7 +46,7 @@ impl NativeManagedRuntimeProcess {
         let stdout = child.stdout.take().ok_or_else(missingPipe)?;
         let stderr = child.stderr.take().ok_or_else(missingPipe)?;
         let stdoutStop = stopped.clone();
-        let tasks: Vec<operit_host_api::HostRuntimeTask> = vec![
+        let tasks: Vec<animabot_host_api::HostRuntimeTask> = vec![
             Box::new(move || readLines(stdout, &stdoutStop, |line| stdoutTx.send(line).is_ok())),
             Box::new(move || {
                 readLines(stderr, &stopped, |line| {
@@ -324,7 +324,7 @@ pub fn findExecutable(names: &[&str]) -> Option<String> {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use operit_host_native_common::scheduleNativeServiceTask;
+    use animabot_host_native_common::scheduleNativeServiceTask;
     use std::os::unix::net::UnixStream;
 
     /// An inherited writer or a partial line must not prevent pipe readers from stopping.

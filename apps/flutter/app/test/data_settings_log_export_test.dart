@@ -5,17 +5,17 @@ import 'dart:typed_data';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/DiagnosticLogExporter.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/data/DataSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitGlassSurface.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/DiagnosticLogExporter.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/data/DataSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotGlassSurface.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies data settings layout, typography, and explicit transfer actions.
 void main() {
@@ -36,7 +36,7 @@ void main() {
       final heading = find.text(l10n.settingsDataDatabaseBackup);
       final card = find.ancestor(
         of: heading,
-        matching: find.byType(OperitGlassSurface),
+        matching: find.byType(AnimaBotGlassSurface),
       );
       final bounds = tester.getRect(card);
       expect(bounds.left, 16);
@@ -85,11 +85,11 @@ void main() {
     expect(visits, 1);
   });
 
-  testWidgets('Operit1 import opens the shared page before choosing a file', (
+  testWidgets('legacy v1 import opens the shared page before choosing a file', (
     tester,
   ) async {
     final l10n = await _pumpPanel(tester, _LogBridge(), showLogs: false);
-    final action = find.text(l10n.settingsDataImportOperit1Snapshot);
+    final action = find.text(l10n.settingsDataImportLegacyV1Snapshot);
     await _reveal(tester, action);
     await tester.tap(action);
     await tester.pump(const Duration(milliseconds: 400));
@@ -99,7 +99,7 @@ void main() {
           .widget<FilledButton>(
             find.widgetWithText(
               FilledButton,
-              l10n.settingsDataOperit1SnapshotImportAction,
+              l10n.settingsDataLegacyV1SnapshotImportAction,
             ),
           )
           .onPressed,
@@ -178,7 +178,7 @@ void main() {
     expect(saver.text, contains('[CORE] 10:00:00.000 I/Core: core log'));
     expect(saver.text, contains('[CLIENT] '));
     expect(saver.text, contains('客户端诊断测试 🚀'));
-    expect(saver.name, startsWith('operit-diagnostics-'));
+    expect(saver.name, startsWith('animabot-diagnostics-'));
     expect(saver.name, endsWith('.log'));
     expect(saver.mimeType, 'text/plain');
     expect(saver.extensions, <String>['log', 'txt']);
@@ -292,7 +292,7 @@ Future<AppLocalizations> _pumpPanel(
   VoidCallback? onOpenDeviceSpace,
 }) async {
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -452,7 +452,7 @@ class _StorageBridge extends _LogBridge {
   }
 }
 
-class _LogBridge extends OperitRuntimeBridge {
+class _LogBridge extends AnimaBotRuntimeBridge {
   _LogBridge({this.stderr = '', this.pending});
 
   final String stderr;

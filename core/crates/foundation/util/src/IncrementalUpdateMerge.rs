@@ -129,7 +129,7 @@ pub(super) fn applyInstructions(
     control: &HttpDownloadControl,
     progress: &dyn Fn(u64, u64),
 ) -> Result<(), String> {
-    let started = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let started = animabot_host_api::TimeUtils::currentTimeMillisU128();
     let mut decoder = BufReader::with_capacity(BUFFER, decoder);
     let mut output = PatchOutput::new(context, destination)?;
     let mut written = 0u64;
@@ -207,7 +207,7 @@ pub(super) fn applyInstructions(
         &format!(
             "Patch merge: outputBytes={written}, instructions={instructions}, baseReads={}, baseReadBytes={}, writes={}, elapsedMs={}",
             output.readCalls, output.readBytes, output.writeCalls,
-            operit_host_api::TimeUtils::currentTimeMillisU128().saturating_sub(started),
+            animabot_host_api::TimeUtils::currentTimeMillisU128().saturating_sub(started),
         ),
     );
     Ok(())

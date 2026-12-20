@@ -5,17 +5,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
-import 'package:operit2/ui/features/settings/models/SettingsModels.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot/ui/features/settings/models/SettingsModels.dart';
 
 import '../../../../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../../../common/ThinkingLevelText.dart';
 import '../../../../../../common/ModelDisplayName.dart';
 import '../../../../../../common/contributions/ChatModelSelection.dart';
@@ -794,8 +794,8 @@ class _AgentThinkingSliderRowState extends State<AgentThinkingSliderRow>
               style: textTheme.bodySmall!.copyWith(
                 color: on ? colorScheme.primary : colorScheme.onSurfaceVariant,
                 fontWeight: on
-                    ? OperitFontWeight.bold
-                    : OperitFontWeight.regular,
+                    ? AnimaBotFontWeight.bold
+                    : AnimaBotFontWeight.regular,
               ),
               child: SizedBox(
                 width: 64,
@@ -1023,7 +1023,7 @@ class _BoundModelSelection extends StatelessWidget {
         children: [
           Text(
             context.l10n.chatCurrentSessionModel,
-            style: const TextStyle(fontWeight: OperitFontWeight.bold),
+            style: const TextStyle(fontWeight: AnimaBotFontWeight.bold),
           ),
           for (final participant in selection.participants) ...[
             const SizedBox(height: 8),
@@ -1160,7 +1160,7 @@ class _ThinkingNoteRow extends StatelessWidget {
               text,
               style: textTheme.bodySmall!.copyWith(
                 color: colorScheme.primary,
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
           ],
@@ -1367,7 +1367,7 @@ class _ModelSelectorItem extends StatelessWidget {
                             context.l10n.uiAgentModelSelectorPopupChild3,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.primary,
-                              fontWeight: OperitFontWeight.bold,
+                              fontWeight: AnimaBotFontWeight.bold,
                             ),
                           ),
                         ),
@@ -1491,7 +1491,7 @@ class AgentModelProviderRow extends StatelessWidget {
                           color: selected
                               ? colorScheme.primary
                               : colorScheme.onSurface,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -1504,8 +1504,8 @@ class AgentModelProviderRow extends StatelessWidget {
                               ? colorScheme.primary
                               : colorScheme.onSurfaceVariant,
                           fontWeight: expanded
-                              ? OperitFontWeight.bold
-                              : OperitFontWeight.regular,
+                              ? AnimaBotFontWeight.bold
+                              : AnimaBotFontWeight.regular,
                         ),
                       ),
                       const SizedBox(width: 2),
@@ -1710,7 +1710,7 @@ class _ModelFamilyRow extends StatelessWidget {
                   label,
                   style: textTheme.labelSmall!.copyWith(
                     color: open ? colorScheme.primary : colorScheme.onSurface,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 const Spacer(),
@@ -1721,8 +1721,8 @@ class _ModelFamilyRow extends StatelessWidget {
                         ? colorScheme.primary
                         : colorScheme.onSurfaceVariant,
                     fontWeight: open
-                        ? OperitFontWeight.bold
-                        : OperitFontWeight.regular,
+                        ? AnimaBotFontWeight.bold
+                        : AnimaBotFontWeight.regular,
                   ),
                 ),
                 const SizedBox(width: 2),
@@ -1823,7 +1823,7 @@ class _CurrentModelLine extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall!.copyWith(
                         color: colorScheme.primary,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                   ),
@@ -1874,7 +1874,7 @@ class _CurrentModelLine extends StatelessWidget {
                     context.l10n.uiAgentModelSelectorPopupChild4,
                     style: textTheme.labelSmall!.copyWith(
                       color: colorScheme.primary,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                 ),
@@ -1940,8 +1940,8 @@ class _ModelNameRow extends StatelessWidget {
                         ? colorScheme.primary
                         : colorScheme.onSurface,
                     fontWeight: selected
-                        ? OperitFontWeight.bold
-                        : OperitFontWeight.regular,
+                        ? AnimaBotFontWeight.bold
+                        : AnimaBotFontWeight.regular,
                   ),
                 ),
               ),
@@ -2091,7 +2091,7 @@ class _SettingsHeaderRow extends StatelessWidget {
                     textAlign: TextAlign.end,
                     style: textTheme.bodySmall!.copyWith(
                       color: colorScheme.primary,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                 ),

@@ -20,7 +20,7 @@ from windows_powershell import REQUIRED_FILES as POWERSHELL_REQUIRED_FILES
 class WindowsRuntimePackagingTests(unittest.TestCase):
     # Isolate build outputs and replace only commands that would compile Rust.
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="operit-runtime-tests-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="animabot-runtime-tests-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.patches = ExitStack()
@@ -62,11 +62,11 @@ class WindowsRuntimePackagingTests(unittest.TestCase):
                           if default_target else cli_common.cli_target_binary_path(target))
                 binary.parent.mkdir(parents=True, exist_ok=True)
                 binary.write_bytes(b"cli executable")
-                binary.with_name("operit_local_llm.dll").write_bytes(b"native inference runtime")
+                binary.with_name("animabot_local_llm.dll").write_bytes(b"native inference runtime")
                 archive_path = cli_common.build_cli_target(target, use_default_target=default_target)
                 with ZipFile(archive_path) as archive:
                     self.assertEqual(archive.read(binary_name), b"cli executable")
-                    self.assertEqual(archive.read("operit_local_llm.dll"), b"native inference runtime")
+                    self.assertEqual(archive.read("animabot_local_llm.dll"), b"native inference runtime")
                     self.assertIn("install.bat", archive.namelist())
                     for relative in BASH_REQUIRED_FILES:
                         self.assertEqual(archive.read(f"bash/{relative}"), f"bundled Bash {arch}".encode())
@@ -79,7 +79,7 @@ class WindowsRuntimePackagingTests(unittest.TestCase):
         binary = cli_common.cli_target_binary_path(target)
         binary.parent.mkdir(parents=True)
         binary.write_bytes(b"cli executable")
-        with self.assertRaisesRegex(RuntimeError, r"operit_local_llm\.dll"):
+        with self.assertRaisesRegex(RuntimeError, r"animabot_local_llm\.dll"):
             cli_common.build_cli_target(target)
         self.assertFalse(cli_common.cli_package_path(target).exists())
 
@@ -88,7 +88,7 @@ class WindowsRuntimePackagingTests(unittest.TestCase):
 class FlutterRuntimeStagingTests(unittest.TestCase):
     # Provide prebuilt fixture artifacts and a Cargo stub for the production script.
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="operit-flutter-staging-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="animabot-flutter-staging-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.cargo = self.root / ("cargo.cmd" if os.name == "nt" else "cargo")
@@ -101,13 +101,13 @@ class FlutterRuntimeStagingTests(unittest.TestCase):
     # Invoke the same deployment script that MSBuild runs after Cargo finishes.
     def stage(self, config):
         return subprocess.run([
-            "cmake", f"-DOPERIT_BUILD_CONFIG={config}",
-            f"-DOPERIT_CARGO_EXECUTABLE={self.cargo.as_posix()}",
-            f"-DOPERIT_REPO_ROOT={REPO_ROOT.as_posix()}",
-            f"-DOPERIT_PLUGIN_SYNC_PYTHON={Path(sys.executable).as_posix()}",
-            f"-DOPERIT_FLUTTER_BRIDGE_CRATE={self.crate.as_posix()}",
-            f"-DOPERIT_OUTPUT_DIRECTORY={self.output.as_posix()}",
-            "-P", str(REPO_ROOT / "apps/flutter/app/windows/runner/operit_flutter_bridge_build.cmake"),
+            "cmake", f"-DANIMABOT_BUILD_CONFIG={config}",
+            f"-DANIMABOT_CARGO_EXECUTABLE={self.cargo.as_posix()}",
+            f"-DANIMABOT_REPO_ROOT={REPO_ROOT.as_posix()}",
+            f"-DANIMABOT_PLUGIN_SYNC_PYTHON={Path(sys.executable).as_posix()}",
+            f"-DANIMABOT_FLUTTER_BRIDGE_CRATE={self.crate.as_posix()}",
+            f"-DANIMABOT_OUTPUT_DIRECTORY={self.output.as_posix()}",
+            "-P", str(REPO_ROOT / "apps/flutter/app/windows/runner/animabot_flutter_bridge_build.cmake"),
         ], capture_output=True, text=True, check=False)
 
     # Debug, Release, and Profile must all deploy the DLL pair from their profile.
@@ -116,9 +116,9 @@ class FlutterRuntimeStagingTests(unittest.TestCase):
             with self.subTest(config=config):
                 source = self.crate / "target" / profile
                 source.mkdir(parents=True, exist_ok=True)
-                files = {"operit_flutter_bridge.dll": b"bridge", "operit_local_llm.dll": b"inference"}
+                files = {"animabot_flutter_bridge.dll": b"bridge", "animabot_local_llm.dll": b"inference"}
                 if config == "Debug":
-                    files["operit_flutter_bridge.pdb"] = b"debug symbols"
+                    files["animabot_flutter_bridge.pdb"] = b"debug symbols"
                 for name, payload in files.items():
                     (source / name).write_bytes(payload + config.encode())
                 result = self.stage(config)
@@ -130,11 +130,11 @@ class FlutterRuntimeStagingTests(unittest.TestCase):
     def test_flutter_staging_fails_when_the_native_runtime_is_missing(self):
         source = self.crate / "target/release"
         source.mkdir(parents=True)
-        (source / "operit_flutter_bridge.dll").write_bytes(b"bridge")
+        (source / "animabot_flutter_bridge.dll").write_bytes(b"bridge")
         result = self.stage("Release")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Failed to deploy", result.stderr)
-        self.assertIn("operit_local_llm.dll", result.stderr)
+        self.assertIn("animabot_local_llm.dll", result.stderr)
 
 
 if __name__ == "__main__":

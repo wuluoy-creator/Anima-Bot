@@ -16,7 +16,7 @@ fn historical_initializers_migrate_without_rewriting_identity_or_coverage() {
     for physical in [33, 34] {
         for bytes in [16, 40_000] {
             let (paths, database, source) = openTestStore("historical-initializer");
-            database.chatDao().insertChat(operit_model::ChatEntity::ChatEntity::new("chat".into(), "title".into(), 1)).unwrap();
+            database.chatDao().insertChat(animabot_model::ChatEntity::ChatEntity::new("chat".into(), "title".into(), 1)).unwrap();
             source.recordChatSnapshot("chat").unwrap();
             let mut old = serde_json::to_value(source.syncSnapshot().unwrap()).unwrap();
             old["data"]["owner"]["format"] = serde_json::json!(8);
@@ -68,10 +68,10 @@ fn historical_initializers_migrate_without_rewriting_identity_or_coverage() {
             assert_eq!(target_db.messagePartDao().getPartsForMessage("chat", 1, 0).unwrap(), migrated);
             assert_eq!(target.operationsSince(&SyncClock::empty(), &[], 100).unwrap(), vec![original.clone()]);
             for db in [&database, &target_db] {
-                assert_eq!(db.store.queryOne("SELECT original FROM _operit_transaction_initialization WHERE id=1", vec![])
+                assert_eq!(db.store.queryOne("SELECT original FROM _animabot_transaction_initialization WHERE id=1", vec![])
                     .unwrap().unwrap().get::<_, String>(0).unwrap(), original_bytes);
             }
-            database.store.execute("UPDATE _operit_transaction_initialization SET original=original || ' '", vec![]).unwrap();
+            database.store.execute("UPDATE _animabot_transaction_initialization SET original=original || ' '", vec![]).unwrap();
             assert!(source.syncManifest().unwrap().damaged);
             // Reopening an already-upgraded physical database uses exactly the same interpretation.
             let reopened = SqlChatSyncStore::newWithStorage(database.store.storage.clone().unwrap(), paths, &database).unwrap();
@@ -170,7 +170,7 @@ fn expectedVersion28Rows(
                     if EXTENSION_TABLES.iter().any(|candidate| table == candidate) {
                         result.columns.push("pluginExtensions".to_string());
                         let extensions = if table == "chats" || table == "sync_sql_chat_rows" {
-                            serde_json::json!({"com.operit.character_cards.migration": {
+                            serde_json::json!({"com.animabot.character_cards.migration": {
                                 "characterCardName": row.get::<_, Option<String>>("characterCardName").unwrap(),
                                 "characterGroupId": row.get::<_, Option<String>>("characterGroupId").unwrap(),
                             }}).to_string()
@@ -250,7 +250,7 @@ fn opening_version27_atomically_upgrades_records_and_reopens_current_version() {
         for row in expected.get_mut(table).unwrap() {
             row.columns.extend(["argumentsJson".into(), "providerDataJson".into(), "incomplete".into()]);
             row.values.extend([SqliteValue::Null, SqliteValue::Text(serde_json::to_string(
-                &operit_model::MessagePartData::MessageProviderData::default()).unwrap()), SqliteValue::Integer(0)]);
+                &animabot_model::MessagePartData::MessageProviderData::default()).unwrap()), SqliteValue::Integer(0)]);
         }
     }
     for row in expected.get_mut("sync_sql_operations").unwrap() {
@@ -367,7 +367,7 @@ fn opening_version27_atomically_upgrades_records_and_reopens_current_version() {
     assert_eq!(chat.workspaceId.as_deref(), Some("workspace-kept"));
     assert_eq!(chat.parentChatId.as_deref(), Some("parent-kept"));
     assert!(chat.locked && chat.pinned);
-    assert_eq!(chat.pluginExtensions["com.operit.character_cards.migration"], serde_json::json!({"characterCardName":"legacy-card","characterGroupId":"legacy-role-group"}));
+    assert_eq!(chat.pluginExtensions["com.animabot.character_cards.migration"], serde_json::json!({"characterCardName":"legacy-card","characterGroupId":"legacy-role-group"}));
     let message = database
         .messageDao()
         .getMessageByTimestamp("v27-chat", 42)

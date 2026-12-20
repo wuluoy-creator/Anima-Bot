@@ -394,7 +394,7 @@ async fn join_request_retires_stale_membership_and_applies_as_its_own_space() {
     let receiverSpace = pair.b.spaceStore.space().unwrap();
     pair.a
         .spaceStore
-        .adopt(operit_store::CoreSpaceStore::CoreSpace {
+        .adopt(animabot_store::CoreSpaceStore::CoreSpace {
             spaceId: receiverSpace.spaceId.clone(),
             spaceName: receiverSpace.spaceName.clone(),
             spaceRevision: receiverSpace.spaceRevision + 1,
@@ -457,7 +457,7 @@ async fn reconciliation_restores_members_the_shared_log_admits() {
     let shared = pair.b.spaceStore.space().unwrap();
     pair.a
         .spaceStore
-        .adopt(operit_store::CoreSpaceStore::CoreSpace {
+        .adopt(animabot_store::CoreSpaceStore::CoreSpace {
             spaceId: shared.spaceId.clone(),
             spaceName: shared.spaceName.clone(),
             spaceRevision: shared.spaceRevision + 1,
@@ -511,7 +511,7 @@ async fn gateway_rejects_a_submission_whose_source_equals_the_target_space() {
         "nodeId": applicant, "displayName": "Applicant", "userName": "",
         "platform": "test", "model": "test", "coreVersion": null, "updatedAt": 1,
     });
-    let args = operit_link::toCoreValue(serde_json::json!({
+    let args = animabot_link::toCoreValue(serde_json::json!({
         "requestId": uuid::Uuid::new_v4().to_string(),
         "sourceSpaceId": targetSpaceId,
         "sourceRevision": 3,

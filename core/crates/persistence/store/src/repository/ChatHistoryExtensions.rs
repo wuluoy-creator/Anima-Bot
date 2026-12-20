@@ -1,5 +1,5 @@
 use super::*;
-use operit_model::PluginExtensionTarget::PluginExtensionTarget;
+use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
 use serde_json::Value;
 
 impl ChatHistoryManager {

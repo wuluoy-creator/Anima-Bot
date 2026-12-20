@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../viewmodel/ChatViewModel.dart';
 
 class ChatToolPermissionPanel extends StatefulWidget {
@@ -181,9 +181,9 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
     final visibleParameters = widget.request.tool.parameters
         .where(
           (parameter) =>
-              parameter.name != '__operit_package_caller_name' &&
-              parameter.name != '__operit_package_chat_id' &&
-              parameter.name != '__operit_package_caller_card_id',
+              parameter.name != '__animabot_package_caller_name' &&
+              parameter.name != '__animabot_package_chat_id' &&
+              parameter.name != '__animabot_package_caller_card_id',
         )
         .toList(growable: false);
     return Container(
@@ -211,7 +211,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
                 Text(
                   l10n.toolApprovalTitle,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -223,7 +223,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
                     textAlign: TextAlign.end,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.primary,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                 ),
@@ -314,7 +314,7 @@ class _ChatToolPermissionParameters extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colorScheme.primary,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),

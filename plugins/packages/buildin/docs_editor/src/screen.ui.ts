@@ -1,7 +1,7 @@
 import type { ComposeDslContext, ComposeNode } from "../../../../types/v201/compose-dsl";
 import { channel, chunkSize, formatOf, maxBase64, maxBytes, natural, text, type Command, type DocumentInfo, type FileInput, type Reply } from "./protocol";
 
-const origin = "https://office.operit.local/";
+const origin = "https://office.animabot.local/";
 const resources = [
   ["", "office_html", "index.html", "text/html"],
   ["app.js", "office_js", "app.js", "application/javascript"],

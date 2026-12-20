@@ -2,14 +2,14 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 use serde_json::Value;
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use crate::data::preferences::ApiPreferences::ApiPreferences;
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
 use crate::plugins::toolpkg::ToolPkgPreHookTimeout::ToolPkgPreHookTimeout;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_INPUT;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatInputHookRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_INPUT;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatInputHookRegistration;
 
 /// Owner-keyed runtimes so a second runtime in one process dispatches only its own hooks.
 static CHAT_INPUT_RUNTIMES: OnceLock<std::sync::Mutex<std::collections::HashMap<usize, ToolPkgBridgeRuntime>>> =
@@ -27,7 +27,7 @@ pub const CHAT_INPUT_SUBMIT_ACTION_REPLACE: &str = "Replace";
 pub struct ChatInputHookContext {
     pub chatId: String,
     /// Identifies the actual send-capable runtime slot; detached slots have no current SDK send representation.
-    pub runtime: Option<operit_plugin_sdk::js_sdk::chat::ChatRuntime>,
+    pub runtime: Option<animabot_plugin_sdk::js_sdk::chat::ChatRuntime>,
     /// Preserves the originating request's completion-notification policy.
     pub notifyReply: bool,
     pub text: String,
@@ -139,7 +139,7 @@ impl ToolPkgChatInputHookBridge {
     /// Requires this runtime's registered bridge instead of treating an unregistered submit as approval.
     #[allow(non_snake_case)]
     pub async fn dispatchRegisteredChatInputHooks(
-        handler: &operit_tools::tools::AIToolHandler::AIToolHandler,
+        handler: &animabot_tools::tools::AIToolHandler::AIToolHandler,
         context: ChatInputHookContext,
     ) -> Result<Option<ChatInputHookResult>, String> {
         let runtime = CHAT_INPUT_RUNTIMES
@@ -246,7 +246,7 @@ mod tests {
         attachment.nodeId = Some("node-origin".into());
         attachment.content = "opaque-inline-content".into();
         ChatInputHookContext {
-            chatId: "real-chat".into(), runtime: Some(operit_plugin_sdk::js_sdk::chat::ChatRuntime::Main),
+            chatId: "real-chat".into(), runtime: Some(animabot_plugin_sdk::js_sdk::chat::ChatRuntime::Main),
             notifyReply: true, text: "original text".into(), selectionStart: 2, selectionEnd: 7,
             hasAttachments: true, attachmentCount: 1, attachments: Some(vec![attachment]),
             replyToMessageTimestamp: Some(42), isProcessing: false, inputStyle: "Runtime".into(),
@@ -285,7 +285,7 @@ mod tests {
     /// Accepts exactly the public SDK action spelling and rejects lowercase protocol changes.
     #[test]
     fn chat_input_actions_match_public_sdk_contract() {
-        use operit_plugin_sdk::js_sdk::toolpkg::ToolPkgChatInputHookObjectResultAction;
+        use animabot_plugin_sdk::js_sdk::toolpkg::ToolPkgChatInputHookObjectResultAction;
 
         for (action, expected) in [
             (ToolPkgChatInputHookObjectResultAction::Allow, CHAT_INPUT_SUBMIT_ACTION_ALLOW),

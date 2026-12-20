@@ -4,7 +4,7 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, ManagedRuntimeHost, ManagedRuntimeProcess, ManagedRuntimeProgram,
     RuntimeCommandOutput, RuntimePathAction, RuntimeProcessRequest,
 };
@@ -81,7 +81,7 @@ impl ManagedRuntimeHost for WindowsManagedRuntimeHost {
             HostError::new("LOCALAPPDATA is required for managed runtime storage")
         })?;
         let dir = PathBuf::from(localAppData)
-            .join("app.operit")
+            .join("com.animabot")
             .join(super::storage::app_storage_name())
             .join("managed-runtime");
         std::fs::create_dir_all(&dir)?;

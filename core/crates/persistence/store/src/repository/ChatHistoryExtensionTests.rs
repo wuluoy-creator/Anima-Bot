@@ -1,8 +1,8 @@
 use super::*;
 use crate::sync::SqlChatSyncStore::tests::{openTestStore, DATABASE_MUTEX};
-use operit_model::ChatMessagePresentation::{ChatMessagePresentation, PRESENTATION_EXTENSION};
-use operit_model::MessagePart::MessagePart;
-use operit_model::PluginExtensionTarget::PluginExtensionTarget;
+use animabot_model::ChatMessagePresentation::{ChatMessagePresentation, PRESENTATION_EXTENSION};
+use animabot_model::MessagePart::MessagePart;
+use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
 use serde_json::{json, Value};
 
 /// Opens an actual host-backed SQLite manager with a base message and independent variants.
@@ -412,7 +412,7 @@ fn clone_archive_and_sync_preserve_complete_record_extensions() {
         assert_eq!(cloned.pluginExtensions, source.pluginExtensions);
     }
     let archiveText = manager.exportChatHistoriesToJson().unwrap();
-    let archive: OperitChatArchive = serde_json::from_str(&archiveText).unwrap();
+    let archive: AnimaBotChatArchive = serde_json::from_str(&archiveText).unwrap();
     let original = archive
         .chats
         .iter()
@@ -482,8 +482,8 @@ fn legacy_extension_key_order_survives_incremental_chat_sync() {
 
     let _guard = DATABASE_MUTEX.lock().unwrap();
     let (manager, database) = fixture("extensions-legacy-order");
-    let legacy = r#"{"host.chat.identity":{"title":"Operit","avatarUri":null,"items":[{"z":1,"a":2},3]}}"#;
-    let sorted = r#"{"host.chat.identity":{"avatarUri":null,"items":[{"a":2,"z":1},3],"title":"Operit"}}"#;
+    let legacy = r#"{"host.chat.identity":{"title":"Anima-Bot","avatarUri":null,"items":[{"z":1,"a":2},3]}}"#;
+    let sorted = r#"{"host.chat.identity":{"avatarUri":null,"items":[{"a":2,"z":1},3],"title":"Anima-Bot"}}"#;
     let tables = ["chats", "messages", "message_variants"];
     for table in tables {
         database.store().execute(&format!("UPDATE {table} SET pluginExtensions=?1"), sqliteParams![legacy]).unwrap();
@@ -516,7 +516,7 @@ fn legacy_extension_key_order_survives_incremental_chat_sync() {
     let reordered = source.syncManifest().unwrap();
     assert_ne!(before.token, reordered.token);
     assert_eq!(before.digest, reordered.digest);
-    let edited = sorted.replace("Operit", "Edited");
+    let edited = sorted.replace("Anima-Bot", "Edited");
     database.store().execute("UPDATE messages SET pluginExtensions=?1", sqliteParams![edited]).unwrap();
     let changed = source.syncManifest().unwrap();
     assert_eq!(before.contentBytes, changed.contentBytes);
@@ -868,7 +868,7 @@ fn locator_previews_preserve_saved_participant_names() {
     // User rows may contain the recipient AI identity; it must never name their author.
     // Obsolete role names are also ignored.
     for (timestamp, sender, roleName, title) in [
-        (43, "user", "user", Some("Operit")),
+        (43, "user", "user", Some("Anima-Bot")),
         (44, "ai", "废弃角色卡名字", None),
         (45, "ai", "", None),
         (46, "user", "废弃角色卡名字", None),

@@ -1,6 +1,6 @@
-use operit_core_application::CoreApplication;
-use operit_host_api::HostManager::HostManager;
-use operit_proxy_local::{GeneratedCoreProxy, LocalCoreProxy};
+use animabot_core_application::CoreApplication;
+use animabot_host_api::HostManager::HostManager;
+use animabot_proxy_local::{GeneratedCoreProxy, LocalCoreProxy};
 use std::future::Future;
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
@@ -8,7 +8,7 @@ use std::sync::Arc;
 use crate::create_cli_core_application;
 pub(crate) use crate::gateway::GatewayCoreLinkClient;
 use async_trait::async_trait;
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkClient, CoreLinkError,
     CoreLinkPushSession, CoreLinkSharedClient, CoreWatchRequest,
 };
@@ -35,9 +35,9 @@ impl SharedLocalCore {
             .as_ref()
             .ok_or_else(|| CoreLinkError::internal("Core dispatch requires a Host task scheduler"))?;
         let client = self.0.clone();
-        let force_local = operit_link::coreForceLocal();
+        let force_local = animabot_link::coreForceLocal();
         let tool_context =
-            operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
+            animabot_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
         let (mut sender, receiver) = tokio::sync::oneshot::channel();
         let context = name.clone();
         scheduler
@@ -46,7 +46,7 @@ impl SharedLocalCore {
                     let operation = async move { operation(client).await };
                     let operation = async move {
                         if force_local {
-                            operit_link::withCoreForceLocal(operation).await
+                            animabot_link::withCoreForceLocal(operation).await
                         } else {
                             operation.await
                         }
@@ -54,7 +54,7 @@ impl SharedLocalCore {
                     let operation = async move {
                         match tool_context {
                             Some(tool_context) => {
-                                operit_tools::ToolExecutionManager::ToolExecutionManager::scopeToolRuntimeContext(tool_context, operation).await
+                                animabot_tools::ToolExecutionManager::ToolExecutionManager::scopeToolRuntimeContext(tool_context, operation).await
                             },
                             None => operation.await,
                         }
@@ -62,7 +62,7 @@ impl SharedLocalCore {
                     tokio::select! {
                         biased;
                         _ = sender.closed() => {},
-                        result = operit_link::isolation::future(&context, operation) => {
+                        result = animabot_link::isolation::future(&context, operation) => {
                             let _ = sender.send(result);
                         },
                     }
@@ -124,7 +124,7 @@ impl CoreLinkClient for SharedLocalCore {
     #[allow(non_snake_case)]
     async fn openPush(
         &mut self,
-        request: operit_link::CorePushRequest,
+        request: animabot_link::CorePushRequest,
     ) -> Result<Box<dyn CoreLinkPushSession>, CoreLinkError> {
         let name = format!(
             "core-push {}::{} [{}]", request.target, request.methodName, request.requestId.0
@@ -173,7 +173,7 @@ impl CoreLinkClient for CliCoreBackend {
     #[allow(non_snake_case)]
     async fn openPush(
         &mut self,
-        request: operit_link::CorePushRequest,
+        request: animabot_link::CorePushRequest,
     ) -> Result<Box<dyn CoreLinkPushSession>, CoreLinkError> {
         match self {
             CliCoreBackend::Local(shared) => shared.openPush(request).await,
@@ -205,7 +205,7 @@ pub(crate) async fn cli_core_attached_to_gateway() -> Result<CliCore, String> {
     crate::bootstrap::install_cli_client_scheduler();
     crate::gateway::ensure_started(&[]).await?;
     let remote = crate::gateway::attach_gateway_client().await
-        .ok_or("Cannot attach to the gateway; run 'operit2 gateway status'")?;
+        .ok_or("Cannot attach to the gateway; run 'animabot gateway status'")?;
     Ok(CliCore {
         proxy: GeneratedCoreProxy::new(CliCoreBackend::Remote(remote)),
         localHostManager: None,
@@ -219,7 +219,7 @@ pub(crate) async fn cli_core_attached_to_gateway_quiet() -> Result<CliCore, Stri
     crate::bootstrap::install_cli_client_scheduler();
     crate::gateway::ensure_started_quiet(&[]).await?;
     let remote = crate::gateway::attach_gateway_client().await
-        .ok_or("Cannot attach to the gateway; run 'operit2 gateway status'")?;
+        .ok_or("Cannot attach to the gateway; run 'animabot gateway status'")?;
     Ok(CliCore {
         proxy: GeneratedCoreProxy::new(CliCoreBackend::Remote(remote)),
         localHostManager: None,

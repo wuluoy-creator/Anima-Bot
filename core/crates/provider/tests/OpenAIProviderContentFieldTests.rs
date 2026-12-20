@@ -1,12 +1,12 @@
 //! Ports the image-role behavior of OpenAIProviderContentFieldTest.kt.
 
-use operit_model::MessagePart::MessagePart;
+use animabot_model::MessagePart::MessagePart;
 use super::OpenAIProvider;
 use crate::chat::llmprovider::ProviderMediaTestSupport::{
     send_request, tool_image_request, TestImage,
 };
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::ToolPrompt;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::ToolPrompt;
 use serde_json::{json, Value};
 
 fn provider(vision: bool) -> OpenAIProvider {
@@ -96,7 +96,7 @@ fn structured_tool_images_are_forwarded_as_readable_user_inputs() {
 fn tool_batch_images_are_deduplicated_after_all_required_results() {
     let image = TestImage::new();
     let mut request = send_request(vec![
-        PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![MessagePart::nativeToolCall("a".into(), "a".into(), "read_a".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(json!({})).unwrap()), MessagePart::nativeToolCall("b".into(), "b".into(), "read_b".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(json!({})).unwrap())]),
+        PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![MessagePart::nativeToolCall("a".into(), "a".into(), "read_a".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(json!({})).unwrap()), MessagePart::nativeToolCall("b".into(), "b".into(), "read_b".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(json!({})).unwrap())]),
         PromptTurn::from_parts(PromptTurnKind::TOOL_RESULT, ["a", "b"].into_iter().map(|id| MessagePart::toolResult(format!("result-{id}"), 0, Some(id.into()), format!("read_{id}"), "success".into(), format!("{id}{}", image.link()))).collect()),
         PromptTurn::new(PromptTurnKind::USER, "Continue"),
     ]);
@@ -221,7 +221,7 @@ fn chat_history_does_not_replay_responses_metadata_as_visible_text() {
     }))
     .unwrap().unwrap();
     let body = provider(true)
-        .create_request_body(&send_request(vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, crate::chat::llmprovider::ProviderResponse::response_parts(vec![operit_model::AiResponseStream::AiResponseEvent::text(format!("assistant text{}", image.link())), metadata]))]))
+        .create_request_body(&send_request(vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, crate::chat::llmprovider::ProviderResponse::response_parts(vec![animabot_model::AiResponseStream::AiResponseEvent::text(format!("assistant text{}", image.link())), metadata]))]))
         .unwrap();
     assert_eq!(body["messages"][0]["content"], "assistant text");
     assert_eq!(
@@ -235,7 +235,7 @@ fn chat_history_does_not_replay_responses_metadata_as_visible_text() {
 #[test]
 fn audio_and_video_links_are_converted_to_openai_multimodal_parts() {
     use crate::chat::llmprovider::MediaLinkBuilder::MediaLinkBuilder;
-    use operit_util::MediaPoolManager::MediaPoolManager;
+    use animabot_util::MediaPoolManager::MediaPoolManager;
 
     let audio_id = MediaPoolManager::add_media_bytes(b"audio", "audio/mpeg");
     let video_id = MediaPoolManager::add_media_bytes(b"video", "video/mp4");
@@ -281,7 +281,7 @@ fn audio_and_video_links_are_converted_to_openai_multimodal_parts() {
 #[test]
 fn tool_result_wire_messages_omit_unsupported_name_fields() {
     for with_result in [false, true] {
-        let mut parts = vec![MessagePart::nativeToolCall("call".into(), "id".into(), "package_proxy".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(json!({"tool_name":"files:read","params":{}})).unwrap())];
+        let mut parts = vec![MessagePart::nativeToolCall("call".into(), "id".into(), "package_proxy".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(json!({"tool_name":"files:read","params":{}})).unwrap())];
         if with_result { parts.push(MessagePart::toolResult("result".into(), 1, Some("id".into()), "files:read".into(), "success".into(), "file contents".into())); }
         else { MessagePart::settleInterruptedCalls(&mut parts, "cancelled"); }
         let history = vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, parts)];

@@ -15,8 +15,8 @@ mod build_scanner;
 
 use build_platform_api_guard::*;
 use build_scanner::*;
-pub use operit_rslink_codegen::*;
-use operit_rslink_codegen::*;
+pub use animabot_rslink_codegen::*;
+use animabot_rslink_codegen::*;
 
 /// Describes the explicit roots used by root-registered core-app proxy generation.
 pub struct CoreProxyRegisteredRoots {
@@ -38,7 +38,7 @@ pub struct CoreProxyRegisteredRoots {
 }
 
 impl CoreProxyRegisteredRoots {
-    /// Creates the standard Operit core-app proxy root registry from the proxy crate path.
+    /// Creates the standard Anima-Bot core-app proxy root registry from the proxy crate path.
     pub fn from_proxy_manifest_dir(proxy_manifest_dir: PathBuf) -> Self {
         Self {
             runtime_src: proxy_manifest_dir.join("../../runtime/application/src"),
@@ -76,7 +76,7 @@ impl CoreProxyScanConfig {
         Self { roots }
     }
 
-    /// Creates the standard Operit proxy config from the proxy crate path.
+    /// Creates the standard Anima-Bot proxy config from the proxy crate path.
     pub fn from_proxy_manifest_dir(proxy_manifest_dir: PathBuf) -> Self {
         Self::new(CoreProxyRegisteredRoots::from_proxy_manifest_dir(
             proxy_manifest_dir,
@@ -96,21 +96,21 @@ pub struct CoreProxyScanOutput {
 pub fn scan_core_proxy(config: CoreProxyScanConfig) -> CoreProxyScanOutput {
     let roots = config.roots;
     let proxy_manifest_dir = roots.proxy_manifest_dir.clone();
-    let runtime_root = SourceRoot::new(roots.runtime_src, "operit_runtime");
-    let core_proxy_root = SourceRoot::new(roots.proxy_src, "operit_proxy_local");
-    let model_root = SourceRoot::new(roots.model_src, "operit_model");
-    let local_models_root = SourceRoot::new(roots.local_models_src, "operit_local_models");
-    let plugin_sdk_root = SourceRoot::new(roots.plugin_sdk_src, "operit_plugin_sdk");
-    let store_root = SourceRoot::new(roots.store_src, "operit_store");
-    let link_root = SourceRoot::new(roots.link_src, "operit_link");
-    let peer_link_root = SourceRoot::new(roots.server_src.join("../../peer-link/src"), "operit_peer_link");
-    let server_root = SourceRoot::new(roots.server_src, "operit_node_runtime");
-    let util_root = SourceRoot::new(roots.util_src, "operit_util");
-    let tools_root = SourceRoot::new(roots.tools_src, "operit_tools");
-    let provider_root = SourceRoot::new(roots.providers_src, "operit_providers");
-    let host_api_root = SourceRoot::new(roots.host_api_src, "operit_host_api");
-    let javascript_bridge_root = SourceRoot::new(roots.javascript_bridge_src, "operit_js_bridge");
-    let plugin_theme_root = SourceRoot::new(roots.plugin_theme_src, "operit_plugin_theme");
+    let runtime_root = SourceRoot::new(roots.runtime_src, "animabot_runtime");
+    let core_proxy_root = SourceRoot::new(roots.proxy_src, "animabot_proxy_local");
+    let model_root = SourceRoot::new(roots.model_src, "animabot_model");
+    let local_models_root = SourceRoot::new(roots.local_models_src, "animabot_local_models");
+    let plugin_sdk_root = SourceRoot::new(roots.plugin_sdk_src, "animabot_plugin_sdk");
+    let store_root = SourceRoot::new(roots.store_src, "animabot_store");
+    let link_root = SourceRoot::new(roots.link_src, "animabot_link");
+    let peer_link_root = SourceRoot::new(roots.server_src.join("../../peer-link/src"), "animabot_peer_link");
+    let server_root = SourceRoot::new(roots.server_src, "animabot_node_runtime");
+    let util_root = SourceRoot::new(roots.util_src, "animabot_util");
+    let tools_root = SourceRoot::new(roots.tools_src, "animabot_tools");
+    let provider_root = SourceRoot::new(roots.providers_src, "animabot_providers");
+    let host_api_root = SourceRoot::new(roots.host_api_src, "animabot_host_api");
+    let javascript_bridge_root = SourceRoot::new(roots.javascript_bridge_src, "animabot_js_bridge");
+    let plugin_theme_root = SourceRoot::new(roots.plugin_theme_src, "animabot_plugin_theme");
     let restricted_source_roots = vec![
         core_proxy_root.clone(),
         runtime_root.clone(),

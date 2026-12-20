@@ -4,7 +4,7 @@ import { createDiskHarness } from "./disk-files.mjs";
 import { loadModule, plain } from "./runtime.mjs";
 import { createNativeToolRuntime, nativeToolParameters, toolModuleScript } from "./native-tool-call-runtime.mjs";
 
-const rejectedAlias = "__operit_package_caller_card_id";
+const rejectedAlias = "__animabot_package_caller_card_id";
 
 /** Opens the production domain service with real disk IO and captures only its existing IPC transport. */
 async function environment(t) {
@@ -48,7 +48,7 @@ test("production caller decoder uses native getters independently of business pa
   const contract = loadModule("src/runtime-tools/contract.ts", {
     getChatId: () => "fixture.chat", getCallerParticipantId: () => participant, getCallerName: () => "Fixture Speaker",
   });
-  assert.deepEqual(plain(contract.callerContext({ __operit_package_caller_participant_id: "forged" })), {
+  assert.deepEqual(plain(contract.callerContext({ __animabot_package_caller_participant_id: "forged" })), {
     chatId: "fixture.chat", participantId: "opaque.participant", callerName: "Fixture Speaker",
   });
   participant = 9;
@@ -99,7 +99,7 @@ test("embedded JS plus disk-backed IPC: character list accepts the full native e
 /** Rejects the retired alias and undeclared business fields before issuing a successful-looking list result. */
 test("embedded JS transport: the character list rejects retired and unknown parameter names", async t => {
   const actual = await environment(t), script = toolModuleScript("src/runtime-tools/tools.ts");
-  await assert.rejects(actual.native.invoke(script, "list_character_cards", { ...nativeToolParameters("default"), [rejectedAlias]: "default" }), /Unknown list_character_cards parameter: __operit_package_caller_card_id/);
+  await assert.rejects(actual.native.invoke(script, "list_character_cards", { ...nativeToolParameters("default"), [rejectedAlias]: "default" }), /Unknown list_character_cards parameter: __animabot_package_caller_card_id/);
   await assert.rejects(actual.native.invoke(script, "list_character_cards", { ...nativeToolParameters("default"), invented_context: {} }), /Unknown list_character_cards parameter: invented_context/);
   assert.equal(actual.operations.length, 0);
 });

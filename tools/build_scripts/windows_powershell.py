@@ -75,7 +75,7 @@ def prepare_windows_powershell(destination: Path, arch: str = "x86_64") -> Path:
         "version": VERSION, "architecture": arch, "sha256": digest,
         "source": f"https://github.com/PowerShell/PowerShell/releases/tag/v{VERSION}",
     }
-    manifest = target / "operit-bundle.json"
+    manifest = target / "animabot-bundle.json"
     if manifest.is_file():
         installed = json.loads(manifest.read_text(encoding="utf-8"))
         files = installed.get("files", [])
@@ -99,7 +99,7 @@ def prepare_windows_powershell(destination: Path, arch: str = "x86_64") -> Path:
             package.extractall(staging_root)
         verify_powershell_runtime(staging_root, arch)
         files = sorted(path.relative_to(staging_root).as_posix() for path in staging_root.rglob("*") if path.is_file())
-        (staging_root / "operit-bundle.json").write_text(
+        (staging_root / "animabot-bundle.json").write_text(
             json.dumps({**bundle, "files": files}, indent=2) + "\n", encoding="utf-8",
         )
         if target.exists():

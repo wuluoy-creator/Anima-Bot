@@ -1,4 +1,4 @@
-use operit_host_api::{HostError, HostResult, WebVisitHost, WebVisitRequest, WebVisitResult};
+use animabot_host_api::{HostError, HostResult, WebVisitHost, WebVisitRequest, WebVisitResult};
 
 #[derive(Clone, Debug, Default)]
 pub struct AndroidWebVisitHost;
@@ -12,8 +12,8 @@ impl AndroidWebVisitHost {
 
 impl WebVisitHost for AndroidWebVisitHost {
     /// Executes through the Java application Host without involving Flutter.
-    fn visitWeb(&self, request: WebVisitRequest) -> operit_host_api::HostOperationFuture<'_, WebVisitResult> {
-        Box::pin(operit_host_native_common::runNativeBlockingOperation("web-visit", move || {
+    fn visitWeb(&self, request: WebVisitRequest) -> animabot_host_api::HostOperationFuture<'_, WebVisitResult> {
+        Box::pin(animabot_host_native_common::runNativeBlockingOperation("web-visit", move || {
             let encoded = serde_json::json!({
                 "url": request.url,
                 "headers": request.headers.into_iter().map(|(name, value)| {
@@ -115,7 +115,7 @@ fn decode_response(encoded: &str) -> HostResult<WebVisitResult> {
         links: data
             .links
             .into_iter()
-            .map(|link| operit_host_api::WebVisitLinkData {
+            .map(|link| animabot_host_api::WebVisitLinkData {
                 url: link.url,
                 text: link.text,
             })

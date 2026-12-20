@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../common/components/OperitDialog.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../common/components/AnimaBotDialog.dart';
 import '../components/SettingsControlStyles.dart';
 
 /// Keeps customized material edits local until the user explicitly saves them.
@@ -63,7 +63,7 @@ class _ThemeSurfaceSettingsDialogState
     final l10n = context.l10n;
     return PopScope(
       canPop: !_saving,
-      child: OperitDialogScaffold(
+      child: AnimaBotDialogScaffold(
         title: l10n.settingsAppearanceSurfaceCustomTitle,
         icon: const Icon(Icons.tune),
         maxWidth: 600,

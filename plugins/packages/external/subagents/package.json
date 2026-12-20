@@ -1,5 +1,5 @@
 {
-  "name": "@operit/subagents",
+  "name": "@animabot/subagents",
   "private": true,
   "scripts": {
     "pack:toolpkg": "node scripts/pack.mjs"

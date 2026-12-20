@@ -11,7 +11,7 @@ const scripts = ['terminal_chroot.sh', 'system_shell_init.sh'];
 
 /** Exercises the actual Cargo build guard against valid and invalid checkout bytes. */
 test('Android build accepts LF scripts and rejects CR in either embedded shell script', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'operit-terminal-scripts-'));
+  const directory = mkdtempSync(join(tmpdir(), 'animabot-terminal-scripts-'));
   try {
     const executable = join(directory, process.platform === 'win32' ? 'check.exe' : 'check');
     const compiled = spawnSync('rustc', [

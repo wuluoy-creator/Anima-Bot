@@ -2,8 +2,8 @@ use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_storage::{NativeFileSecretStore, NativeRuntimeStorageHost};
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_storage::{NativeFileSecretStore, NativeRuntimeStorageHost};
 use sha2::{Digest, Sha256};
 
 use crate::data::archive::ArchiveSource::{ArchiveSource, ArchiveSourceReader};
@@ -16,8 +16,8 @@ struct DiagnosticArchiveSource(Mutex<File>);
 #[test]
 #[ignore]
 fn diagnose_external_raw_snapshot_empty_gateway_key_pool() {
-    use operit_model::ModelConfigData::ProviderProfile;
-    use operit_providers::chat::llmprovider::ApiKeyProvider::ApiKeyPoolState;
+    use animabot_model::ModelConfigData::ProviderProfile;
+    use animabot_providers::chat::llmprovider::ApiKeyProvider::ApiKeyPoolState;
     let input = std::env::var("RAW_SNAPSHOT_INPUT").expect("RAW_SNAPSHOT_INPUT is required");
     let mut zip = zip::ZipArchive::new(File::open(input).unwrap()).unwrap();
     let preferences: serde_json::Value = serde_json::from_reader(zip.by_name(
@@ -56,7 +56,7 @@ impl ArchiveSource for DiagnosticArchiveSource {
 #[test]
 #[ignore]
 fn diagnose_external_raw_snapshot_in_isolated_storage() {
-    use operit_store::RuntimeStorageHost::{
+    use animabot_store::RuntimeStorageHost::{
         setDefaultHostSecretStore, setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost,
     };
     let input = std::env::var("RAW_SNAPSHOT_INPUT").expect("RAW_SNAPSHOT_INPUT is required");
@@ -70,8 +70,8 @@ fn diagnose_external_raw_snapshot_in_isolated_storage() {
     setDefaultRuntimeStorageHost(host.clone());
     setDefaultRuntimeSqliteHost(host.clone());
     setDefaultHostSecretStore(secrets.clone());
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-        operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+        animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
     ));
     let source: Arc<dyn ArchiveSource> = Arc::new(DiagnosticArchiveSource(Mutex::new(File::open(input).unwrap())));
     let manager = RawSnapshotBackupManager::new(host.clone(), host.clone(), Some(secrets));
@@ -118,14 +118,14 @@ fn diagnose_external_raw_snapshot_in_isolated_storage() {
         assert_eq!(integrity, "ok", "database integrity: {path}");
         eprintln!("Database integrity OK: {path}");
     }
-    let database = operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).expect("open restored Core database");
+    let database = animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).expect("open restored Core database");
     for table in ["chats", "messages", "message_parts"] {
         let count: i64 = database.store().queryScalar(&format!("SELECT COUNT(*) FROM {table}"), Vec::new()).unwrap();
         eprintln!("Core {table}={count}");
     }
-    let providers = crate::data::preferences::ModelConfigManager::ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+    let providers = crate::data::preferences::ModelConfigManager::ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
         .getProviderProfiles().expect("read restored model configurations");
-    let bindings = crate::data::preferences::FunctionalConfigManager::FunctionalConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+    let bindings = crate::data::preferences::FunctionalConfigManager::FunctionalConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
         .functionModelBindingFlow().unwrap().first().expect("read restored function bindings");
     eprintln!("Model providers={} function bindings={}", providers.len(), bindings.len());
     let writer = super::CharacterPluginMigration::CharacterPluginWriter::open(host.clone(), host.clone())
@@ -133,5 +133,5 @@ fn diagnose_external_raw_snapshot_in_isolated_storage() {
     for collection in ["cards", "stores", "owners", "memories", "links"] {
         eprintln!("Plugin {collection}={}", writer.list(collection).expect("read plugin collection").len());
     }
-    operit_store::db::AppDatabase::AppDatabase::closeDatabase();
+    animabot_store::db::AppDatabase::AppDatabase::closeDatabase();
 }

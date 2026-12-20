@@ -2,7 +2,7 @@
 
 Transparent, frameless live Flutter surfaces for floating tools and desktop pets.
 The package owns native presentation and secondary engines. The embedding app owns
-content, state and its resource lifecycle. This package does not depend on Operit.
+content, state and its resource lifecycle. This package does not depend on Anima-Bot.
 
 ```dart
 await FloatingWindows.run(
@@ -90,7 +90,7 @@ widget tests. Native behavior requires Android or Windows device testing. This
 is an experimental local package, not a published release.
 
 The local desktop_multi_window 0.3.1 fork preserves its upstream Apache-2.0 license;
-see its OPERIT_PATCHES.md for owner-initiated close and transparent-visual changes.
+see its ANIMABOT_PATCHES.md for owner-initiated close and transparent-visual changes.
 
 
 `FloatingWindowOptions(draggable: true)` enables host-owned whole-surface dragging.

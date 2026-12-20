@@ -15,8 +15,8 @@ async function environment(t) {
     ToolPkg: {
       /** Forwards the exact public dependency envelope without substituting provider data. */
       async callDependency(packageId, method, payload) {
-        assert.equal(packageId, "com.operit.character_cards");
-        return registrations.get(method)({ payload: plain(payload), callerPackage: "com.operit.test_consumer" });
+        assert.equal(packageId, "com.animabot.character_cards");
+        return registrations.get(method)({ payload: plain(payload), callerPackage: "com.animabot.test_consumer" });
       },
     },
   }).characterCards;

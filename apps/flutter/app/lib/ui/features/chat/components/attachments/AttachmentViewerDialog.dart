@@ -4,13 +4,13 @@ import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
 
 import 'package:flutter/material.dart';
-import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/ui/common/markdown/MarkdownCodeTypeface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'package:flutter/services.dart';
-import 'package:operit2/core/bridge/PlatformCoreProxy.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/core/bridge/PlatformCoreProxy.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../packages/screens/ComposeDslImageSource.dart';
 import '../style/input/common/ChatAttachmentImagePreview.dart';
@@ -317,7 +317,7 @@ class _ImageLightboxViewerState extends State<_ImageLightboxViewer>
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12.5,
-                              fontWeight: OperitFontWeight.medium,
+                              fontWeight: AnimaBotFontWeight.medium,
                               letterSpacing: 0.2,
                             ),
                           ),
@@ -532,7 +532,7 @@ class _GeneralAttachmentViewer extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: OperitFontWeight.bold,
+                                  fontWeight: AnimaBotFontWeight.bold,
                                 ),
                               ),
                               if (attachment.size > 0 ||
@@ -646,8 +646,8 @@ class _GeneralAttachmentViewer extends StatelessWidget {
           attachment.content,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurface,
-            fontFamily: operitCodeFontFamilyOf(context),
-            fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
+            fontFamily: animabotCodeFontFamilyOf(context),
+            fontFamilyFallback: animabotCodeFontFamilyFallbackOf(context),
             height: 1.5,
           ),
         ),
@@ -669,7 +669,7 @@ class _GeneralAttachmentViewer extends StatelessWidget {
             Text(
               attachment.filename,
               style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
             const SizedBox(height: 4),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:operit2/ui/main/layout/SidebarDockController.dart';
-import 'package:operit2/ui/main/layout/SidebarDockPreferences.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/layout/SidebarDockController.dart';
+import 'package:animabot/ui/main/layout/SidebarDockPreferences.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
 
 void main() {
   test('moves dockable plugin entries between sidebar zones', () {

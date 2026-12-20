@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/common/markdown/MarkdownCodeTypeface.dart';
 
 void main() {
   test('the bundled face is the default code font family', () {
     // Share the terminal's bundled Cascadia Mono for Latin while keeping
     // the bundled CJK face ahead of any system font candidates.
-    expect(markdownCodeFontFamily, 'OperitTerminalMono');
-    expect(markdownCodeFontFamilyFallback.first, 'OperitCodeMono');
+    expect(markdownCodeFontFamily, 'AnimaBotTerminalMono');
+    expect(markdownCodeFontFamilyFallback.first, 'AnimaBotCodeMono');
     expect(
       markdownCodeFontFamilyFallback.contains(markdownCodeFontFamily),
       isFalse,
@@ -18,12 +18,12 @@ void main() {
   test('the default snapshot resolves to the bundled code face', () {
     final snapshot = UserPreferencesManager.defaultThemePreferenceSnapshot;
     expect(snapshot.codeFontType, 'system');
-    expect(operitCodeFontFamily(snapshot), markdownCodeFontFamily);
+    expect(animabotCodeFontFamily(snapshot), markdownCodeFontFamily);
     expect(
-      operitCodeFontFamilyFallback(snapshot),
+      animabotCodeFontFamilyFallback(snapshot),
       markdownCodeFontFamilyFallback,
     );
-    expect(operitCodeFontFamily(null), markdownCodeFontFamily);
+    expect(animabotCodeFontFamily(null), markdownCodeFontFamily);
   });
 
   test('unprepared custom code font assets fall back to the bundled face', () {
@@ -31,9 +31,9 @@ void main() {
       ..['codeFontType'] = 'file'
       ..['codeFontPath'] = 'unprepared-font.ttf';
     final snapshot = ThemePreferenceSnapshot.fromJson(json);
-    expect(operitCodeFontFamily(snapshot), markdownCodeFontFamily);
+    expect(animabotCodeFontFamily(snapshot), markdownCodeFontFamily);
     expect(
-      operitCodeFontFamilyFallback(snapshot),
+      animabotCodeFontFamilyFallback(snapshot),
       markdownCodeFontFamilyFallback,
     );
   });

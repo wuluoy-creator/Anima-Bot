@@ -152,7 +152,7 @@ export async function createDiskHarness(testContext, { legacyIdentity = null } =
     const database = await storage.objects.open({ path: directory + "/memory.sqlite" });
     const names = ["cards", "groups", "tags", "stores", "conversationGroups"];
     for (const name of names) writeFileSync(path.join(directory, name + ".preferences.json"), JSON.stringify(Object.fromEntries(schema.records(state).filter(row => row.collection === name).map(row => ["record_" + row.key, row.value]))), "utf8");
-    writeFileSync(path.join(directory, "meta.preferences.json"), JSON.stringify({ __operit_preferences_schema_version: 1, state: { version: 1, active: state.active, memoryPreferences: state.memoryPreferences } }), "utf8");
+    writeFileSync(path.join(directory, "meta.preferences.json"), JSON.stringify({ __animabot_preferences_schema_version: 1, state: { version: 1, active: state.active, memoryPreferences: state.memoryPreferences } }), "utf8");
     await database.commit(schema.records(state).filter(row => !names.includes(row.collection)).map(row => ({ op: "put", ...row, expectedVersion: null })));
     await database.close();
     const profile = path.join(directory, state.owners[0].userDocumentPath);
@@ -161,7 +161,7 @@ export async function createDiskHarness(testContext, { legacyIdentity = null } =
     calls.length = 0;
   }
   const wasmContext = vm.createContext({ Uint8Array, WebAssembly, console,
-    __operitNativeLoadToolPkgWasm(_target, moduleId) {
+    __animabotNativeLoadToolPkgWasm(_target, moduleId) {
       attempted("wasm.load", [moduleId]);
       const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
       const module = manifest.wasm_modules.find(module => module.id === moduleId);
@@ -170,7 +170,7 @@ export async function createDiskHarness(testContext, { legacyIdentity = null } =
     },
   });
   vm.runInContext(readFileSync(new URL("../../../../../core/crates/plugin/sdk/src/toolpkg/ToolPkgWasmApi.js", import.meta.url), "utf8"), wasmContext);
-  const wasm = wasmContext.__operitCreateToolPkgWasmApi(() => "com.operit.character_cards", false);
+  const wasm = wasmContext.__animabotCreateToolPkgWasmApi(() => "com.animabot.character_cards", false);
   return {
     directory, calls, files, storage,
     globals: {
@@ -185,7 +185,7 @@ export async function createDiskHarness(testContext, { legacyIdentity = null } =
         getLocalDataDir() { return directory.replaceAll("\\", "/") + "/local"; },
         /** Implements only the existing authenticated config-directory IO binding, not provider or storage services. */
         getConfigDir(pluginId) {
-          if (pluginId !== undefined && pluginId !== "com.operit.character_cards") throw new Error("Disk harness cannot expose another plugin directory");
+          if (pluginId !== undefined && pluginId !== "com.animabot.character_cards") throw new Error("Disk harness cannot expose another plugin directory");
           return directory.replaceAll("\\", "/") + "/config";
         },
       },
@@ -218,7 +218,7 @@ export async function createDiskHarness(testContext, { legacyIdentity = null } =
     replaceState(state) {
       const schema = loadModule("src/storage/records.ts"), rows = schema.records(state), names = ["cards", "groups", "tags", "stores", "conversationGroups"];
       for (const name of names) writeFileSync(path.join(directory, name + ".preferences.json"), JSON.stringify(Object.fromEntries(rows.filter(row => row.collection === name).map(row => ["record_" + row.key, row.value]))), "utf8");
-      writeFileSync(path.join(directory, "meta.preferences.json"), JSON.stringify({ __operit_preferences_schema_version: 1, state: { version: state.version, active: state.active, memoryPreferences: state.memoryPreferences, memoryRecall: state.memoryRecall } }), "utf8");
+      writeFileSync(path.join(directory, "meta.preferences.json"), JSON.stringify({ __animabot_preferences_schema_version: 1, state: { version: state.version, active: state.active, memoryPreferences: state.memoryPreferences, memoryRecall: state.memoryRecall } }), "utf8");
       storage.inspect(sql => {
         sql.exec("BEGIN");
         try {

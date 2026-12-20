@@ -2,19 +2,19 @@
 
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::ModelConfigData::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::ModelConfigData::{
     ApiProviderType, BuiltinToolExclusivity, BuiltinToolRequestFormat, BuiltinToolType,
     ModelBuiltinTool, ModelCapabilities, ModelCapabilityOverrides, ModelContextSpec,
     ModelListedSpec, ModelPricing, ModelProfile, PricingCurrency, ProviderProfile,
 };
-use operit_model::ModelParameter::{ModelParameter, ParameterValueType};
-use operit_model::ModelThinking::ModelThinkingSpec;
-use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
-use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
-use operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::{
+use animabot_model::ModelParameter::{ModelParameter, ParameterValueType};
+use animabot_model::ModelThinking::ModelThinkingSpec;
+use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+use animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::{
     MODEL_CONFIGS_PREFERENCES_PATH, RUNTIME_MODELS_DEV_CACHE_DIR_PATH,
 };
 
@@ -32,7 +32,7 @@ fn staleModel(id: &str) -> ModelProfile {
         toolCall: Some(false),
     };
     model.requestOverride.supportsStructuredTools = Some(false);
-    model.requestOverride.anthropicPromptCachePolicy = Some(operit_model::ModelConfigData::AnthropicPromptCachePolicy::OneHour);
+    model.requestOverride.anthropicPromptCachePolicy = Some(animabot_model::ModelConfigData::AnthropicPromptCachePolicy::OneHour);
     model.listed = Some(ModelListedSpec {
         context: Some(ModelContextSpec {
             maxContextTokens: 4_000,
@@ -66,7 +66,7 @@ fn staleModel(id: &str) -> ModelProfile {
 #[test]
 fn schema_eight_reidentifies_models_and_initializes_context_and_tools_once() {
     let root = std::env::temp_dir().join(format!(
-        "operit-model-config-migration-{}",
+        "animabot-model-config-migration-{}",
         uuid::Uuid::new_v4()
     ));
     let storage = Arc::new(NativeRuntimeStorageHost::new(
@@ -134,7 +134,7 @@ fn schema_eight_reidentifies_models_and_initializes_context_and_tools_once() {
     );
     local.models.push(staleModel("local-model"));
     let legacy = serde_json::json!({
-        "__operit_preferences_schema_version": "8",
+        "__animabot_preferences_schema_version": "8",
         "provider_remote": provider,
         "provider_unindexed": unindexed,
         "provider_local": local,
@@ -147,7 +147,7 @@ fn schema_eight_reidentifies_models_and_initializes_context_and_tools_once() {
         )
         .unwrap();
 
-    let manager = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let manager = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     for providerId in ["remote", "unindexed"] {
         let migrated = manager.getProviderProfile(providerId).unwrap();
         let mut expected = if providerId == "remote" {
@@ -177,7 +177,7 @@ fn schema_eight_reidentifies_models_and_initializes_context_and_tools_once() {
             );
             assert_eq!(
                 profile.requestOverride.anthropicPromptCachePolicy,
-                Some(operit_model::ModelConfigData::AnthropicPromptCachePolicy::OneHour)
+                Some(animabot_model::ModelConfigData::AnthropicPromptCachePolicy::OneHour)
             );
             assert_eq!(profile.parameters, staleModel(modelId).parameters);
             assert!(profile.summary.enableSummary);

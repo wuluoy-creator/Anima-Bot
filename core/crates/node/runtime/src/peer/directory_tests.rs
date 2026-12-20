@@ -1,7 +1,7 @@
 use super::*;
 use crate::PeerStateStore::{PeerDiscoveryConfig, PeerHostConfig, PeerHostPortMode};
-use operit_host_api::{HostResult, ServiceDiscovery::*};
-use operit_host_native_common::{
+use animabot_host_api::{HostResult, ServiceDiscovery::*};
+use animabot_host_native_common::{
     NativeHostRuntimeTaskSchedulerHost, NativeHttpHost, NativeHttpServerHost, NativeTcpHost,
 };
 
@@ -15,10 +15,10 @@ impl ServiceDiscoveryHost for NoMulticast {
         Ok(vec!["192.0.2.10".parse().unwrap()])
     }
     fn subscribe(&self, _: &str, _: DiscoveryCallback) -> HostResult<Box<dyn DiscoverySubscription>> {
-        Err(operit_host_api::HostError::new("Multicast unavailable"))
+        Err(animabot_host_api::HostError::new("Multicast unavailable"))
     }
     fn discover(&self, _: &str, _: u64) -> HostResult<Vec<DiscoveredService>> {
-        Err(operit_host_api::HostError::new("Multicast unavailable"))
+        Err(animabot_host_api::HostError::new("Multicast unavailable"))
     }
 }
 fn service(node: &str) -> HostRuntimePeerService {
@@ -305,14 +305,14 @@ async fn directory_registration_runs_in_the_existing_background_worker() {
 /// Routes the documentation-only test subnet over real loopback sockets at the Host boundary.
 struct RoutedTcp;
 #[async_trait]
-impl operit_host_api::TcpHost for RoutedTcp {
-    async fn connect(&self, address: &str) -> operit_host_api::HostResult<Arc<dyn operit_host_api::TcpConnection>> {
+impl animabot_host_api::TcpHost for RoutedTcp {
+    async fn connect(&self, address: &str) -> animabot_host_api::HostResult<Arc<dyn animabot_host_api::TcpConnection>> {
         if address.starts_with("192.0.2.1:") {
-            return Err(operit_host_api::HostError::new("Test route is unreachable"));
+            return Err(animabot_host_api::HostError::new("Test route is unreachable"));
         }
         NativeTcpHost.connect(&address.replace("192.0.2.10", "127.0.0.1")).await
     }
-    async fn bind(&self, address: &str) -> operit_host_api::HostResult<Arc<dyn operit_host_api::TcpListener>> {
+    async fn bind(&self, address: &str) -> animabot_host_api::HostResult<Arc<dyn animabot_host_api::TcpListener>> {
         NativeTcpHost.bind(address).await
     }
 }

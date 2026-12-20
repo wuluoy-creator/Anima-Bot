@@ -1,4 +1,4 @@
-# operit-proxy-edge
+# animabot-proxy-edge
 
 Typed projection for Edge Services.
 

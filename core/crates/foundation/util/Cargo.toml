@@ -1,13 +1,12 @@
 [package]
-name = "operit-util"
+name = "animabot-util"
 version = "2.0.0-preview.17"
 edition.workspace = true
 license.workspace = true
 publish = true
-description = "Shared utility services and stream primitives for Operit."
+description = "Shared utility services and stream primitives for Anima-Bot."
 readme = "README.md"
-repository = "https://github.com/AAswordman/Operit2"
-documentation = "https://docs.rs/operit-util"
+repository = "https://github.com/wuluoy-creator/Anima-Bot"
 
 [features]
 default = ["full"]
@@ -16,8 +15,8 @@ no-app-logging = []
 full = ["dep:regex", "dep:zip"]
 
 [dependencies]
-operit-vfs = { version = "0.1.0", path = "../vfs" }
-operit-host-api = { version = "0.1.0", path = "../host-api" }
+animabot-vfs = { version = "0.1.0", path = "../vfs" }
+animabot-host-api = { version = "0.1.0", path = "../host-api" }
 base64.workspace = true
 chrono.workspace = true
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
@@ -34,10 +33,10 @@ zip = { workspace = true, optional = true }
 
 [dev-dependencies]
 flate2 = { version = "1", default-features = false, features = ["zlib"] }
-operit-host-native-filesystem = { path = "../../../../hosts/common/operit-host-native-filesystem" }
-operit-host-native-storage = { path = "../../../../hosts/common/operit-host-native-storage" }
-operit-host-native-http = { path = "../../../../hosts/common/operit-host-native-http" }
-operit-host-native-scheduler = { path = "../../../../hosts/common/operit-host-native-scheduler", default-features = false }
+animabot-host-native-filesystem = { path = "../../../../hosts/common/animabot-host-native-filesystem" }
+animabot-host-native-storage = { path = "../../../../hosts/common/animabot-host-native-storage" }
+animabot-host-native-http = { path = "../../../../hosts/common/animabot-host-native-http" }
+animabot-host-native-scheduler = { path = "../../../../hosts/common/animabot-host-native-scheduler", default-features = false }
 tempfile = "3"
 
 [target.'cfg(windows)'.dev-dependencies]

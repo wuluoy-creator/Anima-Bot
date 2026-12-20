@@ -7,7 +7,7 @@
 在 Windows 上从仓库根目录执行：
 
 ```powershell
-cargo build --locked --manifest-path apps/cli/Cargo.toml --bin operit2 --target-dir apps/cli/target
+cargo build --locked --manifest-path apps/cli/Cargo.toml --bin animabot --target-dir apps/cli/target
 python apps/cli/tests/space_stress_session.py --transport tcp --rounds 3 --operations 30
 python apps/cli/tests/space_stress_session.py --transport mixed --replicas --rounds 3 --operations 30
 ```
@@ -36,7 +36,7 @@ python apps/cli/tests/space_stress_session.py --transport mixed --replicas --rou
 以下是此前 CLI 版本的实验记录，保留原始场景和命令，不代表当前 Windows 版本的验证结果。
 
 1. 空间合并后，存活连接只按配对 ID 缓存回连授权发送状态，导致旧空间授权不再更新。改为按配对 ID 与空间 ID 缓存，空间变化后重新发布当前范围的授权。
-2. SQLite 变更记录触发器使用 `INSERT OR REPLACE`，会被外层 UPSERT 的冲突策略覆盖，重复更新时报 `_operit_dirty` 主键冲突并阻断业务同步。改为显式 UPSERT；打开旧库时升级已有触发器。真实 SQLite 回归测试覆盖同事务重复更新、旧库升级与同步重放。
+2. SQLite 变更记录触发器使用 `INSERT OR REPLACE`，会被外层 UPSERT 的冲突策略覆盖，重复更新时报 `_animabot_dirty` 主键冲突并阻断业务同步。改为显式 UPSERT；打开旧库时升级已有触发器。真实 SQLite 回归测试覆盖同事务重复更新、旧库升级与同步重放。
 3. 并发 CLI 共用插件 IPC socket 时出现 `Address already in use`。macOS 显式 CLI 配置现已使用独立 IPC 目录；Unix socket 使用文件锁保持所有权，重复启动不能删除已有服务，强杀后可清理残留 socket。
 4. 回连通告原来只携带端口，接收端使用出站来源 IP 拼接回连地址。现在通告增加可选的监听 IP，具体绑定地址直接使用，通配绑定和旧通告仍使用观察到的来源 IP；空间、配对和撤销检查继续生效。
 5. macOS 接收的 IPC socket 可能继承非阻塞状态，导致阻塞帧读取器在数据到达前退出。接收时显式恢复阻塞模式。
@@ -76,25 +76,25 @@ python3 apps/cli/tests/space_stress_session.py --transport mixed --focus migrati
 
 本机原始证据（临时目录可能由系统日后清理）：
 
-- 混合协议完整流程：`/tmp/operit-space-stress-qci4bve5/report.json`
-- 纯 TCP 生命周期补测：`/tmp/operit-space-stress-tyb62lxc/report.json`
-- 混合协议地址切换与绕行专项：`/tmp/operit-space-stress-dda3l9_a/report.json`
-- 25 秒纯 TCP 完整组：`/tmp/operit-space-stress-s0xace9e/report.json`
-- 25 秒混合协议完整组：`/tmp/operit-space-stress-j9_xem9v/report.json`
-- Rust 测试日志：`/tmp/operit-space-stress-store-tests.log`、`/tmp/operit-space-stress-runtime-tests.log`
+- 混合协议完整流程：`/tmp/animabot-space-stress-qci4bve5/report.json`
+- 纯 TCP 生命周期补测：`/tmp/animabot-space-stress-tyb62lxc/report.json`
+- 混合协议地址切换与绕行专项：`/tmp/animabot-space-stress-dda3l9_a/report.json`
+- 25 秒纯 TCP 完整组：`/tmp/animabot-space-stress-s0xace9e/report.json`
+- 25 秒混合协议完整组：`/tmp/animabot-space-stress-j9_xem9v/report.json`
+- Rust 测试日志：`/tmp/animabot-space-stress-store-tests.log`、`/tmp/animabot-space-stress-runtime-tests.log`
 
 ## 修复后的 IPC 使用方式
 
-CLI 使用非空 `OPERIT_CLI_CONFIG_DIR` 时，以当前身份 runtime 根路径的 SHA-256 前 16 个十六进制字符作为 IPC 实例标识。同一配置及身份重启后标识保持一致。Windows 宿主将实例标识编码为命名管道地址。不指定 CLI 配置时使用标准 SDK 端点。
+CLI 使用非空 `ANIMABOT_CLI_CONFIG_DIR` 时，以当前身份 runtime 根路径的 SHA-256 前 16 个十六进制字符作为 IPC 实例标识。同一配置及身份重启后标识保持一致。Windows 宿主将实例标识编码为命名管道地址。不指定 CLI 配置时使用标准 SDK 端点。
 
-第三方 SDK 需要连接指定实例时，为 CLI 和 SDK 客户端同时指定相同的 `OPERIT_PLUGIN_SDK_INSTANCE`，它优先于自动实例选择：
+第三方 SDK 需要连接指定实例时，为 CLI 和 SDK 客户端同时指定相同的 `ANIMABOT_PLUGIN_SDK_INSTANCE`，它优先于自动实例选择：
 
 ```sh
-OPERIT_CLI_CONFIG_DIR=/path/to/profile OPERIT_PLUGIN_SDK_INSTANCE=test-a operit2 cli link session tcp --bind 127.0.0.1:37195
-# SDK 客户端进程也设置 OPERIT_PLUGIN_SDK_INSTANCE=test-a
+ANIMABOT_CLI_CONFIG_DIR=/path/to/profile ANIMABOT_PLUGIN_SDK_INSTANCE=test-a animabot cli link session tcp --bind 127.0.0.1:37195
+# SDK 客户端进程也设置 ANIMABOT_PLUGIN_SDK_INSTANCE=test-a
 ```
 
-显式实例需先启动 CLI。Apple 宿主保留 `OPERIT_PLUGIN_SDK_SOCKET_DIR` 作为底层目录覆盖选项；端点文件锁一直持有到监听和连接清理完成，进程崩溃后操作系统释放锁，下次启动可清理残留 socket。
+显式实例需先启动 CLI。Apple 宿主保留 `ANIMABOT_PLUGIN_SDK_SOCKET_DIR` 作为底层目录覆盖选项；端点文件锁一直持有到监听和连接清理完成，进程崩溃后操作系统释放锁，下次启动可清理残留 socket。
 
 运行器会清除继承的 IPC 实例覆盖变量，验证 CLI 自身的自动实例隔离。进程通过标准输入输出交换 JSON 命令，进程终止模拟中继离线。
 
@@ -119,39 +119,39 @@ python3 apps/cli/tests/space_stress_session.py --transport mixed --replicas --fo
 
 修复期间没有覆盖失败报告：
 
-- IPv4/IPv6 回连修复后，混合协议仍曾在新增 F—A 直连时卡住：`/tmp/operit-space-stress-s_sniwi1/report.json`。
-- 加入临时请求追踪后再次抓到等待环：`/tmp/operit-space-stress-wjy1zh57/report.json`；对应请求等待链保存在该目录的 `deadlock-trace.txt`。临时追踪代码已移除。
-- 独立 Call 并发后继续发现编号冲突，以及打开 Watch 时阻塞后续 Call。中间失败分别保留在 `/tmp/operit-space-stress-f2i0difm/report.json`、`/tmp/operit-space-stress-69pve2s1/report.json`。
+- IPv4/IPv6 回连修复后，混合协议仍曾在新增 F—A 直连时卡住：`/tmp/animabot-space-stress-s_sniwi1/report.json`。
+- 加入临时请求追踪后再次抓到等待环：`/tmp/animabot-space-stress-wjy1zh57/report.json`；对应请求等待链保存在该目录的 `deadlock-trace.txt`。临时追踪代码已移除。
+- 独立 Call 并发后继续发现编号冲突，以及打开 Watch 时阻塞后续 Call。中间失败分别保留在 `/tmp/animabot-space-stress-f2i0difm/report.json`、`/tmp/animabot-space-stress-69pve2s1/report.json`。
 - 转发等待、Watch 等待和重复 Call 编号均补充了先失败、后通过的回归验证。最新完整组通过发生在这些问题全部修复之后。
 
 最终验证：运行时 **204/204**、Edge **39/39**、存储集成 **19/19**、Apple IPC **7/7**、独立 SDK 宿主 IPC **7/7**。CLI 构建、Python 语法检查和 `git diff HEAD --check` 通过。Edge 测试覆盖共享会话与 Core—Edge 配对审批，不代表真实 ESP32 的内存或物理网络测试。
 
 最终报告（临时目录可能由系统日后清理）：
-- 纯 TCP 完整组：`/tmp/operit-space-stress-6n6atfup/report.json`
-- 混合协议完整组（含聊天与 Watch）：`/tmp/operit-space-stress-2l2yf7m9/report.json`
-- 混合协议地址迁移与绕行专项：`/tmp/operit-space-stress-581lyg7e/report.json`
-- 运行时：`/tmp/operit-space-fix-runtime-tests.log`
-- Edge：`/tmp/operit-space-fix-edge-tests.log`
-- Apple IPC：`/tmp/operit-space-fix-ipc-tests.log`
-- 独立 SDK 宿主：`/tmp/operit-space-fix-sdk-host-tests.log`
-- CLI 构建：`/tmp/operit-space-fix-cli-build.log`
-- 首次死锁回归失败：`/tmp/operit-space-deadlock-before.log`
-- Watch 等待回归失败：`/tmp/operit-space-watch-before.log`
-- 相同编号并发 Call 回归：`/tmp/operit-space-correlation-before.log`、`/tmp/operit-space-correlation-after.log`
+- 纯 TCP 完整组：`/tmp/animabot-space-stress-6n6atfup/report.json`
+- 混合协议完整组（含聊天与 Watch）：`/tmp/animabot-space-stress-2l2yf7m9/report.json`
+- 混合协议地址迁移与绕行专项：`/tmp/animabot-space-stress-581lyg7e/report.json`
+- 运行时：`/tmp/animabot-space-fix-runtime-tests.log`
+- Edge：`/tmp/animabot-space-fix-edge-tests.log`
+- Apple IPC：`/tmp/animabot-space-fix-ipc-tests.log`
+- 独立 SDK 宿主：`/tmp/animabot-space-fix-sdk-host-tests.log`
+- CLI 构建：`/tmp/animabot-space-fix-cli-build.log`
+- 首次死锁回归失败：`/tmp/animabot-space-deadlock-before.log`
+- Watch 等待回归失败：`/tmp/animabot-space-watch-before.log`
+- 相同编号并发 Call 回归：`/tmp/animabot-space-correlation-before.log`、`/tmp/animabot-space-correlation-after.log`
 
 ## 平台判断清理后的回归
 
-`OPERIT_CLI_SECRET_STORE=file` 的选择与 IPC 实例隔离已移除 CLI 层的平台判断；文件密钥实现移至公共 native storage，覆盖写入复用现有原子替换接口。
+`ANIMABOT_CLI_SECRET_STORE=file` 的选择与 IPC 实例隔离已移除 CLI 层的平台判断；文件密钥实现移至公共 native storage，覆盖写入复用现有原子替换接口。
 
 - CLI `cargo build --locked` 通过。
 - 公共 IPC 1 项、storage 9 项、Apple IPC 7 项、外部 SDK IPC 7 项测试通过，覆盖文件密钥覆盖与重开、实例间收发隔离、监听占用及关闭。
 - SDK 宿主及其测试分别通过 `x86_64-unknown-linux-gnu`、`x86_64-pc-windows-gnu` 的 `cargo check --tests`。这仅验证 IPC 代码与类型，不是两个平台的完整 CLI 构建或运行验证。
 - 再次运行混合协议迁移专项：12/12 场景、1,807 条 CLI 命令，25.12 秒，命令 p95 9.67 ms；覆盖五跳聊天与 Watch、端口及 IPv4/IPv6 迁移、全部强杀后逆序重启和环路绕行。`cleanup_errors` 为空。
-- 本轮报告：`/tmp/operit-space-stress-alu5rwsn/report.json`；日志：`/tmp/operit-cleanup-space-mixed-migration.log`。
+- 本轮报告：`/tmp/animabot-space-stress-alu5rwsn/report.json`；日志：`/tmp/animabot-cleanup-space-mixed-migration.log`。
 
 ## 真 CLI：系统禁止反向建连与并发撤回
 
-这组运行直接启动仓库构建的 `operit2`，经 stdin/stdout 发 CLI 命令，使用真实 TCP/HTTP/WebSocket 和持久化目录。`--focus directed` 使用 macOS `sandbox-exec` 限制每个 CLI 进程的 TCP/UDP 出站连接：
+这组运行直接启动仓库构建的 `animabot`，经 stdin/stdout 发 CLI 命令，使用真实 TCP/HTTP/WebSocket 和持久化目录。`--focus directed` 使用 macOS `sandbox-exec` 限制每个 CLI 进程的 TCP/UDP 出站连接：
 
 ```text
 F -> E -> D -> C -> B -> A
@@ -162,7 +162,7 @@ G/P*/R* -> F
 
 ### 这次真实 CLI 测出的故障
 
-1. 原有配对连接只处理正向请求，回程仅在另外建立 Space 连接时可用。禁止反向建连后，C 经 B 申请加入，A 始终拉不到审批记录。首次失败报告保留在 `/tmp/operit-space-stress-2ul7zxbz/report.json`。
+1. 原有配对连接只处理正向请求，回程仅在另外建立 Space 连接时可用。禁止反向建连后，C 经 B 申请加入，A 始终拉不到审批记录。首次失败报告保留在 `/tmp/animabot-space-stress-2ul7zxbz/report.json`。
 2. 补齐配对连接双向派发后，负载重跑发现了入空间时序问题：网关先获知批准、申请人还没完成刷新时，提前到来的回程请求会触发鉴权关闭，打断原来的加入刷新。
 
 修复复用现有连接与派发器：配对凭证失效仍关闭连接；空间尚未就绪的请求由路由层拒绝，保留有效连接和其他进行中的请求。回程通告移到接收循环启动之后；当前空间成员资格、原始配对和撤销规则继续由既有入口检查。
@@ -171,9 +171,9 @@ G/P*/R* -> F
 
 | 运行 | 场景 | CLI 命令 | 时长 | 命令 p95 | 报告 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| 严格单向建连，混合 TCP/HTTP/WS | 17/17 | 2686 | 122.74 s | 37.48 ms | `/tmp/operit-space-stress-1u_t0kh4/report.json` |
-| 严格单向建连，纯 TCP | 15/15 | 1638 | 26.85 s | 19.30 ms | `/tmp/operit-space-stress-gvjx5xu7/report.json` |
-| 混合协议地址迁移与绕行回归 | 12/12 | 2412 | 76.19 s | 9.41 ms | `/tmp/operit-space-stress-y_4_yzcb/report.json` |
+| 严格单向建连，混合 TCP/HTTP/WS | 17/17 | 2686 | 122.74 s | 37.48 ms | `/tmp/animabot-space-stress-1u_t0kh4/report.json` |
+| 严格单向建连，纯 TCP | 15/15 | 1638 | 26.85 s | 19.30 ms | `/tmp/animabot-space-stress-gvjx5xu7/report.json` |
+| 混合协议地址迁移与绕行回归 | 12/12 | 2412 | 76.19 s | 9.41 ms | `/tmp/animabot-space-stress-y_4_yzcb/report.json` |
 
 共 44/44 场景、6736 条 CLI 命令通过。三组最终报告的 `cleanup_errors` 都为空，所有 CLI 子进程已回收。严格单向混合组同时运行两类撤回竞态；其单组峰值为 14 个真实 CLI（基础链六端，加八个同时申请的端）。
 
@@ -201,14 +201,14 @@ python3 apps/cli/tests/space_stress_session.py --transport mixed --replicas --fo
 
 | 运行 | 场景 | CLI 命令 | 时长 | 报告 |
 | --- | ---: | ---: | ---: | --- |
-| TCP/HTTP/WS 混合闭环 | 10/10 | 8010 | 49.31 s | `/tmp/operit-space-stress-ftchakoj/report.json` |
-| 纯 TCP 闭环 | 10/10 | 6518 | 21.62 s | `/tmp/operit-space-stress-476hshyh/report.json` |
+| TCP/HTTP/WS 混合闭环 | 10/10 | 8010 | 49.31 s | `/tmp/animabot-space-stress-ftchakoj/report.json` |
+| 纯 TCP 闭环 | 10/10 | 6518 | 21.62 s | `/tmp/animabot-space-stress-476hshyh/report.json` |
 
 两组共 20/20 场景、14528 条命令通过，清理错误均为空。第一组旧版报告的 `topology` 字段仍写作 `chain`，实际 `focus=directed-ring`，事件和六条配对记录可确认闭环；runner 已将该字段修正为 `ring`。
 
 混合协议组第三轮配置传播花费 25.462 秒。B 日志记录一次 `PEER_HEARTBEAT_TIMEOUT`，相关同步调用耗时 24597 ms；恢复后全部配置收敛。超时的根因尚未定位，不能将场景最终通过解释为始终无卡顿或无瞬时故障。纯 TCP 组三轮并发同步各用时约 1.2–1.5 秒。
 
-纯 TCP 首次尝试在入空间时过早断言了审批人：待处理请求可暂时没有 `reviewerDeviceId`，报告保留于 `/tmp/operit-space-stress-xycdlwlw/report.json`。测试现通过真实 CLI 刷新等待审批人分配后再批准，仍验证批准前不合并成员，未更改产品行为。
+纯 TCP 首次尝试在入空间时过早断言了审批人：待处理请求可暂时没有 `reviewerDeviceId`，报告保留于 `/tmp/animabot-space-stress-xycdlwlw/report.json`。测试现通过真实 CLI 刷新等待审批人分配后再批准，仍验证批准前不合并成员，未更改产品行为。
 
 ```sh
 cargo build --locked --manifest-path apps/cli/Cargo.toml
@@ -229,10 +229,10 @@ python3 apps/cli/tests/space_stress_session.py --focus directed-ring --transport
 
 | 运行 | 场景 | CLI 命令 | 时长 | 报告 |
 | --- | ---: | ---: | ---: | --- |
-| TCP 退出与重连 | 7/7 | 266 | 28.79 s | `/tmp/operit-space-stress-fcav_4y2/report.json` |
-| TCP/HTTP/WS 混合退出与重连 | 7/7 | 226 | 16.31 s | `/tmp/operit-space-stress-5767wsmd/report.json` |
-| TCP 退出与聊天元数据同步 | 7/7 | 219 | 11.19 s | `/tmp/operit-space-stress-tkbpc_ps/report.json` |
-| 混合协议单向闭环回归 | 9/9 | 3485 | 50.20 s | `/tmp/operit-space-stress-fui4o05c/report.json` |
+| TCP 退出与重连 | 7/7 | 266 | 28.79 s | `/tmp/animabot-space-stress-fcav_4y2/report.json` |
+| TCP/HTTP/WS 混合退出与重连 | 7/7 | 226 | 16.31 s | `/tmp/animabot-space-stress-5767wsmd/report.json` |
+| TCP 退出与聊天元数据同步 | 7/7 | 219 | 11.19 s | `/tmp/animabot-space-stress-tkbpc_ps/report.json` |
+| 混合协议单向闭环回归 | 9/9 | 3485 | 50.20 s | `/tmp/animabot-space-stress-fui4o05c/report.json` |
 
 共 30/30 场景、4196 条真实 CLI 命令通过。四份报告的 `cleanup_errors` 均为空，逐一检查启动事件所记子进程 PID，均已退出。报告目录保留 `online-exit-{A,B,D}-topology.json`、`offline-retried-exit-{A,B,D}-topology.json` 和 `bridged-{A,B,D}-topology.json`，均来自新增只读 `space topology` 命令。
 
@@ -242,13 +242,13 @@ python3 apps/cli/tests/space_stress_session.py --focus departure --transport tcp
 python3 apps/cli/tests/space_stress_session.py --focus departure --transport mixed
 python3 apps/cli/tests/space_stress_session.py --focus departure --transport tcp --replicas
 python3 apps/cli/tests/space_stress_session.py --focus directed-ring --transport mixed --replicas --rounds 2 --operations 30
-cargo test --locked --manifest-path core/Cargo.toml -p operit-node-runtime --lib
-cargo test --locked --manifest-path core/Cargo.toml -p operit-node-edge --lib -- --test-threads=1
+cargo test --locked --manifest-path core/Cargo.toml -p animabot-node-runtime --lib
+cargo test --locked --manifest-path core/Cargo.toml -p animabot-node-edge --lib -- --test-threads=1
 ```
 
-Runtime 完整库测试 208/208 通过，包括退出鉴权、多跳传播、精确确认、重启恢复、最后管理员退出不自动提权等回归。日志为 `/tmp/operit-departure-runtime-tests-final.log`。 Edge 完整串行库回归 40/40 通过，日志为 `/tmp/operit-departure-edge-tests-complete.log`；另运行 `cargo check --locked --manifest-path core/Cargo.toml -p operit-node-edge --lib`，确认未启用完整 Core 的轻量端库也编译通过。
+Runtime 完整库测试 208/208 通过，包括退出鉴权、多跳传播、精确确认、重启恢复、最后管理员退出不自动提权等回归。日志为 `/tmp/animabot-departure-runtime-tests-final.log`。 Edge 完整串行库回归 40/40 通过，日志为 `/tmp/animabot-departure-edge-tests-complete.log`；另运行 `cargo check --locked --manifest-path core/Cargo.toml -p animabot-node-edge --lib`，确认未启用完整 Core 的轻量端库也编译通过。
 
-中间失败记录保留：`/tmp/operit-departure-edge-tests.log` 记录退出分配超出 NVS 和一次监听器重启后等待连接超时；NVS 问题通过提前清理旧审批缓存修复，连接等待用例在后续完整串行运行通过。`/tmp/operit-departure-edge-tests-final.log` 中另一个失败是取消重入申请测试仍预期 Edge 留在旧空间，现改为验证收到退出记录后的成员视图，并继续严格验证取消意图跨双方重启保存。
+中间失败记录保留：`/tmp/animabot-departure-edge-tests.log` 记录退出分配超出 NVS 和一次监听器重启后等待连接超时；NVS 问题通过提前清理旧审批缓存修复，连接等待用例在后续完整串行运行通过。`/tmp/animabot-departure-edge-tests-final.log` 中另一个失败是取消重入申请测试仍预期 Edge 留在旧空间，现改为验证收到退出记录后的成员视图，并继续严格验证取消意图跨双方重启保存。
 
 本轮是本机真实 CLI 网络与轻量端 TCP 测试，没有验证 ESP32 实机、真实 NAT 或跨机器网络。前述闭环心跳超时根因仍未解决；最终闭环回归的故障绕行恢复场景用时 27.514 秒，不能把最终收敛理解为始终无卡顿或保证固定恢复时间。
 
@@ -261,13 +261,13 @@ Runtime 完整库测试 208/208 通过，包括退出鉴权、多跳传播、精
 
 | 运行 | 场景 | CLI 命令 | 时长 | 报告 |
 | --- | ---: | ---: | ---: | --- |
-| TCP | 8/8 | 330 | 22.35 s | `/tmp/operit-space-stress-acrlhxf4/report.json` |
-| TCP/HTTP/WS 混合 | 8/8 | 295 | 14.23 s | `/tmp/operit-space-stress-xrs24nk2/report.json` |
-| 混合协议及聊天元数据同步 | 8/8 | 309 | 14.78 s | `/tmp/operit-space-stress-8lk8s4ar/report.json` |
+| TCP | 8/8 | 330 | 22.35 s | `/tmp/animabot-space-stress-acrlhxf4/report.json` |
+| TCP/HTTP/WS 混合 | 8/8 | 295 | 14.23 s | `/tmp/animabot-space-stress-xrs24nk2/report.json` |
+| 混合协议及聊天元数据同步 | 8/8 | 309 | 14.78 s | `/tmp/animabot-space-stress-8lk8s4ar/report.json` |
 
 共 24/24 场景、934 条真实 CLI 命令通过，三个报告均无清理错误。新增证据文件为 `channel-membership-before.json`、`bridged-membership-after.json`、`direct-membership-after.json` 和 `direct-restarted-membership-after.json`。
 
-失败尝试同样保留：`/tmp/operit-space-stress-et0wqf4k/report.json` 的断言只差上述投影版本号；`/tmp/operit-space-stress-3zh72gmf/report.json` 在初始聊天创建阶段遇到 `Character records changed during the read; operation was not started`，尚未执行新增通道场景。后者原样重跑通过，未据此认定插件初始化竞态已解决，也未修改聊天插件逻辑。
+失败尝试同样保留：`/tmp/animabot-space-stress-et0wqf4k/report.json` 的断言只差上述投影版本号；`/tmp/animabot-space-stress-3zh72gmf/report.json` 在初始聊天创建阶段遇到 `Character records changed during the read; operation was not started`，尚未执行新增通道场景。后者原样重跑通过，未据此认定插件初始化竞态已解决，也未修改聊天插件逻辑。
 
 ```sh
 python3 apps/cli/tests/space_stress_session.py --focus departure --transport tcp
@@ -286,8 +286,8 @@ A/B/D 最终成员列表均为 A/B/D，控制状态中的成员和身份映射�
 
 | 运行 | 场景 | CLI 命令 | 时长 | 报告 |
 | --- | ---: | ---: | ---: | --- |
-| TCP | 5/5 | 165 | 8.86 s | `/tmp/operit-space-stress-6z55yjy8/report.json` |
-| TCP/HTTP/WS 混合 | 5/5 | 175 | 11.69 s | `/tmp/operit-space-stress-t147qrtv/report.json` |
+| TCP | 5/5 | 165 | 8.86 s | `/tmp/animabot-space-stress-6z55yjy8/report.json` |
+| TCP/HTTP/WS 混合 | 5/5 | 175 | 11.69 s | `/tmp/animabot-space-stress-t147qrtv/report.json` |
 
 共 10/10 场景、340 条命令通过，两个报告均无清理错误。逐端证据保留在 `removed-{A,B,D}.json`、`restarted-{A,B,D}.json`，管理员操作日志在 `removal-audit.json`。此场景复用现有产品逻辑，无运行时代码改动。
 
@@ -305,7 +305,7 @@ python3 apps/cli/tests/space_stress_session.py --focus silent-removal --transpor
 
 分别强杀 B、A：存活端的设备列表和状态接口均显示对方 Offline，但保留两端成员资格。存活端为离线端写入配置后，重启离线端，无需再次配对或申请加入即恢复双方 Online、同步离线配置；重连后再次验证双向配置同步。
 
-纯 TCP 共 6/6 场景、164 条真实 CLI 命令通过，用时 7.89 秒。报告为 `/tmp/operit-space-stress-15p5lkrv/report.json`，清理错误为空，所有测试 CLI 子进程均已退出。 此次使用工作区已有的 `apps/cli/target/debug/operit2` 二进制。收尾时工作区存在另外的未解决合并冲突：`edge/sdk/node/src/space_admission_tests.rs` 和 `core/crates/tool/services/src/tools/AIToolHandler.rs`，且部分运行时源码晚于该二进制。因此这次运行证明现有二进制的行为，不代表当前合并中的源码已经构建验证。未修改或处理这些合并冲突。逐端证据保留为 `joined-{A,B}.json`、`renamed-{A,B}.json`、`restarted-{A,B}-{A,B}.json`；离线状态为 `offline-B-seen-by-A.json`、`offline-A-seen-by-B.json`。本轮只补回归，无产品代码改动。
+纯 TCP 共 6/6 场景、164 条真实 CLI 命令通过，用时 7.89 秒。报告为 `/tmp/animabot-space-stress-15p5lkrv/report.json`，清理错误为空，所有测试 CLI 子进程均已退出。 此次使用工作区已有的 `apps/cli/target/debug/animabot` 二进制。收尾时工作区存在另外的未解决合并冲突：`edge/sdk/node/src/space_admission_tests.rs` 和 `core/crates/tool/services/src/tools/AIToolHandler.rs`，且部分运行时源码晚于该二进制。因此这次运行证明现有二进制的行为，不代表当前合并中的源码已经构建验证。未修改或处理这些合并冲突。逐端证据保留为 `joined-{A,B}.json`、`renamed-{A,B}.json`、`restarted-{A,B}-{A,B}.json`；离线状态为 `offline-B-seen-by-A.json`、`offline-A-seen-by-B.json`。本轮只补回归，无产品代码改动。
 
 ```sh
 python3 apps/cli/tests/space_stress_session.py --focus directed-pair --transport tcp

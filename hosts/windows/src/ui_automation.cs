@@ -8,7 +8,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
 /// Reads the raw UIA subtree once per request, including controls without native child windows.
-public static class OperitUiTree {
+public static class AnimaBotUiTree {
     private static readonly System.Web.Script.Serialization.JavaScriptSerializer json =
         new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024, RecursionLimit = Int32.MaxValue };
     private static readonly CacheRequest snapshot = CreateRequest(false);
@@ -87,7 +87,7 @@ public static class OperitUiTree {
         using (snapshot.Activate()) root = AutomationElement.FromHandle(window);
         if (root == null) throw new ElementNotAvailableException("The selected window has no accessible root");
         var info = root.Cached;
-        var focus = selected ? OperitUiInput.FocusedWindow(window) : window;
+        var focus = selected ? AnimaBotUiInput.FocusedWindow(window) : window;
         using (var process = System.Diagnostics.Process.GetProcessById(info.ProcessId)) {
             return json.Serialize(new {
                 windowId = window.ToInt64().ToString(), packageName = process.ProcessName, activityName = info.Name,
@@ -114,9 +114,9 @@ public static class OperitUiTree {
 
     /// Uses semantic activation for UIA controls and native pointer delivery for pointer surfaces.
     public static void Tap(IntPtr window, int x, int y, int ox, int oy) {
-        var target = OperitUiInput.WindowTarget(window, x, y);
-        if (OperitUiInput.IsPushButton(target)) {
-            OperitUiInput.NotifyButton(window, target);
+        var target = AnimaBotUiInput.WindowTarget(window, x, y);
+        if (AnimaBotUiInput.IsPushButton(target)) {
+            AnimaBotUiInput.NotifyButton(window, target);
             return;
         }
         AutomationElement root;
@@ -124,8 +124,8 @@ public static class OperitUiTree {
         if (root == null) throw new ElementNotAvailableException("The selected window has no accessible root");
         var element = Hit(root, x + ox, y + oy);
         if (element == null) {
-            OperitUiInput.WindowMouse(window, x, y, 2);
-            OperitUiInput.WindowMouse(window, x, y, 4);
+            AnimaBotUiInput.WindowMouse(window, x, y, 2);
+            AnimaBotUiInput.WindowMouse(window, x, y, 4);
             return;
         }
         if (Has(element, AutomationElement.IsTogglePatternAvailableProperty))
@@ -135,7 +135,7 @@ public static class OperitUiTree {
         else ((SelectionItemPattern)element.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
     }
 }
-public static partial class OperitUiInput {
+public static partial class AnimaBotUiInput {
     /// Reads process names once per observation, without a system scan per HWND.
     public static Dictionary<int, string> ProcessNames() {
         var names = new Dictionary<int, string>();
@@ -188,7 +188,7 @@ public static partial class OperitUiInput {
     public static Dictionary<IntPtr, IntPtr> Previews(List<IntPtr> windows = null) {
         var previews = new Dictionary<IntPtr, IntPtr>();
         if (!EnumWindows((window, parameter) => {
-            var source = GetProp(window, "Operit.Automation.Preview");
+            var source = GetProp(window, "Anima-Bot.Automation.Preview");
             if (source == IntPtr.Zero) { if (windows != null) windows.Add(window); }
             else if (source != new IntPtr(1)) previews[source] = window;
             return true;
@@ -223,7 +223,7 @@ public static partial class OperitUiInput {
     }
     /// Locates the rendered preview content for indicators while keeping automation source-local.
     public static string VisualBounds(IntPtr window, IntPtr preview) {
-        if (preview == IntPtr.Zero || GetProp(preview, "Operit.Automation.Preview") != window) return Bounds(window);
+        if (preview == IntPtr.Zero || GetProp(preview, "Anima-Bot.Automation.Preview") != window) return Bounds(window);
         RECT client;
         var origin = new POINT();
         if (!GetClientRect(preview, out client) || !ClientToScreen(preview, ref origin))
@@ -236,7 +236,7 @@ public static partial class OperitUiInput {
     }
     /// A hosted thumbnail excludes non-client chrome, while input is window-local.
     public static string PreviewInputBounds(IntPtr window, IntPtr preview) {
-        if (preview == IntPtr.Zero || GetProp(preview, "Operit.Automation.Preview") != window) return null;
+        if (preview == IntPtr.Zero || GetProp(preview, "Anima-Bot.Automation.Preview") != window) return null;
         RECT client, outer;
         var origin = new POINT();
         if (!GetClientRect(window, out client) || !GetWindowRect(window, out outer) ||
@@ -323,7 +323,7 @@ public static partial class OperitUiInput {
         Console.Error.WriteLine("Window input rejected: hwnd={0}, message=0x{1:x}, win32={2}", target, message, error);
         string reason;
         switch (error) {
-            case 5: reason = "\u76ee\u6807\u7a97\u53e3\u7684\u6743\u9650\u9ad8\u4e8e Operit\uff0c\u8bf7\u5728\u7535\u8111\u7aef\u4ee5\u7ba1\u7406\u5458\u8eab\u4efd\u91cd\u542f Operit \u540e\u91cd\u65b0\u63a5\u7ba1\u3002"; break;
+            case 5: reason = "\u76ee\u6807\u7a97\u53e3\u7684\u6743\u9650\u9ad8\u4e8e Anima-Bot\uff0c\u8bf7\u5728\u7535\u8111\u7aef\u4ee5\u7ba1\u7406\u5458\u8eab\u4efd\u91cd\u542f Anima-Bot \u540e\u91cd\u65b0\u63a5\u7ba1\u3002"; break;
             case 1400: reason = "\u76ee\u6807\u7a97\u53e3\u5df2\u5173\u95ed\u6216\u91cd\u5efa\uff0c\u8bf7\u91cd\u65b0\u9009\u62e9\u7a97\u53e3\u3002"; break;
             case 1816: reason = "\u76ee\u6807\u7a97\u53e3\u7684\u8f93\u5165\u961f\u5217\u5df2\u6ee1\uff0c\u8bf7\u7b49\u5f85\u8be5\u5e94\u7528\u6062\u590d\u54cd\u5e94\u540e\u91cd\u65b0\u63a5\u7ba1\u3002"; break;
             default: reason = "Windows \u62d2\u7edd\u4e86\u7a97\u53e3\u8f93\u5165\uff08\u9519\u8bef " + error + "\uff09\uff1a" + new System.ComponentModel.Win32Exception(error).Message; break;
@@ -597,18 +597,18 @@ public static partial class OperitUiInput {
 }
 
 /// Renders the DWM source directly while leaving the original window visible and interactive.
-public sealed class OperitWindowPreview : System.Windows.Forms.Form {
+public sealed class AnimaBotWindowPreview : System.Windows.Forms.Form {
     private readonly IntPtr source;
-    private OperitRoundedThumbnail thumbnail;
+    private AnimaBotRoundedThumbnail thumbnail;
     private readonly System.Windows.Forms.Timer lifetime = new System.Windows.Forms.Timer();
     private readonly System.Threading.Tasks.Task<string> input;
-    private OperitPreviewShadow shadow;
+    private AnimaBotPreviewShadow shadow;
     private readonly ContextMenuStrip actions = new ContextMenuStrip();
     private bool dragging, docked, openOriginal, maximizeOriginal;
     private Point dragStart, dragOrigin;
     private Rectangle expandedBounds;
     /// Scales chrome in display-independent units rather than fixed physical pixels.
-    public float DisplayScale { get { return OperitUiInput.GetDpiForWindow(Handle) / 96f; } }
+    public float DisplayScale { get { return AnimaBotUiInput.GetDpiForWindow(Handle) / 96f; } }
     /// Shares one visible radius between the live thumbnail mask and its shadow silhouette.
     public float CornerRadius { get { return Math.Min(22f * DisplayScale, Math.Min(Width, Height) / 2f); } }
     protected override bool ShowWithoutActivation { get { return true; } }
@@ -617,9 +617,9 @@ public sealed class OperitWindowPreview : System.Windows.Forms.Form {
         get { var value = base.CreateParams; value.ExStyle |= 0x08000080; return value; }
     }
     /// Owns the exact source and the parent pipe, with no full-desktop capture in the rendering path.
-    public OperitWindowPreview(IntPtr window, System.IO.StreamReader owner) {
+    public AnimaBotWindowPreview(IntPtr window, System.IO.StreamReader owner) {
         source = window;
-        Text = "Operit · " + OperitUiInput.Title(window);
+        Text = "Anima-Bot · " + AnimaBotUiInput.Title(window);
         TopMost = true; ShowInTaskbar = false; MaximizeBox = false; MinimizeBox = false;
         FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
         StartPosition = System.Windows.Forms.FormStartPosition.Manual;
@@ -649,7 +649,7 @@ public sealed class OperitWindowPreview : System.Windows.Forms.Form {
     }
     /// Changes only preview geometry; the application's native content size remains stable.
     private void SetPreviewWidth(int width) {
-        var client = OperitUiInput.ClientSize(source);
+        var client = AnimaBotUiInput.ClientSize(source);
         if (client[2] <= 0 || client[3] <= 0) throw new InvalidOperationException("The source has no drawable client area");
         var area = (Visible ? Screen.FromControl(this) : Screen.PrimaryScreen).WorkingArea;
         double dpi = DisplayScale;
@@ -673,27 +673,27 @@ public sealed class OperitWindowPreview : System.Windows.Forms.Form {
     /// Publishes readiness only after the live viewing panel is visible.
     private void StartPreview() {
         try {
-            if (OperitUiInput.Previews().ContainsKey(source))
+            if (AnimaBotUiInput.Previews().ContainsKey(source))
                 throw new InvalidOperationException("The source window already belongs to a preview");
-            thumbnail = new OperitRoundedThumbnail(Handle, source);
+            thumbnail = new AnimaBotRoundedThumbnail(Handle, source);
             UpdateThumbnail();
-            if (!OperitUiInput.SetProp(Handle, "Operit.Automation.Preview", source))
+            if (!AnimaBotUiInput.SetProp(Handle, "Anima-Bot.Automation.Preview", source))
                 throw new InvalidOperationException("Windows denied preview identity");
-            OperitUiInput.ShowWindow(Handle, 4);
-            shadow = new OperitPreviewShadow(this);
+            AnimaBotUiInput.ShowWindow(Handle, 4);
+            shadow = new AnimaBotPreviewShadow(this);
             shadow.Show(this);
             shadow.RefreshShadow();
             lifetime.Start();
-            OperitUiInput.PreviewReply(new { ready = true, windowId = Handle.ToInt64().ToString(), bounds = OperitUiInput.Bounds(Handle) });
+            AnimaBotUiInput.PreviewReply(new { ready = true, windowId = Handle.ToInt64().ToString(), bounds = AnimaBotUiInput.Bounds(Handle) });
         } catch (Exception error) {
-            OperitUiInput.PreviewFailed(error);
+            AnimaBotUiInput.PreviewFailed(error);
             Close();
         }
     }
     /// Keeps source size and preview geometry synchronized without a screenshot polling loop.
     private void UpdateThumbnail() {
         if (thumbnail == null) return;
-        var client = OperitUiInput.ClientSize(source);
+        var client = AnimaBotUiInput.ClientSize(source);
         var size = new System.Drawing.Size(client[2], client[3]);
         if (size.Width <= 0 || size.Height <= 0) throw new InvalidOperationException("The source window has no drawable frame");
         double scale = Math.Min((double)ClientSize.Width / size.Width, (double)ClientSize.Height / size.Height);
@@ -703,7 +703,7 @@ public sealed class OperitWindowPreview : System.Windows.Forms.Form {
     }
     /// Closes after source destruction or parent death and refreshes only native thumbnail geometry.
     private void OnLifetime(object sender, EventArgs e) {
-        if (input.IsCompleted || !OperitUiInput.IsWindow(source)) { Close(); return; }
+        if (input.IsCompleted || !AnimaBotUiInput.IsWindow(source)) { Close(); return; }
         try { UpdateThumbnail(); } catch (Exception error) { Console.Error.WriteLine(error); Close(); }
     }
     /// Refits the direct DWM layer when the small preview is resized.
@@ -716,7 +716,7 @@ public sealed class OperitWindowPreview : System.Windows.Forms.Form {
     /// Clips the form background and input region; DWM content has its own explicit rounded mask.
     private void ApplyClip() {
         if (Width > 0 && Height > 0) {
-            using (var shape = OperitPreviewShadow.Rounded(new RectangleF(0, 0, Width, Height), CornerRadius)) {
+            using (var shape = AnimaBotPreviewShadow.Rounded(new RectangleF(0, 0, Width, Height), CornerRadius)) {
                 var previous = Region; Region = new Region(shape); if (previous != null) previous.Dispose();
             }
         }
@@ -750,16 +750,16 @@ public sealed class OperitWindowPreview : System.Windows.Forms.Form {
         if (shadow != null) { shadow.Close(); shadow.Dispose(); shadow = null; }
         actions.Dispose();
         if (thumbnail != null) { thumbnail.Dispose(); thumbnail = null; }
-        if (openOriginal && OperitUiInput.IsWindow(source)) {
-            OperitUiInput.ShowWindow(source, maximizeOriginal ? 3 : 9);
-            OperitUiInput.SetForegroundWindow(source);
+        if (openOriginal && AnimaBotUiInput.IsWindow(source)) {
+            AnimaBotUiInput.ShowWindow(source, maximizeOriginal ? 3 : 9);
+            AnimaBotUiInput.SetForegroundWindow(source);
         }
         base.OnFormClosed(e);
     }
 }
 
 /// Masks the live compositor content explicitly because DWM thumbnails ignore the destination HWND region.
-public sealed class OperitRoundedThumbnail : IDisposable {
+public sealed class AnimaBotRoundedThumbnail : IDisposable {
     [StructLayout(LayoutKind.Sequential)] private struct RECT { public int left, top, right, bottom; }
     [StructLayout(LayoutKind.Sequential)] private struct PROPS {
         public uint flags; public RECT destination, source; public byte opacity;
@@ -776,7 +776,7 @@ public sealed class OperitRoundedThumbnail : IDisposable {
     private System.Drawing.Size sourceSize, canvas;
     private float radius;
     /// Binds every masked rectangle to the same live source surface.
-    public OperitRoundedThumbnail(IntPtr window, IntPtr source) { this.window = window; this.source = source; }
+    public AnimaBotRoundedThumbnail(IntPtr window, IntPtr source) { this.window = window; this.source = source; }
     /// Preserves native failure details and leaves capture cleanup to the owning preview.
     private static void Check(int result) { if (result < 0) Marshal.ThrowExceptionForHR(result); }
     /// Measures edge coverage in the outer card coordinate space with sixteen subpixel samples.
@@ -841,7 +841,7 @@ public sealed class OperitRoundedThumbnail : IDisposable {
 }
 
 /// Draws a soft native per-pixel shadow without a title bar, resize border or extra input surface.
-public sealed class OperitPreviewShadow : Form {
+public sealed class AnimaBotPreviewShadow : Form {
     [StructLayout(LayoutKind.Sequential)] private struct POINT { public int x, y; }
     [StructLayout(LayoutKind.Sequential)] private struct SIZE { public int width, height; }
     [StructLayout(LayoutKind.Sequential, Pack = 1)] private struct BLEND { public byte operation, flags, alpha, format; }
@@ -853,7 +853,7 @@ public sealed class OperitPreviewShadow : Form {
     [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr value);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool UpdateLayeredWindow(IntPtr window, IntPtr device,
         ref POINT position, ref SIZE size, IntPtr source, ref POINT origin, uint color, ref BLEND blend, uint flags);
-    private readonly OperitWindowPreview card;
+    private readonly AnimaBotWindowPreview card;
     private int padding;
     protected override bool ShowWithoutActivation { get { return true; } }
     /// Keeps decoration completely outside native input and task-switcher enumeration.
@@ -861,10 +861,10 @@ public sealed class OperitPreviewShadow : Form {
         get { var value = base.CreateParams; value.ExStyle |= 0x080800A0; return value; }
     }
     /// Attaches decoration to a single card and excludes it from automation targets.
-    public OperitPreviewShadow(OperitWindowPreview owner) {
+    public AnimaBotPreviewShadow(AnimaBotWindowPreview owner) {
         card = owner; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true;
         StartPosition = FormStartPosition.Manual;
-        OperitUiInput.SetProp(Handle, "Operit.Automation.Preview", new IntPtr(1));
+        AnimaBotUiInput.SetProp(Handle, "Anima-Bot.Automation.Preview", new IntPtr(1));
     }
     /// Creates the same rounded card silhouette for native clipping and its soft shadow.
     public static GraphicsPath Rounded(RectangleF rect, float radius) {

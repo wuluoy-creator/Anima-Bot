@@ -1,4 +1,4 @@
-// Modified by Operit: stop discovery across registration races and invalidate lost local services.
+// Modified for the embedded runtime: stop discovery across registration races and invalidate lost local services.
 package moe.shizuku.manager.adb
 
 import android.content.Context

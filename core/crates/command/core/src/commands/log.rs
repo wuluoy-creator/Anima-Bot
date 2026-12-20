@@ -1,5 +1,5 @@
 use crate::output::CoreCommandOutput;
-use operit_util::AppLogger::AppLogger;
+use animabot_util::AppLogger::AppLogger;
 
 /// Runs log inspection and maintenance commands.
 pub fn run_log_command(args: &[String], output: &mut CoreCommandOutput) -> Result<(), String> {
@@ -47,7 +47,7 @@ pub fn run_log_command(args: &[String], output: &mut CoreCommandOutput) -> Resul
 
 /// Prints log command usage.
 fn print_log_usage(output: &mut CoreCommandOutput) {
-    let lines = vec!["operit2 log <show|package|path|clear>"];
+    let lines = vec!["animabot log <show|package|path|clear>"];
     for line in &lines {
         output.push_stdout_line(line);
     }

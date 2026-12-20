@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserAutomationController.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserSurfaceStream.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserAutomationController.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserSurfaceStream.dart';
 import 'package:webview_all/webview_all.dart';
 import 'package:webview_all_windows/src/windows_webview_api.g.dart';
 import 'package:webview_all_windows/src/windows_webview_constants.dart';

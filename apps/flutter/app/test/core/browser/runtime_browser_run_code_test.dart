@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserAutomationController.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserAutomationController.dart';
 import 'package:webview_all/webview_all.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -12,7 +12,7 @@ void main() {
     expect(await browser.runCode('return { ok: 1 };'), {'ok': 1});
     final kickoff = platform.scripts[1];
     expect(kickoff, contains('async function() {\nreturn { ok: 1 };\n  })()'));
-    expect(kickoff, contains('__operitRunCodeResults'));
+    expect(kickoff, contains('__animabotRunCodeResults'));
   });
 
   test('run code awaits asynchronous snippets before returning', () async {

@@ -1391,48 +1391,48 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 
 [[package]]
-name = "operit-edge-contract"
+name = "animabot-edge-contract"
 version = "0.1.0"
 dependencies = [
- "operit-link",
+ "animabot-link",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "operit-edge-sdk"
+name = "animabot-edge-sdk"
 version = "0.1.0"
 dependencies = [
- "operit-edge-contract",
- "operit-host-api",
- "operit-link",
- "operit-node-edge",
- "operit-node-runtime",
- "operit-proxy-edge",
- "operit-store",
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-node-edge",
+ "animabot-node-runtime",
+ "animabot-proxy-edge",
+ "animabot-store",
 ]
 
 [[package]]
-name = "operit-headless-sensor"
+name = "animabot-headless-sensor"
 version = "0.1.0"
 dependencies = [
- "operit-edge-sdk",
- "operit-host-native-common",
- "operit-host-native-scheduler",
+ "animabot-edge-sdk",
+ "animabot-host-native-common",
+ "animabot-host-native-scheduler",
  "serde_json",
  "tokio",
 ]
 
 [[package]]
-name = "operit-host-api"
+name = "animabot-host-api"
 version = "0.1.0"
 dependencies = [
- "operit-host-contract",
- "operit-vfs",
+ "animabot-host-contract",
+ "animabot-vfs",
 ]
 
 [[package]]
-name = "operit-host-contract"
+name = "animabot-host-contract"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -1447,7 +1447,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-host-native-common"
+name = "animabot-host-native-common"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -1455,54 +1455,54 @@ dependencies = [
  "flume",
  "if-addrs",
  "mdns-sd",
- "operit-host-api",
- "operit-host-native-ice",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
+ "animabot-host-api",
+ "animabot-host-native-ice",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
  "tokio",
  "uuid",
 ]
 
 [[package]]
-name = "operit-host-native-ice"
+name = "animabot-host-native-ice"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "bytes",
- "operit-host-api",
+ "animabot-host-api",
  "tokio",
  "webrtc",
 ]
 
 [[package]]
-name = "operit-host-native-scheduler"
+name = "animabot-host-native-scheduler"
 version = "0.1.0"
 dependencies = [
  "bytes",
  "libc",
- "operit-host-api",
+ "animabot-host-api",
  "serde_json",
  "tokio",
 ]
 
 [[package]]
-name = "operit-host-native-storage"
+name = "animabot-host-native-storage"
 version = "0.1.0"
 dependencies = [
  "fs2",
- "operit-host-contract",
+ "animabot-host-contract",
  "rusqlite",
  "uuid",
  "windows-sys 0.59.0",
 ]
 
 [[package]]
-name = "operit-link"
+name = "animabot-link"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "bytes",
- "operit-host-api",
+ "animabot-host-api",
  "rmp",
  "rmp-serde",
  "serde",
@@ -1511,14 +1511,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-node-edge"
+name = "animabot-node-edge"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "operit-edge-contract",
- "operit-host-api",
- "operit-link",
- "operit-node-runtime",
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-node-runtime",
  "serde",
  "serde_json",
  "tokio",
@@ -1526,7 +1526,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-node-runtime"
+name = "animabot-node-runtime"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -1536,11 +1536,11 @@ dependencies = [
  "futures-util",
  "http",
  "http-body-util",
- "operit-host-api",
- "operit-link",
- "operit-peer-link",
- "operit-store",
- "operit-util",
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-peer-link",
+ "animabot-store",
+ "animabot-util",
  "quote",
  "rand_core 0.6.4",
  "ring",
@@ -1555,7 +1555,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-peer-link"
+name = "animabot-peer-link"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -1565,9 +1565,9 @@ dependencies = [
  "http",
  "http-body",
  "http-body-util",
- "operit-host-api",
- "operit-link",
- "operit-relay-protocol",
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-relay-protocol",
  "serde",
  "serde_json",
  "tokio",
@@ -1576,18 +1576,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-proxy-edge"
+name = "animabot-proxy-edge"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "operit-edge-contract",
- "operit-host-api",
- "operit-link",
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-link",
  "serde",
 ]
 
 [[package]]
-name = "operit-relay-protocol"
+name = "animabot-relay-protocol"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -1597,7 +1597,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-store"
+name = "animabot-store"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1605,9 +1605,9 @@ dependencies = [
  "chrono",
  "getrandom 0.2.17",
  "ignore",
- "operit-host-api",
- "operit-util",
- "operit-vfs",
+ "animabot-host-api",
+ "animabot-util",
+ "animabot-vfs",
  "serde",
  "serde_bytes",
  "serde_json",
@@ -1617,7 +1617,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-util"
+name = "animabot-util"
 version = "2.0.0-preview.17"
 dependencies = [
  "base64",
@@ -1626,8 +1626,8 @@ dependencies = [
  "futures-util",
  "heic-rs",
  "image",
- "operit-host-api",
- "operit-vfs",
+ "animabot-host-api",
+ "animabot-vfs",
  "serde",
  "serde_json",
  "sha2",
@@ -1636,10 +1636,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-vfs"
+name = "animabot-vfs"
 version = "0.1.0"
 dependencies = [
- "operit-host-contract",
+ "animabot-host-contract",
  "serde",
  "serde_json",
  "uuid",

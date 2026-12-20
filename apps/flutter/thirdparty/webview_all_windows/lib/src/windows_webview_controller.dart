@@ -325,7 +325,7 @@ class WindowsWebViewController extends PlatformWebViewController {
   Future<void> setPreferredColorScheme(Brightness brightness) async {
     await _ensureInitialized();
     await const MethodChannel(
-      'operit/webview_theme',
+      'animabot/webview_theme',
     ).invokeMethod<void>('setPreferredColorScheme', brightness.name);
   }
 

@@ -1,7 +1,7 @@
 //! Verifies the Space journal export keeps one page inside a byte budget.
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::SyncOperationStore::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::SyncOperationStore::{
     SyncClock, SyncOperation, SyncOperationSemantics, SyncOperationStore,
 };
 use serde_json::json;
@@ -29,7 +29,7 @@ fn operation(sequence: i64, payloadBytes: usize) -> SyncOperation {
 #[test]
 fn byte_budgets_bound_journal_pages_without_reordering() {
     let root = std::env::temp_dir().join(format!(
-        "operit-sync-journal-{}",
+        "animabot-sync-journal-{}",
         uuid::Uuid::new_v4()
     ));
     std::fs::create_dir_all(&root).unwrap();

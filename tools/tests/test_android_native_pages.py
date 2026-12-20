@@ -38,7 +38,7 @@ class AndroidRuntimeTransferTests(unittest.TestCase):
             lib_dir = root / "jniLibs/arm64-v8a"
             lib_dir.mkdir(parents=True)
             for name in pages.RUNTIME_LIBRARIES:
-                (lib_dir / name).write_bytes(elf_fixture() + b"--operit-document-fs\0")
+                (lib_dir / name).write_bytes(elf_fixture() + b"--animabot-document-fs\0")
             pages.verify_runtime_assets(root, record=True)
             pages.verify_runtime_assets(root)
 
@@ -60,7 +60,7 @@ class AndroidRuntimeTransferTests(unittest.TestCase):
             lib_dir = root / "jniLibs/arm64-v8a"
             lib_dir.mkdir(parents=True)
             for name in pages.RUNTIME_LIBRARIES:
-                (lib_dir / name).write_bytes(elf_fixture() + b"--operit-document-fs\0")
+                (lib_dir / name).write_bytes(elf_fixture() + b"--animabot-document-fs\0")
             with self.assertRaisesRegex(ValueError, "does not match its checksum"):
                 pages.verify_runtime_assets(root, record=True)
 
@@ -119,8 +119,8 @@ class AndroidNativePagesTests(unittest.TestCase):
             root = Path(temporary)
             for abi, name, alignment in (
                 ("arm64-v8a", "libmlkit_google_ocr_pipeline.so", 4096),
-                ("arm64-v8a", "liboperit_adb.so", 4096),
-                ("x86_64", "liboperit_shizuku.so", 4096),
+                ("arm64-v8a", "libanimabot_adb.so", 4096),
+                ("x86_64", "libanimabot_shizuku.so", 4096),
                 ("arm64-v8a", "libass.so", 16384),
                 ("armeabi-v7a", "lib32.so", 4096),
             ):
@@ -129,7 +129,7 @@ class AndroidNativePagesTests(unittest.TestCase):
                 library.write_bytes(elf_fixture(alignment=alignment, machine=62 if abi == "x86_64" else 183))
             with self.assertRaises(ValueError) as caught:
                 pages.verify_directory(root)
-            for name in ("libmlkit_google_ocr_pipeline.so", "liboperit_adb.so", "liboperit_shizuku.so"):
+            for name in ("libmlkit_google_ocr_pipeline.so", "libanimabot_adb.so", "libanimabot_shizuku.so"):
                 self.assertIn(name, str(caught.exception))
             self.assertNotIn("libass.so", str(caught.exception))
             self.assertNotIn("lib32.so", str(caught.exception))
@@ -140,16 +140,16 @@ class AndroidNativePagesTests(unittest.TestCase):
             root = Path(temporary)
             apk = root / "app.apk"
             for abi in ("arm64-v8a", "armeabi-v7a", "x86_64"):
-                library = root / abi / "liboperit_proot.so"
+                library = root / abi / "libanimabot_proot.so"
                 library.parent.mkdir()
-                for option in (b"--operit-document-fs-old\0", b"--operit-document-fs\0"):
+                for option in (b"--animabot-document-fs-old\0", b"--animabot-document-fs\0"):
                     with self.subTest(abi=abi, option=option):
                         library.write_bytes(elf_fixture(machine=62 if abi == "x86_64" else 183) + option)
                         with zipfile.ZipFile(apk, "w", zipfile.ZIP_DEFLATED) as archive:
                             archive.write(library, f"lib/{abi}/{library.name}")
                         for verify, path in ((pages.verify_directory, root), (pages.verify_apk, apk)):
                             if option.endswith(b"-old\0"):
-                                with self.assertRaisesRegex(ValueError, "liboperit_proot.so.*--operit-document-fs"):
+                                with self.assertRaisesRegex(ValueError, "libanimabot_proot.so.*--animabot-document-fs"):
                                     verify(path)
                             else:
                                 verify(path)
@@ -159,7 +159,7 @@ class AndroidNativePagesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             apk = root / "app.apk"
-            library = root / "arm64-v8a/liboperit_flutter_bridge.so"
+            library = root / "arm64-v8a/libanimabot_flutter_bridge.so"
             library.parent.mkdir()
             data = elf_fixture().ljust(1024 * 1024 - 5, b"\0")
             for option in (b"TEMP_STORE=3\0", b"TEMP_STORE=1\0"):
@@ -168,7 +168,7 @@ class AndroidNativePagesTests(unittest.TestCase):
                     archive.write(library, f"lib/arm64-v8a/{library.name}")
                 for verify, path in ((pages.verify_directory, root), (pages.verify_apk, apk)):
                     if option == b"TEMP_STORE=3\0":
-                        with self.assertRaisesRegex(ValueError, "liboperit_flutter_bridge.so.*TEMP_STORE=1"):
+                        with self.assertRaisesRegex(ValueError, "libanimabot_flutter_bridge.so.*TEMP_STORE=1"):
                             verify(path)
                     else:
                         self.assertEqual(verify(path), 1)

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/compose_dsl/lazy_viewport.dart';
+import 'package:animabot/ui/features/packages/screens/compose_dsl/lazy_viewport.dart';
 
 /// Builds a real lazy list with item sizes that cannot be inferred from DSL props.
 Widget _list(

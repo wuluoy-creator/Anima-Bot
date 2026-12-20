@@ -4,17 +4,17 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRendererState.dart';
-import 'package:operit2/ui/features/chat/components/part/StructuredMessagePartRenderer.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRendererState.dart';
+import 'package:animabot/ui/features/chat/components/part/StructuredMessagePartRenderer.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 
 enum _Interruption { transportError, eofWithoutCompleted, malformedFrame }
 
@@ -510,7 +510,7 @@ class _ChatObserver {
 
 /// A deterministic backend with independently owned producer and watch channels.
 /// Fault injection closes/corrupts only the message watch, never the producer.
-class _LiveChatBridge extends OperitRuntimeBridge {
+class _LiveChatBridge extends AnimaBotRuntimeBridge {
   _LiveChatBridge({this.incrementalDescriptors = false});
 
   final calls = <CoreCallRequest>[];

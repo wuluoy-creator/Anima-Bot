@@ -34,7 +34,7 @@ pub mod LlmRetryPolicy;
 pub mod MediaLinkParser;
 
 /// Re-exports the canonical media-link builders now shared with the tool layer.
-pub use operit_util::MediaLinkBuilder;
+pub use animabot_util::MediaLinkBuilder;
 #[path = "MimoProvider.rs"]
 pub mod MimoProvider;
 #[path = "MistralProvider.rs"]

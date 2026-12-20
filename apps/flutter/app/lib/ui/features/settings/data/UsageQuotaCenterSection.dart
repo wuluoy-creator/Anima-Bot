@@ -2,11 +2,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../model/ProviderBalanceBanner.dart';
 import '../model/ProviderLogo.dart';
 import 'UsageBentoComponents.dart';
@@ -453,7 +453,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                       ),
                       style: tabularTextStyle(
                         text.labelMedium?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -480,7 +480,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                       vertical: 5,
                     ),
                     textStyle: text.labelSmall?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   icon: _checkingAll
@@ -506,7 +506,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                     vertical: 5,
                   ),
                   textStyle: text.labelSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 icon: _probingAll
@@ -604,7 +604,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
             overflow: TextOverflow.ellipsis,
             style: tabularTextStyle(
               text.titleSmall?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
                 color: accent ?? colors.onSurface,
               ),
             ),
@@ -670,7 +670,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.labelLarge?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     Text(
@@ -757,7 +757,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                       style: tabularTextStyle(
                         text.labelMedium?.copyWith(
                           color: colors.primary,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -933,7 +933,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                 : '—',
             style: tabularTextStyle(
               text.titleLarge?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
                 letterSpacing: -0.4,
               ),
             ),
@@ -1052,7 +1052,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.bodySmall?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             ),
@@ -1068,7 +1068,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                     color: hasShare || window.unlimited
                         ? barColor
                         : colors.onSurfaceVariant,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),
@@ -1123,14 +1123,14 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
             l10n.settingsQuotaLocalZeroCost,
             style: text.labelSmall?.copyWith(
               color: const Color(0xFF10B981),
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
           if (speed != null)
             Text(
               '${speed.toStringAsFixed(1)} tok/s',
               style: tabularTextStyle(
-                text.labelSmall?.copyWith(fontWeight: OperitFontWeight.bold),
+                text.labelSmall?.copyWith(fontWeight: AnimaBotFontWeight.bold),
               ),
             ),
         ],
@@ -1178,7 +1178,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                   ),
                   style: tabularTextStyle(
                     text.labelSmall?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                 ),
@@ -1188,7 +1188,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                 style: tabularTextStyle(
                   text.labelSmall?.copyWith(
                     color: barColor,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),
@@ -1270,7 +1270,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
           ),
           Text(
             balText,
-            style: text.labelSmall?.copyWith(fontWeight: OperitFontWeight.bold),
+            style: text.labelSmall?.copyWith(fontWeight: AnimaBotFontWeight.bold),
           ),
         ],
       ),
@@ -1310,7 +1310,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
             _statusText(l10n, status),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: color,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
         ],

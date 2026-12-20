@@ -1,9 +1,9 @@
 use crate::output::CoreCommandOutput;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
 
 /// Runs persistent-synchronization recovery commands.
 pub fn run_sync_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -19,7 +19,7 @@ pub fn run_sync_command(
 /// Replaces synchronization history with the current materialized business data.
 /// Recovery for stuck immutable-operation conflicts; retained data never moves.
 fn reset_transactions(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let result = application.syncResetTransactions()?;
@@ -35,7 +35,7 @@ fn reset_transactions(
 /// Prints sync command usage.
 fn print_sync_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 sync reset-transactions  Rebuild local synchronization history from current data (recovery for stuck immutable-operation conflicts).",
+        "animabot sync reset-transactions  Rebuild local synchronization history from current data (recovery for stuck immutable-operation conflicts).",
     ];
     for line in &lines {
         output.push_stdout_line(line);

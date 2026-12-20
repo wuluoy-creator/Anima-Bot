@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/features/packages/dialogs/MCPImportDialog.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/features/packages/dialogs/MCPImportDialog.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 /// Checks the import dialog at phone, large-text, and desktop sizes.
 void main() {
@@ -89,7 +89,7 @@ Future<void> _openDialog(
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     MaterialApp(
-      theme: buildOperitThemeData(
+      theme: buildAnimaBotThemeData(
         ColorScheme.fromSeed(seedColor: const Color(0xff455f91)),
         ThemePreferenceDefaults.snapshot,
         fontFamily: 'Ahem',
@@ -121,7 +121,7 @@ Future<void> _openDialog(
 }
 
 /// Rejects any unexpected runtime access during layout-only interaction.
-class _UnusedBridge extends OperitRuntimeBridge {
+class _UnusedBridge extends AnimaBotRuntimeBridge {
   /// Makes unexpected Core access fail this layout regression immediately.
   @override
   dynamic noSuchMethod(Invocation invocation) =>

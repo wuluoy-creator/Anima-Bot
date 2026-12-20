@@ -1,6 +1,6 @@
 //! Exercises host routing with a deterministic provider that cannot send real input.
 use super::ui_automation::ScriptUiAutomationHost;
-use operit_host_api::UiAutomation::{UiAction, UiAutomationHost};
+use animabot_host_api::UiAutomation::{UiAction, UiAutomationHost};
 use std::{
     process::Command,
     sync::{
@@ -99,7 +99,7 @@ async fn embedded_windows_provider_handles_cold_starts_and_invalid_targets() {
         error.message
     );
     host.list_windows().await.unwrap();
-    if let Ok(id) = std::env::var("OPERIT_UI_STRESS_WINDOW") {
+    if let Ok(id) = std::env::var("ANIMABOT_UI_STRESS_WINDOW") {
         let (page, frame) = tokio::join!(
             host.get_page_info(Some(&id)),
             host.capture_surface(Some(&id), 640, 80)

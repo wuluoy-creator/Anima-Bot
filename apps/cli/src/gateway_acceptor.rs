@@ -1,8 +1,8 @@
 //! Keeps native connection admission independent of the gateway's management executor.
 
 use crate::host::daemon::ControlListener;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_host_native_common::{DaemonHost::ControlStream, NativeHostRuntimeTaskSchedulerHost};
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_native_common::{DaemonHost::ControlStream, NativeHostRuntimeTaskSchedulerHost};
 use std::io;
 use tokio::sync::{mpsc, oneshot};
 

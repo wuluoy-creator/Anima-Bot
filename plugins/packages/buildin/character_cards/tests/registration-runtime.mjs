@@ -10,21 +10,21 @@ function script(file, name) {
 /** Serializes only actual main-exported hook definitions through the existing SDK runtime and registration bridge. */
 export function captureMainHookExports(main, chatMessageHooks, hostEventHooks) {
   const context = vm.createContext({
-    __operitCurrentCallId: "main-hook-registration",
+    __animabotCurrentCallId: "main-hook-registration",
     /** Supplies the real API runtime with registration-version metadata, not business data or host services. */
-    __operitGetCallState(callId) {
+    __animabotGetCallState(callId) {
       assert.equal(callId, "main-hook-registration");
-      return { params: { __operit_toolpkg_api_version: "2.0.0" } };
+      return { params: { __animabot_toolpkg_api_version: "2.0.0" } };
     },
     /** Exposes the actual evaluated main module exports for the SDK's durable callback-reference resolver. */
-    __operitGetActiveModuleExports() { return main; },
+    __animabotGetActiveModuleExports() { return main; },
     chatMessageHooks, hostEventHooks,
   });
-  vm.runInContext("/** Publishes existing SDK namespaces into this isolated registration realm. */ globalThis.__operitExpose = function(name, value) { globalThis[name] = value; };", context);
+  vm.runInContext("/** Publishes existing SDK namespaces into this isolated registration realm. */ globalThis.__animabotExpose = function(name, value) { globalThis[name] = value; };", context);
   vm.runInContext(script("ToolPkgApiRuntimeScript.rs", "buildToolPkgApiRuntimeScript"), context);
   const registration = script("ToolPkgRegistrationBridge.rs", "buildToolPkgRegistrationBridgeScript");
-  assert.equal(registration.split("__OPERIT_TOOLPKG_REGISTRATION_ONLY__").length, 2);
-  vm.runInContext(registration.replace("__OPERIT_TOOLPKG_REGISTRATION_ONLY__", "true"), context);
+  assert.equal(registration.split("__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__").length, 2);
+  vm.runInContext(registration.replace("__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__", "true"), context);
   vm.runInContext("for (const definition of chatMessageHooks) ToolPkg.registerChatMessageHook(definition); for (const definition of hostEventHooks) ToolPkg.registerHostEventHook(definition);", context);
-  return JSON.parse(vm.runInContext("JSON.stringify({chatMessageHooks:__operitToolPkgRegistrationCapture.chatMessageHooks.map(JSON.parse),hostEventHooks:__operitToolPkgRegistrationCapture.hostEventHooks.map(JSON.parse)})", context));
+  return JSON.parse(vm.runInContext("JSON.stringify({chatMessageHooks:__animabotToolPkgRegistrationCapture.chatMessageHooks.map(JSON.parse),hostEventHooks:__animabotToolPkgRegistrationCapture.hostEventHooks.map(JSON.parse)})", context));
 }

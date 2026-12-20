@@ -3,13 +3,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../../common/markdown/StreamMarkdownRenderer.dart';
 import '../../../../../common/markdown/StreamMarkdownRendererState.dart';
 import '../../../../../../data/preferences/UserPreferencesManager.dart';
-import '../../../../../theme/OperitTheme.dart';
+import '../../../../../theme/AnimaBotTheme.dart';
 import '../MessageHeaderMetadata.dart';
 import '../../part/StructuredMessagePartRenderer.dart';
 import '../../part/ThinkToolsXmlNodeGrouper.dart';
@@ -86,7 +86,7 @@ class _AiMessageComposableState extends State<AiMessageComposable> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    final themePreferenceSnapshot = OperitTheme.of(
+    final themePreferenceSnapshot = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot;
     final nodeGrouper = ThinkToolsXmlNodeGrouper(
@@ -232,7 +232,7 @@ class _CursorAiMessageHeader extends StatelessWidget {
                         primaryTitle,
                         softWrap: true,
                         style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                           color: colorScheme.onSurface.withValues(alpha: 0.85),
                         ),
                       ),

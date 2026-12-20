@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/bridge/OperitRuntimeBridge.dart';
+import '../../../../core/bridge/AnimaBotRuntimeBridge.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 
@@ -80,7 +80,7 @@ class TtsPlaybackController extends ChangeNotifier {
   final List<_TtsPlaybackRequest> _queue = <_TtsPlaybackRequest>[];
   int _generation = 0;
   bool _draining = false;
-  OperitRuntimeBridge? _hostSpeechBridge;
+  AnimaBotRuntimeBridge? _hostSpeechBridge;
   GeneratedCoreProxyClients? _hostSpeechClients;
   _TtsPlaybackRequest? _currentRequest;
   Future<void>? _stopInProgress;
@@ -96,7 +96,7 @@ class TtsPlaybackController extends ChangeNotifier {
 
   /// Queues the displayed message locator before resolving its persisted execution voice.
   Future<void> speakForMessage({
-    required OperitRuntimeBridge bridge,
+    required AnimaBotRuntimeBridge bridge,
     required String chatId,
     required int messageTimestamp,
     required int variantIndex,
@@ -128,7 +128,7 @@ class TtsPlaybackController extends ChangeNotifier {
 
   /// Starts configured speech and completes after playback actually starts.
   Future<void> speakWithConfig({
-    required OperitRuntimeBridge bridge,
+    required AnimaBotRuntimeBridge bridge,
     required String ttsConfigId,
     required String text,
     required String title,
@@ -613,7 +613,7 @@ class _TtsPlaybackRequest {
   }) : clients = GeneratedCoreProxyClients(bridge),
        _started = Completer<void>();
 
-  final OperitRuntimeBridge bridge;
+  final AnimaBotRuntimeBridge bridge;
   final GeneratedCoreProxyClients clients;
   final _TtsPlaybackSource source;
   final String text;

@@ -3,15 +3,15 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/features/chat/components/workspace/device/WorkspaceDeviceSurfacePicker.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/data/preferences/AppLanguage.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/features/chat/components/workspace/device/WorkspaceDeviceSurfacePicker.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/data/preferences/AppLanguage.dart';
 
 /// Checks responsive layout and owner-scoped selection through both picker routes.
 void main() {
@@ -167,7 +167,7 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
-class _SurfaceBridge extends Fake implements OperitRuntimeBridge {
+class _SurfaceBridge extends Fake implements AnimaBotRuntimeBridge {
   final queries = <String, Completer<Uint8List>>{};
 
   /// Defers each owner's discovery so a slow route can be tested independently.

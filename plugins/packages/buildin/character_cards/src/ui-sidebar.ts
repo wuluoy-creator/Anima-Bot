@@ -73,7 +73,7 @@ export async function chatSidebarPrepareApi(event: ToolPkg.PublicApiEvent<{ chat
   const sections = data.view === "characters" ? data.sections : data.scopes;
   let defaultAvatar: string | null = null;
   if (sections.some(section => section.kind === "card" && section.avatarUri === null)) {
-    defaultAvatar = await ToolPkg.readResource("character_default_avatar", "operit-avatar.png");
+    defaultAvatar = await ToolPkg.readResource("character_default_avatar", "animabot-avatar.png");
     if (defaultAvatar.trim() === "") throw new Error("Declared default avatar resource is missing");
   }
   return { entries: [{ entryId: "sidebar-characters", data: { context: sidebarCatalogKey(current), data, defaultAvatar } }] };

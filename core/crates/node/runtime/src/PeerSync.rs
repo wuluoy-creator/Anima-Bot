@@ -1,5 +1,5 @@
 //! Typed peer synchronization protocol. Local management targets are never exposed.
-use operit_link::{CoreCallRequest, CoreLinkError, CoreValue};
+use animabot_link::{CoreCallRequest, CoreLinkError, CoreValue};
 use serde::{Deserialize, Serialize};
 
 pub(crate) const NODE_SYNC_TARGET: &str = "$node.sync";
@@ -12,7 +12,7 @@ pub(crate) struct SyncRequest { pub limit: usize, pub force: bool }
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SendBlobs {
-    pub references: Vec<operit_store::RuntimeFileSyncStore::RuntimeFileSyncReference>,
+    pub references: Vec<animabot_store::RuntimeFileSyncStore::RuntimeFileSyncReference>,
 }
 
 /// The complete remote call surface. Unknown methods fail deserialization.
@@ -74,7 +74,7 @@ impl PeerSyncMethod {
         })?;
         if method == Self::SyncApplyOperations {
             let args: ApplyOperations =
-                operit_link::fromCoreValue(request.args.clone()).map_err(|_| {
+                animabot_link::fromCoreValue(request.args.clone()).map_err(|_| {
                     CoreLinkError::new(
                         "PEER_SYNC_INVALID_OPERATIONS",
                         "Remote synchronization requires an operation array",
@@ -84,15 +84,15 @@ impl PeerSyncMethod {
         }
         match method {
             Self::SyncSendBlobs => {
-                let args: SendBlobs = operit_link::fromCoreValue(request.args.clone())
+                let args: SendBlobs = animabot_link::fromCoreValue(request.args.clone())
                     .map_err(|e| CoreLinkError::new("PEER_SYNC_INVALID_BLOBS", e.to_string()))?;
                 if args.references.len() > 512 {
                     return Err(CoreLinkError::new("PEER_SYNC_INVALID_BLOBS", "Blob manifest exceeds 512 files"));
                 }
             },
-            Self::SyncPrepareChatFiles | Self::SyncChatFileBoundary => { let _: PrepareChatFiles = operit_link::fromCoreValue(request.args.clone()).map_err(|e| CoreLinkError::new("PEER_SYNC_INVALID_CHAT", e.to_string()))?; },
-            Self::SyncReadSnapshot | Self::SyncReadCoverage => { let _: ReadSnapshot = operit_link::fromCoreValue(request.args.clone()).map_err(|e| CoreLinkError::new("PEER_SYNC_INVALID_SNAPSHOT", e.to_string()))?; },
-            Self::SyncRepairSnapshot => { let _: RepairSnapshot = operit_link::fromCoreValue(request.args.clone()).map_err(|e| CoreLinkError::new("PEER_SYNC_INVALID_SNAPSHOT", e.to_string()))?; },
+            Self::SyncPrepareChatFiles | Self::SyncChatFileBoundary => { let _: PrepareChatFiles = animabot_link::fromCoreValue(request.args.clone()).map_err(|e| CoreLinkError::new("PEER_SYNC_INVALID_CHAT", e.to_string()))?; },
+            Self::SyncReadSnapshot | Self::SyncReadCoverage => { let _: ReadSnapshot = animabot_link::fromCoreValue(request.args.clone()).map_err(|e| CoreLinkError::new("PEER_SYNC_INVALID_SNAPSHOT", e.to_string()))?; },
+            Self::SyncRepairSnapshot => { let _: RepairSnapshot = animabot_link::fromCoreValue(request.args.clone()).map_err(|e| CoreLinkError::new("PEER_SYNC_INVALID_SNAPSHOT", e.to_string()))?; },
             _ => {},
         }
         Ok(method)
@@ -107,18 +107,18 @@ struct PrepareChatFiles { chatId: String }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 #[allow(dead_code)]
-struct ReadSnapshot { owner: operit_store::Transaction::Owner, token: String }
+struct ReadSnapshot { owner: animabot_store::Transaction::Owner, token: String }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 #[allow(dead_code)]
-struct RepairSnapshot { owner: operit_store::Transaction::Owner, expected: String,
-    reference: operit_store::RuntimeFileSyncStore::FileCorrectionReference }
+struct RepairSnapshot { owner: animabot_store::Transaction::Owner, expected: String,
+    reference: animabot_store::RuntimeFileSyncStore::FileCorrectionReference }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ApplyOperations {
-    operations: Vec<operit_store::SyncOperationStore::SyncOperation>,
+    operations: Vec<animabot_store::SyncOperationStore::SyncOperation>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -130,7 +130,7 @@ pub(crate) enum PeerSyncPushMethod {
 
 impl PeerSyncPushMethod {
     pub(crate) fn fromRequest(
-        request: &operit_link::CorePushRequest,
+        request: &animabot_link::CorePushRequest,
     ) -> Result<Self, CoreLinkError> {
         serde_json::from_value(serde_json::Value::String(request.methodName.clone())).map_err(
             |_| {
@@ -145,7 +145,7 @@ impl PeerSyncPushMethod {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_link::toCoreValue;
+    use animabot_link::toCoreValue;
     use serde_json::json;
 
     /// Accepts the operation-only envelope without transport completion semantics.
@@ -222,12 +222,12 @@ mod tests {
     #[test]
     fn peer_sync_push_accepts_only_blob_transfer() {
         let request =
-            operit_link::CorePushRequest::new("test", NODE_SYNC_TARGET, "syncReceiveBlob");
+            animabot_link::CorePushRequest::new("test", NODE_SYNC_TARGET, "syncReceiveBlob");
         assert_eq!(
             PeerSyncPushMethod::fromRequest(&request).unwrap(),
             PeerSyncPushMethod::SyncReceiveBlob
         );
-        let request = operit_link::CorePushRequest::new("test", NODE_SYNC_TARGET, "startListening");
+        let request = animabot_link::CorePushRequest::new("test", NODE_SYNC_TARGET, "startListening");
         assert!(PeerSyncPushMethod::fromRequest(&request).is_err());
     }
 

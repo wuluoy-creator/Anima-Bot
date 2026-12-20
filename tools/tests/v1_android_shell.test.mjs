@@ -10,7 +10,7 @@ function engine(version = '1.0.0', respond) {
   const calls = [];
   const context = vm.createContext({state: 'android'});
   const registry = installScopedHostRuntime(context);
-  context.__operitNativeCallToolStructured = registry.binding((requestId, type, name, params) => {
+  context.__animabotNativeCallToolStructured = registry.binding((requestId, type, name, params) => {
     calls.push({type, name, params: structuredClone(params)});
     queueMicrotask(async () => {
       try {
@@ -22,8 +22,8 @@ function engine(version = '1.0.0', respond) {
     });
   });
   installGeneratedToolsRuntime(context, version);
-  context.__operitGetCallState = () => ({params: {__operit_toolpkg_api_version: context.version, __operit_package_state: context.state}});
-  vm.runInContext('__operitInstallV1Runtime(globalThis)', context);
+  context.__animabotGetCallState = () => ({params: {__animabot_toolpkg_api_version: context.version, __animabot_package_state: context.state}});
+  vm.runInContext('__animabotInstallV1Runtime(globalThis)', context);
   return {context, calls, run: code => vm.runInContext(code, context)};
 }
 
@@ -121,9 +121,9 @@ test('concurrent calls own distinct sessions and close the matching session', as
 
 /** Uses the downloaded package unchanged when available; no market code is vendored. */
 test('marketplace Gentle Guardian preserves shell text and recognizes permission failures', {
-  skip: !process.env.OPERIT_MARKET_GUARDIAN_DIR,
+  skip: !process.env.ANIMABOT_MARKET_GUARDIAN_DIR,
 }, async () => {
-  const file = join(process.env.OPERIT_MARKET_GUARDIAN_DIR, 'packages/gentle_guardian_tools.js');
+  const file = join(process.env.ANIMABOT_MARKET_GUARDIAN_DIR, 'packages/gentle_guardian_tools.js');
   const code = readFileSync(file, 'utf8');
   const start = code.indexOf('async function execShell(cmd)');
   const end = code.indexOf('\nasync function hideApp', start);

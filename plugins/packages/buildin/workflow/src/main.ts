@@ -5,7 +5,7 @@ import { dispatch, receive, replaceManifestTemplates, trigger } from "./service"
 import { parseWorkflow } from "./validation";
 import type { ManifestWorkflowTemplate } from "./model";
 
-export const ROUTE = "toolpkg:com.operit.workflow:ui:workflow";
+export const ROUTE = "toolpkg:com.animabot.workflow:ui:workflow";
 export const EVENT_TOPICS: ToolPkg.BroadcastTopic[] = ["app.lifecycle.resumed", "system.network.changed", "system.power.connected", "system.power.disconnected", "system.screen.on", "system.screen.off", "system.battery.low", "system.battery.okay"];
 
 // Main-runtime IPC loads this module without invoking the metadata registration function.

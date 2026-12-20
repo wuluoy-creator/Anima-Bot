@@ -33,7 +33,7 @@ test('native export calls the system save API with binary content, WAV metadata 
 test('host bridge preserves cancellation, rejects invalid payloads and never accepts a null save result',async()=>{
   let calls=0;
   const bridge=await nativeBridge(async options=>{calls++;assert.deepEqual(options.extensions,['json']);return {cancelled:true,path:null};});
-  assert.deepEqual(await bridge.saveFile(['project.operitmusic.json','e30=']),{cancelled:true,path:null});
+  assert.deepEqual(await bridge.saveFile(['project.animabotmusic.json','e30=']),{cancelled:true,path:null});
   for (const [name,value] of [['../escape.wav','e30='],['ok.wav','%%%?'],['ok.wav','a']]) await assert.rejects(bridge.saveFile([name,value]),/无效/);
   assert.equal(calls,1);
   for(const result of [null,undefined,{}, {cancelled:false,path:null},{cancelled:false,path:' '}]) {
@@ -48,17 +48,17 @@ test('web export validates the host response and never reports null or cancelled
   const bytes=new TextEncoder().encode('{"name":"混音🌍"}');
   try {
     globalThis.window={MusicHost:{saveFile:async(name,content)=>{
-      assert.equal(name,'project.operitmusic.json');assert.deepEqual(Buffer.from(content,'base64'),Buffer.from(bytes));
-      return {cancelled:false,path:'/chosen/混音.operitmusic.json'};
+      assert.equal(name,'project.animabotmusic.json');assert.deepEqual(Buffer.from(content,'base64'),Buffer.from(bytes));
+      return {cancelled:false,path:'/chosen/混音.animabotmusic.json'};
     }}};
-    assert.equal(await web.saveFile('project.operitmusic.json',bytes),'/chosen/混音.operitmusic.json');
+    assert.equal(await web.saveFile('project.animabotmusic.json',bytes),'/chosen/混音.animabotmusic.json');
     for(const result of [null,undefined,'null','/legacy/path',{}, {cancelled:false,path:null}]) {
       window.MusicHost.saveFile=async()=>result;
-      await assert.rejects(web.saveFile('project.operitmusic.json',bytes),/未返回/);
+      await assert.rejects(web.saveFile('project.animabotmusic.json',bytes),/未返回/);
     }
     window.MusicHost.saveFile=async()=>({cancelled:true,path:null});
-    await assert.rejects(web.saveFile('project.operitmusic.json',bytes),/已取消/);
+    await assert.rejects(web.saveFile('project.animabotmusic.json',bytes),/已取消/);
     window.MusicHost.saveFile=async()=>{throw Error('Write failed');};
-    await assert.rejects(web.saveFile('project.operitmusic.json',bytes),/Write failed/);
+    await assert.rejects(web.saveFile('project.animabotmusic.json',bytes),/Write failed/);
   } finally {delete globalThis.window;}
 });

@@ -1,13 +1,13 @@
 use crate::RuntimeFileSyncStore::RuntimeFileSyncStore;
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 use std::sync::Arc;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_util::stream::ReverseStream::ReverseStream;
 
-use operit_util::OperitPaths;
-use operit_util::ImageBitmapLimiter::ImageBitmapLimiter;
-use operit_util::RuntimeStorageLayout::{
+use animabot_util::AnimaBotPaths;
+use animabot_util::ImageBitmapLimiter::ImageBitmapLimiter;
+use animabot_util::RuntimeStorageLayout::{
     runtimeStorageOwnership, RuntimeStorageOwnership, RUNTIME_APPLICATION_ZOOM_PATH,
     RUNTIME_SYNC_DIR_PATH,
 };
@@ -121,7 +121,7 @@ impl RuntimeStorageRepository {
         }
         writer.commit().map_err(|e| e.to_string())?;
         match ownership {
-            RuntimeStorageOwnership::Space if operit_util::FileUtils::FileUtils::isPortableFilePath(&path) => {
+            RuntimeStorageOwnership::Space if animabot_util::FileUtils::FileUtils::isPortableFilePath(&path) => {
                 runtimeFileSyncStore(self.storageHost.clone()).recordSnapshot(&path, None, false).map(|_| ())
             }
             _ => Ok(()),
@@ -193,80 +193,80 @@ impl RuntimeStorageRepository {
     #[allow(non_snake_case)]
     /// Returns the runtime storage path for browser bookmark data.
     pub fn webSessionBrowserBookmarksPath(&self) -> String {
-        OperitPaths::RUNTIME_WEBSESSION_BROWSER_BOOKMARKS_PATH.to_string()
+        AnimaBotPaths::RUNTIME_WEBSESSION_BROWSER_BOOKMARKS_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage path for browser history data.
     pub fn webSessionBrowserHistoryPath(&self) -> String {
-        OperitPaths::RUNTIME_WEBSESSION_BROWSER_HISTORY_PATH.to_string()
+        AnimaBotPaths::RUNTIME_WEBSESSION_BROWSER_HISTORY_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage path for browser download metadata.
     pub fn webSessionBrowserDownloadsPath(&self) -> String {
-        OperitPaths::RUNTIME_WEBSESSION_BROWSER_DOWNLOADS_PATH.to_string()
+        AnimaBotPaths::RUNTIME_WEBSESSION_BROWSER_DOWNLOADS_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage directory path for downloaded browser files.
     pub fn webSessionBrowserDownloadFilesDirPath(&self) -> String {
-        OperitPaths::RUNTIME_WEBSESSION_BROWSER_DOWNLOAD_FILES_DIR_PATH.to_string()
+        AnimaBotPaths::RUNTIME_WEBSESSION_BROWSER_DOWNLOAD_FILES_DIR_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage directory for external plugin packages.
     pub fn externalPackagesDirPath(&self) -> String {
-        OperitPaths::EXTENSIONS_PACKAGES_DIR_PATH.to_string()
+        AnimaBotPaths::EXTENSIONS_PACKAGES_DIR_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage directory path for imported theme assets.
     pub fn themeAssetsDirPath(&self) -> String {
-        OperitPaths::RUNTIME_THEME_ASSETS_DIR_PATH.to_string()
+        AnimaBotPaths::RUNTIME_THEME_ASSETS_DIR_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage directory for generated share images.
     pub fn shareImageDirPath(&self) -> String {
-        OperitPaths::RUNTIME_SHARE_IMAGE_DIR_PATH.to_string()
+        AnimaBotPaths::RUNTIME_SHARE_IMAGE_DIR_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage directory for exported share images.
     pub fn shareImageExportsDirPath(&self) -> String {
-        OperitPaths::RUNTIME_SHARE_IMAGE_EXPORTS_DIR_PATH.to_string()
+        AnimaBotPaths::RUNTIME_SHARE_IMAGE_EXPORTS_DIR_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage directory for staged workspace videos.
     pub fn workspaceVideoDirPath(&self) -> String {
-        OperitPaths::RUNTIME_WORKSPACE_VIDEO_DIR_PATH.to_string()
+        AnimaBotPaths::RUNTIME_WORKSPACE_VIDEO_DIR_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage directory for Compose DSL selected files.
     pub fn composeDslWebViewFilesDirPath(&self) -> String {
-        OperitPaths::RUNTIME_COMPOSE_DSL_WEBVIEW_FILES_DIR_PATH.to_string()
+        AnimaBotPaths::RUNTIME_COMPOSE_DSL_WEBVIEW_FILES_DIR_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage path for the client log.
     pub fn clientLogPath(&self) -> String {
-        OperitPaths::RUNTIME_CLIENT_LOG_PATH.to_string()
+        AnimaBotPaths::RUNTIME_CLIENT_LOG_PATH.to_string()
     }
 
     #[allow(non_snake_case)]
     /// Returns the runtime storage path for userscript state data.
     pub fn webSessionUserscriptsStatePath(&self) -> String {
-        OperitPaths::RUNTIME_WEBSESSION_USERSCRIPTS_STATE_PATH.to_string()
+        AnimaBotPaths::RUNTIME_WEBSESSION_USERSCRIPTS_STATE_PATH.to_string()
     }
 }
 
 /// Creates the synchronized runtime file store for one host-owned repository operation.
 #[allow(non_snake_case)]
 fn runtimeFileSyncStore(
-    storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
 ) -> RuntimeFileSyncStore {
     RuntimeFileSyncStore::new(storageHost, RUNTIME_SYNC_DIR_PATH.to_string())
 }

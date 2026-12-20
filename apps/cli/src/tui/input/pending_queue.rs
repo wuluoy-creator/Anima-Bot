@@ -2,9 +2,9 @@ use std::ops::Range;
 use std::time::{Duration, Instant};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use operit_model::InputProcessingState::InputProcessingState;
+use animabot_model::InputProcessingState::InputProcessingState;
 
-use super::app::{FocusArea, OperitTui};
+use super::app::{FocusArea, AnimaBotTui};
 use super::helpers::truncate_display_columns;
 use crate::ChatSendArgs;
 
@@ -17,7 +17,7 @@ pub(super) struct PendingQueueMessage {
     pub(super) text: String,
 }
 
-impl OperitTui {
+impl AnimaBotTui {
     pub(super) fn ensure_pending_queue_chat_id(&mut self) {
         let chat_id = self.current_chat_id_cache.clone();
         if self.pending_queue_chat_id == chat_id {

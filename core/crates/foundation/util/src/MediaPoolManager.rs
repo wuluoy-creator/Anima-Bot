@@ -1,4 +1,4 @@
-use operit_host_api::AtomicCounter::AtomicU64;
+use animabot_host_api::AtomicCounter::AtomicU64;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::Ordering;
 use std::sync::{Mutex, OnceLock};
@@ -138,7 +138,7 @@ fn trim_locked(state: &mut PoolState) {
 }
 
 fn new_id() -> String {
-    let millis = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let millis = animabot_host_api::TimeUtils::currentTimeMillisU128();
     let sequence = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     format!("{millis:x}-{sequence:x}")
 }

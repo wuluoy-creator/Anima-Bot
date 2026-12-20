@@ -35,7 +35,7 @@ test("MCP forwarding preserves nested values and separates concurrent native cal
       return { input, result, participant, caller, chatId: getChatId() };
     };
   `;
-  const business = { text: '性能', nested: { __operit_environment_owner: 'literal user data', values: [null, true, 1, '{"literal":1}'] }, __operit_custom_business_field: 'declared input' };
+  const business = { text: '性能', nested: { __animabot_environment_owner: 'literal user data', values: [null, true, 1, '{"literal":1}'] }, __animabot_custom_business_field: 'declared input' };
   const [left, right] = await Promise.all(["left", "right"].map(participant => runtime.invoke(script, "forward", Object.freeze({
     ...nativeToolParameters(participant), ...business,
   }), false)));
@@ -48,7 +48,7 @@ test("MCP forwarding preserves nested values and separates concurrent native cal
 /** Retains declared lifecycle fields while removing private bootstrap metadata from hook input. */
 test("hook payload keeps its declared package identity independently of runtime context", async () => {
   const runtime = createNativeToolRuntime({});
-  const params = { ...nativeToolParameters("participant-a"), __operit_toolpkg_runtime_kind: "main", eventPayload: { text: "hook data" } };
+  const params = { ...nativeToolParameters("participant-a"), __animabot_toolpkg_runtime_kind: "main", eventPayload: { text: "hook data" } };
   const result = await runtime.invoke("exports.inspect = input => input;", "inspect", params);
-  assert.deepEqual(structuredClone(result), { containerPackageName: "com.operit.character_cards", toolPkgId: "com.operit.character_cards", eventPayload: { text: "hook data" } });
+  assert.deepEqual(structuredClone(result), { containerPackageName: "com.animabot.character_cards", toolPkgId: "com.animabot.character_cards", eventPayload: { text: "hook data" } });
 });

@@ -272,7 +272,7 @@ test("composer opens stable per-agent workspace identities without dialogs or cr
   await Promise.all([open(), open(), open()]);
   assert.equal(ui.navigations.length, 3);
   assert.deepEqual(ui.navigations[0], {
-    route: "toolpkg:com.operit.subagents:ui:conversation",
+    route: "toolpkg:com.animabot.subagents:ui:conversation",
     args: { parentChatId: "parent", agentId: child.id, workspaceTabId: JSON.stringify(["parent", child.id]), workspaceTabTitle: child.name },
   });
   assert.deepEqual(ui.navigations[0], ui.navigations[1]);
@@ -450,7 +450,7 @@ test("real Compose hides idle history and updates across active and terminal sta
   vm.runInContext(wrapComposeScript(), runtime.sandbox);
   const fixture = composeStreamFixture(runtime.sandbox);
   fixture.adapt();
-  const render = runtime.sandbox.__operit_render_compose_dsl;
+  const render = runtime.sandbox.__animabot_render_compose_dsl;
   await render({ executionContextKey: "subagents-parent", state: { chatId: "parent" } });
   await flush();
   assert.equal(fixture.root.children.length, 0);
@@ -459,11 +459,11 @@ test("real Compose hides idle history and updates across active and terminal sta
   assert.ok([...fixture.nodes.values()].some(node => node.props.key === "subagents.surface"), "a committed agent must reveal the compact header");
   assert.ok(![...fixture.nodes.values()].some(node => node.props.key === "agent-" + child.id), "task rows start collapsed");
   const history = [...fixture.nodes.values()].find(node => node.props.key === "subagents.history");
-  await runtime.sandbox.__operit_dispatch_compose_dsl_action({ actionId: history.props.onClick.__actionId });
+  await runtime.sandbox.__animabot_dispatch_compose_dsl_action({ actionId: history.props.onClick.__actionId });
   await flush();
   const row = [...fixture.nodes.values()].find(node => node.props.key === "agent-" + child.id);
   assert.ok(row, "history reveals the task list inside the queue surface");
-  await runtime.sandbox.__operit_dispatch_compose_dsl_action({ actionId: row.props.onClick.__actionId });
+  await runtime.sandbox.__animabot_dispatch_compose_dsl_action({ actionId: row.props.onClick.__actionId });
   await flush();
   assert.ok(![...fixture.nodes.values()].some(node => node.nodeType === "Dialog" || node.nodeType === "AiChat"));
   const completed = copy(h.repository.records.get(child.id));
@@ -496,7 +496,7 @@ test("real Compose hides idle history and updates across active and terminal sta
   assert.ok([...fixture.nodes.values()].some(node => node.props.key === "subagents.surface"));
   assert.ok(![...fixture.nodes.values()].some(node => node.props.key === "agent-" + other.id), "the new chat starts with a compact header");
   assert.ok(![...fixture.nodes.values()].some(node => node.props.key === "agent-" + child.id));
-  runtime.sandbox.OperitComposeReactive.dispose(runtime.sandbox.__operit_compose_bundle.ctx);
+  runtime.sandbox.AnimaBotComposeReactive.dispose(runtime.sandbox.__animabot_compose_bundle.ctx);
   await flush();
   assert.equal(storage.observers.size, 0);
   assert.equal(h.chat.cancellations.length, 0);
@@ -535,16 +535,16 @@ test("real Compose workspace preserves the child transcript after parent switchi
   vm.runInContext(wrapComposeScript(), runtime.sandbox);
   const fixture = composeStreamFixture(runtime.sandbox); fixture.adapt();
   const input = { parentChatId: "parent", agentId: child.id };
-  await runtime.sandbox.__operit_render_compose_dsl({ executionContextKey: "agent-workspace", state: { chatId: "parent", input } });
+  await runtime.sandbox.__animabot_render_compose_dsl({ executionContextKey: "agent-workspace", state: { chatId: "parent", input } });
   await flush();
   assert.ok([...fixture.nodes.values()].some(node => node.nodeType === "AiChat" && node.props.chatId === child.chatId));
   assert.ok(![...fixture.nodes.values()].some(node => node.nodeType === "Dialog"));
-  await runtime.sandbox.__operit_render_compose_dsl({ executionContextKey: "agent-workspace", state: { chatId: "another-parent", input } });
+  await runtime.sandbox.__animabot_render_compose_dsl({ executionContextKey: "agent-workspace", state: { chatId: "another-parent", input } });
   const completed = copy(h.repository.records.get(child.id)); completed.status = "completed";
   await repository.save(completed); await flush();
   assert.ok([...fixture.nodes.values()].some(node => node.nodeType === "AiChat" && node.props.chatId === child.chatId));
   assert.ok([...fixture.nodes.values()].some(node => node.nodeType === "Text" && node.props.text === "已完成 · 第 1 轮"));
-  runtime.sandbox.OperitComposeReactive.dispose(runtime.sandbox.__operit_compose_bundle.ctx);
+  runtime.sandbox.AnimaBotComposeReactive.dispose(runtime.sandbox.__animabot_compose_bundle.ctx);
   await flush();
   assert.equal(storage.observers.size, 0);
   assert.equal(h.chat.cancellations.length, 0);

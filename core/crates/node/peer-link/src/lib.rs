@@ -3,13 +3,13 @@
 //! No pairing, authorization, routing, persistence or global Host lookup.
 
 use async_trait::async_trait;
-use operit_host_api::HostManager::HostManager;
-use operit_link::{CoreLinkRequest, CoreLinkResponse};
+use animabot_host_api::HostManager::HostManager;
+use animabot_link::{CoreLinkRequest, CoreLinkResponse};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 mod transport;
 pub use transport::{HostPeerLink, StreamHostPeerLink};
-pub use operit_relay_protocol as relay_protocol;
+pub use animabot_relay_protocol as relay_protocol;
 pub use transport::relay;
 
 /// Default encoded physical-frame ceiling; authenticated runtimes may reassemble larger logical messages.
@@ -58,20 +58,20 @@ pub enum PeerMessage {
 
 impl PeerMessage {
     /// Decodes the declared message direction once, without speculative request decoding.
-    pub fn decode(bytes: &[u8]) -> Result<Self, operit_link::CoreLinkCodecError> {
+    pub fn decode(bytes: &[u8]) -> Result<Self, animabot_link::CoreLinkCodecError> {
         match MessageDirection::read(bytes)? {
-            MessageDirection::Request => operit_link::decodeLinkRequest(bytes).map(Self::Request),
-            MessageDirection::Response => operit_link::decodeLinkResponse(bytes).map(Self::Response),
+            MessageDirection::Request => animabot_link::decodeLinkRequest(bytes).map(Self::Request),
+            MessageDirection::Response => animabot_link::decodeLinkResponse(bytes).map(Self::Response),
         }
     }
 
     /// Retains binary arguments directly from the single owned transport frame.
     pub fn decodeOwned(
-        bytes: operit_link::CoreBytes,
-    ) -> Result<Self, operit_link::CoreLinkCodecError> {
+        bytes: animabot_link::CoreBytes,
+    ) -> Result<Self, animabot_link::CoreLinkCodecError> {
         match MessageDirection::read(&bytes)? {
-            MessageDirection::Request => operit_link::decodeLinkRequestOwned(bytes).map(Self::Request),
-            MessageDirection::Response => operit_link::decodeLinkResponseOwned(bytes).map(Self::Response),
+            MessageDirection::Request => animabot_link::decodeLinkRequestOwned(bytes).map(Self::Request),
+            MessageDirection::Response => animabot_link::decodeLinkResponseOwned(bytes).map(Self::Response),
         }
     }
 }
@@ -84,10 +84,10 @@ enum MessageDirection {
 
 impl MessageDirection {
     /// Reads envelope structure with a constant-stack MessagePack field scan.
-    fn read(bytes: &[u8]) -> Result<Self, operit_link::CoreLinkCodecError> {
-        let body = operit_link::codec::linkMapField(bytes, "body")?
-            .ok_or_else(|| operit_link::CoreLinkCodecError::Decode("Missing Link body".into()))?;
-        Ok(match operit_link::codec::linkMapField(body, "result")? {
+    fn read(bytes: &[u8]) -> Result<Self, animabot_link::CoreLinkCodecError> {
+        let body = animabot_link::codec::linkMapField(bytes, "body")?
+            .ok_or_else(|| animabot_link::CoreLinkCodecError::Decode("Missing Link body".into()))?;
+        Ok(match animabot_link::codec::linkMapField(body, "result")? {
             Some(_) => Self::Response,
             None => Self::Request,
         })
@@ -145,7 +145,7 @@ pub trait PeerLink: Send + Sync {
         &self,
         _source: PeerEndpoint,
         _target: PeerEndpoint,
-        _session: Arc<dyn operit_host_api::IceSession>,
+        _session: Arc<dyn animabot_host_api::IceSession>,
     ) -> Result<Arc<dyn PeerConnection>, String> {
         Err("Selected Link does not support ICE connections".into())
     }
@@ -205,7 +205,7 @@ pub async fn detectTransport(
 
 /// Reads exactly enough of the probe response to pick a carrier.
 async fn classifyEndpoint(
-    probe: std::sync::Arc<dyn operit_host_api::Tcp::TcpConnection>,
+    probe: std::sync::Arc<dyn animabot_host_api::Tcp::TcpConnection>,
     socket: &str,
 ) -> Result<PeerTransport, String> {
     // Fixed RFC 6455 sample key: a conforming server treats the probe as an
@@ -256,7 +256,7 @@ async fn classifyEndpoint(
 #[cfg(test)]
 mod message_decode_tests {
     use super::*;
-    use operit_link::*;
+    use animabot_link::*;
 
     /// Preserves each existing request and response envelope, including shared binary payloads.
     #[test]

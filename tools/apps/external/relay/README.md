@@ -1,4 +1,4 @@
-# Operit self-hosted relay for Windows
+# Anima-Bot self-hosted relay for Windows
 
 This is an independent rendezvous, STUN and WebSocket byte relay. It has no CoreNode identity, Space
 membership, business dispatcher, or device pairing credentials. Both devices make
@@ -6,7 +6,7 @@ outbound connections; the receiving device needs no public listening port.
 
 ## Windows deployment
 
-The relay runs as a standalone Windows executable and does not require the Operit application.
+The relay runs as a standalone Windows executable and does not require the Anima-Bot application.
 Run it on a Windows machine both devices can reach. A machine behind NAT needs reachable
 mappings for TCP and UDP port 37197. TCP provides rendezvous and relay data; UDP provides STUN
 address discovery.
@@ -17,7 +17,7 @@ Build the native executable from the repository root on Windows:
 cargo build --release --locked --manifest-path tools/apps/external/relay/Cargo.toml
 ```
 
-The output is `tools/apps/external/relay/target/release/operit-relay.exe`. Copy it and `start.ps1`
+The output is `tools/apps/external/relay/target/release/animabot-relay.exe`. Copy it and `start.ps1`
 to the deployment machine. Rust and the repository sources are needed for building, not for
 running an already built executable.
 
@@ -27,41 +27,41 @@ To create the versioned Windows x86_64 archive, run this on Windows with the pro
 python tools/build_scripts/build_relay.py
 ```
 
-The archive is staged at `tools/release/dist/operit2-relay-windows-x86_64-<release-version>.zip`
+The archive is staged at `tools/release/dist/animabot-relay-windows-x86_64-<release-version>.zip`
 using the shared App/CLI release version. It contains the executable, launcher, documentation,
 and build manifest. Private server credentials are generated on first launch and are not packaged.
 
 ### Launch from PowerShell
 
 ```powershell
-.\start.ps1 -Binary .\operit-relay.exe
+.\start.ps1 -Binary .\animabot-relay.exe
 ```
 
 Run this from the extracted archive or the directory containing both files. The launcher creates
 `relay.env` next to `start.ps1` with a private random server access token on the first run and
-reuses it on later starts. Read `OPERIT_RELAY_TOKEN`
+reuses it on later starts. Read `ANIMABOT_RELAY_TOKEN`
 from that file when configuring each device. Keep the launcher window
 open; Ctrl+C stops it. Allow the chosen inbound TCP and UDP ports in Windows Firewall.
 Edit `relay.env` to change its binding, or pass `-BindAddress '127.0.0.1:37197'`
 when first creating it. `-Config` accepts another configuration file location.
 This launcher is a foreground process, not a Windows Service.
 
-The launcher loads `OPERIT_RELAY_BIND` (default `0.0.0.0:37197`) and `OPERIT_RELAY_TOKEN`
-(server access, 24–256 bytes) from `relay.env`. It also reads `OPERIT_RELAY_STUN_BIND`
-(UDP binding, defaults to the TCP binding) and `OPERIT_RELAY_STUN_URLS` (up to four comma-separated
+The launcher loads `ANIMABOT_RELAY_BIND` (default `0.0.0.0:37197`) and `ANIMABOT_RELAY_TOKEN`
+(server access, 24–256 bytes) from `relay.env`. It also reads `ANIMABOT_RELAY_STUN_BIND`
+(UDP binding, defaults to the TCP binding) and `ANIMABOT_RELAY_STUN_URLS` (up to four comma-separated
 `stun:`/`stuns:` URLs). With no URL override, devices use the rendezvous hostname and port for UDP STUN.
 The executable also accepts these settings directly via its process environment.
 
-`GET /healthz` returns `ok`. The versioned WebSocket endpoint is `/operit/relay/v3`.
+`GET /healthz` returns `ok`. The versioned WebSocket endpoint is `/animabot/relay/v3`.
 
 ### Management API
 
-Setting `OPERIT_RELAY_ADMIN_TOKEN` in `relay.env` enables the authenticated HTTP API for
+Setting `ANIMABOT_RELAY_ADMIN_TOKEN` in `relay.env` enables the authenticated HTTP API for
 standalone relay mode. Use an independent random token of 64 lowercase hex digits. Keep it
 separate from the server access token and do not distribute it to devices. Requests require
-`Authorization: Bearer <operator-token>`. This API cannot be combined with `OPERIT_RELAY_GRANTS`.
+`Authorization: Bearer <operator-token>`. This API cannot be combined with `ANIMABOT_RELAY_GRANTS`.
 
-To keep management on a private listener, set `$env:OPERIT_RELAY_ADMIN_BIND = '127.0.0.1:37199'`
+To keep management on a private listener, set `$env:ANIMABOT_RELAY_ADMIN_BIND = '127.0.0.1:37199'`
 in PowerShell before launching or restarting the relay. The address must be loopback. If unset,
 management shares the relay listener; restrict `/admin/*` to operators and keep it off public ingress.
 
@@ -84,7 +84,7 @@ for peer addresses and run `sample_traffic()` once for traffic samples.
 
 ### Server access and user-selected discovery groups
 
-Give authorized users **one server access token**, `OPERIT_RELAY_TOKEN`, for registration, discovery, dialing and accepting tickets. It does not grant administration. Remove the retired `OPERIT_RELAY_TOKENS` setting when upgrading.
+Give authorized users **one server access token**, `ANIMABOT_RELAY_TOKEN`, for registration, discovery, dialing and accepting tickets. It does not grant administration. Remove the retired `ANIMABOT_RELAY_TOKENS` setting when upgrading.
 
 Each device has three fields in **Connection settings → Relay**:
 
@@ -119,8 +119,8 @@ For the proxy example, add these settings to `relay.env` and
 open/forward UDP 37197 directly to the service:
 
 ```text
-OPERIT_RELAY_STUN_BIND=0.0.0.0:37197
-OPERIT_RELAY_STUN_URLS=stun:relay.example.com:37197
+ANIMABOT_RELAY_STUN_BIND=0.0.0.0:37197
+ANIMABOT_RELAY_STUN_URLS=stun:relay.example.com:37197
 ```
 
 The TLS reverse proxy forwards WebSockets; it does not forward STUN UDP packets.

@@ -2,5 +2,5 @@ id=animabot
 name=Anima-Bot Android Module (Trial)
 version=0.1.0-trial.3
 versionCode=3
-author=Anima-Bot contributors; based on Operit2 by AAswordman and contributors
+author=Anima-Bot contributors
 description=Anima-Bot module application with privileged Android Hosts and shared Core/JNI/Dart UI. ARM64, mounting metamodule and reboot required. No duplicate Core executable or pm install.

@@ -2,24 +2,24 @@ use std::sync::Arc;
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_util::RuntimeStorageLayout::WORKSPACE_DIR_PATH;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_util::RuntimeStorageLayout::WORKSPACE_DIR_PATH;
 use serde::{Deserialize, Serialize};
 
 use crate::ui::features::chat::webview::workspace::process::GitIgnoreFilter::GitIgnoreFilter;
-use operit_host_api::HostManager::HostManager;
-use operit_model::Workspace::Workspace;
-use operit_store::dao::ChatDao::ChatDao;
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::repository::WorkspacePreferenceStore::WorkspacePreferenceStore;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::defaultTool::ToolGetter::ToolGetter;
-use operit_tools::tools::ToolResultDataClasses::{FileExistsData, FileEntry, ToolResultData};
-use operit_tools::ToolExecutionManager::{AITool, ToolParameter};
-use operit_tools::files::RemoteFileGateway::{FILE_SOURCE_NODE, FILE_LOCAL_ONLY, FILE_PREFER_LOCAL};
-use operit_util::FileUtils::FileUtils;
-use operit_vfs::VfsPath;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_api::HostManager::HostManager;
+use animabot_model::Workspace::Workspace;
+use animabot_store::dao::ChatDao::ChatDao;
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::repository::WorkspacePreferenceStore::WorkspacePreferenceStore;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::defaultTool::ToolGetter::ToolGetter;
+use animabot_tools::tools::ToolResultDataClasses::{FileExistsData, FileEntry, ToolResultData};
+use animabot_tools::ToolExecutionManager::{AITool, ToolParameter};
+use animabot_tools::files::RemoteFileGateway::{FILE_SOURCE_NODE, FILE_LOCAL_ONLY, FILE_PREFER_LOCAL};
+use animabot_util::FileUtils::FileUtils;
+use animabot_vfs::VfsPath;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
 const MAX_MENTION_FILE_SUGGESTIONS: usize = 10;
 
@@ -51,7 +51,7 @@ pub struct WorkspaceFileInfo {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct WorkspaceFileRange {
     pub totalSize: i64,
-    pub bytes: operit_link::CoreBuffer,
+    pub bytes: animabot_link::CoreBuffer,
 }
 
 /// Runtime workspace entry shown in workspace management views.
@@ -93,9 +93,9 @@ impl WorkspaceFileObserver {
 
     /// Streams committed directory changes, retaining the observation until its final subscriber leaves.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
-    pub fn fileChangesFlow(&self, path: String, targetNodeId: Option<String>) -> operit_store::PreferencesDataStore::StateFlow<WorkspaceDirectoryRevision> {
-        use operit_store::PreferencesDataStore::{FlowCancellation, StateFlow};
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    pub fn fileChangesFlow(&self, path: String, targetNodeId: Option<String>) -> animabot_store::PreferencesDataStore::StateFlow<WorkspaceDirectoryRevision> {
+        use animabot_store::PreferencesDataStore::{FlowCancellation, StateFlow};
         use std::sync::atomic::{AtomicI64, Ordering};
         let _ = targetNodeId;
         let flow = StateFlow::new(WorkspaceDirectoryRevision { revision: 0, error: None });
@@ -121,23 +121,23 @@ pub struct WorkspaceService {
     chatDao: ChatDao,
     workspaceStore: WorkspacePreferenceStore,
     toolHandler: AIToolHandler,
-    runtimeStorageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-    runtimeSqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
-    taskSchedulerHost: Option<Arc<dyn operit_host_api::HostRuntimeTaskSchedulerHost>>,
+    runtimeStorageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+    runtimeSqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
+    taskSchedulerHost: Option<Arc<dyn animabot_host_api::HostRuntimeTaskSchedulerHost>>,
 }
 
 impl WorkspaceService {
     /// Observes local managed-file materialization without contacting source peers.
-    pub fn materializedFilesRevisionFlow(&self) -> operit_store::PreferencesDataStore::StateFlow<i64> {
+    pub fn materializedFilesRevisionFlow(&self) -> animabot_store::PreferencesDataStore::StateFlow<i64> {
         self.workspaceSyncStore().materializedFilesRevisionFlow()
     }
 
     /// Observes mount records so presentations replace watches when folders are mounted or removed.
     #[allow(non_snake_case)]
-    pub fn workspaceFoldersFlow(&self, chatId: String) -> operit_store::PreferencesDataStore::Flow<Vec<WorkspaceFileEntry>> {
+    pub fn workspaceFoldersFlow(&self, chatId: String) -> animabot_store::PreferencesDataStore::Flow<Vec<WorkspaceFileEntry>> {
         let chatDao = self.chatDao.clone();
         self.workspaceStore.allWorkspacesFlow().mapResult(move |workspaces| {
-            use operit_store::PreferencesDataStore::PreferencesDataStoreError;
+            use animabot_store::PreferencesDataStore::PreferencesDataStoreError;
             let chat = chatDao.getChatById(&chatId)
                 .map_err(|error| PreferencesDataStoreError::Message(error.to_string()))?
                 .ok_or_else(|| PreferencesDataStoreError::Message(format!("Chat does not exist: {chatId}")))?;
@@ -154,7 +154,7 @@ impl WorkspaceService {
     /// Reads an address through the same routing and VFS as all file operations.
     /// Received files are local; sourceNode is only a fallback for absent content.
     pub fn readFileBytes(&self, path: String, directory: Option<String>, sourceNode: Option<String>, localOnly: bool, preferLocal: bool)
-        -> impl std::future::Future<Output = Result<operit_link::CoreBuffer, String>> + 'static {
+        -> impl std::future::Future<Output = Result<animabot_link::CoreBuffer, String>> + 'static {
         let service = self.clone();
         async move {
             let path = VfsPath::resolveAddress(directory.as_deref(), &path)?;
@@ -164,7 +164,7 @@ impl WorkspaceService {
             let ToolResultData::BinaryFileContentData(bytes) = service.fileTool("read_file_binary", &parameters).await? else {
                 return Err("File service returned invalid binary content".into());
             };
-            STANDARD.decode(bytes.contentBase64).map(|bytes| operit_link::CoreBuffer(bytes.into())).map_err(|e| e.to_string())
+            STANDARD.decode(bytes.contentBase64).map(|bytes| animabot_link::CoreBuffer(bytes.into())).map_err(|e| e.to_string())
         }
     }
 
@@ -230,7 +230,7 @@ impl WorkspaceService {
                 .ok_or("File system is unavailable")?;
             let tool = Self::fileTarget(path, sourceNode, preferLocal);
             let (totalSize, bytes) = tools.readFileRange(&tool, offset, length).await?;
-            Ok(WorkspaceFileRange { totalSize, bytes: operit_link::CoreBuffer(bytes.into()) })
+            Ok(WorkspaceFileRange { totalSize, bytes: animabot_link::CoreBuffer(bytes.into()) })
         }
     }
 
@@ -279,14 +279,14 @@ impl WorkspaceService {
 
     /// Previews this device's first download without reading any remote file body.
     #[allow(non_snake_case)]
-    pub fn chatDownloadSummary(&self, chatId: String) -> Result<operit_store::WorkspaceFileSyncStore::WorkspaceDownloadSummary, String> {
+    pub fn chatDownloadSummary(&self, chatId: String) -> Result<animabot_store::WorkspaceFileSyncStore::WorkspaceDownloadSummary, String> {
         self.workspaceSyncStore().downloadSummary(&self.chatSyncRoots(&chatId)?)
     }
 
     /// Opens this chat's local file sync, automatically activating small downloads.
     /// The returned summary requests confirmation only when activation is still needed.
     #[allow(non_snake_case)]
-    pub fn prepareChatFileDownload(&self, chatId: String) -> Result<operit_store::WorkspaceFileSyncStore::WorkspaceDownloadSummary, String> {
+    pub fn prepareChatFileDownload(&self, chatId: String) -> Result<animabot_store::WorkspaceFileSyncStore::WorkspaceDownloadSummary, String> {
         self.workspaceSyncStore().prepareDownload(&self.chatSyncRoots(&chatId)?)
     }
 
@@ -310,9 +310,9 @@ impl WorkspaceService {
             .map_err(|e|e.to_string())
     }
 
-    fn workspaceSyncStore(&self) -> operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore {
-        operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(self.runtimeStorageHost.clone(),
-            operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH)
+    fn workspaceSyncStore(&self) -> animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore {
+        animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(self.runtimeStorageHost.clone(),
+            animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH)
     }
 
     /// Includes every managed mount, fixed outputs and historical attachments;
@@ -324,16 +324,16 @@ impl WorkspaceService {
         if let Some(workspace) = workspace {
             for folder in workspace.folders {
                 if let Some(storage) = VfsPath::managedStoragePath(&folder.path) {
-                    roots.insert(operit_store::WorkspaceFileSyncStore::managedDirectory(&format!("{storage}/file"))?);
+                    roots.insert(animabot_store::WorkspaceFileSyncStore::managedDirectory(&format!("{storage}/file"))?);
                 }
             }
         }
-        let manager = operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
+        let manager = animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
             self.runtimeStorageHost.clone(), self.runtimeSqliteHost.clone(), RuntimeStorePaths::default(),
         ).map_err(|e| e.to_string())?;
         let output = manager.ensureOutputDirectory(chatId).map_err(|e| e.to_string())?;
-        roots.insert(operit_store::ChatOutputStore::ChatOutputStore::storagePath(&output)?);
-        roots.insert(format!("{}/{chatId}", operit_util::RuntimeStorageLayout::LEGACY_CHAT_ATTACHMENTS_DIR_PATH));
+        roots.insert(animabot_store::ChatOutputStore::ChatOutputStore::storagePath(&output)?);
+        roots.insert(format!("{}/{chatId}", animabot_util::RuntimeStorageLayout::LEGACY_CHAT_ATTACHMENTS_DIR_PATH));
         Ok(roots.into_iter().collect())
     }
 
@@ -470,7 +470,7 @@ impl WorkspaceService {
         let directoryPath = match VfsPath::splitNodePath(path) {
             Some((node, path)) => VfsPath::nodePath(node, &VfsPath::normalizeVfsPath(path)?),
             None => VfsPath::nodePath(
-                &operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.runtimeStorageHost.clone()).identity()?.nodeId,
+                &animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.runtimeStorageHost.clone()).identity()?.nodeId,
                 &match path.trim() {
                     "/" => "/".into(),
                     path => VfsPath::storageLocationPath(path)?,
@@ -760,7 +760,7 @@ impl WorkspaceService {
             return resolveWorkspaceRelativePath(&workspace, relativePath);
         }
         let manager =
-            operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
+            animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
                 self.runtimeStorageHost.clone(),
                 self.runtimeSqliteHost.clone(),
                 RuntimeStorePaths::default(),

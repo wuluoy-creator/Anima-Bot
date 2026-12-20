@@ -79,7 +79,7 @@ export class StudioService {
       if (type === "seek" && c.beat === undefined) throw new Error("seek requires beat");
       this.commands.push(c); const receipt: Receipt = { id: c.id, state: "queued", message: "Queued for WebView; get returns completion/error, queued does not mean completed" }; this.receipts = [...this.receipts, receipt].slice(-30); return copy(receipt);
     }
-    if (action === "export") return { filename: `${p.id}.operitmusic.json`, json: JSON.stringify(p, null, 2) };
+    if (action === "export") return { filename: `${p.id}.animabotmusic.json`, json: JSON.stringify(p, null, 2) };
     if (action === "open") {
       this.expect(p, r); const target = id(r.id); if (!db.projects.some(p => p.id === target)) throw new Error("Project not found");
       await this.commit({ ...db, activeId: target }); this.cancelCommands("Active project changed"); this.status = offline(); return this.snapshot();

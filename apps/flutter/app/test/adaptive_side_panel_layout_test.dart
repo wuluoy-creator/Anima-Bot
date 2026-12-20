@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/components/AdaptiveSidePanel.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceLayoutMetrics.dart';
+import 'package:animabot/ui/common/components/AdaptiveSidePanel.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceLayoutMetrics.dart';
 
 void main() {
   for (final layout in [SidePanelLayout.overlay, SidePanelLayout.split]) {

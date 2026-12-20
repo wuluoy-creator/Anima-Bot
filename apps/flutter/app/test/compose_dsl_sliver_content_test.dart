@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/features/packages/screens/compose_dsl/fill_layout.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/compose_dsl/fill_layout.dart';
 
 /// Creates mixed-height keyed items resembling role headings and conversation rows.
 Map<String, Object?> _tree({int count = 1000, bool dialog = false}) => {

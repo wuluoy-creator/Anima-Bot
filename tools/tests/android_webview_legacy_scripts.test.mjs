@@ -24,8 +24,8 @@ function page() {
 
 test('navigation callbacks execute each registered script once per document', () => {
   const context = page();
-  const first = guarded('operit-user-script-1', 'window.calls.push("first");');
-  const second = guarded('operit-user-script-2', 'window.calls.push("second");');
+  const first = guarded('animabot-user-script-1', 'window.calls.push("first");');
+  const second = guarded('animabot-user-script-2', 'window.calls.push("second");');
   for (let callback = 0; callback < 3; callback += 1) {
     vm.runInContext(first, context);
     vm.runInContext(second, context);
@@ -39,8 +39,8 @@ test('navigation callbacks execute each registered script once per document', ()
 
 test('script failures cannot cause repeated side effects or block later registrations', () => {
   const context = page();
-  const broken = guarded('operit-user-script-1', 'window.calls.push("before error"); throw new Error("broken");');
-  const next = guarded('operit-user-script-2', 'window.calls.push("healthy");');
+  const broken = guarded('animabot-user-script-1', 'window.calls.push("before error"); throw new Error("broken");');
+  const next = guarded('animabot-user-script-2', 'window.calls.push("healthy");');
   assert.throws(() => vm.runInContext(broken, context), /broken/);
   vm.runInContext(next, context);
   vm.runInContext(broken, context);
@@ -50,7 +50,7 @@ test('script failures cannot cause repeated side effects or block later registra
 
 test('source trailing comments and early returns cannot corrupt the injection wrapper', () => {
   const context = page();
-  vm.runInContext(guarded('operit-user-script-1', 'window.calls.push("comment"); // trailing comment'), context);
-  vm.runInContext(guarded('operit-user-script-2', 'window.calls.push("return"); return;'), context);
+  vm.runInContext(guarded('animabot-user-script-1', 'window.calls.push("comment"); // trailing comment'), context);
+  vm.runInContext(guarded('animabot-user-script-2', 'window.calls.push("return"); return;'), context);
   assert.deepEqual([...context.calls], ['comment', 'return']);
 });

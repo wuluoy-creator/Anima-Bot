@@ -5,8 +5,8 @@ use super::{
 };
 use crate::{PeerConnection, PeerEndpoint, PeerListener, PeerTransport};
 use async_trait::async_trait;
-use operit_host_api::HostManager::HostManager;
-use operit_relay_protocol::{self as wire, RelayConfig, Request, Response};
+use animabot_host_api::HostManager::HostManager;
+use animabot_relay_protocol::{self as wire, RelayConfig, Request, Response};
 use std::sync::Arc;
 use tokio::sync::{mpsc, watch, Mutex};
 #[path = "relay_path.rs"]

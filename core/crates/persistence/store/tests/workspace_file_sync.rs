@@ -1,8 +1,8 @@
-use operit_host_api::{HostResult, RuntimeStorageEntry, RuntimeStorageHost};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::RuntimeFileSyncStore::{RuntimeFileSyncStore, RUNTIME_FILE_SYNC_DOMAIN};
-use operit_store::SyncOperationStore::{SyncClock, SyncOperation, SyncOperationKnowledge, SyncOperationStore};
-use operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore;
+use animabot_host_api::{HostResult, RuntimeStorageEntry, RuntimeStorageHost};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::RuntimeFileSyncStore::{RuntimeFileSyncStore, RUNTIME_FILE_SYNC_DOMAIN};
+use animabot_store::SyncOperationStore::{SyncClock, SyncOperation, SyncOperationKnowledge, SyncOperationStore};
+use animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -14,7 +14,7 @@ struct Node {
 }
 impl Node {
     fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("operit-ws-sync-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-ws-sync-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("workspaces")).unwrap();
         let host = Arc::new(NativeRuntimeStorageHost::new(
             root.join("runtime"),
@@ -50,7 +50,7 @@ impl Node {
     fn deliver(&self, to: &Node, op: &SyncOperation) {
         // Existing replication cases model directories already opened on this device.
         if WorkspaceFileSyncStore::owns(op) {
-            to.workspace().subscribe(&[operit_store::WorkspaceFileSyncStore::managedDirectory(&op.entityId).unwrap()]).unwrap();
+            to.workspace().subscribe(&[animabot_store::WorkspaceFileSyncStore::managedDirectory(&op.entityId).unwrap()]).unwrap();
         }
         if let Some(reference) = RuntimeFileSyncStore::requiredBlob(op).unwrap() {
             let source = RuntimeFileSyncStore::new(self.host.clone(), SYNC);
@@ -84,7 +84,7 @@ impl Drop for Node {
 /// subscriptions and the normal deferred-blob/materialization path.
 #[test]
 fn opening_chat_downloads_respects_activation_threshold_and_persists_subscriptions() {
-    use operit_util::RuntimeStorageLayout::CHAT_FILE_SYNC_AUTO_ACTIVATION_BYTES;
+    use animabot_util::RuntimeStorageLayout::CHAT_FILE_SYNC_AUTO_ACTIVATION_BYTES;
 
     let threshold = CHAT_FILE_SYNC_AUTO_ACTIVATION_BYTES as usize;
     for size in [0, threshold - 1, threshold, threshold + 1] {
@@ -146,7 +146,7 @@ fn opening_chat_downloads_respects_activation_threshold_and_persists_subscriptio
 /// rather than applying the threshold to each individual file or directory.
 #[test]
 fn opening_chat_downloads_aggregates_roots_and_deduplicates_blobs() {
-    use operit_util::RuntimeStorageLayout::CHAT_FILE_SYNC_AUTO_ACTIVATION_BYTES;
+    use animabot_util::RuntimeStorageLayout::CHAT_FILE_SYNC_AUTO_ACTIVATION_BYTES;
 
     let half = CHAT_FILE_SYNC_AUTO_ACTIVATION_BYTES as usize / 2;
     for duplicate in [false, true] {
@@ -180,18 +180,18 @@ fn copied_database_trees_sync_without_policy_or_repeated_inventory_changes() {
         "runtime/data/chat_attachments/chat",
     ] {
         let database = format!("{root}/identities/old/runtime/plugin_data/space/demo/records.sqlite");
-        let marker = format!("{database}.operit-storage.json");
+        let marker = format!("{database}.animabot-storage.json");
         let metadata = br#"{"path":"runtime/plugin_data/space/demo/records.sqlite","owner":"demo","kind":"sqlite","sync":true}"#;
         for (path, bytes) in [
             (database, b"copied database".as_slice()),
             (marker, metadata.as_slice()),
             (format!("{root}/broken.sqlite"), b"another copied file".as_slice()),
-            (format!("{root}/broken.sqlite.operit-storage.json"), b"invalid copied metadata".as_slice()),
+            (format!("{root}/broken.sqlite.animabot-storage.json"), b"invalid copied metadata".as_slice()),
         ] {
             a.write(&path, bytes);
             copied_files.push((path, bytes.to_vec()));
         }
-        assert!(!a.host.exists(&format!("{root}/.operit/sync.json")).unwrap());
+        assert!(!a.host.exists(&format!("{root}/.animabot/sync.json")).unwrap());
     }
     a.write("workspaces/healthy/note.txt", b"independent user file");
     assert_eq!(a.workspace().scan().unwrap(), copied_files.len() + 1);
@@ -227,7 +227,7 @@ fn copied_database_trees_sync_without_policy_or_repeated_inventory_changes() {
     }).unwrap();
     a.workspace().scan().unwrap();
     a.send(&b);
-    for suffix in ["records.sqlite", "records.sqlite.operit-storage.json"] {
+    for suffix in ["records.sqlite", "records.sqlite.animabot-storage.json"] {
         let path = format!("{output}/old/runtime/plugin_data/space/demo/{suffix}");
         assert!(!a.host.exists(&path).unwrap());
         assert!(!b.host.exists(&path).unwrap());
@@ -435,7 +435,7 @@ fn direct_workspace_repository_writes_do_not_echo_or_duplicate() {
 
 #[test]
 fn application_batch_does_not_skip_other_domains_before_a_workspace_operation() {
-    use operit_store::SyncOperationStore::{NewSyncOperation, SyncOperationSemantics};
+    use animabot_store::SyncOperationStore::{NewSyncOperation, SyncOperationSemantics};
     let a = Node::new();
     let b = Node::new();
     let preferences = a
@@ -516,7 +516,7 @@ struct CountingHost {
 }
 
 impl RuntimeStorageHost for CountingHost {
-    fn openTransactionDatabase(&self, path: &str) -> HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> {
+    fn openTransactionDatabase(&self, path: &str) -> HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> {
         self.inner.openTransactionDatabase(path)
     }
 
@@ -557,7 +557,7 @@ impl RuntimeStorageHost for CountingHost {
         if path.ends_with("/workspace_inventory.json") {
             let write = self.inventoryWrites.fetch_add(1, Ordering::SeqCst) + 1;
             if write == self.failInventoryAt.load(Ordering::SeqCst) {
-                return Err(operit_host_api::HostError::new("injected inventory checkpoint failure"));
+                return Err(animabot_host_api::HostError::new("injected inventory checkpoint failure"));
             }
         }
         self.inner.writeBytesAtomically(path, content)
@@ -571,7 +571,7 @@ impl RuntimeStorageHost for CountingHost {
     fn flushFiles(&self, paths: &[&str]) -> HostResult<()> {
         self.batchFlushes.fetch_add(1, Ordering::SeqCst);
         if self.failFlush.load(Ordering::SeqCst) {
-            return Err(operit_host_api::HostError::new("injected file flush failure"));
+            return Err(animabot_host_api::HostError::new("injected file flush failure"));
         }
         self.inner.flushFiles(paths)
     }
@@ -674,7 +674,7 @@ fn tracked_writes_leave_discovery_to_the_scanner() {
 fn failed_discovery_preserves_intent_across_store_recreation() {
     let node = Node::new();
     let path = "workspaces/project/file.txt";
-    let policy = "workspaces/project/.operit/sync.json";
+    let policy = "workspaces/project/.animabot/sync.json";
     node.write(policy, b"invalid JSON");
     node.workspace().trackPaths(&[path], || node.host.writeBytes(path, b"local").map_err(|e| e.to_string())).unwrap();
     node.workspace().scan().unwrap();
@@ -769,17 +769,17 @@ fn structured_same_size_writes_publish_on_discovery() {
 #[test]
 fn editable_policy_gitignore_nested_negation_and_build_pruning() {
     let a = Node::new();
-    a.write("workspaces/p/.gitignore", b"*.cache\n!keep.cache\n.operit/\n");
+    a.write("workspaces/p/.gitignore", b"*.cache\n!keep.cache\n.animabot/\n");
     a.write("workspaces/p/build/generated", b"never upload");
     a.write("workspaces/p/remove.cache", b"ignore");
     a.write("workspaces/p/keep.cache", b"keep");
     a.write("workspaces/p/sub/.gitignore", b"*.txt\n!important.txt\n");
     a.write("workspaces/p/sub/no.txt", b"ignore");
     a.write("workspaces/p/sub/important.txt", b"keep");
-    operit_store::FileSyncPolicy::FileSyncPolicy::ensure(a.host.as_ref(), "workspaces/p").unwrap();
+    animabot_store::FileSyncPolicy::FileSyncPolicy::ensure(a.host.as_ref(), "workspaces/p").unwrap();
     a.workspace().scan().unwrap();
     let paths: Vec<_> = a.ops().into_iter().map(|o| o.entityId).collect();
-    assert!(paths.contains(&"workspaces/p/.operit/sync.json".into()));
+    assert!(paths.contains(&"workspaces/p/.animabot/sync.json".into()));
     assert!(paths.contains(&"workspaces/p/keep.cache".into()));
     assert!(paths.contains(&"workspaces/p/sub/important.txt".into()));
     assert!(!paths.iter().any(|p| p.contains("generated") || p.ends_with("remove.cache") || p.ends_with("no.txt")));
@@ -789,10 +789,10 @@ fn editable_policy_gitignore_nested_negation_and_build_pruning() {
 #[test]
 fn excluded_trees_are_not_traversed_or_replaced_by_many_locators() {
     let node = CountedNode::new();
-    let mut policy = operit_store::FileSyncPolicy::FileSyncPolicy::default();
+    let mut policy = animabot_store::FileSyncPolicy::FileSyncPolicy::default();
     policy.maxFileBytes = 1;
     policy.exclude.push("bulk-input/".into());
-    node.host.writeBytes("workspaces/project/.operit/sync.json", &serde_json::to_vec(&policy).unwrap()).unwrap();
+    node.host.writeBytes("workspaces/project/.animabot/sync.json", &serde_json::to_vec(&policy).unwrap()).unwrap();
     for directory in ["node_modules", "build", "bulk-input"] {
         for index in 0..12 {
             node.host.writeBytes(&format!("workspaces/project/{directory}/nested/{index}.bin"), b"large enough to need a locator if traversed").unwrap();
@@ -815,12 +815,12 @@ fn adding_ignore_rules_does_not_delete_peer_files_and_invalid_policy_is_safe() {
     let a = Node::new(); let b = Node::new();
     a.write("workspaces/p/a.txt", b"keep both copies");
     a.workspace().scan().unwrap(); a.send(&b);
-    a.write("workspaces/p/.operit/sync.json", br#"{"exclude":["*.txt"]}"#);
+    a.write("workspaces/p/.animabot/sync.json", br#"{"exclude":["*.txt"]}"#);
     a.workspace().scan().unwrap(); a.send(&b);
     assert_eq!(b.host.readBytes("workspaces/p/a.txt").unwrap(), b"keep both copies");
     assert!(!a.ops().iter().any(|o| o.operation == "delete"));
     let count = a.ops().len();
-    a.write("workspaces/p/.operit/sync.json", b"{ invalid");
+    a.write("workspaces/p/.animabot/sync.json", b"{ invalid");
     a.write("workspaces/healthy/next.txt", b"keep scanning");
     assert_eq!(a.workspace().scan().unwrap(), 1);
     assert_eq!(a.ops().len(), count + 1);
@@ -830,34 +830,34 @@ fn adding_ignore_rules_does_not_delete_peer_files_and_invalid_policy_is_safe() {
 #[test]
 fn oversize_file_syncs_locator_without_uploading_original_and_can_shrink() {
     let a = Node::new(); let b = Node::new();
-    operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(a.host.clone()).initialize().unwrap();
-    a.write("workspaces/p/.operit/sync.json", br#"{"maxFileBytes":4}"#);
+    animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(a.host.clone()).initialize().unwrap();
+    a.write("workspaces/p/.animabot/sync.json", br#"{"maxFileBytes":4}"#);
     a.write("workspaces/p/big.bin", b"large source stays here");
     a.workspace().scan().unwrap(); a.send(&b);
     assert!(!b.host.exists("workspaces/p/big.bin").unwrap());
-    let pointer = b.host.readBytes("workspaces/p/big.bin.operit-ref.json").unwrap();
-    let reference: operit_store::FileSyncPolicy::FileReference = serde_json::from_slice(&pointer).unwrap();
-    assert_eq!(reference.path, "/operitapp/workspaces/p/big.bin");
+    let pointer = b.host.readBytes("workspaces/p/big.bin.animabot-ref.json").unwrap();
+    let reference: animabot_store::FileSyncPolicy::FileReference = serde_json::from_slice(&pointer).unwrap();
+    assert_eq!(reference.path, "/animabot/workspaces/p/big.bin");
     assert_eq!(reference.fileSize, 23);
     assert!(!a.ops().iter().any(|o| o.entityId == "workspaces/p/big.bin"));
     a.write("workspaces/p/big.bin", b"tiny");
     a.workspace().scan().unwrap(); a.send(&b);
     assert_eq!(b.host.readBytes("workspaces/p/big.bin").unwrap(), b"tiny");
-    assert!(!b.host.exists("workspaces/p/big.bin.operit-ref.json").unwrap());
+    assert!(!b.host.exists("workspaces/p/big.bin.animabot-ref.json").unwrap());
 }
 
 #[test]
 fn total_budget_and_output_and_attachment_roots_use_same_policy() {
     let a = Node::new(); let b = Node::new();
-    operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(a.host.clone()).initialize().unwrap();
-    a.write("runtime/data/chat_outputs/2026-11-04/.operit/sync.json", br#"{"maxTotalBytes":4}"#);
+    animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(a.host.clone()).initialize().unwrap();
+    a.write("runtime/data/chat_outputs/2026-11-04/.animabot/sync.json", br#"{"maxTotalBytes":4}"#);
     a.write("runtime/data/chat_outputs/2026-11-04/a.md", b"one");
     a.write("runtime/data/chat_outputs/2026-11-04/b.md", b"two");
     a.write("runtime/data/chat_attachments/chat/file.txt", b"small attachment");
     a.workspace().scan().unwrap(); a.send(&b);
     assert_eq!(b.host.readBytes("runtime/data/chat_outputs/2026-11-04/a.md").unwrap(), b"one");
     assert!(!b.host.exists("runtime/data/chat_outputs/2026-11-04/b.md").unwrap());
-    assert!(b.host.exists("runtime/data/chat_outputs/2026-11-04/b.md.operit-ref.json").unwrap());
+    assert!(b.host.exists("runtime/data/chat_outputs/2026-11-04/b.md.animabot-ref.json").unwrap());
     assert_eq!(b.host.readBytes("runtime/data/chat_attachments/chat/file.txt").unwrap(), b"small attachment");
     assert_eq!(b.workspace().scan().unwrap(), 0);
 }
@@ -865,11 +865,11 @@ fn total_budget_and_output_and_attachment_roots_use_same_policy() {
 #[test]
 fn ignored_incoming_file_is_restored_when_rule_is_removed() {
     let a = Node::new(); let b = Node::new();
-    b.write("workspaces/p/.operit/sync.json", br#"{"exclude":["*.txt"]}"#);
+    b.write("workspaces/p/.animabot/sync.json", br#"{"exclude":["*.txt"]}"#);
     a.write("workspaces/p/a.txt", b"arrived while ignored");
     a.workspace().scan().unwrap(); a.send(&b);
     assert!(!b.host.exists("workspaces/p/a.txt").unwrap());
-    b.write("workspaces/p/.operit/sync.json", b"{}");
+    b.write("workspaces/p/.animabot/sync.json", b"{}");
     b.workspace().scan().unwrap();
     assert_eq!(b.host.readBytes("workspaces/p/a.txt").unwrap(), b"arrived while ignored");
 }
@@ -878,7 +878,7 @@ fn ignored_incoming_file_is_restored_when_rule_is_removed() {
 fn invalid_policy_defers_incoming_file_without_blocking_other_workspaces() {
     let a = Node::new();
     let b = Node::new();
-    b.write("workspaces/p/.operit/sync.json", b"{ invalid");
+    b.write("workspaces/p/.animabot/sync.json", b"{ invalid");
     a.write("workspaces/p/incoming.txt", b"arrived while policy was broken");
     a.workspace().scan().unwrap();
     a.send(&b);
@@ -886,7 +886,7 @@ fn invalid_policy_defers_incoming_file_without_blocking_other_workspaces() {
 
     b.write("workspaces/healthy/note.txt", b"independent local edit");
     assert_eq!(b.workspace().scan().unwrap(), 1);
-    b.write("workspaces/p/.operit/sync.json", b"{}");
+    b.write("workspaces/p/.animabot/sync.json", b"{}");
     b.workspace().scan().unwrap();
     assert_eq!(b.host.readBytes("workspaces/p/incoming.txt").unwrap(), b"arrived while policy was broken");
 }
@@ -894,7 +894,7 @@ fn invalid_policy_defers_incoming_file_without_blocking_other_workspaces() {
 /// Bindings and their relative files use the same existing Space file protocol.
 #[test]
 fn output_bindings_and_files_replicate_through_runtime_file_sync() {
-    use operit_store::ChatOutputStore::ChatOutputStore;
+    use animabot_store::ChatOutputStore::ChatOutputStore;
     let a = Node::new();
     let b = Node::new();
     let outputs = ChatOutputStore::new(a.host.clone());
@@ -905,7 +905,7 @@ fn output_bindings_and_files_replicate_through_runtime_file_sync() {
     a.write(&format!("{root}/report.md"), b"![chart](images/chart.png)");
     a.write(&format!("{root}/images/chart.png"), &[0, 255, 17]);
     a.write(
-        &format!("{root}/.operit/attachments/input/note.txt"),
+        &format!("{root}/.animabot/attachments/input/note.txt"),
         b"shared input",
     );
     a.write(
@@ -937,7 +937,7 @@ fn output_bindings_and_files_replicate_through_runtime_file_sync() {
     );
     assert_eq!(
         b.host
-            .readBytes(&format!("{root}/.operit/attachments/input/note.txt"))
+            .readBytes(&format!("{root}/.animabot/attachments/input/note.txt"))
             .unwrap(),
         b"shared input"
     );
@@ -1000,7 +1000,7 @@ fn systemd_escaped_filenames_do_not_block_workspace_sync_or_alias_directories() 
 
 // Models originals written by older peers, including blobs that were never downloaded.
 fn legacy_file_operation(node: &Node, path: &str, kind: &str) -> SyncOperation {
-    use operit_store::SyncOperationStore::{NewSyncOperation, SyncOperationSemantics};
+    use animabot_store::SyncOperationStore::{NewSyncOperation, SyncOperationSemantics};
     node.log().appendLocalOperation("legacy-peer", NewSyncOperation {
         domain: RUNTIME_FILE_SYNC_DOMAIN.into(), entityType: "file".into(),
         entityId: path.into(), operation: kind.into(), semantics: SyncOperationSemantics::EntityState,
@@ -1018,8 +1018,8 @@ fn incompatible_names_stay_local_while_normal_files_sync() {
         "workspaces/p/query??&MsgID=123.jpg", "workspaces/p/CON.txt",
         "workspaces/p/trailing.", "workspaces/p/trailing ", "workspaces/p/a:b.txt",
         "workspaces/p/nested?/ok.txt", "workspaces/p/a\\b.txt",
-        "workspaces/CON/.operit/sync.json",
-        "runtime/data/chat_outputs/chat/.operit/attachments/id/image?.jpg",
+        "workspaces/CON/.animabot/sync.json",
+        "runtime/data/chat_outputs/chat/.animabot/attachments/id/image?.jpg",
         "runtime/data/chat_attachments/chat/id/NUL.jpg",
         "runtime/data/chat_outputs/chat/...",
         "workspaces/p/..../nested.txt",
@@ -1042,7 +1042,7 @@ fn incompatible_names_stay_local_while_normal_files_sync() {
 #[test]
 fn excluded_inventory_and_recovery_state_are_discarded_without_blobs_or_deletions() {
     let node = Node::new();
-    let path = "runtime/data/chat_outputs/chat/.operit/attachments/id/image?.jpg";
+    let path = "runtime/data/chat_outputs/chat/.animabot/attachments/id/image?.jpg";
     let op = legacy_file_operation(&node, path, "upsert");
     let mut old = serde_json::json!({"files": {}, "references": {}, "deferred": {}, "pending": [path, op.payload]});
     old["files"][path] = serde_json::json!({"size": 7, "modifiedAt": 1});
@@ -1299,7 +1299,7 @@ fn fast_peer_clock_does_not_outrank_later_local_edits() {
 /// The floor is durable journal state, so a restart cannot lose the skew guard.
 #[test]
 fn hybrid_clock_floor_survives_restart() {
-    use operit_store::SyncOperationStore::{NewSyncOperation, SyncOperationSemantics};
+    use animabot_store::SyncOperationStore::{NewSyncOperation, SyncOperationSemantics};
     let a = Node::new();
     let b = Node::new();
     let path = "workspaces/project/restart.txt";
@@ -1388,7 +1388,7 @@ fn deleted_managed_directories_clear_deferred_bodies_without_downloading_them() 
     for root in ["workspaces/project", "runtime/data/chat_outputs/2026-11-28_22-14-31-544"] {
         let source = Node::new();
         let target = Node::new();
-        let path = format!("{root}/.operit/Target-craft-anything.md");
+        let path = format!("{root}/.animabot/Target-craft-anything.md");
         source.write(&path, b"created before the directory was deleted");
         source.workspace().scan().unwrap();
         let original = source.ops().into_iter().find(|op| op.entityId == path).unwrap();
@@ -1420,7 +1420,7 @@ fn deleted_managed_directories_clear_deferred_bodies_without_downloading_them() 
 #[test]
 fn resetting_transactions_replaces_stranded_output_upserts_with_tombstones() {
     let source = Node::new();
-    let path = "runtime/data/chat_outputs/2026-11-28_22-14-31-544/.operit/Target-craft-anything.md";
+    let path = "runtime/data/chat_outputs/2026-11-28_22-14-31-544/.animabot/Target-craft-anything.md";
     source.write(path, b"removed output");
     source.workspace().scan().unwrap();
     let original = source.ops().into_iter().find(|op| op.entityId == path).unwrap();
@@ -1463,7 +1463,7 @@ fn remote_directories_download_only_after_local_consent_and_resume_after_restart
     let roots = vec!["workspaces/project".to_string()];
     let boundary = source.workspace().fileReceipt(&roots).unwrap();
     for operation in &operations {
-        assert_eq!(operit_store::SyncOperationStore::SyncOperationKnowledge::containsSequence(
+        assert_eq!(animabot_store::SyncOperationStore::SyncOperationKnowledge::containsSequence(
             &boundary, &operation.originDeviceId, operation.sequence),
             operation.entityId.starts_with("workspaces/project/"));
     }
@@ -1478,7 +1478,7 @@ fn remote_directories_download_only_after_local_consent_and_resume_after_restart
     assert!(!target.host.exists("workspaces/project/report.txt").unwrap());
     assert_eq!(materialized.value(), 0, "metadata must not announce local file bytes");
     // Preparing the UI's policy must not subscribe or fetch remote content.
-    operit_store::FileSyncPolicy::FileSyncPolicy::ensure(target.host.as_ref(), "workspaces/project").unwrap();
+    animabot_store::FileSyncPolicy::FileSyncPolicy::ensure(target.host.as_ref(), "workspaces/project").unwrap();
     target.workspace().scan().unwrap();
     assert!(target.workspace().downloadSummary(&roots).unwrap().requiresActivation);
     let before = target.log().synchronizationSummary(Ok(Default::default())).unwrap();
@@ -1527,11 +1527,11 @@ fn download_plan_reserves_total_budget_before_fetching_many_small_files() {
     }
     source.workspace().scan().unwrap();
     for op in source.ops() { target.workspace().applyOperation(&op, false).unwrap(); }
-    let policy = operit_store::FileSyncPolicy::FileSyncPolicy {
+    let policy = animabot_store::FileSyncPolicy::FileSyncPolicy {
         maxTotalBytes: 10,
         ..Default::default()
     };
-    target.write("workspaces/project/.operit/sync.json", &serde_json::to_vec(&policy).unwrap());
+    target.write("workspaces/project/.animabot/sync.json", &serde_json::to_vec(&policy).unwrap());
     let roots = vec!["workspaces/project".into()];
     let summary = target.workspace().downloadSummary(&roots).unwrap();
     assert_eq!((summary.fileCount, summary.downloadBytes), (1, 6));
@@ -1548,13 +1548,13 @@ fn download_fetches_source_policy_before_requesting_file_bodies() {
     let source = Node::new();
     let target = Node::new();
     source.write("workspaces/project/report.txt", b"report");
-    operit_store::FileSyncPolicy::FileSyncPolicy::ensure(source.host.as_ref(), "workspaces/project").unwrap();
+    animabot_store::FileSyncPolicy::FileSyncPolicy::ensure(source.host.as_ref(), "workspaces/project").unwrap();
     source.workspace().scan().unwrap();
     for op in source.ops() { target.workspace().applyOperation(&op, false).unwrap(); }
     target.workspace().subscribe(&["workspaces/project".into()]).unwrap();
     let plan = target.workspace().deferredBlobs().unwrap();
     assert_eq!(plan.len(), 1);
-    let policy = source.ops().into_iter().find(|op| op.entityId.ends_with(".operit/sync.json")).unwrap();
+    let policy = source.ops().into_iter().find(|op| op.entityId.ends_with(".animabot/sync.json")).unwrap();
     let reference = RuntimeFileSyncStore::requiredBlob(&policy).unwrap().unwrap();
     assert_eq!(plan[0], reference);
     RuntimeFileSyncStore::new(target.host.clone(), SYNC).writeBlob(&reference,
@@ -1570,7 +1570,7 @@ fn download_fetches_source_policy_before_requesting_file_bodies() {
 fn existing_local_chat_files_resume_sync_without_redownloading_on_upgrade() {
     let node = Node::new();
     node.write("workspaces/old/report.txt", b"keep original");
-    operit_store::FileSyncPolicy::FileSyncPolicy::ensure(node.host.as_ref(), "workspaces/empty-preview").unwrap();
+    animabot_store::FileSyncPolicy::FileSyncPolicy::ensure(node.host.as_ref(), "workspaces/empty-preview").unwrap();
     node.workspace().scan().unwrap();
     std::fs::remove_file(node.root.join("runtime/sync/workspace_subscriptions.json")).unwrap();
     node.workspace().scan().unwrap();
@@ -1586,11 +1586,11 @@ fn opening_chat_does_not_publish_a_seeded_policy_over_the_remote_policy() {
     let target = Node::new();
     let roots = vec!["workspaces/project".into()];
     let custom = br#"{"version":1,"ignoreFiles":[],"exclude":["private/"],"maxFileBytes":1024,"maxTotalBytes":4096}"#;
-    source.write("workspaces/project/.operit/sync.json", custom);
+    source.write("workspaces/project/.animabot/sync.json", custom);
     source.write("workspaces/project/report.txt", b"report");
     source.workspace().scan().unwrap();
     for operation in source.ops() { target.workspace().applyOperation(&operation, false).unwrap(); }
-    operit_store::FileSyncPolicy::FileSyncPolicy::ensure(target.host.as_ref(), "workspaces/project").unwrap();
+    animabot_store::FileSyncPolicy::FileSyncPolicy::ensure(target.host.as_ref(), "workspaces/project").unwrap();
     target.workspace().scan().unwrap();
     target.workspace().scan().unwrap();
     assert!(target.ops().iter().all(|operation| operation.originDeviceId != target.log().localDeviceId().unwrap()));
@@ -1600,6 +1600,6 @@ fn opening_chat_does_not_publish_a_seeded_policy_over_the_remote_policy() {
     let source_blobs = RuntimeFileSyncStore::new(source.host.clone(), SYNC);
     RuntimeFileSyncStore::new(target.host.clone(), SYNC).writeBlob(&policy[0], &source_blobs.readBlob(&policy[0]).unwrap()).unwrap();
     target.workspace().scan().unwrap();
-    assert_eq!(target.host.readBytes("workspaces/project/.operit/sync.json").unwrap(), custom);
+    assert_eq!(target.host.readBytes("workspaces/project/.animabot/sync.json").unwrap(), custom);
     assert_eq!(target.workspace().deferredBlobs().unwrap()[0].size, 6);
 }

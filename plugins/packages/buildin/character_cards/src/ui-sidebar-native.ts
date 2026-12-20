@@ -66,7 +66,7 @@ export function renderSidebarScreen(ctx: ComposeDslContext): ComposeNode {
         if (data.view !== request.input.view) throw new Error("The sidebar catalog belongs to another view");
         update({ data, context: key, loading: false });
         if ((data.view === "characters" ? data.sections : data.scopes).some(section => section.kind === "card" && section.avatarUri === null) && latest.current.defaultAvatar === null) {
-          const resource = avatarResource.current ?? ToolPkg.readResource("character_default_avatar", "operit-avatar.png");
+          const resource = avatarResource.current ?? ToolPkg.readResource("character_default_avatar", "animabot-avatar.png");
           avatarResource.current = resource;
           // The catalog is already visible; image lookup cannot hold up onLoad.
           void resource.then(path => {

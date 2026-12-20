@@ -21,13 +21,13 @@ WINDOWS_ARCHITECTURES = {"x86_64": ("x64", "x64"), "aarch64": ("arm64", "ARM64")
 PE_ARCHITECTURES = {0x8664: "x86_64", 0xAA64: "aarch64"}
 WORK_DIR = INSTALLER_DIR / "build"
 WIX_NAMESPACE = "http://wixtoolset.org/schemas/v4/wxs"
-COMPONENT_NAMESPACE = uuid.UUID("849bac31-cbcb-4ef2-a5a4-b33a9bc7ed58")
+COMPONENT_NAMESPACE = uuid.UUID("c5170cb5-103f-5f9d-b71a-e7ef44453ddf")
 REQUIRED_FILES = (
-    "operit2.exe", "operit2-cli.exe", "operit2-cli.runtime", "operit-core.exe", "operit-core.runtime",
-    "flutter_windows.dll", "operit_flutter_bridge.dll",
-    "operit_local_llm.dll", "fvp.dll", "mdk.dll", "msvcp140.dll", "vcruntime140.dll",
+    "animabot.exe", "animabot-cli.exe", "animabot-cli.runtime", "animabot-core.exe", "animabot-core.runtime",
+    "flutter_windows.dll", "animabot_flutter_bridge.dll",
+    "animabot_local_llm.dll", "fvp.dll", "mdk.dll", "msvcp140.dll", "vcruntime140.dll",
     "data/icudtl.dat", "data/app.so", "data/flutter_assets/AssetManifest.bin",
-    "Operit2DataCleanup.exe", "README-Windows.txt",
+    "AnimaBotDataCleanup.exe", "README-Windows.txt",
 ) + tuple(f"bash/{name}" for name in BASH_REQUIRED_FILES)
 DEBUG_ASSET_FILES = tuple(
     f"data/flutter_assets/{name}"
@@ -95,14 +95,14 @@ def write_payload(release_dir: Path, destination: Path) -> None:
             Directory="INSTALLFOLDER" if relative.parent == Path(".") else path_id("D", relative.parent),
             Guid=str(uuid.uuid5(COMPONENT_NAMESPACE, key)))
         ET.SubElement(component, "File",
-            Id="AppExecutable" if relative == Path("operit2.exe") else path_id("F", relative),
+            Id="AppExecutable" if relative == Path("animabot.exe") else path_id("F", relative),
             Source=str(path.resolve()), Name=path.name, KeyPath="no")
         ET.SubElement(component, "RegistryValue", Root="HKCU",
-            Key="Software\\Operit\\Operit2\\Installer\\Files", Name=component_id,
+            Key="Software\\Anima-Bot\\Installer\\Files", Name=component_id,
             Type="integer", Value="1", KeyPath="yes")
     cleanup = ET.SubElement(group, "Component", Id="AppDirectoryCleanup", Directory="INSTALLFOLDER",
-        Guid="3B8AB989-61AA-41D0-82F1-E296FF5E5A7C")
-    ET.SubElement(cleanup, "RegistryValue", Root="HKCU", Key="Software\\Operit\\Operit2\\Installer",
+        Guid="3100E576-49DE-53CA-BE0B-C1B2B680C037")
+    ET.SubElement(cleanup, "RegistryValue", Root="HKCU", Key="Software\\Anima-Bot\\Installer",
         Name="Directories", Type="integer", Value="1", KeyPath="yes")
     for relative in directories:
         directory_id = "INSTALLFOLDER" if relative == Path(".") else path_id("D", relative)
@@ -129,7 +129,7 @@ def executable_arch(path: Path) -> str:
 
 # Restores the pinned WiX tools and builds a validated, self-contained MSI.
 def build_windows_msi(release_dir: Path, destination: Path) -> Path:
-    arch = executable_arch(release_dir / "operit2.exe")
+    arch = executable_arch(release_dir / "animabot.exe")
     wix_arch, msbuild_platform = WINDOWS_ARCHITECTURES[arch]
     for name in REQUIRED_FILES:
         # PortableGit's ARM64 launcher starts a separate x64 MSYS process.
@@ -147,16 +147,16 @@ def build_windows_msi(release_dir: Path, destination: Path) -> Path:
     windows_version = msi_version(version)
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     dotnet = require_command("dotnet")
-    run([dotnet, "build", INSTALLER_DIR / "cleanup/Operit2DataCleanup.csproj", "-c", "Release",
+    run([dotnet, "build", INSTALLER_DIR / "cleanup/AnimaBotDataCleanup.csproj", "-c", "Release",
          "--nologo", "-p:RestoreLockedMode=true"], cwd=INSTALLER_DIR)
-    shutil.copy2(INSTALLER_DIR / "build/cleanup/bin/Release/net472/Operit2DataCleanup.exe", release_dir)
+    shutil.copy2(INSTALLER_DIR / "build/cleanup/bin/Release/net472/AnimaBotDataCleanup.exe", release_dir)
     shutil.copy2(INSTALLER_DIR / "README-Windows.txt", release_dir)
     payload = WORK_DIR / "Payload.wxs"
     write_payload(release_dir.resolve(), payload)
-    run([dotnet, "build", INSTALLER_DIR / "ui/OperitInstaller.csproj", "-c", "Release",
+    run([dotnet, "build", INSTALLER_DIR / "ui/AnimaBotInstaller.csproj", "-c", "Release",
          "--nologo", "-p:RestoreLockedMode=true", f"-p:Platform={msbuild_platform}",
          f"-p:PlatformTarget={msbuild_platform}"], cwd=INSTALLER_DIR)
-    run([dotnet, "build", INSTALLER_DIR / "actions/OperitCleanupActions.csproj", "-c", "Release",
+    run([dotnet, "build", INSTALLER_DIR / "actions/AnimaBotCleanupActions.csproj", "-c", "Release",
          "--nologo", "-p:RestoreLockedMode=true", f"-p:Platform={msbuild_platform}",
          f"-p:PlatformTarget={msbuild_platform}"], cwd=INSTALLER_DIR)
     run([dotnet, "tool", "restore"], cwd=INSTALLER_DIR)
@@ -167,8 +167,8 @@ def build_windows_msi(release_dir: Path, destination: Path) -> Path:
          "-arch", wix_arch,
          "-d", f"MsiVersion={windows_version}", "-d", f"ReleaseVersion={version}",
          "-d", f"AppIcon={FLUTTER_APP_DIR / 'windows/runner/resources/app_icon.ico'}",
-         "-d", f"EmbeddedUI={WORK_DIR / 'ui/bin' / msbuild_platform / 'Release/net472/OperitInstaller.CA.dll'}",
-         "-d", f"CleanupActions={WORK_DIR / 'actions/bin' / msbuild_platform / 'Release/net472/OperitCleanupActions.CA.dll'}",
+         "-d", f"EmbeddedUI={WORK_DIR / 'ui/bin' / msbuild_platform / 'Release/net472/AnimaBotInstaller.CA.dll'}",
+         "-d", f"CleanupActions={WORK_DIR / 'actions/bin' / msbuild_platform / 'Release/net472/AnimaBotCleanupActions.CA.dll'}",
          "-intermediatefolder", WORK_DIR / "obj",
          "-pdbtype", "none", "-out", destination], cwd=INSTALLER_DIR)
     print(f"Windows installer: {destination} (MSI version {windows_version})", flush=True)
@@ -187,7 +187,7 @@ def parse_args() -> argparse.Namespace:
 # Packages the selected release directory using the shared release asset naming.
 def main() -> int:
     args = parse_args()
-    arch = executable_arch(args.release_dir / "operit2.exe")
+    arch = executable_arch(args.release_dir / "animabot.exe")
     destination = args.installer_path or DIST_DIR / release_asset_name("app", "windows", arch, "msi")
     build_windows_msi(args.release_dir, destination)
     return 0

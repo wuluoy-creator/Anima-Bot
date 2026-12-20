@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.ai_chat_presentation",
+  "toolpkg_id": "com.animabot.ai_chat_presentation",
   "version": "0.3.1",
   "api_version": "2.0.0",
   "main": "dist/main.js",
@@ -15,7 +15,7 @@
   "enabled_by_default": false,
   "optional_requires": [
     {
-      "id": "com.operit.waifu",
+      "id": "com.animabot.waifu",
       "min_version": "1.1.4"
     }
   ],

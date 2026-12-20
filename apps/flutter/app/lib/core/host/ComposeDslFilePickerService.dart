@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mime/mime.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
 
 import 'ComposeDslFilePickerStorage.dart';
 import 'SelectedFileInput.dart';
@@ -25,7 +25,7 @@ class ComposeDslFilePickerService {
     final request = _ComposeDslFilePickerRequest.fromJson(requestJson);
     if (request.picker == _ComposeDslFilePickerMode.directory) {
       final sources = request.allowMultiple
-          ? await OperitFolderAccess.pickWorkspaceDirectories()
+          ? await AnimaBotFolderAccess.pickWorkspaceDirectories()
           : await _openSingleDirectory();
       final picked = <_PickedFile>[];
       for (final source in sources) {
@@ -125,7 +125,7 @@ class ComposeDslFilePickerService {
 
   /// Opens one directory and represents cancellation as an empty selection.
   static Future<List<FolderMountSource>> _openSingleDirectory() async {
-    final source = await OperitFolderAccess.pickWorkspaceDirectory();
+    final source = await AnimaBotFolderAccess.pickWorkspaceDirectory();
     return source == null ? const <FolderMountSource>[] : [source];
   }
 

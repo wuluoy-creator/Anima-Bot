@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/features/chat/components/workspace/terminal/WorkspacePtyProcess.dart';
-import 'package:operit2/ui/features/chat/components/workspace/terminal/WorkspaceTerminalSessions.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/features/chat/components/workspace/terminal/WorkspacePtyProcess.dart';
+import 'package:animabot/ui/features/chat/components/workspace/terminal/WorkspaceTerminalSessions.dart';
 
-class _TerminalLifecycleBridge extends OperitRuntimeBridge {
+class _TerminalLifecycleBridge extends AnimaBotRuntimeBridge {
   final events = StreamController<CoreEvent>();
   final calls = <String>[];
   var closed = false;

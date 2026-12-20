@@ -130,8 +130,8 @@ export function composeStreamFixture(context, { projectTree = true, inspectStora
       }
     }
     if (inspectStorage) {
-      projected.state = context.__operit_compose_bundle.stateStore;
-      projected.memo = context.__operit_compose_bundle.memoStore;
+      projected.state = context.__animabot_compose_bundle.stateStore;
+      projected.memo = context.__animabot_compose_bundle.memoStore;
     }
     events.push({ phase, response });
     onResponse(phase, projected);
@@ -140,7 +140,7 @@ export function composeStreamFixture(context, { projectTree = true, inspectStora
   }
   /** Supplies an actual call-owned sink while retaining fixture-specific host environment methods. */
   function sink() {
-    return { ...context.__operit_call_runtime_ref, sendComposeResponse: accept,
+    return { ...context.__animabot_call_runtime_ref, sendComposeResponse: accept,
       /** Models call-owned subscription cleanup independently of command completion. */
       onCleanup(cleanup) {
         const owner = { cleanup };
@@ -158,20 +158,20 @@ export function composeStreamFixture(context, { projectTree = true, inspectStora
   }
   /** Makes existing assertion callers consume the final stream response rather than a JS return snapshot. */
   function adapt() {
-    for (const name of ['__operit_render_compose_dsl', '__operit_dispatch_compose_dsl_action']) {
+    for (const name of ['__animabot_render_compose_dsl', '__animabot_dispatch_compose_dsl_action']) {
       const operation = context[name];
       assert.equal(typeof operation, 'function');
       /** Awaits only command completion and reads the captured final response for assertions. */
       function invoke(...args) {
         let final;
-        context.__operit_call_runtime_ref = { ...sink(),
+        context.__animabot_call_runtime_ref = { ...sink(),
           /** Retains command-local completion ownership for overlapping asynchronous fixture calls. */
           sendComposeResponse(phase, response) {
             const projected = accept(phase, response);
             if (phase === 'final') final = projected;
           },
         };
-        if (name === '__operit_dispatch_compose_dsl_action' && args[0].actionId.startsWith('@fixture:')) {
+        if (name === '__animabot_dispatch_compose_dsl_action' && args[0].actionId.startsWith('@fixture:')) {
           args[0] = { ...args[0], actionId: actionTarget(args[0].actionId) };
         }
         const result = operation(...args);
@@ -183,6 +183,6 @@ export function composeStreamFixture(context, { projectTree = true, inspectStora
       context.module.exports[name] = invoke;
     }
   }
-  context.__operit_call_runtime_ref = sink();
+  context.__animabot_call_runtime_ref = sink();
   return { accept, adapt, actionTarget, get nodes() { return projectNodes(); }, programs, instances, events, errors, get latest() { return latest; }, get root() { return nodes.get(rootId); } };
 }

@@ -4,7 +4,7 @@ use super::DeepseekProvider;
 use crate::chat::llmprovider::ProviderMediaTestSupport::{
     send_request, test_runtime_context, tool_image_request, TestImage,
 };
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
 
 fn provider(responses: bool, vision: bool) -> DeepseekProvider {
     DeepseekProvider::new(

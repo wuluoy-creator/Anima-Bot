@@ -6,10 +6,10 @@ use crate::GithubReleaseUtil::{
     UpdatePreparationPhase,
 };
 use crate::UpdateHttp::{requestOptional, UpdateHttpEvent};
-use operit_host_api::{
+use animabot_host_api::{
     FileSource, HostManager::HostManager, HttpDownloadControl, RuntimeStorageWriteSession,
 };
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::io::{self, BufReader, Read};
@@ -292,7 +292,7 @@ fn logPatchPhase(phase: &str, started: u128) {
         "ApplicationUpdate",
         &format!(
             "Patch stage: phase={phase}, elapsedMs={}",
-            operit_host_api::TimeUtils::currentTimeMillisU128().saturating_sub(started),
+            animabot_host_api::TimeUtils::currentTimeMillisU128().saturating_sub(started),
         ),
     );
 }
@@ -322,13 +322,13 @@ fn applyPatchWithProgress(
     control: &HttpDownloadControl,
     progress: &PreparationProgress,
 ) -> Result<(), String> {
-    let started = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let started = animabot_host_api::TimeUtils::currentTimeMillisU128();
     if hashSourceWithProgress(base, control, &|done, total| progress.report(UpdatePreparationPhase::VerifyingBase, done, total))?
         != (declaration.baseSha256.clone(), declaration.baseSize) {
         return Err("Incremental source SHA-256 mismatch".into());
     }
     logPatchPhase("verify-base", started);
-    let started = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let started = animabot_host_api::TimeUtils::currentTimeMillisU128();
     if hashSourceWithProgress(patch, control, &|done, total| progress.report(UpdatePreparationPhase::VerifyingPatch, done, total))?
         != (declaration.sha256.clone(), declaration.size) {
         return Err("Incremental source SHA-256 mismatch".into());
@@ -342,11 +342,11 @@ fn applyPatchWithProgress(
     let mut decoder = flate2::bufread::MultiGzDecoder::new(BufReader::with_capacity(BUFFER, source));
     let mut magic = [0; 9];
     decoder.read_exact(&mut magic).map_err(|e| e.to_string())?;
-    let residuals = &magic == b"O2PATCH2\0" && matches!(manifest.schema, 2 | 3);
-    let cabinets = &magic == b"O2PATCH3\0" && manifest.schema == 3;
+    let residuals = &magic == b"ABPATCH2\0" && matches!(manifest.schema, 2 | 3);
+    let cabinets = &magic == b"ABPATCH3\0" && manifest.schema == 3;
     let apk =
-        &magic == b"O2PATCH4\0" && manifest.schema == 4 && manifest.assetName.ends_with(".apk");
-    if !(apk || cabinets || residuals || (&magic == b"O2PATCH1\0" && manifest.schema == 1))
+        &magic == b"ABPATCH4\0" && manifest.schema == 4 && manifest.assetName.ends_with(".apk");
+    if !(apk || cabinets || residuals || (&magic == b"ABPATCH1\0" && manifest.schema == 1))
         || integer(&mut decoder)? != declaration.baseSize
         || integer(&mut decoder)? != manifest.size
     {
@@ -399,7 +399,7 @@ fn applyContainerPatch(
     apk: bool,
     progress: &PreparationProgress,
 ) -> Result<(), String> {
-    use operit_host_api::ApplicationUpdateTransform::*;
+    use animabot_host_api::ApplicationUpdateTransform::*;
     let mut length = [0; 4];
     decoder.read_exact(&mut length).map_err(|e| e.to_string())?;
     let length = u32::from_le_bytes(length) as usize;
@@ -450,13 +450,13 @@ fn applyContainerPatch(
     } else {
         ExpandMsiCabinets { recipe }
     };
-    let started = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let started = animabot_host_api::TimeUtils::currentTimeMillisU128();
     progress.report(UpdatePreparationPhase::ExpandingBase, 0, 0);
     host.transformApplicationUpdate(base, &old, expand, control,
         &|done, total| progress.report(UpdatePreparationPhase::ExpandingBase, done, total))
         .map_err(|e| e.to_string())?;
     logPatchPhase("expand-base", started);
-    let started = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let started = animabot_host_api::TimeUtils::currentTimeMillisU128();
     if hashSourceWithProgress(&old, control,
         &|done, total| progress.report(UpdatePreparationPhase::VerifyingExpandedBase, done, total))? != (oldHash, oldSize) {
         return Err("Expanded base package SHA-256 mismatch".into());
@@ -488,7 +488,7 @@ fn applyContainerPatch(
     } else {
         RestoreMsiCabinets
     };
-    let started = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let started = animabot_host_api::TimeUtils::currentTimeMillisU128();
     progress.report(UpdatePreparationPhase::RestoringPackage, 0, 0);
     host.transformApplicationUpdate(&expanded, &restored, restore, control,
         &|done, total| progress.report(UpdatePreparationPhase::RestoringPackage, done, total))
@@ -497,7 +497,7 @@ fn applyContainerPatch(
     storage
         .delete(&expandedPath, false)
         .map_err(|e| e.to_string())?;
-    let started = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let started = animabot_host_api::TimeUtils::currentTimeMillisU128();
     copyPackageWithProgress(
         &restored,
         destination,
@@ -895,12 +895,12 @@ async fn automaticBase(
         Some(host) => host
             .applicationUpdateBase().await
             .map_err(|error| error.to_string())?,
-        None => operit_host_api::ApplicationUpdateBase::RetainedPackage,
+        None => animabot_host_api::ApplicationUpdateBase::RetainedPackage,
     };
     match source {
-        operit_host_api::ApplicationUpdateBase::InstalledPackage(source) => Ok(Some(source)),
-        operit_host_api::ApplicationUpdateBase::Unavailable => Ok(None),
-        operit_host_api::ApplicationUpdateBase::RetainedPackage => {
+        animabot_host_api::ApplicationUpdateBase::InstalledPackage(source) => Ok(Some(source)),
+        animabot_host_api::ApplicationUpdateBase::Unavailable => Ok(None),
+        animabot_host_api::ApplicationUpdateBase::RetainedPackage => {
             let cache = format!("{}/{currentAsset}", cacheDirectory(release)?);
             if context
                 .runtimeStorageHost

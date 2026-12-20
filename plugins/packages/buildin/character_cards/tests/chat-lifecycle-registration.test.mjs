@@ -21,21 +21,21 @@ function embedded(file, name) {
 /** Creates only an authenticated registration realm; no business provider, chat store or native runtime is implemented. */
 function registry(owner) {
   const context = vm.createContext({
-    __operitCurrentCallId: "lifecycle-register:" + owner,
+    __animabotCurrentCallId: "lifecycle-register:" + owner,
     /** Supplies the actual registration bootstrap with package identity and API version metadata. */
-    __operitGetCallState(callId) {
+    __animabotGetCallState(callId) {
       assert.equal(callId, "lifecycle-register:" + owner);
-      return { params: { toolPkgId: owner, __operit_toolpkg_api_version: "2.0.0" } };
+      return { params: { toolPkgId: owner, __animabot_toolpkg_api_version: "2.0.0" } };
     },
   });
-  vm.runInContext("globalThis.__operitExpose = function(name, value) {globalThis[name] = value;};", context);
+  vm.runInContext("globalThis.__animabotExpose = function(name, value) {globalThis[name] = value;};", context);
   vm.runInContext(embedded("ToolPkgApiRuntimeScript.rs", "buildToolPkgApiRuntimeScript"), context);
-  vm.runInContext(embedded("ToolPkgRegistrationBridge.rs", "buildToolPkgRegistrationBridgeScript").replace("__OPERIT_TOOLPKG_REGISTRATION_ONLY__", "true"), context);
+  vm.runInContext(embedded("ToolPkgRegistrationBridge.rs", "buildToolPkgRegistrationBridgeScript").replace("__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__", "true"), context);
   return {
     /** Evaluates only explicitly supplied SDK registration input in its actual JavaScript realm. */
     evaluate(script) { return vm.runInContext(script, context); },
     /** Reads the actual serialized lifecycle capture produced by the SDK, never a fabricated registration result. */
-    hooks() { return JSON.parse(vm.runInContext("JSON.stringify(__operitToolPkgRegistrationCapture.chatLifecycleHooks.map(JSON.parse))", context)); },
+    hooks() { return JSON.parse(vm.runInContext("JSON.stringify(__animabotToolPkgRegistrationCapture.chatLifecycleHooks.map(JSON.parse))", context)); },
   };
 }
 
@@ -60,7 +60,7 @@ function rustFunction(text, name) {
 test("real lifecycle registration captures exported handlers for two arbitrary package owners", () => {
   for (const owner of ["com.example.alpha", "org.example.beta"]) {
     const actual = registry(owner);
-    actual.evaluate("function beforeCreate(event) { return {extension:{opaque:event.eventPayload.chat.id}}; }; globalThis.__operitGetActiveModuleExports=function(){return {beforeCreate:beforeCreate};}; ToolPkg.registerChatLifecycleHook({id:'creation',function:beforeCreate});");
+    actual.evaluate("function beforeCreate(event) { return {extension:{opaque:event.eventPayload.chat.id}}; }; globalThis.__animabotGetActiveModuleExports=function(){return {beforeCreate:beforeCreate};}; ToolPkg.registerChatLifecycleHook({id:'creation',function:beforeCreate});");
     assert.deepEqual(actual.hooks(), [{ id: "creation", function: "beforeCreate" }]);
   }
 });
@@ -68,9 +68,9 @@ test("real lifecycle registration captures exported handlers for two arbitrary p
 /** Preserves the existing durable module-handler serialization and exercises its real generated require wrapper. */
 test("real lifecycle registration serializes module-backed exports and missing exports explicitly fail", () => {
   const actual = registry("org.example.module");
-  actual.evaluate("function moduleHook(event){}; moduleHook.__operit_toolpkg_module_path='hooks/creation.js'; moduleHook.__operit_toolpkg_export_name='initialize'; globalThis.__operitGetActiveModuleExports=function(){return {__operit_toolpkg_module_path:'main.js'};}; ToolPkg.registerChatLifecycleHook({id:'creation',function:moduleHook});");
+  actual.evaluate("function moduleHook(event){}; moduleHook.__animabot_toolpkg_module_path='hooks/creation.js'; moduleHook.__animabot_toolpkg_export_name='initialize'; globalThis.__animabotGetActiveModuleExports=function(){return {__animabot_toolpkg_module_path:'main.js'};}; ToolPkg.registerChatLifecycleHook({id:'creation',function:moduleHook});");
   const hooks = actual.hooks(); assert.equal(hooks.length, 1); assert.equal(hooks[0].id, "creation");
-  assert.match(hooks[0].function, /^__operit_module_ref_hook_creation_[0-9]+$/);
+  assert.match(hooks[0].function, /^__animabot_module_ref_hook_creation_[0-9]+$/);
   assert.equal(typeof hooks[0].function_source, "string");
   let received;
   const handler = vm.runInNewContext(readSdkScript("ModuleExports.js") + "\n(" + hooks[0].function_source + ")", {
@@ -117,7 +117,7 @@ test("real lifecycle registration rejects undeclared functions blank ids and mis
 /** Rejects owner duplication through the sole namespaced registration entry point. */
 test("real lifecycle registration rejects the second same-owner handler", () => {
     const actual = registry("org.example.single");
-    actual.evaluate("function beforeCreate() {return {extension:null};}; globalThis.__operitGetActiveModuleExports=function(){return {beforeCreate:beforeCreate};}; ToolPkg.registerChatLifecycleHook({id:'first',function:beforeCreate});");
+    actual.evaluate("function beforeCreate() {return {extension:null};}; globalThis.__animabotGetActiveModuleExports=function(){return {beforeCreate:beforeCreate};}; ToolPkg.registerChatLifecycleHook({id:'first',function:beforeCreate});");
     assert.throws(
       /** A second valid exported handler with another id is still a duplicate owner and must not be captured. */
       () => actual.evaluate("ToolPkg.registerChatLifecycleHook({id:'second',function:beforeCreate});"),
@@ -148,7 +148,7 @@ test("lifecycle bridge awaits a real ready catalog snapshot and app installs the
   assert.match(register, /\*current = Some\(runtime\)/);
   assert.doesNotMatch(register, /get_or_init|\.set\(/);
   assert.match(bridge, /pub fn packageManager\(&self\) -> &RuntimePackageManager/);
-  const app = source("core/crates/runtime/application/src/core/application/OperitApplication.rs");
+  const app = source("core/crates/runtime/application/src/core/application/AnimaBotApplication.rs");
   assert.equal(app.split("ToolPkgChatLifecycleHookBridge::register(self.toolPkgBridgeRuntime.clone())?").length, 2);
   assert.match(source("core/crates/runtime/application/src/plugins/toolpkg/mod.rs"), /pub mod ToolPkgChatLifecycleHookBridge;/);
 });

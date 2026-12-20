@@ -68,7 +68,7 @@ class _ChatAvatarImageState extends State<ChatAvatarImage> {
     final path = widget.avatarUri?.trim();
     if (path == null || path.isEmpty) {
       return SizedBox.expand(
-        child: Image.asset('assets/images/operit_avatar.png', fit: widget.fit),
+        child: Image.asset('assets/images/animabot_avatar.png', fit: widget.fit),
       );
     }
     final uri = Uri.parse(path);

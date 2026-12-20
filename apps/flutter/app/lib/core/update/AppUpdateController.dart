@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../l10n/AppLocalization.dart';
-import '../application/OperitBuildIdentity.dart';
+import '../application/AnimaBotBuildIdentity.dart';
 import '../logging/ClientLogger.dart';
 import 'AppUpdateModels.dart';
 import 'AppUpdateBasePicker.dart';
@@ -25,7 +25,7 @@ class AppUpdateController extends ChangeNotifier {
 
   static final instance = AppUpdateController(
     backend: CoreAppUpdateBackend(),
-    enabled: !operitDebugVariant,
+    enabled: !animabotDebugVariant,
   );
   final bool enabled;
   final AppUpdateBackend _backend;

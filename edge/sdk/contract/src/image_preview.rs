@@ -1,5 +1,5 @@
 //! Bounded, decoder-free image previews for constrained Link clients.
-use operit_link::CoreValue;
+use animabot_link::CoreValue;
 use std::collections::BTreeMap;
 
 pub const PREVIEW_WIDTH: usize = 128;

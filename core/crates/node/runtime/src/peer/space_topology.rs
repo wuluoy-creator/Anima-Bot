@@ -3,8 +3,8 @@
 
 use std::collections::BTreeSet;
 
-use operit_store::CoreSpaceStore::CoreSpaceStore;
-use operit_store::NetworkControlStore::NetworkControlStore;
+use animabot_store::CoreSpaceStore::CoreSpaceStore;
+use animabot_store::NetworkControlStore::NetworkControlStore;
 
 /// Keeps one published direct link valid for this long while the peer stays connected.
 pub const SPACE_TOPOLOGY_LINK_TTL_MS: i64 = 600_000;

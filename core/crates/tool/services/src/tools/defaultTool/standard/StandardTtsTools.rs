@@ -36,14 +36,14 @@ impl SharedToolExecutor for TtsToolExecutor {
     ) -> Result<PreparedToolInvocation<'a>, String> {
         match self.operation {
             TtsToolOperation::Synthesize => {
-                let args: RequestArguments<operit_plugin_sdk::js_sdk::tts::TtsSynthesizeRequest> = decodeArguments(request)?;
+                let args: RequestArguments<animabot_plugin_sdk::js_sdk::tts::TtsSynthesizeRequest> = decodeArguments(request)?;
                 if args.request.text.trim().is_empty() { return Err("TTS text is empty".into()); }
                 Ok(prepareInvocation(request, checkAccess, ToolEffect::READ, async move {
                     Ok(ToolResultData::TtsSynthesizeResultData(context.host().runtimeSupport().synthesizeSpeech(args.request).await?))
                 }))
             }
             TtsToolOperation::Speak => {
-                let args: RequestArguments<operit_plugin_sdk::js_sdk::tts::TtsSpeakRequest> = decodeArguments(request)?;
+                let args: RequestArguments<animabot_plugin_sdk::js_sdk::tts::TtsSpeakRequest> = decodeArguments(request)?;
                 if args.request.text.trim().is_empty() {
                     return Err("TTS text is empty".into());
                 }
@@ -122,7 +122,7 @@ pub(crate) struct SttToolExecutor;
 impl SharedToolExecutor for SttToolExecutor {
     fn prepare<'a>(&'a self, request: &'a ToolCall, context: &'a ToolInvocationContext, checkAccess: bool)
         -> Result<PreparedToolInvocation<'a>, String> {
-        let args: RequestArguments<operit_plugin_sdk::js_sdk::stt::SttTranscribeRequest> = decodeArguments(request)?;
+        let args: RequestArguments<animabot_plugin_sdk::js_sdk::stt::SttTranscribeRequest> = decodeArguments(request)?;
         if args.request.audio.is_empty() { return Err("STT audio is empty".into()); }
         Ok(prepareInvocation(request, checkAccess, ToolEffect::READ, async move {
             Ok(ToolResultData::SttTranscribeResultData(context.host().runtimeSupport().transcribeSpeech(args.request).await?))

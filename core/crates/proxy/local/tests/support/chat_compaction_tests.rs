@@ -1,12 +1,12 @@
 use super::*;
-use operit_host_api::{HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTurnFuture};
-use operit_model::ChatEntity::ChatEntity;
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
-use operit_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
-use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_host_api::{HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTurnFuture};
+use animabot_model::ChatEntity::ChatEntity;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
+use animabot_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
+use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 /// Pauses the real configuration boundary while all unrelated Host work remains available.
 struct CompactionScheduler {
@@ -69,9 +69,9 @@ async fn compaction_keeps_chat_and_model_reads_available() {
         hosts.hostSecretStore = Some(Arc::new(TestSecretStore::default()));
         hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
         hosts.hostRuntimeTaskSchedulerHost = Some(scheduler.clone());
-        let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(hosts));
+        let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(hosts));
         let holder = proxy.chatRuntimeHolder();
-        let space = operit_node_runtime::SpaceRuntime::SpaceRuntime::new(holder.clone());
+        let space = animabot_node_runtime::SpaceRuntime::SpaceRuntime::new(holder.clone());
         let models = ModelConfigManager::withStorage(storage.clone());
         let mut provider = ProviderProfile::new(
             "compact-provider".into(), "Compact test".into(), ApiProviderType::OPENAI_GENERIC, "https://summary.invalid/v1/chat/completions".into(),
@@ -89,12 +89,12 @@ async fn compaction_keeps_chat_and_model_reads_available() {
         for (throughSpace, abandon) in [(false, false), (false, true), (true, false), (true, true)] {
             let chatId = format!("compact-{throughSpace}-{abandon}");
             database.chatDao().insertChat(ChatEntity::new(chatId.clone(), chatId.clone(), 1)).unwrap();
-            holder.lock().await.getCore(operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot::MAIN)
+            holder.lock().await.getCore(animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot::MAIN)
                 .chatHistoryDelegate.addMessageToChat(
                     ChatMessage::new_with_markdown("user".into(), "Summarize this".into()),
                     Some(chatId.clone()),
                 );
-            let target = if throughSpace { operit_link::CORE_INTERNAL_TARGET } else {
+            let target = if throughSpace { animabot_link::CORE_INTERNAL_TARGET } else {
                 LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain").unwrap()
             };
             let args = toCoreValue(json!({"chatId": chatId})).unwrap();

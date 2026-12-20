@@ -67,7 +67,7 @@ function fixture(options = {}) {
   };
   Tools.Storage = { objects: storage };
   Tools.Files = { async readBinary() { return { contentBase64: "aW1hZ2U=", size: 5 }; } };
-  const service = load("service", { ...time, Tools, PluginConfig: { async use() { return config; }, async flush() { flushes++;if(!options.trackTopLevel||dirty){snapshots.push(plain(config));dirty=false;} } }, ToolPkg: { getLocalDataDir: () => "/plugin", ipc: { on() {} }, async callDependency(packageName, method, payload) { assert.equal(packageName, "com.operit.waifu"); if (options.waifuError) throw Error(options.waifuError); await initialized; return waifu.call(method, payload, "com.operit.qqbot_bundle"); } } });
+  const service = load("service", { ...time, Tools, PluginConfig: { async use() { return config; }, async flush() { flushes++;if(!options.trackTopLevel||dirty){snapshots.push(plain(config));dirty=false;} } }, ToolPkg: { getLocalDataDir: () => "/plugin", ipc: { on() {} }, async callDependency(packageName, method, payload) { assert.equal(packageName, "com.animabot.waifu"); if (options.waifuError) throw Error(options.waifuError); await initialized; return waifu.call(method, payload, "com.animabot.qqbot_bundle"); } } });
   /** Advances only the Host callbacks needed for a submitted administrative command. */
   async function complete(promise) {
     let completed = false, result, failure;
@@ -122,7 +122,7 @@ test("automatic replies use independent durable chats and authoritative waifu sn
   await f.time.advance(1500);
   assert.equal(f.created.length, 2);
   assert.equal(f.created[0].setAsCurrentChat, false);
-  assert.deepEqual(plain(f.created[0].input), { "com.operit.character_cards": { version: 1, selection: "card:chosen" } });
+  assert.deepEqual(plain(f.created[0].input), { "com.animabot.character_cards": { version: 1, selection: "card:chosen" } });
   assert.deepEqual(f.submitted.map(request => request.chatId).sort(), ["chat-1", "chat-2"]);
   assert.equal(f.submitted[0].kind, "submit"); assert.equal(f.submitted[0].turn.kind, "execute");
   const replies = f.http.filter(request => request.url.endsWith("/messages"));
@@ -138,7 +138,7 @@ test("automatic replies use independent durable chats and authoritative waifu sn
 });
 
 test("the console can start QQ with native replies while optional Waifu is absent", async () => {
-  const f = fixture({ waifuError: "ToolPkg container not found: com.operit.waifu", finalReply: "[[reply_to:internal-123]]您好" });
+  const f = fixture({ waifuError: "ToolPkg container not found: com.animabot.waifu", finalReply: "[[reply_to:internal-123]]您好" });
   await f.complete(f.service.channel({ action: "manage", command: "start", autoReply: true }));
   f.socket.frame(c2c("native-id"));
   await f.time.advance(1500);
@@ -296,8 +296,8 @@ test("reply role choices use public character APIs and expose only display names
     { selection: "card:alice", name: "爱丽丝" }, { selection: "group:friends", name: "朋友们（角色组）" },
   ] });
   assert.deepEqual(calls, [
-    { packageName: "com.operit.character_cards", method: "character.list", input: {} },
-    { packageName: "com.operit.character_cards", method: "group.list", input: {} },
+    { packageName: "com.animabot.character_cards", method: "character.list", input: {} },
+    { packageName: "com.animabot.character_cards", method: "group.list", input: {} },
   ]);
 });
 

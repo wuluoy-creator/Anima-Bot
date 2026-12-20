@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use operit_store::PreferencesDataStore::{
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, Preferences, PreferencesDataStoreError,
 };
 use serde_json::Value;
@@ -686,7 +686,7 @@ pub(crate) fn migrateLegacyThemePreferences(
             match decodeLegacyThemePreference(field, value) {
                 Ok(value) => preferences.set(&key, value),
                 Err(error) if skipUnsupported => {
-                    operit_util::AppLogger::AppLogger::w("Operit1SnapshotImport", &format!("Skipping appearance preference {}: {error}", field.preference_key));
+                    animabot_util::AppLogger::AppLogger::w("LegacyV1SnapshotImport", &format!("Skipping appearance preference {}: {error}", field.preference_key));
                     preferences.remove(&key);
                 }
                 Err(error) => return Err(error),
@@ -714,7 +714,7 @@ pub(crate) fn readLegacyCharacterThemeSnapshot(
     preferences: &Preferences,
     prefix: &str,
 ) -> Result<(BTreeMap<String, Value>, Vec<(String, Value)>), PreferencesDataStoreError> {
-    let mut scoped = operit_store::PreferencesDataStore::emptyPreferences();
+    let mut scoped = animabot_store::PreferencesDataStore::emptyPreferences();
     let mut source_entries = Vec::new();
     for (key, value) in preferences.iterEntries() {
         if let Some(field) = key.strip_prefix(prefix) {
@@ -929,7 +929,7 @@ fn validateField(field: &SnapshotField, value: &Value) -> Result<(), Preferences
         FieldKind::OptionalString => value.is_null() || value.is_string(),
         FieldKind::OptionalPalette => value.is_null() || value.as_str().is_some_and(|text| {
             serde_json::from_str::<Value>(text).is_ok_and(|palette|
-                operit_plugin_theme::validate_palette(&palette).is_ok())
+                animabot_plugin_theme::validate_palette(&palette).is_ok())
         }),
         FieldKind::Enum(allowed) => value
             .as_str()

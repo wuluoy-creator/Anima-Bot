@@ -126,7 +126,7 @@ export async function uploadMedia(
   }
   const input = await readSource(api, source);
   const key = CryptoJS.binary.randomHex(16);
-  const fileKey = `operit-${CryptoJS.binary.randomHex(16)}`;
+  const fileKey = `animabot-${CryptoJS.binary.randomHex(16)}`;
   const mediaType = { image: 1, video: 2, file: 3, voice: 4 }[kind];
   const encrypted = CryptoJS.binary.encryptAesEcb(input.base64, key);
   const upload = await api.post("getuploadurl", {

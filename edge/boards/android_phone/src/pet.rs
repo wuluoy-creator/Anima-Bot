@@ -1,4 +1,4 @@
-use operit_edge_sdk::{
+use animabot_edge_sdk::{
     contract::EDGE_WATCH_PET_OBJECT_ID,
     host::RuntimeStorageHost,
     link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreCallResponse, CoreLinkError, CoreValue},

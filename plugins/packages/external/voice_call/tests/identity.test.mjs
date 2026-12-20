@@ -37,7 +37,7 @@ function callScreen(resolveIdentity, { floatingWindows, chat, stt, tts, timers, 
         ...floatingWindows,
       } },
       async callDependency(packageId, method, payload) {
-        assert.equal(packageId, "com.operit.character_cards");
+        assert.equal(packageId, "com.animabot.character_cards");
         if (method === "avatar.default") return "data:image/png;base64,character-default-avatar";
         if (method === "chat.groupTurn") return groupTurn ? groupTurn(plain(payload)) : { status: "not_group", replies: [], error: null };
         assert.equal(method, "chat.presentation");
@@ -309,7 +309,7 @@ test("one route serves the package launcher and plus menu without presentation s
   screen.states.set("presentation", null);
   screen.states.set("chatId", "source-group-chat");
   await nodes(screen.renderMenu()).find(node => node.type === "Button").props.onClick();
-  assert.deepEqual(opened, [{ id: "voice-call", route: "toolpkg:com.operit.voice_call:ui:control",
+  assert.deepEqual(opened, [{ id: "voice-call", route: "toolpkg:com.animabot.voice_call:ui:control",
     applicationOnly: false, state: { callSurface: true, cameraControls: true, sourceChatId: "source-group-chat" },
     options: { width: 340, height: 460, draggable: true } }]);
   screen.states.set("callSurface", true);
@@ -320,7 +320,7 @@ test("plus menu reuses the working window instead of creating another session", 
   const actions = [];
   const screen = callScreen(() => null, { floatingWindows: {
     async capabilities() { return { supported: true, permissionGranted: true }; },
-    async list() { return [{ id: "voice-call", route: "toolpkg:com.operit.voice_call:ui:control" }]; },
+    async list() { return [{ id: "voice-call", route: "toolpkg:com.animabot.voice_call:ui:control" }]; },
     async show(id) { actions.push(id); },
     async open() { assert.fail("existing call must be reused"); },
   } });

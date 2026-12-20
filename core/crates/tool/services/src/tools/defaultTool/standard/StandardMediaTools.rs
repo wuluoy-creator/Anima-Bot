@@ -2,10 +2,10 @@
 
 use std::path::Path;
 
-use operit_host_api::HostManager::HostManager;
-use operit_plugin_sdk::js_sdk::results::MediaRegistrationResultData;
-use operit_util::MediaLinkBuilder::MediaLinkBuilder;
-use operit_util::MediaRegistration::{register_media_base64, register_media_bytes, RegisteredMedia};
+use animabot_host_api::HostManager::HostManager;
+use animabot_plugin_sdk::js_sdk::results::MediaRegistrationResultData;
+use animabot_util::MediaLinkBuilder::MediaLinkBuilder;
+use animabot_util::MediaRegistration::{register_media_base64, register_media_bytes, RegisteredMedia};
 use serde::Deserialize;
 
 use super::ToolArguments::decodeArguments;
@@ -160,7 +160,7 @@ fn registration_result(
 }
 
 fn read_vfs_bytes(host: &HostManager, path: &str) -> Result<Vec<u8>, String> {
-    if operit_vfs::VfsPath::splitNodePath(path).is_some() {
+    if animabot_vfs::VfsPath::splitNodePath(path).is_some() {
         return Err(
             "media_register_from_path does not support cross-device paths; copy the file to this device first".to_string(),
         );
@@ -171,8 +171,8 @@ fn read_vfs_bytes(host: &HostManager, path: &str) -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_util::ImagePoolManager::ImagePoolManager;
-    use operit_util::MediaPoolManager::MediaPoolManager;
+    use animabot_util::ImagePoolManager::ImagePoolManager;
+    use animabot_util::MediaPoolManager::MediaPoolManager;
 
     #[test]
     /// Verifies the public media tool registers decoded pixels and returns a media link.

@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 import type { ComposeMaterial3GeneratedUiFactoryRegistry } from "./compose-dsl.material3.generated";
 import type { ToolPkg } from "./toolpkg";

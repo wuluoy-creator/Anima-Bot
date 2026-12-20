@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:convert';
@@ -43,7 +43,7 @@ class WorkspaceUserscriptRuntime {
     WebViewController controller,
   ) async {
     final result = await controller.runJavaScriptReturningResult(r'''
-JSON.stringify((window.__operitUserscriptMenuCommands || []).map(function(item, index) {
+JSON.stringify((window.__animabotUserscriptMenuCommands || []).map(function(item, index) {
   return {
     index: index,
     scriptName: String(item.scriptName || ''),
@@ -64,7 +64,7 @@ JSON.stringify((window.__operitUserscriptMenuCommands || []).map(function(item, 
   Future<void> runMenuCommand(WebViewController controller, int index) async {
     await controller.runJavaScript('''
 (function() {
-  const commands = window.__operitUserscriptMenuCommands || [];
+  const commands = window.__animabotUserscriptMenuCommands || [];
   const command = commands[$index];
   if (command && typeof command.command === 'function') {
     command.command();
@@ -102,17 +102,17 @@ JSON.stringify((window.__operitUserscriptMenuCommands || []).map(function(item, 
   const scriptId = $id;
   const pageUrl = $encodedPageUrl;
   const connectRules = $encodedConnects;
-  const valuesRoot = window.__operitUserscriptValues || (window.__operitUserscriptValues = {});
+  const valuesRoot = window.__animabotUserscriptValues || (window.__animabotUserscriptValues = {});
   const values = valuesRoot[scriptId] || (valuesRoot[scriptId] = $encodedValues);
   const resourceTexts = $encodedResourceTexts;
   const resourceUrls = $encodedResourceUrls;
   const scriptMetadata = $encodedMetadata;
-  const menuCommands = window.__operitUserscriptMenuCommands || (window.__operitUserscriptMenuCommands = []);
-  const tabStoreRoot = window.__operitUserscriptTabs || (window.__operitUserscriptTabs = {});
+  const menuCommands = window.__animabotUserscriptMenuCommands || (window.__animabotUserscriptMenuCommands = []);
+  const tabStoreRoot = window.__animabotUserscriptTabs || (window.__animabotUserscriptTabs = {});
   const tabStore = tabStoreRoot[scriptId] || (tabStoreRoot[scriptId] = {});
   function persistValue(action, key, value) {
-    if (!window.OperitUserscriptStorage || !window.OperitUserscriptStorage.postMessage) return;
-    window.OperitUserscriptStorage.postMessage(JSON.stringify({
+    if (!window.AnimaBotUserscriptStorage || !window.AnimaBotUserscriptStorage.postMessage) return;
+    window.AnimaBotUserscriptStorage.postMessage(JSON.stringify({
       action: action,
       id: scriptId,
       key: String(key),
@@ -120,8 +120,8 @@ JSON.stringify((window.__operitUserscriptMenuCommands || []).map(function(item, 
     }));
   }
   function reportRuntime(status, message) {
-    if (!window.OperitUserscriptRuntime || !window.OperitUserscriptRuntime.postMessage) return;
-    window.OperitUserscriptRuntime.postMessage(JSON.stringify({
+    if (!window.AnimaBotUserscriptRuntime || !window.AnimaBotUserscriptRuntime.postMessage) return;
+    window.AnimaBotUserscriptRuntime.postMessage(JSON.stringify({
       id: scriptId,
       name: scriptName,
       url: pageUrl,
@@ -201,7 +201,7 @@ JSON.stringify((window.__operitUserscriptMenuCommands || []).map(function(item, 
   };
   window.GM_info = {
     script: scriptMetadata,
-    scriptHandler: 'Operit',
+    scriptHandler: 'Anima-Bot',
     version: 'workspace-browser'
   };
   window.GM_log = function() {
@@ -251,8 +251,8 @@ JSON.stringify((window.__operitUserscriptMenuCommands || []).map(function(item, 
     }
   };
   window.GM_openInTab = function(url) {
-    if (window.OperitBrowserPopup && window.OperitBrowserPopup.postMessage) {
-      window.OperitBrowserPopup.postMessage(JSON.stringify({
+    if (window.AnimaBotBrowserPopup && window.AnimaBotBrowserPopup.postMessage) {
+      window.AnimaBotBrowserPopup.postMessage(JSON.stringify({
         action: 'open',
         url: String(url)
       }));
@@ -260,7 +260,7 @@ JSON.stringify((window.__operitUserscriptMenuCommands || []).map(function(item, 
   };
   window.GM_notification = function(details) {
     const text = typeof details === 'string' ? details : (details && (details.text || details.title)) || '';
-    if (text) console.log('[Operit userscript notification] ' + text);
+    if (text) console.log('[Anima-Bot userscript notification] ' + text);
   };
   window.GM_registerMenuCommand = function(caption, command) {
     menuCommands.push({ scriptName: scriptName, caption: String(caption), command: command });
@@ -301,7 +301,7 @@ $source
     reportRuntime('ran', $ranMessage);
   } catch (error) {
     reportRuntime('error', String(error));
-    console.error('[Operit userscript] ' + scriptName + ': ' + error);
+    console.error('[Anima-Bot userscript] ' + scriptName + ': ' + error);
   }
 })();
 ''';

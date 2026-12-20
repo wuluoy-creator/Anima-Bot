@@ -1,4 +1,4 @@
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 
 pub fn parse_bool_arg(value: Option<&String>, usage: &str) -> Result<bool, String> {
     match value.ok_or_else(|| usage.to_string())?.as_str() {
@@ -56,7 +56,7 @@ pub fn command_file_path(context: &HostManager, path: &str) -> Result<String, St
         .clone()
         .ok_or("Command file access requires runtime storage")?;
     let directory =
-        operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext()
+        animabot_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext()
             .map(|turn| turn.fileDirectory(storage))
             .transpose()?
             .flatten();

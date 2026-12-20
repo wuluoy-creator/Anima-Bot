@@ -6,8 +6,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 final fixture =
     jsonDecode(File('test/fixtures/native_memory_menu.json').readAsStringSync())
@@ -261,7 +261,7 @@ Future<Uint8List> dialogPixels(
   final status = fixture['status'] as Map<String, dynamic>;
   final props = status['props'] as Map<String, dynamic>;
   final host = ComposeDslWebViewHostContext(
-    packageName: 'com.operit.character_cards',
+    packageName: 'com.animabot.character_cards',
     routeInstanceId: 'status-parity',
     executionContextKey: 'status-parity',
     dispatchAction: (id, [payload]) async => null,
@@ -364,7 +364,7 @@ void main() {
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();
           final host = ComposeDslWebViewHostContext(
-            packageName: 'com.operit.character_cards',
+            packageName: 'com.animabot.character_cards',
             routeInstanceId: 'memory-parity',
             executionContextKey: 'memory-parity',
             dispatchAction: (id, [payload]) async => null,

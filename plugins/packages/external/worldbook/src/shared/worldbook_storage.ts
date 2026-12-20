@@ -1,5 +1,5 @@
 import { currentWorldBookI18n } from "../i18n/index.js";
-const LEGACY_WORLD_BOOK_DIR = "/sdcard/Download/Operit/worldbook";
+const LEGACY_WORLD_BOOK_DIR = "/sdcard/Download/Anima-Bot/worldbook";
 const LEGACY_WORLD_BOOK_FILE = `${LEGACY_WORLD_BOOK_DIR}/entries.json`;
 
 async function deleteLegacyWorldBookStorage(): Promise<void> {

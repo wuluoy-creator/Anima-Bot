@@ -1,6 +1,6 @@
 //! Compatibility checks against Serde's existing standard Link representation.
 #![allow(non_snake_case)]
-use operit_link::*;
+use animabot_link::*;
 
 #[test]
 fn all_request_lifecycles_preserve_named_and_positional_wire_values() {

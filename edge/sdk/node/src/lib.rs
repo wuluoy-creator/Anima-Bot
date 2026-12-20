@@ -3,17 +3,17 @@
 pub mod PeerRouter;
 pub mod peer;
 
-use operit_node_runtime::NodeServices::NodeServices;
+use animabot_node_runtime::NodeServices::NodeServices;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-pub use operit_edge_contract::{
+pub use animabot_edge_contract::{
     EDGE_DEVICE_IO_OBJECT_ID, EDGE_DEVICE_IO_STATE_PROPERTY, EDGE_ROBOT_FACE_OBJECT_ID,
     EDGE_ROBOT_FACE_STATE_PROPERTY, EDGE_SCREEN_OBJECT_ID, EDGE_SCREEN_STATE_PROPERTY,
 };
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::RobotFaceExpressionRequest;
-use operit_link::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::RobotFaceExpressionRequest;
+use animabot_link::{
     toCoreValue, CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream,
     CoreLinkError, CoreLinkSharedClient, CoreValue, CoreWatchRequest,
 };
@@ -21,7 +21,7 @@ use serde::Deserialize;
 
 pub mod service;
 
-pub use operit_edge_contract::{EdgeScreenInputRequest, EdgeScreenInputState, EdgeScreenSnapshot};
+pub use animabot_edge_contract::{EdgeScreenInputRequest, EdgeScreenInputState, EdgeScreenSnapshot};
 
 pub use service::{
     createDeviceIoService, createRobotFaceService, DeviceIoService, DeviceIoStateStream,
@@ -55,11 +55,11 @@ pub type EdgeWatchHandler = dyn Fn(
     + Sync;
 /// Native input stream supplied by the device application (ReverseStream / Push).
 pub type EdgePushHandler = dyn Fn(
-        operit_link::CorePushRequest,
+        animabot_link::CorePushRequest,
     ) -> std::pin::Pin<
         Box<
             dyn std::future::Future<
-                Output = Result<Box<dyn operit_link::CoreLinkPushSession>, CoreLinkError>,
+                Output = Result<Box<dyn animabot_link::CoreLinkPushSession>, CoreLinkError>,
             >,
         >,
     > + Send
@@ -317,7 +317,7 @@ impl EdgeNode {
 
     /// Decodes and executes one typed digital-output write.
     fn setDigitalOutput(&self, args: CoreValue) -> Result<CoreValue, CoreLinkError> {
-        let request: operit_host_api::DeviceDigitalOutputRequest = decodeValue(args)?;
+        let request: animabot_host_api::DeviceDigitalOutputRequest = decodeValue(args)?;
         let state = self
             .deviceIoService("device-io")?
             .setDigitalOutput(request)
@@ -409,8 +409,8 @@ impl CoreLinkSharedClient for EdgeNode {
     /// Opens the native application's ReverseStream endpoint.
     async fn openPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         match &self.pushHandler {
             Some(handler) => handler(request).await,
             None => Err(CoreLinkError::methodNotFound(&format!(
@@ -424,7 +424,7 @@ impl CoreLinkSharedClient for EdgeNode {
 /// The lightweight node accepts the same Link interface as a full node.
 /// Board capabilities are selected by services through HostManager, not by transport.
 #[async_trait(?Send)]
-impl operit_link::CoreLinkClient for EdgeNode {
+impl animabot_link::CoreLinkClient for EdgeNode {
     async fn call(&mut self, request: CoreCallRequest) -> CoreCallResponse {
         self.dispatchAsyncCall(request).await
     }
@@ -440,8 +440,8 @@ impl operit_link::CoreLinkClient for EdgeNode {
     /// Opens an input stream through the shared Edge service capability boundary.
     async fn openPush(
         &mut self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, CoreLinkError> {
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, CoreLinkError> {
         CoreLinkSharedClient::openPush(self, request).await
     }
 }
@@ -457,7 +457,7 @@ fn decodeValue<T>(value: CoreValue) -> Result<T, CoreLinkError>
 where
     T: for<'de> Deserialize<'de>,
 {
-    operit_link::fromCoreValue(value)
+    animabot_link::fromCoreValue(value)
         .map_err(|error| CoreLinkError::new("INVALID_ARGS", error.to_string()))
 }
 
@@ -483,7 +483,7 @@ fn serviceError(error: EdgeServiceError) -> CoreLinkError {
 mod tests {
     use super::*;
     use crate::service::{DeviceIoService, RobotFaceService, RobotFaceStateStream};
-    use operit_host_api::RobotFaceState;
+    use animabot_host_api::RobotFaceState;
 
     #[tokio::test]
     async fn native_service_dispatch_is_async_and_has_no_plugin_envelope() {
@@ -540,7 +540,7 @@ mod tests {
 
     #[tokio::test]
     async fn standard_link_dispatches_to_board_host_and_publishes_watch() {
-        use operit_host_api::{
+        use animabot_host_api::{
             DeviceDigitalOutputRequest, DeviceDigitalOutputState, DeviceIoHost, HostResult,
         };
         struct Board(std::sync::Mutex<bool>);
@@ -572,7 +572,7 @@ mod tests {
             })
             .unwrap()
         };
-        let mut watch = operit_link::CoreLinkClient::watch(
+        let mut watch = animabot_link::CoreLinkClient::watch(
             &mut node,
             CoreWatchRequest::new(
                 "watch",
@@ -584,7 +584,7 @@ mod tests {
         .await
         .unwrap();
         assert_eq!(watch.recv().await.unwrap().kind, CoreEventKind::Snapshot);
-        let response = operit_link::CoreLinkClient::call(
+        let response = animabot_link::CoreLinkClient::call(
             &mut node,
             CoreCallRequest::new(
                 "write",
@@ -599,14 +599,14 @@ mod tests {
         let event = watch.recv().await.unwrap();
         assert_eq!(event.kind, CoreEventKind::Changed);
         assert!(
-            operit_link::fromCoreValue::<DeviceDigitalOutputState>(event.value)
+            animabot_link::fromCoreValue::<DeviceDigitalOutputState>(event.value)
                 .unwrap()
                 .level
         );
         drop(watch);
-        let push = operit_link::CoreLinkClient::openPush(
+        let push = animabot_link::CoreLinkClient::openPush(
             &mut node,
-            operit_link::CorePushRequest::new("push", EDGE_DEVICE_IO_OBJECT_ID, "notDeclared"),
+            animabot_link::CorePushRequest::new("push", EDGE_DEVICE_IO_OBJECT_ID, "notDeclared"),
         )
         .await;
         assert!(push.is_err());
@@ -615,10 +615,10 @@ mod tests {
     /// Executes the existing Edge service and Host path through standard Link ingress.
     #[tokio::test]
     async fn standard_wire_session_executes_edge_service_and_host() {
-        use operit_host_api::{
+        use animabot_host_api::{
             DeviceDigitalOutputRequest, DeviceDigitalOutputState, DeviceIoHost, HostResult,
         };
-        use operit_link::{
+        use animabot_link::{
             decodeLink, encodeLink, CoreLinkPushRequestMessage, CoreLinkRequest, CoreLinkResponse,
             CoreLinkSession, CoreLinkWatchRequest, CoreLinkWatchResponse, CorePushRequest,
         };
@@ -711,7 +711,7 @@ mod tests {
         };
         assert_eq!(event.kind, CoreEventKind::Changed);
         assert!(
-            operit_link::fromCoreValue::<DeviceDigitalOutputState>(event.value)
+            animabot_link::fromCoreValue::<DeviceDigitalOutputState>(event.value)
                 .unwrap()
                 .level
         );
@@ -726,7 +726,7 @@ mod tests {
                 ..
             }
         ));
-        let expected = operit_link::CoreLinkError::methodNotFound("unused").code;
+        let expected = animabot_link::CoreLinkError::methodNotFound("unused").code;
         assert!(
             matches!(exchange(&mut session, CoreLinkRequest::Push(CoreLinkPushRequestMessage::Open(
             CorePushRequest::new("push", EDGE_DEVICE_IO_OBJECT_ID, "notDeclared")))).await,
@@ -735,7 +735,7 @@ mod tests {
         exchange(
             &mut session,
             CoreLinkRequest::Watch(CoreLinkWatchRequest::Close {
-                requestId: operit_link::CoreRequestId::new("watch"),
+                requestId: animabot_link::CoreRequestId::new("watch"),
             }),
         )
         .await;
@@ -746,8 +746,8 @@ mod tests {
     #[tokio::test]
     async fn shared_peer_router_reuses_local_call_and_watch() {
         use crate::PeerRouter::EdgePeerRouter;
-        use operit_link::{RoutedCoreRequest, RoutedCoreRequestKind};
-        use operit_node_runtime::PeerRouter::PeerRouter;
+        use animabot_link::{RoutedCoreRequest, RoutedCoreRequestKind};
+        use animabot_node_runtime::PeerRouter::PeerRouter;
         let router = EdgePeerRouter::new("edge-test".into());
         router
             .install(Arc::new(EdgeNode::new(Arc::new(TestDeviceIoService))))
@@ -765,7 +765,7 @@ mod tests {
             routeKind: RoutedCoreRequestKind::Target,
             payload,
         };
-        let args = toCoreValue(operit_host_api::DeviceDigitalOutputRequest {
+        let args = toCoreValue(animabot_host_api::DeviceDigitalOutputRequest {
             pin: 2,
             level: true,
         })
@@ -777,9 +777,9 @@ mod tests {
             args.clone(),
         );
         let response = router.routedCall("paired-core".into(), route(call)).await;
-        assert_eq!(response.requestId, operit_link::CoreRequestId::new("write"));
-        let state: operit_host_api::DeviceDigitalOutputState =
-            operit_link::fromCoreValue(response.result.unwrap()).unwrap();
+        assert_eq!(response.requestId, animabot_link::CoreRequestId::new("write"));
+        let state: animabot_host_api::DeviceDigitalOutputState =
+            animabot_link::fromCoreValue(response.result.unwrap()).unwrap();
         assert!(state.level);
         assert_eq!(state.pin, 2);
         let request = RoutedCoreRequest {
@@ -813,8 +813,8 @@ mod tests {
     #[tokio::test]
     async fn shared_peer_router_rejects_other_nodes_and_space_routes() {
         use crate::PeerRouter::EdgePeerRouter;
-        use operit_link::{RoutedCoreRequest, RoutedCoreRequestKind};
-        use operit_node_runtime::PeerRouter::PeerRouter;
+        use animabot_link::{RoutedCoreRequest, RoutedCoreRequestKind};
+        use animabot_node_runtime::PeerRouter::PeerRouter;
         let router = EdgePeerRouter::new("edge-test".into());
         let request = RoutedCoreRequest {
             spaceId: String::new(),
@@ -870,9 +870,9 @@ mod tests {
         /// Returns the requested output state unchanged.
         fn setDigitalOutput(
             &self,
-            request: operit_host_api::DeviceDigitalOutputRequest,
-        ) -> Result<operit_host_api::DeviceDigitalOutputState, EdgeServiceError> {
-            Ok(operit_host_api::DeviceDigitalOutputState {
+            request: animabot_host_api::DeviceDigitalOutputRequest,
+        ) -> Result<animabot_host_api::DeviceDigitalOutputState, EdgeServiceError> {
+            Ok(animabot_host_api::DeviceDigitalOutputState {
                 pin: request.pin,
                 level: request.level,
             })
@@ -882,15 +882,15 @@ mod tests {
         fn getDigitalOutput(
             &self,
             pin: u8,
-        ) -> Result<operit_host_api::DeviceDigitalOutputState, EdgeServiceError> {
-            Ok(operit_host_api::DeviceDigitalOutputState { pin, level: false })
+        ) -> Result<animabot_host_api::DeviceDigitalOutputState, EdgeServiceError> {
+            Ok(animabot_host_api::DeviceDigitalOutputState { pin, level: false })
         }
 
         /// Opens a typed stream with one deterministic snapshot.
         fn watchDigitalOutput(&self, pin: u8) -> Result<DeviceIoStateStream, EdgeServiceError> {
             let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
             sender
-                .send(operit_host_api::DeviceDigitalOutputState { pin, level: false })
+                .send(animabot_host_api::DeviceDigitalOutputState { pin, level: false })
                 .expect("test state receiver must be alive");
             Ok(DeviceIoStateStream::new(receiver))
         }
@@ -953,8 +953,8 @@ mod tests {
             ])),
         ));
         let value = response.result.expect("typed device write must succeed");
-        let state: operit_host_api::DeviceDigitalOutputState =
-            operit_link::fromCoreValue(value).expect("device state must decode");
+        let state: animabot_host_api::DeviceDigitalOutputState =
+            animabot_link::fromCoreValue(value).expect("device state must decode");
         assert_eq!(state.pin, 2);
         assert!(state.level);
     }
@@ -984,8 +984,8 @@ mod tests {
             }
         };
         assert_eq!(event.kind, CoreEventKind::Snapshot);
-        let state: operit_host_api::DeviceDigitalOutputState =
-            operit_link::fromCoreValue(event.value).expect("watch state must decode");
+        let state: animabot_host_api::DeviceDigitalOutputState =
+            animabot_link::fromCoreValue(event.value).expect("watch state must decode");
         assert_eq!(state.pin, 2);
         assert!(!state.level);
     }
@@ -1007,7 +1007,7 @@ mod tests {
             .result
             .expect("typed robot face write must succeed");
         let state: RobotFaceState =
-            operit_link::fromCoreValue(value).expect("robot face state must decode");
+            animabot_link::fromCoreValue(value).expect("robot face state must decode");
         assert_eq!(state.expression, "happy");
     }
 
@@ -1034,7 +1034,7 @@ mod tests {
         };
         assert_eq!(event.kind, CoreEventKind::Snapshot);
         let state: RobotFaceState =
-            operit_link::fromCoreValue(event.value).expect("robot face state must decode");
+            animabot_link::fromCoreValue(event.value).expect("robot face state must decode");
         assert_eq!(state.expression, "neutral");
     }
 }

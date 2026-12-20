@@ -8,7 +8,7 @@ async fn malformed_submission_matrix_preserves_receiver_records_and_files() {
     let pair = IndependentPair::new("forged-submission");
     let request = pair.request().await;
     let original: serde_json::Value =
-        operit_link::fromCoreValue(submissionArgs(&pair.a, &request.requestId)).unwrap();
+        animabot_link::fromCoreValue(submissionArgs(&pair.a, &request.requestId)).unwrap();
     let beforeFiles = durableFiles(&pair.b);
     let beforeRecords = protocolRecords(&pair.b, INBOUND_RECORDS);
     for case in 0..6 {
@@ -26,7 +26,7 @@ async fn malformed_submission_matrix_preserves_receiver_records_and_files() {
             &pair.a,
             &pair.b.localNodeId(),
             "requestJoin",
-            operit_link::toCoreValue(args).unwrap(),
+            animabot_link::toCoreValue(args).unwrap(),
         )
         .await;
         assert!(
@@ -99,7 +99,7 @@ async fn source_administrator_cannot_self_approve_target_membership() {
                 "self-approval",
                 crate::RuntimeRemoteLinkService::NODE_SPACE_APPROVAL_TARGET,
                 "claim",
-                operit_link::toCoreValue(serde_json::json!({"requestId": request.requestId,
+                animabot_link::toCoreValue(serde_json::json!({"requestId": request.requestId,
             "assignmentVersion": request.assignmentVersion, "approve": true}))
                 .unwrap(),
             ),

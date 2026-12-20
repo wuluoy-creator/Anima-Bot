@@ -1,6 +1,6 @@
 # Third-Party SDK Examples
 
-These crates demonstrate how code outside the Operit workspace can consume the public SDK crates.
+These crates demonstrate how code outside the Anima-Bot workspace can consume the public SDK crates.
 
 ## Plugin SDK Consumer
 

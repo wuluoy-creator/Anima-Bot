@@ -3,17 +3,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../core/bridge/OperitRuntimeBridge.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../core/bridge/AnimaBotRuntimeBridge.dart';
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import '../../common/OperitLogoMark.dart';
+import '../../common/AnimaBotLogoMark.dart';
 import '../../features/update/AppUpdateBadge.dart';
 import '../../features/chat/components/NewChatIntro.dart';
-import '../../theme/OperitTheme.dart';
+import '../../theme/AnimaBotTheme.dart';
 import '../navigation/AppNavigationModels.dart';
 import '../layout/SidebarDockController.dart';
 import '../screens/ScreenRouteRegistry.dart';
@@ -47,7 +47,7 @@ class CollapsedDrawerContent extends StatelessWidget {
   final VoidCallback onConversationActivated;
   final String? currentChatId;
   final List<core_proxy.ChatHistoryListItem> histories;
-  final OperitRuntimeBridge bridge;
+  final AnimaBotRuntimeBridge bridge;
   static const EdgeInsets _collapsedItemPadding = EdgeInsets.symmetric(
     vertical: 2,
   );
@@ -101,7 +101,7 @@ class CollapsedDrawerContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = OperitTheme.of(context);
+    final theme = AnimaBotTheme.of(context);
     final darkThemeActive = theme.isDark(context);
     final topPadding = MediaQuery.paddingOf(context).top;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
@@ -118,7 +118,7 @@ class CollapsedDrawerContent extends StatelessWidget {
                   child: Center(
                     child: const AppUpdateBadge(
                       showIndicator: false,
-                      child: OperitLogoMark(size: 34),
+                      child: AnimaBotLogoMark(size: 34),
                     ),
                   ),
                 ),
@@ -282,7 +282,7 @@ class SidebarInfoCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: appearance.titleColor,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                       letterSpacing: 0,
                     ),
                   ),
@@ -697,7 +697,7 @@ class PluginNavigationDrawerItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: contentColor,
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                     ),
                   ),
                 ),
@@ -1074,7 +1074,7 @@ class _DraggingConversationItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: appearance.selectedContentColor,
-                  fontWeight: OperitFontWeight.medium,
+                  fontWeight: AnimaBotFontWeight.medium,
                 ),
               ),
             ),
@@ -1134,7 +1134,7 @@ class _SwipeActionBackground extends StatelessWidget {
                 label,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Colors.white,
-                  fontWeight: OperitFontWeight.medium,
+                  fontWeight: AnimaBotFontWeight.medium,
                 ),
               ),
             ],

@@ -27,7 +27,7 @@ test('native screen bootstraps, publishes and disposes host theme without reload
     theme={brightness:'light'};await listener(theme);
     assert.equal(scripts.length,1);assert.match(scripts[0],/"brightness":"light"/);
     const view=screen(ctx).child;
-    assert.equal(view.props.url,'https://music.operit.local/');
+    assert.equal(view.props.url,'https://music.animabot.local/');
     view.props.onPageStarted();await listener({brightness:'dark'});
     assert.equal(scripts.length,1,'wait for fresh bootstrap after navigation');
     assert.deepEqual(bridge.getTheme(),{brightness:'light'});

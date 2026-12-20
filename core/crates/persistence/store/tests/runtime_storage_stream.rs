@@ -1,14 +1,14 @@
 //! Bounded asset transport preserves the repository's commit and sync semantics.
 use base64::{engine::general_purpose::STANDARD, Engine};
-use operit_host_api::{HostManager::setDefaultHostRuntimeTaskSchedulerHost, RuntimeStorageHost};
-use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::{HostManager::setDefaultHostRuntimeTaskSchedulerHost, RuntimeStorageHost};
+use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     repository::RuntimeStorageRepository::RuntimeStorageRepository,
     CoreNodeIdentityStore::CoreNodeIdentityStore,
     RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost},
 };
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_util::stream::ReverseStream::ReverseStream;
 use std::{
     future::Future,
     io::Cursor,
@@ -20,7 +20,7 @@ use std::{
 /// Verifies the repository sends a bounded thumbnail and never overwrites the source.
 #[test]
 fn thumbnails_shrink_large_images_and_preserve_alpha_and_original_bytes() {
-    let root = std::env::temp_dir().join(format!("operit-thumbnail-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-thumbnail-{}", uuid::Uuid::new_v4()));
     let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
     setDefaultHostRuntimeTaskSchedulerHost(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
     let store = RuntimeStorageRepository::withStorage(host.clone());
@@ -88,7 +88,7 @@ fn upload(
 
 #[test]
 fn bounded_uploads_and_reads_preserve_complete_fonts_and_reject_incomplete_writes() {
-    let root = std::env::temp_dir().join(format!("operit-font-stream-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-font-stream-{}", uuid::Uuid::new_v4()));
     let host = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
         root.join("workspaces"),
@@ -99,7 +99,7 @@ fn bounded_uploads_and_reads_preserve_complete_fonts_and_reject_incomplete_write
     CoreNodeIdentityStore::new(host.clone())
         .writeNodeId("font-source".into())
         .unwrap();
-    let store = RuntimeStorageRepository::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let store = RuntimeStorageRepository::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let path = format!("{}/large.ttf", store.themeAssetsDirPath());
     let content = vec![0x5a; 1024 * 1024 + 29];
     upload(

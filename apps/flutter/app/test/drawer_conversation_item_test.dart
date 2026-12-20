@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/main/components/CollapsedDrawerContent.dart';
-import 'package:operit2/ui/main/components/NavigationDrawerAppearance.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/main/components/CollapsedDrawerContent.dart';
+import 'package:animabot/ui/main/components/NavigationDrawerAppearance.dart';
 
 /// Verifies drawer conversation rows expose active chat execution state.
 void main() {

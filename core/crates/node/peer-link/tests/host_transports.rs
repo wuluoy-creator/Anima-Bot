@@ -1,9 +1,9 @@
 //! Real Host sockets, exercising transport rather than a recording substitute.
-use operit_host_api::HttpServer::HttpServerHost;
-use operit_host_api::{HostManager::HostManager, *};
-use operit_host_native_http::{NativeHttpHost, NativeHttpServerHost};
-use operit_link::*;
-use operit_peer_link::*;
+use animabot_host_api::HttpServer::HttpServerHost;
+use animabot_host_api::{HostManager::HostManager, *};
+use animabot_host_native_http::{NativeHttpHost, NativeHttpServerHost};
+use animabot_link::*;
+use animabot_peer_link::*;
 use std::{sync::Arc, time::Duration};
 
 struct Scheduler;
@@ -66,7 +66,7 @@ fn host() -> Arc<HostManager> {
         httpHost: Some(network.clone()),
         webSocketHost: Some(network),
         httpServerHost: Some(Arc::new(NativeHttpServerHost)),
-        tcpHost: Some(Arc::new(operit_host_native_common::NativeTcpHost)),
+        tcpHost: Some(Arc::new(animabot_host_native_common::NativeTcpHost)),
         hostRuntimeTaskSchedulerHost: Some(Arc::new(Scheduler)),
         ..HostManager::default()
     })
@@ -342,7 +342,7 @@ async fn stream_only_tcp_interoperates_with_full_link_and_enforces_frame_limit()
         let clientLink: &dyn PeerLink = if streamServer { &full } else { &stream };
         let serverHost = if streamServer {
             Arc::new(HostManager {
-                tcpHost: Some(Arc::new(operit_host_native_common::NativeTcpHost)),
+                tcpHost: Some(Arc::new(animabot_host_native_common::NativeTcpHost)),
                 httpServerHost: Some(Arc::new(NativeHttpServerHost)),
                 ..HostManager::default()
             })

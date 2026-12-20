@@ -25,7 +25,7 @@ function mount(current, data, adapters = {}) {
       assert.equal(name, 'character-memory.domain');
       if (adapters.domain) return adapters.domain(request);
       throw new Error('No labelled domain adapter supplied'); } },
-    readResource: async (key, path) => { calls.push({ resource: key, path }); return adapters.readResource ? adapters.readResource(key, path) : '/operitapp/data/cache/toolpkg_resource_exports/operit-avatar.png'; },
+    readResource: async (key, path) => { calls.push({ resource: key, path }); return adapters.readResource ? adapters.readResource(key, path) : '/animabot/data/cache/toolpkg_resource_exports/animabot-avatar.png'; },
   } };
   globals.Tools = { Files: { readBinary: adapters.readBinary ?? (async path => ({ path, size: 12, contentBase64: 'iVBORw0KGgo=' })) }, ...(adapters.chat ? { Chat: adapters.chat } : {}) };
   const compiledModules = { ...modules };
@@ -33,21 +33,21 @@ function mount(current, data, adapters = {}) {
   runtime.context.module = { exports: {} };
   runtime.context.exports = runtime.context.module.exports;
   vm.runInContext(readFileSync(new URL('../../../../../core/crates/plugin/sdk/src/toolpkg/vendor/acorn.js', import.meta.url), 'utf8'), runtime.context);
-  runtime.context.__operitAcorn = runtime.context.module.exports;
+  runtime.context.__animabotAcorn = runtime.context.module.exports;
   for (const [modulePath, bytes] of Object.entries(compiledModules)) {
-    compiledModules[modulePath] = runtime.context.OperitComposeCompiler.compile(Buffer.from(bytes).toString('utf8'), 'com.operit.character_cards:' + modulePath);
+    compiledModules[modulePath] = runtime.context.AnimaBotComposeCompiler.compile(Buffer.from(bytes).toString('utf8'), 'com.animabot.character_cards:' + modulePath);
   }
   runtime.context.module = { exports: runtime.load('dist/ui/chat-sidebar/index.ui.js') };
   vm.runInContext(sdkScript('ToolPkgComposeDslBridge.rs'), runtime.context);
   vm.runInContext(sdkScript('ToolPkgComposeDslRuntimeScript.rs'), runtime.context);
   const stream = composeStreamFixture(runtime.context); stream.adapt();
-  const options = { packageName: 'com.operit.character_cards', executionContextKey: 'native-sidebar-test' };
-  const first = runtime.context.__operit_render_compose_dsl({ ...options, state: current });
+  const options = { packageName: 'com.animabot.character_cards', executionContextKey: 'native-sidebar-test' };
+  const first = runtime.context.__animabot_render_compose_dsl({ ...options, state: current });
   const session = { first, calls, events: stream.events,
-    bundle() { return runtime.context.__operit_compose_bundle; },
-    update(next) { return runtime.context.__operit_render_compose_dsl({ ...options, __operit_update_inputs: true, __operit_input_state: next }); },
-    render() { return runtime.context.__operit_render_compose_dsl({ ...options, __operit_update_inputs: true }); },
-    dispatch(action, payload) { return runtime.context.__operit_dispatch_compose_dsl_action({ ...options, actionId: action.__actionId, __action_payload: payload }); },
+    bundle() { return runtime.context.__animabot_compose_bundle; },
+    update(next) { return runtime.context.__animabot_render_compose_dsl({ ...options, __animabot_update_inputs: true, __animabot_input_state: next }); },
+    render() { return runtime.context.__animabot_render_compose_dsl({ ...options, __animabot_update_inputs: true }); },
+    dispatch(action, payload) { return runtime.context.__animabot_dispatch_compose_dsl_action({ ...options, actionId: action.__actionId, __action_payload: payload }); },
     load() { return session.dispatch(first.tree.props.onLoad); },
     async click(tree, key) { return session.dispatch(keyedNode(tree, key).props.onClick); },
   };
@@ -58,7 +58,7 @@ test('native role sidebar restores rounded nested legacy layout without timestam
   const chats = [summary('c1', { pinned: true }), summary('c2', { locked: true }), summary('c3')];
   const screen = mount(context(chats, { activeStreamingChatIds: ['c2'] }), catalog(chats));
   const { tree } = await screen.load();
-  if (process.env.OPERIT_NATIVE_SIDEBAR_FIXTURE) await writeFile(process.env.OPERIT_NATIVE_SIDEBAR_FIXTURE, JSON.stringify(tree, null, 2) + '\n');
+  if (process.env.ANIMABOT_NATIVE_SIDEBAR_FIXTURE) await writeFile(process.env.ANIMABOT_NATIVE_SIDEBAR_FIXTURE, JSON.stringify(tree, null, 2) + '\n');
   assert.equal(tree.type, 'LazyColumn');
   assert.equal(tree.props.fillMaxWidth, true);
   assert.equal(tree.props.fillMaxSize, undefined);
@@ -74,7 +74,7 @@ test('native role sidebar restores rounded nested legacy layout without timestam
   assert.equal(keyedNode(tree, 'sidebar-create-bar').props.height, 34);
   assert.equal(keyedNode(tree, 'sidebar-create-bar').props.shape.cornerRadius, 17);
   assert.equal(keyedNode(tree, 'sidebar-avatar-card:travel').props.width, 22);
-  assert.equal(keyedNode(tree, 'sidebar-avatar-card:travel').props.uri, '/operitapp/data/cache/toolpkg_resource_exports/operit-avatar.png');
+  assert.equal(keyedNode(tree, 'sidebar-avatar-card:travel').props.uri, '/animabot/data/cache/toolpkg_resource_exports/animabot-avatar.png');
   assert.equal(keyedNode(tree, 'sidebar-section-card:travel').props.paddingStart, 20);
   assert.equal(composeNodes(tree, node => node.props.key === 'sidebar-section-card:empty').length, 0);
   const group = keyedNode(tree, 'sidebar-group-1');
@@ -241,7 +241,7 @@ test('search matches workspace animation and input decoration and retains an act
   assert.equal(container.props.animation.animateContentSize, true);
   assert.equal(composeNodes(loaded.tree, node => node.props.key === 'sidebar-search').length, 0);
   const opened = await screen.click(loaded.tree, 'sidebar-search-toggle');
-  if (process.env.OPERIT_NATIVE_SIDEBAR_SEARCH_FIXTURE) await writeFile(process.env.OPERIT_NATIVE_SIDEBAR_SEARCH_FIXTURE, JSON.stringify(keyedNode(opened.tree, 'sidebar-search-container'), null, 2) + '\n');
+  if (process.env.ANIMABOT_NATIVE_SIDEBAR_SEARCH_FIXTURE) await writeFile(process.env.ANIMABOT_NATIVE_SIDEBAR_SEARCH_FIXTURE, JSON.stringify(keyedNode(opened.tree, 'sidebar-search-container'), null, 2) + '\n');
   const field = keyedNode(opened.tree, 'sidebar-search');
   assert.equal(field.props.decoration.isDense, true);
   assert.equal(field.props.decoration.filled, false);
@@ -386,7 +386,7 @@ test('generic long press and swipe callbacks render plugin-owned actions and con
   const pressed = await screen.dispatch(combined.onLongClick);
   assert.ok(keyedNode(pressed.tree, 'sidebar-edit-dialog'));
   assert.ok(keyedNode(pressed.tree, 'sidebar-chat-actions-scroll'));
-  if (process.env.OPERIT_NATIVE_SIDEBAR_ACTIONS_FIXTURE) await writeFile(process.env.OPERIT_NATIVE_SIDEBAR_ACTIONS_FIXTURE, JSON.stringify(pressed.tree, null, 2) + '\n');
+  if (process.env.ANIMABOT_NATIVE_SIDEBAR_ACTIONS_FIXTURE) await writeFile(process.env.ANIMABOT_NATIVE_SIDEBAR_ACTIONS_FIXTURE, JSON.stringify(pressed.tree, null, 2) + '\n');
   for (const label of ['搜索消息', '查看收藏', '编辑名称', '上移', '下移', '置顶', '锁定', '删除'])
     assert.ok(composeNodes(pressed.tree, node => node.type === 'Text' && node.props.text === label).length > 0, label);
   const rename = await screen.dispatch(keyedNode(tree, 'sidebar-chat-swipe-c1').props.onStartAction);
@@ -724,7 +724,7 @@ test('native custom avatars carry paths without reading their contents', async (
 test('prepared role data and avatars appear in the first DSL tree before IPC completes', async () => {
   const chats = [summary('c1')], current = context(chats), data = catalog(chats);
   const chatSidebarPrepared = { context: JSON.stringify({ input: current.input, chats }), data,
-    defaultAvatar: '/operitapp/data/cache/toolpkg_resource_exports/operit-avatar.png' };
+    defaultAvatar: '/animabot/data/cache/toolpkg_resource_exports/animabot-avatar.png' };
   let finish;
   const pending = new Promise(resolve => { finish = resolve; });
   const session = mount({ ...current, chatSidebarPrepared }, data, { catalog: () => pending });
@@ -764,7 +764,7 @@ test('twenty default avatars serialize resource paths without any binary reads',
   assert.equal(avatars.size, 20);
   assert.equal(reads, 0);
   assert.equal(screen.calls.filter(call => call.resource).length, 1);
-  for (const uri of avatars.values()) assert.equal(uri, '/operitapp/data/cache/toolpkg_resource_exports/operit-avatar.png');
+  for (const uri of avatars.values()) assert.equal(uri, '/animabot/data/cache/toolpkg_resource_exports/animabot-avatar.png');
 });
 
 
@@ -776,11 +776,11 @@ test('sidebar content and onLoad complete while default avatar lookup remains pe
   const loaded = await screen.load();
   assert.ok(composeNodes(loaded.tree, node => node.type === 'Text' && node.props.text === '旅行角色').length > 0);
   assert.ok(composeNodes(loaded.tree, node => node.type === 'Text' && node.props.text === '对话 c1').length > 0);
-  assert.equal(composeNodes(loaded.tree, node => node.type === 'Image' && node.props.uri === '/operitapp/default.png').length, 0);
-  complete('/operitapp/default.png');
+  assert.equal(composeNodes(loaded.tree, node => node.type === 'Image' && node.props.uri === '/animabot/default.png').length, 0);
+  complete('/animabot/default.png');
   await new Promise(resolve => setImmediate(resolve));
   const rendered = screen.render();
-  assert.ok(composeNodes(rendered.tree, node => node.type === 'Image' && node.props.uri === '/operitapp/default.png').length > 0);
+  assert.ok(composeNodes(rendered.tree, node => node.type === 'Image' && node.props.uri === '/animabot/default.png').length > 0);
 });
 
 // Host inputs alone must trigger classification; production never manually clicks a lifecycle callback.

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/voice_input/ChatVoiceWave.dart';
+import 'package:animabot/ui/features/chat/voice_input/ChatVoiceWave.dart';
 
 /// Advances [wave] by [frames] frames of 60 fps at [level].
 void _run(ChatVoiceWave wave, int frames, {double level = 0}) {

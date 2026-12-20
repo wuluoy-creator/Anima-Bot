@@ -33,8 +33,8 @@ class Terminal:
         with socket.socket() as reservation:
             reservation.bind(('0.0.0.0', 0))
             port = reservation.getsockname()[1]
-        env = dict(os.environ, OPERIT_CLI_CONFIG_DIR=str(config), OPERIT_CLI_SECRET_STORE='file')
-        env.pop('OPERIT_PLUGIN_SDK_INSTANCE', None)
+        env = dict(os.environ, ANIMABOT_CLI_CONFIG_DIR=str(config), ANIMABOT_CLI_SECRET_STORE='file')
+        env.pop('ANIMABOT_PLUGIN_SDK_INSTANCE', None)
         self.argv = [
             str(binary), 'cli', '--json', 'link', 'session', transport,
             '--bind', f'0.0.0.0:{port}', '--fixed-port', '--no-discovery',
@@ -280,9 +280,9 @@ def exercise(a, b, transport):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--transport', choices=['tcp', 'http', 'ws'], default='tcp')
-    parser.add_argument('--binary', type=Path, default=Path(__file__).resolve().parents[1] / 'target/release/operit2.exe')
+    parser.add_argument('--binary', type=Path, default=Path(__file__).resolve().parents[1] / 'target/release/animabot.exe')
     args = parser.parse_args()
-    root = Path(tempfile.mkdtemp(prefix=f'operit-cli-{args.transport}-'))
+    root = Path(tempfile.mkdtemp(prefix=f'animabot-cli-{args.transport}-'))
     print(f'Test artifacts: {root}', flush=True)
     terminals = []
     try:

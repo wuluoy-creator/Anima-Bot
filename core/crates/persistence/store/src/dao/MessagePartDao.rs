@@ -1,8 +1,8 @@
 use crate::sqliteParams;
 use crate::SqliteStore::{toSqliteValue, SqliteRow, SqliteRowGet, SqliteStore, SqliteStoreError, SqliteTransaction};
 
-use operit_model::MessagePart::MessagePartKind;
-use operit_model::MessagePartEntity::MessagePartEntity;
+use animabot_model::MessagePart::MessagePartKind;
+use animabot_model::MessagePartEntity::MessagePartEntity;
 
 const SELECT_PART_COLUMNS: &str = r#"
     SELECT chatId, messageTimestamp, variantIndex, partId, sequence, kind, content,
@@ -205,7 +205,7 @@ impl MessagePartDao {
     fn selectParts(
         &self,
         sql: &str,
-        params: Vec<operit_host_api::SqliteValue>,
+        params: Vec<animabot_host_api::SqliteValue>,
     ) -> Result<Vec<MessagePartEntity>, SqliteStoreError> {
         self.store
             .queryRows(sql, params)?
@@ -241,7 +241,7 @@ pub(crate) fn mapMessagePartEntity(row: &SqliteRow) -> Result<MessagePartEntity,
 /// Serializes a message part entity for one INSERT statement.
 pub(crate) fn partParams(
     part: &MessagePartEntity,
-) -> Result<Vec<operit_host_api::SqliteValue>, SqliteStoreError> {
+) -> Result<Vec<animabot_host_api::SqliteValue>, SqliteStoreError> {
     let attributesJson = serde_json::to_string(&part.attributes).map_err(|error| {
         SqliteStoreError::Message(format!("message-part attributes cannot serialize: {error}"))
     })?;

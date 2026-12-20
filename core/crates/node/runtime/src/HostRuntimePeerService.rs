@@ -8,10 +8,10 @@ use crate::{
 };
 use async_trait::async_trait;
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
-use operit_host_api::{HostManager::HostManager, TimeUtils::currentTimeMillis};
-use operit_link::*;
-use operit_peer_link::{HostPeerLink, PeerConnection, PeerLink, PeerListener, PeerMessage};
-use operit_util::RuntimeStorageLayout::*;
+use animabot_host_api::{HostManager::HostManager, TimeUtils::currentTimeMillis};
+use animabot_link::*;
+use animabot_peer_link::{HostPeerLink, PeerConnection, PeerLink, PeerListener, PeerMessage};
+use animabot_util::RuntimeStorageLayout::*;
 use serde::{Deserialize, Serialize};
 use std::{collections::{BTreeMap, BTreeSet}, sync::{Arc, Mutex, Weak}};
 use tokio::sync::{broadcast, Mutex as AsyncMutex};
@@ -50,9 +50,9 @@ const PAIRING_LIFETIME_MS: i64 = 300_000;
 const CONNECT_DEADLINE_MS: u64 = 30_000;
 /// Resolves the pairing carrier when the caller left it open: an explicit URL
 /// scheme implies its carrier, a bare `ip:port` is classified by one throwaway
-/// probe connection (see `operit_peer_link::detectTransport`).
+/// probe connection (see `animabot_peer_link::detectTransport`).
 async fn resolvePairingTransport(
-    host: &std::sync::Arc<operit_host_api::HostManager::HostManager>,
+    host: &std::sync::Arc<animabot_host_api::HostManager::HostManager>,
     address: &str,
 ) -> Result<PeerTransport, String> {
     if let Some((scheme, _)) = address.split_once("://") {
@@ -66,7 +66,7 @@ async fn resolvePairingTransport(
         };
     }
     let socket = address.split('/').next().unwrap_or(address);
-    operit_peer_link::detectTransport(host.clone(), socket).await
+    animabot_peer_link::detectTransport(host.clone(), socket).await
 }
 
 /// Upgrades a bare socket address to the carrier's URL form; explicit URLs and
@@ -96,7 +96,7 @@ fn parseOperatorEndpoint(input: &str) -> Result<OperatorEndpoint, CoreLinkError>
         return Err(error("Endpoint address is empty"));
     }
     if value.starts_with("relay+") {
-        operit_peer_link::relay_protocol::parse_endpoint(value).map_err(error)?;
+        animabot_peer_link::relay_protocol::parse_endpoint(value).map_err(error)?;
         return Ok(OperatorEndpoint { rendered: value.into(), transport: Some(PeerTransport::Relay) });
     }
     if let Some((scheme, rest)) = value.split_once("://") {
@@ -160,11 +160,11 @@ mod pairing_transport_tests {
         for (address, expected) in [
             ("http://peer.local:37195/link", PeerTransport::Http),
             ("https://peer.example/link", PeerTransport::Http),
-            ("https://peer.example:8443/operit/link?device=remote", PeerTransport::Http),
+            ("https://peer.example:8443/animabot/link?device=remote", PeerTransport::Http),
             ("https://[fd00::1]:8443/link", PeerTransport::Http),
             ("ws://peer.local:37195/link", PeerTransport::WebSocket),
             ("wss://peer.example/link", PeerTransport::WebSocket),
-            ("wss://peer.example:8443/operit/link?device=remote", PeerTransport::WebSocket),
+            ("wss://peer.example:8443/animabot/link?device=remote", PeerTransport::WebSocket),
             ("wss://[fd00::1]:8443/link", PeerTransport::WebSocket),
             ("tcp://peer.local:37195", PeerTransport::Tcp),
         ] {
@@ -253,7 +253,7 @@ pub struct PeerRuntimeLimits {
     pub automaticConnections: usize,
 }
 impl Default for PeerRuntimeLimits {
-    fn default() -> Self { Self { incomingSessions: 64, pendingPairings: 32, concurrentProbes: 4, maxMessageBytes: operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES, maxFrameBytes: operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES, maxConnections: 32, automaticConnections: 4 } }
+    fn default() -> Self { Self { incomingSessions: 64, pendingPairings: 32, concurrentProbes: 4, maxMessageBytes: animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES, maxFrameBytes: animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES, maxConnections: 32, automaticConnections: 4 } }
 }
 impl PeerRuntimeLimits {
     pub fn constrained() -> Self { Self { incomingSessions: 2, pendingPairings: 2, concurrentProbes: 1, maxMessageBytes: 8 * 1024, maxFrameBytes: 8 * 1024, maxConnections: 2, automaticConnections: 1 } }
@@ -272,7 +272,7 @@ struct State {
     listeners: AsyncMutex<BTreeMap<PeerTransport, Arc<dyn PeerListener>>>,
     connections: Mutex<BTreeMap<String, Vec<Weak<dyn PeerConnection>>>>,
     channels: Mutex<BTreeMap<String, Weak<MultiplexedChannel>>>,
-    advertisements: Mutex<Vec<Box<dyn operit_host_api::ServiceDiscovery::DiscoveryAdvertisement>>>,
+    advertisements: Mutex<Vec<Box<dyn animabot_host_api::ServiceDiscovery::DiscoveryAdvertisement>>>,
     slots: Arc<tokio::sync::Semaphore>,
     connectionSlots: Arc<tokio::sync::Semaphore>,
     automaticSlots: Arc<tokio::sync::Semaphore>,
@@ -294,9 +294,9 @@ struct State {
 #[derive(Clone)]
 pub struct HostRuntimePeerService { state: Arc<State> }
 impl HostRuntimePeerService {
-    async fn timeout<F: std::future::Future>(&self, duration: std::time::Duration, operation: F) -> operit_host_api::HostResult<F::Output> {
+    async fn timeout<F: std::future::Future>(&self, duration: std::time::Duration, operation: F) -> animabot_host_api::HostResult<F::Output> {
         let scheduler = self.state.host.hostRuntimeTaskSchedulerHost.as_deref()
-            .ok_or_else(|| operit_host_api::HostError::new("Host scheduler is not installed"))?;
+            .ok_or_else(|| animabot_host_api::HostError::new("Host scheduler is not installed"))?;
         crate::host_time::withScheduler(scheduler, duration, operation).await
     }
 
@@ -384,7 +384,7 @@ impl HostRuntimePeerService {
             }),
         });
         service.startAvailabilityWorker().map_err(|error| error.to_string())?;
-        operit_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
+        animabot_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
             "Peer runtime initialized local={:?} platform={:?} protocol=v{}",
             service.state.nodeId, service.state.info.platform, crate::PeerProtocol::VERSION));
         Ok(service)
@@ -393,7 +393,7 @@ impl HostRuntimePeerService {
     /// Checks the known identity and the handshake result before creating a pairing transaction.
     async fn startPairingWithInvitation(&self, target: PeerEndpoint, transport: Option<PeerTransport>, invitationId: Option<&str>) -> Result<PendingPairing, CoreLinkError> {
         let _connection = self.reserveConnection()?;
-        operit_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
+        animabot_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
             "pairing.start local={:?} target={:?} transport={transport:?} qr={} protocol=v{}",
             self.state.nodeId, target.nodeId, invitationId.is_some(), crate::PeerProtocol::VERSION));
         if !target.nodeId.is_empty() {
@@ -555,12 +555,12 @@ impl HostRuntimePeerService {
     }
 
     /// Registers outbound relay reception and feeds its connections into the existing authentication owner.
-    async fn startRelayReceiver(&self, config: &operit_peer_link::relay_protocol::RelayConfig) -> Result<(), CoreLinkError> {
+    async fn startRelayReceiver(&self, config: &animabot_peer_link::relay_protocol::RelayConfig) -> Result<(), CoreLinkError> {
         if self.state.listeners.lock().await.contains_key(&PeerTransport::Relay) { return Ok(()); }
         let scheduler = self.state.host.hostRuntimeTaskSchedulerHost.clone().ok_or_else(|| error("Host scheduler is not installed"))?;
         let source = PeerEndpoint { nodeId: self.state.nodeId.clone(), address: String::new() };
         let listener = self.timeout(std::time::Duration::from_secs(15),
-            operit_peer_link::relay::listen(self.state.host.clone(), source, config.clone(), self.state.limits.maxMessageBytes, self.state.info.displayName()))
+            animabot_peer_link::relay::listen(self.state.host.clone(), source, config.clone(), self.state.limits.maxMessageBytes, self.state.info.displayName()))
             .await.map_err(|_| error("Relay registration timed out"))?.map_err(error)?;
         let accepting = listener.clone();
         let service = self.clone();
@@ -573,7 +573,7 @@ impl HostRuntimePeerService {
                 if tasks.scheduleHostRuntimeAsyncTask("relay-authenticate", Box::new(move || Box::pin(async move {
                     let _permit = permit;
                     if let Err(failure) = service.serve(connection.clone()).await {
-                        operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("Relay peer authentication failed: {failure}"));
+                        animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("Relay peer authentication failed: {failure}"));
                     }
                     connection.close().await;
                 }))).is_err() { raw.close().await; }
@@ -635,12 +635,12 @@ impl HostRuntimePeerService {
             pairingProtocol: Some(PAIRING_PROTOCOL_VERSION) };
         let reply: HelloReply = rawCall(&self.state.host, &raw, "hello", &hello).await
             .inspect_err(|failure| {
-                operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
+                animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
                     "handshake.hello.failed local={:?} target={:?} purpose={purpose:?} transport={:?} localProtocol=v{} error={:?}",
                     self.state.nodeId, raw.target().nodeId, raw.transport(), crate::PeerProtocol::VERSION, failure.to_string()));
             })?;
         if matches!(purpose, "start" | "finish") {
-            operit_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
+            animabot_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
                 "pairing.hello_reply.received local={:?} peer={:?} platform={:?} purpose={purpose:?} localProtocol=v{} remoteProtocol={:?}",
                 self.state.nodeId, reply.transcript.serverNodeId, reply.info.platform,
                 crate::PeerProtocol::VERSION, reply.transcript.protocol.as_ref().map(|protocol| protocol.version)));
@@ -664,7 +664,7 @@ impl HostRuntimePeerService {
         }
         let context = crypto::transcript(t)?;
         let dh = crypto::agree(private, &t.serverPublic)?;
-        let root = crypto::derive(&dh, &context, b"operit-pairing-root-v1")?;
+        let root = crypto::derive(&dh, &context, b"animabot-pairing-root-v1")?;
         let key = match saved { Some(saved) => crypto::derive(&dh, saved, &context)?, None => root };
         let finishing = purpose == "finish";
         let spake = if finishing {
@@ -862,7 +862,7 @@ impl HostRuntimePeerService {
     async fn callOnHost(&self, node: &str, mut request: RoutedCoreRequest<CoreCallRequest>) -> CoreCallResponse {
         let id = request.payload.requestId.clone();
         // Relayed origins may reuse IDs; correlation belongs to this outbound hop.
-        let wireId = CoreRequestId(operit_link::nextCoreRouteRequestId("peer-call"));
+        let wireId = CoreRequestId(animabot_link::nextCoreRouteRequestId("peer-call"));
         request.payload.requestId = wireId.clone();
         let result = match self.acquireChannel(node).await {
             Ok(channel) => match dispatch::routedCall(request) {
@@ -941,7 +941,7 @@ impl HostRuntimePeerService {
             }
         }
         if matches!(hello.purpose.as_str(), "start" | "finish") {
-            operit_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
+            animabot_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
                 "pairing.hello.received local={:?} peer={:?} platform={:?} purpose={:?} localProtocol=v{} remoteProtocol={:?}",
                 self.state.nodeId, hello.nodeId, hello.info.platform, hello.purpose,
                 crate::PeerProtocol::VERSION, hello.protocol.as_ref().map(|protocol| protocol.version)));
@@ -1028,7 +1028,7 @@ impl HostRuntimePeerService {
             clientPublic: hello.public, serverPublic: public, challenge: crypto::random()?.to_vec() };
         let context = crypto::transcript(&transcript)?;
         let dh = crypto::agree(private, &transcript.clientPublic)?;
-        let root = crypto::derive(&dh, &context, b"operit-pairing-root-v1")?;
+        let root = crypto::derive(&dh, &context, b"animabot-pairing-root-v1")?;
         let key = match &saved { Some(saved) => crypto::derive(&dh, saved, &context)?, None => root };
         sendValue(&raw, helloRequest.requestId, HelloReply { transcript, duplex: true,
             info: self.state.store.announcedDeviceInfo(&self.state.info),
@@ -1291,7 +1291,7 @@ impl RuntimePeerService for HostRuntimePeerService {
             candidates.insert(peer.nodeId.clone(), peer);
         }
         let peers: Vec<_> = candidates.into_values().collect();
-        operit_util::AppLogger::AppLogger::trace_detail("RuntimePeerService", &format!(
+        animabot_util::AppLogger::AppLogger::trace_detail("RuntimePeerService", &format!(
             "Peer discovery completed records={recordCount} paired={} candidates={}", pairedNodeIds.len(), peers.len()));
         Ok(peers)
     }
@@ -1301,8 +1301,8 @@ impl RuntimePeerService for HostRuntimePeerService {
             if !self.state.listeners.lock().await.contains_key(&PeerTransport::Relay) {
                 return Err(CoreLinkError::new("RELAY_UNAVAILABLE", "Relay receiving is not running"));
             }
-            let id = operit_peer_link::relay_protocol::digest("receiver", &config.receiverKey);
-            return Ok(vec![operit_peer_link::relay_protocol::endpoint(&config.server, &id).map_err(error)?]);
+            let id = animabot_peer_link::relay_protocol::digest("receiver", &config.receiverKey);
+            return Ok(vec![animabot_peer_link::relay_protocol::endpoint(&config.server, &id).map_err(error)?]);
         }
         self.listeningAddresses().await
     }
@@ -1346,17 +1346,17 @@ impl RuntimePeerService for HostRuntimePeerService {
             self.changed();
             return Ok(());
         }
-        let server = operit_peer_link::relay_protocol::server_url(server).map_err(error)?;
+        let server = animabot_peer_link::relay_protocol::server_url(server).map_err(error)?;
         let previous = self.state.store.relayConfig().map_err(error)?;
         let receiverKey = match &previous {
             Some(config) if config.server == server => config.receiverKey.clone(),
-            _ => operit_peer_link::relay_protocol::digest("receiver-key", &BASE64.encode(crypto::random()?)),
+            _ => animabot_peer_link::relay_protocol::digest("receiver-key", &BASE64.encode(crypto::random()?)),
         };
         let accessToken = if accessToken.is_empty() {
             previous.as_ref().filter(|config| config.server == server).map(|config| config.accessToken.clone())
                 .ok_or_else(|| error("Relay registration token is required"))?
         } else { accessToken.to_owned() };
-        let config = operit_peer_link::relay_protocol::RelayConfig { server, accessToken, receiverKey, discoveryToken: discoveryToken.to_owned() };
+        let config = animabot_peer_link::relay_protocol::RelayConfig { server, accessToken, receiverKey, discoveryToken: discoveryToken.to_owned() };
         config.group().map_err(error)?;
         if previous.as_ref().is_some_and(|old| old.server == config.server && old.accessToken == config.accessToken && old.discoveryToken == config.discoveryToken)
             && self.state.listeners.lock().await.contains_key(&PeerTransport::Relay) { return Ok(()); }
@@ -1411,7 +1411,7 @@ impl RuntimePeerService for HostRuntimePeerService {
         scheduler.scheduleHostRuntimeAsyncTask("peer-confirm", Box::new(move || Box::pin(async move {
             let result = service.confirmOutboundPairing(&id, &code).await;
             if let Err(failure) = &result {
-                operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
+                animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
                     "pairing.confirm.failed local={:?} error={:?}", service.state.nodeId, failure.to_string()));
             }
             let _ = sender.send(result);
@@ -1424,7 +1424,7 @@ impl RuntimePeerService for HostRuntimePeerService {
         self.changed(); Ok(())
     }
     /// Reports the operation capabilities supplied by this node's actual Host providers.
-    fn listenerCapabilities(&self) -> operit_peer_link::PeerListenerCapabilities {
+    fn listenerCapabilities(&self) -> animabot_peer_link::PeerListenerCapabilities {
         self.state.link.listenerCapabilities(&self.state.host)
     }
 
@@ -1491,12 +1491,12 @@ impl RuntimePeerService for HostRuntimePeerService {
                 let properties = [("nodeId".into(), self.state.nodeId.clone()), ("displayName".into(), self.state.info.displayName()),
                     ("transports".into(), requested.iter().filter(|t| isNetworkTransport(**t)).map(|t| transportName(*t)).collect::<Vec<_>>().join(","))].into();
                 if !opened.is_empty() || self.state.advertisements.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).is_empty() {
-                    match host.advertise(operit_host_api::ServiceDiscovery::ServiceAdvertisement {
-                        serviceType: "_operit-link._tcp.local.".into(), instance: self.state.nodeId.clone(),
+                    match host.advertise(animabot_host_api::ServiceDiscovery::ServiceAdvertisement {
+                        serviceType: "_animabot-link._tcp.local.".into(), instance: self.state.nodeId.clone(),
                         hostname: format!("{}.local.", self.state.nodeId), port: socket.port(), properties,
                     }) {
                         Ok(advertisement) => advertisements.push(advertisement),
-                        Err(failure) => { operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("LAN advertisement unavailable: {failure}")); },
+                        Err(failure) => { animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("LAN advertisement unavailable: {failure}")); },
                     }
                 }
             }
@@ -1510,7 +1510,7 @@ impl RuntimePeerService for HostRuntimePeerService {
                         if tasks.scheduleHostRuntimeAsyncTask("peer-connection", Box::new(move || Box::pin(async move {
                             let _permit = permit;
                             let result = service.serve(connection.clone()).await;
-                            if let Err(e) = result { operit_util::AppLogger::AppLogger::w("RuntimePeerService", &e.to_string()); }
+                            if let Err(e) = result { animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &e.to_string()); }
                             connection.close().await;
                         }))).is_err() { raw.close().await; }
                     }
@@ -1519,7 +1519,7 @@ impl RuntimePeerService for HostRuntimePeerService {
             if config.bindAddress != previousAddress {
                 config.updatedAt = currentTimeMillis();
                 self.state.store.saveHostConfig(&config).map_err(error)?;
-                operit_util::AppLogger::AppLogger::i("RuntimePeerService", &format!("Listener bound to {}", config.bindAddress));
+                animabot_util::AppLogger::AppLogger::i("RuntimePeerService", &format!("Listener bound to {}", config.bindAddress));
             }
             Ok::<_, CoreLinkError>(advertisements)
         }.await;
@@ -1618,7 +1618,7 @@ impl RuntimePeerService for HostRuntimePeerService {
             let _guard = self.state.mutation.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
             self.updateOutboundEndpointLocked(node, &parsed, transport)?;
         }
-        operit_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
+        animabot_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
             "Dial endpoint updated by operator peer={node} endpoint={}", parsed.rendered));
         self.clearPeerProtocolFailure(node);
         let _ = self.acquireChannel(node).await;
@@ -1661,7 +1661,7 @@ impl RuntimePeerService for HostRuntimePeerService {
 }
 
 /// Produces one addable candidate per unpaired node across all interfaces and transports.
-fn discoveredPeers(records: Vec<operit_host_api::ServiceDiscovery::DiscoveredService>, localNodeId: &str,
+fn discoveredPeers(records: Vec<animabot_host_api::ServiceDiscovery::DiscoveredService>, localNodeId: &str,
     pairedNodeIds: &BTreeSet<String>,
 ) -> Vec<DiscoveredPeer> {
     let mut peers = BTreeMap::new();
@@ -1672,7 +1672,7 @@ fn discoveredPeers(records: Vec<operit_host_api::ServiceDiscovery::DiscoveredSer
 }
 
 /// Keeps all ranked addresses so reconnection can fall back across interfaces and carriers.
-fn discoveredEndpoints(records: Vec<operit_host_api::ServiceDiscovery::DiscoveredService>, localNodeId: &str,
+fn discoveredEndpoints(records: Vec<animabot_host_api::ServiceDiscovery::DiscoveredService>, localNodeId: &str,
     pairedNodeIds: &BTreeSet<String>,
 ) -> Vec<DiscoveredPeer> {
     let mut peers = BTreeMap::new();
@@ -1681,7 +1681,7 @@ fn discoveredEndpoints(records: Vec<operit_host_api::ServiceDiscovery::Discovere
         let [Some(node), Some(displayName), Some(modes)] = ["nodeId", "displayName", "transports"]
             .map(|key| record.properties.get(key).filter(|value| !value.is_empty())) else {
                 invalid += 1;
-                operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
+                animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
                     "Ignoring incomplete discovery advertisement service={}", record.fullName));
                 continue;
             };
@@ -1705,7 +1705,7 @@ fn discoveredEndpoints(records: Vec<operit_host_api::ServiceDiscovery::Discovere
         }
         if !valid { invalid += 1; }
     }
-    operit_util::AppLogger::AppLogger::trace_detail("RuntimePeerService", &format!(
+    animabot_util::AppLogger::AppLogger::trace_detail("RuntimePeerService", &format!(
         "Peer discovery filtering local={local} paired={paired} invalid={invalid} candidates={}", peers.len()));
     peers.into_values().collect()
 }
@@ -1723,7 +1723,7 @@ mod discovery_ranking_tests {
     /// Keeps different unpaired nodes distinct even when their display names match.
     #[test]
     fn groups_addresses_and_transports_by_node_not_display_name() {
-        use operit_host_api::ServiceDiscovery::DiscoveredService;
+        use animabot_host_api::ServiceDiscovery::DiscoveredService;
         let record = |node: &str, addresses: &[&str]| DiscoveredService {
             fullName: "test".into(), hostname: "test.local.".into(), port: 37195,
             addresses: addresses.iter().map(|ip| ip.parse().unwrap()).collect(),
@@ -1746,7 +1746,7 @@ mod discovery_ranking_tests {
     /// Excludes all advertisements of paired nodes without excluding equal display names.
     #[test]
     fn excludes_paired_nodes_from_all_discovery_records() {
-        use operit_host_api::ServiceDiscovery::DiscoveredService;
+        use animabot_host_api::ServiceDiscovery::DiscoveredService;
         let record = |node: &str, ip: &str| DiscoveredService {
             fullName: "test".into(), hostname: "test.local.".into(), port: 37195,
             addresses: vec![ip.parse().unwrap()],
@@ -1771,7 +1771,7 @@ mod discovery_ranking_tests {
     /// Rejects incomplete advertisements rather than inventing a transport or device name.
     #[test]
     fn rejects_incomplete_advertisements() {
-        use operit_host_api::ServiceDiscovery::DiscoveredService;
+        use animabot_host_api::ServiceDiscovery::DiscoveredService;
         let record = DiscoveredService {
             fullName: "test".into(), hostname: "test.local.".into(), port: 37195,
             addresses: vec!["192.168.8.2".parse().unwrap()],
@@ -1839,7 +1839,7 @@ mod serial_response_deadline_tests {
             endpoint: PeerEndpoint { nodeId: "silent-board".into(), address: "test-uart".into() },
         });
         let host = HostManager {
-            hostRuntimeTaskSchedulerHost: Some(Arc::new(operit_host_native_common::NativeHostRuntimeTaskSchedulerHost)),
+            hostRuntimeTaskSchedulerHost: Some(Arc::new(animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost)),
             ..HostManager::default()
         };
         let response = tokio::time::timeout(std::time::Duration::from_secs(6),
@@ -1854,7 +1854,7 @@ mod serial_response_deadline_tests {
 #[cfg(test)]
 mod single_channel_tests {
     use super::*;
-    use operit_host_api::{
+    use animabot_host_api::{
         HostError, HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
         HostRuntimeTurnFuture,
     };
@@ -1864,7 +1864,7 @@ mod single_channel_tests {
     /// 任何 Tokio 运行时。
     #[derive(Default)]
     struct QueuedScheduler { tasks: StdMutex<Vec<HostRuntimeAsyncTask>> }
-    impl operit_host_api::HostRuntimeTaskSchedulerHost for QueuedScheduler {
+    impl animabot_host_api::HostRuntimeTaskSchedulerHost for QueuedScheduler {
         fn monotonicTimeMillis(&self) -> HostResult<u64> { Ok(100) }
         fn scheduleHostRuntimeAsyncTask(&self, _: &str, task: HostRuntimeAsyncTask) -> HostResult<()> {
             self.tasks.lock().unwrap().push(task); Ok(())
@@ -1905,12 +1905,12 @@ mod single_channel_tests {
 
     #[derive(Default)]
     struct Storage(Mutex<BTreeMap<String, Vec<u8>>>, crate::TestTransactionJournal::TestTransactionJournal);
-    impl operit_host_api::RuntimeStorageHost for Storage {
-        fn openTransactionDatabase(&self, path: &str) -> operit_host_api::HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> { self.1.open(path) }
+    impl animabot_host_api::RuntimeStorageHost for Storage {
+        fn openTransactionDatabase(&self, path: &str) -> animabot_host_api::HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> { self.1.open(path) }
         /// Confirms synchronous in-memory publication without copying or rewriting bytes.
-        fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+        fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
             if !self.exists(path)? {
-                return Err(operit_host_api::HostError::new("runtime storage entry not found"));
+                return Err(animabot_host_api::HostError::new("runtime storage entry not found"));
             }
             Ok(())
         }
@@ -1919,7 +1919,7 @@ mod single_channel_tests {
         fn workspaceRootDir(&self) -> Option<std::path::PathBuf> { None }
         fn readBytes(&self, p: &str) -> HostResult<Vec<u8>> { self.0.lock().unwrap().get(p).cloned().ok_or_else(|| HostError::new("missing")) }
         /// Atomically publishes one complete in-memory test entry.
-        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
             self.writeBytes(path, content)
         }
 
@@ -1927,12 +1927,12 @@ mod single_channel_tests {
         fn appendBytes(&self, p: &str, b: &[u8]) -> HostResult<()> { self.0.lock().unwrap().entry(p.into()).or_default().extend_from_slice(b); Ok(()) }
         fn delete(&self, p: &str, _: bool) -> HostResult<()> { self.0.lock().unwrap().remove(p); Ok(()) }
         fn exists(&self, p: &str) -> HostResult<bool> { Ok(self.0.lock().unwrap().contains_key(p)) }
-        fn list(&self, p: &str) -> HostResult<Vec<operit_host_api::RuntimeStorageEntry>> { Ok(self.0.lock().unwrap().iter().filter(|(k, _)| k.starts_with(p)).map(|(k, v)| operit_host_api::RuntimeStorageEntry { path: k.clone(), isDirectory: false, size: v.len() as i64 }).collect()) }
+        fn list(&self, p: &str) -> HostResult<Vec<animabot_host_api::RuntimeStorageEntry>> { Ok(self.0.lock().unwrap().iter().filter(|(k, _)| k.starts_with(p)).map(|(k, v)| animabot_host_api::RuntimeStorageEntry { path: k.clone(), isDirectory: false, size: v.len() as i64 }).collect()) }
     }
 
     /// Creates isolated storage and a router using the native test scheduler.
     pub(super) fn service() -> HostRuntimePeerService {
-        serviceWithScheduler(Arc::new(operit_host_native_common::NativeHostRuntimeTaskSchedulerHost))
+        serviceWithScheduler(Arc::new(animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost))
     }
 
     /// Creates a peer service whose task queue can be controlled by the caller.
@@ -1940,7 +1940,7 @@ mod single_channel_tests {
         static ROUTER: std::sync::OnceLock<Arc<NoRouter>> = std::sync::OnceLock::new();
         let router: Arc<dyn PeerRouter> = ROUTER.get_or_init(|| Arc::new(NoRouter)).clone();
         let storage = Arc::new(Storage::default());
-        let _ = operit_store::CoreSpaceStore::CoreSpaceStore::newNodeLocal(storage.clone()).initialize();
+        let _ = animabot_store::CoreSpaceStore::CoreSpaceStore::newNodeLocal(storage.clone()).initialize();
         HostRuntimePeerService { state: Arc::new(State {
             limits: PeerRuntimeLimits::default(),
             #[cfg(feature = "peer-directory")]
@@ -1975,7 +1975,7 @@ mod single_channel_tests {
         let scheduler = Arc::new(QueuedScheduler::default());
         let encrypted = Channel::new(
             Arc::new(SilentPeer(PeerEndpoint { nodeId: "peer".into(), address: "unused".into() })),
-            &[7; 32], b"test", false, operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
+            &[7; 32], b"test", false, animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
         let side = dispatch::InboundSide::new(service(), "peer".into(), "test".into(), dispatch::Authorization::Inbound);
         MultiplexedChannel::start(encrypted, scheduler, side, || {}).unwrap()
     }
@@ -2022,7 +2022,7 @@ mod single_channel_tests {
         let scheduler = Arc::new(QueuedScheduler::default());
         let service = serviceWithScheduler(scheduler.clone());
         let request = RoutedCoreRequest { spaceId: "test-space".into(), originNodeId: "self".into(),
-            targetNodeId: "peer".into(), ttl: 0, routeKind: operit_link::RoutedCoreRequestKind::Target,
+            targetNodeId: "peer".into(), ttl: 0, routeKind: animabot_link::RoutedCoreRequestKind::Target,
             payload: CoreCallRequest::new("cancelled", "native.device", "write", CoreValue::Null) };
         let mut call = Box::pin(service.call("peer", request));
         assert!(futures_util::poll!(&mut call).is_pending());
@@ -2078,9 +2078,9 @@ mod single_channel_tests {
         service.state.store.putRecord(RUNTIME_LINK_ACCESS_OUTBOUND_SESSIONS_PATH, "s1", &record).unwrap();
         let channel = callableChannel();
         service.registerChannel("p1", &channel).unwrap();
-        service.updatePeerEndpoint("p1", " https://peer.example:8443/operit/link ", Some(PeerTransport::Tcp)).await.unwrap();
+        service.updatePeerEndpoint("p1", " https://peer.example:8443/animabot/link ", Some(PeerTransport::Tcp)).await.unwrap();
         let updated = service.outbound("p1").unwrap();
-        assert_eq!(updated.endpoint, "https://peer.example:8443/operit/link");
+        assert_eq!(updated.endpoint, "https://peer.example:8443/animabot/link");
         assert_eq!(updated.transport, "http");
         assert_eq!(updated.sessionId, record.sessionId);
         assert_eq!(updated.sessionSecret, record.sessionSecret);
@@ -2128,8 +2128,8 @@ mod single_channel_tests {
         let parsed = parseOperatorEndpoint("10.0.0.5:37195").unwrap();
         assert_eq!(parsed.rendered, "10.0.0.5:37195");
         assert_eq!(parsed.transport, None);
-        let parsed = parseOperatorEndpoint("wss://[fd00::1]:8443/operit").unwrap();
-        assert_eq!(parsed.rendered, "wss://[fd00::1]:8443/operit");
+        let parsed = parseOperatorEndpoint("wss://[fd00::1]:8443/animabot").unwrap();
+        assert_eq!(parsed.rendered, "wss://[fd00::1]:8443/animabot");
         assert_eq!(parsed.transport, Some(PeerTransport::WebSocket));
         let parsed = parseOperatorEndpoint("tcp://10.0.0.5:37195").unwrap();
         assert_eq!(parsed.rendered, "tcp://10.0.0.5:37195");
@@ -2189,7 +2189,7 @@ mod single_channel_tests {
                     tx: send, rx: AsyncMutex::new(receive),
                 });
                 let hello = Hello { protocol, version: PAIRING_SERVICE_VERSION, nodeId: "peer".into(),
-                    maxFrameBytes: operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES,
+                    maxFrameBytes: animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES,
                     expectedNodeId: "self".into(), info: LinkDeviceInfo { platform: "edge".into(), model: "sensor".into(), pairingIncarnation: None },
                     public: vec![0;32], purpose: purpose.into(), sessionId: "test".into(), duplex: true,
                     invitationId: None, pairingProtocol: Some(PAIRING_PROTOCOL_VERSION) };
@@ -2382,7 +2382,7 @@ mod single_channel_tests {
         let (btx, brx) = tokio::sync::mpsc::unbounded_channel();
         let channel = |tx, rx, client| Channel::new(Arc::new(MemoryPeer {
             endpoint: PeerEndpoint { nodeId: "test".into(), address: "memory".into() }, tx, rx: AsyncMutex::new(rx),
-        }), &[7; 32], b"forwarding", client, operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
+        }), &[7; 32], b"forwarding", client, animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES).unwrap();
         let (client, server) = (channel(atx, brx, true), channel(btx, arx, false));
         let request = |method: &str| {
             let payload = CoreCallRequest::new(method, "test", method, CoreValue::Null);
@@ -2459,7 +2459,7 @@ mod handshake_response_tests {
         async fn close(&self) {}
     }
     fn host() -> HostManager {
-        HostManager { hostRuntimeTaskSchedulerHost: Some(Arc::new(operit_host_native_common::NativeHostRuntimeTaskSchedulerHost)), ..HostManager::default() }
+        HostManager { hostRuntimeTaskSchedulerHost: Some(Arc::new(animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost)), ..HostManager::default() }
     }
     fn peer(outcome: Outcome) -> Arc<dyn PeerConnection> {
         Arc::new(ReplyPeer {

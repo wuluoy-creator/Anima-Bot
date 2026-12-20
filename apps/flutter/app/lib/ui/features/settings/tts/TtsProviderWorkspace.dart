@@ -50,7 +50,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
   final _providerFormKey = GlobalKey<FormState>();
   final _customVoiceFormKey = GlobalKey<FormState>();
 
-  late List<core_proxy.CoreOperitModelTtsConfigTtsConfig> _configs;
+  late List<core_proxy.CoreAnimabotModelTtsConfigTtsConfig> _configs;
   late String _currentConfigId;
   String? _testingConfigId;
   String? _expandedVoiceId;
@@ -81,7 +81,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
   @override
   void initState() {
     super.initState();
-    _configs = List<core_proxy.CoreOperitModelTtsConfigTtsConfig>.from(
+    _configs = List<core_proxy.CoreAnimabotModelTtsConfigTtsConfig>.from(
       widget.initialGroup.configs,
     );
     _currentConfigId = widget.initialCurrentConfigId;
@@ -178,7 +178,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
   }
 
   Future<void> _previewVoice(
-    core_proxy.CoreOperitModelTtsConfigTtsConfig config,
+    core_proxy.CoreAnimabotModelTtsConfigTtsConfig config,
   ) async {
     final l10n = context.l10n;
     final configId = config.id.trim();
@@ -307,7 +307,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
   }
 
   Future<void> _saveVoiceConfig(
-    core_proxy.CoreOperitModelTtsConfigTtsConfig updated,
+    core_proxy.CoreAnimabotModelTtsConfigTtsConfig updated,
   ) async {
     setState(() {
       _busy = true;
@@ -331,7 +331,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
   }
 
   Future<void> _deleteVoiceConfig(
-    core_proxy.CoreOperitModelTtsConfigTtsConfig config,
+    core_proxy.CoreAnimabotModelTtsConfigTtsConfig config,
   ) async {
     final l10n = context.l10n;
     final blocked = _ttsConfigDeleteBlockedReason(
@@ -398,9 +398,9 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
       final newMethod = _httpMethodController.text.trim();
       final newContentType = _contentTypeController.text.trim();
       final newRequestBody = _requestBodyController.text.trim();
-      final updatedConfigs = <core_proxy.CoreOperitModelTtsConfigTtsConfig>[];
+      final updatedConfigs = <core_proxy.CoreAnimabotModelTtsConfigTtsConfig>[];
       for (final config in _configs) {
-        final next = core_proxy.CoreOperitModelTtsConfigTtsConfig(
+        final next = core_proxy.CoreAnimabotModelTtsConfigTtsConfig(
           id: config.id,
           name: newName,
           providerType: _providerType,
@@ -700,7 +700,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
                       ? l10n.speechCustomTtsVoice
                       : l10n.speechAddTtsVoice,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),
@@ -759,7 +759,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
                                         .textTheme
                                         .bodyMedium
                                         ?.copyWith(
-                                          fontWeight: OperitFontWeight.medium,
+                                          fontWeight: AnimaBotFontWeight.medium,
                                         ),
                                   ),
                                   const SizedBox(height: 2),
@@ -862,7 +862,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            OperitFormStyles.dropdownButtonFormField<String>(
+            AnimaBotFormStyles.dropdownButtonFormField<String>(
               context,
               initialValue: _providerType,
               decoration: InputDecoration(labelText: l10n.speechProviderType),
@@ -984,7 +984,7 @@ class _TtsWorkspaceVoiceCard extends StatefulWidget {
     required this.onDelete,
   });
 
-  final core_proxy.CoreOperitModelTtsConfigTtsConfig config;
+  final core_proxy.CoreAnimabotModelTtsConfigTtsConfig config;
   final bool current;
   final bool testing;
   final bool expanded;
@@ -993,7 +993,7 @@ class _TtsWorkspaceVoiceCard extends StatefulWidget {
   final VoidCallback onToggleExpand;
   final VoidCallback onSetCurrent;
   final Future<void> Function() onTest;
-  final Future<void> Function(core_proxy.CoreOperitModelTtsConfigTtsConfig)
+  final Future<void> Function(core_proxy.CoreAnimabotModelTtsConfigTtsConfig)
   onSave;
   final Future<void> Function() onDelete;
 
@@ -1044,7 +1044,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
     }
     final current = widget.config;
     widget.onSave(
-      core_proxy.CoreOperitModelTtsConfigTtsConfig(
+      core_proxy.CoreAnimabotModelTtsConfigTtsConfig(
         id: current.id,
         name: current.name,
         providerType: current.providerType,
@@ -1125,7 +1125,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontWeight: OperitFontWeight.medium),
+                              ?.copyWith(fontWeight: AnimaBotFontWeight.medium),
                         ),
                         const SizedBox(height: 4),
                         _TtsVoiceMeta(config: config),
@@ -1281,11 +1281,11 @@ class _TtsCreateWorkspace extends StatefulWidget {
 
   final List<core_proxy.TtsProviderCatalogEntry> providerCatalogEntries;
 
-  static Future<core_proxy.CoreOperitModelTtsConfigTtsConfig?> open({
+  static Future<core_proxy.CoreAnimabotModelTtsConfigTtsConfig?> open({
     required BuildContext context,
     required List<core_proxy.TtsProviderCatalogEntry> providerCatalogEntries,
   }) {
-    return showDialog<core_proxy.CoreOperitModelTtsConfigTtsConfig>(
+    return showDialog<core_proxy.CoreAnimabotModelTtsConfigTtsConfig>(
       context: context,
       builder: (context) =>
           _TtsCreateWorkspace(providerCatalogEntries: providerCatalogEntries),
@@ -1410,7 +1410,7 @@ class _TtsCreateWorkspaceState extends State<_TtsCreateWorkspace> {
     }
     final now = DateTime.now().millisecondsSinceEpoch;
     Navigator.of(context).pop(
-      core_proxy.CoreOperitModelTtsConfigTtsConfig(
+      core_proxy.CoreAnimabotModelTtsConfigTtsConfig(
         id: '',
         name: _nameController.text.trim(),
         providerType: _providerType,
@@ -1442,7 +1442,7 @@ class _TtsCreateWorkspaceState extends State<_TtsCreateWorkspace> {
           l10n.speechNewTtsProvider,
           style: Theme.of(
             context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: OperitFontWeight.bold),
+          ).textTheme.titleMedium?.copyWith(fontWeight: AnimaBotFontWeight.bold),
         ),
         body: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),

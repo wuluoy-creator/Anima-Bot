@@ -14,7 +14,6 @@ sys.path.insert(0, str(ROOT / "tools/build_scripts"))
 from release_artifacts import file_sha256, release_version, validate_release_assets
 
 SOURCE_REPO = "wuluoy-creator/Anima-Bot"
-UPSTREAM_REPO = "AAswordman/Operit2"
 
 
 # Runs gh with its current authenticated session and retains structured output.
@@ -88,7 +87,7 @@ def publish(dist: Path, repo: str, draft: bool, notes: str | None = None, *,
         f"Anima-Bot {version}\n\n"
         f"[Corresponding source]({source}/tree/{revision}) (commit `{revision}`) and "
         f"[build instructions]({source}/blob/{revision}/BUILDING.md).\n\n"
-        f"Based on [Operit2](https://github.com/{UPSTREAM_REPO}). "
+        f"See [project provenance]({source}/blob/{revision}/README.md). "
         f"[GNU AGPL v3.0 license]({source}/blob/{revision}/LICENSE).\n\n"
         + (notes or "Download the full installer for your platform and architecture.")
     )

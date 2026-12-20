@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/runtime/RuntimeBootstrapManager.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/runtime/RuntimeBootstrapManager.dart';
 
 /// Verifies that first-launch logs cannot open FFI before roots are installed.
 void main() {
@@ -13,7 +13,7 @@ void main() {
   test(
     'pending or denied storage authorization cannot configure Core',
     () async {
-      const channel = MethodChannel('operit/runtime');
+      const channel = MethodChannel('animabot/runtime');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       final storageRequested = Completer<void>();
@@ -47,8 +47,8 @@ void main() {
       final manager = RuntimeBootstrapManager.instance;
       await manager.initialize();
       final confirmation = manager.confirmLocalRuntimeStorage(
-        '/storage/emulated/0/Operit/runtime',
-        '/storage/emulated/0/Operit/workspaces',
+        '/storage/emulated/0/Anima-Bot/runtime',
+        '/storage/emulated/0/Anima-Bot/workspaces',
       );
       await storageRequested.future;
       expect(manager.runtimeConfigured, isFalse);
@@ -76,7 +76,7 @@ void main() {
   );
 
   test('bootstrap attaches logging only after storage confirmation', () async {
-    const channel = MethodChannel('operit/runtime');
+    const channel = MethodChannel('animabot/runtime');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     var storageConfigured = false;
@@ -118,7 +118,7 @@ void main() {
   });
 
   test('reconfirming mounted roots does not apply storage again', () async {
-    const channel = MethodChannel('operit/runtime');
+    const channel = MethodChannel('animabot/runtime');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     var storageApplies = 0;

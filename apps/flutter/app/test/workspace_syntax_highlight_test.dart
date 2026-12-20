@@ -2,13 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/code_editor/CodeTextLayout.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorInput.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorScrollController.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLexer.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
+import 'package:animabot/ui/common/code_editor/CodeTextLayout.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorInput.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorScrollController.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLexer.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
 
 const _samples = <CodeSyntaxLanguage, String>{
   CodeSyntaxLanguage.dart: 'final String text = "中文 👩‍💻"; // comment',

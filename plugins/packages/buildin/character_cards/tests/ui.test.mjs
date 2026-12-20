@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const browserType = require("playwright")[process.env.CHARACTER_CARDS_UI_BROWSER ?? "chromium"];
 const html = await createHtmlDocument();
 let browser, server, origin;
-const output = process.env.OPERIT_GRAPH_SCREENSHOTS ?? "/tmp/operit-memory-graph-tests";
+const output = process.env.ANIMABOT_GRAPH_SCREENSHOTS ?? "/tmp/animabot-memory-graph-tests";
 
 /** Serves only the actual offline graph artifact for browser verification. */
 test.before(async () => {
@@ -62,7 +62,7 @@ test("graph waits for late host installation and loads once across interface ref
       postMessage(raw) {
         const message = JSON.parse(raw);
         window.hostLoads += 1;
-        queueMicrotask(() => window.__operitComposeDslWebViewHostReceive({ id: message.id, success: true, data: display }));
+        queueMicrotask(() => window.__animabotComposeDslWebViewHostReceive({ id: message.id, success: true, data: display }));
       },
     };
   }, { data: data.graph, selected: null, selectedEdge: null, theme: data.theme });

@@ -5,10 +5,10 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 #[cfg(test)]
-use operit_host_api::{HostError, HostResult, RuntimeStorageEntry};
-use operit_util::RuntimeStorageLayout::{
+use animabot_host_api::{HostError, HostResult, RuntimeStorageEntry};
+use animabot_util::RuntimeStorageLayout::{
     RUNTIME_LOCAL_MODEL_REGISTRY_PATH, RUNTIME_ROOT_DIR_PATH, RUNTIME_ROOT_PATH_PREFIX,
 };
 use thiserror::Error;
@@ -214,7 +214,7 @@ impl TestRuntimeStorageHost {
 #[cfg(test)]
 impl RuntimeStorageHost for TestRuntimeStorageHost {
     /// Flushes the existing test file through its backing filesystem.
-    fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+    fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
         std::fs::OpenOptions::new().write(true).open(self.resolve(path)?)?.sync_all()?;
         Ok(())
     }
@@ -235,7 +235,7 @@ impl RuntimeStorageHost for TestRuntimeStorageHost {
     }
 
     /// Atomically publishes one complete in-memory test entry.
-    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         self.writeBytes(path, content)
     }
 

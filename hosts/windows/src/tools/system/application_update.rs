@@ -1,10 +1,10 @@
 //! Self-update policy for this Windows app copy; ordinary install_app remains interactive.
 use super::{ps_string_literal, run_powershell_json};
-use operit_host_api::{
+use animabot_host_api::{
     AppInstallState, AppOperationData, ApplicationUpdatePackage, ApplicationUpdateTarget,
     HostError, HostResult,
 };
-use operit_host_native_common::AppInstaller::{
+use animabot_host_native_common::AppInstaller::{
     installPortableApp, spawnApplicationUpdateHelper, waitForApplicationUpdateHelper,
 };
 use std::ffi::OsStr;
@@ -18,7 +18,7 @@ fn installation(executable: &Path) -> HostResult<bool> {
         .to_str()
         .ok_or_else(|| HostError::new("Application executable path is not UTF-8"))?;
     let script = format!(
-        "{SCRIPT}\nGet-OperitInstallation {} | ConvertTo-Json -Compress",
+        "{SCRIPT}\nGet-AnimaBotInstallation {} | ConvertTo-Json -Compress",
         ps_string_literal(executable),
     );
     run_powershell_json(&script, "identify Windows application installation")?
@@ -34,7 +34,7 @@ pub(super) fn target() -> HostResult<Option<ApplicationUpdateTarget>> {
         return Ok(None);
     }
     Ok(Some(ApplicationUpdateTarget {
-        installTiming: operit_host_api::AppInstallTiming::AfterProcessExit,
+        installTiming: animabot_host_api::AppInstallTiming::AfterProcessExit,
         arch: std::env::consts::ARCH.into(),
         package: if installation(&executable)? {
             ApplicationUpdatePackage::WindowsMsi
@@ -71,7 +71,7 @@ pub(super) fn prepare(package: &str) -> HostResult<AppOperationData> {
     let log = work.join(format!("installer-{token}.log"));
     let pid = std::process::id().to_string();
     let source = format!(
-        "param([int]$ParentPid, [string]$Package, [string]$Executable, [string]$Ready, [string]$Log)\n{SCRIPT}\nInvoke-OperitMsiUpdate $ParentPid $Package $Executable $Ready $Log",
+        "param([int]$ParentPid, [string]$Package, [string]$Executable, [string]$Ready, [string]$Log)\n{SCRIPT}\nInvoke-AnimaBotMsiUpdate $ParentPid $Package $Executable $Ready $Log",
     );
     let mut child = spawnApplicationUpdateHelper(
         &source,
@@ -105,7 +105,7 @@ mod tests {
     /// Exercises the real Windows launcher with Unicode paths and literal shell metacharacters.
     #[test]
     fn detached_helper_preserves_unicode_and_literal_arguments() {
-        let root = std::env::temp_dir().join(format!("operit 更新 ' {}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot 更新 ' {}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&root).unwrap();
         let ready = root.join("helper.ready");
         let log = root.join("helper.log");

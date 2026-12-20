@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Operit.Installer
+namespace AnimaBot.Installer
 {
     public enum SetupOperation { Install, Update, Repair, Remove }
 
@@ -18,7 +18,7 @@ namespace Operit.Installer
             {
                 int comparison = packageVersion.CompareTo(currentVersion);
                 if (comparison < 0)
-                    throw new InvalidOperationException("已安装更新版本的 Operit2，请使用更新的安装包。");
+                    throw new InvalidOperationException("已安装更新版本的 Anima-Bot，请使用更新的安装包。");
                 return comparison > 0 ? SetupOperation.Update : SetupOperation.Repair;
             }
             return SetupOperation.Install;

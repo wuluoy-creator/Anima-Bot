@@ -1,7 +1,7 @@
 use super::{cli_json_mode, emit_cli_json};
 use crate::{create_cli_core_application, create_cli_core_application_configured};
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
 use std::{
     io::{self, Write},
     sync::Arc,
@@ -16,14 +16,14 @@ use terminal::{run_link_pair, run_link_qr, run_link_qr_inner, run_link_session_i
 /// Borrows a live Core's handles without owning or shutting down its lifecycle.
 #[derive(Clone)]
 pub(crate) struct LinkCommandContext {
-    client: Arc<operit_proxy_local::LocalCoreProxy>,
-    router: operit_node_runtime::CoreNodeRouter::CoreNodeRouter,
-    service: operit_node_runtime::RuntimeRemoteLinkService::RuntimeRemoteLinkService,
+    client: Arc<animabot_proxy_local::LocalCoreProxy>,
+    router: animabot_node_runtime::CoreNodeRouter::CoreNodeRouter,
+    service: animabot_node_runtime::RuntimeRemoteLinkService::RuntimeRemoteLinkService,
 }
 
 impl LinkCommandContext {
     /// Shares the exact service, router and preferences owned by this application.
-    pub(crate) fn new(application: &operit_core_application::CoreApplication) -> Self {
+    pub(crate) fn new(application: &animabot_core_application::CoreApplication) -> Self {
         Self {
             client: application.localClient(),
             router: application.nodeRouter(),
@@ -40,7 +40,7 @@ pub(crate) async fn execute_owned_link_command(
 ) -> Result<String, String> {
     match args.first().map(String::as_str) {
         Some("edge-call" | "stream-probe") => {
-            let mut output = operit_command_core::CoreCommandOutput::new();
+            let mut output = animabot_command_core::CoreCommandOutput::new();
             output.setJsonMode(json);
             if args[0] == "edge-call" {
                 execute_link_edge_call_command(context, &args[1..], &mut output).await?;
@@ -56,12 +56,12 @@ pub(crate) async fn execute_owned_link_command(
             Ok(output.stdout)
         }
         _ => {
-            let shared = operit_command_core::link::LinkCommandContext::new(
+            let shared = animabot_command_core::link::LinkCommandContext::new(
                 context.service.clone(),
                 context.client.coreNodeLocalRuntime(),
                 context.router.clone(),
             );
-            operit_command_core::link::run_link_command(&shared, args, json).await
+            animabot_command_core::link::run_link_command(&shared, args, json).await
         }
     }
 }
@@ -211,7 +211,7 @@ async fn run_link_session(args: &[String]) -> Result<(), String> {
 }
 
 /// Configures the local client before the CLI Link server shares it through the Core tree.
-fn configure_link_core(core: &mut operit_proxy_local::LocalCoreProxy) -> Result<(), String> {
+fn configure_link_core(core: &mut animabot_proxy_local::LocalCoreProxy) -> Result<(), String> {
     {
         let application = core.localApplicationMut();
         let enhanced_ai_service = EnhancedAIService::new(
@@ -233,41 +233,41 @@ fn configure_link_core(core: &mut operit_proxy_local::LocalCoreProxy) -> Result<
 pub(crate) fn print_link_usage() {
     if cli_json_mode() {
         emit_cli_json(
-            serde_json::json!({ "usage": "operit2 cli link <discover|qr|pair|unpair|peers|prompts|listen|session|space|doctor|control|stream-probe|edge-call>" }),
+            serde_json::json!({ "usage": "animabot cli link <discover|qr|pair|unpair|peers|prompts|listen|session|space|doctor|control|stream-probe|edge-call>" }),
         );
         return;
     }
-    println!("operit2 cli link pair [device-name|connection-code]  # discover, choose device, enter six-digit code");
-    println!("operit2 cli link discover [--timeout-ms <ms>]");
-    println!("operit2 cli link code | inspect <connection-code>");
-    println!("operit2 cli link pair-start <node-id> <address> | pair-code <connection-code>");
-    println!("operit2 cli link pair-finish <pairing-id> <code> | pair-cancel <pairing-id>");
-    println!("operit2 cli link connect <node-id>  # wait for the existing pairing's authenticated channel");
-    println!("operit2 cli link endpoint-set <node-id> <address>  # save a domain or changed IP without pairing again");
-    println!("operit2 cli link host show | set <PeerHostConfig JSON> | stop");
-    println!("operit2 cli link qr [http|ws|tcp] [--bind <host:port>] [--no-discovery]  # terminal QR; reuses gateway/TUI when running");
+    println!("animabot cli link pair [device-name|connection-code]  # discover, choose device, enter six-digit code");
+    println!("animabot cli link discover [--timeout-ms <ms>]");
+    println!("animabot cli link code | inspect <connection-code>");
+    println!("animabot cli link pair-start <node-id> <address> | pair-code <connection-code>");
+    println!("animabot cli link pair-finish <pairing-id> <code> | pair-cancel <pairing-id>");
+    println!("animabot cli link connect <node-id>  # wait for the existing pairing's authenticated channel");
+    println!("animabot cli link endpoint-set <node-id> <address>  # save a domain or changed IP without pairing again");
+    println!("animabot cli link host show | set <PeerHostConfig JSON> | stop");
+    println!("animabot cli link qr [http|ws|tcp] [--bind <host:port>] [--no-discovery]  # terminal QR; reuses gateway/TUI when running");
     println!("  In a live link session: qr | pair [device-name|connection-code] | confirm <six-digit-code> | pair-cancel");
-    println!("operit2 cli link doctor [--repair]  # shared-Space health diagnosis and repair");
-    println!("operit2 cli link unpair [device-name|number] | peers | prompts");
-    println!("operit2 cli link listen <http|ws|tcp|serial|bluetooth> [--automatic-port|--fixed-port] [--bind <host:port>]");
-    println!("operit2 cli link space <show|topology|status <device-name>|rename <name>|join [device-name|number]|disconnect <device-name>|admit <device-name>|remove <device-name>|leave>");
-    println!("operit2 cli link space user-name <name>  # publish the current device's user name");
-    println!("operit2 cli link space requests <incoming|outgoing> | refresh [space-name|number] | cancel [space-name|number]");
-    println!("operit2 cli link space approve|reject [device-name|number] | sync  # a single pending request is selected automatically");
-    println!("operit2 cli link space preferences <node-id> | preference-set <node-id> <key> <JSON> | preference-delete <node-id> <key>");
-    println!("operit2 cli link session <http|ws|tcp> [--automatic-port|--fixed-port] [--bind <host:port>] [--no-discovery]  # live interactive management");
-    println!("operit2 cli link control <show|bootstrap|audit|identity|device|policy>");
+    println!("animabot cli link doctor [--repair]  # shared-Space health diagnosis and repair");
+    println!("animabot cli link unpair [device-name|number] | peers | prompts");
+    println!("animabot cli link listen <http|ws|tcp|serial|bluetooth> [--automatic-port|--fixed-port] [--bind <host:port>]");
+    println!("animabot cli link space <show|topology|status <device-name>|rename <name>|join [device-name|number]|disconnect <device-name>|admit <device-name>|remove <device-name>|leave>");
+    println!("animabot cli link space user-name <name>  # publish the current device's user name");
+    println!("animabot cli link space requests <incoming|outgoing> | refresh [space-name|number] | cancel [space-name|number]");
+    println!("animabot cli link space approve|reject [device-name|number] | sync  # a single pending request is selected automatically");
+    println!("animabot cli link space preferences <node-id> | preference-set <node-id> <key> <JSON> | preference-delete <node-id> <key>");
+    println!("animabot cli link session <http|ws|tcp> [--automatic-port|--fixed-port] [--bind <host:port>] [--no-discovery]  # live interactive management");
+    println!("animabot cli link control <show|bootstrap|audit|identity|device|policy>");
     println!("  identity list|define <name> <all|audit|relay|storage|execute|view|manage-identities|assign-identity|approve|join>...|set <device-name> <identity-name>|clear <device-name>");
     println!("  device list|admit <device-name>|remove <device-name>|disconnect <device-name>");
-    println!("operit2 cli link stream-probe <node-id>");
-    println!("operit2 cli link edge-call <device> <edge-target> <method> [json-args]");
+    println!("animabot cli link stream-probe <node-id>");
+    println!("animabot cli link edge-call <device> <edge-target> <method> [json-args]");
 }
 
 #[cfg(test)]
 mod session_command_tests {
     use super::terminal::parse_session_command;
     use super::*;
-    use operit_command_core::link::select_link_choice;
+    use animabot_command_core::link::select_link_choice;
 
     /// Link routing must not embed every control request's Core state machine on the thread stack.
     #[test]

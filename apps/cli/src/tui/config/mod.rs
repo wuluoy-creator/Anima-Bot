@@ -6,9 +6,9 @@ use ratatui::Frame;
 
 use crossterm::event::{KeyEvent, KeyModifiers};
 
-use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
+use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
 
-use operit_model::ModelConfigData::{ProviderModelSummary, ProviderProfile};
+use animabot_model::ModelConfigData::{ProviderModelSummary, ProviderProfile};
 
 use super::helpers::{centered_rect, clear_popup_area};
 use super::i18n::TuiText;
@@ -69,7 +69,7 @@ pub(crate) struct ConfigUi {
     pub(crate) add_model_search: String,
     pub(crate) add_model_filtered: Vec<usize>,
     pub(crate) add_model_index: usize,
-    pub(crate) available_models: Vec<operit_model::ModelConfigData::AvailableProviderModel>,
+    pub(crate) available_models: Vec<animabot_model::ModelConfigData::AvailableProviderModel>,
     /// Content rect of the topmost config overlay, recorded during render for
     /// mouse selection.
     pub(crate) selection_rect: Option<Rect>,
@@ -187,7 +187,7 @@ impl ConfigUi {
         }
     }
 
-    pub(crate) fn selected_model(&self) -> Option<&operit_model::ModelConfigData::ModelProfile> {
+    pub(crate) fn selected_model(&self) -> Option<&animabot_model::ModelConfigData::ModelProfile> {
         match &self.state {
             ConfigState::ModelList { provider_index, .. } => {
                 let provider = self.providers.get(*provider_index)?;

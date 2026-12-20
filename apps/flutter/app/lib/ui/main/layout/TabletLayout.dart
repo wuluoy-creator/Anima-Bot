@@ -6,10 +6,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import '../../theme/OperitTheme.dart';
-import 'package:operit_ui/operit_ui.dart';
+import '../../theme/AnimaBotTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import '../../../core/bridge/OperitRuntimeBridge.dart';
+import '../../../core/bridge/AnimaBotRuntimeBridge.dart';
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../window/DesktopWindowChrome.dart';
 import '../components/CollapsedDrawerContent.dart';
@@ -39,7 +39,7 @@ class TabletLayout extends StatefulWidget {
     this.onCollapseSidebar,
   });
 
-  final OperitRuntimeBridge bridge;
+  final AnimaBotRuntimeBridge bridge;
   final Widget content;
   final List<NavigationEntrySpec> navigationEntries;
   final List<NavigationEntrySpec> pluginSidebarEntries;
@@ -342,7 +342,7 @@ class _TabletLayoutState extends State<TabletLayout> {
     required Widget child,
     bool primaryNavigation = false,
   }) {
-    final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final privateBackground =
         snapshot.sidebarBackgroundColor != null ||
         snapshot.useSidebarBackgroundImage;

@@ -1,10 +1,10 @@
-# operit-proxy-dart-codegen
+# animabot-proxy-dart-codegen
 
 Dart emitter for the core-app proxy scan model.
 
 ## Scope
 
-- Consumes shared proxy IR from `operit-rslink-codegen`.
+- Consumes shared proxy IR from `animabot-rslink-codegen`.
 - Generates Flutter model and client files under the app generated proxy directory.
 - Mirrors Link request, response, watch, and reverse-stream shapes for Dart callers.
 
@@ -12,4 +12,4 @@ Dart emitter for the core-app proxy scan model.
 
 - Does not scan Rust source roots.
 - Does not generate Rust proxy files.
-- Does not implement the Rust runtime protocol; runtime conversion lives in `operit-rslink-runtime`.
+- Does not implement the Rust runtime protocol; runtime conversion lives in `animabot-rslink-runtime`.

@@ -1,25 +1,25 @@
 use std::path::PathBuf;
 
-use operit_host_api::{HostResult, HostSecretStore};
+use animabot_host_api::{HostResult, HostSecretStore};
 
 #[derive(Clone, Debug)]
 pub struct AndroidRuntimeStorageHost {
-    inner: operit_host_native_common::NativeRuntimeStorageHost,
+    inner: animabot_host_native_common::NativeRuntimeStorageHost,
 }
 
-operit_host_api::delegate_runtime_storage!(AndroidRuntimeStorageHost, inner, writer);
+animabot_host_api::delegate_runtime_storage!(AndroidRuntimeStorageHost, inner, writer);
 
 /// Anchors app identities in the existing private Runtime tree, independently of sdcard roots.
 fn privateLocalWorkspaceRoot(runtimeRoot: &std::path::Path) -> HostResult<PathBuf> {
-    let internal = crate::runtime_common::requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?;
+    let internal = crate::runtime_common::requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?;
     privateLocalWorkspaceRootAt(&internal, runtimeRoot)
 }
 
 /// Uses the client identity segment even when the selected Runtime lives on shared storage.
 fn privateLocalWorkspaceRootAt(internal: &std::path::Path, runtimeRoot: &std::path::Path) -> HostResult<PathBuf> {
-    let identity = runtimeRoot.file_name().ok_or_else(|| operit_host_api::HostError::new("Runtime identity is missing"))?;
+    let identity = runtimeRoot.file_name().ok_or_else(|| animabot_host_api::HostError::new("Runtime identity is missing"))?;
     if runtimeRoot.parent().and_then(std::path::Path::file_name) != Some(std::ffi::OsStr::new("identities")) {
-        return Err(operit_host_api::HostError::new("Local projects require an identity-scoped Runtime root"));
+        return Err(animabot_host_api::HostError::new("Local projects require an identity-scoped Runtime root"));
     }
     Ok(internal.join("runtime/identities").join(identity).join("data/local_workspaces"))
 }
@@ -32,7 +32,7 @@ mod tests {
     #[test]
     fn project_storage_tracks_client_identity_instead_of_core_node_or_sdcard() {
         let internal = std::path::Path::new("/private/files");
-        for runtime in ["/sdcard/operit/runtime/identities/identity-a", "/private/files/runtime/identities/identity-a"] {
+        for runtime in ["/sdcard/animabot/runtime/identities/identity-a", "/private/files/runtime/identities/identity-a"] {
             assert_eq!(privateLocalWorkspaceRootAt(internal, std::path::Path::new(runtime)).unwrap(),
                 internal.join("runtime/identities/identity-a/data/local_workspaces"));
         }
@@ -47,7 +47,7 @@ impl AndroidRuntimeStorageHost {
     #[allow(non_snake_case)]
     pub fn new(runtimeRoot: PathBuf, workspaceRoot: PathBuf) -> Self {
         Self {
-            inner: operit_host_native_common::NativeRuntimeStorageHost::new(
+            inner: animabot_host_native_common::NativeRuntimeStorageHost::new(
                 runtimeRoot,
                 workspaceRoot,
             ).withLocalWorkspaceRoot(privateLocalWorkspaceRoot),
@@ -65,7 +65,7 @@ impl HostSecretStore for AndroidRuntimeStorageHost {
         #[cfg(not(target_os = "android"))]
         {
             let _ = key;
-            Err(operit_host_api::HostError::new(
+            Err(animabot_host_api::HostError::new(
                 "Android host secret store is available on Android targets",
             ))
         }
@@ -80,7 +80,7 @@ impl HostSecretStore for AndroidRuntimeStorageHost {
         #[cfg(not(target_os = "android"))]
         {
             let _ = (key, content);
-            Err(operit_host_api::HostError::new(
+            Err(animabot_host_api::HostError::new(
                 "Android host secret store is available on Android targets",
             ))
         }
@@ -95,7 +95,7 @@ impl HostSecretStore for AndroidRuntimeStorageHost {
         #[cfg(not(target_os = "android"))]
         {
             let _ = key;
-            Err(operit_host_api::HostError::new(
+            Err(animabot_host_api::HostError::new(
                 "Android host secret store is available on Android targets",
             ))
         }

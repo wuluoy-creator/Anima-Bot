@@ -10,7 +10,7 @@ use async_trait::async_trait;
 use bytes::Bytes;
 use futures_util::Stream;
 use http_body_util::{BodyExt, Full, Limited, StreamBody};
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostManager::HostManager, HostRuntimeTaskSchedulerHost, HttpHost, HttpRequestData,
     HttpServer::*,
 };
@@ -22,7 +22,7 @@ use std::{
 };
 use tokio::sync::{mpsc, oneshot, Mutex};
 
-const CONNECTION_HEADER: &str = "x-operit-link-connection";
+const CONNECTION_HEADER: &str = "x-animabot-link-connection";
 fn request(url: String, method: &str, id: &str, body: Vec<u8>) -> HttpRequestData {
     HttpRequestData {
         tlsProfile: None,
@@ -268,7 +268,7 @@ pub(super) async fn listen(
                         let connection = Arc::new(Server {
                             remote: request
                                 .extensions()
-                                .get::<operit_host_api::HttpServer::RemoteAddress>()
+                                .get::<animabot_host_api::HttpServer::RemoteAddress>()
                                 .map(|v| v.0),
                             incoming: Inbox::new(maxMessageBytes),
                             outgoing: Mutex::new(Some(tx)),
@@ -387,7 +387,7 @@ fn browserPreflight(request: &ServerRequest) -> ServerResponse {
     );
     result.headers_mut().insert(
         "access-control-allow-headers",
-        http::HeaderValue::from_static("content-type, x-operit-link-connection"),
+        http::HeaderValue::from_static("content-type, x-animabot-link-connection"),
     );
     result
 }
@@ -402,7 +402,7 @@ mod browser_cors_tests {
         http::Request::builder()
             .method("OPTIONS")
             .uri("/link")
-            .header("origin", "https://operit.example")
+            .header("origin", "https://animabot.example")
             .header("access-control-request-method", method)
             .header("access-control-request-headers", headers)
             .body(
@@ -423,7 +423,7 @@ mod browser_cors_tests {
             Box::pin(async { response(401) })
         }));
         for method in ["GET", "POST"] {
-            let result = handler(preflight(method, "Content-Type, X-Operit-Link-Connection")).await;
+            let result = handler(preflight(method, "Content-Type, X-Anima-Bot-Link-Connection")).await;
             assert_eq!(result.status(), 204);
             assert_eq!(result.headers()["access-control-allow-origin"], "*");
             assert_eq!(

@@ -10,7 +10,7 @@ use axum::{
     extract::{ws::{Message, WebSocket, WebSocketUpgrade}, State},
     response::{IntoResponse, Response as HttpResponse}, routing::get, Router,
 };
-use operit_relay_protocol::{self as wire, Request, Response};
+use animabot_relay_protocol::{self as wire, Request, Response};
 use std::{collections::BTreeMap, path::PathBuf, sync::Arc, time::{Duration, Instant}};
 use tokio::sync::{mpsc, oneshot, Mutex, OwnedSemaphorePermit, Semaphore};
 

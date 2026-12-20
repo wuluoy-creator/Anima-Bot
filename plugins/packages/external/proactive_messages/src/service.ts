@@ -94,7 +94,7 @@ async function schedule(job: Job): Promise<void> {
   job.status = "scheduling";
   await persist();
   try {
-    const receipt = await Tools.Chat.scheduleMessage({ id: job.id, chatId: job.chatId, title: job.title || "Operit", text: "", generation: { instruction: job.instruction }, timestamp: job.dueAt });
+    const receipt = await Tools.Chat.scheduleMessage({ id: job.id, chatId: job.chatId, title: job.title || "Anima-Bot", text: "", generation: { instruction: job.instruction }, timestamp: job.dueAt });
     applyReceipt(job, receipt.message);
   } catch (error) {
     job.error = errorText(error);

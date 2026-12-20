@@ -108,9 +108,9 @@ test("Jimp cover returns a separately owned image through the existing structure
   const calls = []; let Jimp;
   const source = readFileSync(new URL("../../../../../core/crates/plugin/javascript-bridge/src/javascript/Jimp.script.js", import.meta.url), "utf8");
   vm.runInNewContext(source, {
-    __operitExpose(name, api) { assert.equal(name, "Jimp"); Jimp = api; },
-    async __operitInvokeHostAsync(command, args) { return command(...args); },
-    async __operitNativeImageProcessing(operation, args) { calls.push([operation, plain(args)]); return "handle-" + calls.length; },
+    __animabotExpose(name, api) { assert.equal(name, "Jimp"); Jimp = api; },
+    async __animabotInvokeHostAsync(command, args) { return command(...args); },
+    async __animabotNativeImageProcessing(operation, args) { calls.push([operation, plain(args)]); return "handle-" + calls.length; },
   });
   const original = await Jimp.read("image-bytes"), resized = await original.cover(138, 138);
   assert.notEqual(resized.id, original.id);

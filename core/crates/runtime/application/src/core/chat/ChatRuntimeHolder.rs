@@ -4,11 +4,11 @@ use crate::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
 use crate::services::core::ChatHistoryDelegate::ChatSelectionMode;
 use crate::services::core::MessageProcessingDelegate::ChatExecutionState;
 use crate::services::ChatServiceCore::{ChatServiceCore, PendingChatQueueStore};
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_providers::runtime_support::ProviderRuntimeContext;
-use operit_store::PreferencesDataStore::StateFlow;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_providers::runtime_support::ProviderRuntimeContext;
+use animabot_store::PreferencesDataStore::StateFlow;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use std::sync::{Arc, RwLock};
 
 /// Shares each live core's authoritative execution flow without borrowing its runtime holder.
@@ -23,7 +23,7 @@ impl ChatRuntimeProcessingState {
     pub(crate) fn agentStatus(
         &self,
         chatId: &str,
-    ) -> Result<operit_plugin_sdk::js_sdk::results::AgentStatusResultData, String> {
+    ) -> Result<animabot_plugin_sdk::js_sdk::results::AgentStatusResultData, String> {
         let sources = self
             .sources
             .read()
@@ -33,10 +33,10 @@ impl ChatRuntimeProcessingState {
             .filter_map(|source| source.value().get(chatId).cloned())
             .max_by_key(|state| (state.isProcessing(), state.currentRound));
         let isProcessing = state.as_ref().is_some_and(ChatExecutionState::isProcessing);
-        Ok(operit_plugin_sdk::js_sdk::results::AgentStatusResultData {
+        Ok(animabot_plugin_sdk::js_sdk::results::AgentStatusResultData {
             chatId: chatId.to_string(),
             state: if isProcessing { "processing" } else { "idle" }.to_string(),
-            message: operit_plugin_sdk::js_sdk::JsOptional::Null,
+            message: animabot_plugin_sdk::js_sdk::JsOptional::Null,
             isIdle: !isProcessing,
             isProcessing,
             currentRound: state.as_ref().map_or(0, |state| state.currentRound),
@@ -72,8 +72,8 @@ struct ChatRuntimeDependencies {
 
 /// Builds chat service cores for each runtime slot.
 pub struct ChatRuntimeCoreFactory {
-    storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-    sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+    sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     filesystem: Arc<VisualFileSystem>,
     runtimeDependencies: Option<ChatRuntimeDependencies>,
     pendingQueueStore: Arc<PendingChatQueueStore>,
@@ -83,8 +83,8 @@ impl ChatRuntimeCoreFactory {
     /// Creates a storage-bound factory before the enhanced AI dependencies are installed.
     pub fn bootstrap(
         filesystem: Arc<VisualFileSystem>,
-        storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     ) -> Self {
         Self {
             storageHost,
@@ -124,9 +124,9 @@ impl ChatRuntimeCoreFactory {
                 }
             },
             match slot {
-                ChatRuntimeSlot::MAIN => Some(operit_plugin_sdk::js_sdk::chat::ChatRuntime::Main),
+                ChatRuntimeSlot::MAIN => Some(animabot_plugin_sdk::js_sdk::chat::ChatRuntime::Main),
                 ChatRuntimeSlot::FLOATING => {
-                    Some(operit_plugin_sdk::js_sdk::chat::ChatRuntime::Floating)
+                    Some(animabot_plugin_sdk::js_sdk::chat::ChatRuntime::Floating)
                 }
                 ChatRuntimeSlot::DETACHED(_) => None,
             },
@@ -169,7 +169,7 @@ impl ChatRuntimeHolder {
     pub(crate) fn commitPreparedAssistantMessage(
         &mut self,
         chatId: &str,
-        message: operit_model::ChatMessage::ChatMessage,
+        message: animabot_model::ChatMessage::ChatMessage,
     ) -> Result<bool, String> {
         let history = &mut self.getCore(ChatRuntimeSlot::MAIN).chatHistoryDelegate;
         let (duplicate, message) = history.commitPreparedAssistantMessageSnapshot(chatId, message)?;
@@ -197,8 +197,8 @@ impl ChatRuntimeHolder {
     /// Creates a holder using bootstrap cores without host-backed enhanced AI services.
     pub fn new(
         filesystem: Arc<VisualFileSystem>,
-        storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     ) -> Self {
         Self::newWithFactory(ChatRuntimeCoreFactory::bootstrap(filesystem, storageHost, sqliteHost))
     }
@@ -253,7 +253,7 @@ impl ChatRuntimeHolder {
     #[allow(non_snake_case)]
     pub(crate) fn chatHistoryManager(
         &self,
-    ) -> Result<&operit_store::repository::ChatHistoryManager::ChatHistoryManager, String> {
+    ) -> Result<&animabot_store::repository::ChatHistoryManager::ChatHistoryManager, String> {
         self.cores
             .get(&ChatRuntimeSlot::MAIN)
             .map(|core| &core.chatHistoryDelegate.chatHistoryManager)

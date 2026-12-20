@@ -31,9 +31,9 @@ def main():
     resources = ROOT / "apps/flutter/app/build/app/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/processDebugResources/R.jar"
     output = ROOT / "core/target/document-bridge-kotlin"
     output.mkdir(parents=True, exist_ok=True)
-    source = ROOT / "apps/flutter/app/android/app/src/main/kotlin/app/operit"
+    source = ROOT / "apps/flutter/app/android/app/src/main/kotlin/com/animabot"
     sources = [source / name for name in ["AndroidDocumentFileSystem.kt", "DocumentTreeAccess.kt", "DocumentTerminalBridge.kt",
-               "DocumentFileStore.kt", "OperitDocumentsProvider.kt", "AndroidFileOpener.kt", "OperitOpenFileProvider.kt", "TermuxTerminalLauncher.kt"]]
+               "DocumentFileStore.kt", "AnimaBotDocumentsProvider.kt", "AndroidFileOpener.kt", "AnimaBotOpenFileProvider.kt", "TermuxTerminalLauncher.kt"]]
     sources.append(ROOT / "tools/tests/fixtures/android_document_bridge/DocumentBridgeSmoke.kt")
     classes = output / "smoke.jar"
     subprocess.run(["java", "-cp", os.pathsep.join(map(str, compiler)), "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
@@ -42,18 +42,18 @@ def main():
     dex = output / "smoke-dex.jar"
     subprocess.run([str(sdk / "build-tools/36.0.0/d8.bat"), "--lib", str(platform), "--min-api", "24",
                     "--output", str(dex), str(classes), str(compiler[1]), str(compiler[-2]), str(resources)], check=True)
-    remote = f"/data/local/tmp/operit-document-smoke-{uuid.uuid4().hex}.jar"
+    remote = f"/data/local/tmp/animabot-document-smoke-{uuid.uuid4().hex}.jar"
     subprocess.run(["adb", "push", str(dex), remote], check=True)
     helpers = []
     try:
         if arguments.proot:
             for source, name in [(arguments.proot, "proot"), (arguments.loader, "loader")]:
-                destination = f"/data/local/tmp/operit-document-{name}-{uuid.uuid4().hex}"
+                destination = f"/data/local/tmp/animabot-document-{name}-{uuid.uuid4().hex}"
                 subprocess.run(["adb", "push", str(source), destination], check=True)
                 subprocess.run(["adb", "shell", "chmod", "700", destination], check=True)
                 helpers.append(destination)
         result = subprocess.run(["adb", "shell", f"CLASSPATH={remote}", "app_process", "/system/bin",
-                                 "app.operit.DocumentBridgeSmoke", *helpers], capture_output=True, text=True, timeout=45)
+                                 "com.animabot.DocumentBridgeSmoke", *helpers], capture_output=True, text=True, timeout=45)
         print(result.stdout)
         if result.returncode or "ANDROID_DOCUMENT_BRIDGE_PASSED" not in result.stdout:
             raise RuntimeError(result.stderr)

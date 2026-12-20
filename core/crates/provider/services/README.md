@@ -1,6 +1,6 @@
-# operit-providers
+# animabot-providers
 
-`operit-providers` owns Operit's provider contracts and built-in provider
+`animabot-providers` owns Anima-Bot's provider contracts and built-in provider
 implementations.
 
 The crate root re-exports `AIService`, `SendMessageRequest`, `AiServiceError`,
@@ -12,7 +12,7 @@ need to import the internal `chat::llmprovider` path.
 External providers implement the public contracts from the crate root:
 
 ```toml
-operit-providers = "2.0.0-preview.8"
+animabot-providers = "2.0.0-preview.8"
 ```
 
 The same crate contains the built-in LLM adapters, text-to-speech,
@@ -24,7 +24,7 @@ conversation orchestration, store access, and tool integration.
 - Define provider requests, errors, token counters, and streaming contracts.
 - Define provider-side interfaces for runtime-owned model bindings, prompt
   context, token accounting, ToolPkg AI provider hooks, and timing logs.
-- Provide Operit's built-in provider implementations and orchestration.
+- Provide Anima-Bot's built-in provider implementations and orchestration.
 
 ## Chat Prompt Composition
 
@@ -41,7 +41,7 @@ Prompt composition hooks remain available to plugins.
 - `src/chat/llmprovider/ThinkingDialect.rs`: writes a model's thinking level into
   the request fields each provider API reads.
 - `src/runtime_support.rs`: provider-side contract implemented by
-  `operit-runtime`.
+  `animabot-runtime`.
 - `src/chat`: built-in chat providers and conversation orchestration.
 - `src/tts`: built-in text-to-speech provider contracts and implementations.
 - `src/stt`: built-in speech-to-text provider contracts and implementations.
@@ -111,7 +111,7 @@ ends consumption without waiting for the server to close HTTP.
 
 ## OpenAI-Compatible Model Discovery Paths
 
-Operit1's Kotlin `ModelListFetcher.extractBaseUrl()` preserves the path before
+legacy v1's Kotlin `ModelListFetcher.extractBaseUrl()` preserves the path before
 an API version segment. Directly replacing a URL's path with the catalog path
 loses that gateway prefix, so catalog discovery derives model paths structurally
 instead of overwriting the endpoint route.
@@ -185,7 +185,7 @@ request-header unit tests are in `model_list/tests.rs`.
 ## Boundary
 
 Runtime-owned behavior is requested through `ProviderRuntimeSupport`;
-`operit-providers` does not depend on `operit-runtime`.
+`animabot-providers` does not depend on `animabot-runtime`.
 
 See `core/CRATE_BOUNDARIES.md` for the full dependency direction.
 

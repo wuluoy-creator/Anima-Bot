@@ -8,7 +8,7 @@ use crate::toolpkg::ToolPkgManager::{
 use crate::toolpkg::ToolPkgParser::{
     ToolPkgContainerRuntime, ToolPkgLoadResult, ToolPkgSubpackageRuntime,
 };
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
 /// Resolves the active conditional state for one package.
 pub trait PackageStateResolver: Send + Sync {
@@ -352,7 +352,7 @@ mod tests {
     use crate::toolpkg::ToolPkgParser::{
         ToolPkgContainerRuntime, ToolPkgLoadResult, ToolPkgSourceType,
     };
-    use operit_host_api::{
+    use animabot_host_api::{
         FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
         GrepCodeResult, HostEnvironmentDescriptor, HostError, HostResult,
     };
@@ -367,7 +367,7 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl FileSystemHost for RejectingFileSystemHost {
         /// Returns the test host label.
         fn envLabel(&self) -> &str {
@@ -554,7 +554,7 @@ mod tests {
         fn execute_compose_dsl_script_stream_async(
             &self, _script: String, _runtime_options: BTreeMap<String, Value>,
             _env_overrides: BTreeMap<String, String>, _text_resources: Arc<BTreeMap<String, String>>,
-            _on_response: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+            _on_response: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
         ) -> crate::javascript::JsExecutionFuture<JsExecutionResult<Option<Value>>> {
             Box::pin(async { Err(crate::execution_result::JsExecutionError::invalid_request("This recording engine does not execute live Compose sessions")) })
         }
@@ -566,7 +566,7 @@ mod tests {
             _payload: Option<Value>,
             _runtimeOptions: BTreeMap<String, Value>,
             _envOverrides: BTreeMap<String, String>,
-            _on_intermediate_result: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+            _on_intermediate_result: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
         ) -> JsExecutionFuture<JsExecutionResult<Option<Value>>> {
             Box::pin(async move { Ok(Some(Value::String(actionId))) })
         }
@@ -644,7 +644,7 @@ mod tests {
         PluginPackageManager::new(
             Arc::new(TestExecutionEngineFactory),
             Arc::new(TestAssetSource),
-            Arc::new(operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(RejectingFileSystemHost), "/".into(), "/workspaces".into())),
+            Arc::new(animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(RejectingFileSystemHost), "/".into(), "/workspaces".into())),
             Arc::new(TestPackageStateResolver),
         )
     }

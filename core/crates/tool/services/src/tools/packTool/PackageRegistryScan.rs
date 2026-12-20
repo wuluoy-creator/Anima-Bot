@@ -4,7 +4,7 @@ use super::*;
 /// Owns scan capabilities and parse caches, never a second runtime registry or execution owner.
 pub(super) struct PackageRegistryScanner {
     pub(super) runtimeSupport: Arc<dyn ToolRuntimeSupport>,
-    pub(super) registrationExecutor: Arc<dyn operit_plugin_sdk::javascript::JsPackageExecutor>,
+    pub(super) registrationExecutor: Arc<dyn animabot_plugin_sdk::javascript::JsPackageExecutor>,
     pub(super) resources: resource_reader::ToolPkgResourceReader,
     pub(super) dataStore: CoreNodeStateStore,
     pub(super) filesystem: Arc<VisualFileSystem>,
@@ -13,7 +13,7 @@ pub(super) struct PackageRegistryScanner {
     pub(super) builtInPackageScanCache: Arc<BTreeMap<String, ExternalPackageScanCacheEntry>>,
     pub(super) runtimes: ToolPkgManager,
     /// Extension store bound to the runtime that owns this scan.
-    pub(super) extensionStore: operit_store::ExtensionStore::ExtensionStore,
+    pub(super) extensionStore: animabot_store::ExtensionStore::ExtensionStore,
 }
 
 /// Contains only declarations and ownership records ready to publish to the existing manager.
@@ -22,13 +22,13 @@ pub(super) struct PreparedPackageRegistry {
     pub(super) scopes: BTreeMap<String, ExtensionRecord>,
     pub(super) externalCache: Arc<BTreeMap<String, ExternalPackageScanCacheEntry>>,
     pub(super) builtinCache: Arc<BTreeMap<String, ExternalPackageScanCacheEntry>>,
-    pub(super) runtimes: operit_plugin_sdk::toolpkg::ToolPkgManager::PreparedToolPkgRuntimeMaps,
+    pub(super) runtimes: animabot_plugin_sdk::toolpkg::ToolPkgManager::PreparedToolPkgRuntimeMaps,
 }
 
 impl PackageRegistryScanner {
     /// Runs filesystem reads and package-owned registration code outside the registry mutex.
     pub(super) async fn scan(mut self) -> Result<PreparedPackageRegistry, String> {
-        let clock = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
+        let clock = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
         let mut last = clock.monotonicTimeMillis().expect("Registry scanning requires the Host clock");
         // Keep only scan boundaries; detailed investigation logging is not part of each package call.
         let mut phase = |stage: &str| {

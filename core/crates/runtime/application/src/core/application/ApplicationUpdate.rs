@@ -1,14 +1,14 @@
 //! Application facade for shared updates; package receipts retain VFS paths.
-use operit_host_api::HostManager::{defaultHostRuntimeTaskSchedulerHost, HostManager};
-use operit_host_api::HttpDownloadControl;
-use operit_host_api::{AppInstallTiming, AppOperationData};
-use operit_store::PreferencesDataStore::StateFlow;
-use operit_util::GithubReleaseUtil::{
+use animabot_host_api::HostManager::{defaultHostRuntimeTaskSchedulerHost, HostManager};
+use animabot_host_api::HttpDownloadControl;
+use animabot_host_api::{AppInstallTiming, AppOperationData};
+use animabot_store::PreferencesDataStore::StateFlow;
+use animabot_util::GithubReleaseUtil::{
     FullUpdateProgressEvent, FullUpdateStage, FullUpdateStatus, FullUpdateTarget,
     GithubReleaseUtil, ReleaseInfo,
 };
-use operit_util::IncrementalUpdate::{executeUpdate, planUpdateFromSource, UpdatePlan};
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_util::IncrementalUpdate::{executeUpdate, planUpdateFromSource, UpdatePlan};
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 
@@ -54,10 +54,10 @@ impl ApplicationUpdatePlan {
     fn fromPlan(plan: &UpdatePlan) -> Self {
         Self {
             mode: match plan.mode {
-                operit_util::IncrementalUpdate::UpdateMode::Full => "full",
-                operit_util::IncrementalUpdate::UpdateMode::Incremental => "incremental",
-                operit_util::IncrementalUpdate::UpdateMode::NeedsBase => "needs_base",
-                operit_util::IncrementalUpdate::UpdateMode::Unavailable => "unavailable",
+                animabot_util::IncrementalUpdate::UpdateMode::Full => "full",
+                animabot_util::IncrementalUpdate::UpdateMode::Incremental => "incremental",
+                animabot_util::IncrementalUpdate::UpdateMode::NeedsBase => "needs_base",
+                animabot_util::IncrementalUpdate::UpdateMode::Unavailable => "unavailable",
             }
             .into(),
             fullAvailable: plan.fullAvailable,
@@ -174,7 +174,7 @@ impl ApplicationUpdateManager {
                 let Some(target) = host.applicationUpdateTarget().map_err(|e| e.to_string())? else { return Ok(None); };
                 let installTiming = target.installTiming;
                 let target = FullUpdateTarget::fromApplicationTarget(target)?;
-                operit_util::IncrementalUpdate::cleanupUpdateCache(
+                animabot_util::IncrementalUpdate::cleanupUpdateCache(
                     crate::CORE_VERSION, &target.assetNameForVersion(crate::CORE_VERSION)?, &context,
                 )?;
                 Ok(Some((target, installTiming)))
@@ -184,13 +184,13 @@ impl ApplicationUpdateManager {
         let Some((target, installTiming)) = preparation.await.map_err(|e| e.to_string())?? else {
             return Ok(None);
         };
-        operit_util::AppLogger::AppLogger::i("ApplicationUpdate", &format!(
+        animabot_util::AppLogger::AppLogger::i("ApplicationUpdate", &format!(
             "Checking current={} package={}", crate::CORE_VERSION,
             target.assetNameForVersion(crate::CORE_VERSION)?,
         ));
         let result =
             GithubReleaseUtil::checkForFullUpdate(crate::CORE_VERSION, target.clone()).await?;
-        operit_util::AppLogger::AppLogger::i("ApplicationUpdate", &match &result {
+        animabot_util::AppLogger::AppLogger::i("ApplicationUpdate", &match &result {
             FullUpdateStatus::Available(info) => format!(
                 "Available version={} full={} manifest={}", info.version,
                 info.fullPackageAvailable, info.updateManifest.is_some(),
@@ -276,7 +276,7 @@ impl ApplicationUpdateManager {
 
     /// Pins the user's transport for subsequent package and patch transfers.
     pub(super) fn selectSource(&self, source: Option<String>) -> Result<(), String> {
-        operit_util::UpdateSources::validateSource(source.as_deref())?;
+        animabot_util::UpdateSources::validateSource(source.as_deref())?;
         let mut state = self.state.lock().map_err(|e| e.to_string())?;
         if state.busy {
             return Err("Stop the current update before changing its source".into());
@@ -293,7 +293,7 @@ impl ApplicationUpdateManager {
         if !release.fullPackageAvailable {
             return Err("No full installer was published for this update".into());
         }
-        operit_util::UpdateSources::selectedUrl(
+        animabot_util::UpdateSources::selectedUrl(
             &release.downloadUrl, &release.assetName, source.as_deref().unwrap_or("direct"),
         )
     }
@@ -403,7 +403,7 @@ impl ApplicationUpdateManager {
                 .filter(|p| p.receipt == receipt)
                 .ok_or("UPDATE_PACKAGE_MISSING: update receipt has expired")?;
             if let Some(result) = &prepared.installation {
-                if result.installState == Some(operit_host_api::AppInstallState::RestartRequired) {
+                if result.installState == Some(animabot_host_api::AppInstallState::RestartRequired) {
                     return Ok(ApplicationUpdateInstallResult::fromOperation(result));
                 }
             }
@@ -466,17 +466,17 @@ mod tests {
     #[tokio::test]
     async fn retry_keeps_native_path_private_and_reuses_receipt() {
         let manager = ApplicationUpdateManager::new();
-        let root = std::env::temp_dir().join(format!("operit-receipt-{}", uuid::Uuid::new_v4()));
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let root = std::env::temp_dir().join(format!("animabot-receipt-{}", uuid::Uuid::new_v4()));
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             root.clone(),
             root.join("workspaces"),
         ));
         let context = HostManager::withFileSystemHost(Arc::new(
-            operit_host_native_filesystem::PosixFileSystemHost::new(),
+            animabot_host_native_filesystem::PosixFileSystemHost::new(),
         ))
         .withRuntimeStorageHost(storage.clone());
         let path = "runtime/temp/application_updates/receipt/native.pkg";
-        operit_host_api::RuntimeStorageHost::writeBytes(storage.as_ref(), path, b"fixture")
+        animabot_host_api::RuntimeStorageHost::writeBytes(storage.as_ref(), path, b"fixture")
             .unwrap();
         {
             let mut state = manager.state.lock().unwrap();
@@ -521,9 +521,9 @@ mod tests {
         manager.state.lock().unwrap().prepared = Some(PreparedUpdate {
             version: "2.0.0".into(),
             receipt: "prepared-receipt".into(),
-            vfsPath: "/operitapp/data/temp/application_updates/private-package.msi".into(),
+            vfsPath: "/animabot/data/temp/application_updates/private-package.msi".into(),
             installation: Some(AppOperationData {
-                installState: Some(operit_host_api::AppInstallState::RestartRequired),
+                installState: Some(animabot_host_api::AppInstallState::RestartRequired),
                 operationType: "install".into(),
                 packageName: "private-package.msi".into(),
                 success: true,

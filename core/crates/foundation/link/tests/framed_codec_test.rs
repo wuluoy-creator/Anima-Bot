@@ -1,4 +1,4 @@
-use operit_link::{codec::appendLink, decodeLink, encodeLink, CoreValue};
+use animabot_link::{codec::appendLink, decodeLink, encodeLink, CoreValue};
 use serde::{Serialize, Serializer};
 use std::cell::Cell;
 

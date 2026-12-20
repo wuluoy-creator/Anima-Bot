@@ -1,7 +1,7 @@
 //! Relational preference state. Complete Data snapshots are boundary representations only.
 use super::{kernel::OwnerState, Data, Path, Revision, Snapshot};
 use crate::SyncOperationStore::SyncOperationStoreError as Error;
-use operit_host_api::{RuntimeSqliteTransaction, SqliteRow, SqliteValue};
+use animabot_host_api::{RuntimeSqliteTransaction, SqliteRow, SqliteValue};
 use std::collections::{BTreeMap, BTreeSet};
 use super::journal::text;
 
@@ -55,8 +55,8 @@ pub(super) fn load(tx: &mut dyn RuntimeSqliteTransaction, path: &str, additions:
     let data = &mut owner.current.data;
     tx.visitRows("SELECT key,value FROM preference_values WHERE path=?1 ORDER BY key", vec![text(path)], &mut |row| {
         let value = match row.valueAt(1)? {
-            SqliteValue::Text(value) => serde_json::from_str(value).map_err(|error| operit_host_api::HostError::new(error.to_string()))?,
-            _ => return Err(operit_host_api::HostError::new("Invalid preference value column")),
+            SqliteValue::Text(value) => serde_json::from_str(value).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?,
+            _ => return Err(animabot_host_api::HostError::new("Invalid preference value column")),
         };
         data.values.insert(row.valueAt(0)?.asString()?, value);
         Ok(())
@@ -67,7 +67,7 @@ pub(super) fn load(tx: &mut dyn RuntimeSqliteTransaction, path: &str, additions:
     if additions {
         tx.visitRows("SELECT scope,time,origin,sequence,delta FROM preference_additions WHERE path=?1 ORDER BY scope,position", vec![text(path)], &mut |row| {
             data.additions.entry(row.valueAt(0)?.asString()?).or_default().push(super::Addition {
-                revision: revision(&row, 1).map_err(|error| operit_host_api::HostError::new(error.to_string()))?,
+                revision: revision(&row, 1).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?,
                 delta: row.valueAt(4)?.asI64()?,
             });
             Ok(())

@@ -7,22 +7,22 @@ import 'support/compose_session_fixture.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/contributions/ContributionPresentationResult.dart';
-import 'package:operit2/ui/common/contributions/EmbeddedContributionDialog.dart';
-import 'package:operit2/ui/common/contributions/ToolPkgChatUiCatalog.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentInputMenuPopup.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatSelectionTransition.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/contributions/ContributionPresentationResult.dart';
+import 'package:animabot/ui/common/contributions/EmbeddedContributionDialog.dart';
+import 'package:animabot/ui/common/contributions/ToolPkgChatUiCatalog.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentInputMenuPopup.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatSelectionTransition.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
 
 /// Covers the real shared menu, registered DSL actions and exact chat refresh ownership.
 void main() {
@@ -88,7 +88,7 @@ void main() {
         final bridge =
             _ContextBridge(currentChatId: null, publishIdentity: true)
               ..identityDisplay = {
-                'title': 'Operit',
+                'title': 'Anima-Bot',
                 'avatarUri': null,
                 ?field: {
                   'routeId': 'selector-route',
@@ -99,7 +99,7 @@ void main() {
         final display = await ToolPkgChatUiCatalog(
           clients: GeneratedCoreProxyClients(bridge),
         ).loadContext(chatId: null);
-        expect(display.identity!.title, 'Operit');
+        expect(display.identity!.title, 'Anima-Bot');
         if (field == null) {
           expect(display.avatarAction, isNull);
         } else {
@@ -117,7 +117,7 @@ void main() {
     };
     final bridge = _ContextBridge(currentChatId: null, publishIdentity: true)
       ..identityDisplay = {
-        'title': 'Operit',
+        'title': 'Anima-Bot',
         'avatarUri': null,
         'avatarAction': action,
         'action': action,
@@ -814,7 +814,7 @@ Map<String, Object?> _contextActions(
 };
 
 /// Implements real proxy codecs and catalog/DSL events, never alternate production providers.
-class _ContextBridge extends OperitRuntimeBridge {
+class _ContextBridge extends AnimaBotRuntimeBridge {
   /// Requires explicit independent chat selection and plugin display state.
   _ContextBridge({
     required this.currentChatId,
@@ -1210,7 +1210,7 @@ core_proxy.ToolPkgContainerRuntime _runtime(String owner) =>
       optionalRequires: const [],
       dependencyIssues: const [],
       manifestExtensions: const {},
-      author: const ['Operit'],
+      author: const ['Anima-Bot'],
       mainEntry: 'dist/main.js',
       themes: const [],
       license: null,

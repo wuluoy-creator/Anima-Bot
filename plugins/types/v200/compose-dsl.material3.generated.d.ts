@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 import type { ComposeAlignment, ComposeArrangement, ComposeBorder, ComposeCanvasCommand, ComposeChildren, ComposeColor, ComposeCommonProps, ComposeContentScale, ComposeLazyViewport, ComposeNodeFactory, ComposePadding, ComposeShape, ComposeTextFieldStyle, ComposeTextOverflow, ComposeTextStyle } from "./compose-dsl";
 

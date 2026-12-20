@@ -4,16 +4,16 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/application/CoreApplicationService.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/runtime/RuntimeBootstrapManager.dart';
+import 'package:animabot/core/application/CoreApplicationService.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/runtime/RuntimeBootstrapManager.dart';
 
 void main() {
   testWidgets(
     'Core waits through initial setup and pending storage installation',
     (tester) async {
-      const channel = MethodChannel('operit/runtime');
-      const keepAliveChannel = MethodChannel('operit/keep_alive');
+      const channel = MethodChannel('animabot/runtime');
+      const keepAliveChannel = MethodChannel('animabot/keep_alive');
       final messenger = tester.binding.defaultBinaryMessenger;
       final requested = Completer<void>();
       final authorization = Completer<void>();

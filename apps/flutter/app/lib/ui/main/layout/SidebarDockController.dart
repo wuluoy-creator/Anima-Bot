@@ -37,7 +37,7 @@ class SidebarDockController extends ChangeNotifier {
     SidebarDockPreferences preferences = const SidebarDockPreferences(),
   }) : _preferences = preferences;
 
-  static const String workspaceViewId = 'operit.workspace';
+  static const String workspaceViewId = 'animabot.workspace';
 
   final List<String> _primaryEntryIds = <String>[];
   final List<String> _secondaryEntryIds = <String>[];

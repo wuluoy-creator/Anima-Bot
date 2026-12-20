@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 /**
  * Contains a JSON object with complete values preserved by the native JSON parser.
@@ -12,7 +12,7 @@ export interface ToolResultPresentation<TDisplay, TModel> {
   /**
    * Marks this value as a presentation contract rather than ordinary business JSON.
    */
-  $operitToolResult: ToolResultContent<TDisplay, TModel>;
+  $animabotToolResult: ToolResultContent<TDisplay, TModel>;
 }
 
 /**

@@ -1,21 +1,21 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
     GrepCodeResult, HostEnvironmentDescriptor, HostError, HostResult,
 };
-use operit_plugin_sdk::execution_result::JsExecutionResult;
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::execution_result::JsExecutionResult;
+use animabot_plugin_sdk::javascript::{
     JsExecutionEngine, JsExecutionFuture, ToolPkgExecutionContext,
     ToolPkgMainRegistrationCapture,
 };
-use operit_plugin_sdk::package::ToolPackage;
-use operit_plugin_sdk::toolpkg::ToolPkgManager::{
+use animabot_plugin_sdk::package::ToolPackage;
+use animabot_plugin_sdk::toolpkg::ToolPkgManager::{
     ToolPkgAssetSource, ToolPkgExecutionEngineFactory,
 };
-use operit_plugin_sdk::JsPackageLoader::JsPackageLoader;
-use operit_plugin_sdk::PackageManager::{PackageStateResolver, PluginPackageManager};
+use animabot_plugin_sdk::JsPackageLoader::JsPackageLoader;
+use animabot_plugin_sdk::PackageManager::{PackageStateResolver, PluginPackageManager};
 use serde_json::Value;
 
 /// Demonstrates the JavaScript execution contract implemented by an embedding application.
@@ -31,7 +31,7 @@ impl JsExecutionEngine for ExampleExecutionEngine {
         _env_overrides: &BTreeMap<String, String>,
         _on_intermediate_result: Option<Arc<dyn Fn(String) + Send + Sync>>,
         _dispatch_intermediate_on_main: bool,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<JsExecutionResult<Option<String>>>
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<JsExecutionResult<Option<String>>>
     {
         let result = (|| Ok(Some(format!("executed:{function_name}"))))();
         Box::pin(std::future::ready(result))
@@ -47,7 +47,7 @@ impl JsExecutionEngine for ExampleExecutionEngine {
         _on_intermediate_result: Option<Arc<dyn Fn(String) + Send + Sync>>,
         _dispatch_intermediate_on_main: bool,
         _timeout_millis: u64,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<JsExecutionResult<Option<String>>>
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<JsExecutionResult<Option<String>>>
     {
         let result = (|| Ok(Some(format!("executed:{function_name}"))))();
         Box::pin(std::future::ready(result))
@@ -72,7 +72,7 @@ impl JsExecutionEngine for ExampleExecutionEngine {
         _script: &str,
         _function_name: &str,
         _params: &BTreeMap<String, Value>,
-        _text_resources: Option<Arc<dyn operit_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
+        _text_resources: Option<Arc<dyn animabot_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
     ) -> JsExecutionResult<ToolPkgMainRegistrationCapture> {
         Ok(ToolPkgMainRegistrationCapture::default())
     }
@@ -81,9 +81,9 @@ impl JsExecutionEngine for ExampleExecutionEngine {
     fn execute_compose_dsl_script_stream_async(
         &self, _script: String, _runtime_options: BTreeMap<String, Value>,
         _env_overrides: BTreeMap<String, String>, _text_resources: Arc<BTreeMap<String, String>>,
-        _on_response: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<JsExecutionResult<Option<Value>>> {
-        Box::pin(async { Err(operit_plugin_sdk::execution_result::JsExecutionError::invalid_request("This recording engine does not execute live Compose sessions")) })
+        _on_response: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<JsExecutionResult<Option<Value>>> {
+        Box::pin(async { Err(animabot_plugin_sdk::execution_result::JsExecutionError::invalid_request("This recording engine does not execute live Compose sessions")) })
     }
 
     /// Dispatches one Compose DSL action through the example asynchronous contract.
@@ -93,7 +93,7 @@ impl JsExecutionEngine for ExampleExecutionEngine {
         _payload: Option<Value>,
         _runtime_options: BTreeMap<String, Value>,
         _env_overrides: BTreeMap<String, String>,
-        _on_intermediate_result: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+        _on_intermediate_result: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
     ) -> JsExecutionFuture<JsExecutionResult<Option<Value>>> {
         Box::pin(async move { Ok(Some(Value::String(format!("action:{action_id}")))) })
     }
@@ -123,7 +123,7 @@ impl ToolPkgExecutionEngineFactory for ExampleExecutionEngineFactory {
     #[allow(non_snake_case)]
     fn acquireToolPkgExecutionEngine(
         &self, context: ToolPkgExecutionContext,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn JsExecutionEngine>, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn JsExecutionEngine>, String>> {
         let result = self.createToolPkgExecutionEngine(context);
         Box::pin(async move { result })
     }
@@ -151,7 +151,7 @@ impl ExampleFileSystemHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl FileSystemHost for ExampleFileSystemHost {
     /// Returns the host label displayed in diagnostics.
     fn envLabel(&self) -> &str {
@@ -276,7 +276,7 @@ fn main() {
         {
           name: third_party_echo,
           displayName: Third-Party Echo,
-          description: Minimal package loaded through operit-plugin-sdk,
+          description: Minimal package loaded through animabot-plugin-sdk,
           tools: [
             {
               name: echo,
@@ -300,7 +300,7 @@ fn main() {
     let mut manager = PluginPackageManager::new(
         Arc::new(ExampleExecutionEngineFactory),
         Arc::new(ExampleAssetSource),
-        Arc::new(operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(ExampleFileSystemHost), "/".into(), "/workspaces".into())),
+        Arc::new(animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(ExampleFileSystemHost), "/".into(), "/workspaces".into())),
         Arc::new(ExamplePackageStateResolver),
     );
     manager.registerPackage(package);

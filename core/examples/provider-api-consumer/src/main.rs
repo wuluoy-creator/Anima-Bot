@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use operit_providers::{AIService, AiServiceError};
+use animabot_providers::{AIService, AiServiceError};
 
 /// Represents a provider implemented by a third-party crate.
 struct ExampleProvider {
@@ -19,7 +19,7 @@ impl ExampleProvider {
 
 #[async_trait]
 impl AIService for ExampleProvider {
-    /// Returns the provider and model identifier used by Operit diagnostics.
+    /// Returns the provider and model identifier used by Anima-Bot diagnostics.
     fn provider_model(&self) -> String {
         format!("third-party:{}", self.model)
     }

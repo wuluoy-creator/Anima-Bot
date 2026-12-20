@@ -3,21 +3,21 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/style/ThemedChatMessage.dart';
-import 'package:operit2/ui/features/settings/appearance/ChatAppearancePreview.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/runtime/RuntimeBootstrapManager.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/style/ThemedChatMessage.dart';
+import 'package:animabot/ui/features/settings/appearance/ChatAppearancePreview.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies user names through the production transcript and appearance preview.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
-    const channel = MethodChannel('operit/runtime');
+    const channel = MethodChannel('animabot/runtime');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final config = LocalRuntimeStorageConfig.platformDefault();
@@ -129,7 +129,7 @@ Future<void> _rename(String name) {
 
 /// Changes the theme snapshot while preserving the mounted message state.
 void _setShowName(WidgetTester tester, bool value) {
-  final controller = OperitTheme.of(tester.element(find.byType(Scaffold)));
+  final controller = AnimaBotTheme.of(tester.element(find.byType(Scaffold)));
   controller.setInitialThemePreferenceSnapshot(
     ThemePreferenceSnapshot.fromJson({
       ...controller.themePreferenceSnapshot.toJson(),
@@ -184,7 +184,7 @@ Future<void> _pump(
   ChatMessage? message,
   bool showName = true,
 }) => tester.pumpWidget(
-  OperitTheme(
+  AnimaBotTheme(
     initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
       ...UserPreferencesManager.defaultThemePreferenceSnapshot.toJson(),
       'userChatStyle': style == 'cursor' ? 'cursor' : 'bubble',
@@ -209,7 +209,7 @@ Future<void> _pump(
                 child: message == null
                     ? const ChatAppearancePreview(showInputPreview: false)
                     : buildThemedChatMessage(
-                        snapshot: OperitTheme.of(
+                        snapshot: AnimaBotTheme.of(
                           context,
                         ).themePreferenceSnapshot,
                         colorScheme: Theme.of(context).colorScheme,

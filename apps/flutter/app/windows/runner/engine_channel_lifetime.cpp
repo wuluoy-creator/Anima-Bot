@@ -9,12 +9,12 @@
 
 namespace {
 
-constexpr char kOperitEngineChannelLifetimePlugin[] =
-    "OperitEngineChannelLifetime";
+constexpr char kAnimaBotEngineChannelLifetimePlugin[] =
+    "AnimaBotEngineChannelLifetime";
 
 struct EngineChannelCleanup {
   FlutterDesktopPluginRegistrarRef registrar;
-  std::vector<OperitEngineChannelShutdown> shutdowns;
+  std::vector<AnimaBotEngineChannelShutdown> shutdowns;
 };
 
 std::mutex g_engine_channel_cleanup_mutex;
@@ -24,9 +24,9 @@ std::map<FlutterDesktopPluginRegistrarRef, flutter::FlutterEngine*>
     g_engine_channel_registrars;
 
 /// Runs the cleanup associated with a registrar before its messenger expires.
-void OnOperitEngineChannelRegistrarDestroyed(
+void OnAnimaBotEngineChannelRegistrarDestroyed(
     FlutterDesktopPluginRegistrarRef registrar) {
-  std::vector<OperitEngineChannelShutdown> shutdowns;
+  std::vector<AnimaBotEngineChannelShutdown> shutdowns;
   {
     std::lock_guard<std::mutex> lock(g_engine_channel_cleanup_mutex);
     const auto registrar_entry = g_engine_channel_registrars.find(registrar);
@@ -47,14 +47,14 @@ void OnOperitEngineChannelRegistrarDestroyed(
 }
 
 /// Removes and returns cleanup associated with one engine.
-std::vector<OperitEngineChannelShutdown> TakeOperitEngineChannelShutdowns(
+std::vector<AnimaBotEngineChannelShutdown> TakeAnimaBotEngineChannelShutdowns(
     flutter::FlutterEngine* engine) {
   std::lock_guard<std::mutex> lock(g_engine_channel_cleanup_mutex);
   const auto engine_entry = g_engine_channel_cleanups.find(engine);
   if (engine_entry == g_engine_channel_cleanups.end()) {
     return {};
   }
-  std::vector<OperitEngineChannelShutdown> shutdowns =
+  std::vector<AnimaBotEngineChannelShutdown> shutdowns =
       std::move(engine_entry->second.shutdowns);
   g_engine_channel_registrars.erase(engine_entry->second.registrar);
   g_engine_channel_cleanups.erase(engine_entry);
@@ -64,11 +64,11 @@ std::vector<OperitEngineChannelShutdown> TakeOperitEngineChannelShutdowns(
 }  // namespace
 
 /// Registers cleanup that runs while the supplied engine messenger is valid.
-void RegisterOperitEngineChannelShutdown(
+void RegisterAnimaBotEngineChannelShutdown(
     flutter::FlutterEngine* engine,
-    OperitEngineChannelShutdown shutdown) {
+    AnimaBotEngineChannelShutdown shutdown) {
   const FlutterDesktopPluginRegistrarRef registrar =
-      engine->GetRegistrarForPlugin(kOperitEngineChannelLifetimePlugin);
+      engine->GetRegistrarForPlugin(kAnimaBotEngineChannelLifetimePlugin);
   bool install_destruction_handler = false;
   {
     std::lock_guard<std::mutex> lock(g_engine_channel_cleanup_mutex);
@@ -82,22 +82,22 @@ void RegisterOperitEngineChannelShutdown(
   }
   if (install_destruction_handler) {
     FlutterDesktopPluginRegistrarSetDestructionHandler(
-        registrar, OnOperitEngineChannelRegistrarDestroyed);
+        registrar, OnAnimaBotEngineChannelRegistrarDestroyed);
   }
 }
 
 /// Runs and removes cleanup registered for one live Flutter engine.
-void ShutdownOperitEngineChannels(flutter::FlutterEngine* engine) {
-  std::vector<OperitEngineChannelShutdown> shutdowns =
-      TakeOperitEngineChannelShutdowns(engine);
+void ShutdownAnimaBotEngineChannels(flutter::FlutterEngine* engine) {
+  std::vector<AnimaBotEngineChannelShutdown> shutdowns =
+      TakeAnimaBotEngineChannelShutdowns(engine);
   for (auto& shutdown : shutdowns) {
     shutdown();
   }
 }
 
 /// Runs and removes cleanup registered for every live Flutter engine.
-void ShutdownAllOperitEngineChannels() {
-  std::vector<OperitEngineChannelShutdown> shutdowns;
+void ShutdownAllAnimaBotEngineChannels() {
+  std::vector<AnimaBotEngineChannelShutdown> shutdowns;
   {
     std::lock_guard<std::mutex> lock(g_engine_channel_cleanup_mutex);
     for (auto& entry : g_engine_channel_cleanups) {

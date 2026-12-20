@@ -12,16 +12,16 @@ Docker is not used.
 - Android NDK r29-beta4
 - Alpine 3.23.8 minirootfs for the Android terminal
 
-The Operit PRoot changes are stored in:
+The Anima-Bot PRoot changes are stored in:
 
 ```text
-tools/runtime/android/patches/termux-proot-operit-android.patch
+tools/runtime/android/patches/termux-proot-animabot-android.patch
 ```
 
-The editable Operit PRoot source tree is:
+The editable Anima-Bot PRoot source tree is:
 
 ```text
-tools/runtime/android/sources/termux-proot-operit
+tools/runtime/android/sources/termux-proot-animabot
 ```
 
 `build_android_tools_wsl.sh` applies the tracked patch with Git to a fresh
@@ -57,7 +57,7 @@ Run from Windows PowerShell:
 ```powershell
 .\tools\runtime\android\fetch_sources.ps1
 wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ./tools/runtime/android/fetch_ndk_wsl.sh'
-wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_NDK_HOME="$HOME/.cache/operit-android-runtime/android-ndk-r29-beta4" ./tools/runtime/android/build_android_tools_wsl.sh'
+wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_NDK_HOME="$HOME/.cache/animabot-android-runtime/android-ndk-r29-beta4" ./tools/runtime/android/build_android_tools_wsl.sh'
 wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ./tools/runtime/android/build_alpine_rootfs_wsl.sh'
 ```
 
@@ -66,7 +66,7 @@ wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ./tools/ru
 Run this to rebuild the JNI executables from the tracked patch:
 
 ```powershell
-wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_NDK_HOME="$HOME/.cache/operit-android-runtime/android-ndk-r29-beta4" OPERIT_ANDROID_RUNTIME_COMPONENTS="proot" ./tools/runtime/android/build_android_tools_wsl.sh'
+wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_NDK_HOME="$HOME/.cache/animabot-android-runtime/android-ndk-r29-beta4" ANIMABOT_ANDROID_RUNTIME_COMPONENTS="proot" ./tools/runtime/android/build_android_tools_wsl.sh'
 ```
 
 For local PRoot development, the sync-only command creates a missing editable
@@ -74,13 +74,13 @@ tree from the patch (requires `patch`). When the tree exists, this command
 overwrites the tracked patch with local edits. Check the tree is current first.
 
 ```powershell
-wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_NDK_HOME="$HOME/.cache/operit-android-runtime/android-ndk-r29-beta4" OPERIT_ANDROID_RUNTIME_COMPONENTS="proot" OPERIT_ANDROID_RUNTIME_SYNC_ONLY=1 ./tools/runtime/android/build_android_tools_wsl.sh'
+wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_NDK_HOME="$HOME/.cache/animabot-android-runtime/android-ndk-r29-beta4" ANIMABOT_ANDROID_RUNTIME_COMPONENTS="proot" ANIMABOT_ANDROID_RUNTIME_SYNC_ONLY=1 ./tools/runtime/android/build_android_tools_wsl.sh'
 ```
 
 Limit ABI output during local testing:
 
 ```powershell
-wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_NDK_HOME="$HOME/.cache/operit-android-runtime/android-ndk-r29-beta4" OPERIT_ANDROID_RUNTIME_ABIS="arm64-v8a" OPERIT_ANDROID_RUNTIME_COMPONENTS="proot" ./tools/runtime/android/build_android_tools_wsl.sh'
+wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_NDK_HOME="$HOME/.cache/animabot-android-runtime/android-ndk-r29-beta4" ANIMABOT_ANDROID_RUNTIME_ABIS="arm64-v8a" ANIMABOT_ANDROID_RUNTIME_COMPONENTS="proot" ./tools/runtime/android/build_android_tools_wsl.sh'
 ```
 
 ## Output Paths
@@ -88,17 +88,17 @@ wsl -d FedoraLinux-43 -- bash -lc 'cd /mnt/d/Code/prog/assistance2 && ANDROID_ND
 Intermediate files stay inside Fedora WSL:
 
 ```text
-~/.cache/operit-android-runtime/build/assistance2
+~/.cache/animabot-android-runtime/build/assistance2
 ```
 
 Android app artifacts are copied into:
 
 ```text
 apps/flutter/app/android/app/src/main/jniLibs/<abi>/libbash.so
-apps/flutter/app/android/app/src/main/jniLibs/<abi>/liboperit_busybox.so
-apps/flutter/app/android/app/src/main/jniLibs/<abi>/liboperit_flutter_bridge.so
-apps/flutter/app/android/app/src/main/jniLibs/<abi>/liboperit_loader.so
-apps/flutter/app/android/app/src/main/jniLibs/<abi>/liboperit_proot.so
+apps/flutter/app/android/app/src/main/jniLibs/<abi>/libanimabot_busybox.so
+apps/flutter/app/android/app/src/main/jniLibs/<abi>/libanimabot_flutter_bridge.so
+apps/flutter/app/android/app/src/main/jniLibs/<abi>/libanimabot_loader.so
+apps/flutter/app/android/app/src/main/jniLibs/<abi>/libanimabot_proot.so
 apps/flutter/app/android/app/src/main/assets/android-runtime/<abi>/rootfs.tar.gz.bin
 apps/flutter/app/android/app/src/main/assets/android-runtime/<abi>/rootfs.tar.gz.bin.sha256
 ```
@@ -110,17 +110,17 @@ These app artifacts are generated files and are ignored by git.
 Edit PRoot under:
 
 ```text
-tools/runtime/android/sources/termux-proot-operit
+tools/runtime/android/sources/termux-proot-animabot
 ```
 
 Then run the sync-only command, review the following diff and run the PRoot build:
 
 ```text
-tools/runtime/android/patches/termux-proot-operit-android.patch
+tools/runtime/android/patches/termux-proot-animabot-android.patch
 ```
 
 To verify the patch manually:
 
 ```bash
-patch -d proot-5.1.107.78 -p1 --batch < tools/runtime/android/patches/termux-proot-operit-android.patch
+patch -d proot-5.1.107.78 -p1 --batch < tools/runtime/android/patches/termux-proot-animabot-android.patch
 ```

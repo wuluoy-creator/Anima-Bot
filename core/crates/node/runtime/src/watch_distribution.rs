@@ -1,13 +1,13 @@
 //! Shares physical Space watches after routing, without merging logical Binding lifetimes.
 use super::{embeddedStreamArguments, embeddedStreamSourceRoute, CoreNodeRouter};
 use crate::RuntimePeerService::RuntimePeerService;
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_link::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_link::{
     encodeLink, encodedLinkSize, nextCoreRouteRequestId, CoreCallRequest, CoreEvent, CoreEventKind,
     CoreEventStream, CoreLinkError, CoreRequestId, CoreValue, CoreWatchRequest, RoutedCoreRequest,
     RoutedCoreRequestKind, CORE_ROUTE_STREAM_SOURCE_MODE_ARGUMENT, CORE_STREAM_TARGET,
 };
-use operit_util::AppLogger::AppLogger;
+use animabot_util::AppLogger::AppLogger;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Weak};
 use tokio::sync::{mpsc, oneshot, Mutex};
@@ -150,7 +150,7 @@ impl CoreNodeRouter {
                 "Expected a watch admission call",
             ));
         }
-        let watch = operit_link::fromCoreValue(request.payload.args)
+        let watch = animabot_link::fromCoreValue(request.payload.args)
             .map_err(|error| CoreLinkError::new("INVALID_ARGS", error.to_string()))?;
         self.requireWatchPermission(&watch, &request.originNodeId, &self.localNodeId)?;
         Ok(CoreValue::Null)
@@ -159,7 +159,7 @@ impl CoreNodeRouter {
 
 /// Preserves the joining origin and remaining hop budget for the producer's permission check.
 fn admission(request: Watch) -> Result<RoutedCoreRequest<CoreCallRequest>, CoreLinkError> {
-    let args = operit_link::toCoreValue(request.payload)
+    let args = animabot_link::toCoreValue(request.payload)
         .map_err(|error| CoreLinkError::internal(error.to_string()))?;
     Ok(RoutedCoreRequest {
         spaceId: request.spaceId,
@@ -393,7 +393,7 @@ mod tests {
             routeKind: RoutedCoreRequestKind::SpaceRoute,
             payload: CoreWatchRequest::new(
                 "id",
-                operit_link::CORE_INTERNAL_TARGET,
+                animabot_link::CORE_INTERNAL_TARGET,
                 "chatMessagesFlow",
                 CoreValue::emptyMap(),
             ),

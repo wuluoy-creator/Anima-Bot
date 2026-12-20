@@ -6,18 +6,18 @@ import 'support/test_platform_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/components/DrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/DrawerMotionScope.dart';
-import 'package:operit2/ui/main/layout/PhoneLayout.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/theme/OperitGlassSurface.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/components/DrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/DrawerMotionScope.dart';
+import 'package:animabot/ui/main/layout/PhoneLayout.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/theme/AnimaBotGlassSurface.dart';
 
 /// Verifies drawer snapshots do not hide page transitions or loading frames.
 void main() {
@@ -453,7 +453,7 @@ class _PhonePageHarness {
       (index) => _ProbeRoute(index, this),
     );
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
           ...UserPreferencesManager.defaultThemePreferenceSnapshot.toJson(),
           'transparentSurfaceEnabled': transparentSurface,
@@ -529,7 +529,7 @@ class _PhonePageHarness {
   }
 }
 
-class _ProbeRoute extends OperitScreen {
+class _ProbeRoute extends AnimaBotScreen {
   /// Creates a retained route with observable live loading content.
   const _ProbeRoute(this.index, this.host)
     : super(routeTypeName: 'Probe', keepAlive: true);
@@ -578,7 +578,7 @@ class _LoadingPageState extends State<_LoadingPage> {
           : Center(child: Text('Page ${widget.index}')),
     );
     if (widget.host.transparentSurface) {
-      return OperitGlassSurface(color: Colors.white, child: content);
+      return AnimaBotGlassSurface(color: Colors.white, child: content);
     }
     return content;
   }

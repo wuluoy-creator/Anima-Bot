@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 /// Builds one isolated native host over its own runtime and workspace roots.
 ///
@@ -12,7 +12,7 @@ use operit_store::RuntimeStorePaths::RuntimeStorePaths;
 /// keep separate stores while resolving identical runtime paths.
 fn isolatedHost(label: &str) -> Arc<NativeRuntimeStorageHost> {
     let root = std::env::temp_dir().join(format!(
-        "operit-multi-identity-{label}-{}",
+        "animabot-multi-identity-{label}-{}",
         uuid::Uuid::new_v4()
     ));
     let runtime = root.join("runtime");
@@ -38,7 +38,7 @@ fn readLanguage(store: &PreferencesDataStore) -> Option<String> {
 fn two_identities_keep_separate_preference_files() {
     let first = isolatedHost("first");
     let second = isolatedHost("second");
-    let languagePath = operit_util::RuntimeStorageLayout::APP_LANGUAGE_PREFERENCES_PATH;
+    let languagePath = animabot_util::RuntimeStorageLayout::APP_LANGUAGE_PREFERENCES_PATH;
 
     let firstStore = PreferencesDataStore::newWithStorage(first.clone(), languagePath);
     let secondStore = PreferencesDataStore::newWithStorage(second.clone(), languagePath);
@@ -68,7 +68,7 @@ fn two_identities_keep_separate_preference_files() {
 /// resolved runtime paths are identical.
 #[test]
 fn two_identities_get_separate_database_handles() {
-    use operit_store::db::AppDatabase::AppDatabase;
+    use animabot_store::db::AppDatabase::AppDatabase;
 
     AppDatabase::closeDatabase();
     let first = isolatedHost("db-first");
@@ -92,9 +92,9 @@ fn two_identities_get_separate_database_handles() {
 /// Keeps request accounting, reset operations and their journals on the owning identity.
 #[test]
 fn usage_accounting_and_reset_stay_with_their_owner() {
-    use operit_model::ProviderQuota::UsageResetScope;
-    use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-    use operit_store::repository::UsageStatisticsStore::{UsageRequestCapture, UsageStatisticsStore};
+    use animabot_model::ProviderQuota::UsageResetScope;
+    use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+    use animabot_store::repository::UsageStatisticsStore::{UsageRequestCapture, UsageStatisticsStore};
 
     let first = isolatedHost("usage-first");
     let second = isolatedHost("usage-second");

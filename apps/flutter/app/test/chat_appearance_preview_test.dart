@@ -3,27 +3,27 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/chat/components/style/MessageHeaderMetadata.dart';
-import 'package:operit2/ui/features/chat/components/style/ThemedChatMessage.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleStyleChatMessage.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleSurface.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart';
-import 'package:operit2/ui/features/chat/components/style/cursor/CursorStyleChatMessage.dart';
-import 'package:operit2/ui/features/chat/components/style/cursor/AiMessageComposable.dart';
-import 'package:operit2/ui/common/ChatAvatarImage.dart';
-import 'package:operit2/ui/features/chat/components/style/cursor/UserMessageComposable.dart';
-import 'package:operit2/ui/features/chat/components/part/StructuredMessagePartRenderer.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
-import 'package:operit2/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/features/settings/appearance/ChatAppearancePreview.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/chat/components/style/MessageHeaderMetadata.dart';
+import 'package:animabot/ui/features/chat/components/style/ThemedChatMessage.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleStyleChatMessage.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleSurface.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart';
+import 'package:animabot/ui/features/chat/components/style/cursor/CursorStyleChatMessage.dart';
+import 'package:animabot/ui/features/chat/components/style/cursor/AiMessageComposable.dart';
+import 'package:animabot/ui/common/ChatAvatarImage.dart';
+import 'package:animabot/ui/features/chat/components/style/cursor/UserMessageComposable.dart';
+import 'package:animabot/ui/features/chat/components/part/StructuredMessagePartRenderer.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
+import 'package:animabot/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/features/settings/appearance/ChatAppearancePreview.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 void main() {
   setUp(ClientLogger.initialize);
@@ -246,7 +246,7 @@ void main() {
       final renderer = find.byType(StreamingStructuredMessageRenderer);
       final state = tester.state(renderer);
       final previousLeft = tester.getTopLeft(renderer).dx;
-      final controller = OperitTheme.of(
+      final controller = AnimaBotTheme.of(
         tester.element(find.byType(ChatAppearancePreview)),
       );
       controller.setInitialThemePreferenceSnapshot(
@@ -353,7 +353,7 @@ void main() {
             expect(tester.getTopLeft(aiBody).dx, closeTo(contentLeft, 0.01));
             final title = find.descendant(
               of: ai,
-              matching: find.text('Operit'),
+              matching: find.text('Anima-Bot'),
             );
             expect(tester.getTopLeft(title).dx, closeTo(contentLeft, 0.01));
             expect(find.byType(ChatAvatarImage), findsNothing);
@@ -383,7 +383,7 @@ void main() {
     final renderer = find.byType(StreamingStructuredMessageRenderer);
     final state = tester.state(renderer);
     final contentLeft = tester.getTopLeft(renderer).dx;
-    final controller = OperitTheme.of(
+    final controller = AnimaBotTheme.of(
       tester.element(find.byType(ChatAppearancePreview)),
     );
     for (final showAvatar in <bool>[false, true]) {
@@ -412,7 +412,7 @@ void main() {
     final context = tester.element(find.byType(CursorStyleChatMessage).first);
     final originalFontSize = Theme.of(context).textTheme.bodyMedium!.fontSize!;
     expect(MediaQuery.textScalerOf(context).scale(10), 10);
-    OperitTheme.of(context).previewThemeSettings(fontScale: 0.75);
+    AnimaBotTheme.of(context).previewThemeSettings(fontScale: 0.75);
     await tester.pumpAndSettle();
     expect(
       Theme.of(context).textTheme.bodyMedium!.fontSize!,
@@ -442,7 +442,7 @@ void main() {
     final ai = tester.widget<CursorStyleChatMessage>(
       find.byType(CursorStyleChatMessage).last,
     );
-    expect(ai.message.roleName, 'Operit');
+    expect(ai.message.roleName, 'Anima-Bot');
     expect(ai.message.outputDurationMs, 1200);
     expect(
       find.text(formatModelProviderLabel(ai.message, snapshot)),
@@ -469,7 +469,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(ChatAppearancePreview));
-    final controller = OperitTheme.of(context);
+    final controller = AnimaBotTheme.of(context);
     controller.setInitialThemePreferenceSnapshot(
       _snapshot(<String, Object?>{
         'userChatStyle': 'bubble',
@@ -565,10 +565,10 @@ void main() {
     });
     await _pumpPreview(tester, snapshot);
     await tester.pumpAndSettle();
-    final background = tester.widget<OperitThemeBackground>(
+    final background = tester.widget<AnimaBotThemeBackground>(
       find.descendant(
         of: find.byType(ChatAppearancePreview),
-        matching: find.byType(OperitThemeBackground),
+        matching: find.byType(AnimaBotThemeBackground),
       ),
     );
     expect(background.themePreferenceSnapshot, snapshot);
@@ -631,7 +631,7 @@ Future<void> _pumpPreview(
   bool showInput = false,
 }) async {
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot: snapshot,
       initialThemeIsReady: false,
       unconfiguredChildEnabled: true,
@@ -658,7 +658,7 @@ Future<void> _pumpPreview(
 }
 
 /// Leaves the model chip loading without contacting a real runtime in tests.
-class _PendingModelBridge extends OperitRuntimeBridge {
+class _PendingModelBridge extends AnimaBotRuntimeBridge {
   final _binding = Completer<Uint8List>();
 
   @override

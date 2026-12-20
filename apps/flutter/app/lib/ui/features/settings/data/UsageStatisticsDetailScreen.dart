@@ -7,13 +7,13 @@ import 'dart:typed_data';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/host/FileSaveService.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/ModelDisplayName.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
 import '../../../main/MainLayoutController.dart';
@@ -1558,7 +1558,7 @@ class _UsageStatisticsSectionCard extends StatelessWidget {
                     Text(
                       title,
                       style: textTheme.titleSmall?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1650,7 +1650,7 @@ class _MetricCard extends StatelessWidget {
             label,
             style: textTheme.labelLarge?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
           const SizedBox(height: 4),
@@ -1664,7 +1664,7 @@ class _MetricCard extends StatelessWidget {
                 maxLines: 1,
                 style: tabularTextStyle(
                   textTheme.headlineSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                     letterSpacing: -0.5,
                     color: mutedValue
                         ? colorScheme.onSurfaceVariant.withValues(alpha: 0.65)
@@ -1760,7 +1760,7 @@ class _ModelCompositionBentoCard extends StatelessWidget {
         Text(
           l10n.settingsUsageTokenMixLabel,
           style: text.labelMedium?.copyWith(
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
             color: colors.onSurface,
           ),
         ),
@@ -1896,7 +1896,7 @@ class _ModelCompositionBentoCard extends StatelessWidget {
               child: Text(
                 '${item.provider} · ${formatModelDisplayName(item.modelName)}',
                 style: text.labelMedium?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             ),
@@ -1919,7 +1919,7 @@ class _ModelCompositionBentoCard extends StatelessWidget {
               style: tabularTextStyle(
                 text.labelSmall?.copyWith(
                   color: accent,
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             ),
@@ -2054,7 +2054,7 @@ class _UsageHeatmapCardState extends State<_UsageHeatmapCard> {
       textTheme.labelSmall?.copyWith(
         fontSize: 10.5,
         color: colorScheme.onSurfaceVariant.withValues(alpha: 0.78),
-        fontWeight: OperitFontWeight.medium,
+        fontWeight: AnimaBotFontWeight.medium,
       ),
     )!;
 

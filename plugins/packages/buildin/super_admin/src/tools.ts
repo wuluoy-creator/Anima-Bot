@@ -255,10 +255,10 @@ const superAdmin = (function () {
         if (outputStr.length <= MAX_INLINE_TERMINAL_OUTPUT_CHARS) {
             return null;
         }
-        await Tools.Files.mkdir(OPERIT_CLEAN_ON_EXIT_DIR, true);
+        await Tools.Files.mkdir(ANIMABOT_CLEAN_ON_EXIT_DIR, true);
         const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
         const rand = Math.floor(Math.random() * 1000000);
-        const filePath = `${OPERIT_CLEAN_ON_EXIT_DIR}/terminal_output_${timestamp}_${rand}.log`;
+        const filePath = `${ANIMABOT_CLEAN_ON_EXIT_DIR}/terminal_output_${timestamp}_${rand}.log`;
         await Tools.Files.write(filePath, outputStr, false);
         return {
             output_saved_to: filePath,

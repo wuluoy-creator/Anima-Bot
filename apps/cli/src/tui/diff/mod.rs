@@ -114,8 +114,8 @@ impl DiffViewerModal {
         let safe_name = entry
             .path
             .replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "_");
-        let old_path = std::env::temp_dir().join(format!("operit_diff_old_{safe_name}"));
-        let new_path = std::env::temp_dir().join(format!("operit_diff_new_{safe_name}"));
+        let old_path = std::env::temp_dir().join(format!("animabot_diff_old_{safe_name}"));
+        let new_path = std::env::temp_dir().join(format!("animabot_diff_new_{safe_name}"));
 
         let (old_content, new_content) = reconstruct_file_contents(&entry.hunks);
         fs::write(&old_path, old_content).map_err(|error| format!("write old snapshot: {error}"))?;

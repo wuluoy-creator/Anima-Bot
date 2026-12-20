@@ -6,20 +6,20 @@ use std::sync::Arc;
 mod configured_playback;
 use configured_playback::{cancel_configured_speech, replace_playback, start_configured_speech, SpeechStart};
 
-use operit_host_api::{TtsPlaybackHost, TtsPlaybackRequest, TtsPlaybackStatus};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_host_api::{TtsPlaybackHost, TtsPlaybackRequest, TtsPlaybackStatus};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 use crate::data::preferences::TtsConfigManager::TtsConfigManager;
-use operit_host_api::HostManager::HostManager;
-use operit_model::TtsConfig::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_model::TtsConfig::{
     TtsConfig, TtsHostPlaybackResult, TtsPlaybackResult, TtsProviderType,
 };
-use operit_util::TtsCleaner::TtsCleaner;
+use animabot_util::TtsCleaner::TtsCleaner;
 
 #[derive(Clone)]
 /// Coordinates generated audio playback and host TTS playback controls.
 pub struct TtsPlaybackService {
-    filesystem: operit_vfs::VisualFileSystem::VisualFileSystem,
+    filesystem: animabot_vfs::VisualFileSystem::VisualFileSystem,
     ttsPlaybackHost: Option<Arc<dyn TtsPlaybackHost>>,
     ttsConfigManager: TtsConfigManager,
 }

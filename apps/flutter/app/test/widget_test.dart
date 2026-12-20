@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/main/OperitApp.dart';
+import 'package:animabot/ui/main/AnimaBotApp.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -9,7 +9,7 @@ void main() {
   testWidgets(
     'unconfigured first launch shows onboarding without connecting Core',
     (tester) async {
-      const channel = MethodChannel('operit/runtime');
+      const channel = MethodChannel('animabot/runtime');
       final calls = <String>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
         call,
@@ -28,7 +28,7 @@ void main() {
           null,
         ),
       );
-      await tester.pumpWidget(const OperitApp());
+      await tester.pumpWidget(const AnimaBotApp());
       await tester.pumpAndSettle();
       expect(find.byType(MaterialApp), findsOneWidget);
       expect(find.text('让日常任务，从这里变得简单'), findsOneWidget);

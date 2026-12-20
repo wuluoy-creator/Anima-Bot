@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
 
 /// Verifies the compact creation flow exposes localized template and inheritance sources.
 void main() {

@@ -117,11 +117,11 @@ function descendants(node) {
 async function screenDriver() {
   const runtimeValue = runtime();
   const { context } = runtimeValue;
-  let frame = await context.__operit_render_compose_dsl({});
+  let frame = await context.__animabot_render_compose_dsl({});
   /** Runs one current-frame callback and retains its resulting tree. */
   async function invoke(action, payload) {
     assert.ok(action?.__actionId, 'Expected a registered action');
-    frame = await context.__operit_dispatch_compose_dsl_action({ actionId: action.__actionId, payload });
+    frame = await context.__animabot_dispatch_compose_dsl_action({ actionId: action.__actionId, payload });
     return frame;
   }
   await invoke(frame.tree.props.onLoad);
@@ -228,24 +228,24 @@ test('WebView interface decodes browser argument arrays through the production a
   let registered;
   const commands = [];
   /** Captures the structured action descriptor installed into the host WebView registry. */
-  context.__operitInvokeHostAsync = async (binding, args, decode) => decode(await binding("fixture", ...args));
-  context.__operitNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
+  context.__animabotInvokeHostAsync = async (binding, args, decode) => decode(await binding("fixture", ...args));
+  context.__animabotNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
       commands.push(command);
       if (command.command === 'addJavascriptInterface') registered = command.payload.object;
       return { success: true, data: null };
   };
   context.ToolPkg.readResource = async () => '/plugin/workflow.html';
   context.module.exports = load(new URL('ui/web.js', base));
-  let frame = await context.__operit_render_compose_dsl({});
-  frame = await context.__operit_dispatch_compose_dsl_action({ actionId: frame.tree.props.onLoad.__actionId });
+  let frame = await context.__animabot_render_compose_dsl({});
+  frame = await context.__animabot_dispatch_compose_dsl_action({ actionId: frame.tree.props.onLoad.__actionId });
   const web = descendants(frame.tree).find(node => node.type === 'WebView');
   assert.ok(web, 'The UI must load as a WebView');
   assert.ok(registered.request.__actionId);
-  frame = await context.__operit_dispatch_compose_dsl_action({ actionId: registered.request.__actionId,
+  frame = await context.__animabot_dispatch_compose_dsl_action({ actionId: registered.request.__actionId,
     payload: [{ action: 'create', name: 'Browser bridge', description: '' }] });
   assert.equal(frame.actionResult.workflows[0].name, 'Browser bridge');
   const id = frame.actionResult.workflows[0].id;
-  frame = await context.__operit_dispatch_compose_dsl_action({ actionId: registered.request.__actionId,
+  frame = await context.__animabot_dispatch_compose_dsl_action({ actionId: registered.request.__actionId,
     payload: [{ action: 'run', id, triggerId: null, extras: {} }] });
   assert.equal(frame.actionResult.runs[0].status, 'FAILED');
   assert.equal(channels.has('workflow.progress'), true, 'WebView must receive live workflow progress');

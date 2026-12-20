@@ -4,11 +4,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../common/ChatAvatarImage.dart';
 import '../../../../common/contributions/EmbeddedContributionDialog.dart';
 import '../../../../main/components/SidebarMoreMenu.dart';
@@ -199,7 +199,7 @@ class _WorkspaceUnboundContent extends StatelessWidget {
           Text(
             context.l10n.uiWorkspaceHomeContentChildren,
             style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: OperitFontWeight.medium,
+              fontWeight: AnimaBotFontWeight.medium,
             ),
           ),
           const SizedBox(height: 6),
@@ -384,7 +384,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                     ),
                   ),
                 ),
@@ -445,7 +445,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colors.onSurface,
-                                  fontWeight: OperitFontWeight.medium,
+                                  fontWeight: AnimaBotFontWeight.medium,
                                   fontSize: 11,
                                 ),
                               ),
@@ -476,7 +476,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                               style: TextStyle(
                                 color: colors.onSurfaceVariant,
                                 fontSize: 11,
-                                fontWeight: OperitFontWeight.medium,
+                                fontWeight: AnimaBotFontWeight.medium,
                               ),
                             ),
                           ),
@@ -550,7 +550,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                     ),
                   ),
                 ),
@@ -637,7 +637,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                                               ?.copyWith(
                                                 color: colorScheme.onSurface,
                                                 fontWeight:
-                                                    OperitFontWeight.medium,
+                                                    AnimaBotFontWeight.medium,
                                                 fontSize: 11,
                                               ),
                                         ),
@@ -751,7 +751,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                     ),
                   ),
                 ),
@@ -837,7 +837,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                                               ?.copyWith(
                                                 color: colorScheme.onSurface,
                                                 fontWeight:
-                                                    OperitFontWeight.medium,
+                                                    AnimaBotFontWeight.medium,
                                                 fontSize: 11,
                                               ),
                                         ),
@@ -947,7 +947,7 @@ class _WorkspaceFoldersCard extends StatelessWidget {
                   child: Text(
                     context.l10n.uiWorkspaceHomeContentChild8,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                     ),
                   ),
                 ),
@@ -1123,7 +1123,7 @@ class _WorkspaceFolderTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurface,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                             fontSize: 12,
                           ),
                         ),

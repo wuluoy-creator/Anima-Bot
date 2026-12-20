@@ -117,7 +117,7 @@ function tagField(field: string, raw: string): TagChanges {
 }
 /** Parses record or patch updates while checking the complete record's identity. */
 function changes(args: readonly string[], family: string, decodeField: (field: string, raw: string) => object): { field: string; changes: Record<string, unknown> } {
-  arity(args, 4, 4, `operit2 ${family} update <id> <field|--record|--patch> <value>`);
+  arity(args, 4, 4, `animabot ${family} update <id> <field|--record|--patch> <value>`);
   const field = args[2];
   if (field === "--patch") return { field: "record", changes: parseJsonObject(args[3], `${family} changes`) };
   if (field === "--record") {
@@ -202,7 +202,7 @@ export function parseCharacterCommand(args: readonly string[]): CommandInvocatio
       return invocation("character.setActive", { id: args[1] }, value => result(lines([`Active character: ${value.id}`]), value));
     }
     case "choose": {
-      arity(args, 2, 2, "operit2 character choose <name>");
+      arity(args, 2, 2, "animabot character choose <name>");
       /** Resolves the character by exact unique name, then activates it. */
       return invocation("activePrompt.activateForChat", { characterCardName: args[1], characterGroupId: null }, value => result(lines([`Active character card: ${value.characterCardName}`]), value));
     }
@@ -580,17 +580,17 @@ function parseOwner(ownerKey: string, args: readonly string[], usage: readonly s
     case "item": return parseMemoryItems(ownerKey, args.slice(1));
     case "link": return parseLinks(ownerKey, args.slice(1));
     case "graph": {
-      arity(args, 1, 2, "operit2 memory <owner> graph [offset]");
+      arity(args, 1, 2, "animabot memory <owner> graph [offset]");
       /** Preserves the owner-plus-graph envelope used by the original CLI. */
       return invocation("memory.graph", { ownerKey, offset: args.length === 2 ? integer(args[1], "offset") : 0 }, value => result(lines([`Memory graph for ${ownerKey}`, `Nodes: ${value.graph.nodes.length}/${value.total}`, `Edges: ${value.graph.edges.length}`]), value));
     }
     case "export": {
-      arity(args, 1, 1, "operit2 memory <owner> export");
+      arity(args, 1, 1, "animabot memory <owner> export");
       /** Prints the repository's real backup JSON. */
       return invocation("memory.export", { ownerKey }, value => result(value.content, value));
     }
     case "import": {
-      arity(args, 3, 3, "operit2 memory <owner> import <SKIP|UPDATE|CREATE_NEW> <json-content|file-path>");
+      arity(args, 3, 3, "animabot memory <owner> import <SKIP|UPDATE|CREATE_NEW> <json-content|file-path>");
       const source = parseImportSource(args[2]), strategy = args[1];
       if (source.kind === "inline") return memoryImportInvocation(ownerKey, strategy, source.content);
       /** Rejects an invalid strategy before reading a potentially large file. */
@@ -604,7 +604,7 @@ function parseOwner(ownerKey: string, args: readonly string[], usage: readonly s
       };
     }
     case "settings": {
-      const help = ["operit2 memory <owner> settings show", "operit2 memory <owner> settings write <settings-json>"];
+      const help = ["animabot memory <owner> settings show", "animabot memory <owner> settings write <settings-json>"];
       const sub = args.slice(1);
       if (wantsHelp(sub)) return { kind: "usage", usage: help };
       if (sub[0] === "show") {
@@ -621,7 +621,7 @@ function parseOwner(ownerKey: string, args: readonly string[], usage: readonly s
       throw new Error(`unknown memory settings action: ${sub[0]}`);
     }
     case "search-config": {
-      const help = ["operit2 memory <owner> search-config show", "operit2 memory <owner> search-config write <config-json>"];
+      const help = ["animabot memory <owner> search-config show", "animabot memory <owner> search-config write <config-json>"];
       const sub = args.slice(1);
       if (wantsHelp(sub)) return { kind: "usage", usage: help };
       if (sub[0] === "show") {
@@ -645,7 +645,7 @@ function parseShared(args: readonly string[]): CommandInvocation {
   if (wantsHelp(args)) return { kind: "usage", usage: SHARED_MEMORY_USAGE };
   switch (args[0]) {
     case "list": {
-      arity(args, 1, 1, "operit2 memory shared list");
+      arity(args, 1, 1, "animabot memory shared list");
       /** Preserves full shared store records and their original summary format. */
       return invocation("memory.shared.list", {}, stores => result(lines([`Shared memory stores: ${stores.length}`, ...stores.map(
         /** Formats one canonical shared store. */
@@ -653,17 +653,17 @@ function parseShared(args: readonly string[]): CommandInvocation {
       )]), stores));
     }
     case "create": {
-      arity(args, 2, 2, "operit2 memory shared create <name>");
+      arity(args, 2, 2, "animabot memory shared create <name>");
       /** Returns the shared store created by the manager. */
       return invocation("memory.shared.create", { name: args[1] }, store => result(lines([`Created shared memory store ${store.id}`, `Name: ${store.name}`]), store));
     }
     case "rename": {
-      arity(args, 3, 3, "operit2 memory shared rename <shared-id> <name>");
+      arity(args, 3, 3, "animabot memory shared rename <shared-id> <name>");
       /** Returns the actual renamed shared store. */
       return invocation("memory.shared.rename", { id: args[1], name: args[2] }, store => result(lines([`Renamed shared memory store ${store.id}`, `Name: ${store.name}`]), store));
     }
     case "delete": {
-      arity(args, 2, 2, "operit2 memory shared delete <shared-id>");
+      arity(args, 2, 2, "animabot memory shared delete <shared-id>");
       /** Preserves both deletion status and character-mount cleanup counts. */
       return invocation("memory.shared.delete", { id: args[1] }, value => result(lines([`Deleted shared memory store ${value.sharedId}: ${value.deleted}`, `Characters cleaned: ${value.cleanedCharacters}`]), value));
     }
@@ -706,7 +706,7 @@ export function parseMemoryCommand(args: readonly string[]): CommandInvocation {
       return invocation("memory.unmount", { characterId: sub[0], sharedId: sub[1] }, value => result(lines([`Unmounted shared memory ${value.sharedId} from ${value.characterId}: ${value.unmounted}`]), value));
     }
     case "resolve": {
-      arity(args, 2, 2, "operit2 memory resolve <character-id>");
+      arity(args, 2, 2, "animabot memory resolve <character-id>");
       /** Returns the actual bound owner rather than assuming character memory. */
       return invocation("memory.resolveOwner", { characterId: args[1] }, value => result(lines([JSON.stringify(value)]), value));
     }

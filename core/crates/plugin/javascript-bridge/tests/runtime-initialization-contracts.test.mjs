@@ -17,7 +17,7 @@ function region(text, startMarker, endMarker) {
 
 /** Confirms the sole production support constructor captures the actual fully initialized holder before publication. */
 test("production startup binds the actual holder delegate before publishing runtime services", () => {
-  const application = source("core/crates/runtime/application/src/core/application/OperitApplication.rs");
+  const application = source("core/crates/runtime/application/src/core/application/AnimaBotApplication.rs");
   const initialization = region(application, "let initializedChatRuntimeHolder =", "        Self {");
   assert.match(initialization, /ChatRuntimeHolder::newWithRuntimeDependencies\(\s*chatFileSystemHost,\s*toolHandler\.clone\(\),\s*providerRuntimeContext\.clone\(\),\s*\)/);
   assert.equal([...initialization.matchAll(/\.bindChatHistoryManager\(/g)].length, 1);
@@ -32,7 +32,7 @@ test("production startup binds the actual holder delegate before publishing runt
 test("holder exposes a borrowed canonical manager without opening stores or creating replacement cores", () => {
   const holder = source("core/crates/runtime/application/src/core/chat/ChatRuntimeHolder.rs");
   const borrowed = region(holder, "pub(crate) fn chatHistoryManager(", "    /// Returns the core for a slot");
-  assert.match(borrowed, /Result<&operit_store::repository::ChatHistoryManager::ChatHistoryManager, String>/);
+  assert.match(borrowed, /Result<&animabot_store::repository::ChatHistoryManager::ChatHistoryManager, String>/);
   assert.match(borrowed, /self\.cores\s*\.get\(&ChatRuntimeSlot::MAIN\)\s*\.map\(\|core\| &core\.chatHistoryDelegate\.chatHistoryManager\)/);
   assert.match(borrowed, /Chat runtime has no initialized main record manager/);
   assert.doesNotMatch(borrowed, /::default\(|getInstance\(|getCore\(|new\(|\.lock\(|try_lock|\.await/);

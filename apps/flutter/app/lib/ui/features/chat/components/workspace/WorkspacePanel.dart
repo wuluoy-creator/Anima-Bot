@@ -5,17 +5,17 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
-import 'package:operit_ui/operit_ui.dart' show ThemeSurfaceRegion;
-import 'package:operit2/core/browser/BrowserSessions.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserSessionRegistry.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot_folder_access/animabot_folder_access.dart';
+import 'package:animabot_ui/animabot_ui.dart' show ThemeSurfaceRegion;
+import 'package:animabot/core/browser/BrowserSessions.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserSessionRegistry.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/core/web_visit/WebVisitModels.dart';
+import 'package:animabot/core/web_visit/WebVisitModels.dart';
 import '../../../../common/components/RetainedPage.dart';
 import '../../../../common/TerminalLabels.dart';
 import '../../../../common/contributions/ToolPkgChatUiCatalog.dart';
@@ -26,8 +26,8 @@ import '../../../../main/layout/SidebarDockController.dart';
 import '../../../../main/navigation/ToolPkgCatalogChangeBus.dart';
 import '../../../../main/components/DrawerContentDialogs.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../theme/OperitTheme.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../theme/AnimaBotTheme.dart';
 import 'WorkspacePanelSurface.dart';
 import 'file_preview/WorkspaceTextDocument.dart';
 import '../../viewmodel/WorkspaceFileModels.dart';
@@ -47,7 +47,7 @@ import 'WorkspaceCreateDialog.dart';
 import 'WorkspaceTabStrip.dart';
 import 'WorkspaceTopBarButton.dart';
 import 'browser/WorkspaceBrowserViewStore.dart';
-import 'package:operit2/core/web_visit/RuntimeWebVisitRegistry.dart';
+import 'package:animabot/core/web_visit/RuntimeWebVisitRegistry.dart';
 import 'file_preview/WorkspaceTextCloseDialog.dart';
 import 'terminal/WorkspaceTerminalSessions.dart';
 import 'terminal/WorkspaceTerminalLaunch.dart';
@@ -403,7 +403,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
 
   @override
   Widget build(BuildContext context) {
-    final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     return WorkspacePanelSurface(
       surfaceStyle: snapshot.surfaceStyleFor(ThemeSurfaceRegion.panel),
       child: _buildWorkspaceLayout(),
@@ -2237,7 +2237,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
       case WorkspaceFolderAction.external:
         final chatId = widget.currentChatId;
         try {
-          final source = await OperitFolderAccess.pickWorkspaceDirectory();
+          final source = await AnimaBotFolderAccess.pickWorkspaceDirectory();
           if (mounted && widget.currentChatId == chatId && source != null) {
             await _bindWorkspaceFolder(source.encode());
           }

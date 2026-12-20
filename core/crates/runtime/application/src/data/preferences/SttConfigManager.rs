@@ -1,17 +1,17 @@
 #![allow(non_snake_case)]
 
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_local_models::LocalEngineManifest::LocalPlatformTarget;
-use operit_local_models::LocalModelManifest::LocalModelKind;
-use operit_local_models::LocalModelRegistryStore::LocalModelRegistryStore;
-use operit_model::SttCatalog::SttCatalog;
-use operit_model::SttConfig::{
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_local_models::LocalEngineManifest::LocalPlatformTarget;
+use animabot_local_models::LocalModelManifest::LocalModelKind;
+use animabot_local_models::LocalModelRegistryStore::LocalModelRegistryStore;
+use animabot_model::SttCatalog::SttCatalog;
+use animabot_model::SttConfig::{
     AvailableSttModel, SttConfig, SttHttpHeader, SttProviderCatalogEntry, SttProviderType,
 };
-use operit_store::PreferencesDataStore::{
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, Flow, Preferences, PreferencesDataStore, PreferencesDataStoreError,
 };
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 use uuid::Uuid;
 
 #[derive(Clone)]
@@ -19,13 +19,13 @@ use uuid::Uuid;
 pub struct SttConfigManager {
     paths: RuntimeStorePaths,
     dataStore: PreferencesDataStore,
-    storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
 }
 
 impl SttConfigManager {
     /// Opens this owner's versioned store through the supplied runtime storage host.
     pub(crate) fn preferenceStore(
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
         path: impl Into<String>,
     ) -> PreferencesDataStore {
         PreferencesDataStore::newWithStorage(storage, path)
@@ -36,12 +36,12 @@ impl SttConfigManager {
     /// Creates an STT configuration manager backed by an explicit runtime storage host.
     pub fn newWithStorage(
         paths: RuntimeStorePaths,
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             dataStore: Self::preferenceStore(
                 storage.clone(),
-                operit_store::RuntimeStorageHost::runtimeStoragePath(&paths.stt_configs_preferences_path()),
+                animabot_store::RuntimeStorageHost::runtimeStoragePath(&paths.stt_configs_preferences_path()),
             ),
             paths,
             storage,
@@ -49,12 +49,12 @@ impl SttConfigManager {
     }
 
     /// Returns the preference key for ordered STT configuration ids.
-    fn configListKey() -> operit_store::PreferencesDataStore::PreferencesKey {
+    fn configListKey() -> animabot_store::PreferencesDataStore::PreferencesKey {
         stringPreferencesKey("stt_config_list")
     }
 
     /// Returns the preference key for the current STT configuration id.
-    fn currentConfigIdKey() -> operit_store::PreferencesDataStore::PreferencesKey {
+    fn currentConfigIdKey() -> animabot_store::PreferencesDataStore::PreferencesKey {
         stringPreferencesKey("current_stt_config_id")
     }
 
@@ -182,10 +182,10 @@ impl SttConfigManager {
     /// Initializes schema bookkeeping and migrates encoded STT records in version one.
     fn migration(
         from: u32,
-        context: &mut operit_store::Transaction::migration::Context,
+        context: &mut animabot_store::Transaction::migration::Context,
     ) -> Result<(), PreferencesDataStoreError> {
         if from == 1 {
-            operit_store::Transaction::Rule::DropKey {
+            animabot_store::Transaction::Rule::DropKey {
                 key: "stt_config_list".into(),
             }
             .apply(context)
@@ -369,7 +369,7 @@ fn requiredText(value: &str, label: &str) -> Result<String, String> {
 }
 
 /// Builds the preference key for one STT configuration.
-fn configKey(id: &str) -> operit_store::PreferencesDataStore::PreferencesKey {
+fn configKey(id: &str) -> animabot_store::PreferencesDataStore::PreferencesKey {
     stringPreferencesKey(&format!("stt_config_{}_json", id.trim()))
 }
 

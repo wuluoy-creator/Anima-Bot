@@ -1,8 +1,8 @@
 {
-  "name": "operit-music-studio",
+  "name": "animabot-music-studio",
   "version": "0.1.4",
   "private": true,
-  "description": "AI-first, sample-free synthesis studio for Operit ToolPkg",
+  "description": "AI-first, sample-free synthesis studio for Anima-Bot ToolPkg",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json",
     "build": "npm run build:dsp && npm run build:demo && npm run typecheck && npm run build:runtime && node scripts/build.mjs",

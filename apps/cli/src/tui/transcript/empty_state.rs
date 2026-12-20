@@ -23,7 +23,7 @@ pub(super) fn render_blue_cat_lines(content_width: usize, text: TuiText) -> Vec<
     for line in cat_lines {
         lines.push(centered_styled_line(*line, content_width, cat_style));
     }
-    for line in operit_logo_lines(content_width) {
+    for line in animabot_logo_lines(content_width) {
         lines.push(centered_styled_line(*line, content_width, brand_style));
     }
     lines.push(Line::from(""));
@@ -242,9 +242,9 @@ fn frame_loop(elapsed_ms: u64, frame_ms: u64, frame_count: usize) -> usize {
     ((elapsed_ms / frame_ms) as usize) % frame_count.max(1)
 }
 
-fn operit_logo_lines(content_width: usize) -> &'static [&'static str] {
+fn animabot_logo_lines(content_width: usize) -> &'static [&'static str] {
     if content_width < 38 {
-        return &["OPERIT"];
+        return &["ANIMABOT"];
     }
     &[
         r"  ___                  _ _   ",

@@ -30,7 +30,7 @@ pub(crate) fn enforce_host_platform_boundaries(source_roots: &[SourceRoot], targ
         .join("\n");
     if target_arch == "wasm32" {
         panic!(
-            "Host platform boundary violations detected:\n{}\nUse the corresponding operit_host_api Host abstraction instead.",
+            "Host platform boundary violations detected:\n{}\nUse the corresponding animabot_host_api Host abstraction instead.",
             messages
         );
     }

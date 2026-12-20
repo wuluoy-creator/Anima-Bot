@@ -4,16 +4,16 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/components/SettingsSatinControls.dart';
-import 'package:operit2/ui/features/settings/model/ModelSettingsPanel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/components/SettingsSatinControls.dart';
+import 'package:animabot/ui/features/settings/model/ModelSettingsPanel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 void main() {
   /// Exercises the actual provider and model dialogs with catalog-supplied pricing.
@@ -50,7 +50,7 @@ void main() {
           ],
         );
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -141,7 +141,7 @@ void main() {
           name: null,
         );
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -166,7 +166,7 @@ void main() {
         'creditRate': 0.03,
       });
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -193,8 +193,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     final bridge = _ProviderLimitBridge()
-      ..providerTypeId = 'toolpkg:com.operit.workbuddy:workbuddy'
-      ..pluginPackageName = 'com.operit.workbuddy'
+      ..providerTypeId = 'toolpkg:com.animabot.workbuddy:workbuddy'
+      ..pluginPackageName = 'com.animabot.workbuddy'
       ..logoBytes = Uint8List.fromList(
         utf8.encode(
           '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">'
@@ -202,7 +202,7 @@ void main() {
         ),
       );
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -214,7 +214,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(bridge.logoReads, ['com.operit.workbuddy']);
+    expect(bridge.logoReads, ['com.animabot.workbuddy']);
     expect(find.byType(SvgPicture), findsWidgets);
   });
 
@@ -228,7 +228,7 @@ void main() {
       final bridge = _ProviderLimitBridge();
       final panelKey = GlobalKey<ModelSettingsPanelState>();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -327,7 +327,7 @@ void main() {
   );
 }
 
-class _ProviderLimitBridge extends OperitRuntimeBridge {
+class _ProviderLimitBridge extends AnimaBotRuntimeBridge {
   core.ProviderProfile? savedProvider;
   core.ProviderProfile? testedProvider;
   int keyTestCalls = 0;

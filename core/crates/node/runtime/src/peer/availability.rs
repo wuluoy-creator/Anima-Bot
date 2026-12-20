@@ -85,14 +85,14 @@ impl HostRuntimePeerService {
                             None => None,
                         };
                         if let Some(failure) = failure {
-                            operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
+                            animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
                                 "Background device discovery refresh failed: {failure}"));
                         }
                     }
                     Some(result) = topology.next(), if !topology.is_empty() => {
                         if let Err(failure) = result {
-                            operit_util::AppLogger::AppLogger::v_with_level("RuntimePeerService", &format!(
-                                "Connection topology exchange failed: {failure}"), operit_util::AppLogger::VERBOSE_LEVEL_3);
+                            animabot_util::AppLogger::AppLogger::v_with_level("RuntimePeerService", &format!(
+                                "Connection topology exchange failed: {failure}"), animabot_util::AppLogger::VERBOSE_LEVEL_3);
                         }
                     }
                     result = pending.next(), if !pending.is_empty() => {
@@ -105,7 +105,7 @@ impl HostRuntimePeerService {
                                 if let Some(state) = state.upgrade() {
                                     HostRuntimePeerService { state }.refreshPeerAvailability(&node);
                                 }
-                                operit_util::AppLogger::AppLogger::v_with_level("RuntimePeerService", &format!("Peer connection attempt failed peer={node} error={error}"), operit_util::AppLogger::VERBOSE_LEVEL_3);
+                                animabot_util::AppLogger::AppLogger::v_with_level("RuntimePeerService", &format!("Peer connection attempt failed peer={node} error={error}"), animabot_util::AppLogger::VERBOSE_LEVEL_3);
                             }
                         }
                     }
@@ -119,13 +119,13 @@ impl HostRuntimePeerService {
                                 topology.push(Box::pin(async move { publisher.synchronizeConnectionTopology().await }));
                             },
                             Ok(_) => {},
-                            Err(failure) => { operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
+                            Err(failure) => { animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
                                 "Connection topology publication failed: {failure}")); },
                         }
                         let peers = match service.pairedPeers() {
                             Ok(peers) => peers,
                             Err(error) => {
-                                operit_util::AppLogger::AppLogger::w("RuntimePeerService", &error.to_string());
+                                animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &error.to_string());
                                 continue;
                             }
                         };
@@ -172,7 +172,7 @@ impl HostRuntimePeerService {
                                     (node, result)
                                 }));
                             },
-                            Err(failure) => { operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
+                            Err(failure) => { animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
                                 "Space topology maintenance failed: {failure}")); },
                         }
                         // Manual direct-link scans already restart this same browser. Do that

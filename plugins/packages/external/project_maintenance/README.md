@@ -8,7 +8,7 @@
 
 这个插件将聊天中提供的反馈保存为工单，并启动诊断、实施、独立验收和交付子代理。在已绑定工作区的聊天中调用 `maintenance:submit_feedback` 并提供反馈；调用立即返回，后台结果可通过 `maintenance:get_ticket`、`maintenance:list_tickets` 或侧边栏查看。补充信息通过 `maintenance:add_ticket_note` 记录；处于“等待补充”且没有其他错误的工单会在原项目占用释放后自动重新诊断，其他失败或中断状态不会自动重试。`maintenance:restart_ticket` 会重新检查已有修复，而不是把工作区中尚未提交的补丁当成已完成的反馈。
 
-插件提供 `maintenance.request` 公开 API；依赖方需要在 manifest 中声明 `com.operit.project_maintenance`，具体类型见 `src/api.ts`。打包：`node scripts/build.mjs`；测试：`node --test tests/*.test.mjs`（先运行打包）。
+插件提供 `maintenance.request` 公开 API；依赖方需要在 manifest 中声明 `com.animabot.project_maintenance`，具体类型见 `src/api.ts`。打包：`node scripts/build.mjs`；测试：`node --test tests/*.test.mjs`（先运行打包）。
 
 ## 当前边界
 

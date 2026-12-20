@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/features/chat/voice_input/ChatVoiceInputCard.dart';
-import 'package:operit2/ui/features/chat/voice_input/ChatVoiceInputSession.dart';
-import 'package:operit2/ui/features/chat/voice_input/ChatVoiceWave.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/features/chat/voice_input/ChatVoiceInputCard.dart';
+import 'package:animabot/ui/features/chat/voice_input/ChatVoiceInputSession.dart';
+import 'package:animabot/ui/features/chat/voice_input/ChatVoiceWave.dart';
 import 'package:record/record.dart';
 
 import 'support/chat_voice_input_session.dart';
@@ -25,7 +25,7 @@ Future<void> _pumpSwitcher(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => OperitTheme(
+      builder: (context, child) => AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,

@@ -3,7 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/bridge/OperitRuntimeBridge.dart';
+import '../../../core/bridge/AnimaBotRuntimeBridge.dart';
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../components/DrawerConversationState.dart';
 import '../navigation/AppNavigationModels.dart';
@@ -31,7 +31,7 @@ class AdaptiveMainLayout extends StatefulWidget {
     required this.onConversationActivated,
   });
 
-  final OperitRuntimeBridge bridge;
+  final AnimaBotRuntimeBridge bridge;
   final Widget content;
   final List<NavigationEntrySpec> navigationEntries;
   final List<NavigationEntrySpec> pluginSidebarEntries;

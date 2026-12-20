@@ -1,6 +1,6 @@
 //! Incremental POST responses for Host-provided Streamable HTTP MCP transports.
 use super::*;
-use operit_host_api::HttpResponseHead;
+use animabot_host_api::HttpResponseHead;
 
 const MAX_RESPONSE_BYTES: usize = 16 * 1024 * 1024;
 const MAX_EVENT_RESUMPTIONS: usize = 3;

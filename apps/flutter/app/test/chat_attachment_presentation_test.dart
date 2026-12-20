@@ -5,20 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/attachments/AttachmentViewerDialog.dart';
-import 'package:operit2/ui/features/chat/components/attachments/ChatMessageImageAttachments.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatAttachmentImagePreview.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart'
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/attachments/AttachmentViewerDialog.dart';
+import 'package:animabot/ui/features/chat/components/attachments/ChatMessageImageAttachments.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatAttachmentImagePreview.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart'
     as bubble;
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleSurface.dart';
-import 'package:operit2/ui/features/chat/components/style/cursor/UserMessageComposable.dart'
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleSurface.dart';
+import 'package:animabot/ui/features/chat/components/style/cursor/UserMessageComposable.dart'
     as cursor;
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/data/preferences/AppLanguage.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/data/preferences/AppLanguage.dart';
 
 const _context = AttachmentData(
   id: 'third_party_context_1',
@@ -42,7 +42,7 @@ void main() {
       final loader = FontLoader('AttachmentReviewFont');
       loader.addFont(
         File(
-          '../packages/operit_ui/assets/fonts/noto-sans-sc.ttf',
+          '../packages/animabot_ui/assets/fonts/noto-sans-sc.ttf',
         ).readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
       );
       await loader.load();
@@ -485,7 +485,7 @@ void main() {
       final images = List.generate(
         5,
         (index) => AttachmentData(
-          id: '/missing-operit-preview/$index.png',
+          id: '/missing-animabot-preview/$index.png',
           filename: '$index.png',
           type: 'image/png',
         ),
@@ -741,7 +741,7 @@ void _updateBubbleAppearance(
   bool? avatar,
   bool? wide,
 }) {
-  final controller = OperitTheme.of(
+  final controller = AnimaBotTheme.of(
     tester.element(find.byType(bubble.BubbleUserMessageComposable)),
   );
   controller.setInitialThemePreferenceSnapshot(
@@ -802,7 +802,7 @@ Widget _bubbleAttachmentApp({
     isFavorite: false,
     contentStream: null,
   );
-  return OperitTheme(
+  return AnimaBotTheme(
     initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
       ...UserPreferencesManager.defaultThemePreferenceSnapshot.toJson(),
       'userChatStyle': 'bubble',
@@ -843,10 +843,10 @@ Widget _bubbleAttachmentApp({
                       message: message,
                       backgroundColor: Colors.blue.shade50,
                       textColor: Colors.black,
-                      bubbleContentPaddingLeft: OperitTheme.of(
+                      bubbleContentPaddingLeft: AnimaBotTheme.of(
                         context,
                       ).themePreferenceSnapshot.bubbleUserContentPaddingLeft,
-                      bubbleContentPaddingRight: OperitTheme.of(
+                      bubbleContentPaddingRight: AnimaBotTheme.of(
                         context,
                       ).themePreferenceSnapshot.bubbleUserContentPaddingRight,
                     ),

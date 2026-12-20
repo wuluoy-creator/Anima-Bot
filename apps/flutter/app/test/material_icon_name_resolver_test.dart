@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/icons/MaterialIconNameResolver.dart';
+import 'package:animabot/ui/common/icons/MaterialIconNameResolver.dart';
 
 /// Verifies SDK icon identity, naming conventions, and invalid-name handling.
 void main() {

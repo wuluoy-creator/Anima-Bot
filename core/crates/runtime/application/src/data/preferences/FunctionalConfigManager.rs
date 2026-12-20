@@ -4,9 +4,9 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use crate::data::preferences::ModelConfigManager::ModelConfigManager;
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::ModelBindingAdjustment;
-use operit_store::PreferencesDataStore::{
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::ModelBindingAdjustment;
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, Flow, Preferences, PreferencesDataStore, PreferencesDataStoreError,
 };
 
@@ -62,7 +62,7 @@ pub struct FunctionalConfigManager {
 impl FunctionalConfigManager {
     /// Returns the runtime storage host this manager is bound to, so callers
     /// can rebuild related managers against the same identity root.
-    pub(crate) fn storageHost(&self) -> std::sync::Arc<dyn operit_host_api::RuntimeStorageHost> {
+    pub(crate) fn storageHost(&self) -> std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost> {
         self.modelConfigManager.storageHost()
     }
 }
@@ -70,7 +70,7 @@ impl FunctionalConfigManager {
 impl FunctionalConfigManager {
     /// Opens this owner's versioned store through the supplied runtime storage host.
     pub(crate) fn preferenceStore(
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
         path: impl Into<String>,
     ) -> PreferencesDataStore {
         PreferencesDataStore::newWithStorage(storage, path)
@@ -80,14 +80,14 @@ impl FunctionalConfigManager {
     const PREFERENCES_VERSION: u32 = 3;
 
     /// Returns the preference key that stores function-to-model bindings.
-    pub fn FUNCTION_MODEL_BINDING() -> operit_store::PreferencesDataStore::PreferencesKey {
+    pub fn FUNCTION_MODEL_BINDING() -> animabot_store::PreferencesDataStore::PreferencesKey {
         stringPreferencesKey("function_model_binding")
     }
 
     /// Opens function bindings backed by an explicit runtime storage host.
-    pub fn withStorage(storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>) -> Self {
+    pub fn withStorage(storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Self {
         Self {
-            functionalConfigDataStore: Self::preferenceStore(storage.clone(), operit_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH),
+            functionalConfigDataStore: Self::preferenceStore(storage.clone(), animabot_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH),
             modelConfigManager: ModelConfigManager::withStorage(storage),
         }
     }
@@ -97,7 +97,7 @@ impl FunctionalConfigManager {
         Self {
             functionalConfigDataStore: Self::preferenceStore(
                 modelConfigManager.storage.clone(),
-                operit_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH,
+                animabot_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH,
             ),
             modelConfigManager,
         }
@@ -541,7 +541,7 @@ mod tests {
 
     #[test]
     fn migration_encoding_is_deterministic_and_keeps_custom_title_binding() {
-        use operit_store::PreferencesDataStore::emptyPreferences;
+        use animabot_store::PreferencesDataStore::emptyPreferences;
         let key = FunctionalConfigManager::FUNCTION_MODEL_BINDING();
         for version in [0, 1] {
             let mut source = emptyPreferences();
@@ -572,24 +572,24 @@ mod tests {
 
     struct ConfigFixture {
         root: std::path::PathBuf,
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
         manager: FunctionalConfigManager,
     }
 
     impl ConfigFixture {
         /// Creates isolated preferences with a local catalog instead of making network requests.
         fn new() -> Self {
-            use operit_host_native_storage::NativeRuntimeStorageHost;
+            use animabot_host_native_storage::NativeRuntimeStorageHost;
             let root = std::env::temp_dir()
-                .join(format!("operit-default-config-{}", uuid::Uuid::new_v4()));
+                .join(format!("animabot-default-config-{}", uuid::Uuid::new_v4()));
             let runtime = root.join("runtime");
             let workspaces = root.join("workspaces");
-            let storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost> =
+            let storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost> =
                 std::sync::Arc::new(NativeRuntimeStorageHost::new(
                     runtime.clone(),
                     workspaces.clone(),
                 ));
-            let catalog = operit_util::RuntimeStorageLayout::RUNTIME_MODELS_DEV_CACHE_DIR_PATH;
+            let catalog = animabot_util::RuntimeStorageLayout::RUNTIME_MODELS_DEV_CACHE_DIR_PATH;
             storage.writeBytes(&format!("{catalog}/api.json"), br#"{"fixture":{"models":{}}}"#).unwrap();
             storage.writeBytes(&format!("{catalog}/models.json"), b"{}").unwrap();
             storage.writeBytes(&format!("{catalog}/downloaded.json"), br#"{"updatedAt":1}"#).unwrap();
@@ -602,10 +602,10 @@ mod tests {
             }
         }
 
-        fn modelStore(&self) -> operit_store::PreferencesDataStore::PreferencesDataStore {
+        fn modelStore(&self) -> animabot_store::PreferencesDataStore::PreferencesDataStore {
             super::ModelConfigManager::preferenceStore(
                 self.storage.clone(),
-                operit_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH,
+                animabot_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH,
             )
         }
     }
@@ -619,8 +619,8 @@ mod tests {
     #[test]
     fn missing_bindings_persist_default_provider_model_and_editable_bindings() {
         use super::ModelConfigManager;
-        use operit_model::ModelConfigData::ProviderProfile;
-        use operit_store::PreferencesDataStore::stringPreferencesKey;
+        use animabot_model::ModelConfigData::ProviderProfile;
+        use animabot_store::PreferencesDataStore::stringPreferencesKey;
 
         for empty_map in [false, true] {
             let fixture = ConfigFixture::new();
@@ -681,21 +681,21 @@ mod tests {
                 .unwrap();
             let model_before = store.syncSnapshot().unwrap().token().unwrap();
             // Open fresh storage hosts so these reads cannot use either manager's cache.
-            let cold_storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost> =
-                std::sync::Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+            let cold_storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost> =
+                std::sync::Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
                     fixture.root.join("runtime"),
                     fixture.root.join("workspaces"),
                 ));
             let cold_bindings = FunctionalConfigManager::preferenceStore(
                 cold_storage.clone(),
-                operit_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH,
+                animabot_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH,
             )
             .data()
             .unwrap();
             assert_eq!(cold_bindings, persisted);
             let cold_models = ModelConfigManager::preferenceStore(
                 cold_storage,
-                operit_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH,
+                animabot_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH,
             )
             .data()
             .unwrap();
@@ -833,8 +833,8 @@ mod tests {
     /// Backup import preserves dormant plugin profiles in the ordinary model preference owner.
     #[test]
     fn dormant_plugin_profiles_use_the_existing_model_store() {
-        use operit_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
-        use operit_store::PreferencesDataStore::stringPreferencesKey;
+        use animabot_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
+        use animabot_store::PreferencesDataStore::stringPreferencesKey;
 
         let fixture = ConfigFixture::new();
         let mut provider = ProviderProfile::new(
@@ -853,7 +853,7 @@ mod tests {
 
     #[test]
     fn read_invalid_bindings_still_reports_errors() {
-        use operit_store::PreferencesDataStore::emptyPreferences;
+        use animabot_store::PreferencesDataStore::emptyPreferences;
 
         for invalid in [
             serde_json::json!({"CHAT": {"providerId": "p"}}),

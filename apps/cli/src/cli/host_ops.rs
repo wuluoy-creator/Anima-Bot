@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use zip::ZipArchive;
-use operit_host_api::FileSource;
-use operit_util::GithubReleaseUtil::FullUpdateTarget;
+use animabot_host_api::FileSource;
+use animabot_util::GithubReleaseUtil::FullUpdateTarget;
 
 use super::{
     current_cli_install_state, install_cli_from_source, CliInstallState,
@@ -23,12 +23,12 @@ pub(crate) fn storage_target_native_path(path: &str) -> Result<PathBuf, String> 
 /// Resolves the CLI release target at the existing native Host dispatch boundary.
 pub(crate) fn cli_update_target() -> Result<FullUpdateTarget, String> {
     if crate::desktop_app_root().is_some() {
-        return Err("This CLI uses the desktop App runtime. Update Operit2 from the desktop App settings.".to_string());
+        return Err("This CLI uses the desktop App runtime. Update Anima-Bot from the desktop App settings.".to_string());
     }
     FullUpdateTarget::new("cli", "windows", std::env::consts::ARCH)
 }
 
-pub(super) const WINDOWS_CLI_RUNTIME_LIBRARIES: &[&str] = &["operit_local_llm.dll"];
+pub(super) const WINDOWS_CLI_RUNTIME_LIBRARIES: &[&str] = &["animabot_local_llm.dll"];
 pub(super) const WINDOWS_CLI_RUNTIME_DIRECTORIES: &[&str] = &["bash"];
 
 /// Returns the runtime libraries installed beside this host's CLI executable.
@@ -51,7 +51,7 @@ pub(super) fn schedule_cli_update(
         .iter()
         .map(|target| {
             format!(
-                "Copy-OperitFile '{}' '{}'\nRemove-OperitFile '{}'\n",
+                "Copy-AnimaBotFile '{}' '{}'\nRemove-AnimaBotFile '{}'\n",
                 ps_single_quote(source),
                 ps_single_quote(target),
                 ps_single_quote(&target.with_extension("runtime"))
@@ -62,7 +62,7 @@ pub(super) fn schedule_cli_update(
         .iter()
         .map(|name| {
             format!(
-                "Copy-OperitFile '{}' '{}'\n",
+                "Copy-AnimaBotFile '{}' '{}'\n",
                 ps_single_quote(&source.with_file_name(name)),
                 ps_single_quote(&install_dir.join(name))
             )
@@ -72,7 +72,7 @@ pub(super) fn schedule_cli_update(
         .iter()
         .map(|name| {
             format!(
-                "Copy-OperitDirectory '{}' '{}' '{}'\n",
+                "Copy-AnimaBotDirectory '{}' '{}' '{}'\n",
                 ps_single_quote(&source.with_file_name(name)),
                 ps_single_quote(&install_dir.join(name)),
                 ps_single_quote(install_dir),
@@ -82,8 +82,8 @@ pub(super) fn schedule_cli_update(
     let script = format!(
         r#"$ErrorActionPreference = "Stop"
 Start-Sleep -Milliseconds 800
-Stop-OperitProcesses
-{command_copies}{runtime_copies}{runtime_directories}[Environment]::SetEnvironmentVariable('Path', (Update-OperitPath [Environment]::GetEnvironmentVariable('Path', 'User') '{}'), 'User')
+Stop-AnimaBotProcesses
+{command_copies}{runtime_copies}{runtime_directories}[Environment]::SetEnvironmentVariable('Path', (Update-AnimaBotPath [Environment]::GetEnvironmentVariable('Path', 'User') '{}'), 'User')
 "#,
         ps_single_quote(install_dir),
     );
@@ -98,14 +98,14 @@ pub(super) fn schedule_cli_uninstall(
 ) -> Result<(), String> {
     let command_removals = targets
         .iter()
-        .map(|target| format!("Remove-OperitFile '{}'\nRemove-OperitFile '{}'\n",
+        .map(|target| format!("Remove-AnimaBotFile '{}'\nRemove-AnimaBotFile '{}'\n",
             ps_single_quote(target), ps_single_quote(&target.with_extension("runtime"))))
         .collect::<String>();
     let runtime_removals = cli_runtime_libraries()
         .iter()
         .map(|name| {
             format!(
-                "Remove-OperitFile '{}'\n",
+                "Remove-AnimaBotFile '{}'\n",
                 ps_single_quote(&install_dir.join(name))
             )
         })
@@ -114,7 +114,7 @@ pub(super) fn schedule_cli_uninstall(
         .iter()
         .map(|name| {
             format!(
-                "Remove-OperitDirectory '{}' '{}'\n",
+                "Remove-AnimaBotDirectory '{}' '{}'\n",
                 ps_single_quote(&install_dir.join(name)),
                 ps_single_quote(install_dir),
             )
@@ -123,8 +123,8 @@ pub(super) fn schedule_cli_uninstall(
     let script = format!(
         r#"$ErrorActionPreference = "Stop"
 Start-Sleep -Milliseconds 800
-Stop-OperitProcesses
-{command_removals}{runtime_removals}{runtime_directories}[Environment]::SetEnvironmentVariable('Path', (Remove-OperitPath [Environment]::GetEnvironmentVariable('Path', 'User') '{}'), 'User')
+Stop-AnimaBotProcesses
+{command_removals}{runtime_removals}{runtime_directories}[Environment]::SetEnvironmentVariable('Path', (Remove-AnimaBotPath [Environment]::GetEnvironmentVariable('Path', 'User') '{}'), 'User')
 "#,
         ps_single_quote(install_dir),
     );
@@ -134,29 +134,29 @@ Stop-OperitProcesses
 
 fn windows_path_update_function() -> String {
     r#"
-function Split-OperitPath([string]$Value) {
+function Split-AnimaBotPath([string]$Value) {
     if ([string]::IsNullOrWhiteSpace($Value)) { return @() }
     return $Value -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
 }
-function Test-OperitPathEqual([string]$Left, [string]$Right) {
+function Test-AnimaBotPathEqual([string]$Left, [string]$Right) {
     return [string]::Equals($Left.TrimEnd('\', '/'), $Right.TrimEnd('\', '/'), [System.StringComparison]::OrdinalIgnoreCase)
 }
-function Update-OperitPath([string]$Value, [string]$InstallDir) {
-    $Parts = @(Split-OperitPath $Value)
+function Update-AnimaBotPath([string]$Value, [string]$InstallDir) {
+    $Parts = @(Split-AnimaBotPath $Value)
     foreach ($Part in $Parts) {
-        if (Test-OperitPathEqual $Part $InstallDir) { return ($Parts -join ';') }
+        if (Test-AnimaBotPathEqual $Part $InstallDir) { return ($Parts -join ';') }
     }
     return (($Parts + $InstallDir) -join ';')
 }
-function Remove-OperitPath([string]$Value, [string]$InstallDir) {
-    $Parts = @(Split-OperitPath $Value | Where-Object { -not (Test-OperitPathEqual $_ $InstallDir) })
+function Remove-AnimaBotPath([string]$Value, [string]$InstallDir) {
+    $Parts = @(Split-AnimaBotPath $Value | Where-Object { -not (Test-AnimaBotPathEqual $_ $InstallDir) })
     return ($Parts -join ';')
 }
-function Stop-OperitProcesses {
+function Stop-AnimaBotProcesses {
     $CurrentPid = $PID
     $Processes = Get-CimInstance Win32_Process | Where-Object {
         $_.ProcessId -ne $CurrentPid -and
-        ($_.Name -ieq 'operit.exe' -or $_.Name -ieq 'operit2.exe' -or $_.Name -ieq 'operit2-cli.exe' -or $_.Name -ieq 'operit-core.exe')
+        ($_.Name -ieq 'animabot.exe' -or $_.Name -ieq 'animabot-cli.exe' -or $_.Name -ieq 'animabot-core.exe')
     }
     foreach ($Process in $Processes) {
         try {
@@ -164,7 +164,7 @@ function Stop-OperitProcesses {
         } catch {}
     }
 }
-function Copy-OperitFile([string]$Source, [string]$Destination) {
+function Copy-AnimaBotFile([string]$Source, [string]$Destination) {
     for ($Index = 0; $Index -lt 80; $Index++) {
         try {
             Copy-Item -LiteralPath $Source -Destination $Destination -Force
@@ -175,7 +175,7 @@ function Copy-OperitFile([string]$Source, [string]$Destination) {
     }
     Copy-Item -LiteralPath $Source -Destination $Destination -Force
 }
-function Remove-OperitFile([string]$Path) {
+function Remove-AnimaBotFile([string]$Path) {
     for ($Index = 0; $Index -lt 80; $Index++) {
         try {
             if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Force }
@@ -187,10 +187,10 @@ function Remove-OperitFile([string]$Path) {
     if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Force }
 }
 # Removes only a concrete runtime child inside the selected installation.
-function Remove-OperitDirectory([string]$Path, [string]$InstallDir) {
+function Remove-AnimaBotDirectory([string]$Path, [string]$InstallDir) {
     $Target = [IO.Path]::GetFullPath($Path)
     $Root = [IO.Path]::GetFullPath($InstallDir)
-    if (-not (Test-OperitPathEqual ([IO.Path]::GetDirectoryName($Target)) $Root)) {
+    if (-not (Test-AnimaBotPathEqual ([IO.Path]::GetDirectoryName($Target)) $Root)) {
         throw "Runtime directory escapes CLI installation: $Target"
     }
     if (Test-Path -LiteralPath $Target) {
@@ -200,9 +200,9 @@ function Remove-OperitDirectory([string]$Path, [string]$InstallDir) {
     }
 }
 # Replaces the complete bundled tree after the running CLI processes have stopped.
-function Copy-OperitDirectory([string]$Source, [string]$Destination, [string]$InstallDir) {
+function Copy-AnimaBotDirectory([string]$Source, [string]$Destination, [string]$InstallDir) {
     if (-not (Test-Path -LiteralPath $Source -PathType Container)) { throw "Missing runtime directory: $Source" }
-    Remove-OperitDirectory $Destination $InstallDir
+    Remove-AnimaBotDirectory $Destination $InstallDir
     Copy-Item -LiteralPath $Source -Destination $Destination -Recurse -Force
 }
 "#
@@ -276,7 +276,7 @@ fn extract_cli_binary_from_package(package_path: &Path) -> Result<PathBuf, Strin
 }
 
 /// The Windows executable name shipped in current CLI release packages.
-const CLI_PACKAGE_EXECUTABLE_WINDOWS: &str = "operit2.exe";
+const CLI_PACKAGE_EXECUTABLE_WINDOWS: &str = "animabot.exe";
 
 /// Extracts the Windows executable together with its required runtime libraries.
 pub(super) fn extract_cli_binary_from_zip(package_path: &Path, extract_dir: &Path) -> Result<PathBuf, String> {

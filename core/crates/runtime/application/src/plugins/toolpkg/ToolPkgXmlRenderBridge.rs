@@ -1,15 +1,15 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_XML_RENDER;
-use operit_plugin_sdk::toolpkg::ToolPkgHookModels::ToolPkgXmlRenderHookObjectResult;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::{
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_XML_RENDER;
+use animabot_plugin_sdk::toolpkg::ToolPkgHookModels::ToolPkgXmlRenderHookObjectResult;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::{
     decodeToolPkgHookResult, ToolPkgXmlRenderHookRegistration,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_store::PreferencesDataStore::{MutableStateFlow, StateFlow};
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_store::PreferencesDataStore::{MutableStateFlow, StateFlow};
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 use serde_json::Value;
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
@@ -159,7 +159,7 @@ async fn renderXml(
                 ("hookId", hook.pluginId.clone()),
                 ("function", hook.functionName.clone()),
             ],
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         let result = manager
             .runToolPkgMainHook(
@@ -207,7 +207,7 @@ async fn renderXml(
                 ("package", hook.containerPackageName.clone()),
                 ("hookId", hook.pluginId.clone()),
             ],
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         return rendered;
     }

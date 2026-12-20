@@ -1,8 +1,8 @@
 #![allow(non_snake_case)]
 
-use operit_model::TtsConfig::TtsConfig;
+use animabot_model::TtsConfig::TtsConfig;
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 pub trait VoiceService: Send + Sync {
     async fn synthesize(&self, config: &TtsConfig, text: &str) -> Result<Vec<u8>, String>;
 

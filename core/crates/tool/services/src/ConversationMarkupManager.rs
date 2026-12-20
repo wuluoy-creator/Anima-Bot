@@ -1,5 +1,5 @@
 use crate::tools::ToolExecutionLimits::ToolExecutionLimits;
-use operit_plugin_sdk::js_sdk::results::ToolResultData;
+use animabot_plugin_sdk::js_sdk::results::ToolResultData;
 use serde::{Deserialize, Serialize};
 
 const TOOL_RESULT_TRUNCATION_SUFFIX: &str = "\n[工具结果过长，已截断]";
@@ -22,8 +22,8 @@ impl ConversationMarkupManager {
         callId: String,
         result: &ToolResult,
         modelResult: &ToolResult,
-        display: Option<&operit_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration>,
-    ) -> operit_model::MessagePart::MessagePart {
+        display: Option<&animabot_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration>,
+    ) -> animabot_model::MessagePart::MessagePart {
         let payload = |result: &ToolResult, detail: String| {
             let text = if result.success { detail } else {
                 [result.error.as_deref().unwrap_or("").trim(), detail.trim()]
@@ -33,14 +33,14 @@ impl ConversationMarkupManager {
         };
         let content = payload(result, result.result.toString());
         let modelContent = payload(modelResult, modelResult.result.toModelString());
-        let mut part = operit_model::MessagePart::MessagePart::toolResult(
+        let mut part = animabot_model::MessagePart::MessagePart::toolResult(
             format!("result-{callId}"), 0, Some(callId), result.toolName.clone(),
             if result.success { "success" } else { "error" }.into(), content,
         );
         if part.content != modelContent { part.attributes.insert("model_content".into(), modelContent); }
         if let Some(display) = display {
             part.attributes.insert("display".into(), serde_json::to_string(display).expect("tool display serializes"));
-            if display.result_renderer != operit_plugin_sdk::js_sdk::tool_display::ToolResultRenderer::Text {
+            if display.result_renderer != animabot_plugin_sdk::js_sdk::tool_display::ToolResultRenderer::Text {
                 let data = match result.result.displayData() {
                     ToolResultData::JsonResultData(data) => serde_json::to_string(&data.value),
                     data => serde_json::to_string(data),
@@ -80,8 +80,8 @@ impl ConversationMarkupManager {
 mod tests {
     use super::*;
     use crate::tools::ToolResultDataClasses::stringResultData;
-    use operit_plugin_sdk::js_sdk::results::{FileApplyResultData, FileOperationData, JsonResultData};
-    use operit_plugin_sdk::js_sdk::tool_display::{ToolDisplayDeclaration, ToolResultRenderer};
+    use animabot_plugin_sdk::js_sdk::results::{FileApplyResultData, FileOperationData, JsonResultData};
+    use animabot_plugin_sdk::js_sdk::tool_display::{ToolDisplayDeclaration, ToolResultRenderer};
 
     /// Creates one semantic result with explicitly supplied status and opaque text.
     fn result(success: bool, text: &str) -> ToolResult {
@@ -113,7 +113,7 @@ mod tests {
                 diffContent: Some("-old_source\n+new_source".into()), aiDiffInstructions: String::new(),
             }) };
             let part = ConversationMarkupManager::toolResultPart("id".into(), &result, &result, None);
-            let restored: operit_model::MessagePart::MessagePart = serde_json::from_str(&serde_json::to_string(&part).unwrap()).unwrap();
+            let restored: animabot_model::MessagePart::MessagePart = serde_json::from_str(&serde_json::to_string(&part).unwrap()).unwrap();
             assert_eq!(part, restored);
             assert!(part.content.contains("old_source"));
             assert!(part.attributes["model_content"].contains("Changes: +1 -1 lines"));

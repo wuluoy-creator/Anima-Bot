@@ -1,4 +1,4 @@
-pub use operit_host_native_common::ServiceDiscovery::ServiceDiscoveryProvider as WindowsServiceDiscoveryHost;
+pub use animabot_host_native_common::ServiceDiscovery::ServiceDiscoveryProvider as WindowsServiceDiscoveryHost;
 
 #[cfg(feature = "daemon")]
 pub mod daemon;
@@ -20,9 +20,9 @@ mod automation_worker_tests;
 mod ui_provider;
 
 pub use host_runtime_event::WindowsHostRuntimeEventHost;
-pub use operit_host_native_common::NativeHostJavaScriptRuntimeHost as WindowsHostJavaScriptRuntimeHost;
-pub use operit_host_native_common::NativeHostRuntimeEventSchedulerHost as WindowsHostRuntimeEventSchedulerHost;
-pub use operit_host_native_common::NativeHostRuntimeTaskSchedulerHost as WindowsHostRuntimeTaskSchedulerHost;
+pub use animabot_host_native_common::NativeHostJavaScriptRuntimeHost as WindowsHostJavaScriptRuntimeHost;
+pub use animabot_host_native_common::NativeHostRuntimeEventSchedulerHost as WindowsHostRuntimeEventSchedulerHost;
+pub use animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost as WindowsHostRuntimeTaskSchedulerHost;
 pub use plugin_sdk_ipc::WindowsPluginSdkIpcHost;
 pub use tools::audio::WindowsAudioPlaybackHost;
 pub use tools::bluetooth::WindowsBluetoothHost;
@@ -39,13 +39,13 @@ pub use tools::tts::{WindowsTtsPlaybackHost, WindowsTtsSynthesisHost};
 pub fn createRuntimeHostManager(
     runtimeRoot: PathBuf,
     workspaceRoot: PathBuf,
-    webVisitHost: Arc<dyn operit_host_api::WebVisitHost>,
+    webVisitHost: Arc<dyn animabot_host_api::WebVisitHost>,
 ) -> HostManager {
     let provider_directory = runtimeRoot.join("native/ui-automation");
     let video_directory = provider_directory.clone();
-    let provider_command: Arc<dyn Fn() -> operit_host_api::HostResult<std::process::Command> + Send + Sync> =
+    let provider_command: Arc<dyn Fn() -> animabot_host_api::HostResult<std::process::Command> + Send + Sync> =
         Arc::new(move || ui_provider::command(&provider_directory));
-    let archiveStagingHost = Arc::new(operit_host_native_common::NativeArchiveStagingHost::new(
+    let archiveStagingHost = Arc::new(animabot_host_native_common::NativeArchiveStagingHost::new(
         runtimeRoot.clone(),
     ));
     let runtimeStorageHost = Arc::new(WindowsRuntimeStorageHost::new(runtimeRoot, workspaceRoot));
@@ -61,16 +61,16 @@ pub fn createRuntimeHostManager(
         runtimeStorageHost,
         runtimeSqliteHost,
     )
-    .withLocalInferenceHost(Arc::new(operit_host_local_inference::NativeLocalInferenceHost::new()))
+    .withLocalInferenceHost(Arc::new(animabot_host_local_inference::NativeLocalInferenceHost::new()))
     .withUiAutomationHost(Arc::new(ui_automation::ScriptUiAutomationHost::from_command(
         provider_command.clone(),
     ).with_window_previews(provider_command).with_surface_video(Arc::new(move |_| ui_provider::video_command(&video_directory)))))
     .withHostSecretStore(hostSecretStore)
     .withWebSocketHost(Arc::new(WindowsHttpHost::new()))
-    .withHttpServerHost(Arc::new(operit_host_native_common::NativeHttpServerHost))
-    .withTcpHost(Arc::new(operit_host_native_common::NativeTcpHost))
-    .withIceHost(Arc::new(operit_host_native_common::NativeIceHost))
-    .withSerialPortHost(Arc::new(operit_host_native_common::NativeSerialPortHost))
+    .withHttpServerHost(Arc::new(animabot_host_native_common::NativeHttpServerHost))
+    .withTcpHost(Arc::new(animabot_host_native_common::NativeTcpHost))
+    .withIceHost(Arc::new(animabot_host_native_common::NativeIceHost))
+    .withSerialPortHost(Arc::new(animabot_host_native_common::NativeSerialPortHost))
     .withArchiveStagingHost(archiveStagingHost)
     .withRuntimeStorageWriteHost(runtimeStorageWriteHost)
     .withAudioPlaybackHost(Arc::new(WindowsAudioPlaybackHost::new()))
@@ -81,10 +81,10 @@ pub fn createRuntimeHostManager(
     .withHostRuntimeEventSchedulerHost(Arc::new(WindowsHostRuntimeEventSchedulerHost::new()))
     .withPluginSdkIpcHost(Arc::new(WindowsPluginSdkIpcHost::new()))
     .withHostJavaScriptRuntimeHost(Arc::new(WindowsHostJavaScriptRuntimeHost::new()))
-    .withServiceDiscoveryHost(Arc::new(operit_host_native_common::ServiceDiscovery::ServiceDiscoveryProvider::default()))
+    .withServiceDiscoveryHost(Arc::new(animabot_host_native_common::ServiceDiscovery::ServiceDiscoveryProvider::default()))
     .withHostRuntimeTaskSchedulerHost(Arc::new(WindowsHostRuntimeTaskSchedulerHost::new()))
 }
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;

@@ -1,11 +1,11 @@
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
 import 'dart:convert';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:file_selector_android/file_selector_android.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/rescue/DataRescueApp.dart';
+import 'package:animabot/ui/rescue/DataRescueApp.dart';
 
 /// Verifies the independent launch contract and maintenance-only request sequence.
 void main() {
@@ -407,11 +407,11 @@ void main() {
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       await FileSelectorAndroid().releaseFile(
-        XFile('/cache/operit-selected-owned.backup'),
+        XFile('/cache/animabot-selected-owned.backup'),
       );
       expect(calls.single.method, 'releaseSelectedFile');
       expect(calls.single.arguments, {
-        'path': '/cache/operit-selected-owned.backup',
+        'path': '/cache/animabot-selected-owned.backup',
       });
     },
   );
@@ -432,7 +432,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     await expectLater(
       FileSelectorAndroid().releaseFile(
-        XFile('/cache/operit-selected-owned.backup'),
+        XFile('/cache/animabot-selected-owned.backup'),
       ),
       throwsA(
         isA<PlatformException>().having(

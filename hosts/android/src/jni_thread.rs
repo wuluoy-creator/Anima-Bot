@@ -7,7 +7,7 @@ pub fn attachCurrentThread(vm: &JavaVM) -> jni::errors::Result<AttachGuard<'_>> 
     let mut env = vm.attach_current_thread()?;
     if !wasAttached {
         let thread = std::thread::current();
-        if let Some(name) = thread.name().filter(|name| name.starts_with("operit-")) {
+        if let Some(name) = thread.name().filter(|name| name.starts_with("animabot-")) {
             env.with_local_frame(4, |env| -> jni::errors::Result<()> {
                 let current = env
                     .call_static_method(

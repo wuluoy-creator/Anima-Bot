@@ -1,10 +1,10 @@
 use super::ModelConfigConnectionTester;
 use crate::chat::llmprovider::AIService::{response_stream_from_chunks, AiServiceError, AIService, SendMessageRequest};
-use operit_model::AiResponseStream::{AiResponseEvent, AiResponseStream, ColdAiResponseStream, TerminalFailureState};
-use operit_util::stream::Stream::FnStream;
-use operit_model::ModelConfigData::{ApiProviderType, ModelCapabilities};
-use operit_model::ModelParameter::{ModelParameter, ParameterValueType};
-use operit_model::PromptTurn::PromptTurnKind;
+use animabot_model::AiResponseStream::{AiResponseEvent, AiResponseStream, ColdAiResponseStream, TerminalFailureState};
+use animabot_util::stream::Stream::FnStream;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelCapabilities};
+use animabot_model::ModelParameter::{ModelParameter, ParameterValueType};
+use animabot_model::PromptTurn::PromptTurnKind;
 use serde_json::json;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
@@ -196,7 +196,7 @@ fn responses_connection_probe_serializes_its_output_budget() {
     use crate::chat::llmprovider::OpenAIProvider::OpenAIProvider;
     use crate::chat::llmprovider::OpenAIResponsesProvider::OpenAIResponsesPayloadAdapter;
     use crate::chat::llmprovider::ThinkingDialect::RequestThinking;
-    use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
+    use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
 
     let provider = OpenAIProvider::new(
         "https://example.test/v1".to_string(),
@@ -262,6 +262,6 @@ async fn connection_probe_accepts_successful_completion() {
     for chunks in [Vec::new(), vec!["answer".to_string()]] {
         let expected = chunks.concat();
         let parts = ModelConfigConnectionTester::verifyTestResponse(response_stream_from_chunks(chunks)).await.unwrap();
-        assert_eq!(operit_model::MessagePartCodec::MessagePartCodec::visibleText(&parts), expected);
+        assert_eq!(animabot_model::MessagePartCodec::MessagePartCodec::visibleText(&parts), expected);
     }
 }

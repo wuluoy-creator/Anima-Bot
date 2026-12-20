@@ -1,7 +1,7 @@
 import type { ComposeDslContext, ComposeNode } from "../../../../types/v201/compose-dsl";
 import { automationMode, type AutomationMode } from "./freefall";
 
-export const QUICK_ROUTE = "toolpkg:com.operit.ui_automation:ui:quick";
+export const QUICK_ROUTE = "toolpkg:com.animabot.ui_automation:ui:quick";
 
 /** Reads capabilities without capturing any screen content or starting inference. */
 export function quickScreen(ctx: ComposeDslContext): ComposeNode {

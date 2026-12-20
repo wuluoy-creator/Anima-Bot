@@ -6,13 +6,13 @@ use crate::javascript::JsAssetLoader::{
 use crate::javascript::JsEmbeddedLibraryLoader::{loadCryptoJs, loadJimpJs, loadPakoJs};
 use crate::javascript::JsInitRuntimeScriptBuilder;
 use crate::javascript::JsJavaBridge::buildJavaClassBridgeDefinition;
-use operit_plugin_sdk::toolpkg::ToolPkgApiRuntimeScript::buildToolPkgApiRuntimeScript;
-use operit_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::buildComposeDslContextBridgeDefinition;
-use operit_plugin_sdk::toolpkg::ToolPkgComposeDslRuntimeScript::buildComposeDslRuntimeWrappedScript;
-use operit_plugin_sdk::toolpkg::ToolPkgRegistrationBridge::buildToolPkgRegistrationBridgeScript;
-use operit_plugin_sdk::JsExecutionScriptBuilder;
-use operit_plugin_sdk::JsTools::getJsToolsDefinition;
-use operit_util::RuntimeStorageLayout::{RUNTIME_CLEAN_ON_EXIT_DIR_PATH, RUNTIME_ROOT_PATH_PREFIX};
+use animabot_plugin_sdk::toolpkg::ToolPkgApiRuntimeScript::buildToolPkgApiRuntimeScript;
+use animabot_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::buildComposeDslContextBridgeDefinition;
+use animabot_plugin_sdk::toolpkg::ToolPkgComposeDslRuntimeScript::buildComposeDslRuntimeWrappedScript;
+use animabot_plugin_sdk::toolpkg::ToolPkgRegistrationBridge::buildToolPkgRegistrationBridgeScript;
+use animabot_plugin_sdk::JsExecutionScriptBuilder;
+use animabot_plugin_sdk::JsTools::getJsToolsDefinition;
+use animabot_util::RuntimeStorageLayout::{RUNTIME_CLEAN_ON_EXIT_DIR_PATH, RUNTIME_ROOT_PATH_PREFIX};
 
 /// Describes one trusted library whose public exports initialize together.
 struct JsLazyLibrary {
@@ -87,7 +87,7 @@ pub(crate) fn buildLazyLibraryBootstrapScript() -> String {
         .map(|library| (library.file_name, library.globals))
         .collect();
     format!(
-        "{}\n__operitInstallBootstrapLibraries({});",
+        "{}\n__animabotInstallBootstrapLibraries({});",
         include_str!("JsLazyLibraries.script.js"),
         serde_json::to_string(&descriptors).expect("bootstrap descriptors must serialize")
     )
@@ -100,7 +100,7 @@ fn cleanOnExitVfsPath() -> String {
     let relativePath = RUNTIME_CLEAN_ON_EXIT_DIR_PATH
         .strip_prefix(RUNTIME_ROOT_PATH_PREFIX)
         .expect("clean-on-exit path must be rooted under runtime");
-    format!("/operitapp/data/{relativePath}")
+    format!("/animabot/data/{relativePath}")
 }
 
 #[allow(non_snake_case)]
@@ -202,22 +202,22 @@ fn assembleRuntimeBootstrapScript() -> String {
         var globalThis = this;
         var window = globalThis;
         var global = globalThis;
-        var OPERIT_CLEAN_ON_EXIT_DIR = {};
-        var __operitRuntimePrelude = {};
-        var __operitComposeRuntimeSource = {};
+        var ANIMABOT_CLEAN_ON_EXIT_DIR = {};
+        var __animabotRuntimePrelude = {};
+        var __animabotComposeRuntimeSource = {};
         {}
         var console = {{
-            log: function() {{ __operitNativeLog('info', String(globalThis.__operitCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }},
-            info: function() {{ __operitNativeLog('info', String(globalThis.__operitCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }},
+            log: function() {{ __animabotNativeLog('info', String(globalThis.__animabotCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }},
+            info: function() {{ __animabotNativeLog('info', String(globalThis.__animabotCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }},
             /** Writes explicit developer diagnostics at Debug severity. */
-            debug: function() {{ __operitNativeLog('debug', String(globalThis.__operitCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }},
+            debug: function() {{ __animabotNativeLog('debug', String(globalThis.__animabotCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }},
             /** Writes diagnostics at the same V1-V6 depth as the Rust and Flutter loggers. */
             verbose: function(level) {{
                 if (!Number.isInteger(level) || level < 1 || level > 6) throw new RangeError('Verbose level must be an integer from 1 to 6');
-                __operitNativeLogVerbose(level, String(globalThis.__operitCurrentCallId || ''), Array.prototype.slice.call(arguments, 1).join(' '));
+                __animabotNativeLogVerbose(level, String(globalThis.__animabotCurrentCallId || ''), Array.prototype.slice.call(arguments, 1).join(' '));
             }},
-            warn: function() {{ __operitNativeLog('warn', String(globalThis.__operitCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }},
-            error: function() {{ __operitNativeLog('error', String(globalThis.__operitCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }}
+            warn: function() {{ __animabotNativeLog('warn', String(globalThis.__animabotCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }},
+            error: function() {{ __animabotNativeLog('error', String(globalThis.__animabotCurrentCallId || ''), Array.prototype.slice.call(arguments).join(' ')); }}
         }};
         var intervalStates = {{}};
         var timerStates = new Map();
@@ -231,16 +231,16 @@ fn assembleRuntimeBootstrapScript() -> String {
                 if (!Number.isFinite(normalizedDelay) || normalizedDelay < 0 || normalizedDelay > Number.MAX_SAFE_INTEGER) {{
                     throw new RangeError('setTimeout delay must be finite, non-negative and within the safe integer range');
                 }}
-                var timerId = '__operit_timer_' + (++nextTimerId);
+                var timerId = '__animabot_timer_' + (++nextTimerId);
                 var timerArguments = Array.prototype.slice.call(arguments, 2);
-                var timerCallId = String(globalThis.__operitCurrentCallId);
+                var timerCallId = String(globalThis.__animabotCurrentCallId);
                 var state = {{ callId: timerCallId }};
                 timerStates.set(timerId, state);
-                __operitRegisterCallTimer(timerCallId, timerId);
+                __animabotRegisterCallTimer(timerCallId, timerId);
                 /** Reports timer failures through the active execution session. */
                 function failTimer(error) {{
-                    __operitActivateCall(timerCallId);
-                    var callState = __operitGetCallState(timerCallId);
+                    __animabotActivateCall(timerCallId);
+                    var callState = __animabotGetCallState(timerCallId);
                     if (callState && (!callState.completed || callState.detached)) {{
                         callState.callRuntime.fail(error);
                     }}
@@ -248,14 +248,14 @@ fn assembleRuntimeBootstrapScript() -> String {
                 /** Releases the timer after the handler's public Promise continuations. */
                 function releaseTimer() {{
                     Promise.resolve().then(function() {{
-                        __operitUnregisterCallTimer(timerCallId, timerId);
+                        __animabotUnregisterCallTimer(timerCallId, timerId);
                     }});
                 }}
                 try {{
-                    __operitThenUntracked(__operitNativeScheduleJavaScriptTimer(timerId, Math.floor(normalizedDelay)), function() {{
+                    __animabotThenUntracked(__animabotNativeScheduleJavaScriptTimer(timerId, Math.floor(normalizedDelay)), function() {{
                         if (!timerStates.delete(timerId)) return;
                         try {{
-                            __operitActivateCall(timerCallId);
+                            __animabotActivateCall(timerCallId);
                             handler.apply(window, timerArguments);
                         }} catch (error) {{
                             failTimer(error);
@@ -268,7 +268,7 @@ fn assembleRuntimeBootstrapScript() -> String {
                     }});
                 }} catch (error) {{
                     timerStates.delete(timerId);
-                    __operitUnregisterCallTimer(timerCallId, timerId);
+                    __animabotUnregisterCallTimer(timerCallId, timerId);
                     throw error;
                 }}
                 return timerId;
@@ -284,8 +284,8 @@ fn assembleRuntimeBootstrapScript() -> String {
                     intervalStates[state.intervalId].active = false;
                     delete intervalStates[state.intervalId];
                 }}
-                __operitNativeCancelJavaScriptPromises(normalizedTimerId);
-                __operitUnregisterCallTimer(state.callId, normalizedTimerId);
+                __animabotNativeCancelJavaScriptPromises(normalizedTimerId);
+                __animabotUnregisterCallTimer(state.callId, normalizedTimerId);
         }}
 
         /** Schedules a repeating timer through the structured host timer binding. */
@@ -293,7 +293,7 @@ fn assembleRuntimeBootstrapScript() -> String {
                 if (typeof handler !== 'function') {{
                     throw new TypeError('setInterval handler must be a function');
                 }}
-                var intervalId = '__operit_interval_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+                var intervalId = '__animabot_interval_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
                 var timerArguments = Array.prototype.slice.call(arguments, 2);
                 var state = {{ active: true, timerId: null }};
                 intervalStates[intervalId] = state;
@@ -328,7 +328,7 @@ fn assembleRuntimeBootstrapScript() -> String {
 
         /** Returns the host-owned executable tool catalog for workflow editors. */
         function getToolCatalog() {{
-            var catalog = __operitNativeGetToolCatalog();
+            var catalog = __animabotNativeGetToolCatalog();
             if (!catalog) {{
                 throw new Error('Tool catalog request returned no response');
             }}
@@ -341,16 +341,16 @@ fn assembleRuntimeBootstrapScript() -> String {
             return catalog;
         }}
 
-        globalThis.__operitCompleteCalled = false;
-        globalThis.__operitCompleteValue = undefined;
+        globalThis.__animabotCompleteCalled = false;
+        globalThis.__animabotCompleteValue = undefined;
         /** Completes a structured result or reports the original conversion failure. */
         function complete(value) {{
-            globalThis.__operitCompleteCalled = true;
-            globalThis.__operitCompleteValue = value;
+            globalThis.__animabotCompleteCalled = true;
+            globalThis.__animabotCompleteValue = value;
         }}
 
         function sendIntermediateResult(value) {{
-            __operitSendIntermediateResult(String(globalThis.__operitCurrentCallId), value === undefined ? null : value);
+            __animabotSendIntermediateResult(String(globalThis.__animabotCurrentCallId), value === undefined ? null : value);
         }}
         var emit = sendIntermediateResult;
         var delta = sendIntermediateResult;
@@ -359,14 +359,14 @@ fn assembleRuntimeBootstrapScript() -> String {
 
         /** Normalizes an explicitly tagged Compose screen reference before host result conversion. */
 
-        function __operitNormalizeComposeResult(value) {{
+        function __animabotNormalizeComposeResult(value) {{
             if (!value || typeof value !== 'object' || !value.composeDsl || typeof value.composeDsl !== 'object') {{
                 return value;
             }}
             if (!Object.prototype.hasOwnProperty.call(value.composeDsl, 'screen')) {{
                 return value;
             }}
-            var reference = OperitToolPkgExports.reference(value.composeDsl.screen, 'composeDsl.screen');
+            var reference = AnimaBotToolPkgExports.reference(value.composeDsl.screen, 'composeDsl.screen');
             var spec = value.composeDsl.moduleSpec;
             if (spec != null && (typeof spec !== 'object' || Array.isArray(spec))) {{
                 throw new Error('composeDsl.moduleSpec must be an object');
@@ -376,21 +376,21 @@ fn assembleRuntimeBootstrapScript() -> String {
             return value;
         }}
 
-        function __operitGetFactoryCache() {{
-            if (!globalThis.__operitFactoryCache || typeof globalThis.__operitFactoryCache !== 'object') {{
-                globalThis.__operitFactoryCache = {{}};
+        function __animabotGetFactoryCache() {{
+            if (!globalThis.__animabotFactoryCache || typeof globalThis.__animabotFactoryCache !== 'object') {{
+                globalThis.__animabotFactoryCache = {{}};
             }}
-            return globalThis.__operitFactoryCache;
+            return globalThis.__animabotFactoryCache;
         }}
 
-        function __operitGetModuleInstanceCache() {{
-            if (!globalThis.__operitModuleInstanceCache || typeof globalThis.__operitModuleInstanceCache !== 'object') {{
-                globalThis.__operitModuleInstanceCache = {{}};
+        function __animabotGetModuleInstanceCache() {{
+            if (!globalThis.__animabotModuleInstanceCache || typeof globalThis.__animabotModuleInstanceCache !== 'object') {{
+                globalThis.__animabotModuleInstanceCache = {{}};
             }}
-            return globalThis.__operitModuleInstanceCache;
+            return globalThis.__animabotModuleInstanceCache;
         }}
 
-        function __operitNormalizePath(pathValue) {{
+        function __animabotNormalizePath(pathValue) {{
             var parts = String(pathValue == null ? '' : pathValue).replace(/\\/g, '/').split('/');
             var stack = [];
             for (var i = 0; i < parts.length; i += 1) {{
@@ -409,13 +409,13 @@ fn assembleRuntimeBootstrapScript() -> String {
             return stack.join('/');
         }}
 
-        function __operitDirname(pathValue) {{
-            var normalized = __operitNormalizePath(pathValue);
+        function __animabotDirname(pathValue) {{
+            var normalized = __animabotNormalizePath(pathValue);
             var index = normalized.lastIndexOf('/');
             return index < 0 ? '' : normalized.slice(0, index);
         }}
 
-        function __operitResolveModulePath(request, fromPath) {{
+        function __animabotResolveModulePath(request, fromPath) {{
             var normalized = String(request == null ? '' : request).replace(/\\/g, '/').trim();
             if (!normalized) {{
                 return '';
@@ -424,14 +424,14 @@ fn assembleRuntimeBootstrapScript() -> String {
                 return normalized;
             }}
             if (normalized.startsWith('/')) {{
-                return __operitNormalizePath(normalized);
+                return __animabotNormalizePath(normalized);
             }}
-            var base = __operitDirname(fromPath);
-            return __operitNormalizePath(base ? base + '/' + normalized : normalized);
+            var base = __animabotDirname(fromPath);
+            return __animabotNormalizePath(base ? base + '/' + normalized : normalized);
         }}
 
-        function __operitBuildCandidatePaths(modulePath) {{
-            var normalized = __operitNormalizePath(modulePath);
+        function __animabotBuildCandidatePaths(modulePath) {{
+            var normalized = __animabotNormalizePath(modulePath);
             if (!normalized) {{
                 return [];
             }}
@@ -448,75 +448,75 @@ fn assembleRuntimeBootstrapScript() -> String {
         }}
 
         /** Computes the existing UTF-16 cache fingerprint through the shared Host callback. */
-        function __operitHashText(value) {{
-            return __operitNativeHashText(String(value == null ? '' : value));
+        function __animabotHashText(value) {{
+            return __animabotNativeHashText(String(value == null ? '' : value));
         }}
 
-        function __operitBuildFactoryKey(kind, identity, source) {{
-            return [String(kind || ''), String(identity || ''), String(source || '').length, __operitHashText(source)].join(':');
+        function __animabotBuildFactoryKey(kind, identity, source) {{
+            return [String(kind || ''), String(identity || ''), String(source || '').length, __animabotHashText(source)].join(':');
         }}
 
         /** Compiles every executable module and serialized callback through the same engine boundary. */
-        function __operitCompileJavaScript(source) {{
-            return __operitNativeCompileModuleFactory(__operitNativePrepareJavaScript(source));
+        function __animabotCompileJavaScript(source) {{
+            return __animabotNativeCompileModuleFactory(__animabotNativePrepareJavaScript(source));
         }}
 
         /** Keeps shared compiler identities stable and realm-local source revisions distinct. */
-        function __operitGetFactory(kind, identity, source, composeCompilation, sourceIdentity) {{
-            var key = __operitBuildFactoryKey(kind, identity, source) + ":compose=" + composeCompilation + ':source=' + sourceIdentity;
-            var cache = __operitGetFactoryCache();
+        function __animabotGetFactory(kind, identity, source, composeCompilation, sourceIdentity) {{
+            var key = __animabotBuildFactoryKey(kind, identity, source) + ":compose=" + composeCompilation + ':source=' + sourceIdentity;
+            var cache = __animabotGetFactoryCache();
             if (typeof cache[key] === 'function') {{
                 return cache[key];
             }}
             var preparedSource = source;
             if (composeCompilation) {{
-                preparedSource = __operitNativePrepareComposeModule(source, identity);
+                preparedSource = __animabotNativePrepareComposeModule(source, identity);
             }}
-            var factory = __operitCompileJavaScript(
-                __operitRuntimePrelude + '\n' + (composeCompilation ? preparedSource + (kind === 'main' ? '\n' + __operitComposeRuntimeSource : '') : source)
+            var factory = __animabotCompileJavaScript(
+                __animabotRuntimePrelude + '\n' + (composeCompilation ? preparedSource + (kind === 'main' ? '\n' + __animabotComposeRuntimeSource : '') : source)
             );
             cache[key] = factory;
             return factory;
         }}
 
-        function __operitText(value) {{
+        function __animabotText(value) {{
             return value == null ? '' : String(value);
         }}
 
-        function __operitToBoolean(value) {{
+        function __animabotToBoolean(value) {{
             if (typeof value === 'boolean') {{
                 return value;
             }}
-            var normalized = __operitText(value).trim().toLowerCase();
+            var normalized = __animabotText(value).trim().toLowerCase();
             return normalized === 'true' || normalized === '1' || normalized === 'yes' || normalized === 'on';
         }}
 
-        function __operitIsLocalUiModulePath(modulePath) {{
-            var normalized = __operitNormalizePath(modulePath);
+        function __animabotIsLocalUiModulePath(modulePath) {{
+            var normalized = __animabotNormalizePath(modulePath);
             return /\.ui\.js$/i.test(normalized);
         }}
 
-        var __operitScriptSources = new Map();
+        var __animabotScriptSources = new Map();
 
         /** Retains one immutable source under its realm-owned native identifier. */
-        function __operitRegisterScriptSource(sourceId, scriptText) {{
-            if (typeof sourceId !== 'string' || typeof scriptText !== 'string' || __operitScriptSources.has(sourceId)) {{
+        function __animabotRegisterScriptSource(sourceId, scriptText) {{
+            if (typeof sourceId !== 'string' || typeof scriptText !== 'string' || __animabotScriptSources.has(sourceId)) {{
                 throw new Error('Invalid or duplicate script source registration');
             }}
-            __operitScriptSources.set(sourceId, scriptText);
+            __animabotScriptSources.set(sourceId, scriptText);
         }}
 
         /** Invokes a registered source without transferring or fingerprinting its text again. */
-        function __operitExecuteScriptFunction(callId, params, sourceId, targetFunctionName, structuredResult, toolPkgContext) {{
-            var scriptText = __operitScriptSources.get(sourceId);
+        function __animabotExecuteScriptFunction(callId, params, sourceId, targetFunctionName, structuredResult, toolPkgContext) {{
+            var scriptText = __animabotScriptSources.get(sourceId);
             if (typeof scriptText !== 'string') {{
                 throw new Error('Unknown registered script source: ' + sourceId);
             }}
-            var previousCallRuntime = globalThis.__operit_call_runtime_ref;
-            var previousCallId = globalThis.__operitCurrentCallId;
-            var registerCallSession = globalThis.__operitRegisterCallSession;
+            var previousCallRuntime = globalThis.__animabot_call_runtime_ref;
+            var previousCallId = globalThis.__animabotCurrentCallId;
+            var registerCallSession = globalThis.__animabotRegisterCallSession;
             if (typeof registerCallSession !== 'function') {{
-                __operitNativeSetCallError(callId, {{
+                __animabotNativeSetCallError(callId, {{
                     success: false,
                     message: 'JS execution runtime bridge is unavailable'
                 }});
@@ -527,26 +527,26 @@ fn assembleRuntimeBootstrapScript() -> String {
             delete callState.arguments;
             callState.previousCallId = previousCallId;
             callState.previousCallRuntime = previousCallRuntime;
-            globalThis.__operitCurrentCallId = callId;
+            globalThis.__animabotCurrentCallId = callId;
             function getCallState() {{
-                return typeof globalThis.__operitGetCallState === 'function'
-                    ? globalThis.__operitGetCallState(callId)
+                return typeof globalThis.__animabotGetCallState === 'function'
+                    ? globalThis.__animabotGetCallState(callId)
                     : null;
             }}
             /** Restores the surviving context and retires this call after its owned work ends. */
             function finalizeCall() {{
-                if (globalThis.__operitCurrentCallId === callId) {{
-                    globalThis.__operitRestoreCallContext(
-                        globalThis.__operitRestoreLiveCallId(previousCallId, callId)
+                if (globalThis.__animabotCurrentCallId === callId) {{
+                    globalThis.__animabotRestoreCallContext(
+                        globalThis.__animabotRestoreLiveCallId(previousCallId, callId)
                     );
                 }}
                 if (callState.pendingReferences > 0) {{
                     callState.detached = true;
-                    if (typeof globalThis.__operitNotifyDetachedCall === 'function') {{
-                        globalThis.__operitNotifyDetachedCall(callId);
+                    if (typeof globalThis.__animabotNotifyDetachedCall === 'function') {{
+                        globalThis.__animabotNotifyDetachedCall(callId);
                     }}
-                }} else if (typeof globalThis.__operitCleanupCallSession === 'function') {{
-                    globalThis.__operitCleanupCallSession(callId);
+                }} else if (typeof globalThis.__animabotCleanupCallSession === 'function') {{
+                    globalThis.__animabotCleanupCallSession(callId);
                 }}
             }}
             function isActive() {{
@@ -559,9 +559,9 @@ fn assembleRuntimeBootstrapScript() -> String {
                     ? state.params
                     : null;
                 var value = currentParams ? currentParams[key] : undefined;
-                return value == null || value === '' ? defaultValue : __operitText(value);
+                return value == null || value === '' ? defaultValue : __animabotText(value);
             }}
-            var profileComposeStages = structuredResult === true && params && params.__operit_profile_compose_stages === true;
+            var profileComposeStages = structuredResult === true && params && params.__animabot_profile_compose_stages === true;
             var profileStageStarted = profileComposeStages ? Date.now() : 0;
             var profileStageName = 'prepare-module';
             function markStage(stage) {{
@@ -572,33 +572,33 @@ fn assembleRuntimeBootstrapScript() -> String {
                     profileStageStarted = now;
                     profileStageName = stage;
                 }}
-                callState.lastExecStage = __operitText(stage);
-                __operitNativeLogJsExecutionTrace(
+                callState.lastExecStage = __animabotText(stage);
+                __animabotNativeLogJsExecutionTrace(
                     callId,
                     'stage=' + callState.lastExecStage +
-                        ' function=' + __operitText(callState.lastExecFunction) +
-                        ' module=' + __operitText(callState.lastModulePath) +
-                        ' require=' + __operitText(callState.lastRequireRequest) +
-                        ' from=' + __operitText(callState.lastRequireFrom) +
-                        ' resolved=' + __operitText(callState.lastRequireResolved)
+                        ' function=' + __animabotText(callState.lastExecFunction) +
+                        ' module=' + __animabotText(callState.lastModulePath) +
+                        ' require=' + __animabotText(callState.lastRequireRequest) +
+                        ' from=' + __animabotText(callState.lastRequireFrom) +
+                        ' resolved=' + __animabotText(callState.lastRequireResolved)
                 );
             }}
             function markFunction(name) {{
-                callState.lastExecFunction = __operitText(name);
-                __operitNativeLogJsExecutionTrace(
+                callState.lastExecFunction = __animabotText(name);
+                __animabotNativeLogJsExecutionTrace(
                     callId,
                     'function=' + callState.lastExecFunction +
-                        ' package=' + __operitText(readCallValue('__operit_ui_package_name', '') || readCallValue('toolPkgId', '') || readCallValue('__operit_package_name', '')) +
-                        ' screen=' + __operitText(readCallValue('__operit_script_screen', '')) +
-                        ' context=' + __operitText(toolPkgContext && toolPkgContext.contextKey) +
-                        ' session=' + __operitText(params && params.__operit_compose_session_id)
+                        ' package=' + __animabotText(readCallValue('__animabot_ui_package_name', '') || readCallValue('toolPkgId', '') || readCallValue('__animabot_package_name', '')) +
+                        ' screen=' + __animabotText(readCallValue('__animabot_script_screen', '')) +
+                        ' context=' + __animabotText(toolPkgContext && toolPkgContext.contextKey) +
+                        ' session=' + __animabotText(params && params.__animabot_compose_session_id)
                 );
             }}
             function markRequire(request, fromPath, resolvedPath) {{
-                callState.lastRequireRequest = __operitText(request);
-                callState.lastRequireFrom = __operitText(fromPath);
-                callState.lastRequireResolved = __operitText(resolvedPath);
-                __operitNativeLogJsExecutionTrace(
+                callState.lastRequireRequest = __animabotText(request);
+                callState.lastRequireFrom = __animabotText(fromPath);
+                callState.lastRequireResolved = __animabotText(resolvedPath);
+                __animabotNativeLogJsExecutionTrace(
                     callId,
                     'require=' + callState.lastRequireRequest +
                         ' from=' + callState.lastRequireFrom +
@@ -606,8 +606,8 @@ fn assembleRuntimeBootstrapScript() -> String {
                 );
             }}
             function markModule(modulePath) {{
-                callState.lastModulePath = __operitText(modulePath);
-                __operitNativeLogJsExecutionTrace(callId, 'module=' + callState.lastModulePath);
+                callState.lastModulePath = __animabotText(modulePath);
+                __animabotNativeLogJsExecutionTrace(callId, 'module=' + callState.lastModulePath);
             }}
             /** Stores a structured result before marking the owning execution completed. */
             function completeCall(resultValue) {{
@@ -616,14 +616,14 @@ fn assembleRuntimeBootstrapScript() -> String {
                     return;
                 }}
                 if (structuredResult) {{
-                    __operitNativeSetCallStructuredResult(callId, resultValue);
+                    __animabotNativeSetCallStructuredResult(callId, resultValue);
                 }} else {{
-                    __operitNativeSetCallResult(callId, resultValue);
+                    __animabotNativeSetCallResult(callId, resultValue);
                 }}
                 state.resultCompleted = true;
                 state.completed = Number(state.pendingReferences || 0) <= 0;
                 try {{
-                    __operitNativeLogJsExecutionTrace(callId, 'complete ' + __operitText(resultValue).slice(0, 240));
+                    __animabotNativeLogJsExecutionTrace(callId, 'complete ' + __animabotText(resultValue).slice(0, 240));
                 }} finally {{
                     finalizeCall();
                 }}
@@ -637,24 +637,24 @@ fn assembleRuntimeBootstrapScript() -> String {
                 state.resultCompleted = true;
                 state.completed = Number(state.pendingReferences || 0) <= 0;
                 try {{
-                    __operitNativeLogJsExecutionTrace(callId, 'error ' + __operitText(message).slice(0, 240));
-                    __operitNativeSetCallError(callId, {{
+                    __animabotNativeLogJsExecutionTrace(callId, 'error ' + __animabotText(message).slice(0, 240));
+                    __animabotNativeSetCallError(callId, {{
                         success: false,
-                        message: __operitText(message)
+                        message: __animabotText(message)
                     }});
                 }} finally {{
                     finalizeCall();
                 }}
             }}
             function callRuntimeReport(error, context) {{
-                if (typeof globalThis.__operitReportDetailedErrorForCall === 'function') {{
-                    return globalThis.__operitReportDetailedErrorForCall(callId, error, context);
+                if (typeof globalThis.__animabotReportDetailedErrorForCall === 'function') {{
+                    return globalThis.__animabotReportDetailedErrorForCall(callId, error, context);
                 }}
                 return {{
-                    formatted: __operitText(context) + ': ' + __operitText(error),
+                    formatted: __animabotText(context) + ': ' + __animabotText(error),
                     details: {{
-                        message: __operitText(error && error.message ? error.message : error),
-                        stack: __operitText(error && error.stack ? error.stack : error),
+                        message: __animabotText(error && error.message ? error.message : error),
+                        stack: __animabotText(error && error.stack ? error.stack : error),
                         lineNumber: 0
                     }}
                 }};
@@ -663,16 +663,16 @@ fn assembleRuntimeBootstrapScript() -> String {
             function emitIntermediate(value) {{
                 if (isActive()) {{
                     if (structuredResult) {{
-                        __operitNativeSendStructuredIntermediate(callId, __operitNormalizeComposeResult(value));
+                        __animabotNativeSendStructuredIntermediate(callId, __animabotNormalizeComposeResult(value));
                     }} else {{
-                        __operitSendIntermediateResult(callId, value === undefined ? null : value);
+                        __animabotSendIntermediateResult(callId, value === undefined ? null : value);
                     }}
                 }}
             }}
             /** Completes a structured result or reports the original conversion failure. */
             function complete(value) {{
                 try {{
-                    completeCall(value === undefined ? null : __operitNormalizeComposeResult(value));
+                    completeCall(value === undefined ? null : __animabotNormalizeComposeResult(value));
                 }} catch (error) {{
                     var report = callRuntimeReport(error, 'Result Serialization Failure');
                     var serializationMessage =
@@ -681,7 +681,7 @@ fn assembleRuntimeBootstrapScript() -> String {
                         typeof report.details.message === 'string' &&
                         report.details.message
                             ? report.details.message
-                            : __operitText(error && error.message ? error.message : error);
+                            : __animabotText(error && error.message ? error.message : error);
                     emitError('Result serialization failed: ' + serializationMessage);
                 }}
             }}
@@ -702,40 +702,40 @@ fn assembleRuntimeBootstrapScript() -> String {
                 /** Transfers the sealed Compose allocation on its owning call channel. */
                 sendComposeResponse: function(phase, response) {{
                     if (!isActive()) {{ throw new Error('Compose response owner is no longer active'); }}
-                    __operitNativeSendStructuredIntermediate(callId, response);
+                    __animabotNativeSendStructuredIntermediate(callId, response);
                 }},
                 reportError: emitError,
                 done: complete,
                 complete: complete,
-                getState: function() {{ return readCallValue('__operit_package_state', undefined); }},
-                getLang: function() {{ return readCallValue('__operit_package_lang', 'en'); }},
-                getCallerName: function() {{ return readCallValue('__operit_package_caller_name', undefined); }},
-                getChatId: function() {{ return readCallValue('__operit_package_chat_id', undefined); }},
+                getState: function() {{ return readCallValue('__animabot_package_state', undefined); }},
+                getLang: function() {{ return readCallValue('__animabot_package_lang', 'en'); }},
+                getCallerName: function() {{ return readCallValue('__animabot_package_caller_name', undefined); }},
+                getChatId: function() {{ return readCallValue('__animabot_package_chat_id', undefined); }},
                 /** Returns the opaque authenticated participant without a card alias or another namespace. */
-                getCallerParticipantId: function() {{ return readCallValue('__operit_package_caller_participant_id', undefined); }},
+                getCallerParticipantId: function() {{ return readCallValue('__animabot_package_caller_participant_id', undefined); }},
                 getEnv: function(key) {{
-                    var value = __operitNativeGetEnvForCall(callId, __operitText(key).trim());
-                    return value == null || value === '' ? undefined : __operitText(value);
+                    var value = __animabotNativeGetEnvForCall(callId, __animabotText(key).trim());
+                    return value == null || value === '' ? undefined : __animabotText(value);
                 }},
                 getPluginConfigDir: function(pluginId) {{
-                    var explicitId = pluginId == null ? '' : __operitText(pluginId).trim();
+                    var explicitId = pluginId == null ? '' : __animabotText(pluginId).trim();
                     var ownerId =
-                        readCallValue('__operit_ui_package_name', '') ||
+                        readCallValue('__animabot_ui_package_name', '') ||
                         readCallValue('toolPkgId', '') ||
                         readCallValue('containerPackageName', '') ||
-                        readCallValue('__operit_package_name', '');
+                        readCallValue('__animabot_package_name', '');
                     var resolvedId = explicitId || ownerId;
                     if (!ownerId) {{
                         throw new Error('Plugin configuration owner is required');
                     }}
-                    return __operitNativeGetScopedPluginConfigDir(ownerId, resolvedId);
+                    return __animabotNativeGetScopedPluginConfigDir(ownerId, resolvedId);
                 }},
                 reportDetailedError: callRuntimeReport,
                 fail: function(error) {{
                     var report = callRuntimeReport(error, 'Asynchronous Callback');
                     var message = report && report.details && report.details.message
                         ? report.details.message
-                        : __operitText(error && error.message ? error.message : error);
+                        : __animabotText(error && error.message ? error.message : error);
                     emitError(message || 'Asynchronous callback failed');
                 }},
                 handleAsync: function(value) {{
@@ -757,7 +757,7 @@ fn assembleRuntimeBootstrapScript() -> String {
                                     typeof report.details.message === 'string' &&
                                     report.details.message
                                         ? report.details.message
-                                        : __operitText(error && error.message ? error.message : error);
+                                        : __animabotText(error && error.message ? error.message : error);
                                 emitError(rejectionMessage || 'Promise rejection');
                             }}
                         }}
@@ -767,34 +767,34 @@ fn assembleRuntimeBootstrapScript() -> String {
                 console: console
             }};
             callState.callRuntime = callRuntime;
-            globalThis.__operit_call_runtime_ref = callRuntime;
+            globalThis.__animabot_call_runtime_ref = callRuntime;
             try {{
-                var registrationMode = __operitToBoolean(readCallValue('__operit_registration_mode', false));
+                var registrationMode = __animabotToBoolean(readCallValue('__animabot_registration_mode', false));
                 var packageTarget =
-                    readCallValue('__operit_ui_package_name', '') ||
+                    readCallValue('__animabot_ui_package_name', '') ||
                     readCallValue('toolPkgId', '');
-                var screenPath = __operitNormalizePath(readCallValue(
-                    '__operit_script_screen',
+                var screenPath = __animabotNormalizePath(readCallValue(
+                    '__animabot_script_screen',
                     params && params.moduleSpec && params.moduleSpec.screen
-                        ? __operitText(params.moduleSpec.screen)
+                        ? __animabotText(params.moduleSpec.screen)
                         : ''
                 ));
                 function ensureToolPkgWasmApi() {{
                     var toolPkgApi = globalThis.ToolPkg;
-                    toolPkgApi.wasm = globalThis.__operitCreateToolPkgWasmApi(function() {{ return packageTarget; }}, false);
+                    toolPkgApi.wasm = globalThis.__animabotCreateToolPkgWasmApi(function() {{ return packageTarget; }}, false);
                 }}
 
-                __operitInstallToolPkgRouteApi();
+                __animabotInstallToolPkgRouteApi();
                 if (!registrationMode) {{
                     ensureToolPkgWasmApi();
                 }}
                 if (
                     globalThis.RuntimeContext &&
-                    typeof globalThis.RuntimeContext.__operitEnsureContextRunnerRegistered === 'function'
+                    typeof globalThis.RuntimeContext.__animabotEnsureContextRunnerRegistered === 'function'
                 ) {{
-                    globalThis.RuntimeContext.__operitEnsureContextRunnerRegistered();
+                    globalThis.RuntimeContext.__animabotEnsureContextRunnerRegistered();
                 }}
-                var moduleCache = registrationMode ? {{}} : __operitGetModuleInstanceCache();
+                var moduleCache = registrationMode ? {{}} : __animabotGetModuleInstanceCache();
                 var mainModuleKey = ['instance', 'main', packageTarget + ':' + screenPath, sourceId, 'compose=' + structuredResult].join(':');
                 var module = moduleCache[mainModuleKey];
                 var exports = module ? module.exports : null;
@@ -803,10 +803,10 @@ fn assembleRuntimeBootstrapScript() -> String {
                     if (!packageTarget) {{
                         return null;
                     }}
-                    var candidates = __operitBuildCandidatePaths(modulePath);
+                    var candidates = __animabotBuildCandidatePaths(modulePath);
                     for (var i = 0; i < candidates.length; i += 1) {{
                         var candidate = candidates[i];
-                        var textResult = __operitNativeReadToolPkgTextResource(packageTarget, candidate);
+                        var textResult = __animabotNativeReadToolPkgTextResource(packageTarget, candidate);
                         if (typeof textResult === 'string') {{
                             return {{ path: candidate, text: textResult }};
                         }}
@@ -814,7 +814,7 @@ fn assembleRuntimeBootstrapScript() -> String {
                     return null;
                 }}
                 function executeModule(modulePath, moduleText, requireInternal) {{
-                    var moduleKey = ['instance', 'module', packageTarget + ':' + modulePath, String(moduleText || '').length, __operitHashText(moduleText), 'compose=' + structuredResult].join(':');
+                    var moduleKey = ['instance', 'module', packageTarget + ':' + modulePath, String(moduleText || '').length, __animabotHashText(moduleText), 'compose=' + structuredResult].join(':');
                     if (moduleCache[moduleKey]) {{
                         return moduleCache[moduleKey].exports;
                     }}
@@ -832,18 +832,18 @@ fn assembleRuntimeBootstrapScript() -> String {
                     var localRequire = function(nextName) {{
                         return requireInternal(nextName, modulePath);
                     }};
-                    var factory = __operitGetFactory('module', packageTarget + ':' + modulePath, moduleText, structuredResult);
-                    var previousActiveModule = globalThis.__operitActiveModule;
-                    globalThis.__operitActiveModule = requiredModule;
+                    var factory = __animabotGetFactory('module', packageTarget + ':' + modulePath, moduleText, structuredResult);
+                    var previousActiveModule = globalThis.__animabotActiveModule;
+                    globalThis.__animabotActiveModule = requiredModule;
                     try {{
                         factory(requiredModule, requiredModule.exports, localRequire, callRuntime);
                     }} catch (error) {{
                         delete moduleCache[moduleKey];
                         throw error;
                     }} finally {{
-                        globalThis.__operitActiveModule = previousActiveModule;
+                        globalThis.__animabotActiveModule = previousActiveModule;
                     }}
-                    OperitToolPkgExports.tag(modulePath, requiredModule.exports);
+                    AnimaBotToolPkgExports.tag(modulePath, requiredModule.exports);
                     return requiredModule.exports;
                 }}
                 function requireInternal(moduleName, fromPath) {{
@@ -875,12 +875,12 @@ fn assembleRuntimeBootstrapScript() -> String {
                     if (!(request.startsWith('.') || request.startsWith('/'))) {{
                         return {{}};
                     }}
-                    var resolvedPath = __operitResolveModulePath(request, fromPath || screenPath);
+                    var resolvedPath = __animabotResolveModulePath(request, fromPath || screenPath);
                     markStage('require_module');
                     markRequire(request, fromPath || screenPath || '<root>', resolvedPath);
                     markModule(resolvedPath);
-                    if (registrationMode && __operitIsLocalUiModulePath(resolvedPath)) {{
-                        return OperitToolPkgExports.placeholder(resolvedPath);
+                    if (registrationMode && __animabotIsLocalUiModulePath(resolvedPath)) {{
+                        return AnimaBotToolPkgExports.placeholder(resolvedPath);
                     }}
                     var loaded = readToolPkgModule(resolvedPath);
                     if (!loaded) {{
@@ -899,71 +899,71 @@ fn assembleRuntimeBootstrapScript() -> String {
                     moduleCache[mainModuleKey] = module;
                     exports = module.exports;
                     markStage('compile_main_script');
-                    var mainFactory = __operitGetFactory('main', packageTarget + ':' + screenPath + ':main', scriptText, structuredResult, sourceId);
+                    var mainFactory = __animabotGetFactory('main', packageTarget + ':' + screenPath + ':main', scriptText, structuredResult, sourceId);
                     markStage('execute_main_script');
-                    var previousActiveModule = globalThis.__operitActiveModule;
-                    globalThis.__operitActiveModule = module;
+                    var previousActiveModule = globalThis.__animabotActiveModule;
+                    globalThis.__animabotActiveModule = module;
                     try {{
                         mainFactory(module, exports, require, callRuntime);
                     }} catch (error) {{
                         delete moduleCache[mainModuleKey];
                         throw error;
                     }} finally {{
-                        globalThis.__operitActiveModule = previousActiveModule;
+                        globalThis.__animabotActiveModule = previousActiveModule;
                     }}
                 }} else {{
                     markStage('reuse_main_script');
                 }}
                 var rootExports = module.exports;
-                OperitToolPkgExports.tag(screenPath || '<root>', rootExports);
+                AnimaBotToolPkgExports.tag(screenPath || '<root>', rootExports);
 
-                var inlineFunctionName = readCallValue('__operit_inline_function_name', '');
-                var inlineFunctionSource = readCallValue('__operit_inline_function_source', '');
+                var inlineFunctionName = readCallValue('__animabot_inline_function_name', '');
+                var inlineFunctionSource = readCallValue('__animabot_inline_function_source', '');
                 if (inlineFunctionName && inlineFunctionSource) {{
                     markStage('evaluate_inline_hook_function');
-                    var inlineFunction = __operitCompileJavaScript(__operitRuntimePrelude + '\nreturn (' + inlineFunctionSource + ');')(module, exports, require, callRuntime);
+                    var inlineFunction = __animabotCompileJavaScript(__animabotRuntimePrelude + '\nreturn (' + inlineFunctionSource + ');')(module, exports, require, callRuntime);
                     if (typeof inlineFunction !== 'function') {{
                         throw new Error('inline hook source did not evaluate to function');
                     }}
                     rootExports[inlineFunctionName] = inlineFunction;
                 }}
 
-                var targetFunction = OperitToolPkgExports.get(rootExports, targetFunctionName);
+                var targetFunction = AnimaBotToolPkgExports.get(rootExports, targetFunctionName);
                 if (typeof targetFunction !== 'function') {{
                     emitError(
                         "Function '" +
                             targetFunctionName +
                             "' not found in script. Available functions: " +
-                            OperitToolPkgExports.names(rootExports).join(', ')
+                            AnimaBotToolPkgExports.names(rootExports).join(', ')
                     );
                     return;
                 }}
                 markStage('invoke_target_function');
-                var invokePreviousActiveModule = globalThis.__operitActiveModule;
-                globalThis.__operitActiveModule = module;
+                var invokePreviousActiveModule = globalThis.__animabotActiveModule;
+                globalThis.__animabotActiveModule = module;
                 var functionResult;
                 try {{
                     functionResult = targetFunction(params);
                 }} finally {{
-                    globalThis.__operitActiveModule = invokePreviousActiveModule;
+                    globalThis.__animabotActiveModule = invokePreviousActiveModule;
                 }}
                 markStage('handle_function_result');
                 // A nested call may have left the shared cursor on its own id; handleAsync
                 // must subscribe the returned promise to this call, not to that nested one.
-                globalThis.__operitCurrentCallId = callId;
-                globalThis.__operit_call_runtime_ref = callRuntime;
+                globalThis.__animabotCurrentCallId = callId;
+                globalThis.__animabot_call_runtime_ref = callRuntime;
                 if (!callRuntime.handleAsync(functionResult)) {{
                     complete(functionResult);
                 }}
             }} catch (error) {{
-                var runtimeContext = typeof globalThis.__operitBuildRuntimeContext === 'function'
-                    ? __operitText(globalThis.__operitBuildRuntimeContext(callId))
+                var runtimeContext = typeof globalThis.__animabotBuildRuntimeContext === 'function'
+                    ? __animabotText(globalThis.__animabotBuildRuntimeContext(callId))
                     : '';
                 emitError(
                     'Script error: ' +
-                        __operitText(error && error.message ? error.message : error) +
+                        __animabotText(error && error.message ? error.message : error) +
                         (runtimeContext ? '\nRuntime Context: ' + runtimeContext : '') +
-                        (error && error.stack ? '\nStack: ' + __operitText(error.stack) : '')
+                        (error && error.stack ? '\nStack: ' + __animabotText(error.stack) : '')
                 );
             }}
         }}
@@ -992,7 +992,7 @@ fn assembleRuntimeBootstrapScript() -> String {
         loadPluginConfigJs(),
         loadRuntimeContextJs(),
         buildLazyLibraryBootstrapScript(),
-        format!("{}\n{}\n__operitInstallV1Runtime(globalThis);\n__operitInstallComposeWebViewCompatibility(globalThis);", include_str!("../../../sdk/src/js_sdk/toolpkg_route_runtime.js"),
+        format!("{}\n{}\n__animabotInstallV1Runtime(globalThis);\n__animabotInstallComposeWebViewCompatibility(globalThis);", include_str!("../../../sdk/src/js_sdk/toolpkg_route_runtime.js"),
             JsExecutionScriptBuilder::buildExecutionRuntimeBridgeScript())
     );
     let compiled = crate::javascript::JsAsyncCompiler::compile(&source)

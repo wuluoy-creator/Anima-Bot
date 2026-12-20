@@ -3,20 +3,20 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart' show ThemeComposerActionButton;
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/chat/components/ChatArea.dart';
-import 'package:operit2/ui/features/chat/components/ChatMultiSelectBar.dart';
-import 'package:operit2/ui/features/chat/components/ChatScreenContent.dart';
-import 'package:operit2/ui/features/chat/components/NewChatIntro.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
-import 'package:operit2/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart' show ThemeComposerActionButton;
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/chat/components/ChatArea.dart';
+import 'package:animabot/ui/features/chat/components/ChatMultiSelectBar.dart';
+import 'package:animabot/ui/features/chat/components/ChatScreenContent.dart';
+import 'package:animabot/ui/features/chat/components/NewChatIntro.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
+import 'package:animabot/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/chat_voice_input_session.dart';
 
@@ -166,7 +166,7 @@ class _ContentFixture {
 
   /// Uses the real layout and both composer styles while metadata is pending.
   Widget screen(String style, {bool loading = false, bool selecting = false}) =>
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
           ...UserPreferencesManager.defaultThemePreferenceSnapshot.toJson(),
           'inputStyle': style,
@@ -286,7 +286,7 @@ ChatMessage _message(int timestamp) => ChatMessage(
   contentStream: null,
 );
 
-class _PendingMetadataBridge extends OperitRuntimeBridge {
+class _PendingMetadataBridge extends AnimaBotRuntimeBridge {
   final pending = Completer<Uint8List>();
 
   /// Leaves asynchronous metadata unresolved while testing refresh ownership.

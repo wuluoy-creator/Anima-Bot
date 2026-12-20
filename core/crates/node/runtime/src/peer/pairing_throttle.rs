@@ -10,7 +10,7 @@
 //! an attacker cannot restart the receiver, and persisting every guess would
 //! add a disk-write amplification path to an unauthenticated endpoint.
 
-use operit_peer_link::{PeerConnection, PeerTransport};
+use animabot_peer_link::{PeerConnection, PeerTransport};
 use std::{
     collections::BTreeMap,
     sync::Arc,

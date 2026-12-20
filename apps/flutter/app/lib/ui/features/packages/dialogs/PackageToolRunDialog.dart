@@ -1,10 +1,10 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
@@ -29,7 +29,7 @@ class PackageToolRunDialog extends StatefulWidget {
 class _PackageToolRunDialogState extends State<PackageToolRunDialog> {
   late final Map<String, TextEditingController> _controllers;
   bool _executing = false;
-  core_proxy.CoreOperitToolsConversationMarkupManagerToolResult? _result;
+  core_proxy.CoreAnimabotToolsConversationMarkupManagerToolResult? _result;
 
   @override
   void initState() {
@@ -81,7 +81,7 @@ class _PackageToolRunDialogState extends State<PackageToolRunDialog> {
                 Text(
                   context.l10n.toolParametersLabel,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -139,12 +139,12 @@ class _PackageToolRunDialogState extends State<PackageToolRunDialog> {
         .toList(growable: false);
     if (missing.isNotEmpty) {
       setState(() {
-        _result = core_proxy.CoreOperitToolsConversationMarkupManagerToolResult(
+        _result = core_proxy.CoreAnimabotToolsConversationMarkupManagerToolResult(
           toolName: '${widget.packageName}:${widget.tool.name}',
           success: false,
           result:
               core_proxy
-                  .CoreOperitPluginSdkJsSdkResultsToolResultData.stringResultData(
+                  .CoreAnimabotPluginSdkJsSdkResultsToolResultData.stringResultData(
                 value: const core_proxy.StringResultData(value: ''),
               ),
           error: context.l10n.uiMCPToolRunDialogError(
@@ -161,7 +161,7 @@ class _PackageToolRunDialogState extends State<PackageToolRunDialog> {
     });
     try {
       final result = await widget.clients.application.aiToolHandler().executeTool(
-        tool: core_proxy.CoreOperitToolsToolExecutionManagerAiTool(
+        tool: core_proxy.CoreAnimabotToolsToolExecutionManagerAiTool(
           name: '${widget.packageName}:${widget.tool.name}',
           parameters: widget.tool.parameters
               .where(
@@ -171,7 +171,7 @@ class _PackageToolRunDialogState extends State<PackageToolRunDialog> {
               )
               .map(
                 (parameter) =>
-                    core_proxy.CoreOperitToolsToolExecutionManagerToolParameter(
+                    core_proxy.CoreAnimabotToolsToolExecutionManagerToolParameter(
                       name: parameter.name,
                       value: _controllers[parameter.name]!.text,
                     ),
@@ -190,12 +190,12 @@ class _PackageToolRunDialogState extends State<PackageToolRunDialog> {
         return;
       }
       setState(() {
-        _result = core_proxy.CoreOperitToolsConversationMarkupManagerToolResult(
+        _result = core_proxy.CoreAnimabotToolsConversationMarkupManagerToolResult(
           toolName: '${widget.packageName}:${widget.tool.name}',
           success: false,
           result:
               core_proxy
-                  .CoreOperitPluginSdkJsSdkResultsToolResultData.stringResultData(
+                  .CoreAnimabotPluginSdkJsSdkResultsToolResultData.stringResultData(
                 value: const core_proxy.StringResultData(value: ''),
               ),
           error: error.toString(),
@@ -214,7 +214,7 @@ class _PackageToolRunDialogState extends State<PackageToolRunDialog> {
 class _ExecutionResultCard extends StatelessWidget {
   const _ExecutionResultCard({required this.result});
 
-  final core_proxy.CoreOperitToolsConversationMarkupManagerToolResult result;
+  final core_proxy.CoreAnimabotToolsConversationMarkupManagerToolResult result;
 
   @override
   Widget build(BuildContext context) {
@@ -244,7 +244,7 @@ class _ExecutionResultCard extends StatelessWidget {
 }
 
 String _toolResultText(
-  core_proxy.CoreOperitToolsConversationMarkupManagerToolResult result,
+  core_proxy.CoreAnimabotToolsConversationMarkupManagerToolResult result,
 ) {
   if (!result.success) {
     return result.error ?? '';

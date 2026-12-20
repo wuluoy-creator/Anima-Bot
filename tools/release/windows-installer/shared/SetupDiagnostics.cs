@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace Operit.Installer
+namespace AnimaBot.Installer
 {
     public sealed class SetupProblem
     {
@@ -36,9 +36,9 @@ namespace Operit.Installer
             PackagePath = packagePath;
             MsiLogPath = msiLogPath;
             Directory.CreateDirectory(directory);
-            LogPath = Path.Combine(directory, "Operit2-setup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss")
+            LogPath = Path.Combine(directory, "Anima-Bot-setup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss")
                 + "-" + Guid.NewGuid().ToString("N") + ".log");
-            File.WriteAllText(LogPath, "Operit2 安装诊断\r\n版本：" + version + "\r\n安装包：" + packagePath
+            File.WriteAllText(LogPath, "Anima-Bot 安装诊断\r\n版本：" + version + "\r\n安装包：" + packagePath
                 + "\r\nWindows：" + Environment.OSVersion + "\r\n进程位数：" + (Environment.Is64BitProcess ? "64" : "32")
                 + "\r\nTEMP：" + Path.GetTempPath() + "\r\nMSI 详细日志：" + msiLogPath + "\r\n", new UTF8Encoding(true));
         }
@@ -80,11 +80,11 @@ namespace Operit.Installer
                 string title = "安装失败";
                 string reason = "安装程序未能完成操作。";
                 string steps = "请点击“复制错误信息”，将信息和本次日志发给开发者排查。";
-                if (firstAction == "OperitCloseApplications" || firstFilesInUse)
+                if (firstAction == "AnimaBotCloseApplications" || firstFilesInUse)
                 {
-                    title = "Operit2 还在运行";
+                    title = "Anima-Bot 还在运行";
                     reason = "未能自动退出，占用的文件无法替换。";
-                    steps = "1. 右键任务栏右下角的 Operit2 图标，选择“退出”。\n2. 仍无法退出时，在任务管理器中结束 Operit2，然后重新安装。";
+                    steps = "1. 右键任务栏右下角的 Anima-Bot 图标，选择“退出”。\n2. 仍无法退出时，在任务管理器中结束 Anima-Bot，然后重新安装。";
                 }
                 else switch (firstCode)
                 {
@@ -136,8 +136,8 @@ namespace Operit.Installer
                         break;
                     case 1638:
                         title = "已安装其他版本";
-                        reason = "电脑中已有与此安装包冲突的 Operit2 版本。";
-                        steps = "在 Windows 设置 → 应用中查看 Operit2 版本，下载相同或更新版本的安装包。";
+                        reason = "电脑中已有与此安装包冲突的 Anima-Bot 版本。";
+                        steps = "在 Windows 设置 → 应用中查看 Anima-Bot 版本，下载相同或更新版本的安装包。";
                         break;
                 }
                 if (firstCode > 0) reason += "（错误 " + firstCode + "）";
@@ -171,7 +171,7 @@ namespace Operit.Installer
         /// <summary>Formats a consistent snapshot while the diagnostic state is locked.</summary>
         private string DescribeReport()
         {
-            var text = new StringBuilder("Operit2 安装诊断\r\n版本：" + Version + "\r\n安装包：" + PackagePath + "\r\n\r\n");
+            var text = new StringBuilder("Anima-Bot 安装诊断\r\n版本：" + Version + "\r\n安装包：" + PackagePath + "\r\n\r\n");
             if (HasErrors)
             {
                 text.AppendLine("检测到的错误码：" + (codes.Count == 0 ? "Windows Installer 未提供数字错误码" : string.Join("、", codes)));
@@ -189,8 +189,8 @@ namespace Operit.Installer
             text.AppendLine("\r\n需要反馈时：点击“复制错误信息”，并附上诊断日志和 MSI 详细日志。发送前可检查其中的用户名及本机路径。");
             text.AppendLine("\r\n安装窗口出现前就报错，或需要重新采集完整日志时：\r\n"
                 + "1. 按 Win+R，输入 cmd，按回车。\r\n2. 输入以下命令（把引号内的路径改为实际下载的 MSI 文件路径）：\r\n"
-                + "msiexec.exe /i \"" + PackagePath + "\" /L*V \"%USERPROFILE%\\Desktop\\Operit2-install.log\"\r\n"
-                + "3. 按安装界面操作。结束后在桌面找到 Operit2-install.log；桌面被重定向时，请把日志参数改为你有写入权限的完整路径。");
+                + "msiexec.exe /i \"" + PackagePath + "\" /L*V \"%USERPROFILE%\\Desktop\\Anima-Bot-install.log\"\r\n"
+                + "3. 按安装界面操作。结束后在桌面找到 Anima-Bot-install.log；桌面被重定向时，请把日志参数改为你有写入权限的完整路径。");
             return text.ToString();
         }
 
@@ -207,7 +207,7 @@ namespace Operit.Installer
                         + "2. 将 MSI 下载到本机文件夹后打开，首次安装使用默认安装位置；不要从压缩包、网络共享或无写入权限的目录运行。\r\n"
                         + "3. 按 Win+R，输入 %TEMP%，尝试新建并删除一个文本文件。若提示拒绝访问，让管理员检查该用户临时目录的权限；同时检查磁盘剩余空间。\r\n"
                         + "4. 查看 Windows 安全中心的保护历史记录或单位安全软件的拦截记录。只有日志确认权限问题时，才请管理员检查日志中明确拒绝访问的目录（包括 Windows\\Temp 或 Windows\\Installer）。不要删除 Windows\\Installer，也不要给 Everyone 开放完全控制。\r\n"
-                        + "5. Operit2 默认仅为当前用户安装。需要管理员协助时请提供日志，由管理员确认处理方式，避免切换账户后装到另一个用户下。";
+                        + "5. Anima-Bot 默认仅为当前用户安装。需要管理员协助时请提供日志，由管理员确认处理方式，避免切换账户后装到另一个用户下。";
                 case 5:
                 case 1303:
                 case 1310:
@@ -223,7 +223,7 @@ namespace Operit.Installer
                 case 1335:
                 case 1619:
                 case 1620:
-                    return "安装包无法读取、内容缺失或损坏。\r\n1. 删除这份下载不完整的 MSI，从 Operit2 官方发布页重新下载。\r\n2. 保存到本机文件夹后运行，检查安全软件是否隔离了文件。\r\n3. 再次失败时提供安装包文件名、下载来源和日志。";
+                    return "安装包无法读取、内容缺失或损坏。\r\n1. 删除这份下载不完整的 MSI，从 Anima-Bot 官方发布页重新下载。\r\n2. 保存到本机文件夹后运行，检查安全软件是否隔离了文件。\r\n3. 再次失败时提供安装包文件名、下载来源和日志。";
                 case 1500:
                 case 1618:
                     return "另一个 Windows 安装任务正在运行。\r\n1. 等待其他软件安装或 Windows 更新结束。\r\n2. 关闭其他安装窗口后重试；仍然提示时重启 Windows。不要强行结束正在更新系统的安装服务。";
@@ -235,7 +235,7 @@ namespace Operit.Installer
                 case 1603:
                     return "Windows Installer 报告安装失败（汇总错误）。这个代码本身不能说明根因。\r\n1. 先处理本页其他错误码和原始错误。\r\n2. 打开 MSI 详细日志，查找 Return value 3，并保留它前面的错误上下文。\r\n3. 将本页详情与日志提供给开发者，不需要反复尝试相同安装。";
                 case 1638:
-                    return "已存在冲突版本。\r\n在 Windows 设置 → 应用 → 已安装的应用中确认 Operit2 版本，并下载相同或更新版本的安装包；移除现有版本前先保留并备份用户数据。";
+                    return "已存在冲突版本。\r\n在 Windows 设置 → 应用 → 已安装的应用中确认 Anima-Bot 版本，并下载相同或更新版本的安装包；移除现有版本前先保留并备份用户数据。";
                 case 1625:
                     return "安装被系统策略禁止。请联系电脑管理员，并提供此错误和日志；需要管理员检查软件安装限制或单位安全策略。";
                 case 1633:
@@ -246,7 +246,7 @@ namespace Operit.Installer
                 case 1721:
                 case 1722:
                 case 1723:
-                    return "安装所需的自定义操作执行失败。查看原始错误中的操作名称和日志里该操作的异常；关闭 Operit2 的所有窗口及后台进程后重试，仍失败请将日志发给开发者。";
+                    return "安装所需的自定义操作执行失败。查看原始错误中的操作名称和日志里该操作的异常；关闭 Anima-Bot 的所有窗口及后台进程后重试，仍失败请将日志发给开发者。";
                 default:
                     return "当前错误尚无专门的处理说明。请保留下面的原始错误和出错步骤，打开 MSI 详细日志查看上下文，并将本页详情及日志提供给开发者。";
             }

@@ -1,6 +1,6 @@
-use operit_host_api::HostManager::HostManager;
-use operit_model::ModelConfigData::{ModelProfile, ProviderProfile};
-use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
+use animabot_host_api::HostManager::HostManager;
+use animabot_model::ModelConfigData::{ModelProfile, ProviderProfile};
+use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
 use serde_json::{json, Value};
 
 use super::util::{parse_bool_arg, parse_i32_arg, read_content_arg};
@@ -20,7 +20,7 @@ pub(super) fn run_model_options_command(
     if command == "provider-set" {
         if args.len() != 4 {
             return Err(
-                "usage: operit2 model provider-set <provider-id> <field> <value|@vfs-file>".into(),
+                "usage: animabot model provider-set <provider-id> <field> <value|@vfs-file>".into(),
             );
         }
         let mut provider = manager
@@ -40,7 +40,7 @@ pub(super) fn run_model_options_command(
     };
     if args.len() != expected && !(command == "param-set" && args.len() == 6) {
         return Err(format!(
-            "invalid arguments for model {command}; run operit2 model for usage"
+            "invalid arguments for model {command}; run animabot model for usage"
         ));
     }
     let provider = &args[1];
@@ -67,9 +67,9 @@ pub(super) fn run_model_options_command(
         }
         "builtin-tool-set" => {
             let kind = match args[3].as_str() {
-                "WebSearch" => operit_model::ModelConfigData::BuiltinToolType::WebSearch,
-                "CodeExecution" => operit_model::ModelConfigData::BuiltinToolType::CodeExecution,
-                "UrlContext" => operit_model::ModelConfigData::BuiltinToolType::UrlContext,
+                "WebSearch" => animabot_model::ModelConfigData::BuiltinToolType::WebSearch,
+                "CodeExecution" => animabot_model::ModelConfigData::BuiltinToolType::CodeExecution,
+                "UrlContext" => animabot_model::ModelConfigData::BuiltinToolType::UrlContext,
                 other => return Err(format!("unknown built-in tool: {other}")),
             };
             let enabled = parse_bool_arg(args.get(4), "expected true | false")?;
@@ -152,7 +152,7 @@ fn set_model_switch(
             model.requestOverride.supportsStructuredTools = value
         }
         ("request-set", "claude-1h-prompt-cache") => {
-            model.requestOverride.anthropicPromptCachePolicy = value.map(operit_model::ModelConfigData::AnthropicPromptCachePolicy::from_legacy);
+            model.requestOverride.anthropicPromptCachePolicy = value.map(animabot_model::ModelConfigData::AnthropicPromptCachePolicy::from_legacy);
         }
         _ => return Err(format!("unknown field for {command}: {field}")),
     }

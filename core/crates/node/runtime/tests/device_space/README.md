@@ -18,7 +18,7 @@
 ./core/crates/node/runtime/tests/device_space/run.ps1 -Run -Repeat 10
 ```
 
-等价 Cargo 过滤器为 `-p operit-node-runtime --lib device_space`。
+等价 Cargo 过滤器为 `-p animabot-node-runtime --lib device_space`。
 必须使用 `--lib`：这些源文件由原模块通过 `include!` 接入，既可测试私有协议边界，
 又不必为了测试扩大生产 API 的公开范围。所有用例名称登记在 `coverage.json`。
 
@@ -66,7 +66,7 @@
 ## 不能混淆的覆盖边界 / 发布前仍需补齐
 
 - `persistence_contracts.rs` 调用真实 Blob/Operation/Preferences 基础设施，
-  但并未启动完整 `OperitApplication.syncApplyOperations` 或后台 `synchronizeOnce`。
+  但并未启动完整 `AnimaBotApplication.syncApplyOperations` 或后台 `synchronizeOnce`。
   **A-B-C Store 的文件传播不等于完整多跳网络文件同步通过。**
 - facade 重建验证磁盘记录再读取，不等于清空进程缓存后的真实进程重启。
 - 尚缺：每一个持久化写点失败/进程被杀、磁盘满、部分 fsync、全部跨文件原子性。
@@ -81,7 +81,7 @@
 ## 最近验证（2026-10-25）
 
 - 结构检查：21 个 Rust 文件、97 个登记测试，通过。清单已补齐实际接入的用例。
-- `cargo test --locked --offline --manifest-path core/Cargo.toml -p operit-node-runtime --lib device_space -- --test-threads=1`：
+- `cargo test --locked --offline --manifest-path core/Cargo.toml -p animabot-node-runtime --lib device_space -- --test-threads=1`：
   **98 通过、0 失败、0 忽略**。过滤器也选中本目录之外的空间相关用例，因此实际数量略多于清单。
 - 新增 Core 经中继同步权限的回归，确保 endpoint 协商不要求间接 Core 额外建立直连配对。
 - 权限重放只读已提交控制日志，不再在配对检查时发布业务 preference outbox。
@@ -95,7 +95,7 @@
 已按用户要求实际编译并运行 Rust 行为测试，使用 `-Awarnings` 忽略编译警告。
 
 - 结构检查：13 个 Rust 文件、50 个登记测试，通过。
-- `cargo test -p operit-node-runtime --lib device_space -- --test-threads=1`：
+- `cargo test -p animabot-node-runtime --lib device_space -- --test-threads=1`：
   **50 通过、1 失败、0 忽略**。过滤器额外选中了原有的空间观察测试，因此实际执行 51 个。
 - 失败：`policy_replay_converges_with_duplicate_reversed_and_rotated_delivery`。
 - 对刚编译的测试二进制单独重复执行该用例 3 次，3 次均失败（退出码 101）。

@@ -1,9 +1,9 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../userscripts/WorkspaceUserscriptModels.dart';
 
 class WorkspaceBrowserMenuSheet extends StatefulWidget {
@@ -227,7 +227,7 @@ class _MenuActionRow extends StatelessWidget {
                   value,
                   style: textTheme.bodySmall!.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),
@@ -300,8 +300,8 @@ class _MenuTile extends StatelessWidget {
                           ? colorScheme.primary
                           : colorScheme.onSurface,
                       fontWeight: selected
-                          ? OperitFontWeight.bold
-                          : OperitFontWeight.regular,
+                          ? AnimaBotFontWeight.bold
+                          : AnimaBotFontWeight.regular,
                     ),
                   ),
                 ),
@@ -317,7 +317,7 @@ class _MenuTile extends StatelessWidget {
                         color: selected
                             ? colorScheme.primary
                             : colorScheme.onSurfaceVariant,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                   ),

@@ -2,11 +2,11 @@
 
 use serde_json::json;
 
-use operit_host_api::HttpRequestData;
+use animabot_host_api::HttpRequestData;
 
 use crate::tts::VoiceService::VoiceService;
-use operit_host_api::HostManager::defaultHttpHost;
-use operit_model::TtsConfig::TtsConfig;
+use animabot_host_api::HostManager::defaultHttpHost;
+use animabot_model::TtsConfig::TtsConfig;
 
 pub struct OpenAIVoiceProvider;
 
@@ -16,7 +16,7 @@ impl OpenAIVoiceProvider {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl VoiceService for OpenAIVoiceProvider {
     async fn synthesize(&self, config: &TtsConfig, text: &str) -> Result<Vec<u8>, String> {
         let mut headers = vec![("Content-Type".to_string(), "application/json".to_string())];

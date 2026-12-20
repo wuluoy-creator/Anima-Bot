@@ -3,7 +3,7 @@ use super::{
     LinkCommandContext,
 };
 use crate::CoreCommandOutput;
-use operit_node_runtime::{
+use animabot_node_runtime::{
     NodeServices::PendingPairing, RuntimeRemoteLinkService::RuntimeRemoteLinkService,
 };
 use serde_json::json;
@@ -93,7 +93,7 @@ async fn start(
 
 /// Lists typed peer records or revokes the selected pairing without parsing its serialized output.
 async fn list_or_remove(
-    service: &dyn operit_node_runtime::RuntimePeerService::RuntimePeerService,
+    service: &dyn animabot_node_runtime::RuntimePeerService::RuntimePeerService,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {

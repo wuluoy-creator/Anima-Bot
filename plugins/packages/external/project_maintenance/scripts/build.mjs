@@ -15,7 +15,7 @@ for (const config of ['tsconfig.json', 'tsconfig.web.json']) {
 const web = await build({entryPoints:[fileURLToPath(new URL('web/app.tsx',root))], bundle:true, minify:true, write:false, outfile:'control.js', format:'iife', target:['es2020'], jsx:'automatic', legalComments:'none', define:{'process.env.NODE_ENV':'"production"'}});
 const js=web.outputFiles.find(f=>f.path.endsWith('.js')).text;
 const css=web.outputFiles.find(f=>f.path.endsWith('.css')).text;
-const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="light"><title>Operit 维护中控</title><style>${css.replaceAll('</style','<\\/style')}</style></head><body><div id="root"></div><script>${js.replaceAll('</script','<\\/script')}</script></body></html>`;
+const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="light"><title>Anima-Bot 维护中控</title><style>${css.replaceAll('</style','<\\/style')}</style></head><body><div id="root"></div><script>${js.replaceAll('</script','<\\/script')}</script></body></html>`;
 await mkdir(new URL('resources/',root),{recursive:true});
 await writeFile(new URL('resources/control.html',root),html);
 

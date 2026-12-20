@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_store::ExtensionStore::ExtensionStore;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_store::ExtensionStore::ExtensionStore;
 use serde_json::json;
 
-const CHARACTERS: &str = "com.operit.character_cards";
-const CODING: &str = "com.operit.coding_suite";
+const CHARACTERS: &str = "com.animabot.character_cards";
+const CODING: &str = "com.animabot.coding_suite";
 
 /// Seeds the requested environment after onboarding only when the installation has no package state.
 pub(crate) fn initialize(storage: Arc<dyn RuntimeStorageHost>) -> Result<(), String> {
@@ -14,7 +14,7 @@ pub(crate) fn initialize(storage: Arc<dyn RuntimeStorageHost>) -> Result<(), Str
         return Ok(());
     }
     for path in [
-        operit_util::RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH,
+        animabot_util::RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH,
     ] {
         if storage.exists(path).map_err(|error| error.to_string())? {
             return Ok(());
@@ -24,7 +24,7 @@ pub(crate) fn initialize(storage: Arc<dyn RuntimeStorageHost>) -> Result<(), Str
     if onboarding
         .data()
         .map_err(|error| error.to_string())?
-        .get(&operit_store::PreferencesDataStore::stringPreferencesKey(
+        .get(&animabot_store::PreferencesDataStore::stringPreferencesKey(
             "ai_setup_guide_seen",
         ))
         .and_then(serde_json::Value::as_bool)

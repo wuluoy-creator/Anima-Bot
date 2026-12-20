@@ -1,6 +1,6 @@
 use super::*;
 use base64::{engine::general_purpose::STANDARD, Engine};
-use operit_link::CorePushRequest;
+use animabot_link::CorePushRequest;
 
 /// Exercises the generated constructor-backed repository and binary reverse stream
 /// used by Flutter, including a payload above the desktop's single-frame budget.
@@ -15,8 +15,8 @@ async fn large_fonts_roundtrip_through_generated_storage_push_and_chunked_calls(
     hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
     ui_resource_tests::configure_package_hosts(&mut hosts);
-    let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(hosts));
-    operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone())
+    let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(hosts));
+    animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone())
         .writeNodeId("font-proxy-test".into())
         .unwrap();
     let target =

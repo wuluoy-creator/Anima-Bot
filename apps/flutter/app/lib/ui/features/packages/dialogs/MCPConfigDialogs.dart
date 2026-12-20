@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:convert';
@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import '../../../theme/OperitFormStyles.dart';
+import '../../../theme/AnimaBotFormStyles.dart';
 import '../utils/MCPCommandRunner.dart';
 
 /// Edits the display metadata the MCP list shows for one server.
@@ -305,10 +305,10 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  OperitFormStyles.dropdownButtonFormField<String>(
+                  AnimaBotFormStyles.dropdownButtonFormField<String>(
                     context,
                     initialValue: _type,
-                    style: OperitFormStyles.dropdownTextStyle(context),
+                    style: AnimaBotFormStyles.dropdownTextStyle(context),
                     decoration: InputDecoration(
                       labelText: context.l10n.uiMCPConfigDialogsLabelText2,
                       border: OutlineInputBorder(),

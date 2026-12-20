@@ -4,6 +4,6 @@
 #include <windows.h>
 
 /// Records an unhandled native exception and presents its diagnostic location.
-LONG WINAPI ReportOperitWindowsNativeCrash(EXCEPTION_POINTERS* exception);
+LONG WINAPI ReportAnimaBotWindowsNativeCrash(EXCEPTION_POINTERS* exception);
 
 #endif  // RUNNER_NATIVE_CRASH_REPORT_H_

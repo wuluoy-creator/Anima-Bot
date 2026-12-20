@@ -1,7 +1,7 @@
 //! ACP (Agent Client Protocol v1) agent frontend.
 //!
-//! `operit2 acp` turns this CLI into an ACP agent speaking line-delimited
-//! JSON-RPC over stdio, so ACP clients (editors such as Zed) can drive Operit
+//! `animabot acp` turns this CLI into an ACP agent speaking line-delimited
+//! JSON-RPC over stdio, so ACP clients (editors such as Zed) can drive Anima-Bot
 //! chats. Like the TUI, this process is a frontend: it attaches to the
 //! identity gateway's Core instead of owning storage, ACP sessions map to
 //! chats by id, and tool approvals ride the chat permission broker the
@@ -9,7 +9,7 @@
 //!
 //! Known v1 boundaries: the session `cwd` and client-provided MCP servers are
 //! accepted but not applied (chat workspaces stay node-managed), and
-//! `fs/*`/`terminal/*` client callbacks are not advertised because Operit
+//! `fs/*`/`terminal/*` client callbacks are not advertised because Anima-Bot
 //! tools already run with node-side hosts.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -20,17 +20,17 @@ use std::sync::Arc;
 use agent_client_protocol::v1::schema as acp;
 use agent_client_protocol::v1::ConnectionTo;
 use agent_client_protocol::{Agent, Client, Error as AcpError, ErrorCode, Stdio};
-use operit_command_core::progress::{CoreCommandEvent, CoreCommandProgress};
-use operit_link::{fromCoreValue, toCoreValue, CoreLinkClient, CoreValue, CoreWatchRequest};
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::ProviderModelSummary;
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::services::ChatServiceCore::ChatState;
-use operit_runtime::data::preferences::FunctionalConfigManager::FunctionModelBinding;
-use operit_runtime::services::RuntimeHostInteractionService::RuntimeHostInteractionToolPermissionRequest;
-use operit_util::AppLogger::AppLogger;
+use animabot_command_core::progress::{CoreCommandEvent, CoreCommandProgress};
+use animabot_link::{fromCoreValue, toCoreValue, CoreLinkClient, CoreValue, CoreWatchRequest};
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::ProviderModelSummary;
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::services::ChatServiceCore::ChatState;
+use animabot_runtime::data::preferences::FunctionalConfigManager::FunctionModelBinding;
+use animabot_runtime::services::RuntimeHostInteractionService::RuntimeHostInteractionToolPermissionRequest;
+use animabot_util::AppLogger::AppLogger;
 use tokio::sync::{mpsc, Mutex};
 use uuid::Uuid;
 
@@ -47,10 +47,10 @@ const MODEL_CONFIG_ID: &str = "model";
 const NODE_DEFAULT_MODEL_VALUE: &str = "default";
 
 
-/// Entry point of `operit2 acp`.
+/// Entry point of `animabot acp`.
 pub(crate) async fn run(args: &[String]) -> Result<(), String> {
     if !args.is_empty() {
-        return Err("usage: operit2 acp".to_string());
+        return Err("usage: animabot acp".to_string());
     }
     // Interactive shells start and attach to the identity gateway. The quiet
     // startup keeps stdout clean because it belongs to the ACP transport.
@@ -77,7 +77,7 @@ async fn serve(core: CliCore) -> Result<(), String> {
             tokio::task::spawn_local(core_driver(core, coreRx));
             Agent
                 .v1()
-                .name("operit2")
+                .name("animabot")
                 .on_receive_request(
                     async move |request: acp::InitializeRequest, responder, _cx| {
                         responder.respond(
@@ -90,7 +90,7 @@ async fn serve(core: CliCore) -> Result<(), String> {
                                         ),
                                 )
                                 .agent_info(acp::Implementation::new(
-                                    "operit2",
+                                    "animabot",
                                     env!("CARGO_PKG_VERSION"),
                                 )),
                         )
@@ -271,7 +271,7 @@ fn acp_failure(error: String) -> AcpError {
     AcpError::new(ErrorCode::INTERNAL_ERROR, error)
 }
 
-/// Handles `session/new`: one Operit chat per ACP session.
+/// Handles `session/new`: one Anima-Bot chat per ACP session.
 async fn new_session(
     state: Arc<AcpAgentState>,
     _request: acp::NewSessionRequest,
@@ -864,7 +864,7 @@ fn write_image_attachment(image: &acp::ImageContent) -> Result<PathBuf, String> 
         .next()
         .filter(|part| !part.is_empty() && part.len() <= 5)
         .unwrap_or("png");
-    let path = std::env::temp_dir().join(format!("operit-acp-{}.{}", Uuid::new_v4(), extension));
+    let path = std::env::temp_dir().join(format!("animabot-acp-{}.{}", Uuid::new_v4(), extension));
     std::fs::write(&path, data).map_err(|error| format!("cannot stage image attachment: {error}"))?;
     Ok(path)
 }
@@ -938,7 +938,7 @@ fn part_tool_call_id(part: &MessagePart) -> String {
     }
 }
 
-/// Maps the Operit tool vocabulary onto ACP tool kinds.
+/// Maps the Anima-Bot tool vocabulary onto ACP tool kinds.
 fn tool_kind_for_tool(name: Option<&str>) -> acp::ToolKind {
     let name = name.unwrap_or("").to_ascii_lowercase();
     if name.contains("read") {
@@ -1449,7 +1449,7 @@ mod tests {
     /// Completing a streamed call publishes its typed arguments even when its text is unchanged.
     #[test]
     fn typed_arguments_are_published_without_parsing_content() {
-        use operit_model::MessagePartData::ToolCallArguments;
+        use animabot_model::MessagePartData::ToolCallArguments;
         let mut pending = tool_part(
             "t",
             "call-1",

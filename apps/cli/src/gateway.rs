@@ -14,16 +14,16 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use async_trait::async_trait;
 use fs2::FileExt;
-use operit_host_native_common::DaemonHost::ControlStream;
-use operit_node_runtime::NodeServices::PeerTransport;
-use operit_proxy_local::{GeneratedCoreProxy, LocalCoreProxy};
-use operit_runtime::services::RuntimeHostInteractionService::{
+use animabot_host_native_common::DaemonHost::ControlStream;
+use animabot_node_runtime::NodeServices::PeerTransport;
+use animabot_proxy_local::{GeneratedCoreProxy, LocalCoreProxy};
+use animabot_runtime::services::RuntimeHostInteractionService::{
     requestChatToolPermissionAsync, RuntimeHostInteractionToolPermissionTool,
     RuntimeHostInteractionToolPermissionToolParameter,
 };
-use operit_tools::tools::ToolPermissionSystem::PermissionRequestResult;
-use operit_tools::ToolExecutionManager::AITool;
-use operit_util::AppLogger::AppLogger;
+use animabot_tools::tools::ToolPermissionSystem::PermissionRequestResult;
+use animabot_tools::ToolExecutionManager::AITool;
+use animabot_util::AppLogger::AppLogger;
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::watch;
@@ -34,13 +34,13 @@ use crate::core_proxy::SharedLocalCore;
 use crate::create_cli_core_application_configured;
 use crate::host::daemon::{self as GatewayHost, ControlListener};
 use crate::gateway_acceptor::IncomingConnections;
-use operit_host_native_common::GatewayControlClient::{
+use animabot_host_native_common::GatewayControlClient::{
     ControlRequest, ControlResponse, GatewayConnector, GatewayStatus, CONTROL_CONNECT_TIMEOUT,
     CONTROL_PROTOCOL_VERSION, CONTROL_READ_TIMEOUT,
 };
-use operit_host_native_common::GatewayLinkClient::gateway_link_socket_path;
-pub(crate) use operit_host_native_common::GatewayLinkClient::GatewayCoreLinkClient;
-use operit_host_native_common::GatewayLinkTransport::serve_link_connection;
+use animabot_host_native_common::GatewayLinkClient::gateway_link_socket_path;
+pub(crate) use animabot_host_native_common::GatewayLinkClient::GatewayCoreLinkClient;
+use animabot_host_native_common::GatewayLinkTransport::serve_link_connection;
 
 /// One control request or response; a command line must stay below this cap.
 const MAX_CONTROL_BYTES: usize = 16 * 1024 * 1024;
@@ -100,7 +100,7 @@ impl GatewayPaths {
     fn at(identity_root: &Path, identity: &CliIdentity) -> Self {
         let daemon_dir = identity_root.join("daemon");
         let socket_dir =
-            operit_host_native_common::GatewayControlClient::gateway_identity_socket_dir(
+            animabot_host_native_common::GatewayControlClient::gateway_identity_socket_dir(
                 identity_root,
             );
         Self {
@@ -175,7 +175,7 @@ impl OwnerGuard {
                     .unwrap_or_default();
                 return Err(format!(
                     "another Core owner is already running for identity '{}'{detail}; \
-                     stop it with 'operit2 gateway stop' or close its terminal interface",
+                     stop it with 'animabot gateway stop' or close its terminal interface",
                     paths.identity_name
                 ));
             }
@@ -301,7 +301,7 @@ impl GatewayDevicePaths {
     /// Resolves the device gateway paths under the shared runtime directory.
     pub(crate) fn resolve() -> Result<Self, String> {
         let (runtime, workspace) = crate::bootstrap::cli_storage_base_roots();
-        let dir = operit_host_native_common::GatewayControlClient::gateway_device_socket_dir(
+        let dir = animabot_host_native_common::GatewayControlClient::gateway_device_socket_dir(
             &runtime, &workspace,
         );
         Ok(Self {
@@ -372,7 +372,7 @@ impl GatewayDeviceGuard {
                     .unwrap_or_default();
                 return Err(format!(
                     "a gateway is already running on this device{detail}; \
-                     stop it with 'operit2 gateway stop'"
+                     stop it with 'animabot gateway stop'"
                 ));
             }
             Err(error) => {
@@ -573,7 +573,7 @@ struct IdentityCores {
     /// identities assemble one after another instead of interleaving.
     assembly: tokio::sync::Mutex<()>,
     cores: RefCell<HashMap<String, Rc<IdentityCore>>>,
-    applications: RefCell<HashMap<String, operit_core_application::CoreApplication>>,
+    applications: RefCell<HashMap<String, animabot_core_application::CoreApplication>>,
 }
 
 impl IdentityCores {
@@ -628,7 +628,7 @@ impl IdentityCores {
 
     /// Samples the authoritative state of every assembled managed chat runtime without waiting on it.
     fn managed_activity(&self) -> Option<ManagedActivity> {
-        if std::env::var_os("OPERIT_MANAGED_RELAY_FILE").is_none() {
+        if std::env::var_os("ANIMABOT_MANAGED_RELAY_FILE").is_none() {
             return None;
         }
         let _assembly = self.assembly.try_lock().ok()?;
@@ -667,10 +667,10 @@ impl IdentityCores {
 async fn assemble_identity_core(
     identity_id: &str,
     options: &RunOptions,
-) -> Result<(IdentityCore, operit_core_application::CoreApplication), String> {
+) -> Result<(IdentityCore, animabot_core_application::CoreApplication), String> {
     let (identity, identity_root, workspace_root) = crate::bootstrap::resolve_cli_identity(identity_id)?;
     let guard = IdentityCoreGuard::acquire(&identity, &identity_root)?;
-    let managed_relay = std::env::var_os("OPERIT_MANAGED_RELAY_FILE");
+    let managed_relay = std::env::var_os("ANIMABOT_MANAGED_RELAY_FILE");
     if managed_relay.is_some() {
         std::fs::create_dir_all(workspace_root).map_err(|error| format!("Create managed workspace: {error}"))?;
     }
@@ -731,7 +731,7 @@ async fn assemble_identity_core(
 
 /// Applies the manager-issued tenant grant while reusing the persisted receiver identity.
 async fn configure_managed_relay(
-    application: &operit_core_application::CoreApplication,
+    application: &animabot_core_application::CoreApplication,
     path: &Path,
 ) -> Result<(), String> {
     #[derive(serde::Deserialize)]
@@ -765,7 +765,7 @@ impl ControlServer {
     /// Binds the host control endpoint before publishing the owner's ready status.
     pub(crate) fn bind(
         owner: &mut OwnerGuard,
-        application: &operit_core_application::CoreApplication,
+        application: &animabot_core_application::CoreApplication,
     ) -> Result<Self, String> {
         let path = &owner.paths().socket_path;
         let listener = ControlListener::bind(path)
@@ -1740,7 +1740,7 @@ async fn query_device_status(
     }
 }
 
-/// Root entry point for `operit2 gateway ...`.
+/// Root entry point for `animabot gateway ...`.
 pub(crate) async fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("managed-version") => {
@@ -1759,26 +1759,26 @@ pub(crate) async fn run(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         Some(other) => Err(format!(
-            "unknown gateway command: {other}; run 'operit2 gateway help'"
+            "unknown gateway command: {other}; run 'animabot gateway help'"
         )),
     }
 }
 
-/// Deprecated `operit2 daemon ...` alias; forwards to the gateway verbs.
+/// Deprecated `animabot daemon ...` alias; forwards to the gateway verbs.
 pub(crate) async fn run_deprecated(args: &[String]) -> Result<(), String> {
     let verb = args.first().map(String::as_str).unwrap_or("help");
-    eprintln!("warning: 'operit2 daemon {verb}' is deprecated; use 'operit2 gateway {verb}'");
+    eprintln!("warning: 'animabot daemon {verb}' is deprecated; use 'animabot gateway {verb}'");
     run(args).await
 }
 
 /// Prints the supported gateway commands.
 fn print_usage() {
-    println!("operit2 gateway run [--no-listen] [--link-listen <transport>[,<transport>...]] [--link-join <node-id>]");
-    println!("operit2 gateway start [--no-listen] [--link-listen <transport>[,<transport>...]] [--link-join <node-id>]");
-    println!("operit2 gateway restart [--no-listen] [--link-listen <transport>[,<transport>...]] [--link-join <node-id>]");
-    println!("operit2 gateway status [--json]");
-    println!("operit2 gateway managed-version");
-    println!("operit2 gateway stop [--json]");
+    println!("animabot gateway run [--no-listen] [--link-listen <transport>[,<transport>...]] [--link-join <node-id>]");
+    println!("animabot gateway start [--no-listen] [--link-listen <transport>[,<transport>...]] [--link-join <node-id>]");
+    println!("animabot gateway restart [--no-listen] [--link-listen <transport>[,<transport>...]] [--link-join <node-id>]");
+    println!("animabot gateway status [--json]");
+    println!("animabot gateway managed-version");
+    println!("animabot gateway stop [--json]");
     println!();
     println!("run      Run in the foreground.");
     println!("start    Spawn a detached gateway and wait until it is ready.");
@@ -1788,8 +1788,8 @@ fn print_usage() {
     println!();
     println!("One gateway hosts every identity on this device; identity Cores");
     println!("assemble lazily when the first request for them arrives.");
-    println!("Routed `operit2 cli ...` commands use the owner's control channel.");
-    println!("'operit2 daemon ...' is a deprecated alias for 'operit2 gateway ...'.");
+    println!("Routed `animabot cli ...` commands use the owner's control channel.");
+    println!("'animabot daemon ...' is a deprecated alias for 'animabot gateway ...'.");
 }
 
 /// Stops the running owner (if any) and starts a fresh detached gateway.
@@ -1826,14 +1826,14 @@ impl RunOptions {
                 "--link-join" => {
                     index += 1;
                     let node = args.get(index).ok_or_else(|| {
-                        "usage: operit2 gateway run --link-join <node-id>".to_string()
+                        "usage: animabot gateway run --link-join <node-id>".to_string()
                     })?;
                     options.join_nodes.push(node.clone());
                     index += 1;
                 }
                 "--link-listen" => {
                     let value = args.get(index + 1).ok_or_else(|| {
-                        "usage: operit2 gateway run [--no-listen] --link-listen <http|ws|tcp|serial|bluetooth>[,<transport>...]".to_string()
+                        "usage: animabot gateway run [--no-listen] --link-listen <http|ws|tcp|serial|bluetooth>[,<transport>...]".to_string()
                     })?;
                     for spelling in value.split(',') {
                         let transport = parse_transport(spelling.trim())?;
@@ -2002,7 +2002,7 @@ async fn run_foreground(args: &[String]) -> Result<(), String> {
 /// Join failures degrade to warnings: a bad node id must never block the
 /// gateway from serving the identity.
 async fn join_gateway_paired_nodes(
-    core_application: &operit_core_application::CoreApplication,
+    core_application: &animabot_core_application::CoreApplication,
     join_nodes: &[String],
 ) {
     let service = core_application.accessServices();
@@ -2040,7 +2040,7 @@ pub(crate) async fn ensure_started_quiet(extra_args: &[String]) -> Result<(), St
 
 /// Starts the listeners selected by explicit or saved configuration.
 async fn start_listeners(
-    core_application: &operit_core_application::CoreApplication,
+    core_application: &animabot_core_application::CoreApplication,
     options: &RunOptions,
 ) -> Result<(), String> {
     if options.no_listen {
@@ -2053,7 +2053,7 @@ async fn start_listeners(
             .localHostConfig()?
             .ok_or("Node listener preferences are not initialized")?;
         config.transports = options.listen.clone();
-        config.updatedAt = operit_host_api::TimeUtils::currentTimeMillis();
+        config.updatedAt = animabot_host_api::TimeUtils::currentTimeMillis();
         services.saveLocalHostConfig(config)?;
         options.listen.clone()
     } else {
@@ -2413,7 +2413,7 @@ mod tests {
             .map(|duration| duration.as_nanos())
             .unwrap_or_default();
         let root = std::env::temp_dir().join(format!(
-            "operit-gateway-stop-marker-{}-{unique}",
+            "animabot-gateway-stop-marker-{}-{unique}",
             std::process::id()
         ));
         let identity = CliIdentity {
@@ -2471,7 +2471,7 @@ mod tests {
             .map(|duration| duration.as_nanos())
             .unwrap_or_default();
         let root = std::env::temp_dir().join(format!(
-            "operit-gateway-test-{}-{unique}",
+            "animabot-gateway-test-{}-{unique}",
             std::process::id()
         ));
         let identity = CliIdentity {
@@ -2497,9 +2497,9 @@ mod tests {
             mode: "gateway".to_string(),
             state: "ready".to_string(),
             started_at: 7,
-            socket: "/run/user/1000/operit2/control.sock".to_string(),
-            log_path: "/tmp/operit.log".to_string(),
-            output_log: "/run/user/1000/operit2/gateway.out".to_string(),
+            socket: "/run/user/1000/animabot/control.sock".to_string(),
+            log_path: "/tmp/animabot.log".to_string(),
+            output_log: "/run/user/1000/animabot/gateway.out".to_string(),
             version: "0.0.0".to_string(),
             commands: 5,
             managed_activity: None,
@@ -2531,7 +2531,7 @@ mod tests {
             .map(|duration| duration.as_nanos())
             .unwrap_or_default();
         let root = std::env::temp_dir().join(format!(
-            "operit-gateway-trim-{}-{unique}",
+            "animabot-gateway-trim-{}-{unique}",
             std::process::id()
         ));
         fs::create_dir_all(&root).unwrap();

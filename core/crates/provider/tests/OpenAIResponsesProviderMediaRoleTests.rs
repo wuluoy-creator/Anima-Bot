@@ -2,7 +2,7 @@
 
 use super::OpenAIResponsesProvider;
 use crate::chat::llmprovider::ThinkingDialect::RequestThinking;
-use operit_model::ModelThinking::ModelThinkingSpec;
+use animabot_model::ModelThinking::ModelThinkingSpec;
 use crate::chat::llmprovider::ProviderMediaTestSupport::{
     test_runtime_context, tool_image_request, TestImage,
 };
@@ -57,7 +57,7 @@ fn shared_responses_wrappers_keep_tool_images_in_function_output() {
 fn shared_responses_history_images_and_encrypted_reasoning_are_preserved() {
     use crate::chat::llmprovider::OpenAIResponsesProvider::OpenAIResponsesPayloadAdapter;
     use crate::chat::llmprovider::ProviderMediaTestSupport::send_request;
-    use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
+    use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
     use serde_json::json;
 
     let image = TestImage::new();
@@ -70,7 +70,7 @@ fn shared_responses_history_images_and_encrypted_reasoning_are_preserved() {
     .unwrap().unwrap();
     let mut request = send_request(vec![
         PromptTurn::new(PromptTurnKind::USER, format!("user text{}", image.link())),
-        PromptTurn::from_parts(PromptTurnKind::ASSISTANT, crate::chat::llmprovider::ProviderResponse::response_parts(vec![operit_model::AiResponseStream::AiResponseEvent::text(format!("assistant text{}", image.link())), metadata])),
+        PromptTurn::from_parts(PromptTurnKind::ASSISTANT, crate::chat::llmprovider::ProviderResponse::response_parts(vec![animabot_model::AiResponseStream::AiResponseEvent::text(format!("assistant text{}", image.link())), metadata])),
     ]);
     request.thinking = RequestThinking {
         spec: ModelThinkingSpec {

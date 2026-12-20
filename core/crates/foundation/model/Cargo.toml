@@ -1,20 +1,19 @@
 [package]
-name = "operit-model"
+name = "animabot-model"
 version = "2.0.0-preview.17"
 edition.workspace = true
 license.workspace = true
 publish = true
-description = "Shared data models and transport structures for Operit."
+description = "Shared data models and transport structures for Anima-Bot."
 readme = "README.md"
-repository = "https://github.com/AAswordman/Operit2"
-documentation = "https://docs.rs/operit-model"
+repository = "https://github.com/wuluoy-creator/Anima-Bot"
 
 [dependencies]
 base64.workspace = true
 chrono.workspace = true
-operit-host-api = { version = "0.1.0", path = "../host-api" }
-operit-link = { path = "../link" }
-operit-util = { version = "2.0.0-preview.17", path = "../util" }
+animabot-host-api = { version = "0.1.0", path = "../host-api" }
+animabot-link = { path = "../link" }
+animabot-util = { version = "2.0.0-preview.17", path = "../util" }
 serde.workspace = true
 serde_json.workspace = true
 uuid.workspace = true

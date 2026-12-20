@@ -5,9 +5,9 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
+import 'package:animabot/ui/common/markdown/MarkdownCodeTypeface.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../core/logging/ClientLogger.dart';
@@ -15,21 +15,21 @@ import '../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../../core/runtime/RuntimeBootstrapManager.dart';
 import '../../../core/backup/ChatBackupService.dart';
-import '../../common/Operit1SnapshotImportFlow.dart';
-export '../../common/Operit1SnapshotImportFlow.dart'
+import '../../common/LegacyV1SnapshotImportFlow.dart';
+export '../../common/LegacyV1SnapshotImportFlow.dart'
     show OnboardingSnapshotImportPage;
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/common/host_permission_copy.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/common/host_permission_copy.dart';
 import '../../common/StorageDirectorySelectionError.dart';
 import '../../common/DeviceSpaceDiscoveryPanel.dart';
-import '../../common/OperitLogoMark.dart';
+import '../../common/AnimaBotLogoMark.dart';
 import '../../common/ModelDisplayName.dart';
 import '../../common/RuntimeBootstrapScreen.dart';
 import '../../common/ChatBackupDirectoryPanel.dart';
 import '../../common/ChatBackupRestorePanel.dart';
 import '../../common/components/CommonNetworkErrorView.dart';
 import '../../main/navigation/StartupRouteStrategy.dart';
-import '../../theme/OperitFormStyles.dart';
+import '../../theme/AnimaBotFormStyles.dart';
 import 'OnboardingAgreement.dart';
 
 enum _AiSetupPage {
@@ -220,9 +220,9 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
   bool _savingStorage = false;
   bool _savingModel = false;
   bool _loadingModels = false;
-  bool _operit1Busy = false;
-  bool _operit1Ready = false;
-  final _operit1Key = GlobalKey<Operit1SnapshotImportFlowState>();
+  bool _legacyV1Busy = false;
+  bool _legacyV1Ready = false;
+  final _legacyV1Key = GlobalKey<LegacyV1SnapshotImportFlowState>();
   bool _requestingPermission = false;
   bool _preparingLocalSetup = false;
   bool _deviceSpaceDiscoveryBusy = false;
@@ -288,7 +288,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
         _AiSetupPage.backup,
         _AiSetupPage.model,
       ],
-      _AiSetupStartMode.operit1Import => <_AiSetupPage>[
+      _AiSetupStartMode.legacyV1Import => <_AiSetupPage>[
         ...commonPages,
         _AiSetupPage.permission,
         _AiSetupPage.backup,
@@ -606,7 +606,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
   }
 
   Future<void> _goToPreviousPage() async {
-    if (_chatRestoreBusy || _operit1Busy) return;
+    if (_chatRestoreBusy || _legacyV1Busy) return;
     if (_currentPage == 0) {
       return;
     }
@@ -665,7 +665,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
       return;
     }
     if (_isImportPage) {
-      await _operit1Key.currentState?.importSnapshot();
+      await _legacyV1Key.currentState?.importSnapshot();
       return;
     }
     if (_isDeviceSpacePage) {
@@ -1053,7 +1053,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
             _configuredProviderId!.isNotEmpty &&
             _selectedModelId != null &&
             _selectedModelId!.isNotEmpty);
-    final importReady = !_isImportPage || _operit1Ready;
+    final importReady = !_isImportPage || _legacyV1Ready;
     final deviceSpaceReady = !_isDeviceSpacePage || !_deviceSpaceDiscoveryBusy;
     final backup = ChatBackupService.instance;
     final backupReady = backup.directory != null && !backup.needsDirectory;
@@ -1061,7 +1061,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
         !_chatRestoreBusy &&
         !_savingModel &&
         !_loadingModels &&
-        !_operit1Busy &&
+        !_legacyV1Busy &&
         !_requestingPermission &&
         !_savingStorage &&
         !_preparingLocalSetup &&
@@ -1213,14 +1213,14 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
                                     errorText: _setupError,
                                   );
                                 case _AiSetupPage.import:
-                                  return Operit1SnapshotImportFlow(
-                                    key: _operit1Key,
+                                  return LegacyV1SnapshotImportFlow(
+                                    key: _legacyV1Key,
                                     clients: widget.clients,
                                     onStateChanged: (busy, ready) {
                                       if (mounted) {
                                         setState(() {
-                                          _operit1Busy = busy;
-                                          _operit1Ready = ready;
+                                          _legacyV1Busy = busy;
+                                          _legacyV1Ready = ready;
                                         });
                                       }
                                     },
@@ -1303,7 +1303,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
       return _savingModel ? l10n.onboardingSaving : l10n.onboardingContinue;
     }
     if (_isImportPage) {
-      return _operit1Busy ? l10n.onboardingImporting : l10n.onboardingContinue;
+      return _legacyV1Busy ? l10n.onboardingImporting : l10n.onboardingContinue;
     }
     if (_isDeviceSpacePage) {
       return _deviceSpaceDiscoveryBusy
@@ -1413,7 +1413,7 @@ class _AiSetupProgressPill extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelSmall?.copyWith(
                     color: textColor,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                     letterSpacing: 0,
                     height: 1,
                   ),
@@ -1435,7 +1435,7 @@ class _AiSetupProgressPill extends StatelessWidget {
             maxLines: 1,
             style: textTheme.labelSmall?.copyWith(
               color: textColor,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
               letterSpacing: 0,
             ),
           ),
@@ -1582,7 +1582,7 @@ class _AiSetupSharedChrome extends StatelessWidget {
               child: IgnorePointer(
                 child: Opacity(
                   opacity: logoTextOpacity.clamp(0.0, 1.0).toDouble(),
-                  child: OperitLogoMark(size: logoSize),
+                  child: AnimaBotLogoMark(size: logoSize),
                 ),
               ),
             ),
@@ -1629,7 +1629,7 @@ class _AiSetupSharedChrome extends StatelessWidget {
                           l10n.onboardingPreparingRuntime,
                           style: textTheme.labelMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                             letterSpacing: 0,
                           ),
                         ),
@@ -1820,7 +1820,7 @@ class _AiSetupIntroPage extends StatelessWidget {
                                       style: textTheme.titleSmall?.copyWith(
                                         color: bodyColor,
                                         height: 1.2,
-                                        fontWeight: OperitFontWeight.bold,
+                                        fontWeight: AnimaBotFontWeight.bold,
                                         letterSpacing: 0,
                                       ),
                                     ),
@@ -1883,7 +1883,7 @@ class _SetupSectionHeader extends StatelessWidget {
                   eyebrow,
                   style: textTheme.labelLarge?.copyWith(
                     color: colorScheme.primary,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                     letterSpacing: 0,
                   ),
                 ),
@@ -1895,7 +1895,7 @@ class _SetupSectionHeader extends StatelessWidget {
             title,
             style: textTheme.headlineSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
               height: 1.08,
               letterSpacing: 0,
             ),
@@ -1955,10 +1955,10 @@ class _AiSetupModePage extends StatelessWidget {
               const SizedBox(height: 10),
               _SetupModeTile(
                 icon: Icons.move_to_inbox_rounded,
-                title: l10n.settingsDataImportOperit1Snapshot,
+                title: l10n.settingsDataImportLegacyV1Snapshot,
                 subtitle: l10n.onboardingImportLegacyHelp,
-                selected: selectedMode == _AiSetupStartMode.operit1Import,
-                onTap: () => onModeChanged(_AiSetupStartMode.operit1Import),
+                selected: selectedMode == _AiSetupStartMode.legacyV1Import,
+                onTap: () => onModeChanged(_AiSetupStartMode.legacyV1Import),
               ),
               const SizedBox(height: 10),
               _SetupModeTile(
@@ -2049,11 +2049,11 @@ class OnboardingAgreementPage extends StatelessWidget {
     );
     final headingStyle = textTheme.titleMedium?.copyWith(
       color: colorScheme.onSurface,
-      fontWeight: OperitFontWeight.bold,
+      fontWeight: AnimaBotFontWeight.bold,
       letterSpacing: 0,
     );
     final boldBodyStyle = bodyStyle?.copyWith(
-      fontWeight: OperitFontWeight.bold,
+      fontWeight: AnimaBotFontWeight.bold,
     );
 
     final l10n = context.l10n;
@@ -2289,8 +2289,8 @@ class _StoragePathField extends StatelessWidget {
       keyboardType: TextInputType.text,
       textInputAction: TextInputAction.done,
       style: TextStyle(
-        fontFamily: operitCodeFontFamilyOf(context),
-        fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
+        fontFamily: animabotCodeFontFamilyOf(context),
+        fontFamilyFallback: animabotCodeFontFamilyFallbackOf(context),
         fontSize: 13,
         letterSpacing: 0,
       ),
@@ -2345,7 +2345,7 @@ class _SetupModeTile extends StatelessWidget {
                       title,
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         letterSpacing: 0,
                       ),
                     ),
@@ -2494,7 +2494,7 @@ class _AiSetupModelPage extends StatelessWidget {
                   description: l10n.onboardingCompleteModelHelp,
                 ),
                 const SizedBox(height: 22),
-                OperitFormStyles.dropdownButtonFormField<String>(
+                AnimaBotFormStyles.dropdownButtonFormField<String>(
                   context,
                   initialValue: selectedProviderTypeId,
                   isExpanded: true,
@@ -2698,7 +2698,7 @@ class _OnboardingAvailableModelPickerState
           const SizedBox(height: 12),
           KeyedSubtree(
             key: ValueKey<String>('onboarding-model-scope-$_includeHistory'),
-            child: OperitFormStyles.dropdownButtonFormField<String>(
+            child: AnimaBotFormStyles.dropdownButtonFormField<String>(
               context,
               initialValue: selectedIsVisible ? widget.selectedModelId : null,
               isExpanded: true,
@@ -2879,7 +2879,7 @@ String? _requiredField(String? value, AppLocalizations l10n) {
   return null;
 }
 
-enum _AiSetupStartMode { quickStart, operit1Import, deviceSpace, chatRestore }
+enum _AiSetupStartMode { quickStart, legacyV1Import, deviceSpace, chatRestore }
 
 class _OnboardingRequirement {
   const _OnboardingRequirement({
@@ -2925,7 +2925,7 @@ class _OnboardingRequirement {
 }
 
 class _OnboardingPermissionBridge {
-  static const MethodChannel _channel = MethodChannel('operit/runtime');
+  static const MethodChannel _channel = MethodChannel('animabot/runtime');
 
   static Future<List<_OnboardingRequirement>> requirements(
     GeneratedCoreProxyClients clients,

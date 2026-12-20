@@ -3,33 +3,33 @@ use std::sync::Arc;
 
 use crate::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use crate::tools::AIToolHandler::AIToolHandler;
-use operit_plugin_sdk::execution_result::decode_js_execution_result_value;
-pub use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::execution_result::decode_js_execution_result_value;
+pub use animabot_plugin_sdk::javascript::{
     JsExecutionEngine, JsExecutionProvider, JsPackageExecutor, JsPackageRuntime,
     JsPackageToolCallRequest, JsPackageToolCallResult, ToolPkgMainRegistrationCapture,
 };
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::javascript::{
     JsToolNameResolutionRequest, JsToolPkgIpcRequest, JsToolPkgResourceRequest,
 };
-use operit_util::LocaleUtils::LocaleUtils;
-use operit_util::OperitPaths;
-use operit_util::AppLogger::AppLogger;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_util::LocaleUtils::LocaleUtils;
+use animabot_util::AnimaBotPaths;
+use animabot_util::AppLogger::AppLogger;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
 use serde_json::Value;
 
-const TOOLPKG_IPC_DISPATCH_FUNCTION_NAME: &str = "__operit_toolpkg_runtime_dispatch__";
+const TOOLPKG_IPC_DISPATCH_FUNCTION_NAME: &str = "__animabot_toolpkg_runtime_dispatch__";
 const TOOLPKG_IPC_DISPATCH_FUNCTION_SOURCE: &str = r#"
 async function(params) {
-    var payload = params.__operit_toolpkg_ipc_payload;
-    var channel = params.__operit_toolpkg_ipc_channel;
-    if (channel === '$route') return await globalThis.__operitInvokeToolPkgRouteLocal(payload);
-    return await globalThis.__operitInvokeToolPkgIpcLocal(
-        channel, payload, params.__operit_toolpkg_ipc_caller_context_key
+    var payload = params.__animabot_toolpkg_ipc_payload;
+    var channel = params.__animabot_toolpkg_ipc_channel;
+    if (channel === '$route') return await globalThis.__animabotInvokeToolPkgRouteLocal(payload);
+    return await globalThis.__animabotInvokeToolPkgIpcLocal(
+        channel, payload, params.__animabot_toolpkg_ipc_caller_context_key
     );
 }
 "#;
 
-/// Adapts the Operit package manager to the SDK JavaScript package contract.
+/// Adapts the Anima-Bot package manager to the SDK JavaScript package contract.
 #[derive(Clone)]
 pub struct PackageManagerJsRuntime {
     package_manager: Arc<std::sync::Mutex<RuntimePackageManager>>,
@@ -68,7 +68,7 @@ impl JsPackageRuntime for PackageManagerJsRuntime {
         &self,
         package_name: &str,
         function_name: &str,
-    ) -> Result<operit_plugin_sdk::javascript::JsPackageToolSelection, String> {
+    ) -> Result<animabot_plugin_sdk::javascript::JsPackageToolSelection, String> {
         let manager = self
             .package_manager
             .lock()
@@ -78,7 +78,7 @@ impl JsPackageRuntime for PackageManagerJsRuntime {
             return Err(format!("Package is disabled: {package_name}"));
         }
         let definition = manager.selectPackageTool(package_name, function_name)?;
-        Ok(operit_plugin_sdk::javascript::JsPackageToolSelection {
+        Ok(animabot_plugin_sdk::javascript::JsPackageToolSelection {
             api_version: manager.packageApiVersion(package_name)
                 .ok_or_else(|| format!("Package not registered: {package_name}"))?.to_string(),
             definition,
@@ -135,7 +135,7 @@ pub fn materializeToolPkgResource(
         .filter(|value| !value.is_empty())
         .ok_or_else(|| "ToolPkg resource output file name is invalid".to_string())?;
     let filesystem = toolHandler.getContext().vfs()?;
-    let outputDir = OperitPaths::toolPkgResourceExportsDir(request.internal)?;
+    let outputDir = AnimaBotPaths::toolPkgResourceExportsDir(request.internal)?;
     let outputDirPath = outputDir
         .to_str()
         .ok_or_else(|| "ToolPkg resource export directory is not valid UTF-8".to_string())?;
@@ -167,16 +167,16 @@ pub fn materializeToolPkgResource(
         ));
     }
     let storageDirectory = if request.internal {
-        OperitPaths::RUNTIME_TOOLPKG_RESOURCE_EXPORTS_INTERNAL_DIR_PATH
+        AnimaBotPaths::RUNTIME_TOOLPKG_RESOURCE_EXPORTS_INTERNAL_DIR_PATH
     } else {
-        OperitPaths::RUNTIME_TOOLPKG_RESOURCE_EXPORTS_DIR_PATH
+        AnimaBotPaths::RUNTIME_TOOLPKG_RESOURCE_EXPORTS_DIR_PATH
     };
     let relativeDirectory = storageDirectory
-        .strip_prefix(operit_util::RuntimeStorageLayout::RUNTIME_ROOT_PATH_PREFIX)
+        .strip_prefix(animabot_util::RuntimeStorageLayout::RUNTIME_ROOT_PATH_PREFIX)
         .expect("ToolPkg exports must belong to runtime storage");
     let exportRoot =
-        operit_vfs::VfsPath::joinVfsPath("/operitapp/data", relativeDirectory)?;
-    operit_vfs::VfsPath::joinVfsPath(&exportRoot, safeName)
+        animabot_vfs::VfsPath::joinVfsPath("/animabot/data", relativeDirectory)?;
+    animabot_vfs::VfsPath::joinVfsPath(&exportRoot, safeName)
 }
 
 /// Resolves one JavaScript tool name through concrete package state.
@@ -246,7 +246,7 @@ pub async fn invokeToolPkgIpc(
 ) -> Result<Value, String> {
     let scheduler = toolHandler.getContext().hostRuntimeTaskSchedulerHost
         .ok_or("HostRuntimeTaskSchedulerHost is required for ToolPkg IPC timing")?;
-    let enabled = std::env::var_os("OPERIT_PROFILE_COMPOSE_STAGES").is_some();
+    let enabled = std::env::var_os("ANIMABOT_PROFILE_COMPOSE_STAGES").is_some();
     let started = if enabled {
         scheduler.monotonicTimeMillis().map_err(|error| error.to_string())?
     } else {
@@ -271,7 +271,7 @@ pub async fn invokeToolPkgIpc(
             eprintln!(
                 "event=compose_ipc_timing kind=target traceId={} operation={} wallMillis={} elapsedMs={} {}",
                 timing.trace_id, channel,
-                operit_host_api::TimeUtils::currentTimeMillis(),
+                animabot_host_api::TimeUtils::currentTimeMillis(),
                 timing.previous.saturating_sub(timing.started), phases,
             );
         }
@@ -403,10 +403,10 @@ async fn invokeToolPkgIpcMeasured(
     timing.mark("engineValidateMs")?;
     let mut params = BTreeMap::new();
     if timing.enabled {
-        params.insert("__operit_ipc_trace_id".to_string(), Value::String(timing.trace_id.clone()));
+        params.insert("__animabot_ipc_trace_id".to_string(), Value::String(timing.trace_id.clone()));
     }
     params.insert(
-        "__operit_ui_package_name".to_string(),
+        "__animabot_ui_package_name".to_string(),
         Value::String(packageTarget.clone()),
     );
     params.insert(
@@ -418,44 +418,44 @@ async fn invokeToolPkgIpcMeasured(
         Value::String(packageTarget),
     );
     params.insert(
-        "__operit_execution_context_key".to_string(),
+        "__animabot_execution_context_key".to_string(),
         Value::String(targetContextKey),
     );
     params.insert(
-        "__operit_toolpkg_runtime_kind".to_string(),
+        "__animabot_toolpkg_runtime_kind".to_string(),
         Value::String(targetRuntime),
     );
     params.insert(
-        "__operit_script_screen".to_string(),
+        "__animabot_script_screen".to_string(),
         Value::String(scriptPath),
     );
     params.insert(
-        "__operit_inline_function_name".to_string(),
+        "__animabot_inline_function_name".to_string(),
         Value::String(TOOLPKG_IPC_DISPATCH_FUNCTION_NAME.to_string()),
     );
     params.insert(
-        "__operit_inline_function_source".to_string(),
+        "__animabot_inline_function_source".to_string(),
         Value::String(TOOLPKG_IPC_DISPATCH_FUNCTION_SOURCE.trim().to_string()),
     );
     params.insert(
-        "__operit_toolpkg_ipc_channel".to_string(),
+        "__animabot_toolpkg_ipc_channel".to_string(),
         Value::String(channel),
     );
     params.insert(
-        "__operit_toolpkg_ipc_caller_context_key".to_string(),
+        "__animabot_toolpkg_ipc_caller_context_key".to_string(),
         Value::String(request.caller_context_key.trim().to_string()),
     );
     let functionName = match publicMethod {
         Some(method) => {
-            params.remove("__operit_inline_function_name");
-            params.remove("__operit_inline_function_source");
+            params.remove("__animabot_inline_function_name");
+            params.remove("__animabot_inline_function_source");
             if let Some(source) = method.functionSource {
                 params.insert(
-                    "__operit_inline_function_name".to_string(),
+                    "__animabot_inline_function_name".to_string(),
                     Value::String(method.function.clone()),
                 );
                 params.insert(
-                    "__operit_inline_function_source".to_string(),
+                    "__animabot_inline_function_source".to_string(),
                     Value::String(source),
                 );
             }
@@ -472,7 +472,7 @@ async fn invokeToolPkgIpcMeasured(
             method.function
         }
         None => {
-            params.insert("__operit_toolpkg_ipc_payload".to_string(), request.payload);
+            params.insert("__animabot_toolpkg_ipc_payload".to_string(), request.payload);
             TOOLPKG_IPC_DISPATCH_FUNCTION_NAME.to_string()
         }
     };
@@ -496,12 +496,12 @@ async fn invokeToolPkgIpcMeasured(
 /// Checks public dependency access against the authenticated caller and installed contracts.
 #[allow(non_snake_case)]
 fn validateDependencyCall(
-    caller: &operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime,
-    provider: &operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime,
+    caller: &animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime,
+    provider: &animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime,
     callerEnabled: bool,
     providerEnabled: bool,
     method: &str,
-) -> Result<operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook, String> {
+) -> Result<animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook, String> {
     if !callerEnabled || !providerEnabled {
         return Err("Dependency caller and provider must both be enabled".to_string());
     }
@@ -521,7 +521,7 @@ fn validateDependencyCall(
         (&requirement.maxVersion, false),
     ] {
         if let Some(bound) = bound {
-            let comparison = operit_util::GithubReleaseUtil::GithubReleaseUtil::compareVersions(
+            let comparison = animabot_util::GithubReleaseUtil::GithubReleaseUtil::compareVersions(
                 &provider.version,
                 bound,
             )?;
@@ -584,7 +584,7 @@ fn requiredText(value: &str, fieldName: &str) -> Result<String, String> {
 #[cfg(test)]
 mod dependency_api_tests {
     use super::validateDependencyCall;
-    use operit_plugin_sdk::toolpkg::ToolPkgParser::{
+    use animabot_plugin_sdk::toolpkg::ToolPkgParser::{
         ToolPkgContainerRuntime, ToolPkgManifestRequirement, ToolPkgRegisteredFunctionHook,
     };
 

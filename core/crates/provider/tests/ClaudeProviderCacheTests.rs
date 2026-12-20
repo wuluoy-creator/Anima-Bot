@@ -8,9 +8,9 @@ use crate::chat::llmprovider::AIServiceFactory::{
 use crate::chat::llmprovider::ProviderMediaTestSupport::{
     send_request, tool_image_request, TestImage,
 };
-use operit_model::ModelConfigData::{ApiProviderType, ModelRequestSpec, ResolvedModelConfig};
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::ToolPrompt;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelRequestSpec, ResolvedModelConfig};
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::ToolPrompt;
 use serde_json::{json, Value};
 
 fn provider(one_hour: bool) -> ClaudeProvider {
@@ -25,7 +25,7 @@ fn provider(one_hour: bool) -> ClaudeProvider {
     .with_anthropic_prompt_cache_policy(AnthropicPromptCachePolicy::from_legacy(one_hour))
 }
 
-use operit_model::ModelConfigData::AnthropicPromptCachePolicy;
+use animabot_model::ModelConfigData::AnthropicPromptCachePolicy;
 
 #[test]
 fn disabled_cache_preserves_caller_breakpoints_only() {

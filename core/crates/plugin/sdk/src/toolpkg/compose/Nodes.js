@@ -1,5 +1,5 @@
 /// Exposes logical node handles and dynamic construction through the program protocol.
-var OperitComposeNodes = function () {
+var AnimaBotComposeNodes = function () {
   var references = new WeakMap();
   var modifierOperations = new WeakMap();
   /// Reads a private logical address without evaluating public node getters.
@@ -73,7 +73,7 @@ var OperitComposeNodes = function () {
   function build(runtime, type, props, children) {
     var program = { id: '@dynamic:' + type + ':' + (children !== undefined), root: 0,
       nodes: [{ type: String(type), props: [1, 0], children: [1, 1], explicitChildren: children !== undefined }] };
-    return runtime.composition.instance(OperitComposeReactive.scope(runtime.ctx, program.id), program, [props, children]);
+    return runtime.composition.instance(AnimaBotComposeReactive.scope(runtime.ctx, program.id), program, [props, children]);
   }
   /// Provides arbitrary UI type access without storing a second node registry.
   function registry(runtime) {

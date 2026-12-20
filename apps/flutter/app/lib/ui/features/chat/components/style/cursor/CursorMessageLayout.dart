@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import '../../../../../theme/OperitTheme.dart';
+import '../../../../../theme/AnimaBotTheme.dart';
 
 /// Keeps command-style messages and metadata on the original content column.
 class CursorMessageLayout extends StatelessWidget {
@@ -20,7 +20,7 @@ class CursorMessageLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     // 两侧留白来自主题设置（默认 16dp）。调到 0 即正文贴边显示，
     // 气泡与输入框自身的内留白不受影响。
-    final horizontalPadding = OperitTheme.of(
+    final horizontalPadding = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot.chatContentHorizontalPadding;
     return Padding(

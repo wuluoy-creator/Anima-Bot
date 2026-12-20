@@ -2,8 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{
     HostCapability, HostIsolation, HostOnboardingRequirement, HostPlatform, HostPrivilege,
     WorkspaceRootDescriptor,
 };

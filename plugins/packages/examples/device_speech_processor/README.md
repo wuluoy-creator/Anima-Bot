@@ -2,7 +2,7 @@
 
 这个 ToolPkg 安装在手机或桌面等能执行 JS 的宿主上，为选定设备提供 STT 识别和 TTS 合成。它与厂商配置编辑器分开安装；配置包无需持续运行。硬件具备本地语音能力时可以直接使用本地实现。
 
-传输复用 `Tools.device(nodeId).transport` 的 Watch / Push 双向通道。`operit.device.speech` 是本插件和兼容设备使用的应用协议，Core 的传输层不解释语音数据，也不注册专用音频服务。设备聊天发送、同步和屏幕点击由设备原生代码处理。
+传输复用 `Tools.device(nodeId).transport` 的 Watch / Push 双向通道。`animabot.device.speech` 是本插件和兼容设备使用的应用协议，Core 的传输层不解释语音数据，也不注册专用音频服务。设备聊天发送、同步和屏幕点击由设备原生代码处理。
 
 - `device_speech_processor:start({node_id})`：在当前宿主连接指定设备。
 - `device_speech_processor:stop()`：关闭双向通道。

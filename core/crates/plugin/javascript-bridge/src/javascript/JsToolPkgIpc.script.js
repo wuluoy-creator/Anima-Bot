@@ -5,7 +5,7 @@
     function text(value) { return value == null ? '' : String(value).trim(); }
 
     function activeCall() {
-        var call = root.__operitGetCallState(root.__operitCurrentCallId);
+        var call = root.__animabotGetCallState(root.__animabotCurrentCallId);
         if (!call || call.completed || !call.toolPkgContext) {
             throw new Error('ToolPkg.ipc requires an active execution context');
         }
@@ -74,7 +74,7 @@
                 return Promise.resolve(dispatch(channel, payload));
             }
             if (!context.packageTarget) throw new Error('ToolPkg.ipc requires a bound package target');
-            return root.__operitInvokeHostAsync(root.__operitNativeInvokeToolPkgIpc, [
+            return root.__animabotInvokeHostAsync(root.__animabotNativeInvokeToolPkgIpc, [
                 context.packageTarget, context.contextKey, targetContextKey, targetRuntime,
                 channel, payload === undefined ? null : payload
             ], resultValue);
@@ -83,6 +83,6 @@
         }
     }
 
-    root.__operitToolPkgIpc = { on: on, off: off, call: call };
-    root.__operitInvokeToolPkgIpcLocal = dispatch;
+    root.__animabotToolPkgIpc = { on: on, off: off, call: call };
+    root.__animabotInvokeToolPkgIpcLocal = dispatch;
 })(globalThis);

@@ -1,9 +1,9 @@
 //! Parser-only microbenchmark, without transport or Flutter painting.
 //! Production FFI + Dart node benchmark: python3 tools/benchmarks/markdown_pipeline.py
-//! Run: cargo run --release -p operit-util --example markdown_parse_bench
+//! Run: cargo run --release -p animabot-util --example markdown_parse_bench
 //! Chunk sizes are Unicode scalar values; input sizes and throughput use bytes.
-use operit_util::streamnative::MarkdownInlineStream::MarkdownInlineStream;
-use operit_util::MarkdownRenderStream::MarkdownRenderEventStream;
+use animabot_util::streamnative::MarkdownInlineStream::MarkdownInlineStream;
+use animabot_util::MarkdownRenderStream::MarkdownRenderEventStream;
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 

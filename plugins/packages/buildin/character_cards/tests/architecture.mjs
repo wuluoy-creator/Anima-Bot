@@ -12,7 +12,7 @@ const coreScopes = [
   "plugins/types/v201/chat.d.ts", "plugins/types/v201/index.d.ts", "plugins/types/v201/toolpkg.d.ts",
 ];
 const coreBusinessScopes = [
-  "core/crates/foundation/model/src", "core/crates/foundation/util/src/OperitPaths.rs",
+  "core/crates/foundation/model/src", "core/crates/foundation/util/src/AnimaBotPaths.rs",
   "core/crates/persistence/store/src", "core/crates/provider/services/src/chat",
   "core/crates/runtime/application/src/core", "core/crates/runtime/application/src/data/preferences",
   "core/crates/runtime/application/src/services", "apps/cli/src",

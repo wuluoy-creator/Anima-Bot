@@ -1,11 +1,11 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../common/components/OperitDialog.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../common/components/AnimaBotDialog.dart';
 import '../components/SettingsSatinControls.dart';
 
 /// Offers application language choices using their recognizable native names.
@@ -35,7 +35,7 @@ class _AppLanguageControlState extends State<AppLanguageControl> {
     final current = UserPreferencesManager.appLanguage.value;
     final selected = await showDialog<AppLanguage>(
       context: context,
-      builder: (dialogContext) => OperitDialogScaffold(
+      builder: (dialogContext) => AnimaBotDialogScaffold(
         title: l10n.settingsAppLanguageTitle,
         icon: _SatinBadgeIcon(icon: Icons.translate_rounded),
         maxWidth: 360,
@@ -118,7 +118,7 @@ class _AppLanguageControlState extends State<AppLanguageControl> {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontSize: 12.6,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         color: scheme.onSurface,
                       ),
                     ),
@@ -274,8 +274,8 @@ class _LanguageChoiceTileState extends State<_LanguageChoiceTile> {
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontSize: 12.5,
                             fontWeight: widget.selected
-                                ? OperitFontWeight.bold
-                                : OperitFontWeight.medium,
+                                ? AnimaBotFontWeight.bold
+                                : AnimaBotFontWeight.medium,
                             color: widget.selected
                                 ? satin.primaryLabelColor
                                 : scheme.onSurface,
@@ -288,7 +288,7 @@ class _LanguageChoiceTileState extends State<_LanguageChoiceTile> {
                     codeTag,
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 10,
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                       letterSpacing: 0.4,
                       color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
                     ),
@@ -352,7 +352,7 @@ class _LanguageScriptGlyph extends StatelessWidget {
           script,
           style: theme.textTheme.labelSmall?.copyWith(
             fontSize: language == AppLanguage.system ? 9.5 : 10.5,
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
             letterSpacing: -0.2,
             color: active ? satin.primaryLabelColor : scheme.onSurfaceVariant,
           ),

@@ -5,11 +5,11 @@ use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
 
-use operit_store::PreferencesDataStore::{
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, PreferencesDataStore, PreferencesDataStoreError,
 };
 
-use operit_tools::ToolExecutionManager::{AITool, ToolEffect};
+use animabot_tools::ToolExecutionManager::{AITool, ToolEffect};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AiPermissionMode {
@@ -83,8 +83,8 @@ pub struct ToolPermissionSystem {
 
 impl ToolPermissionSystem {
     /// Shares policy and session approvals only within the explicitly supplied storage owner.
-    pub fn withStorage(storage: Arc<dyn operit_host_api::RuntimeStorageHost>) -> Self {
-        type Systems = Vec<(std::sync::Weak<dyn operit_host_api::RuntimeStorageHost>, ToolPermissionSystem)>;
+    pub fn withStorage(storage: Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Self {
+        type Systems = Vec<(std::sync::Weak<dyn animabot_host_api::RuntimeStorageHost>, ToolPermissionSystem)>;
         static SYSTEMS: std::sync::OnceLock<Mutex<Systems>> = std::sync::OnceLock::new();
         let owner = Arc::downgrade(&storage);
         let mut systems = SYSTEMS.get_or_init(Default::default).lock().expect("Permission systems poisoned");
@@ -93,7 +93,7 @@ impl ToolPermissionSystem {
         }
         let system = Self {
             dataStore: PreferencesDataStore::newWithStorage(
-                storage, operit_util::RuntimeStorageLayout::TOOL_PERMISSIONS_PREFERENCES_PATH,
+                storage, animabot_util::RuntimeStorageLayout::TOOL_PERMISSIONS_PREFERENCES_PATH,
             ),
             operationDescriptionRegistry: Arc::new(Mutex::new(BTreeMap::new())),
             asyncPermissionRequester: Arc::new(Mutex::new(None)),
@@ -105,7 +105,7 @@ impl ToolPermissionSystem {
 
     /// Returns the preferences key used for the global tool permission setting.
     #[allow(non_snake_case)]
-    fn AI_PERMISSION_MODE() -> operit_store::PreferencesDataStore::PreferencesKey {
+    fn AI_PERMISSION_MODE() -> animabot_store::PreferencesDataStore::PreferencesKey {
         stringPreferencesKey("ai_permission_mode")
     }
 
@@ -261,12 +261,12 @@ mod owner_tests {
     /// Reuses the owning runtime's callbacks and session grants without sharing another identity's state.
     #[test]
     fn permission_handles_share_only_with_their_storage_owner() {
-        let root = std::env::temp_dir().join(format!("operit-permission-owners-{}", uuid::Uuid::new_v4()));
-        let first: Arc<dyn operit_host_api::RuntimeStorageHost> = Arc::new(
-            operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("first"), root.join("first-workspaces")),
+        let root = std::env::temp_dir().join(format!("animabot-permission-owners-{}", uuid::Uuid::new_v4()));
+        let first: Arc<dyn animabot_host_api::RuntimeStorageHost> = Arc::new(
+            animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("first"), root.join("first-workspaces")),
         );
-        let second: Arc<dyn operit_host_api::RuntimeStorageHost> = Arc::new(
-            operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("second"), root.join("second-workspaces")),
+        let second: Arc<dyn animabot_host_api::RuntimeStorageHost> = Arc::new(
+            animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("second"), root.join("second-workspaces")),
         );
         let firstSystem = ToolPermissionSystem::withStorage(first.clone());
         let firstAgain = ToolPermissionSystem::withStorage(first);
@@ -281,7 +281,7 @@ mod owner_tests {
 #[cfg(test)]
 mod permission_mode_tests {
     use super::AiPermissionMode;
-    use operit_tools::ToolExecutionManager::ToolEffect;
+    use animabot_tools::ToolExecutionManager::ToolEffect;
 
     #[test]
     fn disabled_mode_has_a_stable_value_and_rejects_every_effect() {

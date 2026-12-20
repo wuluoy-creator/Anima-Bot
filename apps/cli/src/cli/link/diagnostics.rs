@@ -1,14 +1,14 @@
 //! Remote calls and stream diagnostics owned by the CLI frontend.
 use super::LinkCommandContext;
 use crate::cli::network_control_ui::network_device_id;
-use operit_command_core::CoreCommandOutput;
-use operit_link::{
+use animabot_command_core::CoreCommandOutput;
+use animabot_link::{
     CoreEvent, CoreEventKind, CoreEventStream, CoreLinkSharedClient, CoreStreamDescriptor,
     CoreValue, CoreWatchRequest, CORE_STREAM_TARGET,
 };
-use operit_model::ChatMessage::ChatMessage;
-use operit_store::CoreNodeBindingStore::CoreNodeBindingStore;
-use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_store::CoreNodeBindingStore::CoreNodeBindingStore;
+use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
 use std::{
     collections::BTreeMap,
     time::{Duration, SystemTime, UNIX_EPOCH},
@@ -22,7 +22,7 @@ pub(super) async fn execute_link_edge_call_command(
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     const USAGE: &str =
-        "usage: operit2 cli link edge-call <device> <edge-target> <method> [json-args]";
+        "usage: animabot cli link edge-call <device> <edge-target> <method> [json-args]";
     if !(3..=4).contains(&args.len())
         || !args[1].starts_with("edge.")
         || args[1] == "edge.plugins"
@@ -51,19 +51,19 @@ pub(super) async fn execute_link_edge_call_command(
     })
     .await
     .map_err(|_| format!("Device did not become reachable: {deviceId}"))??;
-    let client = operit_node_runtime::NodeClient::NodeClient::new(router, deviceId);
+    let client = animabot_node_runtime::NodeClient::NodeClient::new(router, deviceId);
     let value: serde_json::Value =
         serde_json::from_str(args.get(3).map(String::as_str).unwrap_or("{}"))
             .map_err(|error| error.to_string())?;
-    let request = operit_link::CoreCallRequest::new(
-        operit_link::nextCoreRouteRequestId("edgeCall"),
+    let request = animabot_link::CoreCallRequest::new(
+        animabot_link::nextCoreRouteRequestId("edgeCall"),
         &args[1],
         &args[2],
-        operit_link::toCoreValue(value).map_err(|error| error.to_string())?,
+        animabot_link::toCoreValue(value).map_err(|error| error.to_string())?,
     );
-    let response = operit_link::CoreLinkSharedClient::call(&client, request).await;
+    let response = animabot_link::CoreLinkSharedClient::call(&client, request).await;
     let json: serde_json::Value =
-        operit_link::fromCoreValue(response.result.map_err(|error| error.to_string())?)
+        animabot_link::fromCoreValue(response.result.map_err(|error| error.to_string())?)
             .map_err(|error| error.to_string())?;
     if output.isJsonMode() {
         output.setJsonStdout(json);
@@ -85,7 +85,7 @@ pub(super) async fn execute_link_stream_probe_command(
     let json_mode = output.isJsonMode();
     let name = args
         .get(0)
-        .ok_or_else(|| "usage: operit2 cli link stream-probe <node-id>".to_string())?;
+        .ok_or_else(|| "usage: animabot cli link stream-probe <node-id>".to_string())?;
     let peerNodeId = name.clone();
     let service = &coreApplication.service;
     let space = service.joinPairedDeviceSpace(name.clone()).await?;
@@ -113,7 +113,7 @@ pub(super) async fn execute_link_stream_probe_command(
     }
 
     let target =
-        operit_proxy_local::LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain")
+        animabot_proxy_local::LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain")
             .ok_or_else(|| "generated object id missing: chatRuntimeHolderMain".to_string())?;
     let flowArgs = CoreValue::Map(BTreeMap::from([
         ("chatId".to_string(), CoreValue::String(chatId.clone())),
@@ -134,7 +134,7 @@ pub(super) async fn execute_link_stream_probe_command(
         .map_err(|error| error.to_string())?;
     let flowEvent = recv_link_probe_event(&mut flowStream, "route probe flow").await?;
     let messages: Vec<ChatMessage> =
-        operit_link::fromCoreValue(flowEvent.value.clone()).map_err(|error| error.to_string())?;
+        animabot_link::fromCoreValue(flowEvent.value.clone()).map_err(|error| error.to_string())?;
     let contentStreamCount = messages
         .iter()
         .filter(|message| message.contentStream.is_some())
@@ -180,7 +180,7 @@ pub(super) async fn execute_link_stream_probe_command(
         let event =
             recv_link_probe_event(&mut embeddedStream, "route probe embedded stream").await?;
         let markdown: MarkdownStreamEvent =
-            operit_link::fromCoreValue(event.value.clone()).map_err(|error| error.to_string())?;
+            animabot_link::fromCoreValue(event.value.clone()).map_err(|error| error.to_string())?;
         if !json_mode {
             output.push_stdout_line(format!(
                 "Probe stream event {:?}: {} {}",
@@ -258,7 +258,7 @@ fn find_core_stream_descriptor(value: &CoreValue) -> Option<CoreStreamDescriptor
         CoreValue::List(values) => values.iter().find_map(find_core_stream_descriptor),
         CoreValue::Map(values) => {
             if let Some(CoreValue::Map(descriptor)) = values.get("$coreStream") {
-                return operit_link::fromCoreValue(CoreValue::Map(descriptor.clone())).ok();
+                return animabot_link::fromCoreValue(CoreValue::Map(descriptor.clone())).ok();
             }
             values.values().find_map(find_core_stream_descriptor)
         }

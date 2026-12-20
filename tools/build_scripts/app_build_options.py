@@ -15,12 +15,12 @@ def add_app_build_options(parser: argparse.ArgumentParser) -> None:
 def apply_app_build_options(args: argparse.Namespace) -> None:
     """Pass explicit opt-outs through Flutter and Cargo to the native Host build."""
     if args.without_llama:
-        os.environ["OPERIT_ENABLE_LLAMA"] = "0"
+        os.environ["ANIMABOT_ENABLE_LLAMA"] = "0"
     if args.without_mnn:
-        os.environ["OPERIT_ENABLE_MNN"] = "0"
+        os.environ["ANIMABOT_ENABLE_MNN"] = "0"
     # Windows' outer build must observe option changes before Cargo can do so.
     marker = Path(__file__).resolve().parents[2] / "apps/flutter/app/build/native-inference-options.txt"
-    value = "\n".join(f"{name}={os.environ.get(name, '1')}" for name in ("OPERIT_ENABLE_LLAMA", "OPERIT_ENABLE_MNN")) + "\n"
+    value = "\n".join(f"{name}={os.environ.get(name, '1')}" for name in ("ANIMABOT_ENABLE_LLAMA", "ANIMABOT_ENABLE_MNN")) + "\n"
     marker.parent.mkdir(parents=True, exist_ok=True)
     if not marker.exists() or marker.read_text(encoding="utf-8") != value:
         marker.write_text(value, encoding="utf-8")
@@ -28,4 +28,4 @@ def apply_app_build_options(args: argparse.Namespace) -> None:
 
 def flutter_build_options(args: argparse.Namespace) -> list[str]:
     """Select the display projection constant for this Flutter compilation."""
-    return [f"--dart-define=OPERIT_CHAT_MESSAGE_PROJECTION={str(args.enable_chat_message_projection).lower()}"]
+    return [f"--dart-define=ANIMABOT_CHAT_MESSAGE_PROJECTION={str(args.enable_chat_message_projection).lower()}"]

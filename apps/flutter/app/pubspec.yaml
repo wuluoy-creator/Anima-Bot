@@ -1,4 +1,4 @@
-name: operit2
+name: animabot
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -25,12 +25,12 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  operit_ui:
-    path: ../packages/operit_ui
-  operit_folder_access:
-    path: ../thirdparty/operit_folder_access
-  operit_system_fonts:
-    path: ../thirdparty/operit_system_fonts
+  animabot_ui:
+    path: ../packages/animabot_ui
+  animabot_folder_access:
+    path: ../thirdparty/animabot_folder_access
+  animabot_system_fonts:
+    path: ../thirdparty/animabot_system_fonts
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -87,8 +87,8 @@ dependencies:
     path: ../thirdparty/floating_windows
   desktop_widgets:
     path: ../thirdparty/desktop_widgets
-  operit_keep_alive:
-    path: ../thirdparty/operit_keep_alive
+  animabot_keep_alive:
+    path: ../thirdparty/animabot_keep_alive
   geolocator: ^14.1.1
   mobile_scanner: ^7.4.2
   qr_flutter: ^4.1.0
@@ -150,13 +150,12 @@ flutter:
     - assets/webview/darkreader-LICENSE.txt
   assets:
     - android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-    - assets/images/operit_avatar.png
+    - assets/images/animabot_avatar.png
     - assets/images/anima_bot_mark.png
-    - assets/images/contributors/
     - assets/model_logos/
     - assets/webview/
-    - assets/operit/plugins/buildin/
-    - assets/operit/plugins/external/
+    - assets/animabot/plugins/buildin/
+    - assets/animabot/plugins/external/
   fonts:
     - family: HarmonyOS Sans SC
       fonts:
@@ -170,9 +169,9 @@ flutter:
           weight: 500
         - asset: assets/fonts/HarmonyOS_Sans_SC_Bold.ttf
           weight: 700
-    - family: OperitTerminalMono
+    - family: AnimaBotTerminalMono
       fonts:
         - asset: assets/fonts/CascadiaMono.ttf
-    - family: OperitCodeMono
+    - family: AnimaBotCodeMono
       fonts:
-        - asset: assets/fonts/OperitCodeMono-Regular.otf
+        - asset: assets/fonts/AnimaBotCodeMono-Regular.otf

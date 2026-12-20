@@ -25,7 +25,7 @@ final class WebViewLocalResources {
 
   WebViewLocalResources(BinaryMessenger messenger, ProxyApiRegistrar registrar) {
     this.registrar = registrar;
-    channel = new MethodChannel(messenger, "operit/webview_resources");
+    channel = new MethodChannel(messenger, "animabot/webview_resources");
     channel.setMethodCallHandler((call, result) -> {
       if (!call.method.equals("configure")) { result.notImplemented(); return; }
       Number id = call.argument("identifier");
@@ -40,7 +40,7 @@ final class WebViewLocalResources {
 
   WebResourceResponse intercept(WebView view, WebResourceRequest request) {
     String host = request.getUrl().getHost();
-    if (!"https".equals(request.getUrl().getScheme()) || host == null || !host.endsWith(".operit.invalid")) return null;
+    if (!"https".equals(request.getUrl().getScheme()) || host == null || !host.endsWith(".animabot.invalid")) return null;
     Long id = enabled.get(view);
     if (id == null) return failure(403, "Forbidden");
     if (Looper.myLooper() == Looper.getMainLooper()) return failure(500, "Invalid thread");

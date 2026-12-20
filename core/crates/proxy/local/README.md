@@ -1,29 +1,29 @@
-# operit-proxy-local
+# animabot-proxy-local
 
 Concrete core-app proxy runtime.
 
 ## Scope
 
-- Exposes `LocalCoreProxy`, an in-process `CoreLinkClient` backed by `OperitApplication`.
-- Includes generated Rust dispatch emitted by `operit-proxy-rust-codegen`.
+- Exposes `LocalCoreProxy`, an in-process `CoreLinkClient` backed by `AnimaBotApplication`.
+- Includes generated Rust dispatch emitted by `animabot-proxy-rust-codegen`.
 - Wires scanned core-app services into Link calls, watches, and push streams.
 - Orchestrates build-time scanning and language emitters in `build.rs`.
 
 ## Build Pipeline
 
-1. `operit-proxy-scan` scans the registered core-app roots.
-2. `operit-proxy-rust-codegen` writes Rust dispatch and schema artifacts.
-3. `operit-proxy-dart-codegen` writes Flutter Dart proxy artifacts.
+1. `animabot-proxy-scan` scans the registered core-app roots.
+2. `animabot-proxy-rust-codegen` writes Rust dispatch and schema artifacts.
+3. `animabot-proxy-dart-codegen` writes Flutter Dart proxy artifacts.
 
 ## Boundaries
 
-- Does not own the shared IR or type parser; those live in `operit-rslink-codegen`.
-- Does not own runtime value conversion; conversion lives in `operit-rslink-runtime`.
-- Does not own generic shared-client bridge wrappers; bridge wrappers live in `operit-proxy-bridge`.
+- Does not own the shared IR or type parser; those live in `animabot-rslink-codegen`.
+- Does not own runtime value conversion; conversion lives in `animabot-rslink-runtime`.
+- Does not own generic shared-client bridge wrappers; bridge wrappers live in `animabot-proxy-bridge`.
 
 ## Headless UI Resource Checks
 
-`cargo test --manifest-path core/Cargo.toml -p operit-proxy-local --test shared_concurrency_test ui_resource_tests -- --include-ignored --nocapture`
+`cargo test --manifest-path core/Cargo.toml -p animabot-proxy-local --test shared_concurrency_test ui_resource_tests -- --include-ignored --nocapture`
 
 The opt-in latency probe loads the embedded character-card package into fresh temporary
 storage and reports one cold read plus 20 warm samples. The contention regression gates

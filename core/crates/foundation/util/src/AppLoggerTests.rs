@@ -1,5 +1,5 @@
 use super::*;
-use operit_host_api::*;
+use animabot_host_api::*;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Barrier, Condvar};
 use std::time::{Duration, Instant};
@@ -135,7 +135,7 @@ impl FileAppendHandle for TestAppendHandle {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl FileSystemHost for TestFileSystemHost {
     /// Opens a descriptor once and shares the test storage with it.
     fn openAppendFile(&self, path: &str) -> HostResult<Box<dyn FileAppendHandle>> {
@@ -369,10 +369,10 @@ impl FileSystemHost for TestFileSystemHost {
 fn first_launch_creates_log_directory_before_file() {
     let host = Arc::new(TestFileSystemHost::default());
     let files: Arc<dyn FileSystemHost> = host.clone();
-    ensure_log_file(&files, "/runtime/logs/operit.log").unwrap();
+    ensure_log_file(&files, "/runtime/logs/animabot.log").unwrap();
     let storage = host.storage.lock().unwrap();
     assert!(storage.directories.contains("/runtime/logs"));
-    assert_eq!(storage.files.get("/runtime/logs/operit.log").unwrap(), "");
+    assert_eq!(storage.files.get("/runtime/logs/animabot.log").unwrap(), "");
 }
 
 /// Verifies existing log contents are preserved.
@@ -380,13 +380,13 @@ fn first_launch_creates_log_directory_before_file() {
 fn existing_log_contents_are_preserved() {
     let host = Arc::new(TestFileSystemHost::default());
     host.storage.lock().unwrap().files.insert(
-        "/runtime/logs/operit.log".into(),
+        "/runtime/logs/animabot.log".into(),
         "previous session logs".into(),
     );
     let files: Arc<dyn FileSystemHost> = host.clone();
-    ensure_log_file(&files, "/runtime/logs/operit.log").unwrap();
+    ensure_log_file(&files, "/runtime/logs/animabot.log").unwrap();
     assert_eq!(
-        host.storage.lock().unwrap().files["/runtime/logs/operit.log"],
+        host.storage.lock().unwrap().files["/runtime/logs/animabot.log"],
         "previous session logs"
     );
 }
@@ -399,12 +399,12 @@ fn directory_at_log_path_is_reported() {
         .lock()
         .unwrap()
         .directories
-        .insert("/runtime/logs/operit.log".into());
+        .insert("/runtime/logs/animabot.log".into());
     let files: Arc<dyn FileSystemHost> = host;
-    let error = ensure_log_file(&files, "/runtime/logs/operit.log").unwrap_err();
+    let error = ensure_log_file(&files, "/runtime/logs/animabot.log").unwrap_err();
     assert_eq!(
         error,
-        "Log file path is a directory: '/runtime/logs/operit.log'"
+        "Log file path is a directory: '/runtime/logs/animabot.log'"
     );
 }
 
@@ -417,7 +417,7 @@ fn host_failures_include_operation_path_and_cause() {
                 fail_inspect: true,
                 ..Default::default()
             },
-            "Cannot inspect log file '/runtime/logs/operit.log': Permission denied inspecting file",
+            "Cannot inspect log file '/runtime/logs/animabot.log': Permission denied inspecting file",
         ),
         (
             TestFileSystemHost {
@@ -428,16 +428,16 @@ fn host_failures_include_operation_path_and_cause() {
         ),
         (
             TestFileSystemHost {
-                fail_write: Some("/runtime/logs/operit.log".into()),
+                fail_write: Some("/runtime/logs/animabot.log".into()),
                 ..Default::default()
             },
-            "Cannot create log file '/runtime/logs/operit.log': Permission denied writing file",
+            "Cannot create log file '/runtime/logs/animabot.log': Permission denied writing file",
         ),
     ];
     for (host, expected) in cases {
         let files: Arc<dyn FileSystemHost> = Arc::new(host);
         assert_eq!(
-            ensure_log_file(&files, "/runtime/logs/operit.log").unwrap_err(),
+            ensure_log_file(&files, "/runtime/logs/animabot.log").unwrap_err(),
             expected
         );
     }
@@ -447,7 +447,7 @@ fn host_failures_include_operation_path_and_cause() {
 #[test]
 fn failed_configuration_keeps_memory_logs_and_can_recover() {
     let _global = global_log_guard();
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     const PACKAGE_LOG: &str = "/runtime/logs/toolpkg.log";
     let first = Arc::new(TestFileSystemHost::default());
     AppLogger::configure_log_files(first.clone(), LOG.into(), PACKAGE_LOG.into()).unwrap();
@@ -487,7 +487,7 @@ fn file_write_batches_preserve_records_and_flush_once_per_host() {
     let second = Arc::new(TestFileSystemHost::default());
     let first_host: Arc<dyn FileSystemHost> = first.clone();
     let second_host: Arc<dyn FileSystemHost> = second.clone();
-    let path = "/runtime/logs/operit.log";
+    let path = "/runtime/logs/animabot.log";
     ensure_log_file(&first_host, path).unwrap();
     ensure_log_file(&second_host, path).unwrap();
     {
@@ -550,7 +550,7 @@ fn file_write_batches_preserve_records_and_flush_once_per_host() {
 fn file_write_batches_flush_when_execution_unwinds() {
     let host = Arc::new(TestFileSystemHost::default());
     let files: Arc<dyn FileSystemHost> = host.clone();
-    let path = "/runtime/logs/operit.log";
+    let path = "/runtime/logs/animabot.log";
     ensure_log_file(&files, path).unwrap();
     let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let _batch = AppLogger::batch_file_writes();
@@ -575,7 +575,7 @@ fn future_file_write_batches_flush_before_pending() {
     use std::task::{Context, Poll, Waker};
     let host = Arc::new(TestFileSystemHost::default());
     let files: Arc<dyn FileSystemHost> = host.clone();
-    let path = "/runtime/logs/operit.log";
+    let path = "/runtime/logs/animabot.log";
     ensure_log_file(&files, path).unwrap();
     let mut polls = 0;
     let mut future = Box::pin(AppLogger::batch_future_file_writes(poll_fn(|_| {
@@ -624,7 +624,7 @@ fn oversize_log_body(records: usize, line_bytes: usize) -> String {
 fn oversize_log_file_evicts_oldest_records() {
     let host = Arc::new(TestFileSystemHost::default());
     let files: Arc<dyn FileSystemHost> = host.clone();
-    let path = "/runtime/logs/operit.log";
+    let path = "/runtime/logs/animabot.log";
     ensure_log_file(&files, path).unwrap();
     let body = oversize_log_body(640, 8 * 1024);
     files.writeFile(path, &body, true).unwrap();
@@ -660,7 +660,7 @@ fn oversize_log_file_evicts_oldest_records() {
 #[test]
 fn binding_trims_oversized_legacy_log_file() {
     let host = Arc::new(TestFileSystemHost::default());
-    let path = "/runtime/logs/operit.log";
+    let path = "/runtime/logs/animabot.log";
     {
         let mut storage = host.storage.lock().unwrap();
         storage.directories.insert("/runtime/logs".into());
@@ -731,7 +731,7 @@ fn memory_history_is_capped_and_keeps_newest_entries() {
 #[test]
 fn file_writes_run_while_the_state_lock_is_held() {
     let _global = global_log_guard();
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     const PACKAGE_LOG: &str = "/runtime/logs/toolpkg.log";
 
     let gate = Arc::new(WriteGate::new());
@@ -764,7 +764,7 @@ fn file_writes_run_while_the_state_lock_is_held() {
 /// Verifies concurrent appends never lose lines across rotation.
 #[test]
 fn concurrent_appends_never_lose_lines_across_rotation() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     const CAP: i64 = 2048;
     const THREADS: usize = 4;
     const LINES_PER_THREAD: usize = 30;
@@ -835,7 +835,7 @@ fn concurrent_appends_never_lose_lines_across_rotation() {
 /// Verifies rotation failure is propagated and writes no line.
 #[test]
 fn rotation_failure_is_propagated_and_writes_no_line() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     const CAP: i64 = 2048;
     let prefill = "x".repeat(CAP as usize + 64);
     let host = Arc::new(TestFileSystemHost {
@@ -870,7 +870,7 @@ fn rotation_failure_is_propagated_and_writes_no_line() {
 /// Verifies append failure is propagated as err.
 #[test]
 fn append_failure_is_propagated_as_err() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     const CAP: i64 = 8192;
     let host = Arc::new(TestFileSystemHost {
         fail_write: Some(LOG.into()),
@@ -897,14 +897,14 @@ fn append_failure_is_propagated_as_err() {
 fn report_log_io_error_is_infallible_and_does_not_panic() {
     // The report path runs while the state lock is held; it must not panic
     // (closed stderr) and must not re-enter the logger (deadlock).
-    report_log_io_error("stat", "/runtime/logs/operit.log", "simulated failure");
+    report_log_io_error("stat", "/runtime/logs/animabot.log", "simulated failure");
 }
 
 /// Verifies write entry surfaces file failures to the caller.
 #[test]
 fn write_entry_surfaces_file_failures_to_the_caller() {
     let _global = global_log_guard();
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     const PACKAGE_LOG: &str = "/runtime/logs/toolpkg.log";
 
     // Oversized runtime log whose rotation move fails: the bound sink is
@@ -936,7 +936,7 @@ fn write_entry_surfaces_file_failures_to_the_caller() {
 /// Routes batch flushes through rotation while preserving one append per file.
 #[test]
 fn batch_flush_rotates_oversized_files_and_preserves_all_queued_records() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     let host = Arc::new(TestFileSystemHost::default());
     let files: Arc<dyn FileSystemHost> = host.clone();
     ensure_log_file(&files, LOG).unwrap();
@@ -968,7 +968,7 @@ fn batch_flush_rotates_oversized_files_and_preserves_all_queued_records() {
 #[test]
 fn diagnostic_reads_are_serialized_with_rotation() {
     let _global = global_log_guard();
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     const PACKAGE_LOG: &str = "/runtime/logs/toolpkg.log";
     let gate = Arc::new(WriteGate::new());
     let host = Arc::new(TestFileSystemHost {
@@ -1006,7 +1006,7 @@ fn diagnostic_reads_are_serialized_with_rotation() {
 /// Deletes the previous archive generation during the next rotation.
 #[test]
 fn repeated_rotation_keeps_only_the_latest_archive_generation() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     let host = Arc::new(TestFileSystemHost::default());
     let files: Arc<dyn FileSystemHost> = host.clone();
     ensure_log_file(&files, LOG).unwrap();
@@ -1028,7 +1028,7 @@ fn repeated_rotation_keeps_only_the_latest_archive_generation() {
 /// Surfaces errors while preparing an oversized legacy log for diagnostic export.
 #[test]
 fn binding_reports_legacy_log_trim_write_failures() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     let host = Arc::new(TestFileSystemHost {
         fail_write: Some(LOG.into()),
         ..Default::default()
@@ -1048,7 +1048,7 @@ fn binding_reports_legacy_log_trim_write_failures() {
 /// Keeps every record immediately visible while opening and inspecting the file only once.
 #[test]
 fn repeated_appends_reuse_the_descriptor_without_per_record_metadata() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     let host = Arc::new(TestFileSystemHost::default());
     let files: Arc<dyn FileSystemHost> = host.clone();
     ensure_log_file(&files, LOG).unwrap();
@@ -1076,7 +1076,7 @@ fn repeated_appends_reuse_the_descriptor_without_per_record_metadata() {
 /// Rotates using the bytes appended through the retained descriptor, then writes into a new file.
 #[test]
 fn cached_length_triggers_rotation_and_reopens_the_current_file() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     let host = Arc::new(TestFileSystemHost::default());
     let file = LogFile::new(host.clone(), LOG);
     ensure_log_file(&file.host, LOG).unwrap();
@@ -1094,7 +1094,7 @@ fn cached_length_triggers_rotation_and_reopens_the_current_file() {
 /// Invalidates an uncertain length after a partial append without retrying or duplicating the record.
 #[test]
 fn partial_append_failure_discards_the_handle_and_reports_the_error() {
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     let host = Arc::new(TestFileSystemHost::default());
     let file = LogFile::new(host.clone(), LOG);
     ensure_log_file(&file.host, LOG).unwrap();
@@ -1113,7 +1113,7 @@ fn partial_append_failure_discards_the_handle_and_reports_the_error() {
 #[test]
 fn resetting_logs_reopens_both_descriptors_with_fresh_lengths() {
     let _global = global_log_guard();
-    const LOG: &str = "/runtime/logs/operit.log";
+    const LOG: &str = "/runtime/logs/animabot.log";
     const PACKAGE_LOG: &str = "/runtime/logs/toolpkg.log";
     let host = Arc::new(TestFileSystemHost::default());
     AppLogger::configure_log_files(host.clone(), LOG.into(), PACKAGE_LOG.into()).unwrap();

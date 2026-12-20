@@ -16,8 +16,8 @@ var pako = (function () {
                 throw new Error('Input data must be a string (Base64 or binary handle).');
             }
 
-            return __operitNativeDecompress(data, 'deflate');
+            return __animabotNativeDecompress(data, 'deflate');
         }
     };
 })(); 
-__operitExpose('pako', pako);
+__animabotExpose('pako', pako);

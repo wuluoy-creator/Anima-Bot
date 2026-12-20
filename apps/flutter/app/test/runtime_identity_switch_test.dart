@@ -2,14 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
+import 'package:animabot/core/runtime/RuntimeBootstrapManager.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
 import 'package:path/path.dart' as path;
 
 /// Verifies admission failure, serialized switching and explicit embedded lifecycle behavior.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('operit/runtime');
+  const channel = MethodChannel('animabot/runtime');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final manager = RuntimeBootstrapManager.instance;

@@ -1,12 +1,12 @@
 // ignore_for_file: file_names
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/ui/features/settings/model/ModelConnectionTestCapabilities.dart';
+import 'package:animabot/ui/features/settings/model/ModelConnectionTestCapabilities.dart';
 
 typedef _TestItem =
-    core_proxy.CoreOperitProvidersChatLlmproviderModelConfigConnectionTesterModelConnectionTestItem;
+    core_proxy.CoreAnimabotProvidersChatLlmproviderModelConfigConnectionTesterModelConnectionTestItem;
 
 void main() {
   const current = core_proxy.ModelCapabilities(

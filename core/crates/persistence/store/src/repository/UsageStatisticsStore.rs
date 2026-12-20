@@ -1,19 +1,19 @@
 use crate::sqliteParams;
 use crate::CoreNodeIdentityStore::CoreNodeIdentityStore;
 use std::sync::Arc;
-use operit_host_api::{RuntimeStorageHost, RuntimeSqliteHost};
+use animabot_host_api::{RuntimeStorageHost, RuntimeSqliteHost};
 use crate::SqliteStore::{SqliteRow, SqliteRowGet, SqliteStoreError};
 use crate::SyncOperationStore::{
     NewSyncOperation, SyncOperation, SyncOperationSemantics, SyncOperationStore,
 };
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::db::AppDatabase::AppDatabase;
-use operit_model::FunctionType::FunctionType;
-use operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot;
-use operit_model::ProviderQuota::{UsageRequestStatus, UsageResetScope};
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot;
+use animabot_model::ProviderQuota::{UsageRequestStatus, UsageResetScope};
 
 pub const USAGE_SYNC_DOMAIN: &str = "usage";
 pub const USAGE_SYNC_ENTITY_TYPE: &str = "request_record";
@@ -872,7 +872,7 @@ fn parseUsageRequestSource(value: &str) -> Result<UsageRequestSource, SqliteStor
 #[allow(non_snake_case)]
 /// Reads the current host-provided time in milliseconds.
 fn currentTimeMillis() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }
 
 #[cfg(test)]

@@ -5,18 +5,18 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use crate::PluginExtensions::{decodePluginExtensions, encodePluginExtensions};
 use crate::SqliteStore::{SqliteRowGet, SqliteStoreError, SqliteTransaction};
-use operit_host_api::{HostError, SqliteValue};
+use animabot_host_api::{HostError, SqliteValue};
 use super::{Cell, Owner, Result, Snapshot, sql_identifier};
 
 const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS _operit_state_layout(id INTEGER PRIMARY KEY CHECK(id=1),schema_version INTEGER NOT NULL,owner TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS _operit_state_tables(name TEXT PRIMARY KEY,definition TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS _operit_state_dirty(name TEXT NOT NULL,key TEXT NOT NULL,PRIMARY KEY(name,key)) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS _operit_state_rows(name TEXT NOT NULL,key TEXT NOT NULL,raw TEXT,raw_bytes INTEGER,content TEXT,content_bytes INTEGER,PRIMARY KEY(name,key)) WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS _operit_state_rows_raw ON _operit_state_rows(name,raw);
-CREATE INDEX IF NOT EXISTS _operit_state_rows_content ON _operit_state_rows(name,content);
-CREATE TABLE IF NOT EXISTS _operit_state_roots(kind INTEGER NOT NULL,name TEXT NOT NULL,root TEXT,PRIMARY KEY(kind,name)) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS _operit_state_nodes(kind INTEGER NOT NULL,name TEXT NOT NULL,id TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(kind,name,id)) WITHOUT ROWID;";
+CREATE TABLE IF NOT EXISTS _animabot_state_layout(id INTEGER PRIMARY KEY CHECK(id=1),schema_version INTEGER NOT NULL,owner TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS _animabot_state_tables(name TEXT PRIMARY KEY,definition TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS _animabot_state_dirty(name TEXT NOT NULL,key TEXT NOT NULL,PRIMARY KEY(name,key)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS _animabot_state_rows(name TEXT NOT NULL,key TEXT NOT NULL,raw TEXT,raw_bytes INTEGER,content TEXT,content_bytes INTEGER,PRIMARY KEY(name,key)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS _animabot_state_rows_raw ON _animabot_state_rows(name,raw);
+CREATE INDEX IF NOT EXISTS _animabot_state_rows_content ON _animabot_state_rows(name,content);
+CREATE TABLE IF NOT EXISTS _animabot_state_roots(kind INTEGER NOT NULL,name TEXT NOT NULL,root TEXT,PRIMARY KEY(kind,name)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS _animabot_state_nodes(kind INTEGER NOT NULL,name TEXT NOT NULL,id TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(kind,name,id)) WITHOUT ROWID;";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Summary {
@@ -81,7 +81,7 @@ fn summarize(buckets: &BTreeMap<u8, Summary>) -> Result<Summary> {
 
 /// Reads the complete, bounded table root without visiting its records or partitions.
 fn table_summary(tx: &mut SqliteTransaction<'_>, kind: i64, name: &str) -> Result<Summary> {
-    let row = tx.queryOne("SELECT root FROM _operit_state_roots WHERE kind=?1 AND name=?2",
+    let row = tx.queryOne("SELECT root FROM _animabot_state_roots WHERE kind=?1 AND name=?2",
         vec![SqliteValue::Integer(kind), text(name)]).map_err(|e| e.to_string())?
         .ok_or("Missing SQL state root")?;
     serde_json::from_str(&row.get::<_, String>(0).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
@@ -89,13 +89,13 @@ fn table_summary(tx: &mut SqliteTransaction<'_>, kind: i64, name: &str) -> Resul
 
 /// Publishes a table root from at most 256 partition summaries inside the owner's transaction.
 fn publish_root(tx: &mut SqliteTransaction<'_>, kind: i64, name: &str) -> Result<()> {
-    let buckets = tx.queryRows("SELECT id,value FROM _operit_state_nodes WHERE kind=?1 AND name=?2 ORDER BY id",
+    let buckets = tx.queryRows("SELECT id,value FROM _animabot_state_nodes WHERE kind=?1 AND name=?2 ORDER BY id",
         vec![SqliteValue::Integer(kind), text(name)]).map_err(|e| e.to_string())?.into_iter().map(|row| {
         let prefix = u8::from_str_radix(&row.get::<_, String>(0).map_err(|e| e.to_string())?, 16).map_err(|e| e.to_string())?;
         let summary = serde_json::from_str(&row.get::<_, String>(1).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
         Ok((prefix, summary))
     }).collect::<Result<BTreeMap<_, _>>>()?;
-    tx.execute("INSERT INTO _operit_state_roots VALUES(?1,?2,?3) ON CONFLICT(kind,name) DO UPDATE SET root=excluded.root",
+    tx.execute("INSERT INTO _animabot_state_roots VALUES(?1,?2,?3) ON CONFLICT(kind,name) DO UPDATE SET root=excluded.root",
         vec![SqliteValue::Integer(kind), text(name), text(&serde_json::to_string(&summarize(&buckets)?).map_err(|e| e.to_string())?)])
         .map_err(|e| e.to_string())?;
     Ok(())
@@ -106,33 +106,33 @@ fn save_bucket(tx: &mut SqliteTransaction<'_>, kind: i64, name: &str, prefix: u8
     let mut params = vec![SqliteValue::Integer(kind), text(name), text(&format!("{prefix:02x}"))];
     if let Some(summary) = summary {
         params.push(text(&serde_json::to_string(summary).map_err(|e| e.to_string())?));
-        tx.execute("INSERT INTO _operit_state_nodes VALUES(?1,?2,?3,?4) ON CONFLICT(kind,name,id) DO UPDATE SET value=excluded.value", params)
+        tx.execute("INSERT INTO _animabot_state_nodes VALUES(?1,?2,?3,?4) ON CONFLICT(kind,name,id) DO UPDATE SET value=excluded.value", params)
             .map_err(|e| e.to_string())?;
     } else {
-        tx.execute("DELETE FROM _operit_state_nodes WHERE kind=?1 AND name=?2 AND id=?3", params).map_err(|e| e.to_string())?;
+        tx.execute("DELETE FROM _animabot_state_nodes WHERE kind=?1 AND name=?2 AND id=?3", params).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
 
 /// Selects the historical business projection shared by live SQL and exported snapshots.
 fn local_columns<'a>(owner: &Owner, name: &str) -> &'a [&'a str] {
-    if owner.path == operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH {
+    if owner.path == animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH {
         match name { "messages" => &["messageId"], "message_variants" => &["variantId"],
             "sync_sql_versions" => &["createdAt", "origin", "sequence"], _ => &[] }
     } else {
-        match name { "_operit_values" => &["version"], "_operit_versions" => &["created_at", "origin", "sequence"],
-            "_operit_merge_map" => &["origin"], _ => &[] }
+        match name { "_animabot_values" => &["version"], "_animabot_versions" => &["created_at", "origin", "sequence"],
+            "_animabot_merge_map" => &["origin"], _ => &[] }
     }
 }
 
 /// Keeps alias equivalence as a graph-wide projection with the existing cycle semantics.
 fn aliases(owner: &Owner, name: &str) -> bool {
-    owner.path != operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH && name == "_operit_merge_map"
+    owner.path != animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH && name == "_animabot_merge_map"
 }
 
 /// Identifies chat records whose extension objects may predate canonical storage.
 fn chat_extensions(owner: &Owner, name: &str) -> bool {
-    owner.path == operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH
+    owner.path == animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH
         && matches!(name, "chats" | "messages" | "message_variants")
 }
 
@@ -179,7 +179,7 @@ fn write_snapshot_hashes(tx: &mut SqliteTransaction<'_>, kind: i64, name: &str, 
     for batch in rows.chunks(128) {
         let params = batch.iter().flat_map(|(hash, bytes, copies)| [SqliteValue::Integer(kind), text(name), text(hash),
             SqliteValue::Integer(*bytes as i64), SqliteValue::Integer(*copies)]).collect();
-        tx.execute(&format!("INSERT INTO _operit_state_snapshot VALUES {} ON CONFLICT(kind,name,hash) DO UPDATE SET copies=copies+excluded.copies",
+        tx.execute(&format!("INSERT INTO _animabot_state_snapshot VALUES {} ON CONFLICT(kind,name,hash) DO UPDATE SET copies=copies+excluded.copies",
             vec!["(?,?,?,?,?)"; batch.len()].join(",")), params).map_err(|e|e.to_string())?;
     }
     Ok(())
@@ -189,14 +189,14 @@ fn write_snapshot_hashes(tx: &mut SqliteTransaction<'_>, kind: i64, name: &str, 
 fn staged(sql: &super::sql_snapshot::SqlSnapshot, owner: &Owner, projected: bool) -> Result<Summary> {
     sql.store().transaction(|tx| {
         for statement in SCHEMA.split(';').filter(|sql| !sql.trim().is_empty()) { tx.execute(statement, vec![])?; }
-        tx.execute("CREATE TABLE IF NOT EXISTS _operit_state_snapshot(kind INTEGER NOT NULL,name TEXT NOT NULL,hash TEXT NOT NULL,bytes INTEGER NOT NULL,copies INTEGER NOT NULL,PRIMARY KEY(kind,name,hash)) WITHOUT ROWID", vec![])?;
+        tx.execute("CREATE TABLE IF NOT EXISTS _animabot_state_snapshot(kind INTEGER NOT NULL,name TEXT NOT NULL,hash TEXT NOT NULL,bytes INTEGER NOT NULL,copies INTEGER NOT NULL,PRIMARY KEY(kind,name,hash)) WITHOUT ROWID", vec![])?;
         let mut schema = BTreeMap::new();
         let mut summaries = BTreeMap::new();
         for (name, columns) in &sql.columns {
             if projected && columns.is_empty() { return Err(error(format!("Missing synchronized SQL table: {name}"))); }
             let local = local_columns(owner, name);
             let kind = i64::from(projected && needs_projection(owner, name));
-            if tx.queryOne("SELECT 1 FROM _operit_state_roots WHERE kind=?1 AND name=?2", vec![SqliteValue::Integer(kind), text(name)])?.is_none() {
+            if tx.queryOne("SELECT 1 FROM _animabot_state_roots WHERE kind=?1 AND name=?2", vec![SqliteValue::Integer(kind), text(name)])?.is_none() {
                 if kind == 1 && aliases(owner, name) {
                     // Alias meaning depends on the complete equivalence graph, independently of payload size.
                     let mut rows = Vec::new();
@@ -237,7 +237,7 @@ fn staged(sql: &super::sql_snapshot::SqlSnapshot, owner: &Owner, projected: bool
                         write_snapshot_hashes(tx, kind, name, &hashes).map_err(error)?;
                     }
                 }
-                let query = format!("SELECT hash,bytes,copies FROM _operit_state_snapshot WHERE kind={kind} AND name=?1 AND hash>?2 ORDER BY hash LIMIT 256");
+                let query = format!("SELECT hash,bytes,copies FROM _animabot_state_snapshot WHERE kind={kind} AND name=?1 AND hash>?2 ORDER BY hash LIMIT 256");
                 build_buckets(tx, kind, name, kind == 1, &query).map_err(error)?;
             }
             let summary = table_summary(tx, kind, name).map_err(error)?;
@@ -321,10 +321,10 @@ fn prepare(tx: &mut SqliteTransaction<'_>, owner: &Owner, names: &[&str]) -> Res
     let version: i64 = tx.queryOne("PRAGMA schema_version", vec![]).map_err(|e| e.to_string())?.ok_or("Missing SQL schema version")?.get(0).map_err(|e| e.to_string())?;
     let layout = if names.iter().any(|name| chat_extensions(owner, name)) { 3 } else { 2 };
     let owner_json = serde_json::to_string(&(layout, owner, names)).map_err(|e| e.to_string())?;
-    let current = tx.queryOne("SELECT 1 FROM _operit_state_layout WHERE schema_version=?1 AND owner=?2", vec![SqliteValue::Integer(version), text(&owner_json)]).map_err(|e| e.to_string())?.is_some();
+    let current = tx.queryOne("SELECT 1 FROM _animabot_state_layout WHERE schema_version=?1 AND owner=?2", vec![SqliteValue::Integer(version), text(&owner_json)]).map_err(|e| e.to_string())?.is_some();
     let tables = tables(tx, names)?;
     if current { return Ok(tables); }
-    let mut previous = tx.queryRows("SELECT name,definition FROM _operit_state_tables", vec![]).map_err(|e|e.to_string())?.into_iter()
+    let mut previous = tx.queryRows("SELECT name,definition FROM _animabot_state_tables", vec![]).map_err(|e|e.to_string())?.into_iter()
         .map(|row| Ok((row.get::<_,String>(0).map_err(|e|e.to_string())?, row.get::<_,String>(1).map_err(|e|e.to_string())?))).collect::<Result<BTreeMap<_,_>>>()?;
     for table in &tables {
         let declaration: String = tx.queryOne("SELECT sql FROM sqlite_master WHERE type='table' AND name=?1", vec![text(&table.name)])
@@ -332,30 +332,30 @@ fn prepare(tx: &mut SqliteTransaction<'_>, owner: &Owner, names: &[&str]) -> Res
         let index = if chat_extensions(owner, &table.name) { "sql-state-v3" } else { "sql-state-v2" };
         let definition = hash(&(index, owner, &table.columns, &table.keys, declaration))?;
         let tracked: i64 = tx.queryOne("SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name IN (?1,?2,?3)",
-            ["insert", "delete", "update"].map(|suffix| text(&format!("_operit_state_{}_{suffix}", table.name))).to_vec())
+            ["insert", "delete", "update"].map(|suffix| text(&format!("_animabot_state_{}_{suffix}", table.name))).to_vec())
             .map_err(|e|e.to_string())?.ok_or("Missing trigger count")?.get(0).map_err(|e|e.to_string())?;
         if previous.remove(&table.name).as_ref() == Some(&definition) && tracked == 3 { continue; }
         for (suffix, action, qualifiers) in [("insert", "INSERT", &["NEW."][..]), ("delete", "DELETE", &["OLD."][..]), ("update", "UPDATE", &["OLD.", "NEW."][..])] {
-            let trigger = sql_identifier(&format!("_operit_state_{}_{suffix}", table.name));
+            let trigger = sql_identifier(&format!("_animabot_state_{}_{suffix}", table.name));
             tx.execute(&format!("DROP TRIGGER IF EXISTS {trigger}"), vec![]).map_err(|e| e.to_string())?;
-            let body = qualifiers.iter().map(|qualifier| format!("INSERT INTO _operit_state_dirty VALUES('{}',{}) ON CONFLICT(name,key) DO NOTHING;",
+            let body = qualifiers.iter().map(|qualifier| format!("INSERT INTO _animabot_state_dirty VALUES('{}',{}) ON CONFLICT(name,key) DO NOTHING;",
                 table.name.replace('\'', "''"), table.key_sql(qualifier))).collect::<String>();
             tx.execute(&format!("CREATE TRIGGER {trigger} AFTER {action} ON {} BEGIN {body} END", sql_identifier(&table.name)), vec![]).map_err(|e| e.to_string())?;
         }
         refresh_table(tx, owner, table, true)?;
-        tx.execute("INSERT INTO _operit_state_tables VALUES(?1,?2) ON CONFLICT(name) DO UPDATE SET definition=excluded.definition",
+        tx.execute("INSERT INTO _animabot_state_tables VALUES(?1,?2) ON CONFLICT(name) DO UPDATE SET definition=excluded.definition",
             vec![text(&table.name), text(&definition)]).map_err(|e|e.to_string())?;
     }
     for name in previous.keys() {
         for suffix in ["insert", "delete", "update"] {
-            tx.execute(&format!("DROP TRIGGER IF EXISTS {}", sql_identifier(&format!("_operit_state_{name}_{suffix}"))), vec![]).map_err(|e|e.to_string())?;
+            tx.execute(&format!("DROP TRIGGER IF EXISTS {}", sql_identifier(&format!("_animabot_state_{name}_{suffix}"))), vec![]).map_err(|e|e.to_string())?;
         }
-        for (table, column) in [("_operit_state_dirty", "name"), ("_operit_state_rows", "name"), ("_operit_state_nodes", "name"), ("_operit_state_roots", "name"), ("_operit_state_tables", "name")] {
+        for (table, column) in [("_animabot_state_dirty", "name"), ("_animabot_state_rows", "name"), ("_animabot_state_nodes", "name"), ("_animabot_state_roots", "name"), ("_animabot_state_tables", "name")] {
             tx.execute(&format!("DELETE FROM {table} WHERE {column}=?1"), vec![text(name)]).map_err(|e|e.to_string())?;
         }
     }
     let version: i64 = tx.queryOne("PRAGMA schema_version", vec![]).map_err(|e| e.to_string())?.ok_or("Missing SQL schema version")?.get(0).map_err(|e| e.to_string())?;
-    tx.execute("INSERT INTO _operit_state_layout VALUES(1,?1,?2) ON CONFLICT(id) DO UPDATE SET schema_version=excluded.schema_version,owner=excluded.owner",
+    tx.execute("INSERT INTO _animabot_state_layout VALUES(1,?1,?2) ON CONFLICT(id) DO UPDATE SET schema_version=excluded.schema_version,owner=excluded.owner",
         vec![SqliteValue::Integer(version), text(&owner_json)]).map_err(|e| e.to_string())?;
     Ok(tables)
 }
@@ -363,7 +363,7 @@ fn prepare(tx: &mut SqliteTransaction<'_>, owner: &Owner, names: &[&str]) -> Res
 /// Updates a row's current fingerprints and adjusts reference counts for both projections.
 fn update_row(tx: &mut SqliteTransaction<'_>, owner: &Owner, table: &Table, key: &str, row: Option<&[Cell]>,
     dirty: &mut [BTreeSet<u8>; 2]) -> Result<()> {
-    let previous = tx.queryOne("SELECT raw,raw_bytes,content,content_bytes FROM _operit_state_rows WHERE name=?1 AND key=?2", vec![text(&table.name), text(key)]).map_err(|e| e.to_string())?;
+    let previous = tx.queryOne("SELECT raw,raw_bytes,content,content_bytes FROM _animabot_state_rows WHERE name=?1 AND key=?2", vec![text(&table.name), text(key)]).map_err(|e| e.to_string())?;
     let raw = row.map(record).transpose()?;
     let content = if !needs_projection(owner, &table.name) || aliases(owner, &table.name) { None }
         else { row.map(|row| project(owner, &table.name, &table.columns, row).and_then(|row| record(&row))).transpose()? };
@@ -382,16 +382,16 @@ fn update_row(tx: &mut SqliteTransaction<'_>, owner: &Owner, table: &Table, key:
         let values = [raw, content].into_iter().flat_map(|value| match value {
             Some((hash, bytes)) => [text(&hash), SqliteValue::Integer(bytes as i64)], None => [SqliteValue::Null, SqliteValue::Null],
         });
-        tx.execute("INSERT INTO _operit_state_rows VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(name,key) DO UPDATE SET raw=excluded.raw,raw_bytes=excluded.raw_bytes,content=excluded.content,content_bytes=excluded.content_bytes",
+        tx.execute("INSERT INTO _animabot_state_rows VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(name,key) DO UPDATE SET raw=excluded.raw,raw_bytes=excluded.raw_bytes,content=excluded.content,content_bytes=excluded.content_bytes",
             [text(&table.name), text(key)].into_iter().chain(values).collect()).map_err(|e| e.to_string())?;
-    } else { tx.execute("DELETE FROM _operit_state_rows WHERE name=?1 AND key=?2", vec![text(&table.name), text(key)]).map_err(|e| e.to_string())?; }
+    } else { tx.execute("DELETE FROM _animabot_state_rows WHERE name=?1 AND key=?2", vec![text(&table.name), text(key)]).map_err(|e| e.to_string())?; }
     Ok(())
 }
 
 /// Publishes a bounded group of fingerprint records without retaining business values.
 fn write_records(tx: &mut SqliteTransaction<'_>, records: Vec<Vec<SqliteValue>>) -> Result<()> {
     for batch in records.chunks(128) {
-        tx.execute(&format!("INSERT INTO _operit_state_rows VALUES {}", vec!["(?,?,?,?,?,?)"; batch.len()].join(",")),
+        tx.execute(&format!("INSERT INTO _animabot_state_rows VALUES {}", vec!["(?,?,?,?,?,?)"; batch.len()].join(",")),
             batch.iter().flatten().cloned().collect()).map_err(|e|e.to_string())?;
     }
     Ok(())
@@ -427,7 +427,7 @@ fn refresh_buckets(tx: &mut SqliteTransaction<'_>, name: &str, dirty: &[BTreeSet
             let mut last = String::new();
             let mut buckets = Buckets::default();
             loop {
-                let rows = tx.queryRows(&format!("SELECT {column},MAX({size}),count(*) FROM _operit_state_rows WHERE name=?1 AND {column}>=?2 AND {column}<?3 AND {column}>?4 GROUP BY {column} ORDER BY {column} LIMIT 256"),
+                let rows = tx.queryRows(&format!("SELECT {column},MAX({size}),count(*) FROM _animabot_state_rows WHERE name=?1 AND {column}>=?2 AND {column}<?3 AND {column}>?4 GROUP BY {column} ORDER BY {column} LIMIT 256"),
                     vec![text(name), text(&lower), text(&upper), text(&last)]).map_err(|e| e.to_string())?;
                 if rows.is_empty() { break; }
                 for row in rows {
@@ -448,8 +448,8 @@ fn refresh_buckets(tx: &mut SqliteTransaction<'_>, name: &str, dirty: &[BTreeSet
 
 /// Streams old records in primary-key pages and builds a bounded current-state index once.
 fn rebuild_table(tx: &mut SqliteTransaction<'_>, owner: &Owner, table: &Table) -> Result<()> {
-    tx.execute("DELETE FROM _operit_state_rows WHERE name=?1", vec![text(&table.name)]).map_err(|e|e.to_string())?;
-    tx.execute("DELETE FROM _operit_state_nodes WHERE name=?1", vec![text(&table.name)]).map_err(|e|e.to_string())?;
+    tx.execute("DELETE FROM _animabot_state_rows WHERE name=?1", vec![text(&table.name)]).map_err(|e|e.to_string())?;
+    tx.execute("DELETE FROM _animabot_state_nodes WHERE name=?1", vec![text(&table.name)]).map_err(|e|e.to_string())?;
     let keys = table.keys.iter().map(|key| sql_identifier(key)).collect::<Vec<_>>().join(",");
     let select = format!("SELECT {},{} FROM {}", table.key_sql(""), table.columns.iter().map(|column| sql_identifier(column)).collect::<Vec<_>>().join(","), sql_identifier(&table.name));
     let key_positions = table.keys.iter().map(|key| table.columns.iter().position(|column| column == key).expect("primary key column") + 1).collect::<Vec<_>>();
@@ -491,10 +491,10 @@ fn rebuild_table(tx: &mut SqliteTransaction<'_>, owner: &Owner, table: &Table) -
     }
     for (kind, column, size) in [(0, "raw", "raw_bytes"), (1, "content", "content_bytes")] {
         if kind == 1 && !needs_projection(owner, &table.name) { continue; }
-        let query = format!("SELECT {column},MAX({size}),count(*) FROM _operit_state_rows WHERE name=?1 AND {column}>?2 GROUP BY {column} ORDER BY {column} LIMIT 256");
+        let query = format!("SELECT {column},MAX({size}),count(*) FROM _animabot_state_rows WHERE name=?1 AND {column}>?2 GROUP BY {column} ORDER BY {column} LIMIT 256");
         build_buckets(tx, kind, &table.name, kind == 1, &query)?;
     }
-    tx.execute("DELETE FROM _operit_state_dirty WHERE name=?1", vec![text(&table.name)]).map_err(|e|e.to_string())?;
+    tx.execute("DELETE FROM _animabot_state_dirty WHERE name=?1", vec![text(&table.name)]).map_err(|e|e.to_string())?;
     Ok(())
 }
 
@@ -505,7 +505,7 @@ fn refresh_table(tx: &mut SqliteTransaction<'_>, owner: &Owner, table: &Table, i
     let query = format!("SELECT {} FROM {} WHERE {}", table.columns.iter().map(|column| sql_identifier(column)).collect::<Vec<_>>().join(","), sql_identifier(&table.name),
         table.keys.iter().map(|column| format!("{} IS ?", sql_identifier(column))).collect::<Vec<_>>().join(" AND "));
     loop {
-        let dirty = tx.queryRows("SELECT key FROM _operit_state_dirty WHERE name=?1 ORDER BY key LIMIT 256", vec![text(&table.name)]).map_err(|e| e.to_string())?;
+        let dirty = tx.queryRows("SELECT key FROM _animabot_state_dirty WHERE name=?1 ORDER BY key LIMIT 256", vec![text(&table.name)]).map_err(|e| e.to_string())?;
         if dirty.is_empty() { break; }
         let mut completed = vec![text(&table.name)];
         for dirty in dirty {
@@ -520,7 +520,7 @@ fn refresh_table(tx: &mut SqliteTransaction<'_>, owner: &Owner, table: &Table, i
             update_row(tx, owner, table, &key, row.as_deref(), &mut buckets)?;
             completed.push(text(&key));
         }
-        tx.execute(&format!("DELETE FROM _operit_state_dirty WHERE name=? AND key IN ({})", vec!["?"; completed.len() - 1].join(",")), completed).map_err(|e|e.to_string())?;
+        tx.execute(&format!("DELETE FROM _animabot_state_dirty WHERE name=? AND key IN ({})", vec!["?"; completed.len() - 1].join(",")), completed).map_err(|e|e.to_string())?;
     }
     refresh_buckets(tx, &table.name, &buckets)
 }
@@ -528,7 +528,7 @@ fn refresh_table(tx: &mut SqliteTransaction<'_>, owner: &Owner, table: &Table, i
 /// Reads current raw and business roots after refreshing only transactionally recorded changes.
 pub(crate) fn current(tx: &mut SqliteTransaction<'_>, owner: &Owner, names: &[&str]) -> Result<[Summary; 2]> {
     let tables = prepare(tx, owner, names)?;
-    let dirty = tx.queryRows("SELECT DISTINCT name FROM _operit_state_dirty", vec![]).map_err(|e| e.to_string())?.iter()
+    let dirty = tx.queryRows("SELECT DISTINCT name FROM _animabot_state_dirty", vec![]).map_err(|e| e.to_string())?.iter()
         .map(|row| row.get::<_, String>(0).map_err(|e| e.to_string())).collect::<Result<BTreeSet<_>>>()?;
     for table in &tables { if dirty.contains(&table.name) { refresh_table(tx, owner, table, false)?; } }
     let mut summaries = [BTreeMap::new(), BTreeMap::new()];
@@ -549,8 +549,8 @@ pub(crate) fn schema(tx: &mut SqliteTransaction<'_>, names: &[&str]) -> Result<B
     let mut result = BTreeMap::new();
     for table in tables(tx, names)? {
         let mut value = serde_json::json!({"columns":table.columns,"primaryKey":table.keys});
-        if table.name == "_operit_tables" {
-            let rows = tx.queryRows("SELECT name,definition FROM _operit_tables", vec![]).map_err(|e|e.to_string())?.into_iter()
+        if table.name == "_animabot_tables" {
+            let rows = tx.queryRows("SELECT name,definition FROM _animabot_tables", vec![]).map_err(|e|e.to_string())?.into_iter()
                 .map(|row| row.values.into_iter().map(Cell::from).collect::<Vec<_>>()).collect::<Vec<_>>();
             value["rows"] = serde_json::to_value(rows).map_err(|e|e.to_string())?;
         }
@@ -563,7 +563,7 @@ pub(crate) fn schema(tx: &mut SqliteTransaction<'_>, names: &[&str]) -> Result<B
 mod tests {
     use super::*;
     use std::sync::Arc;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
     use crate::SqliteStore::SqliteStore;
 
     /// Summarizes sorted fingerprints with the same multiplicity law used by live and staged SQL.
@@ -596,7 +596,7 @@ mod tests {
     impl Fixture {
         /// Creates real Host-backed SQLite records with all supported cell types.
         fn new() -> Self {
-            let root = std::env::temp_dir().join(format!("operit-sql-state-{}", uuid::Uuid::new_v4()));
+            let root = std::env::temp_dir().join(format!("animabot-sql-state-{}", uuid::Uuid::new_v4()));
             let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspace")));
             let store = SqliteStore::openWithHost(host.clone(), "runtime/records.sqlite").unwrap();
             store.executeBatch("CREATE TABLE records(id TEXT PRIMARY KEY NOT NULL,value TEXT UNIQUE,amount REAL,body BLOB)").unwrap();
@@ -639,10 +639,10 @@ mod tests {
     fn sql_tracking_refreshes_only_changed_records_and_reopens() {
         let f = Fixture::new();
         let initial = f.summary();
-        let partitions: i64 = f.store.queryOne("SELECT count(*) FROM _operit_state_nodes",vec![]).unwrap().unwrap().get(0).unwrap();
+        let partitions: i64 = f.store.queryOne("SELECT count(*) FROM _animabot_state_nodes",vec![]).unwrap().unwrap().get(0).unwrap();
         assert!(partitions <= 256, "summary storage is bounded independently of row count");
         f.store.executeBatch("CREATE TABLE observed_state_writes(key TEXT);
-            CREATE TRIGGER observe_state_update AFTER UPDATE ON _operit_state_rows BEGIN INSERT INTO observed_state_writes VALUES(new.key); END;").unwrap();
+            CREATE TRIGGER observe_state_update AFTER UPDATE ON _animabot_state_rows BEGIN INSERT INTO observed_state_writes VALUES(new.key); END;").unwrap();
         // Install the fixture's instrumentation before measuring incremental work.
         f.verify();
         f.store.execute("DELETE FROM observed_state_writes", vec![]).unwrap();
@@ -678,7 +678,7 @@ mod tests {
     #[test]
     fn projected_partition_preserves_duplicate_reference_counts() {
         let mut f = Fixture::new();
-        f.owner.path = operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into();
+        f.owner.path = animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into();
         f.store.executeBatch("CREATE TABLE messages(messageId TEXT PRIMARY KEY,value TEXT);
             INSERT INTO messages VALUES('a','same'),('b','same')").unwrap();
         let read = || f.store.transaction(|tx| current(tx,&f.owner,&["messages"]).map_err(error)).unwrap();

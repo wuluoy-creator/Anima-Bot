@@ -9,7 +9,7 @@ use flate2::read::DeflateDecoder;
 use image::codecs::jpeg::JpegEncoder;
 use image::{DynamicImage, GenericImageView, ImageBuffer, ImageFormat, Rgba};
 use md5::{Digest, Md5};
-use operit_plugin_sdk::javascript::{JsToolCallRequest, JsToolCallResult, JsToolCallResultData};
+use animabot_plugin_sdk::javascript::{JsToolCallRequest, JsToolCallResult, JsToolCallResultData};
 
 const BINARY_HANDLE_PREFIX: &str = "@binary_handle:";
 const BINARY_DATA_THRESHOLD: usize = 32 * 1024;
@@ -401,7 +401,7 @@ fn serializeToolResultData(result: JsToolCallResultData) -> SerializedToolResult
 #[cfg(test)]
 mod tests {
     use super::{toolExecutionResultValue, BINARY_DATA_THRESHOLD, BINARY_HANDLE_PREFIX};
-    use operit_plugin_sdk::javascript::{JsToolCallResult, JsToolCallResultData};
+    use animabot_plugin_sdk::javascript::{JsToolCallResult, JsToolCallResultData};
     use serde_json::Value;
 
     /// Verifies cover crops the center at exact dimensions without mutating its source handle.

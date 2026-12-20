@@ -1,4 +1,4 @@
-use operit_util::ChatMarkupRegex::{attr_value, ChatMarkupRegex};
+use animabot_util::ChatMarkupRegex::{attr_value, ChatMarkupRegex};
 
 /// Accepts mixed attribute syntax without consuming neighboring attributes or tag delimiters.
 #[test]

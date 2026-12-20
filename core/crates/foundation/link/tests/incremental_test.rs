@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use operit_link::{CoreEventKind, CoreValue, encodeLink};
+use animabot_link::{CoreEventKind, CoreValue, encodeLink};
 
 fn value(items: Vec<CoreValue>) -> CoreValue {
     CoreValue::Map(BTreeMap::from([
@@ -84,9 +84,9 @@ fn reusable_encoding_keeps_wire_bytes_and_reuses_buffer() {
     let mut output = Vec::with_capacity(8192);
     let allocation = output.as_ptr();
     for current in [value(vec![CoreValue::Unsigned(1)]), CoreValue::Null, value(vec![CoreValue::Unsigned(2)])] {
-        operit_link::encodeLinkInto(&current, &mut output).unwrap();
+        animabot_link::encodeLinkInto(&current, &mut output).unwrap();
         assert_eq!(output, encodeLink(&current).unwrap());
-        assert_eq!(operit_link::decodeLink::<CoreValue>(&output).unwrap(), current);
+        assert_eq!(animabot_link::decodeLink::<CoreValue>(&output).unwrap(), current);
         assert_eq!(output.as_ptr(), allocation);
     }
 }
@@ -100,7 +100,7 @@ fn reusable_encoding_clears_output_on_serialization_failure() {
         }
     }
     let mut output = vec![1, 2, 3];
-    assert!(operit_link::encodeLinkInto(Fails, &mut output).is_err());
+    assert!(animabot_link::encodeLinkInto(Fails, &mut output).is_err());
     assert!(output.is_empty());
 }
 
@@ -115,7 +115,7 @@ fn reusable_encoding_serializes_side_effecting_values_exactly_once() {
     }
     let value = Counted(std::cell::Cell::new(0));
     let mut output = Vec::new();
-    operit_link::encodeLinkInto(&value, &mut output).unwrap();
+    animabot_link::encodeLinkInto(&value, &mut output).unwrap();
     assert_eq!(value.0.get(), 1);
 }
 
@@ -155,7 +155,7 @@ fn typed_watch_preserves_parts_and_matches_full_serialization() {
         let (kind, delta) = CoreValue::watchEvent(&mut base, &messages).unwrap();
         assert_eq!(kind, CoreEventKind::Delta);
         client = client.intoIncrementalDelta(&delta).unwrap();
-        assert_eq!(client, operit_link::toCoreValue(&messages).unwrap());
+        assert_eq!(client, animabot_link::toCoreValue(&messages).unwrap());
         assert_eq!(base.as_ref(), Some(&client));
         assert_eq!(prefix(base.as_ref().unwrap()), allocation);
     }

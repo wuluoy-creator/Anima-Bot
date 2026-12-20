@@ -1,9 +1,9 @@
 use crate::commands::util::{parse_i32_arg, parse_on_off_arg};
 use crate::output::CoreCommandOutput;
-use operit_host_api::HostManager::HostManager;
-use operit_runtime::data::preferences::ApiPreferences::ApiPreferences;
-use operit_runtime::data::preferences::PreferenceStorageManager::PreferenceStorageManager;
-use operit_runtime::data::preferences::UserPreferencesManager::UserPreferencesManager;
+use animabot_host_api::HostManager::HostManager;
+use animabot_runtime::data::preferences::ApiPreferences::ApiPreferences;
+use animabot_runtime::data::preferences::PreferenceStorageManager::PreferenceStorageManager;
+use animabot_runtime::data::preferences::UserPreferencesManager::UserPreferencesManager;
 use serde_json::json;
 use std::collections::BTreeMap;
 
@@ -29,7 +29,7 @@ pub fn run_prefs_command(
     match args[0].as_str() {
         "show" => print_api_preferences(&preferences, storage.clone(), output),
         "stream" => {
-            let enabled = parse_on_off_arg(args.get(1), "usage: operit2 prefs stream <on|off>")?;
+            let enabled = parse_on_off_arg(args.get(1), "usage: animabot prefs stream <on|off>")?;
             preferences
                 .saveDisableStreamOutput(!enabled)
                 .map_err(|error| error.to_string())?;
@@ -44,11 +44,11 @@ pub fn run_prefs_command(
         "media-history" => {
             let maxImageHistoryUserTurns = parse_i32_arg(
                 args.get(1),
-                "usage: operit2 prefs media-history <image-user-turns> <media-user-turns>",
+                "usage: animabot prefs media-history <image-user-turns> <media-user-turns>",
             )?;
             let maxMediaHistoryUserTurns = parse_i32_arg(
                 args.get(2),
-                "usage: operit2 prefs media-history <image-user-turns> <media-user-turns>",
+                "usage: animabot prefs media-history <image-user-turns> <media-user-turns>",
             )?;
             preferences
                 .updateMediaHistorySettings(maxImageHistoryUserTurns, maxMediaHistoryUserTurns)
@@ -63,7 +63,7 @@ pub fn run_prefs_command(
             Ok(())
         }
         "mcp-timeout" => {
-            let seconds = parse_i32_arg(args.get(1), "usage: operit2 prefs mcp-timeout <seconds>")?;
+            let seconds = parse_i32_arg(args.get(1), "usage: animabot prefs mcp-timeout <seconds>")?;
             if seconds < 1 {
                 return Err("mcp-timeout seconds must be at least 1".to_string());
             }
@@ -87,7 +87,7 @@ pub fn run_prefs_command(
 /// Prints all API preference values.
 fn print_api_preferences(
     preferences: &ApiPreferences,
-    storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let disableStreamOutput = preferences
@@ -142,17 +142,17 @@ fn on_off(enabled: bool) -> &'static str {
 /// Prints preference command usage.
 fn print_prefs_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 prefs show",
-        "operit2 prefs stream <on|off>",
-        "operit2 prefs media-history <image-user-turns> <media-user-turns>",
-        "operit2 prefs mcp-timeout <seconds>",
-        "operit2 prefs pre-hook-timeout <seconds>",
-        "operit2 prefs tools <on|off>",
-        "operit2 prefs preference-description <on|off>",
-        "operit2 prefs feature <key> <on|off>",
-        "operit2 prefs tool-visible <name> <on|off>",
-        "operit2 prefs language [system|zh-CN|en|ko|es|ms|id|pt-BR]",
-        "operit2 prefs input [enter-send <on|off|auto>|long-paste <on|off> <1000..20000>]",
+        "animabot prefs show",
+        "animabot prefs stream <on|off>",
+        "animabot prefs media-history <image-user-turns> <media-user-turns>",
+        "animabot prefs mcp-timeout <seconds>",
+        "animabot prefs pre-hook-timeout <seconds>",
+        "animabot prefs tools <on|off>",
+        "animabot prefs preference-description <on|off>",
+        "animabot prefs feature <key> <on|off>",
+        "animabot prefs tool-visible <name> <on|off>",
+        "animabot prefs language [system|zh-CN|en|ko|es|ms|id|pt-BR]",
+        "animabot prefs input [enter-send <on|off|auto>|long-paste <on|off> <1000..20000>]",
     ];
     for line in &lines {
         output.push_stdout_line(line);
@@ -165,7 +165,7 @@ fn run_extended_preferences(
     preferences: &ApiPreferences,
     args: &[String],
     output: &mut CoreCommandOutput,
-    storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
 ) -> Option<Result<(), String>> {
     if !matches!(
         args[0].as_str(),
@@ -222,11 +222,11 @@ fn run_extended_preferences(
                 json!({"language": UserPreferencesManager::withStorage(storage.clone()).getCurrentLanguage().map_err(|error| error.to_string())?})
             }
             [command, language] if command == "language" => {
-                if !operit_util::LocaleUtils::LocaleUtils::get_supported_languages()
+                if !animabot_util::LocaleUtils::LocaleUtils::get_supported_languages()
                     .iter()
                     .any(|entry| entry.code == *language)
                 {
-                    return Err("Unknown language code; use 'operit2 prefs'".into());
+                    return Err("Unknown language code; use 'animabot prefs'".into());
                 }
                 UserPreferencesManager::withStorage(storage.clone())
                     .saveAppLanguage(language.clone())
@@ -275,7 +275,7 @@ fn run_extended_preferences(
                     .map_err(|error| error.to_string())?;
                 json!(values)
             }
-            _ => return Err("Invalid preference arguments; use 'operit2 prefs'".into()),
+            _ => return Err("Invalid preference arguments; use 'animabot prefs'".into()),
         };
         output.push_stdout_line(
             serde_json::to_string_pretty(&value).map_err(|error| error.to_string())?,

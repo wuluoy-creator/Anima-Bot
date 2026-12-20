@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fixture from "../../../../../apps/flutter/packages/operit_ui/assets/fixtures/theme-v1.json" with { type: "json" };
+import fixture from "../../../../../apps/flutter/packages/animabot_ui/assets/fixtures/theme-v1.json" with { type: "json" };
 import {
   clone,
   parseDocument,

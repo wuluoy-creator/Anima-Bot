@@ -145,7 +145,7 @@ const empty = shape({});
 const id = shape({ id: required(nonblank) });
 const ownerOnly = shape({ ownerKey: required(owner) });
 const contentOnly = shape({ content: required(text) });
-const format = enumeration("operit", "tavern");
+const format = enumeration("animabot", "tavern");
 const memoryQueryRequest = shape({ participantId: required(nonblank), query: required(nonblank), limit: required(nonnegative), snapshotId: required(nullable(nonblank)) });
 
 /** Validates the public query envelope without retaining caller-selected runtime context or private tool parameters. */

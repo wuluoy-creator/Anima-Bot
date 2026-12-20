@@ -2,7 +2,7 @@
 use super::{journal::{Journal, text}, Revision};
 use crate::SyncBlobIo::{RuntimeFileSyncReference, validateBlobReference};
 use crate::SyncOperationStore::{SyncOperation, SyncOperationStoreError as Error};
-use operit_host_api::{RuntimeSqliteTransaction, RuntimeStorageHost, SqliteValue};
+use animabot_host_api::{RuntimeSqliteTransaction, RuntimeStorageHost, SqliteValue};
 use std::collections::BTreeSet;
 
 pub(super) const SCHEMA: &str = "
@@ -31,7 +31,7 @@ impl FileSource {
     /// Metadata changes require content verification, not rejection of identical bytes.
     pub fn current(&self, host: &dyn RuntimeStorageHost) -> Result<bool, Error> {
         crate::RuntimeFileSyncStore::requireSpaceFile(&self.path).map_err(Error::Message)?;
-        if !operit_util::FileUtils::FileUtils::isPortableFilePath(&self.path) || !host.exists(&self.path)? { return Ok(false); }
+        if !animabot_util::FileUtils::FileUtils::isPortableFilePath(&self.path) || !host.exists(&self.path)? { return Ok(false); }
         let observed = Self { modified_at: host.modifiedAt(&self.path)?, ..self.clone() };
         Ok(observed.modified_at == self.modified_at || verify_source(host, &observed)?)
     }
@@ -45,7 +45,7 @@ impl Journal {
             let paths = tx.query("SELECT DISTINCT target FROM originals WHERE domain='runtime_file'", vec![])?;
             for row in paths {
                 let path = row.valueAt(0)?.asString()?;
-                if operit_util::FileUtils::FileUtils::isPortableFilePath(&path) { continue; }
+                if animabot_util::FileUtils::FileUtils::isPortableFilePath(&path) { continue; }
                 let ids = tx.query("SELECT id FROM originals WHERE domain='runtime_file' AND target=?1", vec![text(&path)])?
                     .iter().map(|row| row.valueAt(0)?.asString()).collect::<Result<Vec<_>, _>>()?;
                 Self::retire_ids(tx, ids)?;
@@ -173,7 +173,7 @@ impl Journal {
                 if !host.exists(path)? { continue; }
                 let mut database = host.openTransactionDatabase(path)?;
                 database.executeBatch("PRAGMA busy_timeout=0")?;
-                for (table,column) in [("_operit_transaction_initialization","original"),("_operit_log","payload"),("_operit_transaction_checkpoint","snapshot")] {
+                for (table,column) in [("_animabot_transaction_initialization","original"),("_animabot_log","payload"),("_animabot_transaction_checkpoint","snapshot")] {
                     if database.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?1",vec![text(table)])?.is_empty() { continue; }
                     for row in database.query(&format!("SELECT DISTINCT j.value FROM {table} s,json_tree(s.{column}) j WHERE j.key='contentHash' AND j.type='text' AND length(j.value)=64"),vec![])? {
                         roots.push((path.clone(),row.valueAt(0)?.asString()?));
@@ -200,10 +200,10 @@ impl Journal {
             AND NOT EXISTS (SELECT 1 FROM sync_blob_references r JOIN originals o ON o.id=r.operation_id
                 WHERE r.hash=g.hash AND (o.pending<>0 OR o.domain<>'runtime_file') UNION ALL
                 SELECT 1 FROM sync_owner_blob_references WHERE hash=g.hash)", vec![SqliteValue::Integer(now)])?;
-        let started = operit_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)?;
+        let started = animabot_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)?;
         let mut removed = Vec::new();
         for row in candidates {
-            if operit_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)?.saturating_sub(started) >= 1000 { break; }
+            if animabot_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)?.saturating_sub(started) >= 1000 { break; }
             let hash = row.valueAt(0)?.asString()?;
             crate::SyncBlobIo::validateContentHash(&hash).map_err(Error::Message)?;
             if workspace.contains(&hash) { continue; }
@@ -222,7 +222,7 @@ impl Journal {
     }
 
     pub(crate) fn lease_blob(&mut self, hash: &str) -> Result<(), Error> {
-        let expires = operit_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)? + TRANSFER_GRACE_MS;
+        let expires = animabot_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)? + TRANSFER_GRACE_MS;
         if !self.0.query("SELECT 1 FROM sync_blob_leases WHERE hash=?1 AND expires_ms>=?2",
             vec![text(hash),SqliteValue::Integer(expires-60000)])?.is_empty() { return Ok(()); }
         self.0.execute("INSERT INTO sync_blob_leases VALUES(?1,?2) ON CONFLICT(hash) DO UPDATE SET expires_ms=excluded.expires_ms WHERE expires_ms<?2-60000",
@@ -253,7 +253,7 @@ impl Journal {
     }
 
     pub(crate) fn queue_file_blob(tx: &mut dyn RuntimeSqliteTransaction, id: &str) -> Result<(), Error> {
-        let after = operit_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)? + TRANSFER_GRACE_MS;
+        let after = animabot_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)? + TRANSFER_GRACE_MS;
         tx.execute("INSERT OR IGNORE INTO sync_file_garbage SELECT json_extract(original,'$.payload.contentHash'),?2
             FROM originals WHERE id=?1 AND domain='runtime_file' AND json_type(original,'$.payload.contentHash')='text'", vec![text(id), SqliteValue::Integer(after)])?;
         Ok(())

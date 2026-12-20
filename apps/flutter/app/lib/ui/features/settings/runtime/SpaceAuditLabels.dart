@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'SpaceIdentityLabels.dart';
 
 /// Separates a protocol audit summary into a readable action and its subject.

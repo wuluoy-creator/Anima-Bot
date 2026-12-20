@@ -1,5 +1,5 @@
 //! The production carrier for immutable originals, pending work and durable receipts.
-use operit_host_api::{RuntimeSqliteConnection, RuntimeSqliteTransaction, RuntimeStorageHost, SqliteValue};
+use animabot_host_api::{RuntimeSqliteConnection, RuntimeSqliteTransaction, RuntimeStorageHost, SqliteValue};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -12,7 +12,7 @@ pub(crate) struct Journal(pub(super) Box<dyn RuntimeSqliteConnection>);
 const AUTHOR_SEQUENCE_HIGH_WATER_SQL: &str = "SELECT MAX(
     COALESCE((SELECT sequence FROM transaction_authors WHERE origin=?1),0),
     COALESCE((SELECT MAX(sequence) FROM originals WHERE origin=?1),0),
-    COALESCE((SELECT MAX(sequence) FROM _operit_compacted WHERE origin=?1),0),
+    COALESCE((SELECT MAX(sequence) FROM _animabot_compacted WHERE origin=?1),0),
     COALESCE((SELECT MAX(last) FROM legacy_receipts WHERE origin=?1),0))";
 
 impl Journal {
@@ -45,7 +45,7 @@ impl Journal {
         connection.executeBatch(super::file_index::SCHEMA)?;
         // An endpoint may already have published author identities before a
         // SQL journal exists. Keep its reservation when promoting this Host.
-        let path = operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH;
+        let path = animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH;
         if host.exists(path)? {
             #[derive(Deserialize)]
             struct AuthorIdentity {
@@ -85,10 +85,10 @@ impl Journal {
         original.validateIdentity()?;
         let fingerprint = Self::verify_fingerprint(tx, original, &mut canonical_stored)?;
         if super::compaction::retired(tx,original)? { return Ok(()); }
-        if !tx.query("SELECT 1 FROM _operit_initialization_coverage WHERE id=?1",vec![text(&original.opId)])?.is_empty() { return Ok(()); }
+        if !tx.query("SELECT 1 FROM _animabot_initialization_coverage WHERE id=?1",vec![text(&original.opId)])?.is_empty() { return Ok(()); }
         #[cfg(feature = "full")]
         if original.domain == crate::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN
-            && !operit_util::FileUtils::FileUtils::isPortableFilePath(&original.entityId) {
+            && !animabot_util::FileUtils::FileUtils::isPortableFilePath(&original.entityId) {
             super::compaction::seal_identity(tx, &original.opId, &original.originDeviceId,
                 original.sequence, super::Revision::fromOperation(original).createdAt, &fingerprint)?;
             return Ok(());
@@ -126,7 +126,7 @@ impl Journal {
                 None => crate::Transaction::digest(original).map_err(Error::Message)? == expected,
             };
             if !verified { return Err(Error::Message(format!("Conflicting immutable operation {}", original.opId))); }
-            for table in ["originals", "legacy_fingerprints", "_operit_compacted"] {
+            for table in ["originals", "legacy_fingerprints", "_animabot_compacted"] {
                 tx.execute(&format!("UPDATE {table} SET fingerprint=?1 WHERE id=?2 AND fingerprint=?3"),
                     vec![text(&fingerprint), text(&original.opId), text(&expected)])?;
             }
@@ -243,7 +243,7 @@ impl Journal {
                 // Blob-transported operations carry the content hash as their fingerprint,
                 // matching the reception fingerprint instead of the transport envelope bytes.
                 let fingerprint = crate::Transaction::operation_digest(operation).map_err(Error::Message)?;
-                if rows.is_empty() && (super::compaction::retired(tx,operation)? || !tx.query("SELECT 1 FROM _operit_initialization_coverage WHERE id=?1",vec![text(&operation.opId)])?.is_empty()) { continue; }
+                if rows.is_empty() && (super::compaction::retired(tx,operation)? || !tx.query("SELECT 1 FROM _animabot_initialization_coverage WHERE id=?1",vec![text(&operation.opId)])?.is_empty()) { continue; }
                 let row = rows.first().ok_or_else(|| Error::Message(format!("Unreceived operation {}", operation.opId)))?;
                 if row.valueAt(0)?.asString()? != fingerprint {
                     Self::verify_fingerprint(tx, operation, &mut canonical_stored)?;
@@ -263,11 +263,11 @@ impl Journal {
             receipt.observeRange(&row.valueAt(0)?.asString()?, row.valueAt(1)?.asI64()?, row.valueAt(2)?.asI64()?);
             Ok(())
         })?;
-        self.0.visitRows("SELECT origin,sequence FROM originals UNION SELECT origin,sequence FROM _operit_compacted ORDER BY origin,sequence", vec![], &mut |row| {
+        self.0.visitRows("SELECT origin,sequence FROM originals UNION SELECT origin,sequence FROM _animabot_compacted ORDER BY origin,sequence", vec![], &mut |row| {
             receipt.observe(&row.valueAt(0)?.asString()?, row.valueAt(1)?.asI64()?);
             Ok(())
         })?;
-        self.0.visitRows("SELECT id FROM _operit_initialization_coverage", vec![], &mut |row| {
+        self.0.visitRows("SELECT id FROM _animabot_initialization_coverage", vec![], &mut |row| {
             super::compaction::observe_id(&mut receipt,&row.valueAt(0)?.asString()?);
             Ok(())
         })?;
@@ -284,7 +284,7 @@ impl Journal {
     /// logical clock floor so a peer with a fast wall clock cannot outrank every
     /// later local edit. Both tables index business_time, keeping this O(1).
     pub(crate) fn highest_business_time(&mut self) -> Result<i64, Error> {
-        let rows = self.0.query("SELECT MAX(COALESCE((SELECT MAX(business_time) FROM originals),0),COALESCE((SELECT MAX(business_time) FROM _operit_compacted),0))", vec![])?;
+        let rows = self.0.query("SELECT MAX(COALESCE((SELECT MAX(business_time) FROM originals),0),COALESCE((SELECT MAX(business_time) FROM _animabot_compacted),0))", vec![])?;
         Ok(rows[0].valueAt(0)?.asI64()?)
     }
 
@@ -298,7 +298,7 @@ impl Journal {
             // Keep allocation floors so resetting history cannot reuse an identity held by a peer.
             for row in tx.query("SELECT origin,MAX(sequence),MAX(business_time) FROM (
                 SELECT origin,sequence,business_time FROM originals UNION ALL
-                SELECT origin,sequence,business_time FROM _operit_compacted UNION ALL
+                SELECT origin,sequence,business_time FROM _animabot_compacted UNION ALL
                 SELECT origin,last,0 FROM legacy_receipts) GROUP BY origin", vec![])? {
                 tx.execute("INSERT INTO transaction_authors(origin,sequence,logical_time) VALUES(?1,?2,?3)
                     ON CONFLICT(origin) DO UPDATE SET sequence=MAX(sequence,excluded.sequence),logical_time=MAX(logical_time,excluded.logical_time)",
@@ -412,8 +412,8 @@ impl Journal {
             };
             let seen_sequence = tx.query(AUTHOR_SEQUENCE_HIGH_WATER_SQL, vec![text(origin)])?[0].valueAt(0)?.asI64()?;
             let sequence = sequence.max(seen_sequence).checked_add(1).ok_or_else(|| Error::Message("Transaction sequence overflow".into()))?;
-            let created_at = operit_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)?;
-            let seen = tx.query("SELECT MAX(COALESCE((SELECT MAX(business_time) FROM originals),0),COALESCE((SELECT MAX(business_time) FROM _operit_compacted),0))", vec![])?[0].valueAt(0)?.asI64()?;
+            let created_at = animabot_host_api::TimeUtils::tryCurrentTimeMillis().map_err(Error::Message)?;
+            let seen = tx.query("SELECT MAX(COALESCE((SELECT MAX(business_time) FROM originals),0),COALESCE((SELECT MAX(business_time) FROM _animabot_compacted),0))", vec![])?[0].valueAt(0)?.asI64()?;
             let logical = logical.max(seen).max(created_at).checked_add(1).ok_or_else(|| Error::Message("Transaction logical clock overflow".into()))?;
             mutation.payload["logicalTime"] = serde_json::Value::from(logical);
             tx.execute("INSERT INTO transaction_authors(origin,sequence,logical_time) VALUES(?1,?2,?3) ON CONFLICT(origin) DO UPDATE SET sequence=excluded.sequence,logical_time=excluded.logical_time",
@@ -482,7 +482,7 @@ impl Journal {
 
     pub(crate) fn retire_covered(tx: &mut dyn RuntimeSqliteTransaction, paths: &[String], covered: &std::collections::BTreeSet<String>) -> Result<(),Error> {
         for id in covered {
-            tx.execute("INSERT OR IGNORE INTO _operit_initialization_coverage VALUES(?1)",vec![text(id)])?;
+            tx.execute("INSERT OR IGNORE INTO _animabot_initialization_coverage VALUES(?1)",vec![text(id)])?;
         }
         for path in paths {
             let ids = tx.query("SELECT id FROM originals WHERE target=?1 AND domain='preferences'",vec![text(path)])?.into_iter()

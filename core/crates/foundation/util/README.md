@@ -1,6 +1,6 @@
-# operit-util
+# animabot-util
 
-`operit-util` owns shared utility code used by the split core crates. It holds
+`animabot-util` owns shared utility code used by the split core crates. It holds
 pure helpers plus small cross-target utilities that do not belong to runtime
 or store ownership.
 
@@ -16,9 +16,9 @@ or store ownership.
 
 ## Main Modules
 
-- `RuntimeStorageLayout`: reexport of canonical storage definitions owned by `operit-host-contract`.
+- `RuntimeStorageLayout`: reexport of canonical storage definitions owned by `animabot-host-contract`.
 - `src/RuntimeStoreRoot.rs`: configured runtime data root.
-- `src/OperitPaths.rs`: runtime path helpers built from the configured root.
+- `src/AnimaBotPaths.rs`: runtime path helpers built from the configured root.
 - `src/stream/`: shared stream abstractions and operators.
 - `src/streamnative/`: native stream splitting helpers.
 - `src/AppLogger.rs` and `src/ChainLogger.rs`: logging utilities.

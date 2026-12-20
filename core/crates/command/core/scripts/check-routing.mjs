@@ -77,7 +77,7 @@ assert.doesNotMatch(runRoot, /try_|\.or_else\(|\.unwrap_or|match .*\.execute|exe
 assert.doesNotMatch(router, /^\s*mod (people|tag|memory|market);$/m);
 assert.doesNotMatch(router, /(?:people|tag|memory|market)::run_[a-z_]+_command/);
 assert.equal(builtinNames.has("market"), false);
-assert.doesNotMatch(help, /operit2 market\b/);
+assert.doesNotMatch(help, /animabot market\b/);
 for (const file of ["people.rs", "tag.rs", "memory.rs", "market.rs"]) {
   assert.equal(existsSync(new URL(`../src/commands/${file}`, import.meta.url)), false, `${file} must be physically retired, not just unmounted`);
 }
@@ -134,7 +134,7 @@ assert.match(sdkCatalog, /if !registration\.enabled[\s\S]*?plugin command is dis
 assert.match(sdkCatalog, /duplicate registered plugin command/);
 assert.match(sdkCatalog, /collides with builtin Core command/);
 
-assert.match(plugin, /run_plugin_command\(\s*application: &OperitApplication,\s*registry: &ReadyCommandRegistry,/);
+assert.match(plugin, /run_plugin_command\(\s*application: &AnimaBotApplication,\s*registry: &ReadyCommandRegistry,/);
 assert.match(plugin, /"commands" => list_plugin_commands\(registry, output\)/);
 assert.match(plugin, /"exec" => execute_plugin_command\(registry, &args\[1\.\.\], output\)\.await/);
 assert.match(list, /let commands = registry\.plugin_commands\(\)\?;/);
@@ -183,10 +183,10 @@ assert.match(runBuiltin, /return extension::run_scope_command\(application, kind
 assert.match(catalog, /Self::Plugin \| Self::Package \| Self::Skill \| Self::Mcp => Some\(self\.name\(\)\)/);
 assert.match(help, /let commands = registry\.plugin_commands\(\)\?;/);
 assert.match(help, /\.chain\(commands\.iter\(\)\.map\(\|command\| command\.name\.as_str\(\)\)\)/);
-assert.match(help, /format!\("operit2 <\{\}>"\s*, root_names\.join\("\|"\)\)/);
+assert.match(help, /format!\("animabot <\{\}>"\s*, root_names\.join\("\|"\)\)/);
 assert.match(help, /command\.usage, command\.description, command\.containerPackageName/);
 assert.match(help, /"registeredCommands": commands/);
-assert.doesNotMatch(help, /operit2 <[a-z-]+\|[^\"]*>"/);
+assert.doesNotMatch(help, /animabot <[a-z-]+\|[^\"]*>"/);
 assert.match(list, /command\.usage, command\.description, command\.containerPackageName/);
 assert.match(entry, /commands::run_core_command\(application, &commandArgs, &mut output\)\.await\?;\s*\}\s*output\.finalizeJson\(\)\?/);
 assert.match(output, /\.jsonStdoutDocument\s*\.take\(\)\s*\.ok_or_else\(/);
@@ -195,7 +195,7 @@ assert.match(output, /self\.stderr\.clear\(\)/);
 
 /** Builds explicit immutable catalog fixtures; these checks are not a Rust runtime integration test. */
 function registration(name, owner, enabled = true) {
-  return Object.freeze({ name, owner, enabled, handler: `${owner}.handler`, usage: `operit2 ${name} <show>`, description: `Registered ${name}` });
+  return Object.freeze({ name, owner, enabled, handler: `${owner}.handler`, usage: `animabot ${name} <show>`, description: `Registered ${name}` });
 }
 
 /** Models the verified SDK directory contract with one exact name lookup and explicit ownership errors. */

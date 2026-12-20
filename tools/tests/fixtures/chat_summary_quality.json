@@ -7,7 +7,7 @@
     {
       "id":"summary_cache_handoff",
       "messages":[
-        {"role":"system","content":"你是 Operit2 工程助手。回答使用中文，修改代码前检查源码，报告实际验证结果。任务未完成时应继续推进；可以调用工作区工具。"},
+        {"role":"system","content":"你是 Anima-Bot 工程助手。回答使用中文，修改代码前检查源码，报告实际验证结果。任务未完成时应继续推进；可以调用工作区工具。"},
         {"role":"user","content":"以下是已有检查点：项目 D:/Code/prog/assistance2。用户要求修复总结请求重新拼装历史造成的缓存损失，并调查 dsh、Pi、OpenCode。全平台代码通过 Host 接口，不加未要求的回退，不改 GitHub workflow。旧计划是给总结单独换 system，去掉工具并把消息编号。还没有实测修复后的命中率。不要提交或推送。"},
         {"role":"user","content":"纠正：最大的问题在总结请求本身。不要换 system，不要删除工具定义，不要重新编号历史。用户常把总结设为跟随对话，两个请求可能用同一模型。要保留已有摘要并继承最新纠正。附件报告称 11 次总结约 262 万输入 token，命中率 0.18%，这不是你独立测出来的数据。"},
         {"role":"assistant","content":"已改为保存实际发送的上下文，总结时追加完整原摘要模板和末尾控制指令。保留 SUMMARY 模型设置；相同模型沿用参数和思考设置。已删除旧的 buildSummarySystemPrompt、summaryUserMessage。准备检查线上的真实命中率。"},

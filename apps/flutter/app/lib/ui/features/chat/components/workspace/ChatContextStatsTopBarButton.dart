@@ -11,12 +11,12 @@ import '../../../../../core/logging/ClientLogger.dart';
 import '../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
 import '../ChatCompactionMessage.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../common/device/DeviceSpaceState.dart';
-import '../../../../common/components/OperitModalOverlay.dart';
+import '../../../../common/components/AnimaBotModalOverlay.dart';
 import '../../../../common/layout/OverlayGeometry.dart';
 import '../../../../main/navigation/AppNavigationModels.dart';
-import '../../../../main/screens/OperitScreens.dart';
+import '../../../../main/screens/AnimaBotScreens.dart';
 import '../../../../main/screens/ScreenRouteRegistry.dart';
 import '../../../settings/models/SettingsModels.dart';
 import '../../viewmodel/ChatViewModel.dart';
@@ -538,7 +538,7 @@ class _ChatContextStatsTopBarButtonState
         widget.currentChatId?.trim().isNotEmpty == true &&
         (_summary?.currentWindowSize ?? 0) > 0 &&
         _processingState.tag != 'Summarizing';
-    return OperitModalOverlay(
+    return AnimaBotModalOverlay(
       onDismiss: _closeMenu,
       children: <Widget>[
         CustomSingleChildLayout(

@@ -9,7 +9,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using WinForms = System.Windows.Forms;
 
-namespace Operit.Installer
+namespace AnimaBot.Installer
 {
     public partial class SetupWindow : Window
     {
@@ -41,7 +41,7 @@ namespace Operit.Installer
             MsiLogButton.IsEnabled = !string.IsNullOrWhiteSpace(diagnostics.MsiLogPath);
             if (operation == SetupOperation.Update)
             {
-                Heading.Text = "更新 Operit2";
+                Heading.Text = "更新 Anima-Bot";
                 Description.Text = "发现已安装的旧版本，更新后即可使用新版本。";
                 MainButton.Content = "更新应用";
                 SecondaryButton.Content = "稍后再说";
@@ -52,7 +52,7 @@ namespace Operit.Installer
             else if (operation == SetupOperation.Repair || operation == SetupOperation.Remove)
             {
                 bool removing = operation == SetupOperation.Remove;
-                Heading.Text = removing ? "卸载 Operit2" : "管理 Operit2";
+                Heading.Text = removing ? "卸载 Anima-Bot" : "管理 Anima-Bot";
                 Description.Text = removing ? "移除应用，保留你的聊天记录和个人设置。"
                     : installed ? "修复应用文件，或从电脑中移除应用。" : "已安装相同版本，可修复应用文件。";
                 MainButton.Content = removing ? "确认卸载" : "修复应用";
@@ -66,7 +66,7 @@ namespace Operit.Installer
                 DeleteUserData.Visibility = removing ? Visibility.Visible : Visibility.Collapsed;
                 CleanupDetailsButton.Visibility = removing ? Visibility.Visible : Visibility.Collapsed;
             }
-            InstallHint.Text += "\n开始后会自动退出此安装位置的 Operit2。";
+            InstallHint.Text += "\n开始后会自动退出此安装位置的 Anima-Bot。";
         }
 
         /// <summary>Starts an MSI operation or opens the successfully installed application.</summary>
@@ -80,14 +80,14 @@ namespace Operit.Installer
                     return;
                 }
                 if (succeeded && Operation != SetupOperation.Remove)
-                    Process.Start(new ProcessStartInfo(Path.Combine(InstallFolder, "operit2.exe")) { UseShellExecute = true });
+                    Process.Start(new ProcessStartInfo(Path.Combine(InstallFolder, "animabot.exe")) { UseShellExecute = true });
                 Close();
                 return;
             }
             try
             {
                 if (!Path.IsPathRooted(LocationText.Text))
-                    throw new ArgumentException("请输入完整的安装路径，例如 D:\\Apps\\Operit2。");
+                    throw new ArgumentException("请输入完整的安装路径，例如 D:\\Apps\\Anima-Bot。");
                 InstallFolder = Path.GetFullPath(LocationText.Text);
                 if (InstallFolder.TrimEnd('\\').Length < 4)
                     throw new ArgumentException("请选择一个应用文件夹，不要直接安装到磁盘根目录。");
@@ -124,13 +124,13 @@ namespace Operit.Installer
             if (!running && !finished && installed && Operation == SetupOperation.Repair)
             {
                 Operation = SetupOperation.Remove;
-                Heading.Text = "卸载 Operit2";
+                Heading.Text = "卸载 Anima-Bot";
                 Description.Text = "移除应用，保留你的聊天记录和个人设置。";
                 MainButton.Content = "确认卸载";
                 SecondaryButton.Content = "取消";
                 DeleteUserData.Visibility = Visibility.Visible;
                 CleanupDetailsButton.Visibility = Visibility.Visible;
-                InstallHint.Text = "默认保留数据。勾选后会删除聊天、设置、插件、工作区和密钥，\n并影响本机共用这些数据的其他副本。\n开始后会自动退出此安装位置的 Operit2。";
+                InstallHint.Text = "默认保留数据。勾选后会删除聊天、设置、插件、工作区和密钥，\n并影响本机共用这些数据的其他副本。\n开始后会自动退出此安装位置的 Anima-Bot。";
                 return;
             }
             Close();
@@ -177,7 +177,7 @@ namespace Operit.Installer
             if (Operation != SetupOperation.Install) return;
             using (var dialog = new WinForms.FolderBrowserDialog
             {
-                Description = "选择 Operit2 的安装文件夹",
+                Description = "选择 Anima-Bot 的安装文件夹",
                 SelectedPath = LocationText.Text
             })
             {
@@ -263,7 +263,7 @@ namespace Operit.Installer
         {
             var report = new Window
             {
-                Title = "Operit2 安装日志与诊断", Owner = this, Width = Math.Min(850, SystemParameters.WorkArea.Width - 40),
+                Title = "Anima-Bot 安装日志与诊断", Owner = this, Width = Math.Min(850, SystemParameters.WorkArea.Width - 40),
                 Height = Math.Min(680, SystemParameters.WorkArea.Height - 40), WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Content = new TextBox
                 {
@@ -321,10 +321,10 @@ namespace Operit.Installer
                     : Operation == SetupOperation.Update ? "更新完成" : "一切就绪";
                 Description.Text = Operation == SetupOperation.Remove ? "期待与你再次相见。" : "你的 AI 工作空间，已准备就绪。";
                 ResultText.Text = Operation == SetupOperation.Remove
-                    ? DeleteData ? "本机用户数据和 Operit2 凭据已删除。其他设备与云端的数据未被修改。" : "聊天记录和个人设置已保留。"
-                    : Operation == SetupOperation.Update ? "Operit2 已更新到新版本。\n你的聊天记录和个人设置已保留。"
-                    : "你可以从桌面或开始菜单打开 Operit2。\n\n让下一个想法，从这里开始。";
-                MainButton.Content = Operation == SetupOperation.Remove ? "完成" : "打开 Operit2";
+                    ? DeleteData ? "本机用户数据和 Anima-Bot 凭据已删除。其他设备与云端的数据未被修改。" : "聊天记录和个人设置已保留。"
+                    : Operation == SetupOperation.Update ? "Anima-Bot 已更新到新版本。\n你的聊天记录和个人设置已保留。"
+                    : "你可以从桌面或开始菜单打开 Anima-Bot。\n\n让下一个想法，从这里开始。";
+                MainButton.Content = Operation == SetupOperation.Remove ? "完成" : "打开 Anima-Bot";
             }
             else
             {

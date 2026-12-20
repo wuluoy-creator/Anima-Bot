@@ -4,10 +4,10 @@ use crate::runtime_support::{RuntimeCoreNodeRouteState, RuntimeCoreNodeStatus};
 use crate::ToolExecutionManager::{
     ToolExecutionManager, ToolParameter, ToolRuntimeContext,
 };
-use operit_host_api::{AppInstallState, AppInstallTiming, AppOperationData, HostError, HostResult};
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_plugin_sdk::javascript::{
+use animabot_host_api::{AppInstallState, AppInstallTiming, AppOperationData, HostError, HostResult};
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_plugin_sdk::javascript::{
     JsExecutionCompletion, JsToolCallRequest, JsToolCallResult, JsToolCallResultData,
 };
 use std::path::PathBuf;
@@ -138,12 +138,12 @@ fn directoryContext(path: &str) -> ToolRuntimeContext {
 }
 
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl SystemOperationHost for InstallHost {
     /// Consumes the generic file reference at the native provider boundary.
     async fn installApp(
         &self,
-        source: &dyn operit_host_api::FileSource,
+        source: &dyn animabot_host_api::FileSource,
         timing: AppInstallTiming,
     ) -> HostResult<AppOperationData> {
         let path = source.nativePath()?;
@@ -160,21 +160,21 @@ impl SystemOperationHost for InstallHost {
         }
     }
     fn getSystemLanguageCode(&self) -> HostResult<String> { unreachable!() }
-    async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str) -> HostResult<operit_host_api::SystemSettingData> { unreachable!() }
-    async fn getSystemSetting(&self, namespace: &str, setting: &str) -> HostResult<operit_host_api::SystemSettingData> { unreachable!() }
+    async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str) -> HostResult<animabot_host_api::SystemSettingData> { unreachable!() }
+    async fn getSystemSetting(&self, namespace: &str, setting: &str) -> HostResult<animabot_host_api::SystemSettingData> { unreachable!() }
     async fn uninstallApp(&self, packageName: &str) -> HostResult<AppOperationData> { unreachable!() }
-    async fn listInstalledApps(&self, includeSystemApps: bool) -> HostResult<operit_host_api::AppListData> { unreachable!() }
+    async fn listInstalledApps(&self, includeSystemApps: bool) -> HostResult<animabot_host_api::AppListData> { unreachable!() }
     async fn startApp(&self, packageName: &str) -> HostResult<AppOperationData> { unreachable!() }
     async fn stopApp(&self, packageName: &str) -> HostResult<AppOperationData> { unreachable!() }
-    async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> HostResult<operit_host_api::NotificationData> { unreachable!() }
-    async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool) -> HostResult<operit_host_api::AppUsageTimeResultData> { unreachable!() }
-    async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool) -> HostResult<operit_host_api::LocationData> { unreachable!() }
-    async fn getDeviceInfo(&self) -> HostResult<operit_host_api::DeviceInfoData> { unreachable!() }
+    async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> HostResult<animabot_host_api::NotificationData> { unreachable!() }
+    async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool) -> HostResult<animabot_host_api::AppUsageTimeResultData> { unreachable!() }
+    async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool) -> HostResult<animabot_host_api::LocationData> { unreachable!() }
+    async fn getDeviceInfo(&self) -> HostResult<animabot_host_api::DeviceInfoData> { unreachable!() }
     async fn captureScreenshot(&self) -> HostResult<String> { unreachable!() }
-    async fn recognizeText(&self, imagePath: &dyn operit_host_api::FileSource, language: operit_host_api::OCRLanguage, quality: operit_host_api::OCRQuality) -> HostResult<String> { unreachable!() }
+    async fn recognizeText(&self, imagePath: &dyn animabot_host_api::FileSource, language: animabot_host_api::OCRLanguage, quality: animabot_host_api::OCRQuality) -> HostResult<String> { unreachable!() }
 
     /// Rejects notifications outside this fixture's scope.
-    fn sendNotification(&self, _: operit_host_api::SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
+    fn sendNotification(&self, _: animabot_host_api::SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
         panic!("Unexpected host call: sendNotification")
     }
 
@@ -182,7 +182,7 @@ impl SystemOperationHost for InstallHost {
 
 /// Builds one isolated runtime filesystem for installation boundary tests.
 fn vfs() -> (VisualFileSystem, PathBuf) {
-    let root = std::env::temp_dir().join(format!("operit-install-source-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-install-source-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&root).unwrap();
     let storage = Arc::new(NativeRuntimeStorageHost::new(
         root.clone(),
@@ -204,8 +204,8 @@ fn file_access_hints_are_consumed_before_peer_dispatch() {
     let storage = Arc::new(NativeRuntimeStorageHost::new(root.clone(), root.join("workspaces")));
     let mut gateway = InstallGateway::new();
     gateway.state.nodes.iter_mut().find(|n| n.nodeId == "remote-core").unwrap().reachable = false;
-    let path = "/operitapp/workspaces/main/received.txt";
-    vfs.makeDirectory("/operitapp/workspaces/main", true).unwrap();
+    let path = "/animabot/workspaces/main/received.txt";
+    vfs.makeDirectory("/animabot/workspaces/main", true).unwrap();
     vfs.writeFileBytes(path, b"received").unwrap();
     let routing = FileToolRouting::new(vfs.clone(), storage.clone(), Arc::new(gateway));
     let mut call = installCall(path);
@@ -240,7 +240,7 @@ fn file_access_hints_are_consumed_before_peer_dispatch() {
 async fn install_tool_passes_vfs_references_to_the_system_provider() {
     let (vfs, root) = vfs();
     let host = Arc::new(InstallHost::default());
-    let path = "/operitapp/data/temp/application_updates/install/package.msi";
+    let path = "/animabot/data/temp/application_updates/install/package.msi";
     vfs.writeFileBytes(path, b"package").unwrap();
     let native = root.join("temp/application_updates/install/package.msi");
     let native = native.to_string_lossy().into_owned();
@@ -295,17 +295,17 @@ async fn install_tool_uses_the_current_file_directory() {
     let (vfs, root) = vfs();
     let host = Arc::new(InstallHost::default());
     let gateway = Arc::new(InstallGateway::new());
-    let path = "/operitapp/workspaces/demo/build/package.apk";
+    let path = "/animabot/workspaces/demo/build/package.apk";
     vfs.writeFileBytes(path, b"package").unwrap();
     let tools = installTools(vfs, &root, host.clone(), gateway.clone());
     for input in [
         "build/package.apk",
         "./build/../build/package.apk",
         "desktop:build/package.apk",
-        "local-core:/operitapp/workspaces/demo/build/package.apk",
+        "local-core:/animabot/workspaces/demo/build/package.apk",
     ] {
         let result = ToolExecutionManager::scopeToolRuntimeContext(
-            directoryContext("/operitapp/workspaces/demo"),
+            directoryContext("/animabot/workspaces/demo"),
             tools.installApp(&installCall(input)),
         )
         .await;
@@ -334,15 +334,15 @@ async fn install_relative_package_uses_the_chat_output_directory() {
         root.clone(),
         root.join("workspaces"),
     ));
-    let directory = operit_store::ChatOutputStore::ChatOutputStore::new(storage)
+    let directory = animabot_store::ChatOutputStore::ChatOutputStore::new(storage)
         .bind("chat-a", 1_700_000_000_000, None)
         .unwrap();
     let path = format!("{directory}/package.apk");
     vfs.writeFileBytes(&path, b"package").unwrap();
-    let native = operit_host_api::FileSource::nativePath(&vfs.file(&path).unwrap()).unwrap();
+    let native = animabot_host_api::FileSource::nativePath(&vfs.file(&path).unwrap()).unwrap();
     let host = Arc::new(InstallHost::default());
     let tools = installTools(vfs, &root, host.clone(), Arc::new(InstallGateway::new()));
-    let mut context = directoryContext("/operitapp/workspaces/unused");
+    let mut context = directoryContext("/animabot/workspaces/unused");
     context.workspacePath = None;
     context.workspaceFolders.clear();
     context.callerChatId = Some("chat-a".into());
@@ -388,8 +388,8 @@ async fn install_qualified_package_runs_on_the_selected_node() {
     let gateway = Arc::new(InstallGateway::new());
     let tools = installTools(vfs, &root, host.clone(), gateway.clone());
     let result = ToolExecutionManager::scopeToolRuntimeContext(
-        directoryContext("/operitapp/workspaces/local-only"),
-        tools.installApp(&installCall("phone:/operitapp/data/downloads/package.apk")),
+        directoryContext("/animabot/workspaces/local-only"),
+        tools.installApp(&installCall("phone:/animabot/data/downloads/package.apk")),
     )
     .await;
     assert!(result.success);
@@ -405,7 +405,7 @@ async fn install_qualified_package_runs_on_the_selected_node() {
     assert_eq!(calls[0].device.as_ref().unwrap().node_id, "remote-core");
     assert_eq!(
         calls[0].parameters["path"],
-        "/operitapp/data/downloads/package.apk"
+        "/animabot/data/downloads/package.apk"
     );
     std::fs::remove_dir_all(root).unwrap();
 }
@@ -420,7 +420,7 @@ async fn install_remote_failure_is_reported_without_local_execution() {
     let gateway = Arc::new(gateway);
     let tools = installTools(vfs, &root, host.clone(), gateway.clone());
     let result = tools
-        .installApp(&installCall("remote-core:/operitapp/data/package.apk"))
+        .installApp(&installCall("remote-core:/animabot/data/package.apk"))
         .await;
     assert!(!result.success);
     assert_eq!(result.error.as_deref(), Some("Remote installation denied"));
@@ -451,7 +451,7 @@ async fn install_rejects_invalid_device_targets() {
         let tools = installTools(vfs.clone(), &root, host.clone(), gateway.clone());
         let result = tools
             .installApp(&installCall(&format!(
-                "{reference}:/operitapp/data/package.apk"
+                "{reference}:/animabot/data/package.apk"
             )))
             .await;
         assert!(!result.success);
@@ -474,7 +474,7 @@ fn install_executor_keeps_the_host_write_approval_boundary() {
             Arc::new(InstallGateway::new()),
         ),
     };
-    let call = installCall("/operitapp/data/package.apk");
+    let call = installCall("/animabot/data/package.apk");
     let access = executor.accessSpec(&call).unwrap();
     assert_eq!(access.effect, ToolEffect::WRITE);
     assert!(matches!(access.boundary, ToolBoundary::None));
@@ -491,7 +491,7 @@ async fn document_mounts_cannot_be_used_as_native_install_sources() {
         root.clone(),
         root.join("workspaces"),
     ));
-    let registry = operit_vfs::MountRegistry::MountRegistry::withStorage(storage);
+    let registry = animabot_vfs::MountRegistry::MountRegistry::withStorage(storage);
     let mount = registry
         .register(
             "/virtual/test/documents",

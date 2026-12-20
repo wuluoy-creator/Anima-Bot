@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
-const enabled = process.env.OPERIT_ANDROID_TERMINAL_TEST === '1';
+const enabled = process.env.ANIMABOT_ANDROID_TERMINAL_TEST === '1';
 
 /** Exercises the production mksh initialization on a connected Android PTY without installing an app. */
 test('Android interactive shell survives interrupts and preserves status, directory and environment', { skip: !enabled, timeout: 20000 }, async () => {
@@ -30,7 +30,7 @@ test('Android interactive shell survives interrupts and preserves status, direct
   }
   /** Waits for the private completion marker and decodes its directory and exit status. */
   async function prompt() {
-    const marker = await waitFor(/\x1b\]133;OperitPrompt=([^:]*):(-?\d+)\x07/);
+    const marker = await waitFor(/\x1b\]133;AnimaBotPrompt=([^:]*):(-?\d+)\x07/);
     return { directory: Buffer.from(marker[1], 'base64').toString(), status: Number(marker[2]) };
   }
   /** Sends one complete shell submission through the actual Android controlling terminal. */
@@ -38,7 +38,7 @@ test('Android interactive shell survives interrupts and preserves status, direct
   try {
     child.stdin.write(readFileSync(new URL('hosts/android/src/system_shell_init.sh', root)));
     await prompt();
-    send('cd /data/local/tmp; export OPERIT_TERMINAL_CHECK=kept; (exit 7)');
+    send('cd /data/local/tmp; export ANIMABOT_TERMINAL_CHECK=kept; (exit 7)');
     assert.deepEqual(await prompt(), { directory: '/data/local/tmp', status: 7 });
 
     send("printf '\\nRUNNING\\n'; sleep 30; printf 'SHOULD_NOT_RUN\\n'");
@@ -52,7 +52,7 @@ test('Android interactive shell survives interrupts and preserves status, direct
     // Idle Ctrl+C must leave a usable shell too.
     child.stdin.write('\x03');
     await prompt();
-    send("printf '\\nSTATE:%s:%s\\n' \"$PWD\" \"$OPERIT_TERMINAL_CHECK\"; (exit 9)");
+    send("printf '\\nSTATE:%s:%s\\n' \"$PWD\" \"$ANIMABOT_TERMINAL_CHECK\"; (exit 9)");
     await waitFor(/\r*\nSTATE:\/data\/local\/tmp:kept\r*\n/);
     assert.deepEqual(await prompt(), { directory: '/data/local/tmp', status: 9 });
 

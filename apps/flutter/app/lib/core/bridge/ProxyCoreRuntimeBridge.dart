@@ -2,10 +2,10 @@
 
 import '../link/CoreLinkProtocol.dart';
 import 'CoreProxy.dart';
-import 'OperitRuntimeBridge.dart';
+import 'AnimaBotRuntimeBridge.dart';
 import 'PlatformCoreProxy.dart';
 
-class ProxyCoreRuntimeBridge extends OperitRuntimeBridge {
+class ProxyCoreRuntimeBridge extends AnimaBotRuntimeBridge {
   const ProxyCoreRuntimeBridge({CoreProxy? coreProxy})
     : _coreProxyOverride = coreProxy;
 

@@ -1,4 +1,4 @@
-package app.operit.windowsmoke;
+package com.animabot.windowsmoke;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -10,7 +10,7 @@ import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
 import android.widget.TextView;
-import app.operit.windowserver.IUiServer;
+import com.animabot.windowserver.IUiServer;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
@@ -45,7 +45,7 @@ public final class SmokeActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         status = new TextView(this);
-        status.setText("Operit native window device test\nWaiting for standalone /data/local/tmp payload…");
+        status.setText("Anima-Bot native window device test\nWaiting for standalone /data/local/tmp payload…");
         status.setTextSize(18);
         status.setPadding(32, 64, 32, 32);
         status.setOnClickListener(view -> recordBackgroundClick());
@@ -85,15 +85,15 @@ public final class SmokeActivity extends Activity {
                 try (java.io.FileOutputStream output = openFileOutput("result-" + sequence + ".json", MODE_PRIVATE)) {
                     output.write(result.getBytes(StandardCharsets.UTF_8));
                 }
-                Log.i("OperitWindowSmoke", "RESULT " + sequence + " STORED");
-            } catch (Exception error) { Log.e("OperitWindowSmoke", "RESULT " + sequence + " ERROR " + error); }
+                Log.i("AnimaBotWindowSmoke", "RESULT " + sequence + " STORED");
+            } catch (Exception error) { Log.e("AnimaBotWindowSmoke", "RESULT " + sequence + " ERROR " + error); }
         });
     }
 
     /** Displays connection state while preserving raw command results in logcat. */
     private void report(String event, String detail) {
-        Log.i("OperitWindowSmoke", event + " " + detail);
-        runOnUiThread(() -> status.setText("Operit native window device test\n" + event + "\n" + detail));
+        Log.i("AnimaBotWindowSmoke", event + " " + detail);
+        runOnUiThread(() -> status.setText("Anima-Bot native window device test\n" + event + "\n" + detail));
     }
 
     /** Releases the test owner's registrations and worker. */

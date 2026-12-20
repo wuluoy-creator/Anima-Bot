@@ -2,11 +2,11 @@
 
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 import '../../../../../core/host/FileSaveService.dart';
 import '../../../../../core/host/FileShareService.dart';
-import '../../../../common/components/OperitDialog.dart';
+import '../../../../common/components/AnimaBotDialog.dart';
 import 'ChatShareImageGenerator.dart';
 
 class ChatShareImagePreviewDialog extends StatefulWidget {
@@ -28,13 +28,13 @@ class _ChatShareImagePreviewDialogState
     extends State<ChatShareImagePreviewDialog> {
   bool _busy = false;
   late final String _fileName =
-      'operit_share_${DateTime.now().millisecondsSinceEpoch}.png';
+      'animabot_share_${DateTime.now().millisecondsSinceEpoch}.png';
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.chatSharePreview,
       maxWidth: 560,
       maxHeight: 760,

@@ -1,7 +1,7 @@
 //! A single agreed carrier is selected before any Link authentication or business bytes.
 use super::super::IceBytes;
 use super::{wire, ByteConnection, Socket};
-use operit_host_api::{HostManager::HostManager, IceSession};
+use animabot_host_api::{HostManager::HostManager, IceSession};
 use std::{future::Future, sync::Arc};
 use wire::{IceOutcome as Outcome, PathMessage, Response};
 
@@ -87,7 +87,7 @@ async fn candidate(
                 .filter(|line| line.starts_with("a=candidate:") && line.contains(kind))
                 .count()
         };
-        operit_host_api::tryLogHostConsole(
+        animabot_host_api::tryLogHostConsole(
             3,
             "PeerPath",
             &format!(
@@ -100,7 +100,7 @@ async fn candidate(
     })
     .await;
     if candidate.is_err() {
-        operit_host_api::tryLogHostConsole(3, "PeerPath", "ICE candidate setup did not complete");
+        animabot_host_api::tryLogHostConsole(3, "PeerPath", "ICE candidate setup did not complete");
     }
     candidate.ok()
 }
@@ -115,7 +115,7 @@ pub(super) async fn choose(
     let mut urls = match socket.response().await? {
         Response::Ready => return Ok(socket),
         Response::Negotiate { stunServers } => {
-            operit_host_api::tryLogHostConsole(
+            animabot_host_api::tryLogHostConsole(
                 3,
                 "PeerPath",
                 if caller {
@@ -142,7 +142,7 @@ pub(super) async fn choose(
         // Confirm selection on the direct pipe before closing rendezvous. Otherwise
         // a fast receiver can close its relay socket before the dialer consumes Selected.
         bounded(host, 2000, async {
-            let marker = b"operit-ice-ready-v1";
+            let marker = b"animabot-ice-ready-v1";
             if caller {
                 session.write(marker).await.map_err(|e| e.to_string())?;
             }
@@ -157,15 +157,15 @@ pub(super) async fn choose(
         })
         .await?;
         socket.close().await;
-        operit_host_api::tryLogHostConsole(4, "PeerPath", "Selected direct ICE data channel");
+        animabot_host_api::tryLogHostConsole(4, "PeerPath", "Selected direct ICE data channel");
         Ok(Arc::new(IceBytes(session)))
     } else {
-        operit_host_api::tryLogHostConsole(4, "PeerPath", "Selected relay data channel");
+        animabot_host_api::tryLogHostConsole(4, "PeerPath", "Selected relay data channel");
         Ok(socket)
     }
 }
 
-const CAP: &str = "a=x-operit-reverse-ice:1\r\n";
+const CAP: &str = "a=x-animabot-reverse-ice:1\r\n";
 
 /// Exchange a standard optional SDP attribute only in the first round.
 fn advertise(local: &Option<(Arc<dyn IceSession>, String)>, enabled: bool) -> Option<String> {
@@ -328,7 +328,7 @@ async fn attempt(
         .await?;
         (local, modern, result)
     };
-    operit_host_api::tryLogHostConsole(
+    animabot_host_api::tryLogHostConsole(
         3,
         "PeerPath",
         &format!("ICE reverse={second} outcome={result:?}"),

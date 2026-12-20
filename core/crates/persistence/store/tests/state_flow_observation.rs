@@ -1,4 +1,4 @@
-use operit_store::PreferencesDataStore::StateFlow;
+use animabot_store::PreferencesDataStore::StateFlow;
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 

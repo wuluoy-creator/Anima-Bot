@@ -3,8 +3,8 @@ use crate::dao::ChatDao::{chatInsertParams, chatInsertSql, mapChatEntity};
 use crate::dao::MessageDao::{insertMessageParams, insertMessageSql, mapMessageEntity};
 use crate::dao::MessagePartDao::{mapMessagePartEntity, partParams};
 use crate::dao::MessageVariantDao::mapMessageVariantEntity;
-use operit_model::ChatHistory::ChatHistory;
-use operit_model::PluginExtensionTarget::PluginExtensionTarget;
+use animabot_model::ChatHistory::ChatHistory;
+use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
 use serde_json::Value;
 
 /// Returns exact row statements for one host-validated extension target.
@@ -151,7 +151,7 @@ impl SqlChatSyncStore {
                     }
                 }
                 let mut updateParams = params;
-                updateParams.push(operit_host_api::SqliteValue::Text(encodePluginExtensions(
+                updateParams.push(animabot_host_api::SqliteValue::Text(encodePluginExtensions(
                     &extensions,
                 )?));
                 if transaction.execute(update, updateParams)? != 1 {

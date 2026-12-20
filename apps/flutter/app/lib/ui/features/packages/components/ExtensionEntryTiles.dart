@@ -1,11 +1,11 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../model/ExtensionCatalogController.dart';
@@ -153,7 +153,7 @@ class ExtensionEntrySummary extends StatelessWidget {
                 : running
                 ? colorScheme.primary
                 : null,
-            fontWeight: problem || running ? OperitFontWeight.bold : null,
+            fontWeight: problem || running ? AnimaBotFontWeight.bold : null,
           ),
         ),
       if (facts.isNotEmpty) TextSpan(text: facts),
@@ -162,7 +162,7 @@ class ExtensionEntrySummary extends StatelessWidget {
           text: context.l10n.uiExtensionEntryTilesText,
           style: TextStyle(
             color: colorScheme.primary,
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
           ),
         ),
     ];
@@ -194,7 +194,7 @@ class ExtensionEntrySummary extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                     color: colorScheme.onSurface,
                   ),
                 ),

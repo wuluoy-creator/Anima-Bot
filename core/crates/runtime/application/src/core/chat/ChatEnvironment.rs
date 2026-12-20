@@ -4,13 +4,13 @@ use std::sync::Arc;
 
 use arc_swap::ArcSwapOption;
 
-use operit_model::ChatMessage::{ChatMessage, ENVIRONMENT_EXTENSION as ENVIRONMENT};
-use operit_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
-use operit_model::MessagePart::MessagePart;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_providers::runtime_support::ChatConfigurationResult;
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_store::CoreSpaceStore::CoreSpaceStore;
+use animabot_model::ChatMessage::{ChatMessage, ENVIRONMENT_EXTENSION as ENVIRONMENT};
+use animabot_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
+use animabot_model::MessagePart::MessagePart;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_providers::runtime_support::ChatConfigurationResult;
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_store::CoreSpaceStore::CoreSpaceStore;
 use serde::{Deserialize, Serialize};
 
 use crate::services::core::ChatHistoryDelegate::ChatHistoryDelegate;

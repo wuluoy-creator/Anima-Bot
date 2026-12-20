@@ -163,7 +163,7 @@ class _ComposeHostState extends State<_ComposeHost> {
         return;
       }
       _hasDispatchedInitialOnLoad = true;
-      final watch = const bool.fromEnvironment('OPERIT_PROFILE_PLUGIN_UI')
+      final watch = const bool.fromEnvironment('ANIMABOT_PROFILE_PLUGIN_UI')
           ? (Stopwatch()..start())
           : null;
       final owner = widget.webViewHostContext;

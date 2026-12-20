@@ -8,11 +8,11 @@ import vm from 'node:vm';
 import { loadSuperAdmin } from './fixtures/super_admin_runtime.mjs';
 
 const root = new URL('../../', import.meta.url);
-const cleanOnExit = '/operitapp/data/temp/clean_on_exit';
+const cleanOnExit = '/animabot/data/temp/clean_on_exit';
 
 /** Loads a production package with strict VFS file tools and identity-owned disk storage. */
 async function fixture(t, packagePath, output, injectedPath = cleanOnExit) {
-  const temp = await mkdtemp(path.join(tmpdir(), 'operit-vfs-'));
+  const temp = await mkdtemp(path.join(tmpdir(), 'animabot-vfs-'));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const runtimeRoot = path.join(temp, 'runtime data', 'identities', 'test identity');
   const calls = [];
@@ -21,14 +21,14 @@ async function fixture(t, packagePath, output, injectedPath = cleanOnExit) {
   const completions = [];
   const intermediate = [];
   function resolve(vfsPath) {
-    if (!vfsPath.startsWith('/operitapp/data/')) {
+    if (!vfsPath.startsWith('/animabot/data/')) {
       throw new Error(`Unknown VFS root: ${vfsPath}`);
     }
-    return path.join(runtimeRoot, vfsPath.slice('/operitapp/data/'.length));
+    return path.join(runtimeRoot, vfsPath.slice('/animabot/data/'.length));
   }
   const context = vm.createContext({
     exports: {},
-    OPERIT_CLEAN_ON_EXIT_DIR: injectedPath,
+    ANIMABOT_CLEAN_ON_EXIT_DIR: injectedPath,
     getChatId: () => 'test-chat',
     console: { log() {}, error: (...args) => logs.push(args) },
     complete: (result) => completions.push(result),
@@ -98,7 +98,7 @@ test('bash large output is readable under the active identity, reusing its sessi
     const result = await f.tools.terminal({ command: 'printf large' });
     assert.equal(Object.hasOwn(result, 'output'), false);
     assert.equal(result.output_chars, output.length);
-    assert.equal(result.operit_clean_on_exit_dir, cleanOnExit);
+    assert.equal(result.animabot_clean_on_exit_dir, cleanOnExit);
     assert.ok(result.output_saved_to.startsWith(`${cleanOnExit}/terminal_output_`));
     assert.equal(await readFile(f.resolve(result.output_saved_to), 'utf8'), output);
     assert.equal(result.sessionId, 'session-1');

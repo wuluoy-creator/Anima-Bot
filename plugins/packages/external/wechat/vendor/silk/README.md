@@ -16,7 +16,7 @@ bash plugins/packages/external/wechat/vendor/silk/build.sh /tmp/silk-wasm
 
 The shipped WASM has fixed memory and no imports. The adapter accepts the
 standard and Tencent SILK V3 headers, checks all packet boundaries and caps
-output at two minutes of mono 24 kHz signed 16-bit PCM. Operit runs it via its
+output at two minutes of mono 24 kHz signed 16-bit PCM. Anima-Bot runs it via its
 declared `ToolPkg.wasm` memory ABI, with a fresh instance per clip and no filesystem
 or network access from the decoder. The prebuilt module is tracked so regular
 plugin packaging does not need a C toolchain or upstream checkout.

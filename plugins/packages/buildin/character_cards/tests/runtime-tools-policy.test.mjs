@@ -7,7 +7,7 @@ import { loadModule, plain } from "./runtime.mjs";
 import { createHostDirectoriesFixture } from "./host-directories-fixture.mjs";
 import { openPlugin } from "./plugin-entry-harness.mjs";
 
-const authenticatedOwner = "com.operit.character_cards", siblingOwner = "controlled.other_package";
+const authenticatedOwner = "com.animabot.character_cards", siblingOwner = "controlled.other_package";
 // Explicit settings inputs are isolated host-boundary fixtures, not configured native-host evidence.
 const directoryInput = plain(loadModule("tests/host-directories-input.ts").hostDirectoriesTestInput);
 

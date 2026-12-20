@@ -1,10 +1,10 @@
 /** Collects one exact record with atomic initial state and collector-owned cancellation. */
-function __operitStorageWatchRecord(openRequest, collection, key, options) {
+function __animabotStorageWatchRecord(openRequest, collection, key, options) {
     var signal=options.signal;
     var after=null, opening=null, closing=null, stopped=false, pending=false;
     /** Opens one watcher-owned handle without changing the parent handle lifetime. */
     function open() {
-        if (opening === null) opening=__operitStorageRequest(openRequest);
+        if (opening === null) opening=__animabotStorageRequest(openRequest);
         return opening;
     }
     /** Cancels a pending wait by closing exactly this watcher's handle. */
@@ -13,7 +13,7 @@ function __operitStorageWatchRecord(openRequest, collection, key, options) {
         if (signal) signal.removeEventListener("abort", abort);
         if (opening === null) return Promise.resolve();
         if (closing === null) closing=opening.then(/** Closes the retained watch handle. */ function(value) {
-            return __operitStorageRequest({op:"close",handle:value.handle});
+            return __animabotStorageRequest({op:"close",handle:value.handle});
         });
         return closing;
     }
@@ -34,7 +34,7 @@ function __operitStorageWatchRecord(openRequest, collection, key, options) {
             try {
                 var owned=await open();
                 if (stopped) return {done:true,value:undefined};
-                var entry=await __operitInvokeHostAsync(__operitNativeWaitPluginStorageRecord,[owned.handle,collection,key,after]);
+                var entry=await __animabotInvokeHostAsync(__animabotNativeWaitPluginStorageRecord,[owned.handle,collection,key,after]);
                 if (stopped) return {done:true,value:undefined};
                 after={version:entry === null ? null : entry.version};
                 return {done:false,value:entry};
@@ -51,7 +51,7 @@ function __operitStorageWatchRecord(openRequest, collection, key, options) {
 }
 
 /** Sends typed storage data through the same scoped host Promise transport as other SDK calls. */
-function __operitStorageRequest(request) {
+function __animabotStorageRequest(request) {
     return Tools.Storage.request(request).then(function(result) {
         switch (result.op) {
             case 'open': return { handle: result.handle, path: result.path };
@@ -72,7 +72,7 @@ function __operitStorageRequest(request) {
 }
 
 /** Rejects unsupported structured data instead of silently dropping values. */
-function __operitStorageValidate(value, ancestors) {
+function __animabotStorageValidate(value, ancestors) {
     if (value === null || typeof value === "string" || typeof value === "boolean") return;
     if (typeof value === "number" && Number.isFinite(value)) return;
     if (typeof value !== "object" || (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype)) throw new Error("Storage values require plain structured data");
@@ -84,7 +84,7 @@ function __operitStorageValidate(value, ancestors) {
         if (Array.isArray(value) && key === "length") continue;
         var descriptor = Object.getOwnPropertyDescriptor(value, key);
         if (typeof key !== "string" || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, "value")) throw new Error("Storage values cannot contain hidden properties or accessors");
-        __operitStorageValidate(descriptor.value, ancestors);
+        __animabotStorageValidate(descriptor.value, ancestors);
     }
     if (Array.isArray(value)) {
         for (var offset = 0; offset < value.length; offset++) if (!Object.prototype.hasOwnProperty.call(value, offset)) throw new Error("Storage arrays cannot contain holes");
@@ -94,7 +94,7 @@ function __operitStorageValidate(value, ancestors) {
 }
 
 /** Encodes SQL scalar arguments without losing int64 or binary identity. */
-function __operitStorageSqlValue(value) {
+function __animabotStorageSqlValue(value) {
     if (value === null) return {kind:"null"};
     if (typeof value === "string") return {kind:"text",value:value};
     if (typeof value === "bigint") {
@@ -114,7 +114,7 @@ function __operitStorageSqlValue(value) {
 }
 
 /** Decodes explicitly tagged SQL results, retaining all integer values as bigint. */
-function __operitStorageSqlResult(value) {
+function __animabotStorageSqlResult(value) {
     switch (value.kind) {
         case "null": return null;
         case "integer": return BigInt(value.value);
@@ -125,37 +125,37 @@ function __operitStorageSqlResult(value) {
 }
 
 /** Builds one parameterized statement with explicit validation. */
-function __operitStorageStatement(sql, params) {
+function __animabotStorageStatement(sql, params) {
     if (typeof sql !== "string" || sql.trim() === "") throw new Error("SQL text is required");
     if (!Array.isArray(params)) throw new Error("SQL params must be an array");
-    return {sql:sql,params:params.map(__operitStorageSqlValue)};
+    return {sql:sql,params:params.map(__animabotStorageSqlValue)};
 }
 
 /** Opens one explicitly owned database and constructs a retained JS handle facade. */
-async function __operitStorageOpen(kind, options) {
+async function __animabotStorageOpen(kind, options) {
     if (!options || typeof options.path !== "string" || options.path.trim() === "") throw new Error("Storage path is required");
     for (const key of Object.keys(options)) {
         if (key !== "path" && key !== "merge") throw new Error("Unknown storage open option: " + key);
     }
     var openRequest = {op:"open",path:options.path,kind:kind};
     if (Object.prototype.hasOwnProperty.call(options, "merge")) openRequest.merge = options.merge;
-    var openResult = await __operitStorageRequest(openRequest);
+    var openResult = await __animabotStorageRequest(openRequest);
     var closed = false;
     /** Rejects operations after explicit disposal and retains no second durable state. */
     function request(op, data) {
         if (closed) return Promise.reject(new Error("Storage handle is closed"));
-        return __operitStorageRequest(Object.assign({op:op,handle:openResult.handle},data));
+        return __animabotStorageRequest(Object.assign({op:op,handle:openResult.handle},data));
     }
     var base = {
         path:openResult.path,
         /** Returns exact typed columns from caller-selected SQL. */
         async query(sql, params=[]) {
-            var rows = await request("query",{statement:__operitStorageStatement(sql,params)});
+            var rows = await request("query",{statement:__animabotStorageStatement(sql,params)});
             return rows.map(/** Decodes one typed SQL row. */ function(row) {
                 var object = Object.create(null);
                 row.columns.forEach(/** Assigns one uniquely named result column. */ function(column,index) {
                     if (Object.prototype.hasOwnProperty.call(object,column)) throw new Error("SQL result contains duplicate column names; use aliases");
-                    object[column]=__operitStorageSqlResult(row.values[index]);
+                    object[column]=__animabotStorageSqlResult(row.values[index]);
                 });
                 return object;
             });
@@ -168,12 +168,12 @@ async function __operitStorageOpen(kind, options) {
     if (kind === "sqlite") {
         return Object.assign(base, {
             /** Executes one write and its change journal inside one Rust transaction. */
-            async execute(sql, params=[]) { return (await request("execute",{statement:__operitStorageStatement(sql,params)}))[0]; },
+            async execute(sql, params=[]) { return (await request("execute",{statement:__animabotStorageStatement(sql,params)}))[0]; },
             /** Commits a complete statement batch without holding a transaction across JS awaits. */
             transaction(statements, options = {}) {
                 if (!Array.isArray(statements)) throw new Error("SQL transaction requires statements");
                 var data = {statements:statements.map(/** Encodes one member of an atomic statement batch with its write-count precondition. */ function(statement) {
-                    var encoded = __operitStorageStatement(statement.sql,statement.params === undefined ? [] : statement.params);
+                    var encoded = __animabotStorageStatement(statement.sql,statement.params === undefined ? [] : statement.params);
                     if (statement.expectedAffectedRows !== undefined) {
                         if (!Number.isSafeInteger(statement.expectedAffectedRows) || statement.expectedAffectedRows < 0) throw new Error("expectedAffectedRows must be a nonnegative safe integer");
                         encoded.expectedAffectedRows = statement.expectedAffectedRows;
@@ -190,7 +190,7 @@ async function __operitStorageOpen(kind, options) {
     /** Creates one explicit mutation with a distinct null value and deletion operation. */
     function mutation(collection,key,value,deleted,options) {
         if (typeof collection !== "string" || typeof key !== "string") throw new Error("Collection and key must be strings");
-        __operitStorageValidate(value,[]);
+        __animabotStorageValidate(value,[]);
         var checked=options !== undefined && Object.prototype.hasOwnProperty.call(options,"expectedVersion");
         var version=checked ? options.expectedVersion : null;
         if (checked && version !== null && typeof version !== "string") throw new Error("Expected version must be a string or null");
@@ -212,7 +212,7 @@ async function __operitStorageOpen(kind, options) {
                 set(target,property,next) {
                     if (saving) throw new Error("Record is being committed");
                     if (typeof property !== "string") throw new Error("Storage property must be a string");
-                    __operitStorageValidate(next,[]);
+                    __animabotStorageValidate(next,[]);
                     if (property === "__proto__") throw new Error("Storage proxy prototypes cannot change");
                     if (!Reflect.set(target,property,next)) throw new Error("Storage property assignment was rejected"); dirty=true; return true;
                 },
@@ -231,7 +231,7 @@ async function __operitStorageOpen(kind, options) {
             async flush() {
                 if(saving) throw new Error("Record commit is already running");
                 if(!dirty) return {version:version};
-                __operitStorageValidate(value,[]);saving=true;
+                __animabotStorageValidate(value,[]);saving=true;
                 try {var receipt=await request("commit",{mutations:[mutation(collection,key,value,false,{expectedVersion:version})]});version=receipt.version;dirty=false;return receipt;}
                 finally {saving=false;}
             },
@@ -261,7 +261,7 @@ async function __operitStorageOpen(kind, options) {
             /** Emits only this exact record, including initial absence and subsequent deletion. */
             watch(key,options={}) {
                 if (closed) throw new Error("Storage handle is closed");
-                return __operitStorageWatchRecord(openRequest,name,key,options);
+                return __animabotStorageWatchRecord(openRequest,name,key,options);
             },
             /** Reads a mutable record proxy with explicit atomic persistence. */
             edit(key) {return edit(name,key);},
@@ -286,49 +286,49 @@ async function __operitStorageOpen(kind, options) {
 }
 
 /** Installs ergonomic facades after the generated typed namespace has been created. */
-function __operitInstallStorageFacade() {
+function __animabotInstallStorageFacade() {
     Tools.Storage.sqlite={
         /** Opens a plugin-owned parameterized SQL database. */
-        open(options) {return __operitStorageOpen("sqlite",options);},
+        open(options) {return __animabotStorageOpen("sqlite",options);},
     };
     Tools.Storage.objects={
         /** Opens plugin-owned SQLite object collections on the transaction engine. */
-        open(options) {return __operitStorageOpen("objects",options);},
+        open(options) {return __animabotStorageOpen("objects",options);},
     };
     Tools.Storage.dataStore={
         /** Opens native JSON preferences with snapshot, edit and ordered schema upgrades. */
-        open(options) {return __operitPreferencesOpen(options);},
+        open(options) {return __animabotPreferencesOpen(options);},
     };
 }
 
 /** Copies supported JSON data without preserving aliases to a callback's mutable draft. */
-function __operitPreferencesClone(value) {
-    if (Array.isArray(value)) return value.map(__operitPreferencesClone);
+function __animabotPreferencesClone(value) {
+    if (Array.isArray(value)) return value.map(__animabotPreferencesClone);
     if (value !== null && typeof value === "object") {
         return Object.fromEntries(Object.entries(value).map(/** Copies one own JSON property. */ function(entry) {
-            return [entry[0], __operitPreferencesClone(entry[1])];
+            return [entry[0], __animabotPreferencesClone(entry[1])];
         }));
     }
     return value;
 }
 
 /** Freezes a complete read snapshot, including nested arrays and records. */
-function __operitPreferencesFreeze(value) {
+function __animabotPreferencesFreeze(value) {
     if (value !== null && typeof value === "object") {
-        Object.values(value).forEach(__operitPreferencesFreeze);
+        Object.values(value).forEach(__animabotPreferencesFreeze);
         Object.freeze(value);
     }
     return value;
 }
 
 /** Creates the same explicit get/set/remove preference vocabulary as the Rust store. */
-function __operitPreferencesView(source, mutable) {
-    var values=__operitPreferencesClone(source), active=true, edits=[];
-    Object.values(values).forEach(__operitPreferencesFreeze);
+function __animabotPreferencesView(source, mutable) {
+    var values=__animabotPreferencesClone(source), active=true, edits=[];
+    Object.values(values).forEach(__animabotPreferencesFreeze);
     /** Protects the native schema metadata and validates explicit preference identities. */
     function keyAllowed(key) {
         if (typeof key !== "string" || key.length === 0) throw new Error("Preference key must be a nonempty string");
-        if (key.startsWith("__operit_preferences_")) throw new Error("Preference schema metadata is managed by withSchema");
+        if (key.startsWith("__animabot_preferences_")) throw new Error("Preference schema metadata is managed by withSchema");
     }
     /** Rejects retained mutation methods after their callback has completed. */
     function writable() {if (!active) throw new Error("Preference edit callback has completed");}
@@ -343,8 +343,8 @@ function __operitPreferencesView(source, mutable) {
     if (mutable) {
         /** Stages one structured preference value in this callback. */
         view.set=function(key,value) {
-            writable();keyAllowed(key);__operitStorageValidate(value,[]);
-            Object.defineProperty(values,key,{value:__operitPreferencesFreeze(__operitPreferencesClone(value)),enumerable:true,writable:true,configurable:true});
+            writable();keyAllowed(key);__animabotStorageValidate(value,[]);
+            Object.defineProperty(values,key,{value:__animabotPreferencesFreeze(__animabotPreferencesClone(value)),enumerable:true,writable:true,configurable:true});
             edits.push({op:"set",key:key,value:values[key]});
         };
         /** Stages explicit deletion of one preference key. */
@@ -362,33 +362,33 @@ function __operitPreferencesView(source, mutable) {
         view.setObjectField=function(key,field,value) {
             writable();keyAllowed(key);
             if (typeof field !== "string") throw new Error("Preference object field must be a string");
-            __operitStorageValidate(value,[]);
+            __animabotStorageValidate(value,[]);
             var current=Object.prototype.hasOwnProperty.call(values,key) ? values[key] : {};
             if (current === null || Array.isArray(current) || typeof current !== "object") throw new Error("Preference object field update requires an object entry");
-            var object=__operitPreferencesClone(current);
-            Object.defineProperty(object,field,{value:__operitPreferencesClone(value),enumerable:true,writable:true,configurable:true});
-            Object.defineProperty(values,key,{value:__operitPreferencesFreeze(object),enumerable:true,writable:true,configurable:true});
+            var object=__animabotPreferencesClone(current);
+            Object.defineProperty(object,field,{value:__animabotPreferencesClone(value),enumerable:true,writable:true,configurable:true});
+            Object.defineProperty(values,key,{value:__animabotPreferencesFreeze(object),enumerable:true,writable:true,configurable:true});
             edits.push({op:"set_object_field",key:key,field:field,value:object[field]});
         };
-    } else __operitPreferencesFreeze(values);
+    } else __animabotPreferencesFreeze(values);
     return {view:Object.freeze(view),values:values,edits:edits,
         /** Closes the mutable lifetime before publishing or discarding this draft. */
-        seal() {active=false;__operitPreferencesFreeze(values);},
+        seal() {active=false;__animabotPreferencesFreeze(values);},
     };
 }
 
 /** Opens native preferences with a serialized local callback queue and guarded native publication. */
-async function __operitPreferencesOpen(options) {
+async function __animabotPreferencesOpen(options) {
     if (!options || typeof options.path !== "string" || options.path.trim() === "") throw new Error("DataStore path is required");
     for (const key of Object.keys(options)) if (key !== "path" && key !== "merge") throw new Error("Unknown storage open option: "+key);
     var openRequest={op:"open_preferences",path:options.path};
     if (Object.prototype.hasOwnProperty.call(options,"merge")) openRequest.merge=options.merge;
-    var opened=await __operitStorageRequest(openRequest), closed=false, schema=null, schemaReady=false, started=false;
+    var opened=await __animabotStorageRequest(openRequest), closed=false, schema=null, schemaReady=false, started=false;
     var queue=Promise.resolve();
     /** Dispatches only preference operations on the retained authenticated handle. */
     function request(op,data) {
         if (closed) return Promise.reject(new Error("DataStore handle is closed"));
-        return __operitStorageRequest(Object.assign({op:op,handle:opened.handle},data));
+        return __animabotStorageRequest(Object.assign({op:op,handle:opened.handle},data));
     }
     /** Serializes this handle's operations while allowing later calls to observe an earlier failure. */
     function enqueue(action) {
@@ -413,11 +413,11 @@ async function __operitPreferencesOpen(options) {
     async function edit(transform) {
         await declareSchema();
         var edit=await request("preferences_begin_edit",{}), submitted=false;
-        var draft=__operitPreferencesView(edit.snapshot.values,true), version=edit.snapshot.schemaVersion;
+        var draft=__animabotPreferencesView(edit.snapshot.values,true), version=edit.snapshot.schemaVersion;
         try {
             checkVersion(version);
             if (transform !== null) await transform(draft.view);
-            __operitStorageValidate(draft.values,[]);
+            __animabotStorageValidate(draft.values,[]);
             draft.seal();submitted=true;
             return await request("preferences_finish_edit",{token:edit.token,edits:draft.edits,schemaVersion:version});
         } catch(error) {
@@ -442,16 +442,16 @@ async function __operitPreferencesOpen(options) {
         withSchema(currentVersion,steps) {
             if (started || closed || schema !== null) throw new Error("withSchema must be declared once before using a DataStore handle");
             if (!Number.isInteger(currentVersion) || currentVersion < 0 || currentVersion > 4294967295 || !Array.isArray(steps) || steps.length !== currentVersion) throw new Error("withSchema requires a uint32 version and one rule array per version");
-            __operitStorageValidate(steps,[]);
+            __animabotStorageValidate(steps,[]);
             if (steps.some(function(step){return !Array.isArray(step);})) throw new Error("Each migration step requires an array of rules");
-            schema=__operitPreferencesClone({version:currentVersion,steps:steps});return facade;
+            schema=__animabotPreferencesClone({version:currentVersion,steps:steps});return facade;
         },
         /** Reads the complete immutable application preferences. */
-        data() {return enqueue(async function(){return __operitPreferencesView((await data()).values,false).view;});},
+        data() {return enqueue(async function(){return __animabotPreferencesView((await data()).values,false).view;});},
         /** Executes the callback once and returns the complete committed immutable snapshot. */
         edit(transform) {
             if (typeof transform !== "function") return Promise.reject(new Error("DataStore edit requires a callback"));
-            return enqueue(async function(){return __operitPreferencesView((await edit(transform)).values,false).view;});
+            return enqueue(async function(){return __animabotPreferencesView((await edit(transform)).values,false).view;});
         },
         /** Returns the native schema version after pending numbered upgrades complete. */
         schemaVersion() {return enqueue(async function(){return (await data()).schemaVersion;});},
@@ -472,7 +472,7 @@ async function __operitPreferencesOpen(options) {
                         if (stream === null) {
                             await enqueue(data);
                             if (stopped) return {done:true,value:undefined};
-                            stream=__operitStorageWatchRecord(openRequest,"__preferences","snapshot",options);
+                            stream=__animabotStorageWatchRecord(openRequest,"__preferences","snapshot",options);
                         }
                         for (;;) {
                             var item=await stream.next();
@@ -482,7 +482,7 @@ async function __operitPreferencesOpen(options) {
                                 await enqueue(data);
                                 continue;
                             }
-                            return {done:false,value:__operitPreferencesView(item.value.value.values,false).view};
+                            return {done:false,value:__animabotPreferencesView(item.value.value.values,false).view};
                         }
                     } catch(error) {
                         stopped=true;

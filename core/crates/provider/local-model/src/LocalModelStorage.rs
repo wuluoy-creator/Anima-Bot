@@ -1,4 +1,4 @@
-use operit_util::RuntimeStorageLayout::{
+use animabot_util::RuntimeStorageLayout::{
     RUNTIME_LOCAL_ENGINES_DIR_PATH, RUNTIME_LOCAL_MODELS_DIR_PATH,
 };
 use thiserror::Error;
@@ -81,7 +81,7 @@ pub fn validatedStorageSegment(
 mod tests {
     use super::*;
     use crate::LocalModelManifest::{LocalEngineKind, LocalModelKind};
-    use operit_util::RuntimeStorageLayout::RUNTIME_LOCAL_MODELS_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_LOCAL_MODELS_DIR_PATH;
 
     /// Verifies the stable storage path for one local model.
     #[test]

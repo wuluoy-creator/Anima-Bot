@@ -73,7 +73,7 @@ export class WasmAudioEngine {
     const module=await wasmModule();
     const url=URL.createObjectURL(new Blob([__WORKLET_SOURCE__],{type:'text/javascript'}));
     try{await ctx.audioWorklet.addModule(url);}finally{URL.revokeObjectURL(url);}
-    this.node=new AudioWorkletNode(ctx,'operit-wasm-studio',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{module}});
+    this.node=new AudioWorkletNode(ctx,'animabot-wasm-studio',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{module}});
     this.node.onprocessorerror=()=>{this.failure=Error('WASM 音频线程异常，已停止播放');this.playing=false;this.onEnded?.();};
     this.node.port.onmessage=({data})=>{
       if(data.id){const pending=this.pending.get(data.id);if(pending){clearTimeout(pending.timer);this.pending.delete(data.id);if(data.error)pending.reject(Error(data.error));else pending.resolve();}}

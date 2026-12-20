@@ -1,9 +1,9 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Explains the first local download before enabling automatic file syncing.
 class ChatFileDownloadDialog extends StatelessWidget {
@@ -70,7 +70,7 @@ class ChatFileDownloadDialog extends StatelessWidget {
                         Text(
                           l10n.chatFileDownloadTitle,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -106,7 +106,7 @@ class ChatFileDownloadDialog extends StatelessWidget {
                     Text(
                       '$megabytes MB',
                       style: theme.textTheme.headlineMedium?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -185,7 +185,7 @@ class _Detail extends StatelessWidget {
               Text(
                 title,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: OperitFontWeight.medium,
+                  fontWeight: AnimaBotFontWeight.medium,
                 ),
               ),
               const SizedBox(height: 3),

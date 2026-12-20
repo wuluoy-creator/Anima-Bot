@@ -1,9 +1,9 @@
 //! Real sockets: the probe classifier must separate all three carriers.
-use operit_host_api::HttpServer::HttpServerHost;
-use operit_host_api::{HostManager::HostManager, *};
-use operit_host_native_common::NativeTcpHost;
-use operit_host_native_http::{NativeHttpHost, NativeHttpServerHost};
-use operit_peer_link::*;
+use animabot_host_api::HttpServer::HttpServerHost;
+use animabot_host_api::{HostManager::HostManager, *};
+use animabot_host_native_common::NativeTcpHost;
+use animabot_host_native_http::{NativeHttpHost, NativeHttpServerHost};
+use animabot_peer_link::*;
 use std::{sync::Arc, time::Duration};
 
 struct Scheduler;

@@ -3,15 +3,15 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/features/chat/screens/AIChatScreen.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/features/chat/screens/AIChatScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Keeps native selection admission pending so binding can be inspected independently of transcript data.
-class _ChatBindingBridge extends OperitRuntimeBridge {
+class _ChatBindingBridge extends AnimaBotRuntimeBridge {
   final calls = <CoreCallRequest>[];
   final bindings = <Completer<Uint8List>>[];
 
@@ -50,7 +50,7 @@ Widget _chat(_ChatBindingBridge bridge, String chatId) => MaterialApp(
       },
       hostContext: ComposeDslWebViewHostContext(
         clients: GeneratedCoreProxyClients(bridge),
-        packageName: 'com.operit.subagents',
+        packageName: 'com.animabot.subagents',
         routeInstanceId: 'subagents',
         executionContextKey: 'subagents-parent',
         dispatchAction: (id, [payload]) async => null,

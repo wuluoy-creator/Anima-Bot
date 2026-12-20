@@ -1,6 +1,6 @@
 (function(root) {
     'use strict';
-    if (root.__operitCreateToolPkgWasmApi) return;
+    if (root.__animabotCreateToolPkgWasmApi) return;
     // A realm owns its modules and default instances; package identity is part of every key.
     var modules = new Map();
     var defaults = new Map();
@@ -64,7 +64,7 @@
             close: function() { instance = null; }
         };
     }
-    root.__operitCreateToolPkgWasmApi = function(resolveTarget, registrationOnly) {
+    root.__animabotCreateToolPkgWasmApi = function(resolveTarget, registrationOnly) {
         function identity(moduleId, operation) {
             if (registrationOnly) throw new Error('ToolPkg.wasm.' + operation + ' is unavailable during ToolPkg registration');
             var target = resolveTarget();
@@ -76,7 +76,7 @@
         function load(id) {
             var entry = modules.get(id.key);
             if (!entry) {
-                var loaded = root.__operitNativeLoadToolPkgWasm(id.target, id.module);
+                var loaded = root.__animabotNativeLoadToolPkgWasm(id.target, id.module);
                 if (!loaded || !(loaded.bytes instanceof Uint8Array) || !loaded.metadata || !Array.isArray(loaded.metadata.exports)) throw new Error('Invalid WASM module response');
                 entry = { bytes: loaded.bytes, exports: loaded.metadata.exports, compiled: null };
                 modules.set(id.key, entry);

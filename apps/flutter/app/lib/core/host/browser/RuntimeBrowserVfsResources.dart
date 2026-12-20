@@ -10,7 +10,7 @@ class RuntimeBrowserVfsResources {
   /// Creates a resource handler with the runtime's file reader.
   RuntimeBrowserVfsResources(this.readBytes);
 
-  static const host = 'browser.operit.invalid';
+  static const host = 'browser.animabot.invalid';
   final Future<Uint8List> Function(String path) readBytes;
 
   /// Converts a public file URL into the platform's local-resource origin.
@@ -31,7 +31,7 @@ class RuntimeBrowserVfsResources {
     final uri = Uri.tryParse(url);
     if (uri == null ||
         uri.host != host ||
-        (uri.scheme != 'https' && uri.scheme != 'operit-vfs')) {
+        (uri.scheme != 'https' && uri.scheme != 'animabot-vfs')) {
       return url;
     }
     return uri.replace(scheme: 'file', host: '').toString();
@@ -43,7 +43,7 @@ class RuntimeBrowserVfsResources {
   ) async {
     final uri = Uri.parse(request.url);
     if (uri.host != host ||
-        (uri.scheme != 'https' && uri.scheme != 'operit-vfs')) {
+        (uri.scheme != 'https' && uri.scheme != 'animabot-vfs')) {
       return WebViewLocalResourceResponse(
         body: Uint8List(0),
         statusCode: 404,

@@ -5,13 +5,13 @@
 use std::fmt::{Display, Formatter};
 
 use async_trait::async_trait;
-use operit_edge_contract::{EdgeScreenInputRequest, EdgeScreenInputState, EdgeScreenSnapshot};
-use operit_edge_contract::{
+use animabot_edge_contract::{EdgeScreenInputRequest, EdgeScreenInputState, EdgeScreenSnapshot};
+use animabot_edge_contract::{
     EDGE_DEVICE_IO_OBJECT_ID, EDGE_DEVICE_IO_STATE_PROPERTY, EDGE_ROBOT_FACE_OBJECT_ID,
     EDGE_ROBOT_FACE_STATE_PROPERTY, EDGE_SCREEN_OBJECT_ID,
 };
-use operit_host_api::{DeviceDigitalOutputState, RobotFaceState};
-use operit_link::{
+use animabot_host_api::{DeviceDigitalOutputState, RobotFaceState};
+use animabot_link::{
     fromCoreValue, CoreCallRequest, CoreEventStream, CoreLinkError, CoreLinkSharedClient,
     CoreValue, CoreWatchRequest,
 };
@@ -269,7 +269,7 @@ where
         &mut self,
         request: EdgeScreenInputRequest,
     ) -> Result<EdgeScreenInputState, EdgeProxyError> {
-        let args = operit_link::toCoreValue(request).map_err(|error| EdgeProxyError {
+        let args = animabot_link::toCoreValue(request).map_err(|error| EdgeProxyError {
             code: "INVALID_ARGS".to_string(),
             message: error.to_string(),
         })?;
@@ -418,8 +418,8 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::{DeviceDigitalOutputRequest, RobotFaceExpressionRequest};
-    use operit_node_edge::{
+    use animabot_host_api::{DeviceDigitalOutputRequest, RobotFaceExpressionRequest};
+    use animabot_node_edge::{
         DeviceIoService, DeviceIoStateStream, EdgeNode, EdgeServiceError, RobotFaceService,
         RobotFaceStateStream,
     };

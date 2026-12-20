@@ -1,5 +1,5 @@
-use operit_host_api::{HostError, HostResult};
-use operit_host_native_common::NativeHostRuntimeTaskSchedulerHost;
+use animabot_host_api::{HostError, HostResult};
+use animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost;
 use windows_sys::Win32::Media::Multimedia::{mciGetErrorStringW, mciSendStringW};
 
 /// Keeps MCI aliases on the same reusable platform thread for their entire lifetime.
@@ -60,7 +60,7 @@ fn decode(buffer: &[u16]) -> String {
 mod tests {
     use super::*;
     use crate::tools::tts::WindowsTtsPlaybackHost;
-    use operit_host_api::TtsPlaybackHost;
+    use animabot_host_api::TtsPlaybackHost;
     use std::{fs, path::PathBuf, thread};
     use uuid::Uuid;
 
@@ -69,7 +69,7 @@ mod tests {
 
     impl SilentWave {
         fn new() -> Self {
-            let path = std::env::temp_dir().join(format!("operit-mci-test-{}.wav", Uuid::new_v4()));
+            let path = std::env::temp_dir().join(format!("animabot-mci-test-{}.wav", Uuid::new_v4()));
             let data_length = 8000u32 * 2 * 10;
             let mut bytes = Vec::with_capacity(44 + data_length as usize);
             bytes.extend_from_slice(b"RIFF");
@@ -99,7 +99,7 @@ mod tests {
     #[test]
     fn mci_alias_survives_different_calling_threads() {
         let wav = SilentWave::new();
-        let alias = format!("operit_mci_test_{}", Uuid::new_v4().simple());
+        let alias = format!("animabot_mci_test_{}", Uuid::new_v4().simple());
         let open = format!("open \"{}\" alias {alias}", wav.0.display());
         thread::spawn(move || mciCommand(&open))
             .join()
@@ -122,7 +122,7 @@ mod tests {
             assert!(other.speechState().await?.active);
             assert!(other.pauseSpeech().await?.paused);
             assert!(!other.resumeSpeech().await?.paused);
-            Ok::<(), operit_host_api::HostError>(())
+            Ok::<(), animabot_host_api::HostError>(())
         })
         .await
         .unwrap();

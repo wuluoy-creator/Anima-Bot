@@ -5,7 +5,7 @@ boundaries. Keep protocol-only benchmarks in `core/crates/foundation/link/benche
 
 ## Scope
 
-- Measure CLI, host, and access-layer paths that embed `operit-link`.
+- Measure CLI, host, and access-layer paths that embed `animabot-link`.
 - Keep scenario inputs in `scenarios/` as stable JSON files.
 - Write generated run output under `reports/`.
 - Record machine, build profile, command, sample count, and payload size with

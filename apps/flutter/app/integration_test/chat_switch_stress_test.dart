@@ -9,7 +9,7 @@ void main() {
   testWidgets(
     'real Core chat switch and transcript stress',
     (tester) async {
-      const path = String.fromEnvironment('OPERIT_CHAT_STRESS_LIBRARY');
+      const path = String.fromEnvironment('ANIMABOT_CHAT_STRESS_LIBRARY');
       expect(path, isNotEmpty);
       binding.reportData = await runChatSwitchStress(tester, path);
     },

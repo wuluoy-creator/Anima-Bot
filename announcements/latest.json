@@ -9,7 +9,7 @@
     "locales": {
       "zh": {
         "title": "欢迎使用 Anima-Bot",
-        "body": "Anima-Bot 是基于 Operit2 独立开发的开源项目，目前处于预览阶段。公告和软件更新由 Anima-Bot 仓库维护。使用前请阅读应用内协议，并定期备份重要数据。感谢 Operit2 的维护者与贡献者。项目仓库：https://github.com/wuluoy-creator/Anima-Bot",
+        "body": "Anima-Bot 是一个开源跨设备 AI 助手项目，目前处于预览阶段。公告和软件更新由 Anima-Bot 仓库维护。使用前请阅读应用内协议，并定期备份重要数据。项目仓库：https://github.com/wuluoy-creator/Anima-Bot",
         "acknowledge": "知道了"
       }
     }

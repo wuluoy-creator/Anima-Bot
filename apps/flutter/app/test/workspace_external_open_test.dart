@@ -4,21 +4,21 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFilePreviewContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileAccess.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadSheet.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadStore.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceFilePreviewActionBar.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFilePreviewContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileAccess.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadSheet.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadStore.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceFilePreviewActionBar.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 enum _Entry { binary, toolbar, download }
 
@@ -217,7 +217,7 @@ void main() {
     tester,
   ) async {
     const uri =
-        'content://app.operit.openfiles/1:2/%2Fprivate%2Fworkspace%2Farchive.zip';
+        'content://com.animabot.openfiles/1:2/%2Fprivate%2Fworkspace%2Farchive.zip';
     const path = '/private/workspace/Project/archive.zip';
     const error = CoreLinkError(
       code: 'COMMAND_ERROR',
@@ -474,7 +474,7 @@ void fileTest(String description, WidgetTesterCallback callback) {
   });
 }
 
-Widget _app(Widget child) => OperitTheme(
+Widget _app(Widget child) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -643,7 +643,7 @@ class _DownloadStore extends WorkspaceBrowserDownloadStore {
   }
 }
 
-class _UnusedBridge extends OperitRuntimeBridge {
+class _UnusedBridge extends AnimaBotRuntimeBridge {
   const _UnusedBridge();
 
   @override

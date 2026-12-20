@@ -3,8 +3,8 @@ use super::network_control_ui::{
     network_role_id, network_role_summary, new_network_control_id,
 };
 use crate::CoreCommandOutput;
-use operit_node_runtime::RuntimeRemoteLinkService::RuntimeRemoteLinkService;
-use operit_store::NetworkControlStore::{NetworkControlIdentityAssignment, NetworkControlRole};
+use animabot_node_runtime::RuntimeRemoteLinkService::RuntimeRemoteLinkService;
+use animabot_store::NetworkControlStore::{NetworkControlIdentityAssignment, NetworkControlRole};
 
 /// Executes policy management on the owner's shared services.
 pub(super) async fn run(
@@ -13,7 +13,7 @@ pub(super) async fn run(
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     const USAGE: &str =
-        "usage: operit2 cli link control <show|bootstrap|audit|identity|device|policy>";
+        "usage: animabot cli link control <show|bootstrap|audit|identity|device|policy>";
     match args.first().map(String::as_str) {
         Some("show") if args.len() == 1 => {
             let state = service.deviceSpaceControl()?;
@@ -65,7 +65,7 @@ fn identity(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    const USAGE: &str = "usage: operit2 cli link control identity <list|define <name> <all|audit|relay|storage|execute|view|manage-identities|assign-identity|approve|join>...|set <device-name> <identity-name>|clear <device-name>>";
+    const USAGE: &str = "usage: animabot cli link control identity <list|define <name> <all|audit|relay|storage|execute|view|manage-identities|assign-identity|approve|join>...|set <device-name> <identity-name>|clear <device-name>>";
     match args {
         [command] if command == "list" => {
             let state = service.deviceSpaceControl()?;
@@ -135,7 +135,7 @@ async fn device(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    const USAGE: &str = "usage: operit2 cli link control device <list|admit <device-name>|remove <device-name>|disconnect <device-name>>";
+    const USAGE: &str = "usage: animabot cli link control device <list|admit <device-name>|remove <device-name>|disconnect <device-name>>";
     match args {
         [command] if command == "list" => {
             let topology = service.deviceSpaceTopology()?;
@@ -170,7 +170,7 @@ fn policy(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    const USAGE: &str = "usage: operit2 cli link control policy <list|set <policy-name> <value>>";
+    const USAGE: &str = "usage: animabot cli link control policy <list|set <policy-name> <value>>";
     match args {
         [command] if command == "list" => {
             let policies = service.deviceSpaceControl()?.policies;

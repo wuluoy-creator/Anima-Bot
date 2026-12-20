@@ -1,7 +1,7 @@
 //! Catalog-driven model response parsing and metadata extraction.
 
-use operit_model::BillingMode::BillingMode;
-use operit_model::ModelConfigData::{
+use animabot_model::BillingMode::BillingMode;
+use animabot_model::ModelConfigData::{
     AvailableProviderModel, AvailableProviderModelSource, ModelCapabilities, ModelContextSpec,
     ModelPricing, ModelRequestSpec, PricingCurrency, ProviderOperationSpec,
 };

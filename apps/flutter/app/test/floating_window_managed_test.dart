@@ -4,7 +4,7 @@ import 'package:floating_windows/floating_windows.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/RuntimeFloatingWindowController.dart';
+import 'package:animabot/core/host/RuntimeFloatingWindowController.dart';
 
 /// Exercises the production owner controller against a controllable native channel.
 void main() {

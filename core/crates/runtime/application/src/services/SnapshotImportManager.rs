@@ -1,18 +1,18 @@
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     HostManager::{defaultHostRuntimeTaskSchedulerHost, HostManager},
     HostRuntimeTaskSchedulerHost, HostSecretStore, RuntimeSqliteHost, RuntimeStorageHost,
     RuntimeStorageWriteHost,
 };
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
-use crate::data::backup::Operit1SnapshotImportManager::{
-    observeOperit1SnapshotImportProgress, publishOperit1SnapshotImportProgress,
-    Operit1ModelConfigImportResult, Operit1ModelConfigSnapshotPreview,
-    Operit1SnapshotImportManager, Operit1SnapshotImportProgress, Operit1SnapshotImportResult,
-    Operit1SnapshotPreview,
+use crate::data::backup::LegacyV1SnapshotImportManager::{
+    observeLegacyV1SnapshotImportProgress, publishLegacyV1SnapshotImportProgress,
+    LegacyV1ModelConfigImportResult, LegacyV1ModelConfigSnapshotPreview,
+    LegacyV1SnapshotImportManager, LegacyV1SnapshotImportProgress, LegacyV1SnapshotImportResult,
+    LegacyV1SnapshotPreview,
 };
 use crate::data::backup::RawSnapshotBackupManager::{
     RawSnapshotBackupManager, RawSnapshotManifest,
@@ -71,7 +71,7 @@ impl SnapshotImportManager {
                                 if let Err(error) =
                                     transfer.discardArchiveUpload(file.archive.archiveId)
                                 {
-                                    operit_host_api::logHostError("SnapshotExport", &error);
+                                    animabot_host_api::logHostError("SnapshotExport", &error);
                                 }
                             }
                         }
@@ -111,51 +111,51 @@ impl SnapshotImportManager {
         .restoreSnapshotSource(source)
     }
 
-    /// Previews an Operit1 model-configuration snapshot from a sealed archive.
+    /// Previews an legacy v1 model-configuration snapshot from a sealed archive.
     #[allow(non_snake_case)]
-    pub fn inspectOperit1ModelConfigSnapshot(
+    pub fn inspectLegacyV1ModelConfigSnapshot(
         &self,
         archive: StagedArchive,
-    ) -> Result<Operit1ModelConfigSnapshotPreview, String> {
-        self.operit1Importer().inspectModelConfigSnapshotSource(
+    ) -> Result<LegacyV1ModelConfigSnapshotPreview, String> {
+        self.legacyV1Importer().inspectModelConfigSnapshotSource(
             self.archiveTransferManager.openStagedArchive(&archive)?,
         )
     }
 
-    /// Previews an Operit1 full snapshot from a sealed archive.
+    /// Previews an legacy v1 full snapshot from a sealed archive.
     #[allow(non_snake_case)]
-    pub fn inspectOperit1Snapshot(
+    pub fn inspectLegacyV1Snapshot(
         &self,
         archive: StagedArchive,
-    ) -> Result<Operit1SnapshotPreview, String> {
-        self.operit1Importer()
+    ) -> Result<LegacyV1SnapshotPreview, String> {
+        self.legacyV1Importer()
             .inspectSnapshotSource(self.archiveTransferManager.openStagedArchive(&archive)?)
     }
 
-    /// Imports an Operit1 model configuration from a sealed archive into the selected profile.
+    /// Imports an legacy v1 model configuration from a sealed archive into the selected profile.
     #[allow(non_snake_case)]
-    pub fn importOperit1ModelConfigSnapshot(
+    pub fn importLegacyV1ModelConfigSnapshot(
         &self,
         archive: StagedArchive,
         configId: String,
         modelId: String,
-    ) -> Result<Operit1ModelConfigImportResult, String> {
-        self.operit1Importer().importModelConfigSnapshotSource(
+    ) -> Result<LegacyV1ModelConfigImportResult, String> {
+        self.legacyV1Importer().importModelConfigSnapshotSource(
             self.archiveTransferManager.openStagedArchive(&archive)?,
             configId,
             modelId,
         )
     }
 
-    /// Imports one sealed Operit1 snapshot and publishes progress events.
+    /// Imports one sealed legacy v1 snapshot and publishes progress events.
     #[allow(non_snake_case)]
-    pub async fn importOperit1Snapshot(
+    pub async fn importLegacyV1Snapshot(
         &self,
         archive: StagedArchive,
         sections: Option<Vec<String>>,
-    ) -> Result<Operit1SnapshotImportResult, String> {
+    ) -> Result<LegacyV1SnapshotImportResult, String> {
         let source = self.archiveTransferManager.openStagedArchive(&archive)?;
-        let importer = self.operit1Importer();
+        let importer = self.legacyV1Importer();
         let (resultSender, resultReceiver) = tokio::sync::oneshot::channel();
         // Keep the synchronous migration on the host-owned scheduler. The
         // importer performs blocking storage/SQLite work, and the scheduler
@@ -163,13 +163,13 @@ impl SnapshotImportManager {
         // task/thread directly here.
         defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask(
-                "operit1-snapshot-import",
+                "legacy-v1-snapshot-import",
                 Box::new(move || {
                     Box::pin(async move {
-                        publishOperit1SnapshotImportProgress(Operit1SnapshotImportProgress {
+                        publishLegacyV1SnapshotImportProgress(LegacyV1SnapshotImportProgress {
                             stage: "parse".to_string(),
                             title: "解析快照".to_string(),
-                            detail: "正在读取 Operit1 快照内容。".to_string(),
+                            detail: "正在读取 legacy v1 快照内容。".to_string(),
                             progress: 0.04,
                             active: true,
                         });
@@ -177,23 +177,23 @@ impl SnapshotImportManager {
                     })
                 }),
             )
-            .map_err(|error| format!("无法调度 Operit1 快照导入任务：{error}"))?;
+            .map_err(|error| format!("无法调度 legacy v1 快照导入任务：{error}"))?;
         resultReceiver
             .await
-            .map_err(|error| format!("Operit1 快照导入任务未返回结果：{error}"))?
+            .map_err(|error| format!("legacy v1 快照导入任务未返回结果：{error}"))?
     }
 
-    /// Observes the latest Operit1 snapshot import progress state.
+    /// Observes the latest legacy v1 snapshot import progress state.
     #[allow(non_snake_case)]
-    pub fn operit1SnapshotImportProgressFlow(
+    pub fn legacyV1SnapshotImportProgressFlow(
         &self,
-    ) -> operit_store::PreferencesDataStore::StateFlow<Operit1SnapshotImportProgress> {
-        observeOperit1SnapshotImportProgress()
+    ) -> animabot_store::PreferencesDataStore::StateFlow<LegacyV1SnapshotImportProgress> {
+        observeLegacyV1SnapshotImportProgress()
     }
 
-    /// Creates the portable Operit1 consumer over this runtime owner's storage hosts.
-    fn operit1Importer(&self) -> Operit1SnapshotImportManager {
-        Operit1SnapshotImportManager::new(
+    /// Creates the portable legacy v1 consumer over this runtime owner's storage hosts.
+    fn legacyV1Importer(&self) -> LegacyV1SnapshotImportManager {
+        LegacyV1SnapshotImportManager::new(
             RuntimeStorePaths::default(),
             self.storageHost.clone(),
             self.storageWriteHost.clone(),

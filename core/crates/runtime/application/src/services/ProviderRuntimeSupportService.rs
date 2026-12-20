@@ -3,18 +3,18 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use serde_json::Value;
 
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::{ModelCapabilities, ProviderProfile, ResolvedModelConfig};
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::decodeToolPkgHookResult;
-use operit_providers::runtime_support::{
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::{ModelCapabilities, ProviderProfile, ResolvedModelConfig};
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::decodeToolPkgHookResult;
+use animabot_providers::runtime_support::{
     ChatConfigurationDisplayResult, ChatConfigurationPurpose, ChatConfigurationRequest, ChatConfigurationResult,
     ChatDisplayIdentity, ChatDisplayParticipant, ChatParticipantProfile, ChatToolAccess, ProviderFunctionModelBinding,
     ProviderMessageTiming, ProviderPackageInfo, ProviderRuntimeContext, ProviderRuntimeSupport,
     ProviderRuntimeSupportFuture, ProviderToolPkgAiProviderRegistration, ProviderToolPkgAuthContext,
 };
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_tools::tools::skill_runtime::SkillRepository::SkillRepository;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::skill_runtime::SkillRepository::SkillRepository;
 
 use crate::data::preferences::ApiPreferences::ApiPreferences;
 use crate::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
@@ -23,8 +23,8 @@ use crate::data::preferences::TtsConfigManager::TtsConfigManager;
 use crate::plugins::toolpkg::ToolPkgAiProviderRegistry::ToolPkgAiProviderRegistry;
 use crate::services::ChatModelBindingService::ChatModelBindingService;
 use crate::services::ToolPkgProviderAuthService::ToolPkgProviderAuthService;
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 /// Creates runtime-backed services required by provider crates.
 pub struct ProviderRuntimeSupportService;
@@ -37,7 +37,7 @@ impl ProviderRuntimeSupportService {
     pub fn create(
         tool_handler: AIToolHandler,
         tool_pkg_provider_auth: ToolPkgProviderAuthService,
-        storage_host: Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage_host: Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> ProviderRuntimeContext {
         let context = ProviderRuntimeContext::new(Arc::new(RuntimeProviderSupport {
             tool_handler,
@@ -76,7 +76,7 @@ pub struct ChatConfigurationApi {
     toolHandler: AIToolHandler,
     plugin: Option<ChatConfigurationPlugin>,
     /// The runtime's storage host so configuration reads follow this identity.
-    storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
 }
 
 impl ChatConfigurationApi {
@@ -224,7 +224,7 @@ impl ChatConfigurationApi {
     pub async fn resolveDraft(
         &mut self,
         mut request: ChatConfigurationRequest,
-        chatExtension: Option<operit_providers::runtime_support::JsonObject>,
+        chatExtension: Option<animabot_providers::runtime_support::JsonObject>,
     ) -> Result<ChatConfigurationDisplayResult, String> {
         request.requirePurpose(ChatConfigurationPurpose::Display)?;
         if let Some(chatId) = &request.chatId {
@@ -352,7 +352,7 @@ fn nativeModelExecution(profile: ChatParticipantProfile) -> Result<ChatConfigura
     let executionData = serde_json::json!({ "schemaVersion": 1, "contextKey": "model:chat", "profile": profile, "participants": [profile] })
             .as_object().cloned().ok_or("Model execution data is not an object")?;
     let result = ChatConfigurationResult {
-        historyPolicy: operit_providers::runtime_support::ChatHistoryPolicy {
+        historyPolicy: animabot_providers::runtime_support::ChatHistoryPolicy {
             isolateParticipants: false,
             labelUserMessages: false,
         },
@@ -370,12 +370,12 @@ fn nativeModelExecution(profile: ChatParticipantProfile) -> Result<ChatConfigura
 const CONFIGURATION_TIMEOUT_MILLIS: u64 = 10_000;
 
 /// Reports plugin failure independently of the send result; a broken notification host cannot abort fallback.
-fn reportConfigurationFallback(context: &operit_host_api::HostManager::HostManager, owner: &str, error: &str) {
+fn reportConfigurationFallback(context: &animabot_host_api::HostManager::HostManager, owner: &str, error: &str) {
     let message = format!("插件「{owner}」的聊天配置解析失败，已切换为默认聊天配置。错误：{error}");
-    operit_util::AppLogger::AppLogger::e("ChatConfigurationFallback", &message);
+    animabot_util::AppLogger::AppLogger::e("ChatConfigurationFallback", &message);
     if let Some(host) = &context.toastHost {
         if let Err(error) = host.toast(&message) {
-            operit_util::AppLogger::AppLogger::e(
+            animabot_util::AppLogger::AppLogger::e(
                 "ChatConfigurationFallback",
                 &format!("插件错误提示显示失败：{error}"),
             );
@@ -456,7 +456,7 @@ struct ModelExecutionData {
 }
 
 /// Validates native execution data without reading the current provider catalog or optional plugin storage.
-fn validateModelExecutionData(snapshot: &operit_providers::runtime_support::JsonObject) -> Result<ModelExecutionData, String> {
+fn validateModelExecutionData(snapshot: &animabot_providers::runtime_support::JsonObject) -> Result<ModelExecutionData, String> {
     let saved: ModelExecutionData = serde_json::from_value(Value::Object(snapshot.clone())).map_err(|error| error.to_string())?;
     if saved.schemaVersion != 1 || saved.contextKey != "model:chat" || saved.profile.id != "model:chat"
         || saved.profile.name != saved.profile.modelBinding.modelId || saved.participants != vec![saved.profile.clone()]
@@ -468,12 +468,12 @@ fn validateModelExecutionData(snapshot: &operit_providers::runtime_support::Json
 }
 
 /// Authenticates the complete native model execution data supplied to generic tool policy hooks.
-pub(crate) fn validateNativeModelExecutionData(snapshot: &operit_providers::runtime_support::JsonObject, participantId: Option<&str>) -> Result<(), String> {
+pub(crate) fn validateNativeModelExecutionData(snapshot: &animabot_providers::runtime_support::JsonObject, participantId: Option<&str>) -> Result<(), String> {
     let saved = validateModelExecutionData(snapshot)?;
     if participantId != Some(saved.profile.id.as_str()) {
         return Err("Native model tool participant differs from its saved profile".into());
     }
-    let result = ChatConfigurationResult { historyPolicy: operit_providers::runtime_support::ChatHistoryPolicy { isolateParticipants: false, labelUserMessages: false }, contextKey: saved.contextKey, profile: saved.profile, participants: saved.participants,
+    let result = ChatConfigurationResult { historyPolicy: animabot_providers::runtime_support::ChatHistoryPolicy { isolateParticipants: false, labelUserMessages: false }, contextKey: saved.contextKey, profile: saved.profile, participants: saved.participants,
         executionData: snapshot.clone(), extensionOwner: MODEL_CONFIGURATION_OWNER.into() };
     result.validate()
 }
@@ -492,14 +492,14 @@ struct RuntimeProviderSupport {
     tool_pkg_provider_auth: ToolPkgProviderAuthService,
     /// The owning application runtime's storage host; provider preference
     /// reads must follow this identity, not the process-default slot.
-    storage_host: Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storage_host: Arc<dyn animabot_host_api::RuntimeStorageHost>,
 }
 
 impl RuntimeProviderSupport {
     /// Creates provider runtime support from explicit parts.
     fn fromParts(
         tool_handler: AIToolHandler,
-        storage_host: Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage_host: Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         let tool_pkg_provider_auth = ToolPkgProviderAuthService::fromToolHandler(&tool_handler);
         Self {
@@ -512,12 +512,12 @@ impl RuntimeProviderSupport {
 
 impl RuntimeProviderSupport {
     /// Returns the runtime storage host used for Codex credential storage.
-    fn codexStorageHost(&self) -> std::sync::Arc<dyn operit_host_api::RuntimeStorageHost> {
+    fn codexStorageHost(&self) -> std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost> {
         self.chatStorageHost()
     }
 
     /// Returns the runtime storage host of the Core this support service serves.
-    fn chatStorageHost(&self) -> std::sync::Arc<dyn operit_host_api::RuntimeStorageHost> {
+    fn chatStorageHost(&self) -> std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost> {
         self.tool_handler
             .getContext()
             .runtimeStorageHost
@@ -526,7 +526,7 @@ impl RuntimeProviderSupport {
     }
 
     /// Returns the runtime SQLite host of the Core this support service serves.
-    fn chatSqliteHost(&self) -> std::sync::Arc<dyn operit_host_api::RuntimeSqliteHost> {
+    fn chatSqliteHost(&self) -> std::sync::Arc<dyn animabot_host_api::RuntimeSqliteHost> {
         self.tool_handler
             .getContext()
             .runtimeSqliteHost
@@ -537,8 +537,8 @@ impl RuntimeProviderSupport {
 
 impl ProviderRuntimeSupport for RuntimeProviderSupport {
     /// Records request usage in this provider runtime's own ledger.
-    fn recordProviderModelRequest(&self, capture: operit_store::repository::UsageStatisticsStore::UsageRequestCapture) -> Result<operit_store::repository::UsageStatisticsStore::UsageRequestRecord, String> {
-        operit_store::repository::UsageStatisticsStore::UsageStatisticsStore::new(self.chatStorageHost(), self.chatSqliteHost()).recordProviderModelRequestDetailed(capture)
+    fn recordProviderModelRequest(&self, capture: animabot_store::repository::UsageStatisticsStore::UsageRequestCapture) -> Result<animabot_store::repository::UsageStatisticsStore::UsageRequestRecord, String> {
+        animabot_store::repository::UsageStatisticsStore::UsageStatisticsStore::new(self.chatStorageHost(), self.chatSqliteHost()).recordProviderModelRequestDetailed(capture)
     }
 
     fn generateLocalLlm(
@@ -551,7 +551,7 @@ impl ProviderRuntimeSupport for RuntimeProviderSupport {
     {
         let context = self.tool_handler.getContext();
         let (sender, receiver) = tokio::sync::oneshot::channel();
-        let scheduled = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        let scheduled = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask(
                 "local-llm-inference",
                 Box::new(move || {
@@ -644,7 +644,7 @@ impl ProviderRuntimeSupport for RuntimeProviderSupport {
     > {
         let tool_handler = self.tool_handler.clone();
         let (sender, receiver) = tokio::sync::oneshot::channel();
-        let scheduled = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        let scheduled = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask(
                 "resolve-chat-configuration",
                 Box::new(move || {
@@ -706,7 +706,7 @@ impl ProviderRuntimeSupport for RuntimeProviderSupport {
                 let history = ChatHistoryManager::getInstanceWithStorage(
                     self.chatStorageHost(),
                     self.chatSqliteHost(),
-                    operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+                    animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(),
                 )
                 .map_err(|error| error.to_string())?;
                 let binding = ChatModelBindingService::resolve(&history, chatId)?;
@@ -744,7 +744,7 @@ impl ProviderRuntimeSupport for RuntimeProviderSupport {
     /// Returns the saved ChatGPT Codex session.
     fn loadCodexTokens(
         &self,
-    ) -> Result<operit_providers::chat::llmprovider::CodexOAuth::CodexOAuthTokens, String> {
+    ) -> Result<animabot_providers::chat::llmprovider::CodexOAuth::CodexOAuthTokens, String> {
         crate::data::preferences::CodexAuthPreferences::CodexAuthPreferences::withStorage(
             self.codexStorageHost(),
         )
@@ -755,7 +755,7 @@ impl ProviderRuntimeSupport for RuntimeProviderSupport {
     /// Persists a refreshed ChatGPT Codex session.
     fn saveCodexTokens(
         &self,
-        tokens: operit_providers::chat::llmprovider::CodexOAuth::CodexOAuthTokens,
+        tokens: animabot_providers::chat::llmprovider::CodexOAuth::CodexOAuthTokens,
     ) -> Result<(), String> {
         crate::data::preferences::CodexAuthPreferences::CodexAuthPreferences::withStorage(
             self.codexStorageHost(),
@@ -782,7 +782,7 @@ impl ProviderRuntimeSupport for RuntimeProviderSupport {
 
     /// Updates the shared provider-wide health decision from a typed transport outcome.
     fn reportProviderApiKey(&self, providerId: &str, key: &str, startedAt: i64,
-        outcome: operit_providers::chat::llmprovider::ApiKeyProvider::ApiKeyOutcome) -> Result<(), String> {
+        outcome: animabot_providers::chat::llmprovider::ApiKeyProvider::ApiKeyOutcome) -> Result<(), String> {
         ModelConfigManager::withStorage(self.storage_host.clone())
             .reportProviderApiKey(providerId, key, startedAt, outcome)
             .map_err(|error| error.to_string())
@@ -916,12 +916,12 @@ mod chat_configuration_contract_tests {
         nativeModelExecution, reportConfigurationFallback, requireChatId, selectChatConfigurationOwner,
         validateNativeModelExecutionData, ModelConfigError, MODEL_CONFIGURATION_OWNER,
     };
-    use operit_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
-    use operit_providers::runtime_support::{
+    use animabot_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
+    use animabot_providers::runtime_support::{
         ChatConfigurationDisplayResult, ChatDisplayIdentity, ChatDisplayParticipant,
         ChatParticipantProfile,
     };
-    use operit_store::PreferencesDataStore::PreferencesDataStoreError;
+    use animabot_store::PreferencesDataStore::PreferencesDataStoreError;
     use std::sync::{Arc, Mutex};
 
     fn savedDisplayProvider() -> ProviderProfile {
@@ -1014,7 +1014,7 @@ mod chat_configuration_contract_tests {
     fn fallback_notification_identifies_plugin_and_original_error() {
         let notices = Arc::new(Mutex::new(Vec::new()));
         let sink = notices.clone();
-        let host = operit_host_api::HostManager::HostManager::new().withToastHost(Arc::new(move |message: &str| {
+        let host = animabot_host_api::HostManager::HostManager::new().withToastHost(Arc::new(move |message: &str| {
             sink.lock().unwrap().push(message.to_string());
             Ok(())
         }));
@@ -1029,8 +1029,8 @@ mod chat_configuration_contract_tests {
     /// Failure to present a notice is logged, not rethrown into the send pipeline.
     #[test]
     fn notification_failure_does_not_block_native_execution() {
-        let host = operit_host_api::HostManager::HostManager::new().withToastHost(Arc::new(|_: &str| {
-            Err(operit_host_api::HostError::new("notification channel closed"))
+        let host = animabot_host_api::HostManager::HostManager::new().withToastHost(Arc::new(|_: &str| {
+            Err(animabot_host_api::HostError::new("notification channel closed"))
         }));
         reportConfigurationFallback(&host, "broken", "missing provider");
         let native = nativeModelExecution(defaultProfile()).unwrap();

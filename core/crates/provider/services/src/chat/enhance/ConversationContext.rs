@@ -1,9 +1,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use operit_model::ModelParameter::ModelParameter;
-use operit_model::PromptTurn::PromptTurn;
-use operit_model::ToolPrompt::ToolPrompt;
+use animabot_model::ModelParameter::ModelParameter;
+use animabot_model::PromptTurn::PromptTurn;
+use animabot_model::ToolPrompt::ToolPrompt;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -85,7 +85,7 @@ pub fn sourceFingerprint(source: &[PromptTurn]) -> [u8; 32] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_model::PromptTurn::PromptTurnKind;
+    use animabot_model::PromptTurn::PromptTurnKind;
 
     /// Creates a provider context whose prepared system differs from the stored source.
     fn context() -> ConversationContext {

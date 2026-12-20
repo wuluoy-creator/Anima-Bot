@@ -1,17 +1,17 @@
 //! Exercises the same catalog fetcher used by the provider settings page.
 #![allow(non_snake_case)]
 
-use operit_host_api::HostManager::setDefaultHttpHost;
-use operit_host_api::{
+use animabot_host_api::HostManager::setDefaultHttpHost;
+use animabot_host_api::{
     HostError, HostResult, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
     HttpDownloadResult, HttpHost, HttpImageDelivery, HttpRequestData, HttpResponseData,
     HttpStreamChunkCallback, HttpStreamClosedCallback, HttpStreamHost, HttpStreamOpenedCallback,
 };
-use operit_model::ModelCatalog::ModelCatalog;
-use operit_model::ModelConfigData::{
+use animabot_model::ModelCatalog::ModelCatalog;
+use animabot_model::ModelConfigData::{
     ApiProviderType, AvailableProviderModelSource, ProviderProfile,
 };
-use operit_providers::chat::llmprovider::ModelListFetcher::ModelListFetcher;
+use animabot_providers::chat::llmprovider::ModelListFetcher::ModelListFetcher;
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::Arc;
@@ -36,7 +36,7 @@ impl HttpStreamHost for CatalogHttpHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for CatalogHttpHost {
     fn imageDelivery(&self) -> HttpImageDelivery {
         HttpImageDelivery::Bytes
@@ -140,7 +140,7 @@ async fn settings_fetcher_preserves_opencode_routes_headers_and_model_ids() {
             "{request}"
         );
         assert!(request.contains(&format!(
-            "user-agent: operit/{}\r\n",
+            "user-agent: animabot/{}\r\n",
             env!("CARGO_PKG_VERSION")
         )));
         assert!(!request.contains("wrong-client"));
@@ -148,7 +148,7 @@ async fn settings_fetcher_preserves_opencode_routes_headers_and_model_ids() {
         if basePath.ends_with("/zen") {
             assert!(!request.contains("x-opencode-session:"));
         } else {
-            assert!(request.contains("x-opencode-session: operit-opencode-test\r\n"));
+            assert!(request.contains("x-opencode-session: animabot-opencode-test\r\n"));
         }
         if apiKey.is_empty() {
             assert!(!request.contains("authorization:"));

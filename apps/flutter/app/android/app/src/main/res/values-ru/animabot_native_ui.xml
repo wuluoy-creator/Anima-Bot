@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="animabot_install_permission_missing">Разрешите Anima-Bot устанавливать приложения и повторите попытку.</string>
+    <string name="animabot_automation_requires_android8">Для управления интерфейсом нужна версия Android 8.0 или новее.</string>
+    <string name="animabot_accessibility_signatures_differ">Подпись установленной службы специальных возможностей Anima-Bot отличается от подписи этого приложения. Проверьте имя пакета в настройках Android и удалите службу с несовпадающей подписью перед повторной попыткой.</string>
+    <string name="animabot_allow_package_installs">Разрешите Anima-Bot устанавливать приложения, вернитесь и продолжите установку. Пакет сохранён, повторная загрузка не нужна.</string>
+    <string name="animabot_confirm_system_installer">Установщик открыт. Подтвердите установку в системном окне.</string>
+    <string name="animabot_allow_storage_access">Предоставьте доступ к файлам, а затем подтвердите папку хранения.</string>
+    <string name="animabot_runtime_preparing">Подготовка локальной среды</string>
+    <string name="animabot_runtime_preparing_assets">Подготовка ресурсов локальной среды</string>
+    <string name="animabot_runtime_initializing">Запуск локального ядра</string>
+    <string name="animabot_runtime_ready">Локальная среда готова</string>
+    <string name="animabot_runtime_failed">Не удалось запустить локальную среду</string>
+    <string name="animabot_enable_accessibility_in_settings">В настройках разрешений нажмите «Предоставить доступ» для управления интерфейсом, затем установите и включите службу специальных возможностей Anima-Bot.</string>
+    <string name="animabot_runtime_connecting">Подключение к ядру модуля</string>
+    <string name="animabot_music_channel">Воспроизведение в Anima-Bot</string>
+    <string name="animabot_music_controls">Управление воспроизведением в Anima-Bot</string>
+    <string name="animabot_music_player">Проигрыватель Anima-Bot</string>
+    <string name="animabot_shizuku_denied">Внешний Shizuku отклонил запрос доступа</string>
+    <string name="animabot_shizuku_embedded">Встроенный Shizuku</string>
+    <string name="animabot_shizuku_external">Внешний Shizuku</string>
+    <string name="animabot_shizuku_stopping">Остановка встроенной службы</string>
+    <string name="animabot_shizuku_wireless_android11">Для беспроводного сопряжения нужен Android 11 или новее</string>
+    <string name="animabot_shizuku_discovering">Поиск и запуск встроенного Shizuku</string>
+    <string name="animabot_shizuku_starting">Запуск встроенного Shizuku</string>
+    <string name="animabot_shizuku_connecting">Подключение к внешней службе</string>
+    <string name="animabot_shizuku_start_external">Сначала запустите внешний Shizuku, затем нажмите «Подключиться» и подтвердите доступ</string>
+    <string name="animabot_working">Обработка…</string>
+    <string name="animabot_operation_failed">Не удалось завершить действие</string>
+    <string name="animabot_restore_channel">Восстановление системной службы</string>
+    <string name="animabot_restoring_service">Anima-Bot восстанавливает встроенную системную службу</string>
+    <string name="animabot_restore_using_adb">Автозапуск через сопряжённый ADB, без root</string>
+    <string name="animabot_waiting_to_restore">Системная служба Anima-Bot ожидает восстановления</string>
+</resources>

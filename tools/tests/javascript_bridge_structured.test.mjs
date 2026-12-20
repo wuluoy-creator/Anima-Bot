@@ -14,17 +14,17 @@ function runtime(native = {}) {
   const activations = [];
   const context = vm.createContext({
     ...native,
-    __operitCurrentCallId: 'owner',
-    __operitExpose(name, value) { context[name] = value; },
-    __operitRetainCallReference(id) {
+    __animabotCurrentCallId: 'owner',
+    __animabotExpose(name, value) { context[name] = value; },
+    __animabotRetainCallReference(id) {
       references.set(id, (references.get(id) || 0) + 1);
     },
-    __operitReleaseCallReference(id) {
+    __animabotReleaseCallReference(id) {
       references.set(id, references.get(id) - 1);
     },
-    __operitActivateCall(id) {
+    __animabotActivateCall(id) {
       activations.push(id);
-      context.__operitCurrentCallId = id;
+      context.__animabotCurrentCallId = id;
     },
   });
   installHostSnapshot(context);
@@ -41,7 +41,7 @@ async function flush() {
 test('structured SDK calls avoid JSON text, preserve data and release after continuation', async () => {
   let request;
   const { context, references, activations } = runtime({
-    __operitNativeCallToolStructured(...args) {
+    __animabotNativeCallToolStructured(...args) {
       request = args;
       return Promise.resolve({ success: true, data: '{"literal":true}' });
     },
@@ -65,16 +65,16 @@ test('structured SDK calls avoid JSON text, preserve data and release after cont
   await flush();
   assert.equal(references.get('owner'), 0);
   assert.deepEqual(activations, ['owner']);
-  assert.equal(Object.keys(context).some(key => key.startsWith('__operit_tool_')), false);
+  assert.equal(Object.keys(context).some(key => key.startsWith('__animabot_tool_')), false);
 });
 
 /** Requires the structured host contract and never dispatches the retired callback ABI. */
 test('missing structured binding rejects and releases its owner without another transport', async () => {
   const { context, references } = runtime();
-  await assert.rejects(vm.runInContext("toolCall('echo', { x: 7 })", context), /__operitNativeCallToolStructured/);
+  await assert.rejects(vm.runInContext("toolCall('echo', { x: 7 })", context), /__animabotNativeCallToolStructured/);
   await flush();
   assert.equal(references.size, 0);
-  assert.equal(Object.keys(context).some(key => key.startsWith('__operit_tool_')), false);
+  assert.equal(Object.keys(context).some(key => key.startsWith('__animabot_tool_')), false);
 });
 
 /** Rejects unsupported callbacks before submitting a host request or retaining a scope. */
@@ -82,7 +82,7 @@ test('intermediate callbacks fail explicitly instead of silently executing a non
   let submitted = false;
   const { context, references } = runtime({
     /** Records any incorrectly submitted request. */
-    __operitNativeCallToolStructured() { submitted = true; return Promise.resolve({ success: true }); },
+    __animabotNativeCallToolStructured() { submitted = true; return Promise.resolve({ success: true }); },
   });
   await assert.rejects(context.toolCall('echo', { x: 7 }, {
     /** Represents a requested streaming callback. */
@@ -97,7 +97,7 @@ test('malformed host result envelopes reject and release their owner', async () 
   for (const value of ['{"success":true,"data":7}', null, {}, { success: 'true' }]) {
     const { context, references } = runtime({
       /** Supplies a malformed envelope directly from the test host. */
-      __operitNativeCallToolStructured() { return Promise.resolve(value); },
+      __animabotNativeCallToolStructured() { return Promise.resolve(value); },
     });
     await assert.rejects(vm.runInContext("toolCall('echo', {})", context), /invalid result envelope/);
     await flush();
@@ -109,7 +109,7 @@ test('malformed host result envelopes reject and release their owner', async () 
 test('unsupported parameters and invalid argument overloads reject before retain', async () => {
   const { context, references } = runtime({
     /** Prevents invalid arguments from reaching the host. */
-    __operitNativeCallToolStructured() { throw new Error('Invalid submission'); },
+    __animabotNativeCallToolStructured() { throw new Error('Invalid submission'); },
   });
   for (const args of [['echo', []], ['echo', null], [], ['default', 'echo', 7]]) {
     await assert.rejects(context.toolCall(...args), /Tool parameters|Invalid toolCall/);
@@ -123,7 +123,7 @@ test('business failures, native rejections and synchronous conversion failures r
     () => Promise.reject(new Error('native failure')),
     () => { throw new TypeError('conversion failure'); },
   ]) {
-    const { context, references } = runtime({ __operitNativeCallToolStructured: native });
+    const { context, references } = runtime({ __animabotNativeCallToolStructured: native });
     await assert.rejects(vm.runInContext("toolCall('echo', {})", context), /failure/);
     await flush();
     assert.equal(references.get('owner'), 0);
@@ -133,17 +133,17 @@ test('business failures, native rejections and synchronous conversion failures r
 test('out-of-order structured completions reactivate their original call scopes', async () => {
   const pending = new Map();
   const { context, references, activations } = runtime({
-    __operitNativeCallToolStructured(scope) {
+    __animabotNativeCallToolStructured(scope) {
       return new Promise(resolve => pending.set(scope, resolve));
     },
   });
-  context.__operitCurrentCallId = 'first';
+  context.__animabotCurrentCallId = 'first';
   const first = vm.runInContext("toolCall('echo', {})", context);
-  context.__operitCurrentCallId = 'second';
+  context.__animabotCurrentCallId = 'second';
   const second = vm.runInContext("toolCall('echo', {})", context);
   const observed = [];
-  const firstResult = first.then(value => observed.push([value, context.__operitCurrentCallId]));
-  const secondResult = second.then(value => observed.push([value, context.__operitCurrentCallId]));
+  const firstResult = first.then(value => observed.push([value, context.__animabotCurrentCallId]));
+  const secondResult = second.then(value => observed.push([value, context.__animabotCurrentCallId]));
   pending.get('second')({ success: true, data: 2 });
   await secondResult;
   pending.get('first')({ success: true, data: 1 });
@@ -156,7 +156,7 @@ test('out-of-order structured completions reactivate their original call scopes'
 
 test('parameter getters reject without invocation or acquiring a call reference', async () => {
   const { context, references } = runtime({
-    __operitNativeCallToolStructured() { throw Error('Should not be submitted'); },
+    __animabotNativeCallToolStructured() { throw Error('Should not be submitted'); },
   });
   context.getterCalled = false;
   await assert.rejects(vm.runInContext(`toolCall('echo', {

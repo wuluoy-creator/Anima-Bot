@@ -1,6 +1,6 @@
-# operit-plugin-sdk-codegen
+# animabot-plugin-sdk-codegen
 
-`operit-plugin-sdk-codegen` generates SDK binding artifacts from Rust and JavaScript source declarations.
+`animabot-plugin-sdk-codegen` generates SDK binding artifacts from Rust and JavaScript source declarations.
 
 It is a build-time helper for plugin SDK and tool integration code. It does not own runtime plugin state, JavaScript engine instances, or tool execution.
 

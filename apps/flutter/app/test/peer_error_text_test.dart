@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/l10n/generated/app_localizations_en.dart';
-import 'package:operit2/l10n/generated/app_localizations_fr.dart';
-import 'package:operit2/l10n/generated/app_localizations_zh.dart';
-import 'package:operit2/ui/common/PeerErrorText.dart';
-import 'package:operit2/ui/features/chat/components/workspace/context_stats/SpaceSyncRouteDetails.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/l10n/generated/app_localizations_en.dart';
+import 'package:animabot/l10n/generated/app_localizations_fr.dart';
+import 'package:animabot/l10n/generated/app_localizations_zh.dart';
+import 'package:animabot/ui/common/PeerErrorText.dart';
+import 'package:animabot/ui/features/chat/components/workspace/context_stats/SpaceSyncRouteDetails.dart';
 
 void main() {
   for (final l10n in [

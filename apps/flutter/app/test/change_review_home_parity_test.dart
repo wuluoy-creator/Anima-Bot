@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 import 'change_review_workspace_parity_test.dart' show captureWorkspace;
 
@@ -30,7 +30,7 @@ void main() {
             child: buildComposeDslLayoutForTest(
               node: fixture,
               hostContext: ComposeDslWebViewHostContext(
-                packageName: 'com.operit.change_review',
+                packageName: 'com.animabot.change_review',
                 routeInstanceId: 'home-layout',
                 executionContextKey: 'home-layout',
                 dispatchAction: (_, [payload]) async {

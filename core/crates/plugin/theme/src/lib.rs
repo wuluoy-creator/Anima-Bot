@@ -478,7 +478,7 @@ fn validate_template(
 
 /// Paths are rejected verbatim, not normalized, sanitized, or resolved on disk.
 pub fn validate_theme_resource_path(path: &str) -> Result<(), ThemeValidationError> {
-    if path == ".operit/market-install.seal" {
+    if path == ".animabot/market-install.seal" {
         return Ok(());
     }
     if path.is_empty() || path.len() > 128 || !path.is_ascii() || path.split('/').count() > 4 {
@@ -526,7 +526,7 @@ pub fn validate_theme_resource_path(path: &str) -> Result<(), ThemeValidationErr
 fn metadata_for_path(path: &str) -> Result<(&'static str, usize), ThemeValidationError> {
     match path {
         "manifest.json" => Ok(("application/json", MAX_MANIFEST_BYTES)),
-        ".operit/market-install.seal" => Ok(("application/octet-stream", MAX_MANIFEST_BYTES)),
+        ".animabot/market-install.seal" => Ok(("application/octet-stream", MAX_MANIFEST_BYTES)),
         "theme.json" => Ok(("application/json", MAX_THEME_BYTES)),
         "preview.png" => Ok(("image/png", MAX_PREVIEW_BYTES)),
         _ if path.starts_with("assets/images/") && path.ends_with(".png") => {

@@ -1,6 +1,6 @@
 # 外部连接器
 
-外部连接器是独立的设备级插件，不需要安装「维护中控」。安装并启用 `com.operit.connector_hub`，再按需启用 QQ Bot、微信 Bot 或飞书 Bot。不同渠道缺失、停用或报错不会阻塞其他渠道。
+外部连接器是独立的设备级插件，不需要安装「维护中控」。安装并启用 `com.animabot.connector_hub`，再按需启用 QQ Bot、微信 Bot 或飞书 Bot。不同渠道缺失、停用或报错不会阻塞其他渠道。
 
 1. 从主侧边栏的「插件」区或工具箱打开「外部连接器」。总览显示各 Bot 的连接状态，顶部可直接切换到 QQ、微信或飞书。微信扫码后开始监听；QQ 和飞书输入应用的 App ID、App Secret，校验成功后开始监听。QQ、微信页的「高级设置」直达对应插件原有的控制界面。
 2. 给 Bot 发第一条消息。控制台会发现会话，可按渠道或名称查找，无需填写用户、群或会话 ID。
@@ -13,7 +13,7 @@
 
 ## 插件接口
 
-在 manifest 声明 `com.operit.connector_hub`（最低 `1.0.0`），使用自包含的 `src/api.ts` 调用 `connectors.v1`。例如：
+在 manifest 声明 `com.animabot.connector_hub`（最低 `1.0.0`），使用自包含的 `src/api.ts` 调用 `connectors.v1`。例如：
 
 ```ts
 const { connectors, conversations } = await request({ action: "dashboard" });

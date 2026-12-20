@@ -1,6 +1,6 @@
-use operit_host_api::TerminalPtyOutput::TerminalPtyOutputBuffer;
-use operit_host_api::terminalSessionKey as sessionKey;
-use operit_host_api::TerminalText::{appendPtyOutput, csiParams, csiValue, nonBlank, parseExitCode, rfindBytes, stripPtyDeviceStatusReports, stripPtyPromptMarkers, scanPtyOutput, updatePtyCursor, PtyCursor};
+use animabot_host_api::TerminalPtyOutput::TerminalPtyOutputBuffer;
+use animabot_host_api::terminalSessionKey as sessionKey;
+use animabot_host_api::TerminalText::{appendPtyOutput, csiParams, csiValue, nonBlank, parseExitCode, rfindBytes, stripPtyDeviceStatusReports, stripPtyPromptMarkers, scanPtyOutput, updatePtyCursor, PtyCursor};
 #[path = "../../../../common/terminal_command.rs"]
 mod terminal_command;
 mod conpty;
@@ -18,17 +18,17 @@ use std::time::{Duration, Instant};
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use operit_host_api::{
+use animabot_host_api::{
     HiddenTerminalCommandOutput, HostError, HostResult, TerminalCloseOutput, TerminalCommandOutput,
     TerminalHost, TerminalInfo, TerminalInputOutput, TerminalScreenOutput, TerminalSessionInfo,
     TerminalSessionListEntry, TerminalTypeInfo,
 };
-use operit_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
 use uuid::Uuid;
 
 static NEXT_SESSION_ID: AtomicU64 = AtomicU64::new(1);
 const PTY_OUTPUT_LIMIT: usize = 1024 * 1024;
-const PTY_PROMPT_MARKER_PREFIX: &[u8] = b"\x1b]133;OperitPrompt=";
+const PTY_PROMPT_MARKER_PREFIX: &[u8] = b"\x1b]133;AnimaBotPrompt=";
 const PTY_PROMPT_MARKER_END: u8 = 7;
 const PLATFORM: &str = "windows";
 const TERMINAL: &str = "native";
@@ -38,7 +38,7 @@ const PRIMARY_TERMINAL_TYPE: &str = "powershell";
 pub struct WindowsTerminalHost {
     state: Arc<Mutex<TerminalState>>,
     powershell: PowerShellSource,
-    profile: Option<operit_host_api::TerminalProfile>,
+    profile: Option<animabot_host_api::TerminalProfile>,
 }
 
 #[derive(Clone, Default)]
@@ -71,7 +71,7 @@ struct PtySession {
     scriptFile: Option<tempfile::TempPath>,
 }
 
-type PtyCommandOutput = Arc<operit_host_api::TerminalCommand::TerminalCommandBuffer>;
+type PtyCommandOutput = Arc<animabot_host_api::TerminalCommand::TerminalCommandBuffer>;
 
 type PtyCursorState = Arc<Mutex<PtyCursor>>;
 
@@ -107,8 +107,8 @@ impl WindowsTerminalHost {
 
 impl TerminalHost for WindowsTerminalHost {
     /// Translates the mounted directory through the selected distribution for WSL profiles.
-    fn mountRemoteDirectory(&self, _: &str, directory: Arc<dyn operit_host_api::TerminalDirectory>) -> HostResult<operit_host_api::TerminalDirectoryMount> {
-        let mut mount = operit_host_native_common::TerminalDirectory::desktop(directory)?;
+    fn mountRemoteDirectory(&self, _: &str, directory: Arc<dyn animabot_host_api::TerminalDirectory>) -> HostResult<animabot_host_api::TerminalDirectoryMount> {
+        let mut mount = animabot_host_native_common::TerminalDirectory::desktop(directory)?;
         if let Some(profile) = self.profile.as_ref().filter(|profile| profile.options.contains_key("wslDistribution")) {
             mount.path = wslDirectory(profile, &mount.path)?;
         }
@@ -116,7 +116,7 @@ impl TerminalHost for WindowsTerminalHost {
     }
 
     /// Starts a complete command directly through ConPTY without typing into a line editor.
-    fn openTerminalSession(&self, request: &operit_host_api::TerminalSessionRequest) -> HostResult<TerminalSessionInfo> {
+    fn openTerminalSession(&self, request: &animabot_host_api::TerminalSessionRequest) -> HostResult<TerminalSessionInfo> {
         requireNativeTerminal(&request.terminal)?;
         let (terminalType, kind) = normalizeTerminalType(&request.terminalType)?;
         let name = nonBlank(&request.sessionName, "session_name")?;
@@ -128,13 +128,13 @@ impl TerminalHost for WindowsTerminalHost {
     }
 
     /// Registers configurable interpreter executables and launcher argument prefixes.
-    fn terminalProfileSupport(&self) -> HostResult<Vec<operit_host_api::TerminalProfileSupport>> {
+    fn terminalProfileSupport(&self) -> HostResult<Vec<animabot_host_api::TerminalProfileSupport>> {
         let distributions = wsl::registered_distributions()?;
         Ok(self
             .terminalInfo()?
             .types
             .into_iter()
-            .map(|entry| operit_host_api::TerminalProfileSupport {
+            .map(|entry| animabot_host_api::TerminalProfileSupport {
                 terminal: entry.terminal,
                 terminalType: entry.terminalType.clone(),
                 fields: if entry.terminalType == "bash" {
@@ -156,11 +156,11 @@ impl TerminalHost for WindowsTerminalHost {
     /// Uses an explicit interpreter without downloading or selecting another executable.
     fn configuredTerminal(
         &self,
-        profile: &operit_host_api::TerminalProfile,
+        profile: &animabot_host_api::TerminalProfile,
     ) -> HostResult<Arc<dyn TerminalHost>> {
         requireNativeTerminal(&profile.terminal)?;
         normalizeTerminalType(&profile.terminalType)?;
-        operit_host_api::TerminalProfiles::profileArguments(profile)?;
+        animabot_host_api::TerminalProfiles::profileArguments(profile)?;
         if let Some(distribution) = profile.options.get("wslDistribution") {
             if profile.terminalType != "bash"
                 || distribution.trim().is_empty()
@@ -239,7 +239,7 @@ impl TerminalHost for WindowsTerminalHost {
                     description: match bash {
                         Ok(_) => "Bundled Windows Bash terminal".to_string(),
                         Err(error) => format!(
-                            "Bundled Windows Bash unavailable: {}. Reinstall the complete Operit Windows package.",
+                            "Bundled Windows Bash unavailable: {}. Reinstall the complete Anima-Bot Windows package.",
                             error.message,
                         ),
                     },
@@ -288,7 +288,7 @@ impl TerminalHost for WindowsTerminalHost {
     }
 
     /// Waits on the PTY reader's producer notification, including final EOF.
-    fn nextPtySessionOutput<'a>(&'a self, sessionId: &'a str) -> operit_host_api::TerminalPtyOutputFuture<'a> {
+    fn nextPtySessionOutput<'a>(&'a self, sessionId: &'a str) -> animabot_host_api::TerminalPtyOutputFuture<'a> {
         Box::pin(async move {
             let output = {
                 let state = self.lockState()?;
@@ -450,14 +450,14 @@ impl TerminalHost for WindowsTerminalHost {
         &self, sessionId: &str, command: &str, timeoutMs: u64,
         onOutput: &mut dyn FnMut(&[u8]) -> HostResult<()>,
     ) -> HostResult<TerminalCommandOutput> {
-        operit_host_native_common::runTerminalCommandSynchronously(
+        animabot_host_native_common::runTerminalCommandSynchronously(
             Box::new(self.beginCommand(sessionId, command, timeoutMs)?), onOutput,
         )
     }
 
     /// Returns command state whose output waits never occupy a host worker.
     fn beginInSessionStreaming(self: Arc<Self>, sessionId: String, command: String, timeoutMs: u64)
-        -> HostResult<Box<dyn operit_host_api::TerminalCommand::TerminalCommandExecution>> {
+        -> HostResult<Box<dyn animabot_host_api::TerminalCommand::TerminalCommandExecution>> {
         Ok(Box::new(self.beginCommand(&sessionId, &command, timeoutMs)?))
     }
 
@@ -502,7 +502,7 @@ impl TerminalHost for WindowsTerminalHost {
         control: Option<&str>,
     ) -> HostResult<TerminalInputOutput> {
         let normalizedSessionId = nonBlank(sessionId, "session_id")?;
-        let data = operit_host_api::TerminalControl::terminalInput(input, control)?;
+        let data = animabot_host_api::TerminalControl::terminalInput(input, control)?;
         self.writePtySession(&normalizedSessionId, data.as_bytes())?;
         let acceptedChars = data.chars().count();
         Ok(TerminalInputOutput {
@@ -527,7 +527,7 @@ impl TerminalHost for WindowsTerminalHost {
         let mut state = self.lockState()?;
         let session = state.ptySessions.get(&id)
             .ok_or_else(|| HostError::new(format!("Terminal session does not exist: {id}")))?;
-        if !operit_host_api::terminalSessionNameMatches(&session.sessionName, &name) {
+        if !animabot_host_api::terminalSessionNameMatches(&session.sessionName, &name) {
             return Err(HostError::new("Terminal session name does not match"));
         }
         if session.commandRunning {
@@ -703,7 +703,7 @@ impl WindowsTerminalHost {
     }
 }
 
-impl operit_host_api::TerminalCommand::TerminalCommandExecution for CooperativeCommand {
+impl animabot_host_api::TerminalCommand::TerminalCommandExecution for CooperativeCommand {
     /// Registers a wakeup and parses available protocol records without waiting.
     fn pollOutput(
         &mut self,
@@ -820,7 +820,7 @@ impl operit_host_api::TerminalCommand::TerminalCommandExecution for CooperativeC
 /// Prepares the selected interpreter before allocating its PTY.
 fn createPtySession(
     powershell: &PowerShellSource,
-    profile: Option<&operit_host_api::TerminalProfile>,
+    profile: Option<&animabot_host_api::TerminalProfile>,
     sessionName: String,
     terminalType: String,
     kind: TerminalKind,
@@ -832,12 +832,12 @@ fn createPtySession(
 }
 
 /// Reuses ConPTY readers and input while letting the child process own completion.
-fn createPtyProcess(powershell: &PowerShellSource, profile: Option<&operit_host_api::TerminalProfile>,
+fn createPtyProcess(powershell: &PowerShellSource, profile: Option<&animabot_host_api::TerminalProfile>,
     sessionName: String, terminalType: String, kind: TerminalKind, workingDir: String,
     rows: u16, cols: u16, script: Option<&str>, managedPrompt: bool) -> HostResult<PtySession> {
     let scriptFile = script.map(|script| -> HostResult<tempfile::TempPath> {
         let extension = match kind { TerminalKind::Bash => ".sh", TerminalKind::PowerShell => ".ps1" };
-        let mut file = tempfile::Builder::new().prefix("operit-command-").suffix(extension).tempfile()?;
+        let mut file = tempfile::Builder::new().prefix("animabot-command-").suffix(extension).tempfile()?;
         file.write_all(script.as_bytes())?;
         file.flush()?;
         Ok(file.into_temp_path())
@@ -851,7 +851,7 @@ fn createPtyProcess(powershell: &PowerShellSource, profile: Option<&operit_host_
     let (process, writer, reader) = conpty::Process::spawn(command, rows, cols)?;
     let writer: Arc<Mutex<Box<dyn Write + Send>>> = Arc::new(Mutex::new(Box::new(writer)));
     let output = Arc::new(TerminalPtyOutputBuffer::new(PTY_OUTPUT_LIMIT));
-    let commandOutput: PtyCommandOutput = Arc::new(operit_host_api::TerminalCommand::TerminalCommandBuffer::new(PTY_OUTPUT_LIMIT));
+    let commandOutput: PtyCommandOutput = Arc::new(animabot_host_api::TerminalCommand::TerminalCommandBuffer::new(PTY_OUTPUT_LIMIT));
     let screenOutput = Arc::new(Mutex::new(VecDeque::new()));
     let cursorState: PtyCursorState = Arc::new(Mutex::new(PtyCursor { row: 1, col: 1 }));
     let outputForThread = output.clone();
@@ -859,8 +859,8 @@ fn createPtyProcess(powershell: &PowerShellSource, profile: Option<&operit_host_
     let screenOutputForThread = screenOutput.clone();
     let writerForThread = writer.clone();
     let cursorStateForThread = cursorState.clone();
-    operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
-        .scheduleHostRuntimeCooperativeAsyncTask("operit-pty-reader", Box::new(move || Box::pin(async move {
+    animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
+        .scheduleHostRuntimeCooperativeAsyncTask("animabot-pty-reader", Box::new(move || Box::pin(async move {
             use std::os::windows::io::IntoRawHandle;
             use tokio::io::AsyncReadExt;
             let result: HostResult<()> = async {
@@ -886,7 +886,7 @@ fn createPtyProcess(powershell: &PowerShellSource, profile: Option<&operit_host_
             commandOutputForThread.fail(result.unwrap_err());
         })))?;
     if managedPrompt {
-    operit_host_native_common::waitForTerminalPrompt(
+    animabot_host_native_common::waitForTerminalPrompt(
         &commandOutput,
         10000,
         |bytes| completedPtyPrompt(bytes, kind, TerminalTextRenderer::new(usize::from(rows), usize::from(cols)), None)
@@ -913,12 +913,12 @@ fn createPtyProcess(powershell: &PowerShellSource, profile: Option<&operit_host_
 }
 
 /// Builds raw interpreter arguments while preserving the selected runtime and launcher environment.
-fn processCommand(powershell: &PowerShellSource, profile: Option<&operit_host_api::TerminalProfile>,
+fn processCommand(powershell: &PowerShellSource, profile: Option<&animabot_host_api::TerminalProfile>,
     kind: TerminalKind, directory: &str, script: Option<&Path>) -> HostResult<CommandBuilder> {
     if let Some(profile) = profile {
         if let Some(distribution) = profile.options.get("wslDistribution") {
             let mut command = CommandBuilder::new(configuredExecutable(profile)?);
-            command.args(operit_host_api::TerminalProfiles::profileArguments(profile)?);
+            command.args(animabot_host_api::TerminalProfiles::profileArguments(profile)?);
             command.args(["--distribution", distribution, "--cd", directory, "--exec", "/usr/bin/env",
                 "TERM=xterm-256color", "COLORTERM=truecolor", "LANG=C.UTF-8", "/bin/bash", "--noprofile", "--norc"]);
             match script { Some(script) => { command.arg(wslDirectory(profile, &script.to_string_lossy())?); }, None => { command.arg("-i"); } }
@@ -992,7 +992,7 @@ fn ptyCommand(powershell: &PowerShellSource, kind: TerminalKind, workingDir: &st
             command.env("PS1", "$PWD $ ");
             command.env(
                 "PROMPT_COMMAND",
-                r#"__operit_status=$?; printf '\033]133;OperitPrompt=%s:%s\007' "$__operit_status" "$PWD""#,
+                r#"__animabot_status=$?; printf '\033]133;AnimaBotPrompt=%s:%s\007' "$__animabot_status" "$PWD""#,
             );
             Ok(command)
         }
@@ -1001,7 +1001,7 @@ fn ptyCommand(powershell: &PowerShellSource, kind: TerminalKind, workingDir: &st
 
 /// Applies managed prompt instrumentation to the exact user-selected interpreter.
 fn configuredPtyCommand(
-    profile: &operit_host_api::TerminalProfile,
+    profile: &animabot_host_api::TerminalProfile,
     kind: TerminalKind,
     workingDir: &str,
 ) -> HostResult<CommandBuilder> {
@@ -1009,7 +1009,7 @@ fn configuredPtyCommand(
         return wslPtyCommand(profile, distribution, workingDir);
     }
     let mut command = CommandBuilder::new(configuredExecutable(profile)?);
-    for argument in operit_host_api::TerminalProfiles::profileArguments(profile)? {
+    for argument in animabot_host_api::TerminalProfiles::profileArguments(profile)? {
         command.arg(argument);
     }
     match kind {
@@ -1031,7 +1031,7 @@ fn configuredPtyCommand(
                 command.arg(argument);
             }
             command.env("PS1", "$PWD $ ");
-            command.env("PROMPT_COMMAND", r#"__operit_status=$?; printf '\033]133;OperitPrompt=%s:%s\007' "$__operit_status" "$PWD""#);
+            command.env("PROMPT_COMMAND", r#"__animabot_status=$?; printf '\033]133;AnimaBotPrompt=%s:%s\007' "$__animabot_status" "$PWD""#);
         }
     }
     command.current_dir(workingDir);
@@ -1042,7 +1042,7 @@ fn configuredPtyCommand(
 }
 
 /// Resolves the explicit custom launcher or the system launcher for a WSL profile.
-fn configuredExecutable(profile: &operit_host_api::TerminalProfile) -> HostResult<PathBuf> {
+fn configuredExecutable(profile: &animabot_host_api::TerminalProfile) -> HostResult<PathBuf> {
     match (profile.options.get("executable"), profile.options.get("wslDistribution")) {
         (Some(executable), _) => Ok(PathBuf::from(executable)),
         (None, Some(_)) => wsl::system_executable(),
@@ -1051,13 +1051,13 @@ fn configuredExecutable(profile: &operit_host_api::TerminalProfile) -> HostResul
 }
 
 /// Converts the host-resolved workspace path using the exact selected WSL distribution.
-fn wslDirectory(profile: &operit_host_api::TerminalProfile, native: &str) -> HostResult<String> {
+fn wslDirectory(profile: &animabot_host_api::TerminalProfile, native: &str) -> HostResult<String> {
     let distribution = profile
         .options
         .get("wslDistribution")
         .ok_or_else(|| HostError::new("WSL distribution is required"))?;
     let output = crate::process::background_command(configuredExecutable(profile)?)
-        .args(operit_host_api::TerminalProfiles::profileArguments(
+        .args(animabot_host_api::TerminalProfiles::profileArguments(
             profile,
         )?)
         .args([
@@ -1088,7 +1088,7 @@ fn wslDirectory(profile: &operit_host_api::TerminalProfile, native: &str) -> Hos
 
 /// Launches WSL Bash with explicit guest environment and managed prompt instrumentation.
 fn wslPtyCommand(
-    profile: &operit_host_api::TerminalProfile,
+    profile: &animabot_host_api::TerminalProfile,
     distribution: &str,
     workingDir: &str,
 ) -> HostResult<CommandBuilder> {
@@ -1098,12 +1098,12 @@ fn wslPtyCommand(
         wslDirectory(profile, workingDir)?
     };
     let mut command = CommandBuilder::new(configuredExecutable(profile)?);
-    command.args(operit_host_api::TerminalProfiles::profileArguments(
+    command.args(animabot_host_api::TerminalProfiles::profileArguments(
         profile,
     )?);
     command.args(["--distribution", distribution, "--cd", &directory, "--exec", "/usr/bin/env",
         "TERM=xterm-256color", "COLORTERM=truecolor", "LANG=C.UTF-8", "PS1=$PWD $ ",
-        r#"PROMPT_COMMAND=__operit_status=$?; printf '\033]133;OperitPrompt=%s:%s\007' "$__operit_status" "$PWD""#,
+        r#"PROMPT_COMMAND=__animabot_status=$?; printf '\033]133;AnimaBotPrompt=%s:%s\007' "$__animabot_status" "$PWD""#,
         "/bin/bash", "--noprofile", "--norc", "-i"]);
     Ok(command)
 }
@@ -1114,7 +1114,7 @@ fn bundledBashExecutable() -> HostResult<PathBuf> {
     let executable = std::env::current_exe()?;
     let root = executable
         .parent()
-        .ok_or_else(|| HostError::new("Operit executable has no parent directory"))?;
+        .ok_or_else(|| HostError::new("Anima-Bot executable has no parent directory"))?;
     // Invoke the packaged interpreter directly, without the compatibility launcher.
     let bashExecutable = root.join("bash/usr/bin/bash.exe");
     if !bashExecutable.is_file() {
@@ -1132,7 +1132,7 @@ fn bundledPowerShellExecutable() -> HostResult<PathBuf> {
     let executable = std::env::current_exe()?;
     let root = executable
         .parent()
-        .ok_or_else(|| HostError::new("Operit executable has no parent directory"))?;
+        .ok_or_else(|| HostError::new("Anima-Bot executable has no parent directory"))?;
     let powershellExecutable = root.join("powershell/pwsh.exe");
     if !powershellExecutable.is_file() {
         return Err(HostError::new(format!(
@@ -1173,7 +1173,7 @@ fn windowsPtyCommand(powershell: &PowerShellSource, workingDir: &str) -> HostRes
 #[allow(non_snake_case)]
 /// Initializes UTF-8 input/output and the session completion prompt.
 fn powershellPtyInitScript() -> &'static str {
-    "$global:__operit_error_count = $global:error.Count; [Console]::InputEncoding = [Text.UTF8Encoding]::new($false); [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Text.UTF8Encoding]::new($false); function global:prompt { $__operit_success = $?; $__operit_error_changed = $global:error.Count -gt $global:__operit_error_count; $global:__operit_error_count = $global:error.Count; $__operit_location = (Get-Location).Path; $__operit_exit_code = if ($__operit_success -and -not $__operit_error_changed) { 0 } elseif ($__operit_error_changed) { 1 } elseif ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) { [int]$LASTEXITCODE } else { 1 }; ([char]27) + ']133;OperitPrompt=' + $__operit_exit_code + ':' + $__operit_location + ([char]7) + 'PS ' + $__operit_location + '> ' }"
+    "$global:__animabot_error_count = $global:error.Count; [Console]::InputEncoding = [Text.UTF8Encoding]::new($false); [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Text.UTF8Encoding]::new($false); function global:prompt { $__animabot_success = $?; $__animabot_error_changed = $global:error.Count -gt $global:__animabot_error_count; $global:__animabot_error_count = $global:error.Count; $__animabot_location = (Get-Location).Path; $__animabot_exit_code = if ($__animabot_success -and -not $__animabot_error_changed) { 0 } elseif ($__animabot_error_changed) { 1 } elseif ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) { [int]$LASTEXITCODE } else { 1 }; ([char]27) + ']133;AnimaBotPrompt=' + $__animabot_exit_code + ':' + $__animabot_location + ([char]7) + 'PS ' + $__animabot_location + '> ' }"
 }
 
 #[allow(non_snake_case)]
@@ -1191,7 +1191,7 @@ fn processPtyTerminalQueries(
         let cursor = cursorState.lock().map_err(|_| HostError::new("PTY cursor state is poisoned"))?;
         let response = format!("\x1b[{};{}R", cursor.row, cursor.col);
         let writer = writer.clone();
-        operit_host_native_common::scheduleNativeBlockingTask("terminal-cursor-response", move || {
+        animabot_host_native_common::scheduleNativeBlockingTask("terminal-cursor-response", move || {
             let mut writer = writer.lock().map_err(|_| HostError::new("PTY writer is poisoned"))?;
             writer.write_all(response.as_bytes())?;
             writer.flush().map_err(HostError::from)
@@ -1670,12 +1670,12 @@ mod tests {
     fn pty_events_deliver_final_bytes_and_exit_without_polling() {
         let executable = PathBuf::from(std::env::var_os("SystemRoot").unwrap())
             .join("System32/WindowsPowerShell/v1.0/powershell.exe");
-        let host = WindowsTerminalHost::new().configuredTerminal(&operit_host_api::TerminalProfile {
+        let host = WindowsTerminalHost::new().configuredTerminal(&animabot_host_api::TerminalProfile {
             id: "pty-events-test".into(), name: "PTY events test".into(), nameKey: None,
             terminal: TERMINAL.into(), terminalType: "powershell".into(),
             options: BTreeMap::from([("executable".into(), executable.display().to_string())]),
         }).unwrap();
-        let session = host.openTerminalSession(&operit_host_api::TerminalSessionRequest {
+        let session = host.openTerminalSession(&animabot_host_api::TerminalSessionRequest {
             sessionName: "pty-events-final-output".into(),
             workspaceDirectories: Vec::new(), remoteDirectory: None,
             terminal: TERMINAL.into(),
@@ -1686,7 +1686,7 @@ mod tests {
         let (sender, receiver) = std::sync::mpsc::channel();
         let reader = host.clone();
         let id = session.sessionId.clone();
-        operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
+        animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
             .scheduleHostRuntimeAsyncTask("pty-event-regression", Box::new(move || Box::pin(async move {
                 let mut bytes = Vec::new();
                 loop {
@@ -1705,7 +1705,7 @@ mod tests {
         assert!(String::from_utf8_lossy(&bytes).contains("PTY_EVENT_FINAL_123"));
         assert_eq!(exit.unwrap(), Some(7));
     }
-    use operit_host_api::TerminalHost;
+    use animabot_host_api::TerminalHost;
 
     /// Keeps more silent ConPTY sessions than service workers live, including Unicode output and teardown.
     #[test]
@@ -1713,7 +1713,7 @@ mod tests {
         let host = WindowsTerminalHost::new();
         let powershell = PathBuf::from(std::env::var_os("SystemRoot").unwrap())
             .join("System32/WindowsPowerShell/v1.0/powershell.exe");
-        let host = host.configuredTerminal(&operit_host_api::TerminalProfile {
+        let host = host.configuredTerminal(&animabot_host_api::TerminalProfile {
             id: "iocp".into(), name: "IOCP".into(), nameKey: None,
             terminal: TERMINAL.into(), terminalType: "powershell".into(),
             options: BTreeMap::from([("executable".into(), powershell.display().to_string())]),
@@ -1763,7 +1763,7 @@ mod tests {
         assert!(host.clone().beginInSessionStreaming(sessions[1].clone(), "Write-Output concurrent".into(), 5000).is_err());
         let (completed, closed) = std::sync::mpsc::channel();
         let waiter = std::thread::spawn(move || {
-            completed.send(operit_host_native_common::runTerminalCommandSynchronously(active, &mut |_| Ok(()))).unwrap();
+            completed.send(animabot_host_native_common::runTerminalCommandSynchronously(active, &mut |_| Ok(()))).unwrap();
         });
         host.closeSession(&sessions.remove(1)).unwrap();
         assert!(closed.recv_timeout(Duration::from_secs(5)).unwrap().is_err());
@@ -1776,7 +1776,7 @@ mod tests {
     #[test]
     fn iocp_completion_requires_newly_flushed_prompt() {
         let command = "Write-Output done";
-        let marker = "\x1b]133;OperitPrompt=0:C:\\work\x07";
+        let marker = "\x1b]133;AnimaBotPrompt=0:C:\\work\x07";
         let mut initial = TerminalTextRenderer::new(3, 80);
         initial.write("PS C:\\work> ");
         let complete = |raw: &str| completedPtyPrompt(raw.as_bytes(), TerminalKind::PowerShell, initial.clone(), Some(command)).unwrap();
@@ -1792,7 +1792,7 @@ mod tests {
     /// Verifies WSL receives explicit guest environment values and never a Windows guest cwd.
     #[test]
     fn configured_profile_wsl_uses_selected_distribution_and_guest_directory() {
-        let profile = operit_host_api::TerminalProfile {
+        let profile = animabot_host_api::TerminalProfile {
             id: "ubuntu_work".into(),
             name: "Ubuntu work".into(),
             nameKey: None,
@@ -1831,7 +1831,7 @@ mod tests {
             "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
             "C:/Program Files/PowerShell/7/pwsh.exe",
         ] {
-            let profile = operit_host_api::TerminalProfile {
+            let profile = animabot_host_api::TerminalProfile {
                 id: "powershell".into(),
                 name: "PowerShell".into(),
                 nameKey: None,
@@ -1865,7 +1865,7 @@ mod tests {
             r"E:\中文 工作区\chat_outputs",
             "/e/中文 工作区/chat_outputs",
         ] {
-            let raw = format!("\x1b]133;OperitPrompt=7:{directory}\x07");
+            let raw = format!("\x1b]133;AnimaBotPrompt=7:{directory}\x07");
             let marker = findLastPtyPromptMarker(raw.as_bytes()).unwrap().unwrap();
             assert_eq!(marker.exitCode, 7);
             assert_eq!(marker.workingDir, directory);
@@ -1875,7 +1875,7 @@ mod tests {
     /// Accepts explicit ConPTY row breaks inside the exact prompt while preserving output newlines.
     #[test]
     fn terminal_prompt_matches_physical_rows() {
-        let directory = r"E:\operitRuntime\identities\identity-1794309438693-7bda0f99\data\chat_outputs\2026-11-10_20-41-54-933";
+        let directory = r"E:\animabotRuntime\identities\identity-1794309438693-7bda0f99\data\chat_outputs\2026-11-10_20-41-54-933";
         for prompt in [format!("PS {directory}>"), format!("{directory} $")] {
             for cols in [20, 40, 80] {
                 let wrapped = prompt
@@ -1898,7 +1898,7 @@ mod tests {
     #[test]
     fn powershell_long_workspace_prompt_preserves_output() {
         let directory = std::env::temp_dir()
-            .join(format!("operit-terminal-{}", Uuid::new_v4()))
+            .join(format!("animabot-terminal-{}", Uuid::new_v4()))
             .join(
                 "identities/identity-1794309438693-7bda0f99/data/chat_outputs/2026-11-10_20-41-54-933",
             );
@@ -2174,7 +2174,7 @@ mod tests {
         let result = host
             .executeInSession(
                 &session.sessionId,
-                "OPERIT_V=preserved\nprintf 'first\\n'\nsleep 1\nprintf '%s' \"$OPERIT_V\"",
+                "ANIMABOT_V=preserved\nprintf 'first\\n'\nsleep 1\nprintf '%s' \"$ANIMABOT_V\"",
                 5000,
             )
             .unwrap();
@@ -2182,7 +2182,7 @@ mod tests {
         assert_eq!(result.exitCode, 0);
         assert_eq!(result.output, "first\npreserved");
         let next = host
-            .executeInSession(&session.sessionId, "printf '%s' \"$OPERIT_V\"", 3000)
+            .executeInSession(&session.sessionId, "printf '%s' \"$ANIMABOT_V\"", 3000)
             .unwrap();
         assert_eq!(next.output, "preserved");
     }
@@ -2196,7 +2196,7 @@ mod tests {
             .unwrap();
         let result = host.executeInSession(
             &session.sessionId,
-            "OPERIT_V=$(cat <<'EOF'\n中文 'quoted' \\012 $literal\nEOF\n)\nprintf '%s\\n' \"$OPERIT_V\"",
+            "ANIMABOT_V=$(cat <<'EOF'\n中文 'quoted' \\012 $literal\nEOF\n)\nprintf '%s\\n' \"$ANIMABOT_V\"",
             5000,
         ).unwrap();
         assert!(!result.timedOut);
@@ -2214,7 +2214,7 @@ mod tests {
         let result = host
             .executeInSession(
                 &session.sessionId,
-                "OPERIT_V='a\tb\x1b\u{85}'\nprintf '%s' \"$OPERIT_V\" | base64",
+                "ANIMABOT_V='a\tb\x1b\u{85}'\nprintf '%s' \"$ANIMABOT_V\" | base64",
                 5000,
             )
             .unwrap();
@@ -2256,7 +2256,7 @@ mod tests {
             .unwrap();
         host.executeInSession(
             &bash.sessionId,
-            "OPERIT_V=$(cat <<'EOF'\nprepared\nEOF\n)\nprintf '%s\\n' \"$OPERIT_V\"",
+            "ANIMABOT_V=$(cat <<'EOF'\nprepared\nEOF\n)\nprintf '%s\\n' \"$ANIMABOT_V\"",
             5000,
         )
         .unwrap();
@@ -2305,14 +2305,14 @@ mod tests {
             .unwrap();
         let result = host.executeInSession(
             &session.sessionId,
-            "$operit_v = '中文';\nWrite-Output first\nStart-Sleep -Milliseconds 400\nWrite-Output $operit_v",
+            "$animabot_v = '中文';\nWrite-Output first\nStart-Sleep -Milliseconds 400\nWrite-Output $animabot_v",
             5000,
         ).unwrap();
         assert!(!result.timedOut);
         assert_eq!(result.exitCode, 0);
         assert_eq!(result.output, "first\n中文");
         let next = host
-            .executeInSession(&session.sessionId, "Write-Output $operit_v", 3000)
+            .executeInSession(&session.sessionId, "Write-Output $animabot_v", 3000)
             .unwrap();
         assert_eq!(next.output, "中文");
     }

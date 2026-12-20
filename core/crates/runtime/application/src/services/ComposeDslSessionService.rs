@@ -1,7 +1,7 @@
-use operit_host_api::HostManager::HostManager;
-use operit_tools::tools::packTool::ToolPkgComposeDslSession::{ToolPkgComposeDslSession, ToolPkgComposeDslCommand, ToolPkgComposeDslEventStream, ToolPkgComposeDslEvent};
-use operit_util::stream::ReverseStream::ReverseStream;
-use operit_util::stream::Stream::{Stream, CollectFuture};
+use animabot_host_api::HostManager::HostManager;
+use animabot_tools::tools::packTool::ToolPkgComposeDslSession::{ToolPkgComposeDslSession, ToolPkgComposeDslCommand, ToolPkgComposeDslEventStream, ToolPkgComposeDslEvent};
+use animabot_util::stream::ReverseStream::ReverseStream;
+use animabot_util::stream::Stream::{Stream, CollectFuture};
 
 /// Exposes page-owned objects using the existing automatically generated stream service contract.
 pub struct ComposeDslSessionService;

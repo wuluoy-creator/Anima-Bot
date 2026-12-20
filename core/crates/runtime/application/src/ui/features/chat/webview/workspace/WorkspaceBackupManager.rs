@@ -2,21 +2,21 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::FindFilesRequest;
+use animabot_host_api::FindFilesRequest;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::ui::features::chat::webview::workspace::process::GitIgnoreFilter::GitIgnoreFilter;
-use operit_host_api::HostManager::HostManager;
-use operit_vfs::VfsPath;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::AIToolHook::AIToolHook;
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::AITool;
+use animabot_host_api::HostManager::HostManager;
+use animabot_vfs::VfsPath;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::AIToolHook::AIToolHook;
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::AITool;
 
 /// Snapshot data belongs to the workspace and is excluded from its own captures.
-const BACKUP_DIR_NAME: &str = ".operit/backups";
+const BACKUP_DIR_NAME: &str = ".animabot/backups";
 const OBJECTS_DIR_NAME: &str = "objects";
 const STATE_FILE_NAME: &str = "state.json";
 
@@ -1010,9 +1010,9 @@ fn isTextBasedFileName(fileName: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_tools::ToolExecutionManager::ToolParameter;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_tools::ToolExecutionManager::ToolParameter;
 
     struct BackupFixture {
         root: std::path::PathBuf,
@@ -1022,7 +1022,7 @@ mod tests {
     impl BackupFixture {
         fn new() -> Self {
             let root = std::env::temp_dir()
-                .join(format!("operit-workspace-backup-{}", uuid::Uuid::new_v4()));
+                .join(format!("animabot-workspace-backup-{}", uuid::Uuid::new_v4()));
             let runtime = root.join("runtime");
             let workspaces = root.join("workspaces");
             std::fs::create_dir_all(&runtime).unwrap();
@@ -1065,16 +1065,16 @@ mod tests {
     }
 
     #[test]
-    fn snapshots_live_in_operit_and_restore_without_capturing_workspace_metadata() {
+    fn snapshots_live_in_animabot_and_restore_without_capturing_workspace_metadata() {
         let fixture = BackupFixture::new();
         let manager = &fixture.manager;
         let vfs = manager.vfs();
-        let workspace = "/operitapp/workspaces/project";
-        vfs.makeDirectory(&joinPath(workspace, ".operit"), true)
+        let workspace = "/animabot/workspaces/project";
+        vfs.makeDirectory(&joinPath(workspace, ".animabot"), true)
             .unwrap();
         let file = joinPath(workspace, "main.rs");
         vfs.writeFile(&file, "before\n", false).unwrap();
-        vfs.writeFile(&joinPath(workspace, ".operit/config.json"), "{}", false)
+        vfs.writeFile(&joinPath(workspace, ".animabot/config.json"), "{}", false)
             .unwrap();
         let session =
             manager.createWorkspaceToolHookSession(workspace.into(), 100, Some("chat-a".into()));
@@ -1091,7 +1091,7 @@ mod tests {
 
         let backup = fixture
             .root
-            .join("workspaces/project/.operit/backups/chat-a");
+            .join("workspaces/project/.animabot/backups/chat-a");
         assert!(backup.join("state.json").is_file());
         assert!(backup.join("objects").is_dir());
         assert!(!fixture.root.join("runtime/workspace_backups").exists());
@@ -1119,27 +1119,27 @@ mod tests {
         );
         assert_eq!(vfs.readFile(&file).unwrap(), "before\n");
         assert_eq!(
-            vfs.readFile(&joinPath(workspace, ".operit/config.json"))
+            vfs.readFile(&joinPath(workspace, ".animabot/config.json"))
                 .unwrap(),
             "{}"
         );
     }
 
     #[test]
-    fn deleting_chat_backups_is_scoped_to_its_workspace_and_preserves_other_operit_data() {
+    fn deleting_chat_backups_is_scoped_to_its_workspace_and_preserves_other_animabot_data() {
         let fixture = BackupFixture::new();
         let manager = &fixture.manager;
         let vfs = manager.vfs();
-        for workspace in ["/operitapp/workspaces/first", "/operitapp/workspaces/second"] {
-            vfs.makeDirectory(&joinPath(workspace, ".operit"), true)
+        for workspace in ["/animabot/workspaces/first", "/animabot/workspaces/second"] {
+            vfs.makeDirectory(&joinPath(workspace, ".animabot"), true)
                 .unwrap();
-            vfs.writeFile(&joinPath(workspace, ".operit/config.json"), "{}", false)
+            vfs.writeFile(&joinPath(workspace, ".animabot/config.json"), "{}", false)
                 .unwrap();
             let file = joinPath(workspace, "main.rs");
             vfs.writeFile(&file, "original", false).unwrap();
             fixture.edit(workspace, "chat-a", &file, 100, "edited");
         }
-        let first = "/operitapp/workspaces/first";
+        let first = "/animabot/workspaces/first";
         let other = joinPath(first, "other.rs");
         vfs.writeFile(&other, "original", false).unwrap();
         fixture.edit(first, "chat-b", &other, 200, "edited");
@@ -1152,13 +1152,13 @@ mod tests {
                 .exists
         );
         assert!(manager
-            .loadTurnSnapshot(&vfs, "/operitapp/workspaces/second", Some("chat-a"))
+            .loadTurnSnapshot(&vfs, "/animabot/workspaces/second", Some("chat-a"))
             .is_some());
         assert!(manager
             .loadTurnSnapshot(&vfs, first, Some("chat-b"))
             .is_some());
         assert_eq!(
-            vfs.readFile(&joinPath(first, ".operit/config.json"))
+            vfs.readFile(&joinPath(first, ".animabot/config.json"))
                 .unwrap(),
             "{}"
         );
@@ -1206,16 +1206,16 @@ mod tests {
 
     #[test]
     fn affected_paths_cover_their_descendants() {
-        let affected = BTreeSet::from(["/operitapp/workspaces/w/dir".to_string()]);
+        let affected = BTreeSet::from(["/animabot/workspaces/w/dir".to_string()]);
 
-        assert!(isCoveredByAffectedPath(&affected, "/operitapp/workspaces/w/dir"));
+        assert!(isCoveredByAffectedPath(&affected, "/animabot/workspaces/w/dir"));
         assert!(isCoveredByAffectedPath(
             &affected,
-            "/operitapp/workspaces/w/dir/new.rs"
+            "/animabot/workspaces/w/dir/new.rs"
         ));
         assert!(!isCoveredByAffectedPath(
             &affected,
-            "/operitapp/workspaces/w/other.rs"
+            "/animabot/workspaces/w/other.rs"
         ));
     }
 
@@ -1247,7 +1247,7 @@ mod tests {
         let fixture = BackupFixture::new();
         let manager = &fixture.manager;
         let vfs = manager.vfs();
-        let workspace = "/operitapp/workspaces/guard-drop";
+        let workspace = "/animabot/workspaces/guard-drop";
         vfs.makeDirectory(workspace, true).unwrap();
         let file = joinPath(workspace, "main.rs");
         vfs.writeFile(&file, "before\n", false).unwrap();
@@ -1283,11 +1283,11 @@ mod tests {
         let fixture = BackupFixture::new();
         for stage in 0..3 {
             let session = fixture.manager.createWorkspaceToolHookSession(
-                "/operitapp/workspaces/queued".into(), 100, Some("queued-chat".into()),
+                "/animabot/workspaces/queued".into(), 100, Some("queued-chat".into()),
             );
             let registry = RecordingHookRegistry::default();
             let guard = WorkspaceToolHookDropGuard::new(Some(session.clone()), registry.clone());
-            let task: operit_host_api::HostRuntimeAsyncTask = Box::new(move || Box::pin(async move {
+            let task: animabot_host_api::HostRuntimeAsyncTask = Box::new(move || Box::pin(async move {
                 let _guard = guard;
                 std::future::pending::<()>().await;
             }));
@@ -1311,7 +1311,7 @@ mod tests {
         let fixture = BackupFixture::new();
         let manager = &fixture.manager;
         let vfs = manager.vfs();
-        let workspace = "/operitapp/workspaces/guard-complete";
+        let workspace = "/animabot/workspaces/guard-complete";
         vfs.makeDirectory(workspace, true).unwrap();
         let file = joinPath(workspace, "main.rs");
         vfs.writeFile(&file, "before\n", false).unwrap();
@@ -1340,7 +1340,7 @@ mod tests {
         let fixture = BackupFixture::new();
         let manager = &fixture.manager;
         let vfs = manager.vfs();
-        let workspace = "/operitapp/workspaces/cancelled";
+        let workspace = "/animabot/workspaces/cancelled";
         vfs.makeDirectory(workspace, true).unwrap();
         let oldFile = joinPath(workspace, "old.rs");
         let newFile = joinPath(workspace, "new.rs");
@@ -1390,7 +1390,7 @@ mod tests {
     fn continuation_sessions_get_unique_hook_ids() {
         let fixture = BackupFixture::new();
         let manager = &fixture.manager;
-        let workspace = "/operitapp/workspaces/continuation";
+        let workspace = "/animabot/workspaces/continuation";
         // Continuation turns reuse the same user message timestamp.
         let first = manager.createWorkspaceToolHookSession(
             workspace.into(),

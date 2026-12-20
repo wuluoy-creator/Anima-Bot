@@ -1,8 +1,8 @@
 #![allow(non_snake_case)]
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::HttpRequestData;
-use operit_host_api::TimeUtils::currentTimeMillis;
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::HttpRequestData;
+use animabot_host_api::TimeUtils::currentTimeMillis;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};

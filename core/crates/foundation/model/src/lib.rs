@@ -68,10 +68,10 @@ pub mod ModelThinking;
 pub mod ModelsDevCatalog;
 #[path = "OpenAIModels.rs"]
 pub mod OpenAIModels;
-#[path = "OperitChatArchive.rs"]
-pub mod OperitChatArchive;
-#[path = "OperitNodeInfo.rs"]
-pub mod OperitNodeInfo;
+#[path = "AnimaBotChatArchive.rs"]
+pub mod AnimaBotChatArchive;
+#[path = "AnimaBotNodeInfo.rs"]
+pub mod AnimaBotNodeInfo;
 #[path = "PendingQueueMessageItem.rs"]
 pub mod PendingQueueMessageItem;
 #[path = "PromptFunctionType.rs"]
@@ -128,8 +128,8 @@ pub use ModelConfigData::*;
 pub use ProviderQuota::*;
 pub use ModelParameter::*;
 pub use OpenAIModels::*;
-pub use OperitChatArchive::*;
-pub use OperitNodeInfo::*;
+pub use AnimaBotChatArchive::*;
+pub use AnimaBotNodeInfo::*;
 pub use PendingQueueMessageItem::*;
 pub use PromptFunctionType::*;
 pub use PromptTurn::*;

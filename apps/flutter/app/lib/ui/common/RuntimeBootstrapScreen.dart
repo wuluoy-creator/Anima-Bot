@@ -3,10 +3,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../l10n/AppLocalization.dart';
-import 'OperitLogoMark.dart';
+import 'AnimaBotLogoMark.dart';
 
 class RuntimeBootstrapScreen extends StatefulWidget {
   const RuntimeBootstrapScreen({
@@ -76,7 +76,7 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
                     scale: 0.96 + entrance * 0.04,
                     child: Opacity(
                       opacity: entrance,
-                      child: const OperitLogoMark(size: 96),
+                      child: const AnimaBotLogoMark(size: 96),
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -98,7 +98,7 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
                       textAlign: TextAlign.center,
                       style: textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         letterSpacing: 0,
                       ),
                     ),
@@ -244,7 +244,7 @@ class RuntimeBootstrapBrandText extends StatelessWidget {
     final textStyle = (textTheme.headlineMedium ?? const TextStyle()).copyWith(
       color: Colors.white.withValues(alpha: textOpacity),
       fontSize: fontSize,
-      fontWeight: OperitFontWeight.bold,
+      fontWeight: AnimaBotFontWeight.bold,
       height: height,
       letterSpacing: 0,
       shadows: <Shadow>[

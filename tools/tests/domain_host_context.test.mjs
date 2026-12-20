@@ -9,7 +9,7 @@ function context() {
   const pending=[];
   const sandbox=vm.createContext({});
   const registry=installScopedHostRuntime(sandbox);
-  sandbox.__operitNativeCallToolStructured=registry.binding((requestId,type,name,parameters)=>pending.push({requestId,method:name,id:parameters.id}));
+  sandbox.__animabotNativeCallToolStructured=registry.binding((requestId,type,name,parameters)=>pending.push({requestId,method:name,id:parameters.id}));
   installGeneratedToolsRuntime(sandbox);
   return {sandbox,pending,registry};
 }
@@ -18,9 +18,9 @@ for (const call of ["Tools.Models.listSummaries()", "Tools.Tts.setCurrentConfigI
   test(`${call} restores its exact originating JS call on failure`,async()=>{
     const {sandbox,pending,registry}=context();
     const globals=Object.keys(sandbox);
-    const result=vm.runInContext(`(async()=>{try {await ${call};} catch(error) {return {owner:__operitCurrentCallId,message:error.message};} throw new Error('Expected rejection');})()`,sandbox);
+    const result=vm.runInContext(`(async()=>{try {await ${call};} catch(error) {return {owner:__animabotCurrentCallId,message:error.message};} throw new Error('Expected rejection');})()`,sandbox);
     assert.equal(pending.length,1);
-    vm.runInContext("__operitCurrentCallId='finished-unrelated-hook'",sandbox);
+    vm.runInContext("__animabotCurrentCallId='finished-unrelated-hook'",sandbox);
     registry.settle(pending[0].requestId,'exact host failure',true);
     assert.deepEqual(JSON.parse(JSON.stringify(await result)),{owner:'owner',message:'exact host failure'});
     assert.equal(sandbox.refs,0);
@@ -30,9 +30,9 @@ for (const call of ["Tools.Models.listSummaries()", "Tools.Tts.setCurrentConfigI
 
 test('out-of-order directory/configuration completions preserve their own owners',async()=>{
   const {sandbox,pending,registry}=context();
-  const directory=vm.runInContext("Tools.Models.listSummaries().then(value=>({owner:__operitCurrentCallId,value}))",sandbox);
-  vm.runInContext("__operitCurrentCallId='configuration-owner'",sandbox);
-  const configuration=vm.runInContext("Tools.Tts.setCurrentConfigId('explicit-config').then(value=>({owner:__operitCurrentCallId,value}))",sandbox);
+  const directory=vm.runInContext("Tools.Models.listSummaries().then(value=>({owner:__animabotCurrentCallId,value}))",sandbox);
+  vm.runInContext("__animabotCurrentCallId='configuration-owner'",sandbox);
+  const configuration=vm.runInContext("Tools.Tts.setCurrentConfigId('explicit-config').then(value=>({owner:__animabotCurrentCallId,value}))",sandbox);
   assert.equal(pending[1].id,'explicit-config');
   registry.settle(pending[1].requestId,{success:true,data:{configId:"explicit-config"}},false);
   assert.equal((await configuration).owner,'configuration-owner');

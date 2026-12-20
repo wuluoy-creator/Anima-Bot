@@ -59,7 +59,7 @@ test('provider failure is a terminal job state and refreshing XML does not retry
 test('interrupted local claims fail explicitly without replaying a paid request', async () => {
   const io = host([], env), tools = await toolRuntime(io), worker = await workerRuntime(io);
   const job = (await tools.generate_image({ prompt: 'lake' })).data;
-  const database = await io.storage.open({ path: '/operitapp/data/plugin_data/local/com.operit.image_workbench/generation-queue.sqlite' });
+  const database = await io.storage.open({ path: '/animabot/data/plugin_data/local/com.animabot.image_workbench/generation-queue.sqlite' });
   const queued = await database.collection('queue').get(job.id);
   await database.collection('worker').put('active', queued.value);
   await database.collection('queue').remove(job.id);

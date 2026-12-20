@@ -20,7 +20,7 @@ export interface FeedRequest { sessionId: string; messageTimestamp: number; snap
 
 /** Calls only the provider's explicitly registered public methods. */
 function call<T, R>(method: string, payload: T): Promise<R> {
-  return ToolPkg.callDependency<T, R>("com.operit.waifu", method, payload);
+  return ToolPkg.callDependency<T, R>("com.animabot.waifu", method, payload);
 }
 
 /** Reports whether Waifu is active for a conversation. */

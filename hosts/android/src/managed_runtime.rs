@@ -1,6 +1,6 @@
 use std::process::Stdio;
 
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, ManagedRuntimeHost, ManagedRuntimeProcess, ManagedRuntimeProgram,
     RuntimeCommandOutput, RuntimeProcessRequest,
 };
@@ -26,7 +26,7 @@ impl AndroidManagedRuntimeHost {
 impl ManagedRuntimeHost for AndroidManagedRuntimeHost {
     /// Returns the persistent Android managed runtime workspace directory.
     fn runtimeWorkspaceDir(&self) -> HostResult<String> {
-        let internalRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?;
+        let internalRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?;
         let dir = internalRoot.join("managed_runtime");
         std::fs::create_dir_all(&dir)?;
         Ok(dir.to_string_lossy().to_string())

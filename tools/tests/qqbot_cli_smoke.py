@@ -73,7 +73,7 @@ class EchoHandler(BaseHTTPRequestHandler):
 def pack_socket_fixture(path: Path):
     """Package a test-only authenticated plugin that calls the public socket SDK."""
     manifest = {
-        "schema_version": 1, "toolpkg_id": "com.operit.qqbot_cli_socket_test",
+        "schema_version": 1, "toolpkg_id": "com.animabot.qqbot_cli_socket_test",
         "version": "1.0.0", "api_version": "2.0.0", "main": "main.js",
         "display_name": "QQBot CLI socket fixture", "description": "Local native socket check",
         "enabled_by_default": True,
@@ -135,7 +135,7 @@ def main():
     args = parser.parse_args()
     binary = args.binary.resolve()
     package = args.package.resolve()
-    root = args.profile.resolve() if args.profile is not None else Path(tempfile.mkdtemp(prefix="operit-qqbot-cli-"))
+    root = args.profile.resolve() if args.profile is not None else Path(tempfile.mkdtemp(prefix="animabot-qqbot-cli-"))
     config = root / "config"
     config.mkdir(parents=True, exist_ok=False)
     identity = str(uuid.uuid4())
@@ -144,7 +144,7 @@ def main():
         "activeIdentityId": identity,
         "identities": [{"id": identity, "name": "QQBot CLI regression", "createdAt": 1}],
     }), encoding="utf-8")
-    environment = dict(os.environ, OPERIT_CLI_CONFIG_DIR=str(config))
+    environment = dict(os.environ, ANIMABOT_CLI_CONFIG_DIR=str(config))
     print("Isolated profile:", root, flush=True)
     calls = []
 
@@ -182,10 +182,10 @@ def main():
     server = None
     try:
         run("cli", "plugin", "import", str(args.waifu_package.resolve()))
-        run("cli", "plugin", "enable", "com.operit.waifu")
+        run("cli", "plugin", "enable", "com.animabot.waifu")
         run("cli", "plugin", "import", str(package))
-        run("cli", "plugin", "enable", "com.operit.qqbot_bundle")
-        info = run("cli", "plugin", "show", "com.operit.qqbot_bundle")
+        run("cli", "plugin", "enable", "com.animabot.qqbot_bundle")
+        info = run("cli", "plugin", "show", "com.animabot.qqbot_bundle")
         assert info["enabled"] is True
         assert info["counts"]["uiModules"] == 1, info
         assert info["counts"]["appLifecycleHooks"] == 3, info
@@ -197,7 +197,7 @@ def main():
         fixture = root / "socket_fixture.toolpkg"
         pack_socket_fixture(fixture)
         run("cli", "plugin", "import", str(fixture))
-        run("cli", "plugin", "enable", "com.operit.qqbot_cli_socket_test")
+        run("cli", "plugin", "enable", "com.animabot.qqbot_cli_socket_test")
         run("gateway", "start", "--no-listen", json_output=False)
         started = True
         status = tool("qqbot:qqbot_status")["status"]

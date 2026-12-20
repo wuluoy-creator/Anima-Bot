@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/components/RetainedPage.dart';
-import 'package:operit2/ui/common/components/PageActivityMixin.dart';
+import 'package:animabot/ui/common/components/RetainedPage.dart';
+import 'package:animabot/ui/common/components/PageActivityMixin.dart';
 
 /// Verifies that cached pages preserve state without doing hidden UI work.
 void main() {

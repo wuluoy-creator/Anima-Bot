@@ -5,39 +5,39 @@ use uuid::Uuid;
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use operit_host_api::{
+use animabot_host_api::{
     HostEnvironmentDescriptor, HttpHost, HttpResponseHead, HttpStreamChunkCallback,
     HttpStreamClosedCallback, HttpStreamHost, HttpStreamResponseCallback,
 };
-use operit_host_api::HostManager::HostManager;
-use operit_link::{CoreCallRequest, CoreEventStream, CoreWatchRequest};
-use operit_plugin_sdk::javascript::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_link::{CoreCallRequest, CoreEventStream, CoreWatchRequest};
+use animabot_plugin_sdk::javascript::{
     JsEnvironmentOwner, JsExecutionHost, JsToolCallRequest, JsToolCallResult, JsToolCallResultData,
     JsToolNameResolutionRequest, JsToolPkgIpcRequest,
     JsToolPkgResourceRequest, JsToolPkgWasmRequest, JsToolPkgWasmResult, ToolPkgConfigScope,
 };
 use crate::tools::defaultTool::standard::StandardChatManagerTool::ChatObservation;
-use operit_plugin_sdk::js_sdk::tool_types::BuiltinToolName;
-use operit_plugin_sdk::package::ToolPackage;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_vfs::VfsPath;
-use operit_tools::tools::defaultTool::standard::StandardMediaTools::register_native_media;
-use operit_tools::tools::mcp::MCPManager::MCPManager;
-use operit_tools::tools::mcp::MCPToolExecutor::MCPToolExecutor;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_tools::tools::AIToolHook::{AIToolHook, AIToolHookDecision};
-use operit_tools::tools::PackageToolExecutor::PackageToolExecutor;
-use operit_tools::tools::ToolPermissionSystem::{AiPermissionMode, ToolPermissionSystem};
-use operit_tools::tools::ToolRegistration::registerAllTools;
-use operit_tools::tools::ToolResultDataClasses::{stringResultData, ToolResultData};
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_plugin_sdk::js_sdk::tool_types::BuiltinToolName;
+use animabot_plugin_sdk::package::ToolPackage;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_vfs::VfsPath;
+use animabot_tools::tools::defaultTool::standard::StandardMediaTools::register_native_media;
+use animabot_tools::tools::mcp::MCPManager::MCPManager;
+use animabot_tools::tools::mcp::MCPToolExecutor::MCPToolExecutor;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::AIToolHook::{AIToolHook, AIToolHookDecision};
+use animabot_tools::tools::PackageToolExecutor::PackageToolExecutor;
+use animabot_tools::tools::ToolPermissionSystem::{AiPermissionMode, ToolPermissionSystem};
+use animabot_tools::tools::ToolRegistration::registerAllTools;
+use animabot_tools::tools::ToolResultDataClasses::{stringResultData, ToolResultData};
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, AsyncToolExecutor, RegisteredToolExecutor, ToolAccessSpec, ToolBoundary, ToolEffect,
     ToolCall, ToolExecutionManager, ToolExecutionPolicy, ToolExecutor, ToolInvocationContext, ToolInvocationFuture, ToolParameter, ToolValidationResult, SharedToolExecutor,
 };
-use operit_util::ChainLogger::{self, TOOL_CHAIN};
-use operit_util::LocaleUtils::LocaleUtils;
-use operit_util::OperitPaths;
+use animabot_util::ChainLogger::{self, TOOL_CHAIN};
+use animabot_util::LocaleUtils::LocaleUtils;
+use animabot_util::AnimaBotPaths;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -60,29 +60,29 @@ pub enum ToolRegistrationVisibility {
 pub(crate) struct CoreRouteWatch {
     stream: tokio::sync::Mutex<CoreEventStream>,
     closed: tokio::sync::Notify,
-    value: Mutex<Option<operit_link::CoreValue>>,
+    value: Mutex<Option<animabot_link::CoreValue>>,
 }
 
 /// Owns a cancellable input stream without holding the registry lock across network waits.
 pub(crate) struct CoreRoutePush {
-    session: tokio::sync::Mutex<Option<Box<dyn operit_link::CoreLinkPushSession>>>,
+    session: tokio::sync::Mutex<Option<Box<dyn animabot_link::CoreLinkPushSession>>>,
     closed: tokio::sync::Notify,
 }
 
 /// Serializes a decorated invocation with an engine-authenticated package owner.
 fn toolPkgRouteArguments(
-    storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     owner: Option<String>,
     method: String,
     args: Value,
-) -> Result<operit_link::CoreValue, String> {
+) -> Result<animabot_link::CoreValue, String> {
     let owner = owner.ok_or("Plugin routes require an authenticated engine")?;
     crate::tools::packTool::ToolPkgRouteRuntime::requireSpacePackageForStorage(storageHost, &owner)?;
     let mut args = args.as_object().cloned().ok_or("Plugin route arguments must be an object")?;
     if args.contains_key("packageName") || args.contains_key("methodName") { return Err("Plugin route envelope cannot override authenticated identity".into()); }
     args.insert("packageName".into(), Value::String(owner));
     args.insert("methodName".into(), Value::String(method));
-    operit_link::toCoreValue(Value::Object(args)).map_err(|error| error.to_string())
+    animabot_link::toCoreValue(Value::Object(args)).map_err(|error| error.to_string())
 }
 
 const MAX_JS_HTTP_RESPONSE_BYTES: usize = 64 * 1024 * 1024;
@@ -94,7 +94,7 @@ pub struct AIToolHandler {
     /// Contains only the immutable package identity bound by the JavaScript engine.
     pub(crate) authenticatedExtensionOwner: Option<String>,
     pub(crate) webSocketSession: super::defaultTool::standard::StandardWebSocketTools::WebSocketSession,
-    pub(crate) storageSession: operit_store::PluginStorage::PluginStorageSession,
+    pub(crate) storageSession: animabot_store::PluginStorage::PluginStorageSession,
     pub(crate) deviceTransportScope: Arc<crate::tools::DeviceTools::DeviceTransportScope>,
     pub(crate) chatObservations: Arc<tokio::sync::Mutex<BTreeMap<String, ChatObservation>>>,
     pub(crate) coreRoutePushes: Arc<Mutex<BTreeMap<String, Arc<CoreRoutePush>>>>,
@@ -143,7 +143,7 @@ struct JsHttpStreamState {
 
 impl AIToolHandler {
     /// Returns this handler's runtime storage host.
-    fn extensionStoreHost(&self) -> std::sync::Arc<dyn operit_host_api::RuntimeStorageHost> {
+    fn extensionStoreHost(&self) -> std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost> {
         self.getContext()
             .runtimeStorageHost
             .clone()
@@ -151,8 +151,8 @@ impl AIToolHandler {
     }
 
     /// Opens the extension store through this handler's own runtime storage host.
-    fn extensionStore(&self) -> operit_store::ExtensionStore::ExtensionStore {
-        operit_store::ExtensionStore::ExtensionStore::new(
+    fn extensionStore(&self) -> animabot_store::ExtensionStore::ExtensionStore {
+        animabot_store::ExtensionStore::ExtensionStore::new(
             self.getContext()
                 .runtimeStorageHost
                 .clone()
@@ -168,11 +168,11 @@ impl AIToolHandler {
         scope: &str,
     ) -> Result<String, String> {
         let root =
-            operit_store::ExtensionStore::ExtensionStore::configPathForScope(owner_id, scope)?;
+            animabot_store::ExtensionStore::ExtensionStore::configPathForScope(owner_id, scope)?;
         let path = if plugin_id == owner_id {
             root
         } else {
-            let name = operit_util::OperitPaths::pluginConfigDirName(plugin_id)?;
+            let name = animabot_util::AnimaBotPaths::pluginConfigDirName(plugin_id)?;
             format!("{root}/namespaces/{name}")
         };
         let configDir = RuntimeStorePaths::default().runtime_storage_path(&path);
@@ -182,18 +182,18 @@ impl AIToolHandler {
         let relative = path
             .strip_prefix("runtime/")
             .ok_or("Configuration is outside runtime storage")?;
-        VfsPath::joinVfsPath("/operitapp/data", relative)
+        VfsPath::joinVfsPath("/animabot/data", relative)
     }
 
     /// Creates persistent local plugin data through the filesystem Host and returns its public VFS path.
     fn createPackageDataDirectory(&self, owner_id: &str, scope: &str) -> Result<String, String> {
-        let path = operit_store::ExtensionStore::ExtensionStore::dataPathForScope(owner_id, scope)?;
+        let path = animabot_store::ExtensionStore::ExtensionStore::dataPathForScope(owner_id, scope)?;
         let directory = RuntimeStorePaths::default().runtime_storage_path(&path);
         self.getContext().vfs()?
             .makeDirectory(&directory.to_string_lossy(), true)
             .map_err(|error| error.to_string())?;
         let relative = path.strip_prefix("runtime/").ok_or("Local plugin data is outside runtime storage")?;
-        VfsPath::joinVfsPath("/operitapp/data", relative)
+        VfsPath::joinVfsPath("/animabot/data", relative)
     }
 
     fn truncateLogValue(value: &str, maxChars: usize) -> String {
@@ -249,7 +249,7 @@ impl AIToolHandler {
             coreRoutePushes: Default::default(),
             coreRouteWatches: Arc::new(Mutex::new(BTreeMap::new())),
             webSocketSession: Default::default(),
-            storageSession: operit_store::PluginStorage::PluginStorageSession::default(),
+            storageSession: animabot_store::PluginStorage::PluginStorageSession::default(),
         }
     }
 
@@ -468,7 +468,7 @@ impl AIToolHandler {
     }
 
     /// Shares the system capability without cloning the complete host environment.
-    pub(crate) fn systemOperationHost(&self) -> Option<Arc<dyn operit_host_api::SystemOperationHost>> {
+    pub(crate) fn systemOperationHost(&self) -> Option<Arc<dyn animabot_host_api::SystemOperationHost>> {
         self.inner.lock().expect("AIToolHandler mutex poisoned").context.systemOperationHost.clone()
     }
 
@@ -513,7 +513,7 @@ impl AIToolHandler {
     #[allow(non_snake_case)]
     pub fn setCoreCommandExecutor(
         &self,
-        executor: operit_host_api::HostManager::CoreCommandExecutor,
+        executor: animabot_host_api::HostManager::CoreCommandExecutor,
     ) {
         self.inner
             .lock()
@@ -667,7 +667,7 @@ impl AIToolHandler {
     pub fn toolDisplayDeclaration(
         &self,
         name: &str,
-    ) -> Option<operit_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration> {
+    ) -> Option<animabot_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration> {
         if let Some(tool) = BuiltinToolName::from_name(name) {
             return tool.display();
         }
@@ -683,12 +683,12 @@ impl AIToolHandler {
     /// Adds authoritative declaration metadata to a chat-owned Markdown projection.
     pub fn decorateToolDisplayEvent(
         &self,
-        event: &mut operit_util::MarkdownRenderStream::MarkdownStreamEvent,
+        event: &mut animabot_util::MarkdownRenderStream::MarkdownStreamEvent,
     ) {
         let Some(xml) = event.xml.as_mut() else {
             return;
         };
-        if operit_util::ChatMarkupRegex::ChatMarkupRegex::normalize_tool_like_tag_name(
+        if animabot_util::ChatMarkupRegex::ChatMarkupRegex::normalize_tool_like_tag_name(
             xml.tagName.as_deref(),
         ) != Some("tool".to_string())
         {
@@ -976,7 +976,7 @@ impl AIToolHandler {
                 "{parameterName} parameter is required"
             )));
         }
-        if operit_vfs::VfsPath::splitNodePath(path).is_some() {
+        if animabot_vfs::VfsPath::splitNodePath(path).is_some() {
             // Qualified `node:` paths execute on the target device under its own
             // capability mode, so the local workspace boundary does not apply.
             // Cross-node transfers are rejected by the file tools themselves.
@@ -1005,19 +1005,19 @@ impl AIToolHandler {
             "File tool execution requires its runtime VFS".to_string()
         ))?;
         let filesystem = host.vfs().map_err(WorkspaceBoundaryError::InvalidRequest)?;
-        let qualifiedDirectory = runtimeContext.workspacePath.as_deref().and_then(operit_vfs::VfsPath::splitNodePath);
-        let localNode = if qualifiedDirectory.is_some() || workspaceFolders.iter().any(|folder| operit_vfs::VfsPath::splitNodePath(folder).is_some()) {
+        let qualifiedDirectory = runtimeContext.workspacePath.as_deref().and_then(animabot_vfs::VfsPath::splitNodePath);
+        let localNode = if qualifiedDirectory.is_some() || workspaceFolders.iter().any(|folder| animabot_vfs::VfsPath::splitNodePath(folder).is_some()) {
             let storage = host.runtimeStorageHost.clone().ok_or_else(|| WorkspaceBoundaryError::InvalidRequest("Runtime storage is required for workspace ownership".into()))?;
-            Some(operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage).identity()
+            Some(animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage).identity()
                 .map_err(WorkspaceBoundaryError::InvalidRequest)?.nodeId)
         } else {
             None
         };
-        let address = operit_vfs::VfsPath::resolveAddress(runtimeContext.workspacePath.as_deref(), path)
+        let address = animabot_vfs::VfsPath::resolveAddress(runtimeContext.workspacePath.as_deref(), path)
             .map_err(WorkspaceBoundaryError::InvalidRequest)?;
-        let Some(path) = operit_vfs::VfsPath::localPath(&address, localNode.as_deref()) else { return Ok(()); };
+        let Some(path) = animabot_vfs::VfsPath::localPath(&address, localNode.as_deref()) else { return Ok(()); };
         for folder in &workspaceFolders {
-            let Some(folder) = operit_vfs::VfsPath::localPath(folder, localNode.as_deref()) else { continue; };
+            let Some(folder) = animabot_vfs::VfsPath::localPath(folder, localNode.as_deref()) else { continue; };
             if filesystem.isWithin(folder, &path).map_err(WorkspaceBoundaryError::InvalidRequest)? {
                 return Ok(());
             }
@@ -1045,7 +1045,7 @@ impl AIToolHandler {
             }
         }
         let mut handler = self.clone();
-        operit_util::AppLogger::AppLogger::batch_future_file_writes(
+        animabot_util::AppLogger::AppLogger::batch_future_file_writes(
             context.clone().scope(handler.executeInvocationInContext(request, policy, &context)),
         ).await
     }
@@ -1075,9 +1075,9 @@ impl AIToolHandler {
         let running = execution.clone();
         let request = request.clone();
         let mut handler = self.clone();
-        let task: operit_host_api::HostRuntimeAsyncTask = Box::new(move || Box::pin(async move {
+        let task: animabot_host_api::HostRuntimeAsyncTask = Box::new(move || Box::pin(async move {
             let output = running.clone().scope(context.clone().scope(async {
-                operit_util::AppLogger::AppLogger::batch_future_file_writes(
+                animabot_util::AppLogger::AppLogger::batch_future_file_writes(
                     handler.executeInvocationInContext(&request, policy, &context),
                 ).await
             })).await;
@@ -1126,12 +1126,12 @@ impl AIToolHandler {
         } else {
             None
         };
-        let startMs = operit_host_api::TimeUtils::currentTimeMillis();
+        let startMs = animabot_host_api::TimeUtils::currentTimeMillis();
         ChainLogger::verbose_with_level(
             TOOL_CHAIN,
             "tool.execute.request",
             &[("tool", request.name.clone()), ("policy", format!("{policy:?}"))],
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         let execution = async {
             if isAiInvocation
@@ -1197,7 +1197,7 @@ impl AIToolHandler {
                     TOOL_CHAIN,
                     "tool.execute.completed",
                     &[("tool", request.name.clone()), ("resultCount", results.len().to_string()),
-                      ("elapsedMs", operit_host_api::TimeUtils::currentTimeMillis().saturating_sub(startMs).to_string())],
+                      ("elapsedMs", animabot_host_api::TimeUtils::currentTimeMillis().saturating_sub(startMs).to_string())],
                 );
             }
             Err(error) => {
@@ -1358,10 +1358,10 @@ fn finishJsHttpStream(state: &mut JsHttpStreamState, result: Result<Value, Strin
 impl JsExecutionHost for AIToolHandler {
     /// Delegates the v1 migrator request to this runtime's chat import service.
     fn import_v1_migrator_archive(&self, path: String)
-        -> operit_plugin_sdk::javascript::JsExecutionCompletion<Result<Value, String>> {
+        -> animabot_plugin_sdk::javascript::JsExecutionCompletion<Result<Value, String>> {
         let host = self.clone();
         Box::pin(async move {
-            if host.authenticatedExtensionOwner.as_deref() != Some("com.operit.chathistory_migrator") {
+            if host.authenticatedExtensionOwner.as_deref() != Some("com.animabot.chathistory_migrator") {
                 return Err("Chat archive import requires the authenticated migrator".into());
             }
             host.runtimeSupport().importV1MigratorArchive(path).await
@@ -1390,7 +1390,7 @@ impl JsExecutionHost for AIToolHandler {
     /// Authenticates the actual registered container before binding an immutable per-engine owner.
     fn for_toolpkg_execution_context(
         &self,
-        context: &operit_plugin_sdk::javascript::ToolPkgExecutionContext,
+        context: &animabot_plugin_sdk::javascript::ToolPkgExecutionContext,
     ) -> Result<Arc<dyn JsExecutionHost>, String> {
         if context.context_key.trim().is_empty() || context.container_package_name.trim().is_empty()
         {
@@ -1422,7 +1422,7 @@ impl JsExecutionHost for AIToolHandler {
         let mut host = self.clone();
         host.authenticatedExtensionOwner = Some(context.container_package_name.clone());
         host.webSocketSession = Default::default();
-        host.storageSession = operit_store::PluginStorage::PluginStorageSession::default();
+        host.storageSession = animabot_store::PluginStorage::PluginStorageSession::default();
         host.deviceTransportScope = Default::default();
         host.chatObservations = Default::default();
         host.coreRoutePushes = Default::default();
@@ -1514,8 +1514,8 @@ impl JsExecutionHost for AIToolHandler {
     fn execute_tool_call(
         &self,
         mut request: JsToolCallRequest,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<JsToolCallResult> {
-        if request.device.as_ref().is_some_and(|device| device.action == operit_plugin_sdk::javascript::JsDeviceToolAction::Transport) {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<JsToolCallResult> {
+        if request.device.as_ref().is_some_and(|device| device.action == animabot_plugin_sdk::javascript::JsDeviceToolAction::Transport) {
             self.deviceTransportScope.bind(&self.runtimeSupport());
             request.parameters.insert("__transport_owner".into(), serde_json::Value::String(self.deviceTransportScope.id.clone()));
         }
@@ -1560,7 +1560,7 @@ impl JsExecutionHost for AIToolHandler {
         stream_id: String,
         request: Value,
         on_intermediate_result: Arc<dyn Fn(Value) + Send + Sync>,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<Result<Value, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<Result<Value, String>> {
         let prepared = (|| {
             let context = self.getContext();
             let http_host = context
@@ -1830,7 +1830,7 @@ impl JsExecutionHost for AIToolHandler {
 
     /// Resolves unscoped native configuration access explicitly within this device.
     fn plugin_config_dir(&self, plugin_id: &str) -> Result<String, String> {
-        let configDir = operit_util::OperitPaths::pluginConfigDir(plugin_id)?;
+        let configDir = animabot_util::AnimaBotPaths::pluginConfigDir(plugin_id)?;
         let path = configDir.to_string_lossy().replace('\\', "/");
         self.getContext().vfs()?.makeDirectory(&path, true)?;
         Ok(path)
@@ -1898,7 +1898,7 @@ impl JsExecutionHost for AIToolHandler {
     }
 
     /// Loads a module once; compilation and instance lifetime belong to the JavaScript realm.
-    fn load_toolpkg_wasm(&self, target: &str, module_id: &str) -> Result<operit_plugin_sdk::javascript::JsToolPkgWasmModule, String> {
+    fn load_toolpkg_wasm(&self, target: &str, module_id: &str) -> Result<animabot_plugin_sdk::javascript::JsToolPkgWasmModule, String> {
         self.getOrCreatePackageManager().lock().expect("package manager mutex poisoned")
             .loadToolPkgWasmModule(target, module_id)
     }
@@ -1918,7 +1918,7 @@ impl JsExecutionHost for AIToolHandler {
     fn handle_compose_webview_controller_command(
         &self,
         payload: serde_json::Value,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
         let handler = self.clone();
         Box::pin(async move {
             if let Some(host) = handler.getContext().composeDslWebViewHost.as_ref() {
@@ -1933,10 +1933,10 @@ impl JsExecutionHost for AIToolHandler {
     fn open_compose_file_picker(
         &self,
         payload: serde_json::Value,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
         let handler = self.clone();
         Box::pin(async move {
-            let request = operit_host_api::ComposeDslFilePickerRequest::fromValue(payload)
+            let request = animabot_host_api::ComposeDslFilePickerRequest::fromValue(payload)
                 .map_err(|error| error.to_string())?;
             if let Some(host) = handler.getContext().composeDslWebViewHost.as_ref() {
                 return host.openFilePicker(request).await.map_err(|error| error.to_string());
@@ -1946,7 +1946,7 @@ impl JsExecutionHost for AIToolHandler {
     }
 
     /// Authenticates surface ownership and resolves only this package's enabled UI routes.
-    fn floating_window_command(&self, payload: serde_json::Value) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+    fn floating_window_command(&self, payload: serde_json::Value) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
         let handler = self.clone();
         Box::pin(async move {
             let owner = handler.authenticatedExtensionOwner.as_ref()
@@ -1992,10 +1992,10 @@ impl JsExecutionHost for AIToolHandler {
     }
 
     /// Validates and forwards an export to the registered host file-save owner.
-    fn save_compose_file(&self, payload: serde_json::Value) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+    fn save_compose_file(&self, payload: serde_json::Value) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
         let handler = self.clone();
         Box::pin(async move {
-            let request = operit_host_api::ComposeDslFileSaveRequest::fromValue(payload)
+            let request = animabot_host_api::ComposeDslFileSaveRequest::fromValue(payload)
                 .map_err(|error| error.to_string())?;
             if let Some(host) = handler.getContext().composeDslWebViewHost.as_ref() {
                 return host.saveFile(request).await.map_err(|error| error.to_string());
@@ -2014,7 +2014,7 @@ impl JsExecutionHost for AIToolHandler {
     }
 
     /// Imports one package.
-    fn import_package(&self, package_name: &str) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<String, String>> {
+    fn import_package(&self, package_name: &str) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<String, String>> {
         let enabled = self
             .getOrCreatePackageManager()
             .lock()
@@ -2059,7 +2059,7 @@ impl JsExecutionHost for AIToolHandler {
     fn invoke_toolpkg_ipc(
         &self,
         request: JsToolPkgIpcRequest,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let toolHandler = self.clone();
         Box::pin(async move { crate::tools::ToolJsRuntime::invokeToolPkgIpc(&toolHandler, request).await })
     }
@@ -2069,8 +2069,8 @@ impl JsExecutionHost for AIToolHandler {
         let owner = self.authenticatedExtensionOwner.as_ref().ok_or("Plugin routes require an authenticated engine")?;
         let record = self.extensionStore().record("package", owner)?;
         if record.scope == "device" { return Ok(false); }
-        let args = operit_link::toCoreValue(serde_json::json!({ "bindingKey": binding })).map_err(|error| error.to_string())?;
-        let runtime = operit_link::coreRouteRuntime().ok_or("Core route runtime is not installed")?;
+        let args = animabot_link::toCoreValue(serde_json::json!({ "bindingKey": binding })).map_err(|error| error.to_string())?;
+        let runtime = animabot_link::coreRouteRuntime().ok_or("Core route runtime is not installed")?;
         if streaming {
             let remote = runtime.shouldRouteWatch("watchToolPkgRoute", &args).map_err(|error| error.message)?;
             let local = runtime.shouldUseLocalWatchSource("watchToolPkgRoute", &args).map_err(|error| error.message)?;
@@ -2080,35 +2080,35 @@ impl JsExecutionHost for AIToolHandler {
 
     /// Adds the authenticated package identity to the private route argument envelope.
     fn call_core_route(&self, target: String, method: String, args: Value)
-        -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+        -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let owner = self.authenticatedExtensionOwner.clone();
         let storageHost = self.extensionStoreHost();
         Box::pin(async move {
             if target != "callToolPkgRoute" { return Err("Invalid plugin Call entry point".into()); }
             let args = toolPkgRouteArguments(storageHost, owner, method, args)?;
-            let runtime = operit_link::coreRouteRuntime().ok_or("Core route runtime is not installed")?;
-            let request = CoreCallRequest::new(operit_link::nextCoreRouteRequestId(&target), operit_link::CORE_INTERNAL_TARGET, target, args);
+            let runtime = animabot_link::coreRouteRuntime().ok_or("Core route runtime is not installed")?;
+            let request = CoreCallRequest::new(animabot_link::nextCoreRouteRequestId(&target), animabot_link::CORE_INTERNAL_TARGET, target, args);
             let value = runtime.call(request).await.result.map_err(|error| error.message)?;
-            operit_link::fromCoreValue(value).map_err(|error| error.to_string())
+            animabot_link::fromCoreValue(value).map_err(|error| error.to_string())
         })
     }
 
     /// Obtains a normal Core embedded stream and opens its existing Watch descriptor.
     fn open_core_route_watch(&self, target: String, method: String, args: Value)
-        -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+        -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let owner = self.authenticatedExtensionOwner.clone();
         let watches = self.coreRouteWatches.clone();
         let storageHost = self.extensionStoreHost();
         Box::pin(async move {
             if target != "watchToolPkgRoute" { return Err("Invalid plugin Watch entry point".into()); }
             let args = toolPkgRouteArguments(storageHost, owner, method, args)?;
-            let runtime = operit_link::coreRouteRuntime().ok_or("Core route runtime is not installed")?;
-            let value = runtime.call(CoreCallRequest::new(operit_link::nextCoreRouteRequestId(&target), operit_link::CORE_INTERNAL_TARGET, target.clone(), args.clone())).await.result.map_err(|error| error.message)?;
-            let descriptor = operit_link::fromCoreValue::<operit_link::CoreStream<Value>>(value).map_err(|error| error.to_string())?.descriptor;
-            let openArgs = operit_rslink_runtime::core_route_embedded_stream_open_args(
+            let runtime = animabot_link::coreRouteRuntime().ok_or("Core route runtime is not installed")?;
+            let value = runtime.call(CoreCallRequest::new(animabot_link::nextCoreRouteRequestId(&target), animabot_link::CORE_INTERNAL_TARGET, target.clone(), args.clone())).await.result.map_err(|error| error.message)?;
+            let descriptor = animabot_link::fromCoreValue::<animabot_link::CoreStream<Value>>(value).map_err(|error| error.to_string())?.descriptor;
+            let openArgs = animabot_rslink_runtime::core_route_embedded_stream_open_args(
                 descriptor.args, "call", target, args,
             ).map_err(|error| error.message)?;
-            let request = CoreWatchRequest::new(operit_link::nextCoreRouteRequestId("plugin-watch"), descriptor.target, descriptor.propertyName, openArgs);
+            let request = CoreWatchRequest::new(animabot_link::nextCoreRouteRequestId("plugin-watch"), descriptor.target, descriptor.propertyName, openArgs);
             let stream = runtime.watch(request).await.map_err(|error| error.message)?;
             let id = Uuid::new_v4().to_string();
             watches.lock().map_err(|_| "Core route watch registry is poisoned")?.insert(id.clone(), Arc::new(CoreRouteWatch {
@@ -2120,14 +2120,14 @@ impl JsExecutionHost for AIToolHandler {
 
     /// Opens one ordered input stream through the existing Core Link Push abstraction.
     fn open_toolpkg_route_push(&self, method: String, args: Value)
-        -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+        -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let owner = self.authenticatedExtensionOwner.clone();
         let pushes = self.coreRoutePushes.clone();
         let storageHost = self.extensionStoreHost();
         Box::pin(async move {
             let args = toolPkgRouteArguments(storageHost, owner, method, args)?;
-            let runtime = operit_link::coreRouteRuntime().ok_or("Core route runtime is not installed")?;
-            let request = operit_link::CorePushRequest::new(operit_link::nextCoreRouteRequestId("plugin-push"), operit_link::CORE_INTERNAL_TARGET, "pushToolPkgRoute").withArgs(args);
+            let runtime = animabot_link::coreRouteRuntime().ok_or("Core route runtime is not installed")?;
+            let request = animabot_link::CorePushRequest::new(animabot_link::nextCoreRouteRequestId("plugin-push"), animabot_link::CORE_INTERNAL_TARGET, "pushToolPkgRoute").withArgs(args);
             let session = runtime.openPush(request).await.map_err(|error| error.message)?;
             let id = Uuid::new_v4().to_string();
             pushes.lock().map_err(|_| "Core Push registry is poisoned")?.insert(id.clone(), Arc::new(CoreRoutePush {
@@ -2139,12 +2139,12 @@ impl JsExecutionHost for AIToolHandler {
 
     /// Sends exactly one item and preserves Link backpressure for the producer.
     fn send_toolpkg_route_push(&self, id: String, value: Value)
-        -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+        -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let pushes = self.coreRoutePushes.clone();
         Box::pin(async move {
             let push = pushes.lock().map_err(|_| "Core Push registry is poisoned")?.get(&id).cloned().ok_or("Plugin Push session is not active")?;
             let mut guard = push.session.try_lock().map_err(|_| "Plugin Push already has a pending send")?;
-            let value = operit_link::toCoreValue(value).map_err(|error| error.to_string())?;
+            let value = animabot_link::toCoreValue(value).map_err(|error| error.to_string())?;
             let session = guard.as_mut().ok_or("Plugin Push session is closed")?;
             tokio::select! {
                 biased;
@@ -2156,7 +2156,7 @@ impl JsExecutionHost for AIToolHandler {
 
     /// Completes or aborts one authenticated producer and removes its owned session.
     fn close_toolpkg_route_push(&self, id: String, abort: bool)
-        -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+        -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let pushes = self.coreRoutePushes.clone();
         Box::pin(async move {
             let push = pushes.lock().map_err(|_| "Core Push registry is poisoned")?.remove(&id).ok_or("Plugin Push session is not active")?;
@@ -2169,7 +2169,7 @@ impl JsExecutionHost for AIToolHandler {
 
     /// Waits for a route event or explicit cancellation of the authenticated subscription.
     fn next_core_route_watch(&self, subscription_id: String)
-        -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+        -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let watches = self.coreRouteWatches.clone();
         Box::pin(async move {
             let watch = watches.lock()
@@ -2186,11 +2186,11 @@ impl JsExecutionHost for AIToolHandler {
             match event {
                 Some(event) => {
                     let mut previous = watch.value.lock().map_err(|_| "Core route watch value is poisoned")?;
-                    let value = if event.kind == operit_link::CoreEventKind::Delta {
+                    let value = if event.kind == animabot_link::CoreEventKind::Delta {
                         previous.take().ok_or("Core stream received a delta before its initial value")?.intoIncrementalDelta(&event.value)?
                     } else { event.value };
                     *previous = Some(value.clone());
-                    let value: Value = operit_link::fromCoreValue(value).map_err(|error| error.to_string())?;
+                    let value: Value = animabot_link::fromCoreValue(value).map_err(|error| error.to_string())?;
                     if let Some(error) = value.get("error").and_then(Value::as_str) { return Err(error.into()); }
                     Ok(value)
                 },
@@ -2218,8 +2218,8 @@ impl JsExecutionHost for AIToolHandler {
         handle: String,
         collection: String,
         key: String,
-        after: Option<operit_host_api::PluginStorage::StorageRecordWatchState>,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+        after: Option<animabot_host_api::PluginStorage::StorageRecordWatchState>,
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
         let session = self.storageSession.clone();
         Box::pin(async move {
             let entry = session.waitForRecord(handle, collection, key, after).await
@@ -2239,7 +2239,7 @@ pub struct FnToolExecutor {
 /// Executes a proxy whose nested package invocation returns an asynchronous result.
 pub struct AsyncFnToolExecutor {
     pub invoke: Arc<
-        dyn Fn(AITool, ToolInvocationContext) -> operit_plugin_sdk::javascript::JsExecutionCompletion<ToolResult>
+        dyn Fn(AITool, ToolInvocationContext) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<ToolResult>
             + Send
             + Sync,
     >,
@@ -2287,10 +2287,10 @@ impl ToolExecutor for FnToolExecutor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::BundledAssetSource::BundledAssetSource;
+    use animabot_host_api::BundledAssetSource::BundledAssetSource;
     use crate::runtime_support::*;
     use crate::ToolExecutionManager::{PreparedToolInvocation, ToolRuntimeContext};
-    use operit_model::ToolPrompt::SystemToolPromptCategory;
+    use animabot_model::ToolPrompt::SystemToolPromptCategory;
     use std::future::Future;
     use std::pin::Pin;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -2303,11 +2303,11 @@ mod tests {
         for scope_path in ["device/example/cache.sqlite", "space/example/memory.sqlite"] {
             let relative = format!("plugin_data/{scope_path}");
             let expected = format!("runtime/{relative}");
-            for path in [format!("/operitapp/data/{relative}"), expected.clone()] {
+            for path in [format!("/animabot/data/{relative}"), expected.clone()] {
                 assert_eq!(crate::tools::defaultTool::standard::StandardStorageTools::resolve_plugin_storage_path(&path).unwrap(), expected);
             }
         }
-        for path in ["/operitapp/workspaces/example/cache.sqlite", "/operitapp/data/../../escape.sqlite", "storage-root/runtime/cache.sqlite", "storage-root/other/cache.sqlite", "/operitapp/database/cache.sqlite"] {
+        for path in ["/animabot/workspaces/example/cache.sqlite", "/animabot/data/../../escape.sqlite", "storage-root/runtime/cache.sqlite", "storage-root/other/cache.sqlite", "/animabot/database/cache.sqlite"] {
             assert!(crate::tools::defaultTool::standard::StandardStorageTools::resolve_plugin_storage_path(path).is_err(), "{path}");
         }
     }
@@ -2338,20 +2338,20 @@ mod tests {
         /// Rejects unexpected application service access in execution pipeline tests.
     fn listModelSummaries(
         &self,
-    ) -> Result<Vec<operit_plugin_sdk::js_sdk::models::ModelsSummary>, String> { panic!("Unexpected runtime service: listModelSummaries") }
+    ) -> Result<Vec<animabot_plugin_sdk::js_sdk::models::ModelsSummary>, String> { panic!("Unexpected runtime service: listModelSummaries") }
         /// Rejects unexpected application service access in execution pipeline tests.
-    fn speakSpeech(&self, _request: operit_plugin_sdk::js_sdk::tts::TtsSpeakRequest, _owner: Option<String>)
-        -> futures_util::future::BoxFuture<'_, Result<operit_plugin_sdk::js_sdk::results::TtsSpeakResultData, String>> {
+    fn speakSpeech(&self, _request: animabot_plugin_sdk::js_sdk::tts::TtsSpeakRequest, _owner: Option<String>)
+        -> futures_util::future::BoxFuture<'_, Result<animabot_plugin_sdk::js_sdk::results::TtsSpeakResultData, String>> {
         panic!("Unexpected runtime service: speakSpeech")
     }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn listTtsConfigs(
         &self,
-    ) -> Result<Vec<operit_plugin_sdk::js_sdk::tts::TtsConfig>, String> { panic!("Unexpected runtime service: listTtsConfigs") }
+    ) -> Result<Vec<animabot_plugin_sdk::js_sdk::tts::TtsConfig>, String> { panic!("Unexpected runtime service: listTtsConfigs") }
         /// Rejects unexpected application service access in execution pipeline tests.
-    fn listThemeConfigs(&self) -> Result<Vec<operit_plugin_sdk::js_sdk::theme::ThemeConfig>, String> { panic!("Unexpected runtime service: listThemeConfigs") }
+    fn listThemeConfigs(&self) -> Result<Vec<animabot_plugin_sdk::js_sdk::theme::ThemeConfig>, String> { panic!("Unexpected runtime service: listThemeConfigs") }
         /// Rejects unexpected application service access in execution pipeline tests.
-    fn applyThemeConfig(&self, id: String) -> Result<operit_plugin_sdk::js_sdk::theme::ThemeConfig, String> { panic!("Unexpected runtime service: applyThemeConfig") }
+    fn applyThemeConfig(&self, id: String) -> Result<animabot_plugin_sdk::js_sdk::theme::ThemeConfig, String> { panic!("Unexpected runtime service: applyThemeConfig") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn getCurrentTtsConfigId(&self) -> Result<String, String> { panic!("Unexpected runtime service: getCurrentTtsConfigId") }
         /// Rejects unexpected application service access in execution pipeline tests.
@@ -2363,7 +2363,7 @@ mod tests {
         Box<
             dyn Future<
                     Output = Result<
-                        operit_plugin_sdk::js_sdk::catalog::CatalogToolSources,
+                        animabot_plugin_sdk::js_sdk::catalog::CatalogToolSources,
                         String,
                     >,
                 > + Send
@@ -2411,7 +2411,7 @@ mod tests {
         /// Rejects unexpected application service access in execution pipeline tests.
     fn stopChatServices(&self) -> Result<(), String> { panic!("Unexpected runtime service: stopChatServices") }
         /// Rejects unexpected application service access in execution pipeline tests.
-    fn chatAgentStatus(&self, chatId: &str) -> Result<operit_plugin_sdk::js_sdk::results::AgentStatusResultData, String> { panic!("Unexpected runtime service: chatAgentStatus") }
+    fn chatAgentStatus(&self, chatId: &str) -> Result<animabot_plugin_sdk::js_sdk::results::AgentStatusResultData, String> { panic!("Unexpected runtime service: chatAgentStatus") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn switchMainChat<'a>(
         &'a self,
@@ -2427,45 +2427,45 @@ mod tests {
     ) -> ToolRuntimeSupportFuture<'a, Result<String, String>> { panic!("Unexpected runtime service: createChatRuntime") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn listScheduledChatMessages<'a>(&'a self, owner: &'a str)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>> { panic!("Unexpected scheduled chat runtime access") }
-    fn deliverPreparedChatMessage<'a>(&'a self, request: operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>> { panic!("Unexpected prepared chat runtime access") }
-    fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: operit_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduleMessageResultData, String>> { panic!("Unexpected prepared chat runtime access") }
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>> { panic!("Unexpected scheduled chat runtime access") }
+    fn deliverPreparedChatMessage<'a>(&'a self, request: animabot_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>> { panic!("Unexpected prepared chat runtime access") }
+    fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: animabot_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatScheduleMessageResultData, String>> { panic!("Unexpected prepared chat runtime access") }
     fn cancelScheduledChatMessage<'a>(&'a self, owner: &'a str, id: String)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatCancelScheduledMessageResultData, String>> { panic!("Unexpected prepared chat runtime access") }
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatCancelScheduledMessageResultData, String>> { panic!("Unexpected prepared chat runtime access") }
 
     fn readChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
-    ) -> Result<Option<operit_plugin_sdk::js_sdk::core::JsonObject>, String> { panic!("Unexpected runtime service: readChatExtension") }
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+    ) -> Result<Option<animabot_plugin_sdk::js_sdk::core::JsonObject>, String> { panic!("Unexpected runtime service: readChatExtension") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn writeChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
-        value: operit_plugin_sdk::js_sdk::core::JsonObject,
-    ) -> Result<operit_plugin_sdk::js_sdk::core::JsonObject, String> { panic!("Unexpected runtime service: writeChatExtension") }
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+        value: animabot_plugin_sdk::js_sdk::core::JsonObject,
+    ) -> Result<animabot_plugin_sdk::js_sdk::core::JsonObject, String> { panic!("Unexpected runtime service: writeChatExtension") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn deleteChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
     ) -> Result<bool, String> { panic!("Unexpected runtime service: deleteChatExtension") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn openPluginChatMessage(
-        &self, owner: &str, request: operit_plugin_sdk::js_sdk::chat::ChatSendRequest, observeParts: bool,
-    ) -> Result<operit_plugin_sdk::js_sdk::JsAsyncIterable<operit_plugin_sdk::js_sdk::chat::ChatSendEvent>, String> { panic!("Unexpected runtime service: openPluginChatMessage") }
+        &self, owner: &str, request: animabot_plugin_sdk::js_sdk::chat::ChatSendRequest, observeParts: bool,
+    ) -> Result<animabot_plugin_sdk::js_sdk::JsAsyncIterable<animabot_plugin_sdk::js_sdk::chat::ChatSendEvent>, String> { panic!("Unexpected runtime service: openPluginChatMessage") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn requestPluginChatCancellation(
         &self, owner: &str, chatId: &str,
-    ) -> Result<operit_plugin_sdk::js_sdk::chat::ChatCancelResult, String> { panic!("Unexpected runtime service: requestPluginChatCancellation") }
+    ) -> Result<animabot_plugin_sdk::js_sdk::chat::ChatCancelResult, String> { panic!("Unexpected runtime service: requestPluginChatCancellation") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn sendChatMessage<'a>(
         &'a self,
         request: RuntimeChatSendRequest,
-    ) -> ToolRuntimeSupportFuture<'a, Result<operit_plugin_sdk::js_sdk::results::MessageSendResultData, String>> { panic!("Unexpected runtime service: sendChatMessage") }
+    ) -> ToolRuntimeSupportFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::MessageSendResultData, String>> { panic!("Unexpected runtime service: sendChatMessage") }
         /// Rejects unexpected application service access in execution pipeline tests.
     fn callChatModel<'a>(
         &'a self,
@@ -2479,7 +2479,7 @@ mod tests {
     ) -> futures_util::future::LocalBoxFuture<'a, Result<T, &'static str>> {
         let future = Box::pin(future);
         Box::pin(async move {
-            let scheduler = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
+            let scheduler = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
             tokio::select! {
                 result = future => Ok(result),
                 elapsed = scheduler.waitForHostRuntimeDelay(waitMs) => {
@@ -2505,14 +2505,14 @@ mod tests {
         fn with_package_assets(package_assets: Option<&'static [RuntimePluginAsset]>) -> Self {
             Self::configure_package_scheduler();
             Self::with_package_provider(package_assets, Arc::new(
-                operit_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider::new(),
+                animabot_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider::new(),
             ))
         }
 
         /// Injects an observable JavaScript provider for package activation tests.
         fn with_package_provider(
             package_assets: Option<&'static [RuntimePluginAsset]>,
-            provider: Arc<dyn operit_plugin_sdk::javascript::JsExecutionProvider>,
+            provider: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionProvider>,
         ) -> Self {
             Self::configure_package_scheduler();
             Self::build_package_fixture(package_assets, provider)
@@ -2521,19 +2521,19 @@ mod tests {
         /// Installs the real scheduler before constructing providers that prepare engines eagerly.
         fn configure_package_scheduler() {
             static SCHEDULER: std::sync::Once = std::sync::Once::new();
-            SCHEDULER.call_once(|| operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-                operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+            SCHEDULER.call_once(|| animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+                animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
             )));
         }
 
         /// Constructs isolated storage and registry state around the selected provider.
         fn build_package_fixture(
             package_assets: Option<&'static [RuntimePluginAsset]>,
-            provider: Arc<dyn operit_plugin_sdk::javascript::JsExecutionProvider>,
+            provider: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionProvider>,
         ) -> Self {
-            let root = std::env::temp_dir().join(format!("operit-tool-pipeline-{}", uuid::Uuid::new_v4()));
+            let root = std::env::temp_dir().join(format!("animabot-tool-pipeline-{}", uuid::Uuid::new_v4()));
             std::fs::create_dir_all(&root).unwrap();
-            let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+            let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
                 root.join("runtime"), root.join("workspaces"),
             ));
             let permissions = ToolPermissionSystem::withStorage(storage.clone());
@@ -2544,8 +2544,8 @@ mod tests {
                     toolExecutors: BTreeMap::new(),
                     toolVisibility: BTreeMap::new(), defaultToolsRegistration: Arc::new(std::sync::OnceLock::from(())),
                     context: HostManager { runtimeStorageHost: Some(storage.clone()), runtimeSqliteHost: Some(storage),
-                        fileSystemHost: Some(Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new())),
-                        hostRuntimeTaskSchedulerHost: Some(operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()),
+                        fileSystemHost: Some(Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new())),
+                        hostRuntimeTaskSchedulerHost: Some(animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()),
                         ..Default::default() },
                     runtimeDependencies: ToolRuntimeDependencies::new(
                         Arc::new(UnusedRuntimeSupport { package_assets }),
@@ -2562,24 +2562,24 @@ mod tests {
     }
 
     struct LanguageHost;
-    #[operit_host_api::async_trait]
-    impl operit_host_api::SystemOperationHost for LanguageHost {
-        fn getSystemLanguageCode(&self) -> operit_host_api::HostResult<String> { Ok("en".into()) }
-        fn sendNotification(&self, request: operit_host_api::SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> { panic!("Unexpected host call: sendNotification") }
-        async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str,) -> operit_host_api::HostResult<operit_host_api::SystemSettingData> { panic!("Unexpected host call: modifySystemSetting") }
-        async fn getSystemSetting(&self, namespace: &str, setting: &str) -> operit_host_api::HostResult<operit_host_api::SystemSettingData> { panic!("Unexpected host call: getSystemSetting") }
-        async fn installApp(&self, source: &dyn operit_host_api::FileSource, timing: operit_host_api::AppInstallTiming) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { panic!("Unexpected host call: installApp") }
-        async fn uninstallApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { panic!("Unexpected host call: uninstallApp") }
-        async fn listInstalledApps(&self, includeSystemApps: bool) -> operit_host_api::HostResult<operit_host_api::AppListData> { panic!("Unexpected host call: listInstalledApps") }
-        async fn startApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { panic!("Unexpected host call: startApp") }
-        async fn stopApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { panic!("Unexpected host call: stopApp") }
-        async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> operit_host_api::HostResult<operit_host_api::NotificationData> { panic!("Unexpected host call: getNotifications") }
-        async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool,) -> operit_host_api::HostResult<operit_host_api::AppUsageTimeResultData> { panic!("Unexpected host call: getAppUsageTime") }
-        async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool,) -> operit_host_api::HostResult<operit_host_api::LocationData> { panic!("Unexpected host call: getDeviceLocation") }
-        async fn getDeviceInfo(&self) -> operit_host_api::HostResult<operit_host_api::DeviceInfoData> { panic!("Unexpected host call: getDeviceInfo") }
-        async fn captureScreenshot(&self) -> operit_host_api::HostResult<String> { panic!("Unexpected host call: captureScreenshot") }
+    #[animabot_host_api::async_trait]
+    impl animabot_host_api::SystemOperationHost for LanguageHost {
+        fn getSystemLanguageCode(&self) -> animabot_host_api::HostResult<String> { Ok("en".into()) }
+        fn sendNotification(&self, request: animabot_host_api::SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> { panic!("Unexpected host call: sendNotification") }
+        async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str,) -> animabot_host_api::HostResult<animabot_host_api::SystemSettingData> { panic!("Unexpected host call: modifySystemSetting") }
+        async fn getSystemSetting(&self, namespace: &str, setting: &str) -> animabot_host_api::HostResult<animabot_host_api::SystemSettingData> { panic!("Unexpected host call: getSystemSetting") }
+        async fn installApp(&self, source: &dyn animabot_host_api::FileSource, timing: animabot_host_api::AppInstallTiming) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { panic!("Unexpected host call: installApp") }
+        async fn uninstallApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { panic!("Unexpected host call: uninstallApp") }
+        async fn listInstalledApps(&self, includeSystemApps: bool) -> animabot_host_api::HostResult<animabot_host_api::AppListData> { panic!("Unexpected host call: listInstalledApps") }
+        async fn startApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { panic!("Unexpected host call: startApp") }
+        async fn stopApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { panic!("Unexpected host call: stopApp") }
+        async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> animabot_host_api::HostResult<animabot_host_api::NotificationData> { panic!("Unexpected host call: getNotifications") }
+        async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool,) -> animabot_host_api::HostResult<animabot_host_api::AppUsageTimeResultData> { panic!("Unexpected host call: getAppUsageTime") }
+        async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool,) -> animabot_host_api::HostResult<animabot_host_api::LocationData> { panic!("Unexpected host call: getDeviceLocation") }
+        async fn getDeviceInfo(&self) -> animabot_host_api::HostResult<animabot_host_api::DeviceInfoData> { panic!("Unexpected host call: getDeviceInfo") }
+        async fn captureScreenshot(&self) -> animabot_host_api::HostResult<String> { panic!("Unexpected host call: captureScreenshot") }
         /// Checks that file-tool OCR receives the HEIF fixture as a readable PNG.
-        async fn recognizeText(&self, source: &dyn operit_host_api::FileSource, _: operit_host_api::OCRLanguage, _: operit_host_api::OCRQuality) -> operit_host_api::HostResult<String> {
+        async fn recognizeText(&self, source: &dyn animabot_host_api::FileSource, _: animabot_host_api::OCRLanguage, _: animabot_host_api::OCRQuality) -> animabot_host_api::HostResult<String> {
             assert!(source.vfsPath().ends_with(".png"));
             let bytes = source.readBytes()?;
             let image = image::load_from_memory_with_format(&bytes, image::ImageFormat::Png).unwrap();
@@ -2589,15 +2589,15 @@ mod tests {
     }
     /// Counts registration engines while retaining the production JavaScript implementation.
     struct CountingPackageProvider {
-        inner: operit_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider,
+        inner: animabot_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider,
         registrations: AtomicUsize,
         scanningOwner: Mutex<Option<std::sync::Weak<Mutex<crate::tools::packTool::RuntimePackageManager::RuntimePackageManager>>>>,
     }
 
-    impl operit_plugin_sdk::javascript::JsExecutionProvider for CountingPackageProvider {
+    impl animabot_plugin_sdk::javascript::JsExecutionProvider for CountingPackageProvider {
         /// Records each creation of a temporary registration engine.
-        fn create_execution_engine(&self, host: Arc<dyn operit_plugin_sdk::javascript::JsExecutionHost>)
-            -> Result<Arc<dyn operit_plugin_sdk::javascript::JsExecutionEngine>, String> {
+        fn create_execution_engine(&self, host: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionHost>)
+            -> Result<Arc<dyn animabot_plugin_sdk::javascript::JsExecutionEngine>, String> {
             self.registrations.fetch_add(1, Ordering::SeqCst);
             if let Some(owner) = self.scanningOwner.lock().unwrap().as_ref().and_then(|owner| owner.upgrade()) {
                 assert!(owner.try_lock().is_ok(), "registration must not retain the package manager lock");
@@ -2607,25 +2607,25 @@ mod tests {
 
         /// Delegates persistent package engines to the real provider.
         fn create_toolpkg_execution_engine(&self,
-            host: Arc<dyn operit_plugin_sdk::javascript::JsExecutionHost>,
-            context: operit_plugin_sdk::javascript::ToolPkgExecutionContext,
-        ) -> Result<Arc<dyn operit_plugin_sdk::javascript::JsExecutionEngine>, String> {
+            host: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionHost>,
+            context: animabot_plugin_sdk::javascript::ToolPkgExecutionContext,
+        ) -> Result<Arc<dyn animabot_plugin_sdk::javascript::JsExecutionEngine>, String> {
             self.inner.create_toolpkg_execution_engine(host, context)
         }
 
         /// Delegates asynchronous package-engine acquisition.
         fn acquire_toolpkg_execution_engine(&self,
-            host: Arc<dyn operit_plugin_sdk::javascript::JsExecutionHost>,
-            context: operit_plugin_sdk::javascript::ToolPkgExecutionContext,
-        ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn operit_plugin_sdk::javascript::JsExecutionEngine>, String>> {
+            host: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionHost>,
+            context: animabot_plugin_sdk::javascript::ToolPkgExecutionContext,
+        ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn animabot_plugin_sdk::javascript::JsExecutionEngine>, String>> {
             self.inner.acquire_toolpkg_execution_engine(host, context)
         }
 
         /// Delegates tool executors without counting them as registration engines.
         fn create_package_executor(&self,
-            runtime: Arc<dyn operit_plugin_sdk::javascript::JsPackageRuntime>,
-            host: Arc<dyn operit_plugin_sdk::javascript::JsExecutionHost>,
-        ) -> Arc<dyn operit_plugin_sdk::javascript::JsPackageExecutor> {
+            runtime: Arc<dyn animabot_plugin_sdk::javascript::JsPackageRuntime>,
+            host: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionHost>,
+        ) -> Arc<dyn animabot_plugin_sdk::javascript::JsPackageExecutor> {
             self.inner.create_package_executor(runtime, host)
         }
     }
@@ -2636,8 +2636,8 @@ mod tests {
         use crate::tools::packTool::RuntimePackageManager::RuntimePackageManager;
         use crate::tools::PackageLoadingProgress::*;
         use std::io::Write;
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
         for (name, source) in [
@@ -2654,15 +2654,15 @@ mod tests {
         }].into_boxed_slice());
         PipelineFixture::configure_package_scheduler();
         let provider = Arc::new(CountingPackageProvider {
-            inner: operit_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider::new(),
+            inner: animabot_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider::new(),
             registrations: AtomicUsize::new(0),
             scanningOwner: Mutex::new(None),
         });
         let fixture = PipelineFixture::with_package_provider(Some(assets), provider.clone());
         fixture.handler.inner.lock().unwrap().context.systemOperationHost = Some(Arc::new(LanguageHost));
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
         let packages = fixture.handler.getOrCreatePackageManager();
         *provider.scanningOwner.lock().unwrap() = Some(Arc::downgrade(&packages));
         RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
@@ -2716,8 +2716,8 @@ mod tests {
             external.write_all(source.as_bytes()).unwrap();
         }
         let vfs = fixture.handler.getContext().vfs().unwrap();
-        vfs.makeDirectory("/operitapp/data/cache/scan", true).unwrap();
-        let source = "/operitapp/data/cache/scan/external.toolpkg";
+        vfs.makeDirectory("/animabot/data/cache/scan", true).unwrap();
+        let source = "/animabot/data/cache/scan/external.toolpkg";
         vfs.writeFileBytes(source, &external.finish().unwrap().into_inner()).unwrap();
         let imported = packages.lock().unwrap().addPackageFileFromExternalStorageResult(source);
         imported.await.unwrap();
@@ -2745,8 +2745,8 @@ mod tests {
     #[tokio::test]
     async fn bundled_updates_only_offer_newer_versions_after_peer_sync() {
         use std::io::Write;
-        use operit_host_api::RuntimeStorageHost;
-        use operit_store::{ExtensionStore::ExtensionStore, RuntimeFileSyncStore::RuntimeFileSyncStore,
+        use animabot_host_api::RuntimeStorageHost;
+        use animabot_store::{ExtensionStore::ExtensionStore, RuntimeFileSyncStore::RuntimeFileSyncStore,
             SyncOperationStore::{SyncClock, SyncOperationStore}};
         const ID: &str = "update.probe";
         const ARCHIVE: &str = "runtime/extensions/space/packages/update_probe.toolpkg";
@@ -2771,9 +2771,9 @@ mod tests {
         fixture.handler.inner.lock().unwrap().context.systemOperationHost = Some(Arc::new(LanguageHost));
         let context = fixture.handler.getContext();
         let target = context.runtimeStorageHost.unwrap();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(target.clone());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
-        let source = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(target.clone());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        let source = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             fixture.root.join("peer/runtime"), fixture.root.join("peer/workspaces")));
         let store = ExtensionStore::new(source.clone());
         store.registerInScope("package", ID, "update_probe.toolpkg", serde_json::json!({
@@ -2837,50 +2837,50 @@ mod tests {
     /// Rejects HTTP access so transfer tests exercise only their owning VFS.
     struct TransferTestHttp;
 
-    impl operit_host_api::HttpStreamHost for TransferTestHttp {
+    impl animabot_host_api::HttpStreamHost for TransferTestHttp {
         /// Rejects streams unrelated to local transfer endpoints.
         fn openHttpByteStream(
-            &self, _: String, _: operit_host_api::HttpRequestData,
-            _: operit_host_api::HttpStreamOpenedCallback,
-            _: operit_host_api::HttpStreamChunkCallback,
-            _: operit_host_api::HttpStreamClosedCallback,
-        ) -> operit_host_api::HostResult<()> { unreachable!() }
+            &self, _: String, _: animabot_host_api::HttpRequestData,
+            _: animabot_host_api::HttpStreamOpenedCallback,
+            _: animabot_host_api::HttpStreamChunkCallback,
+            _: animabot_host_api::HttpStreamClosedCallback,
+        ) -> animabot_host_api::HostResult<()> { unreachable!() }
 
         /// Rejects stream shutdown without a corresponding transfer HTTP request.
-        fn closeHttpByteStream(&self, _: &str) -> operit_host_api::HostResult<()> { unreachable!() }
+        fn closeHttpByteStream(&self, _: &str) -> animabot_host_api::HostResult<()> { unreachable!() }
     }
 
-    #[operit_host_api::async_trait]
-    impl operit_host_api::HttpHost for TransferTestHttp {
+    #[animabot_host_api::async_trait]
+    impl animabot_host_api::HttpHost for TransferTestHttp {
         /// Rejects image delivery unrelated to byte transfers.
-        fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery { unreachable!() }
+        fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery { unreachable!() }
 
         /// Rejects accidental buffered network reads in local transfer tests.
-        async fn executeHttpRequest(&self, _: operit_host_api::HttpRequestData)
-            -> operit_host_api::HostResult<operit_host_api::HttpResponseData> { unreachable!() }
+        async fn executeHttpRequest(&self, _: animabot_host_api::HttpRequestData)
+            -> animabot_host_api::HostResult<animabot_host_api::HttpResponseData> { unreachable!() }
 
         /// Rejects accidental bulk downloads in local transfer tests.
         fn downloadFiles(
-            &self, _: operit_host_api::HttpDownloadRequest, _: operit_host_api::HttpDownloadControl,
-            _: operit_host_api::HttpDownloadProgressCallback,
-        ) -> operit_host_api::HostResult<operit_host_api::HttpDownloadResult> { unreachable!() }
+            &self, _: animabot_host_api::HttpDownloadRequest, _: animabot_host_api::HttpDownloadControl,
+            _: animabot_host_api::HttpDownloadProgressCallback,
+        ) -> animabot_host_api::HostResult<animabot_host_api::HttpDownloadResult> { unreachable!() }
     }
 
     struct TransferFixture {
         tools: crate::tools::defaultTool::standard::StandardFileSystemTools::StandardFileSystemTools,
-        files: operit_vfs::VisualFileSystem::VisualFileSystem,
+        files: animabot_vfs::VisualFileSystem::VisualFileSystem,
         root: std::path::PathBuf,
     }
 
     impl TransferFixture {
         /// Creates only the storage and file services used by local transfer endpoints.
         fn new() -> Self {
-            let root = std::env::temp_dir().join(format!("operit-vfs-transfer-{}", uuid::Uuid::new_v4()));
-            let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+            let root = std::env::temp_dir().join(format!("animabot-vfs-transfer-{}", uuid::Uuid::new_v4()));
+            let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
                 root.join("runtime"), root.join("workspaces"),
             ));
-            let files = operit_vfs::VisualFileSystem::VisualFileSystem::fromStorage(
-                Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new()), storage.clone(),
+            let files = animabot_vfs::VisualFileSystem::VisualFileSystem::fromStorage(
+                Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new()), storage.clone(),
             ).unwrap();
             let tools = crate::tools::defaultTool::standard::StandardFileSystemTools::StandardFileSystemTools::new(
                 files.clone(), Arc::new(TransferTestHttp), None, storage,
@@ -2915,26 +2915,26 @@ mod tests {
     #[tokio::test]
     async fn file_protection_applies_only_to_ai_origin() {
         use crate::tools::defaultTool::standard::StandardFileSystemTools::{FileSystemToolExecutor, FileSystemToolOperation};
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         PipelineFixture::configure_package_scheduler();
         let fixture = TransferFixture::new();
         let files = &fixture.files;
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             fixture.root.join("runtime"), fixture.root.join("workspaces"),
         ));
         let mut handler = AIToolHandler::new(HostManager {
             runtimeStorageHost: Some(storage),
-            hostRuntimeTaskSchedulerHost: Some(operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()),
+            hostRuntimeTaskSchedulerHost: Some(animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()),
             ..Default::default()
         }, ToolRuntimeDependencies::new(Arc::new(UnusedRuntimeSupport { package_assets: None }),
-            Arc::new(operit_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider::new())));
+            Arc::new(animabot_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider::new())));
         handler.registerBuiltinTool(BuiltinToolName::WriteFile, RegisteredToolExecutor::Asynchronous(Box::new(FileSystemToolExecutor {
             tools: fixture.tools.clone(), operation: FileSystemToolOperation::WriteFile,
         })), ToolRegistrationVisibility::PUBLIC);
-        let path = operit_vfs::VfsPath::runtimeDataPath(
-            operit_util::RuntimeStorageLayout::RUNTIME_SYNC_LOCAL_DEVICE_ID_PATH,
+        let path = animabot_vfs::VfsPath::runtimeDataPath(
+            animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_LOCAL_DEVICE_ID_PATH,
         ).unwrap();
         files.writeFile(&path, "original", false).unwrap();
         let request = ToolCall::from(&transfer_call("write_file", &[("path", &path), ("content", "updated")]));
@@ -2952,12 +2952,12 @@ mod tests {
         drop(captured);
         for (method, allowed) in [("execute_ai", false), ("execute", true)] {
             let mut stream = crate::tools::DeviceTools::DeviceToolService::open(&handler, CoreWatchRequest {
-                requestId: operit_link::CoreRequestId(method.into()),
+                requestId: animabot_link::CoreRequestId(method.into()),
                 target: crate::tools::DeviceTools::DEVICE_TOOL_TARGET.into(), propertyName: method.into(),
-                args: operit_link::toCoreValue(JsToolCallRequest { tool_type: "default".into(),
+                args: animabot_link::toCoreValue(JsToolCallRequest { tool_type: "default".into(),
                     tool_name: request.name.clone(), parameters: request.parameters.clone(), device: None }).unwrap(),
             }, "peer".into()).unwrap();
-            let reply: JsToolCallResult = operit_link::fromCoreValue(stream.recv().await.unwrap().value).unwrap();
+            let reply: JsToolCallResult = animabot_link::fromCoreValue(stream.recv().await.unwrap().value).unwrap();
             assert_eq!(reply.success, allowed, "{method}: {:?}", reply.error);
             assert_eq!(files.readFile(&path).unwrap(), if allowed { "updated" } else { "original" });
         }
@@ -2974,7 +2974,7 @@ mod tests {
         let mut fixture = TransferFixture::new();
         fixture.tools.systemOperationHost = Some(Arc::new(LanguageHost));
         let bytes = include_bytes!("../../../../foundation/util/tests/fixtures/heif-checker-64.heic");
-        for path in ["/operitapp/data/photo.HEIC", "/operitapp/data/photo.heif"] {
+        for path in ["/animabot/data/photo.HEIC", "/animabot/data/photo.heif"] {
             fixture.files.writeFileBytes(path, bytes).unwrap();
             let direct = fixture.tools.readFile(&transfer_call("read_file", &[
                 ("path", path), ("direct_image", "true"),
@@ -2985,10 +2985,10 @@ mod tests {
             let id = direct.content.strip_prefix("<link type=\"image\" id=\"")
                 .and_then(|tag| tag.strip_suffix("\"></link>"))
                 .expect("canonical image link");
-            let pool = operit_util::ImagePoolManager::ImagePoolManager::get_image(id).unwrap();
+            let pool = animabot_util::ImagePoolManager::ImagePoolManager::get_image(id).unwrap();
             assert!(matches!(pool.mime_type.as_str(), "image/jpeg" | "image/png"));
             assert_eq!((pool.width, pool.height), (64, 64));
-            operit_util::ImagePoolManager::ImagePoolManager::remove_image(id);
+            animabot_util::ImagePoolManager::ImagePoolManager::remove_image(id);
 
             let ocr = fixture.tools.readFile(&transfer_call("read_file", &[("path", path)])).await;
             let ToolResultData::FileContentData(ocr) = ocr.result else {
@@ -2996,8 +2996,8 @@ mod tests {
             };
             assert_eq!(ocr.content, "OCR host received PNG");
         }
-        let temp = operit_vfs::VfsPath::runtimeDataPath(
-            operit_util::RuntimeStorageLayout::RUNTIME_CLEAN_ON_EXIT_DIR_PATH,
+        let temp = animabot_vfs::VfsPath::runtimeDataPath(
+            animabot_util::RuntimeStorageLayout::RUNTIME_CLEAN_ON_EXIT_DIR_PATH,
         ).unwrap();
         assert!(fixture.files.listFiles(&temp).unwrap().is_empty());
     }
@@ -3018,7 +3018,7 @@ mod tests {
         use sha2::{Digest, Sha256};
         let fixture = TransferFixture::new();
         let tools = &fixture.tools;
-        let destination = "/operitapp/data/transfers/success.bin";
+        let destination = "/animabot/data/transfers/success.bin";
         let begin = transfer_data(tools.fsTransferBegin(&transfer_call("__fs_transfer_begin", &[
             ("destination_path", destination), ("expected_size", "11"),
         ])));
@@ -3058,7 +3058,7 @@ mod tests {
         let tools = &fixture.tools;
         let files = &fixture.files;
         for (name, expected, reason) in [("bad-hash", "3", "SHA-256 mismatch"), ("incomplete", "4", "Transfer incomplete")] {
-            let destination = format!("/operitapp/data/transfers/{name}.bin");
+            let destination = format!("/animabot/data/transfers/{name}.bin");
             let begin = transfer_data(tools.fsTransferBegin(&transfer_call("__fs_transfer_begin", &[
                 ("destination_path", &destination), ("expected_size", expected),
             ])));
@@ -3072,7 +3072,7 @@ mod tests {
             assert!(!result.success);
             assert!(result.error.unwrap().starts_with(reason));
             assert!(!files.fileExists(&destination).unwrap().exists);
-            assert!(!files.fileExists(&format!("/operitapp/data/transfers/operit-part-{id}")).unwrap().exists);
+            assert!(!files.fileExists(&format!("/animabot/data/transfers/animabot-part-{id}")).unwrap().exists);
             let retry = tools.fsTransferCommit(&transfer_call("__fs_transfer_commit", &[
                 ("transfer_id", id), ("expected_sha256", "invalid"),
             ]));
@@ -3085,10 +3085,10 @@ mod tests {
     #[tokio::test]
     async fn vfs_transfer_relative_paths_use_the_current_file_directory() {
         let fixture = TransferFixture::new();
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             fixture.root.join("runtime"), fixture.root.join("workspaces"),
         ));
-        let directory = operit_store::ChatOutputStore::ChatOutputStore::new(storage)
+        let directory = animabot_store::ChatOutputStore::ChatOutputStore::new(storage)
             .bind("transfer-chat", 1_700_000_000_000, None).unwrap();
         let context = ToolRuntimeContext {
             callerName: None,
@@ -3100,7 +3100,7 @@ mod tests {
         assert_eq!(ToolExecutionManager::scopeToolRuntimeContext(context.clone(), async {
             fixture.tools.transferPath("received.bin")
         }).await.unwrap(), format!("{directory}/received.bin"));
-        let workspace = "/operitapp/workspaces/transfer";
+        let workspace = "/animabot/workspaces/transfer";
         let context = ToolRuntimeContext { workspacePath: Some(workspace.into()), ..context };
         assert_eq!(ToolExecutionManager::scopeToolRuntimeContext(context, async {
             fixture.tools.transferPath("received.bin")
@@ -3111,7 +3111,7 @@ mod tests {
     /// Native projections replace model attributes and resolve only exact declarations.
     #[test]
     fn display_events_use_authoritative_declarations_and_explicit_proxy_targets() {
-        use operit_util::MarkdownRenderStream::MarkdownRenderEventStream;
+        use animabot_util::MarkdownRenderStream::MarkdownRenderEventStream;
         let fixture = PipelineFixture::new();
         for (markup, expected) in [
             (r#"<tool name="read_file" display="forged"><param name="path">/remote/a</param></tool>"#, BuiltinToolName::ReadFile.display()),
@@ -3123,7 +3123,7 @@ mod tests {
             let xml = events.iter().filter_map(|event| event.xml.as_ref())
                 .find(|xml| xml.tagName.as_deref() == Some("tool") && xml.isClosed == Some(true)).unwrap();
             let display = xml.attributes.as_ref().unwrap().get("display")
-                .map(|value| serde_json::from_str::<operit_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration>(value).unwrap());
+                .map(|value| serde_json::from_str::<animabot_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration>(value).unwrap());
             assert_eq!(display, expected, "{markup}");
         }
     }
@@ -3134,8 +3134,8 @@ mod tests {
         use crate::tools::mcp_runtime::{MCPLocalServer::MCPLocalServer, plugins::MCPBridge::MCPBridge};
         let mut fixture = PipelineFixture::new();
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.clone().unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.clone().unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.clone().unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.clone().unwrap());
         let manager = fixture.handler.getOrCreatePackageManager();
         let id = format!("mcp-registration-{}", uuid::Uuid::new_v4());
         let local = MCPLocalServer::getInstance(&context);
@@ -3146,7 +3146,7 @@ mod tests {
         bridge.cacheTools(id.clone(), vec![serde_json::json!({"name":"list_apks","description":"List APKs"})]);
         let package = {
             let mut guard = manager.lock().unwrap();
-            guard.setAvailablePackage("disabled_script".into(), operit_plugin_sdk::package::ToolPackage::default());
+            guard.setAvailablePackage("disabled_script".into(), animabot_plugin_sdk::package::ToolPackage::default());
             assert!(guard.getEffectivePackageTools("disabled_script").is_none());
             assert!(!guard.isPackageEnabled(&id));
             assert!(guard.usePackage(&id).contains("list_apks"));
@@ -3167,8 +3167,8 @@ mod tests {
         use crate::tools::mcp_runtime::{MCPLocalServer::{MCPLocalServer, CachedToolInfo}, plugins::MCPBridge::MCPBridge};
         let mut fixture = PipelineFixture::new();
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.clone().unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.clone().unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.clone().unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.clone().unwrap());
         let local = MCPLocalServer::getInstance(&context);
         let id = format!("mcp-config-{}", uuid::Uuid::new_v4());
         let config = serde_json::json!({"mcpServers": { (id.clone()): {"url":"https://test.invalid/mcp", "type":"streamable_http"}}});
@@ -3217,14 +3217,14 @@ mod tests {
              "tools":[{"name":"get_current_date","description":"Get the current date and time","parameters":[],"display":{"label":{"en":"Clock","fr":"Horloge"},"icon":"time"}}]}
             */"#),
         }];
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         for mode in [AiPermissionMode::ReadOnly, AiPermissionMode::WorkspaceWrite] {
             let mut fixture = PipelineFixture::with_package_assets(Some(ASSETS));
             let context = fixture.handler.getContext();
-            operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-            operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+            animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+            animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
 
             let manager = fixture.handler.getOrCreatePackageManager();
             load_registry(&manager).await;
@@ -3318,16 +3318,16 @@ mod tests {
             name: "configuration_probe.toolpkg", sha256: "",
             source: BundledAssetSource::Embedded(Box::leak(zip.finish().unwrap().into_inner().into_boxed_slice())),
         }].into_boxed_slice());
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::with_package_assets(Some(assets));
         fixture.handler.authenticatedExtensionOwner = None;
         fixture.handler.inner.lock().unwrap().context.systemOperationHost = Some(Arc::new(LanguageHost));
 
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
         let shared = fixture.handler.getOrCreatePackageManager();
         load_registry(&shared).await;
         let manager = RuntimePackageManager::readySnapshot(shared).await.unwrap();
@@ -3340,7 +3340,7 @@ mod tests {
         assert!(fixture.handler.floating_window_command(serde_json::json!({"operation":"list"})).await
             .unwrap_err().contains("authenticated"));
         let bound = fixture.handler.for_toolpkg_execution_context(
-            &operit_plugin_sdk::javascript::ToolPkgExecutionContext {
+            &animabot_plugin_sdk::javascript::ToolPkgExecutionContext {
                 context_key: "window-ownership-test".into(),
                 api_version: "2.0.0".into(),
                 text_resource_host: Arc::new(manager.toolPkgManager().clone()),
@@ -3378,7 +3378,7 @@ mod tests {
         drop(bound);
         manager.executionEngineShutdown()();
         drop(manager);
-        operit_store::db::AppDatabase::AppDatabase::closeDatabase();
+        animabot_store::db::AppDatabase::AppDatabase::closeDatabase();
     }
 
     /// A broken theme archive stays visible as an issue while unrelated packages and command snapshots work.
@@ -3386,7 +3386,7 @@ mod tests {
     async fn broken_theme_does_not_block_healthy_packages_or_registry_commands() {
         use std::io::{Cursor, Write};
         use crate::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-        use operit_store::RuntimeStorageHost::{setDefaultRuntimeStorageHost, setDefaultRuntimeSqliteHost};
+        use animabot_store::RuntimeStorageHost::{setDefaultRuntimeStorageHost, setDefaultRuntimeSqliteHost};
 
         fn archive(manifest: serde_json::Value) -> &'static [u8] {
             let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
@@ -3406,8 +3406,8 @@ mod tests {
                 ]}]
             }))) },
         ].into_boxed_slice());
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let fixture = PipelineFixture::with_package_assets(Some(assets));
         let context = fixture.handler.getContext();
@@ -3498,7 +3498,7 @@ mod tests {
                     "hookActive": context.isHookActive("outer-hook"),
                 });
                 vec![ToolResult { toolName: request.name.clone(), success: true,
-                    result: ToolResultData::JsonResultData(operit_plugin_sdk::js_sdk::results::JsonResultData { value }), error: None }]
+                    result: ToolResultData::JsonResultData(animabot_plugin_sdk::js_sdk::results::JsonResultData { value }), error: None }]
             });
             Ok(crate::ToolExecutionManager::PreparedToolInvocation { access, invoke })
         }
@@ -3513,16 +3513,16 @@ mod tests {
     /// Removes native serialization tags at the public SDK boundary while preserving package contracts.
     #[tokio::test]
     async fn sdk_results_omit_native_type_tags_and_forward_presentations() {
-        use operit_plugin_sdk::js_sdk::results::{FileOperationData, JsonResultData};
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        use animabot_plugin_sdk::js_sdk::results::{FileOperationData, JsonResultData};
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::new();
         let native = ToolResultData::FileOperationData(FileOperationData {
             operation: "write".into(), path: "/a".into(), successful: true, details: "written".into(),
         });
         let business = json!({"__type":"PackageOwnedType", "value":42});
-        let presentation = json!({"$operitToolResult":{"display":{"diff":"+source"},"model":"changed"}});
+        let presentation = json!({"$animabotToolResult":{"display":{"diff":"+source"},"model":"changed"}});
         for (data, expected) in [
             (native.clone(), native.toBusinessValue()),
             (ToolResultData::JsonResultData(JsonResultData { value: business.clone() }), business),
@@ -3549,11 +3549,11 @@ mod tests {
     /// Exercises typed screen conversion and Host callback delivery through the actual tool pipeline.
     #[tokio::test]
     async fn resident_screen_calls_resume_after_typed_tool_pipeline_completion() {
-        use operit_plugin_sdk::js_sdk::results::{
+        use animabot_plugin_sdk::js_sdk::results::{
             TerminalImplementation, TerminalSessionScreenResultData, TerminalType,
         };
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::new();
         fixture.handler.registerBuiltinTool(BuiltinToolName::GetTerminalSessionScreen, Box::new(FnToolExecutor {
@@ -3570,7 +3570,7 @@ mod tests {
                 }
             }),
         }), ToolRegistrationVisibility::PUBLIC);
-        let engine = operit_js_bridge::javascript::JsEngine::JsEngine::new(Arc::new(fixture.handler.clone())).unwrap();
+        let engine = animabot_js_bridge::javascript::JsEngine::JsEngine::new(Arc::new(fixture.handler.clone())).unwrap();
         let script = r#"
             exports.sweep = async function(params) {
                 for (let index = 0; index < 128; index++) {
@@ -3586,7 +3586,7 @@ mod tests {
             async move {
                 let session = format!("screen-{index}");
                 let params = BTreeMap::from([
-                    ("session".into(), json!(session)), ("__operit_package_lang".into(), json!("en")),
+                    ("session".into(), json!(session)), ("__animabot_package_lang".into(), json!("en")),
                 ]);
                 let output = engine.execute_script_function(script, "sweep", &params,
                     &BTreeMap::new(), None, true, None).await.unwrap().unwrap();
@@ -3747,7 +3747,7 @@ mod tests {
             validate: Arc::new(|_| ToolValidationResult { valid: true, errorMessage: String::new() }),
             invoke: Arc::new(|_, _| Box::pin(async { ToolResult {
                 toolName: "pipeline_probe".into(), success: true,
-                result: ToolResultData::JsonResultData(operit_plugin_sdk::js_sdk::results::JsonResultData { value: json!({"generation": 2}) }),
+                result: ToolResultData::JsonResultData(animabot_plugin_sdk::js_sdk::results::JsonResultData { value: json!({"generation": 2}) }),
                 error: None,
             } })), effect: ToolEffect::WRITE,
         }));
@@ -3795,7 +3795,7 @@ mod tests {
                     Box::pin(async move {
                         barrier.wait().await;
                         ToolResult { toolName: tool.name, success: true,
-                            result: ToolResultData::JsonResultData(operit_plugin_sdk::js_sdk::results::JsonResultData {
+                            result: ToolResultData::JsonResultData(animabot_plugin_sdk::js_sdk::results::JsonResultData {
                                 value: json!({"index": tool.parameters[0].value, "turn": context.turnSnapshot()}),
                             }), error: None }
                     })
@@ -3863,8 +3863,8 @@ mod tests {
     /// Concurrent first callers must observe one fully initialized catalog, including after reset.
     #[test]
     fn concurrent_default_tool_registration_publishes_one_complete_catalog() {
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::with_package_assets(Some(&[]));
         fixture.handler.inner.lock().unwrap().context.httpHost = Some(Arc::new(TransferTestHttp));
@@ -3916,8 +3916,8 @@ mod tests {
     async fn ai_tool_batch_runs_repeated_calls_concurrently_and_returns_ordered_results() {
         let mut fixture = PipelineFixture::new();
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
         fixture.handler.getToolPermissionSystem().saveAiPermissionMode(AiPermissionMode::Full).unwrap();
         let entered = Arc::new(Mutex::new(Vec::new()));
         let release = Arc::new(tokio::sync::Notify::new());
@@ -3956,13 +3956,13 @@ mod tests {
     /// Lets siblings complete while a same-batch package continues after foreground expiry.
     #[tokio::test]
     async fn ai_package_batch_runs_siblings_during_background_execution() {
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::with_package_assets(Some(&[]));
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
         fixture.handler.getToolPermissionSystem().saveAiPermissionMode(AiPermissionMode::Full).unwrap();
         let packages = fixture.handler.getOrCreatePackageManager();
         load_registry(&packages).await;
@@ -4030,8 +4030,8 @@ mod tests {
     /// Runs Promise.all through the real native JS bridge and repeated ordinary tool dispatch.
     #[tokio::test]
     async fn javascript_promise_all_executes_repeated_tools_concurrently() {
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::new();
         fixture.handler.inner.lock().unwrap().context.systemOperationHost = Some(Arc::new(LanguageHost));
@@ -4050,7 +4050,7 @@ mod tests {
         }));
         let engine = fixture.handler.runtimeDependencies().js_execution_provider()
             .create_execution_engine(fixture.handler.capture_tool_invocation_host()).unwrap();
-        let params = BTreeMap::from([("__operit_toolpkg_api_version".into(), json!("2.0.0"))]);
+        let params = BTreeMap::from([("__animabot_toolpkg_api_version".into(), json!("2.0.0"))]);
         let result = hostTimeout(10_000,
             engine.execute_script_function_owned(r#"
                 exports.run = async function () {
@@ -4093,15 +4093,15 @@ mod tests {
             name: "parallel_probe.toolpkg", sha256: "",
             source: BundledAssetSource::Embedded(Box::leak(archive.finish().unwrap().into_inner().into_boxed_slice())),
         }].into_boxed_slice());
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::with_package_assets(Some(assets));
         fixture.handler.authenticatedExtensionOwner = None;
         fixture.handler.inner.lock().unwrap().context.systemOperationHost = Some(Arc::new(LanguageHost));
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
         fixture.handler.getToolPermissionSystem().saveAiPermissionMode(AiPermissionMode::Full).unwrap();
         let packages = fixture.handler.getOrCreatePackageManager();
         load_registry(&packages).await;
@@ -4214,7 +4214,7 @@ mod tests {
                 let args = request.parameters.clone();
                 Ok(crate::tools::ToolInvocation::prepareInvocation(request, checkAccess, ToolEffect::WRITE, async move {
                     EXECUTED.fetch_add(1, Ordering::SeqCst);
-                    Ok(ToolResultData::JsonResultData(operit_plugin_sdk::js_sdk::results::JsonResultData { value: serde_json::to_value(args).unwrap() }))
+                    Ok(ToolResultData::JsonResultData(animabot_plugin_sdk::js_sdk::results::JsonResultData { value: serde_json::to_value(args).unwrap() }))
                 }))
             }
         }
@@ -4265,7 +4265,7 @@ mod tests {
     /// Ensures every Tools method selects a built-in checked by the registration build contract.
     #[test]
     fn sdk_bindings_use_the_canonical_builtin_catalog() {
-        use operit_plugin_sdk::js_sdk::runtime_bindings::JS_TOOL_BINDINGS;
+        use animabot_plugin_sdk::js_sdk::runtime_bindings::JS_TOOL_BINDINGS;
         for binding in JS_TOOL_BINDINGS {
             assert_eq!(BuiltinToolName::from_name(binding.target.as_str()), Some(binding.target));
         }
@@ -4294,13 +4294,13 @@ mod tests {
     /// Keeps accepted package work alive after foreground expiry while SDK dependencies still await completion.
     #[tokio::test]
     async fn package_proxy_retains_background_work_and_wait_reads_output_without_reexecution() {
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::with_package_assets(Some(&[]));
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
         let packages = fixture.handler.getOrCreatePackageManager();
         load_registry(&packages).await;
         fixture.handler.getToolPermissionSystem().saveAiPermissionMode(AiPermissionMode::Full).unwrap();
@@ -4333,7 +4333,7 @@ mod tests {
                 let invoked = invoked.clone();
                 Box::pin(async move {
                     invoked.fetch_add(1, Ordering::SeqCst);
-                    assert_eq!(context.turnSnapshot().unwrap().workspacePath.as_deref(), Some("/operitapp/workspaces/example"));
+                    assert_eq!(context.turnSnapshot().unwrap().workspacePath.as_deref(), Some("/animabot/workspaces/example"));
                     let output = crate::PackageExecution::PackageExecution::outputCallback();
                     if let Some(output) = &output { output("first".into()); }
                     began.notify_one();
@@ -4345,7 +4345,7 @@ mod tests {
         }));
         let turn = ToolRuntimeContext {
             callerName: None, callerChatId: Some("background-chat".into()), callerParticipantId: None,
-            workspacePath: Some("/operitapp/workspaces/example".into()), workspaceFolders: Vec::new(),
+            workspacePath: Some("/animabot/workspaces/example".into()), workspaceFolders: Vec::new(),
              extensionOwner: "config-owner".into(), executionData: Default::default(),
         };
         let request = ToolCall { name: "package_proxy".into(), parameters: BTreeMap::from([
@@ -4434,14 +4434,14 @@ mod tests {
             };
             "#),
         }];
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::with_package_assets(Some(ASSETS));
         fixture.handler.inner.lock().unwrap().context.systemOperationHost = Some(Arc::new(LanguageHost));
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
         fixture.handler.getToolPermissionSystem().saveAiPermissionMode(AiPermissionMode::Full).unwrap();
         let packages = fixture.handler.getOrCreatePackageManager();
         load_registry(&packages).await;
@@ -4544,13 +4544,13 @@ mod tests {
     /// Returns invalid proxy envelopes as tool results and accepts a corrected JSON call afterward.
     #[tokio::test]
     async fn proxy_validation_errors_are_results_and_allow_corrected_json_calls() {
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let mut fixture = PipelineFixture::with_package_assets(Some(&[]));
         let context = fixture.handler.getContext();
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(context.runtimeStorageHost.unwrap());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(context.runtimeSqliteHost.unwrap());
 
         load_registry(&fixture.handler.getOrCreatePackageManager()).await;
         let hooks = Arc::new(LifecycleProbe::default());
@@ -4626,10 +4626,10 @@ mod tests {
     #[tokio::test]
     async fn malformed_proxy_parameters_return_tool_error_and_continue_batch() {
         use crate::ToolExecutionManager::ToolInvocation;
-        use operit_store::RuntimeStorageHost::{setDefaultRuntimeStorageHost, setDefaultRuntimeSqliteHost};
+        use animabot_store::RuntimeStorageHost::{setDefaultRuntimeStorageHost, setDefaultRuntimeSqliteHost};
 
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
-            operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new(),
         ));
         let command = "python3 - <<'PY'\nimport json\nprint(json.dumps({}))\nPY";
         let malformed = format!("command: |-\n  {}", command);

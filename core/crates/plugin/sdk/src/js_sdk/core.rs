@@ -1,7 +1,7 @@
 //! Core tool invocation, runtime utilities, and native bridge contracts for plugins.
 use super::{JsAny, JsDate, JsFuture, JsObject, JsUndefined};
 use serde::{Deserialize, Serialize};
-use operit_plugin_sdk_macros::js_declaration;
+use animabot_plugin_sdk_macros::js_declaration;
 use std::collections::BTreeMap;
 use std::marker::PhantomData;
 use std::sync::Arc;
@@ -14,7 +14,7 @@ pub type JsonObject = BTreeMap<String, serde_json::Value>;
 #[serde(deny_unknown_fields)]
 pub struct ToolResultPresentation<TDisplay, TModel> {
     /// Marks this value as a presentation contract rather than ordinary business JSON.
-    #[serde(rename = "$operitToolResult")]
+    #[serde(rename = "$animabotToolResult")]
     pub presentation: ToolResultContent<TDisplay, TModel>,
 }
 

@@ -8,7 +8,7 @@ import { composeContextScript } from '../../plugins/tools/compose_scripts.mjs';
 function runtime() {
   const context = vm.createContext({console});
   vm.runInContext(composeContextScript(), context);
-  const runtime = context.OperitComposeDslRuntime.createContext({});
+  const runtime = context.AnimaBotComposeDslRuntime.createContext({});
   const finish = runtime.composition.finish;
   /** Inspects the actual binary commit for assertion readability. */
   runtime.composition.finish = function (...args) { const frame = finish(...args); return frame === null ? null : readComposeBuffer(frame.seal('final', undefined, [])).response.update; };
@@ -163,12 +163,12 @@ test('nested edits, descriptor writes, deletions and slots use the same instance
 });
 
 test('foreign nodes and callback references reject even when action IDs collide', () => {
-  const a = runtime(), b = a.context.OperitComposeDslRuntime.createContext({});
+  const a = runtime(), b = a.context.AnimaBotComposeDslRuntime.createContext({});
   const first = a.ctx.UI.Button({onClick:()=>1});
   b.ctx.UI.Button({onClick:()=>2});
   assert.throws(()=>b.ctx.UI.Column({},[first]),/another context/);
   assert.throws(()=>b.ctx.UI.Button({onClick:first.props.onClick}),/another context/);
-  assert.throws(()=>a.context.OperitComposeComposition.evaluate({...a.ctx},'site',rowProgram(),[]),/original SDK context/);
+  assert.throws(()=>a.context.AnimaBotComposeComposition.evaluate({...a.ctx},'site',rowProgram(),[]),/original SDK context/);
 });
 
 test('unchanged intermediates do not advance revision and final fences remain contiguous', () => {

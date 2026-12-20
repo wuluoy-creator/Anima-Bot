@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../components/SettingsSatinControls.dart';
 import '../data/UsageBentoComponents.dart';
 import '../data/UsageFormatters.dart';

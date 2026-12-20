@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import argparse
+import hashlib
+import json
 import os
 import platform
 import shutil
@@ -127,17 +130,48 @@ def host_arch() -> str:
     raise RuntimeError(f"Unsupported host architecture: {machine}")
 
 
+def fvm_sdk_config() -> dict[str, str | bool]:
+    names = ("ANIMABOT_FLUTTER_SDK_URL", "ANIMABOT_FLUTTER_SDK_REF")
+    url, ref = (os.environ.get(name, "").strip() for name in names)
+    inputs = (url, ref)
+    missing = [name for name, value in zip(names, inputs) if not value]
+    if missing:
+        raise RuntimeError("Missing Flutter SDK build inputs: " + ", ".join(missing) + ". See BUILDING.md.")
+    pin = json.loads((FLUTTER_APP_DIR / ".fvmrc").read_text(encoding="utf-8"))
+    if hashlib.sha256("\n".join(inputs).encode("utf-8")).hexdigest() != pin["sdkInputsSha256"]:
+        raise RuntimeError("ANIMABOT_FLUTTER_SDK_URL and ANIMABOT_FLUTTER_SDK_REF do not match the pinned SDK. See BUILDING.md.")
+    return {"flutter": ref, "flutterUrl": url, "updateVscodeSettings": pin["updateVscodeSettings"]}
+
+
 def prepare_fvm_flutter_sdk() -> None:
-    """Installs and selects the Flutter SDK pinned by the app FVM configuration."""
+    """Install the pinned Flutter fork in a local FVM project."""
     global _fvm_sdk_prepared
     if _fvm_sdk_prepared:
         return
+    config = fvm_sdk_config()
     fvm = require_command("fvm")
-    run([fvm, "install", "--skip-pub-get"], cwd=FLUTTER_APP_DIR)
+    # FVM may rewrite its project configuration; the input pin is checked in separately.
+    project = FLUTTER_APP_DIR / ".fvm" / "sdk-project"
+    project.mkdir(parents=True, exist_ok=True)
+    (project / ".fvmrc").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    (project / "pubspec.yaml").write_text(
+        "name: animabot_sdk_setup\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n"
+        "dependencies:\n  flutter:\n    sdk: flutter\n",
+        encoding="utf-8",
+    )
+    run([fvm, "install", "--skip-pub-get"], cwd=project)
+    sdk = (project / ".fvm" / "flutter_sdk").resolve()
     executable_name = "flutter.bat" if host_platform() == "windows" else "flutter"
-    executable = FLUTTER_APP_DIR / ".fvm" / "flutter_sdk" / "bin" / executable_name
+    executable = sdk / "bin" / executable_name
     if not executable.is_file():
         raise RuntimeError(f"FVM SDK command not found: {executable}")
+    app_sdk = FLUTTER_APP_DIR / ".fvm" / "flutter_sdk"
+    if app_sdk.resolve() != sdk:
+        if app_sdk.is_symlink():
+            app_sdk.unlink()
+        elif app_sdk.exists():
+            raise RuntimeError(f"FVM SDK link path is occupied: {app_sdk}")
+        app_sdk.symlink_to(sdk, target_is_directory=True)
     _fvm_sdk_prepared = True
 
 
@@ -349,7 +383,7 @@ def dart_pub_get(enforce_lockfile: bool = False, env: dict[str, str] | None = No
 
 def flutter_pub_get(enforce_lockfile: bool = False, env: dict[str, str] | None = None) -> None:
     """Resolves app dependencies and generates native plugin registrants with FVM Flutter."""
-    command = [require_command("fvm"), "flutter", "pub", "get"]
+    command = [flutter_command(), "pub", "get"]
     if enforce_lockfile:
         command.append("--enforce-lockfile")
     run(command, cwd=FLUTTER_APP_DIR, env=env)
@@ -360,3 +394,18 @@ def build_env_with_typescript(version: str) -> dict[str, str]:
     typescript_bin = ensure_typescript(version)
     env["PATH"] = f"{typescript_bin}{os.pathsep}{env['PATH']}"
     return env
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Prepare the pinned Anima-Bot Flutter SDK")
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--check-fvm-inputs", action="store_true", help="Validate the SDK inputs without installing it")
+    action.add_argument("--prepare-fvm", action="store_true", help="Install and expose the FVM SDK for app commands")
+    args = parser.parse_args()
+    try:
+        if args.check_fvm_inputs:
+            fvm_sdk_config()
+        else:
+            prepare_fvm_flutter_sdk()
+    except (OSError, RuntimeError) as error:
+        parser.exit(1, f"error: {error}\n")

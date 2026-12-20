@@ -1,6 +1,6 @@
 #![cfg(feature = "http-agent")]
-use operit_edge_sdk::{agent::*, http_agent::*};
-use operit_host_api::*;
+use animabot_edge_sdk::{agent::*, http_agent::*};
+use animabot_host_api::*;
 use serde_json::{json, Value};
 use std::sync::{
     atomic::{AtomicUsize, Ordering},
@@ -55,7 +55,7 @@ impl HttpStreamHost for Http {
         Ok(())
     }
 }
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for Http {
     fn imageDelivery(&self) -> HttpImageDelivery {
         HttpImageDelivery::Bytes

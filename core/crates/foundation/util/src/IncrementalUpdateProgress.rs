@@ -18,7 +18,7 @@ impl PreparationProgress {
 
     /// Emits phase transitions and completion immediately, with at most four intermediate events per second.
     pub(super) fn report(&self, phase: UpdatePreparationPhase, completed: u64, total: u64) {
-        let now = operit_host_api::TimeUtils::currentTimeMillisU128();
+        let now = animabot_host_api::TimeUtils::currentTimeMillisU128();
         let mut latest = self.latest.lock().expect("update preparation progress");
         let completed = completed.min(total);
         if let Some((previous_phase, previous, previous_total, at)) = *latest {

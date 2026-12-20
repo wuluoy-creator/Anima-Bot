@@ -7,23 +7,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditor.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorZoomTransform.dart';
-import 'package:operit2/ui/common/components/AdaptiveSidePanel.dart';
-import 'package:operit2/ui/common/interactions/DrawerGestureExclusion.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspacePanelSurface.dart';
-import 'package:operit2/ui/main/components/DrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/DrawerMotionScope.dart';
-import 'package:operit2/ui/main/layout/PhoneLayout.dart';
-import 'package:operit2/ui/main/layout/SidebarDockController.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/data/preferences/AppLanguage.dart';
-import 'package:operit_ui/operit_ui.dart' show ThemeDesktopSidebarSurface;
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditor.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorZoomTransform.dart';
+import 'package:animabot/ui/common/components/AdaptiveSidePanel.dart';
+import 'package:animabot/ui/common/interactions/DrawerGestureExclusion.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspacePanelSurface.dart';
+import 'package:animabot/ui/main/components/DrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/DrawerMotionScope.dart';
+import 'package:animabot/ui/main/layout/PhoneLayout.dart';
+import 'package:animabot/ui/main/layout/SidebarDockController.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/data/preferences/AppLanguage.dart';
+import 'package:animabot_ui/animabot_ui.dart' show ThemeDesktopSidebarSurface;
 
 /// Verifies drawer transitions preserve the mounted conversation list and input.
 void main() {
@@ -675,7 +675,7 @@ void main() {
         addTearDown(conversations.dispose);
         final counts = _ContentCounts();
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeIsReady: false,
@@ -949,7 +949,7 @@ void main() {
         addTearDown(conversations.dispose);
 
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeIsReady: false,
@@ -1087,7 +1087,7 @@ Future<void> _pumpSwipeTestLayout(
     body = MainLayoutScope(controller: mainLayout, child: body);
   }
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,

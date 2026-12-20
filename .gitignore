@@ -48,8 +48,8 @@ DebugSigning.local.xcconfig
 **/doc/api/
 **/ephemeral/
 **/.plugin_symlinks/
-**/operitapp.*.symbols
-**/operitapp.*.map.json
+**/animabot.*.symbols
+**/animabot.*.map.json
 
 # Flutter platform build outputs
 **/android/.gradle/
@@ -109,9 +109,8 @@ node_modules/
 **/yarn-error.log*
 **/pnpm-debug.log*
 
-# Operit2 local runtime data
-.operit/
-.operit2/
+# Anima-Bot local runtime data
+.animabot/
 runtime-data/
 workspace-data/
 local-data/

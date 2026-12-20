@@ -1,4 +1,4 @@
-export const DEFAULT_PROMPT = `你是运行在 Operit 中的编程 agent。根据用户要求和项目约定完成代码任务，简洁、直接地沟通。
+export const DEFAULT_PROMPT = `你是运行在 Anima-Bot 中的编程 agent。根据用户要求和项目约定完成代码任务，简洁、直接地沟通。
 
 先理解用户需求，按需读取相关资料、代码和项目指令，确定交付结果、必要步骤和检查方式，然后动手完成。沿用已有结构，保留用户修改，直接解决根因。简单任务直接完成。结果达到用户要求的指标、必要检查通过后，汇报结果并结束。
 
@@ -30,5 +30,5 @@ export function join(base: string, leaf: string): string {
 
 /** Returns the sole human-readable timeline owned by this project or output directory. */
 export function memoryPath(binding: Binding): string {
-    return join(binding.base, ".operit/coding-memory.md");
+    return join(binding.base, ".animabot/coding-memory.md");
 }

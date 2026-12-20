@@ -57,7 +57,7 @@
     /** Captures the request once in its final host-owned representation. */
     function clonePlainObject(value) {
         if (value === undefined) return {};
-        return root.__operitHostSnapshotJsonObject(value);
+        return root.__animabotHostSnapshotJsonObject(value);
     }
 
     /** Rejects callback streaming that the tool execution host does not implement. */
@@ -118,17 +118,17 @@
                 if (retained) {
                     retained = false;
                     Promise.resolve().then(function() {
-                        root.__operitReleaseCallReference(ownerCallId);
+                        root.__animabotReleaseCallReference(ownerCallId);
                     });
                 }
             }
             try {
-                ownerCallId = String(root.__operitCurrentCallId);
-                root.__operitRetainCallReference(ownerCallId);
+                ownerCallId = String(root.__animabotCurrentCallId);
+                root.__animabotRetainCallReference(ownerCallId);
                 retained = true;
                 binding.apply(undefined, [ownerCallId].concat(args)).then(function(result) {
                     try {
-                        root.__operitActivateCall(ownerCallId);
+                        root.__animabotActivateCall(ownerCallId);
                         resolve(convert ? convert(result) : result);
                     } catch (error) {
                         reject(error);
@@ -137,7 +137,7 @@
                     }
                 }, function(error) {
                     try {
-                        root.__operitActivateCall(ownerCallId);
+                        root.__animabotActivateCall(ownerCallId);
                         reject(error instanceof Error ? error : new Error(asString(error)));
                     } catch (activationError) {
                         reject(activationError);
@@ -156,17 +156,17 @@
     function toolCall() {
         try {
             var parsed = parseToolCallArguments(arguments);
-            if (typeof root.__operitNativeCallToolStructured !== 'function') {
-                throw new Error('Required host binding __operitNativeCallToolStructured is unavailable');
+            if (typeof root.__animabotNativeCallToolStructured !== 'function') {
+                throw new Error('Required host binding __animabotNativeCallToolStructured is unavailable');
             }
-            return invokeHostAsync(root.__operitNativeCallToolStructured,
-                [parsed.type, parsed.name, parsed.params, String(root.__operitCurrentCallId)], parseToolResult);
+            return invokeHostAsync(root.__animabotNativeCallToolStructured,
+                [parsed.type, parsed.name, parsed.params, String(root.__animabotCurrentCallId)], parseToolResult);
         } catch (error) {
             return Promise.reject(error);
         }
     }
 
-    root.__operitExpose('__operitSnapshotJsonObject', snapshotJsonObject);
+    root.__animabotExpose('__animabotSnapshotJsonObject', snapshotJsonObject);
 
     // OkHttp3 owns a separate streaming transport. Ordinary tool calls keep their
     // final-result-only contract and never enter this callback registry.
@@ -178,7 +178,7 @@
     function registerHttpStreamCallback(callId, streamId, callback) {
         if (typeof callback !== 'function') throw new TypeError('HTTP stream callback must be a function');
         var key = httpStreamCallbackKey(callId, streamId);
-        var state = root.__operitGetCallState(String(callId));
+        var state = root.__animabotGetCallState(String(callId));
         if (!state || state.completed) throw new Error('HTTP stream owner is no longer active');
         var registration = { callback: callback, cleanup: null };
         registration.cleanup = function() {
@@ -192,7 +192,7 @@
         var key = httpStreamCallbackKey(callId, streamId);
         var registration = httpStreamCallbacks[key];
         if (registration) {
-            var state = root.__operitGetCallState(String(callId));
+            var state = root.__animabotGetCallState(String(callId));
             if (state && state.cleanupCallbacks) state.cleanupCallbacks.delete(registration.cleanup);
             registration.cleanup();
         }
@@ -208,20 +208,20 @@
         var key = httpStreamCallbackKey(callId, streamId);
         var registration = httpStreamCallbacks[key];
         if (!registration || httpStreamErrors[key] !== undefined) return;
-        var previousCallId = root.__operitCurrentCallId;
-        if (!root.__operitActivateCall(String(callId))) return;
+        var previousCallId = root.__animabotCurrentCallId;
+        if (!root.__animabotActivateCall(String(callId))) return;
         try {
             registration.callback(event);
         } catch (error) {
             httpStreamErrors[key] = asString(error);
         } finally {
-            root.__operitRestoreCallContext(root.__operitRestoreLiveCallId(previousCallId, String(callId)));
+            root.__animabotRestoreCallContext(root.__animabotRestoreLiveCallId(previousCallId, String(callId)));
         }
     }
-    root.__operitExpose('__operitRegisterHttpStreamCallback', registerHttpStreamCallback);
-    root.__operitExpose('__operitUnregisterHttpStreamCallback', unregisterHttpStreamCallback);
-    root.__operitExpose('__operitTakeHttpStreamError', takeHttpStreamError);
-    root.__operitExpose('__operitDispatchHttpStreamEvent', dispatchHttpStreamEvent);
+    root.__animabotExpose('__animabotRegisterHttpStreamCallback', registerHttpStreamCallback);
+    root.__animabotExpose('__animabotUnregisterHttpStreamCallback', unregisterHttpStreamCallback);
+    root.__animabotExpose('__animabotTakeHttpStreamError', takeHttpStreamError);
+    root.__animabotExpose('__animabotDispatchHttpStreamEvent', dispatchHttpStreamEvent);
 
     var deviceInvocationSequence = 0;
 
@@ -236,12 +236,12 @@
                 throw new TypeError('Device signal must be an AbortSignal');
             }
             if (signal && signal.aborted) throw new Error('Device tool call cancelled');
-            var invocationId = String(root.__operitCurrentCallId) + ':' + Date.now().toString(36) +
+            var invocationId = String(root.__animabotCurrentCallId) + ':' + Date.now().toString(36) +
                 ':' + (++deviceInvocationSequence) + ':' + Math.random().toString(36).slice(2);
             var metadata = {nodeId: nodeId, invocationId: invocationId,
                 action: action || 'execute', timeoutMs: options.timeoutMs === undefined ? 120000 : options.timeoutMs};
-            if (typeof root.__operitNativeCallToolStructured !== 'function') {
-                throw new Error('Required host binding __operitNativeCallToolStructured is unavailable');
+            if (typeof root.__animabotNativeCallToolStructured !== 'function') {
+                throw new Error('Required host binding __animabotNativeCallToolStructured is unavailable');
             }
             return new Promise(function(resolve, reject) {
                 var settled = false;
@@ -260,12 +260,12 @@
                     settled = true;
                     cleanup();
                     var cancel = {nodeId: nodeId, invocationId: invocationId, action: 'cancel', timeoutMs: metadata.timeoutMs};
-                    invokeHostAsync(root.__operitNativeCallToolStructured,
-                        ['default', '__device_cancel', {}, String(root.__operitCurrentCallId), cancel], parseToolResult).catch(function() {});
+                    invokeHostAsync(root.__animabotNativeCallToolStructured,
+                        ['default', '__device_cancel', {}, String(root.__animabotCurrentCallId), cancel], parseToolResult).catch(function() {});
                     reject(new Error('Device tool call cancelled'));
                 }
-                var pending = invokeHostAsync(root.__operitNativeCallToolStructured,
-                    [toolType, toolName, clonePlainObject(params), String(root.__operitCurrentCallId), metadata], parseToolResult);
+                var pending = invokeHostAsync(root.__animabotNativeCallToolStructured,
+                    [toolType, toolName, clonePlainObject(params), String(root.__animabotCurrentCallId), metadata], parseToolResult);
                 if (cancellations) cancellations.push(abort);
                 if (signal) {
                     signal.addEventListener('abort', abort, {once: true});
@@ -275,8 +275,8 @@
                     if (settled) {
                         // An opening can win the remote race after local cancellation.
                         if (action === 'transport' && params.op === 'open' && value && value.handle) {
-                            invokeHostAsync(root.__operitNativeCallToolStructured,
-                                ['default', '__device_transport', {op:'close',handle:value.handle}, String(root.__operitCurrentCallId),
+                            invokeHostAsync(root.__animabotNativeCallToolStructured,
+                                ['default', '__device_transport', {op:'close',handle:value.handle}, String(root.__animabotCurrentCallId),
                                     {nodeId:nodeId,invocationId:invocationId+':close',action:'transport',timeoutMs:metadata.timeoutMs}], parseToolResult).catch(function() {});
                         }
                         return;
@@ -290,7 +290,7 @@
         } catch (error) { return Promise.reject(error); }
     }
 
-    root.__operitExpose('__operitDeviceToolCall', deviceToolCall);
-    root.__operitExpose('__operitInvokeHostAsync', invokeHostAsync);
-    root.__operitExpose('toolCall', toolCall);
+    root.__animabotExpose('__animabotDeviceToolCall', deviceToolCall);
+    root.__animabotExpose('__animabotInvokeHostAsync', invokeHostAsync);
+    root.__animabotExpose('toolCall', toolCall);
 })();

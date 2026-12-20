@@ -187,9 +187,9 @@ function extractionPipeline(): Workflow {
   const text = extractNode("固定文本", 260, 40);
   text.mode = "RANDOM_STRING";
   text.useFixed = true;
-  text.fixedValue = "Operit";
+  text.fixedValue = "Anima-Bot";
   text.randomStringLength = 6;
-  text.randomStringCharset = "Operit";
+  text.randomStringCharset = "Anima-Bot";
   const number = extractNode("固定数字", 260, 200);
   number.mode = "RANDOM_INT";
   number.useFixed = true;

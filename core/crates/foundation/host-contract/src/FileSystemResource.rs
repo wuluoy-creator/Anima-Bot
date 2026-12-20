@@ -3,7 +3,7 @@
 use crate::{HostError, HostResult};
 use serde::{Deserialize, Serialize};
 
-pub const RESOURCE_PREFIX: &str = "operit-resource:";
+pub const RESOURCE_PREFIX: &str = "animabot-resource:";
 
 /// A file reference whose native location is resolved by the consuming platform provider.
 pub trait FileSource: Send + Sync {
@@ -76,6 +76,6 @@ mod tests {
         for path in ["../a", "a/../b", "./a", "/tmp", "a\\b", "a\0b"] {
             assert!(FileSystemResource { backend: "test".into(), root: "opaque".into(), path: path.into() }.encode().is_err());
         }
-        assert!(FileSystemResource::parse("operit-resource:broken").is_err());
+        assert!(FileSystemResource::parse("animabot-resource:broken").is_err());
     }
 }

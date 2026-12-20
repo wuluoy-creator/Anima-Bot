@@ -87,7 +87,7 @@ fn render_panic_screen(panic_info: &std::panic::PanicHookInfo<'_>) {
         crossterm::terminal::Clear(crossterm::terminal::ClearType::All),
         crossterm::cursor::MoveTo(0, 0),
         crossterm::style::SetForegroundColor(crossterm::style::Color::Red),
-        crossterm::style::Print("Operit2 has stopped\n\n"),
+        crossterm::style::Print("Anima-Bot has stopped\n\n"),
         crossterm::style::ResetColor,
         crossterm::style::Print("A Rust panic prevented this session from continuing.\n\n"),
         crossterm::style::Print(format!("Panic: {panic_message}\n")),

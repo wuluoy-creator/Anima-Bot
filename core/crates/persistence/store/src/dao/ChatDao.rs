@@ -7,7 +7,7 @@ use crate::SqliteStore::{
     toSqliteValue, SqliteRow, SqliteRowGet, SqliteStore, SqliteStoreError, SqliteValue,
 };
 
-use operit_model::ChatEntity::ChatEntity;
+use animabot_model::ChatEntity::ChatEntity;
 
 #[derive(Clone)]
 pub struct ChatDao {

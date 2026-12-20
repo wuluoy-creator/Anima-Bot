@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/runtime/DeviceSpaceGraph.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/runtime/DeviceSpaceGraph.dart';
 
 void main() {
   final output = Platform.environment['PEER_ERROR_SCREENSHOTS'];
@@ -106,7 +106,7 @@ void main() {
             locale: const Locale('zh'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            theme: buildOperitThemeData(
+            theme: buildAnimaBotThemeData(
               scheme,
               ThemePreferenceDefaults.snapshot,
               fontFamily: output == null ? 'Ahem' : 'PreviewSans',

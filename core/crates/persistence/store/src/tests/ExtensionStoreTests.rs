@@ -1,7 +1,7 @@
 use super::*;
 use crate::PreferencesDataStore::{PreferencesDataStore, PreferencesSyncedEntry};
 use crate::SyncOperationStore::{SyncClock, SyncOperation, SyncOperationStore};
-use operit_host_api::{HostError, HostResult, RuntimeStorageEntry};
+use animabot_host_api::{HostError, HostResult, RuntimeStorageEntry};
 use serde_json::json;
 use std::sync::Mutex;
 
@@ -19,24 +19,24 @@ struct MemoryWriteSession {
     path: String,
     bytes: Vec<u8>,
 }
-impl operit_host_api::RuntimeStorageWriteSession for MemoryWriteSession {
+impl animabot_host_api::RuntimeStorageWriteSession for MemoryWriteSession {
     fn writeChunk(&mut self, bytes: &[u8]) -> HostResult<()> { self.bytes.extend_from_slice(bytes); Ok(()) }
     fn commit(self: Box<Self>) -> HostResult<()> { self.host.writeBytes(&self.path, &self.bytes) }
     fn discard(self: Box<Self>) -> HostResult<()> { Ok(()) }
 }
 impl RuntimeStorageHost for MemoryStorage {
-    fn openWriteSession(&self, path: &str) -> HostResult<Option<Box<dyn operit_host_api::RuntimeStorageWriteSession>>> {
+    fn openWriteSession(&self, path: &str) -> HostResult<Option<Box<dyn animabot_host_api::RuntimeStorageWriteSession>>> {
         Ok(Some(Box::new(MemoryWriteSession {
             host: MemoryStorage { files: self.files.clone(), fail_write: self.fail_write.clone(),
                 modified: self.modified.clone(), ..MemoryStorage::default() },
             path: path.into(), bytes: Vec::new(),
         })))
     }
-    fn openTransactionDatabase(&self,path: &str) -> HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> { self.journal.open(path) }
+    fn openTransactionDatabase(&self,path: &str) -> HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> { self.journal.open(path) }
     /// Confirms synchronous in-memory publication without copying or rewriting bytes.
-    fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+    fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
         if !self.exists(path)? {
-            return Err(operit_host_api::HostError::new("runtime storage entry not found"));
+            return Err(animabot_host_api::HostError::new("runtime storage entry not found"));
         }
         Ok(())
     }
@@ -62,7 +62,7 @@ impl RuntimeStorageHost for MemoryStorage {
         Ok(bytes[start..start.saturating_add(length).min(bytes.len())].to_vec())
     }
     /// Atomically replaces one in-memory file.
-    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         self.writeBytes(path, content)
     }
 
@@ -381,7 +381,7 @@ fn generic_file_tracking_only_publishes_changed_files_and_recursive_tombstones()
 #[test]
 fn local_log_writes_do_not_recover_unrelated_workspace_operations() {
     let source = host();
-    let log = operit_util::RuntimeStorageLayout::OPERIT_LOG_PATH;
+    let log = animabot_util::RuntimeStorageLayout::ANIMABOT_LOG_PATH;
     let inventory = format!("{RUNTIME_SYNC_DIR_PATH}/workspace_inventory.json");
     let recovery = serde_json::to_vec(&json!({"files": {}, "pending": [log, null]})).unwrap();
     source.writeBytes(&inventory, &recovery).unwrap();
@@ -414,7 +414,7 @@ fn managed_file_tracking_captures_ancestor_edits_and_mixed_local_paths() {
         let collection = directory.rsplit_once('/').unwrap().0;
         source.writeBytes(&format!("{collection}/.keep"), b"").unwrap();
         let files = RuntimeFileSyncStore::new(source.clone(), RUNTIME_SYNC_DIR_PATH);
-        let log = operit_util::RuntimeStorageLayout::OPERIT_LOG_PATH;
+        let log = animabot_util::RuntimeStorageLayout::ANIMABOT_LOG_PATH;
         files.trackChanges(&[ancestor.into(), log.into()], || {
             source.writeBytes(log, b"local log").map_err(|e| e.to_string())?;
             source.writeBytes(path, b"shared file").map_err(|e| e.to_string())
@@ -523,7 +523,7 @@ fn legacy_layout_migration_preserves_files_visibility_and_mcp_without_sharing_se
     })).unwrap().as_bytes()).unwrap();
     PreferencesDataStore::newWithStorage(
         source.clone(),
-        operit_util::RuntimeStorageLayout::SKILL_VISIBILITY_PREFERENCES_PATH,
+        animabot_util::RuntimeStorageLayout::SKILL_VISIBILITY_PREFERENCES_PATH,
     )
     .edit(|prefs| {
         prefs.set(
@@ -867,7 +867,7 @@ fn configuration_path_does_not_change_after_registration() {
 #[test]
 fn legacy_package_preferences_migrate_to_native_json_before_registration() {
     let storage = host();
-    let path = operit_util::RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH;
+    let path = animabot_util::RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH;
     storage.writeBytes(path, &serde_json::to_vec(&json!({
         "imported_packages": "[\"demo\",\"demo.tools\",\"other\"]",
         "disabled_packages": "[\"demo.disabled\",\"other.disabled\"]",
@@ -902,7 +902,7 @@ fn malformed_legacy_package_preferences_do_not_register_or_overwrite_data() {
         ("toolpkg_subpackage_states", "{\"demo\":1}"),
     ] {
         let storage = host();
-        let path = operit_util::RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH;
+        let path = animabot_util::RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH;
         let original = serde_json::to_vec(&json!({key: encoded})).unwrap();
         storage.writeBytes(path, &original).unwrap();
         let store = ExtensionStore::new(storage.clone());
@@ -1578,7 +1578,7 @@ fn package_environment_migration_is_once_only_and_respects_explicit_space_edits(
     for (storage, token) in [(&source, "legacy-source"), (&target, "legacy-target")] {
         let legacy = CoreNodeStateStore::newWithStorage(
             storage.clone(),
-            operit_util::RuntimeStorageLayout::LEGACY_ENV_PREFERENCES_PATH,
+            animabot_util::RuntimeStorageLayout::LEGACY_ENV_PREFERENCES_PATH,
         );
         legacy
             .edit(|preferences| {

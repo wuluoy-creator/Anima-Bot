@@ -9,26 +9,26 @@ const bootstrap = readFileSync(new URL("../../core/crates/plugin/javascript-brid
 /** Exercises the real call registry and Promise continuation bridge without a permissive fake activator. */
 test("shared Promise subscribers retain independent owners through fulfillment, rejection and nested continuations", async () => {
   for (const rejected of [false, true]) {
-    const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
+    const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __animabotNativeActivateCall() {} });
     vm.runInContext(bootstrap, sandbox);
     const results = vm.runInContext(`
       var resolveShared, rejectShared;
       var shared = new Promise(function(resolve, reject) { resolveShared = resolve; rejectShared = reject; });
       function subscribe(owner) {
-        var state = __operitRegisterCallSession(owner, {});
+        var state = __animabotRegisterCallSession(owner, {});
         state.callRuntime = { callId: owner };
-        __operitActivateCall(owner);
+        __animabotActivateCall(owner);
         return shared.then(function(value) { return value; }, function(error) { return error.message; })
           .then(function(value) {
             return Promise.resolve().then(function() {
-              return { expected: owner, actual: __operitCurrentCallId, runtime: __operit_call_runtime_ref.callId, value: value };
+              return { expected: owner, actual: __animabotCurrentCallId, runtime: __animabot_call_runtime_ref.callId, value: value };
             });
           });
       }
       var first = subscribe('initializer'), second = subscribe('consumer');
-      __operitRegisterCallSession('unrelated-hook', {});
-      __operitActivateCall('unrelated-hook');
-      __operitCleanupCallSession('unrelated-hook');
+      __animabotRegisterCallSession('unrelated-hook', {});
+      __animabotActivateCall('unrelated-hook');
+      __animabotCleanupCallSession('unrelated-hook');
       ${rejected ? "rejectShared(new Error('original failure'));" : "resolveShared('shared service');"}
       Promise.all([first, second]);
     `, sandbox);
@@ -40,49 +40,49 @@ test("shared Promise subscribers retain independent owners through fulfillment, 
 
 /** Cancelling the owner cannot lend the continuation another live call's credentials. */
 test("cancelled callbacks preserve their own identity and restore the outer call even after throwing", async () => {
-  const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
+  const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __animabotNativeActivateCall() {} });
   vm.runInContext(bootstrap, sandbox);
   const result = vm.runInContext(`
     var resolveCancelled;
     var pending = new Promise(function(resolve) { resolveCancelled = resolve; });
-    var cancelled = __operitRegisterCallSession('cancelled-owner', {});
+    var cancelled = __animabotRegisterCallSession('cancelled-owner', {});
     cancelled.callRuntime = { callId: 'cancelled-owner' };
-    __operitActivateCall('cancelled-owner');
+    __animabotActivateCall('cancelled-owner');
     var completion = pending.then(function() {
-      if (__operitCurrentCallId !== 'cancelled-owner' || __operitGetCallState(__operitCurrentCallId) !== null || typeof __operit_call_runtime_ref !== 'undefined') {
+      if (__animabotCurrentCallId !== 'cancelled-owner' || __animabotGetCallState(__animabotCurrentCallId) !== null || typeof __animabot_call_runtime_ref !== 'undefined') {
         throw new Error('Callback borrowed another live session');
       }
       throw new Error('original cancelled callback failure');
     });
-    __operitCancelCallSession('cancelled-owner');
-    var outer = __operitRegisterCallSession('outer-owner', {});
+    __animabotCancelCallSession('cancelled-owner');
+    var outer = __animabotRegisterCallSession('outer-owner', {});
     outer.callRuntime = { callId: 'outer-owner' };
-    __operitActivateCall('outer-owner');
+    __animabotActivateCall('outer-owner');
     resolveCancelled();
     completion;
   `, sandbox);
   await assert.rejects(result, /original cancelled callback failure/u);
-  assert.equal(vm.runInContext("__operitCurrentCallId", sandbox), "outer-owner");
-  assert.equal(vm.runInContext("__operit_call_runtime_ref === outer.callRuntime", sandbox), true);
-  assert.equal(vm.runInContext("__operitGetCallState('cancelled-owner')", sandbox), null);
+  assert.equal(vm.runInContext("__animabotCurrentCallId", sandbox), "outer-owner");
+  assert.equal(vm.runInContext("__animabot_call_runtime_ref === outer.callRuntime", sandbox), true);
+  assert.equal(vm.runInContext("__animabotGetCallState('cancelled-owner')", sandbox), null);
 });
 
 /** Fulfillment, rejection and nested subscriptions retain cancelled ownership without runtime access. */
 test("cancelled fulfillment and rejection keep their identity through nested continuations", async () => {
   for (const rejected of [false, true]) {
-    const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
+    const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __animabotNativeActivateCall() {} });
     vm.runInContext(bootstrap, sandbox);
     const result = vm.runInContext(`
       var settle;
       var pending = new Promise(function(resolve, reject) { settle = ${rejected ? 'reject' : 'resolve'}; });
       var reports = [];
-      var cancelled = __operitRegisterCallSession('cancelled-owner', {});
+      var cancelled = __animabotRegisterCallSession('cancelled-owner', {});
       cancelled.callRuntime = { callId: 'cancelled-owner' };
-      __operitActivateCall('cancelled-owner');
+      __animabotActivateCall('cancelled-owner');
       /** Records the actual callback identity and runtime availability. */
       function record(value) {
-        reports.push({ callId: __operitCurrentCallId, hasSession: __operitGetCallState(__operitCurrentCallId) !== null,
-          hasRuntime: typeof __operit_call_runtime_ref !== 'undefined', value: value });
+        reports.push({ callId: __animabotCurrentCallId, hasSession: __animabotGetCallState(__animabotCurrentCallId) !== null,
+          hasRuntime: typeof __animabot_call_runtime_ref !== 'undefined', value: value });
         return value;
       }
       /** Subscribes another callback while the cancelled identity owns the continuation. */
@@ -91,10 +91,10 @@ test("cancelled fulfillment and rejection keep their identity through nested con
         return Promise.resolve(value).then(record);
       }
       var completion = pending.then(continuation, continuation);
-      __operitCancelCallSession('cancelled-owner');
-      var outer = __operitRegisterCallSession('outer-owner', {});
+      __animabotCancelCallSession('cancelled-owner');
+      var outer = __animabotRegisterCallSession('outer-owner', {});
       outer.callRuntime = { callId: 'outer-owner' };
-      __operitActivateCall('outer-owner');
+      __animabotActivateCall('outer-owner');
       settle('settled');
       completion;
     `, sandbox);
@@ -103,84 +103,84 @@ test("cancelled fulfillment and rejection keep their identity through nested con
       { callId: "cancelled-owner", hasSession: false, hasRuntime: false, value: "settled" },
       { callId: "cancelled-owner", hasSession: false, hasRuntime: false, value: "settled" },
     ]);
-    assert.equal(vm.runInContext("__operitCurrentCallId", sandbox), "outer-owner");
-    assert.equal(vm.runInContext("__operit_call_runtime_ref === outer.callRuntime", sandbox), true);
+    assert.equal(vm.runInContext("__animabotCurrentCallId", sandbox), "outer-owner");
+    assert.equal(vm.runInContext("__animabot_call_runtime_ref === outer.callRuntime", sandbox), true);
   }
 });
 
 /** A cancelled continuation cannot restore an outer runtime cancelled during that callback. */
 test("cancelled callbacks do not restore an outer session removed during execution", async () => {
-  const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
+  const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __animabotNativeActivateCall() {} });
   vm.runInContext(bootstrap, sandbox);
   const result = vm.runInContext(`
     var resolvePending;
     var pending = new Promise(function(resolve) { resolvePending = resolve; });
-    __operitRegisterCallSession('cancelled-owner', {});
-    __operitActivateCall('cancelled-owner');
+    __animabotRegisterCallSession('cancelled-owner', {});
+    __animabotActivateCall('cancelled-owner');
     var completion = pending.then(function() {
-      __operitCancelCallSession('outer-owner');
+      __animabotCancelCallSession('outer-owner');
       return 'completed';
     });
-    __operitCancelCallSession('cancelled-owner');
-    var outer = __operitRegisterCallSession('outer-owner', {});
+    __animabotCancelCallSession('cancelled-owner');
+    var outer = __animabotRegisterCallSession('outer-owner', {});
     outer.callRuntime = { callId: 'outer-owner' };
-    __operitActivateCall('outer-owner');
+    __animabotActivateCall('outer-owner');
     resolvePending();
     completion;
   `, sandbox);
   assert.equal(await result, "completed");
-  assert.equal(vm.runInContext("__operitCurrentCallId", sandbox), "");
-  assert.equal(vm.runInContext("typeof __operit_call_runtime_ref", sandbox), "undefined");
-  assert.equal(vm.runInContext("__operitGetCallState('outer-owner')", sandbox), null);
+  assert.equal(vm.runInContext("__animabotCurrentCallId", sandbox), "");
+  assert.equal(vm.runInContext("typeof __animabot_call_runtime_ref", sandbox), "undefined");
+  assert.equal(vm.runInContext("__animabotGetCallState('outer-owner')", sandbox), null);
 });
 
 /** Completing one asynchronous hook preserves the context restored by its finalization. */
 test("completed callbacks preserve the surviving call context selected by finalization", async () => {
-  const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
+  const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __animabotNativeActivateCall() {} });
   vm.runInContext(bootstrap, sandbox);
   const result = vm.runInContext(`
-    var outer = __operitRegisterCallSession('suspended-owner', {});
+    var outer = __animabotRegisterCallSession('suspended-owner', {});
     outer.callRuntime = { callId: 'suspended-owner' };
-    __operitActivateCall('suspended-owner');
-    var hook = __operitRegisterCallSession('hook', {});
+    __animabotActivateCall('suspended-owner');
+    var hook = __animabotRegisterCallSession('hook', {});
     hook.callRuntime = { callId: 'hook' };
     hook.previousCallId = 'suspended-owner';
     hook.previousCallRuntime = outer.callRuntime;
-    __operitActivateCall('hook');
+    __animabotActivateCall('hook');
     Promise.resolve().then(function() {
-      __operitCancelCallSession('hook');
+      __animabotCancelCallSession('hook');
       return 'hook completed';
     });
   `, sandbox);
   assert.equal(await result, "hook completed");
-  assert.equal(vm.runInContext("__operitCurrentCallId", sandbox), "suspended-owner");
-  assert.equal(vm.runInContext("__operit_call_runtime_ref === outer.callRuntime", sandbox), true);
-  assert.equal(vm.runInContext("__operitGetCallState('hook')", sandbox), null);
+  assert.equal(vm.runInContext("__animabotCurrentCallId", sandbox), "suspended-owner");
+  assert.equal(vm.runInContext("__animabot_call_runtime_ref === outer.callRuntime", sandbox), true);
+  assert.equal(vm.runInContext("__animabotGetCallState('hook')", sandbox), null);
 });
 
 /** Native await must resume under the host request owner while another call remains live. */
 test("native await retains the host completion owner across an overlapping hook", async () => {
   for (const rejected of [false, true]) {
-    const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
+    const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __animabotNativeActivateCall() {} });
     vm.runInContext(bootstrap, sandbox);
     const bindings = installNativeHostBindings(sandbox);
     let request;
-    sandbox.__operitNativeCallToolStructured = bindings.binding(id => { request = id; });
+    sandbox.__animabotNativeCallToolStructured = bindings.binding(id => { request = id; });
     vm.runInContext(readFileSync(new URL("../../core/crates/plugin/sdk/src/JsExecutionRuntimeBridge.script.js", import.meta.url), "utf8"), sandbox);
     const result = vm.runInContext(`
-      var owner = __operitRegisterCallSession('host-owner', {});
+      var owner = __animabotRegisterCallSession('host-owner', {});
       owner.callRuntime = { callId: 'host-owner' };
-      __operitActivateCall('host-owner');
+      __animabotActivateCall('host-owner');
       var completion = (async function() {
         var value;
         try { value = await toolCall('echo', {}); }
         catch (error) { value = error.message; }
-        return { owner: __operitCurrentCallId, runtime: __operit_call_runtime_ref.callId,
-          hasState: __operitGetCallState(__operitCurrentCallId) === owner, value: value };
+        return { owner: __animabotCurrentCallId, runtime: __animabot_call_runtime_ref.callId,
+          hasState: __animabotGetCallState(__animabotCurrentCallId) === owner, value: value };
       })();
-      var hook = __operitRegisterCallSession('overlapping-hook', {});
+      var hook = __animabotRegisterCallSession('overlapping-hook', {});
       hook.callRuntime = { callId: 'overlapping-hook' };
-      __operitActivateCall('overlapping-hook');
+      __animabotActivateCall('overlapping-hook');
       completion;
     `, sandbox);
     assert.notEqual(request, undefined);
@@ -193,23 +193,23 @@ test("native await retains the host completion owner across an overlapping hook"
 
 /** Restoring a surviving call must read its runtime from the same live registry entry. */
 test("retiring nested hooks never restores the runtime of an already retired parent", () => {
-  const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
+  const sandbox = vm.createContext({ /** Receives the active native execution owner. */ __animabotNativeActivateCall() {} });
   vm.runInContext(bootstrap, sandbox);
   const report = vm.runInContext(`
-    var outer = __operitRegisterCallSession('outer', {});
+    var outer = __animabotRegisterCallSession('outer', {});
     outer.callRuntime = { callId: 'outer' };
-    __operitActivateCall('outer');
-    var parent = __operitRegisterCallSession('parent-hook', {});
+    __animabotActivateCall('outer');
+    var parent = __animabotRegisterCallSession('parent-hook', {});
     parent.callRuntime = { callId: 'parent-hook' };
     parent.previousCallId = 'outer'; parent.previousCallRuntime = outer.callRuntime;
-    __operitActivateCall('parent-hook');
-    var nested = __operitRegisterCallSession('nested-hook', {});
+    __animabotActivateCall('parent-hook');
+    var nested = __animabotRegisterCallSession('nested-hook', {});
     nested.callRuntime = { callId: 'nested-hook' };
     nested.previousCallId = 'parent-hook'; nested.previousCallRuntime = parent.callRuntime;
-    __operitActivateCall('nested-hook');
-    __operitCancelCallSession('parent-hook');
-    __operitCancelCallSession('nested-hook');
-    ({ callId: __operitCurrentCallId, runtime: __operit_call_runtime_ref.callId });
+    __animabotActivateCall('nested-hook');
+    __animabotCancelCallSession('parent-hook');
+    __animabotCancelCallSession('nested-hook');
+    ({ callId: __animabotCurrentCallId, runtime: __animabot_call_runtime_ref.callId });
   `, sandbox);
   assert.deepEqual(structuredClone(report), { callId: "outer", runtime: "outer" });
 });

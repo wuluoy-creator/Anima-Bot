@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../../../../../../core/logging/ClientLogger.dart';
 import '../../../../../../../core/application/PluginHotReload.dart';
@@ -16,10 +16,10 @@ import '../../../../../../main/navigation/ToolPkgCatalogChangeBus.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
 import '../../../../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../../../common/layout/OverlayGeometry.dart';
-import '../../../../../../common/components/OperitModalOverlay.dart';
-import '../../../../../../theme/OperitTheme.dart';
+import '../../../../../../common/components/AnimaBotModalOverlay.dart';
+import '../../../../../../theme/AnimaBotTheme.dart';
 import '../../../../../settings/model/ProviderLogo.dart';
 import '../../../../voice_input/ChatVoiceInputCard.dart';
 import '../../../../voice_input/ChatVoiceInputSession.dart';
@@ -325,7 +325,7 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
           maxWidth: maxWidth,
           maxAllowedHeight: maxAllowedHeight,
         );
-        return OperitModalOverlay(
+        return AnimaBotModalOverlay(
           onDismiss: () => _dismissPopupAnimated(slot),
           children: <Widget>[
             Positioned(
@@ -728,7 +728,7 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
 
   /// Builds the composer when its form configuration or active controls change.
   Widget _buildComposer(BuildContext context, bool processing) {
-    final themePreferenceSnapshot = OperitTheme.of(
+    final themePreferenceSnapshot = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot;
     final voiceTextStyle =
@@ -1031,7 +1031,7 @@ class _InputBody extends StatelessWidget {
             contextMenuBuilder: ChatPastedImageHandler.buildContextMenu,
             controller: controller,
             focusNode: focusNode,
-            hintText: '${l10n.askOperitHint}$hintSuffix',
+            hintText: '${l10n.askAnimaBotHint}$hintSuffix',
             inputExpanded: inputExpanded,
             readOnly: false,
             contentInsertionConfiguration:
@@ -1081,10 +1081,10 @@ class _InputBody extends StatelessWidget {
               ? colorScheme.primary
               : colorScheme.onSurfaceVariant,
           onTap: onSettings,
-          imageAsset: OperitTheme.of(
+          imageAsset: AnimaBotTheme.of(
             context,
           ).themePreferenceSnapshot.inputSettingsAsset,
-          imageSize: OperitTheme.of(
+          imageSize: AnimaBotTheme.of(
             context,
           ).themePreferenceSnapshot.inputSettingsAssetSize,
           targetSize: 34,
@@ -1100,10 +1100,10 @@ class _InputBody extends StatelessWidget {
               ? colorScheme.primary
               : colorScheme.onSurfaceVariant.withValues(alpha: 0.9),
           onTap: onAttach,
-          imageAsset: OperitTheme.of(
+          imageAsset: AnimaBotTheme.of(
             context,
           ).themePreferenceSnapshot.inputAttachmentAsset,
-          imageSize: OperitTheme.of(
+          imageSize: AnimaBotTheme.of(
             context,
           ).themePreferenceSnapshot.inputAttachmentAssetSize,
           size: 22,
@@ -1138,14 +1138,14 @@ class _InputBody extends StatelessWidget {
               imageAsset: showMissingHost
                   ? null
                   : resolveThemeInputActionAsset(
-                      OperitTheme.of(context).themePreferenceSnapshot,
+                      AnimaBotTheme.of(context).themePreferenceSnapshot,
                       isStop: showCancelAction,
                       isSend: showQueueAction || canSendMessage,
                     ),
               imageSize: showMissingHost
                   ? null
                   : resolveThemeInputActionAssetSize(
-                      OperitTheme.of(context).themePreferenceSnapshot,
+                      AnimaBotTheme.of(context).themePreferenceSnapshot,
                       isStop: showCancelAction,
                       isSend: showQueueAction || canSendMessage,
                     ),

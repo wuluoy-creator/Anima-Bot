@@ -25,7 +25,7 @@ function nativeOnly(ui) { assert.equal(composeNodes(ui.render().tree, node => no
 /** Enters the actual memory workspace through its native management action. */
 async function memory(t, plugin, owner = "character:default") {
   let bridge; const ui = mountRegisteredComposeRoute(plugin, null, "memory", {}, command => { if (command.command === "addJavascriptInterface") bridge = command.payload.object; }); ui.graphBridge = () => bridge; await ui.load(); nativeOnly(ui);
-  await ui.dispatch({ __actionId: "__operit_theme_changed" }, fixture().theme); await action(ui, "library-open:" + owner); await action(ui, "memory-workspace-root", "onLoad"); return ui;
+  await ui.dispatch({ __actionId: "__animabot_theme_changed" }, fixture().theme); await action(ui, "library-open:" + owner); await action(ui, "memory-workspace-root", "onLoad"); return ui;
 }
 /** Opens the original overflow menu before invoking one of its four actions. */
 async function more(ui, key) { return action(ui, "memory-more", "onSelect", ["memory-settings-open", "memory-refresh", "memory-import", "memory-export"].indexOf(key)); }
@@ -200,8 +200,8 @@ test("failed profile/settings reads cannot enable blank writes and explicit retr
 test("native memory import/export uses selected VFS files and keeps drafts after picker cancellation", async t => {
   let plugin, selected = null, outcome = "cancel", destination = "", saved;
   plugin = await environment(t, {
-    async __operitNativeComposeFilePickerCommand() { return selected === null ? { cancelled: true, files: [] } : { cancelled: false, files: [{ path: selected, uri: selected, size: 100 }] }; },
-    async __operitNativeComposeFileSaveCommand(payload) { saved = plain(payload.options); if (outcome === "cancel") return { cancelled: true, path: null }; await plugin.disk.files.write(destination, payload.options.content, false); return { cancelled: false, path: destination }; },
+    async __animabotNativeComposeFilePickerCommand() { return selected === null ? { cancelled: true, files: [] } : { cancelled: false, files: [{ path: selected, uri: selected, size: 100 }] }; },
+    async __animabotNativeComposeFileSaveCommand(payload) { saved = plain(payload.options); if (outcome === "cancel") return { cancelled: true, path: null }; await plugin.disk.files.write(destination, payload.options.content, false); return { cancelled: false, path: destination }; },
   });
   const ownerKey = "character:default"; await seed(plugin, ownerKey, "真实文件导入"); const backup = await plugin.web({ action: "exportMemory", ownerKey });
   await plugin.web({ action: "deleteMemory", ownerKey, title: "真实文件导入" });
@@ -214,7 +214,7 @@ test("native memory import/export uses selected VFS files and keeps drafts after
 
 test("original action catalog retains independent owner entries, dialog forms and native settings tabs", async t => {
   const plugin = await environment(t);
-  await plugin.api("character.update", { id: "default", changes: { name: "Operit", description: "默认角色卡" } });
+  await plugin.api("character.update", { id: "default", changes: { name: "Anima-Bot", description: "默认角色卡" } });
   const stores = await plugin.web({ action: "saveStore", create: true, store: { id: "", name: "共享记忆" } }), store = stores.stores[0];
   await plugin.web({ action: "createMemoryLibrary", ownerKey: "shared:" + store.id });
   const card = await plugin.api("character.create", { values: { name: "旅行助理", description: "一起规划行程，记录沿途的故事。", memoryBindingMode: "SHARED", sharedMemoryId: store.id } });
@@ -241,7 +241,7 @@ test("original action catalog retains independent owner entries, dialog forms an
   await action(ui, "memory-settings-tabs:rebuild");
   for (const key of ["memory-rebuild-window", "memory-rebuild-from", "memory-rebuild-to", "memory-rebuild-start", "memory-rebuild-cancel", "memory-status-refresh"]) keyedNode(ui.render().tree, key);
   await action(ui, "memory-settings-back");
-  await ui.dispatch({ __actionId: "__operit_theme_changed" }, fixture().theme);
+  await ui.dispatch({ __actionId: "__animabot_theme_changed" }, fixture().theme);
   await action(ui, "library-open:character:default"); await action(ui, "memory-workspace-root", "onLoad");
   for (const key of ["memory-workspace-back", "memory-more", "memory-search", "memory-search-clear", "memory-folder-filter", "memory-graph-link-mode", "memory-inspector", "memory-create"]) keyedNode(ui.render().tree, key);
   await action(ui, "memory-create");

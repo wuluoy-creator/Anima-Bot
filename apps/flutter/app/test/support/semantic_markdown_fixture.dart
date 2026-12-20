@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 const semanticMarkdownInlineSource =
     '**粗体 *斜体* `代码` [链接](https://example.com/a_(b)) https://example.org**';

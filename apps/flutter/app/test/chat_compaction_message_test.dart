@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/features/chat/components/ChatCompactionMessage.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/features/chat/components/ChatCompactionMessage.dart';
 
 /// Checks both the manual Core error and automatic notification paths.
 void main() {

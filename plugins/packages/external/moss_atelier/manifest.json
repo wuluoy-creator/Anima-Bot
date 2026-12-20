@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.moss_atelier",
+  "toolpkg_id": "com.animabot.moss_atelier",
   "version": "0.1.0",
   "api_version": "2.0.0",
   "display_name": {
@@ -12,7 +12,7 @@
     "en": "Two calm appearance templates: moss green and warm sand, with complete light and dark palettes, matte backgrounds and a floating composer.", "ru": "Две темы оформления: зелёный мох и тёплый песок. У каждой есть светлая и тёмная палитры, матовый фон и плавающее поле ввода."
   },
   "author": [
-    "Operit"
+    "Anima-Bot"
   ],
   "enabled_by_default": false,
   "logo": "package_logo",

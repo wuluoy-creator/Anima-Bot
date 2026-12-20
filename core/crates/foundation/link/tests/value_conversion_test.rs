@@ -1,4 +1,4 @@
-use operit_link::{CoreValue, decodeLink, encodeLink, fromCoreValue, toCoreValue};
+use animabot_link::{CoreValue, decodeLink, encodeLink, fromCoreValue, toCoreValue};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fmt::Debug};
 

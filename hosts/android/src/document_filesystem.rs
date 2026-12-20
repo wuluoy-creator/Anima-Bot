@@ -1,9 +1,9 @@
-use operit_host_api::{HostError, HostResult};
+use animabot_host_api::{HostError, HostResult};
 use serde_json::Value;
 
 /// Selects the document adapter only when the owning runtime has registered resource mounts.
 pub(crate) fn terminalBridgeEndpoint() -> HostResult<Option<String>> {
-    match std::env::var("OPERIT_ANDROID_DOCUMENT_BRIDGE") {
+    match std::env::var("ANIMABOT_ANDROID_DOCUMENT_BRIDGE") {
         Err(std::env::VarError::NotPresent) => Ok(None),
         Ok(endpoint) if !endpoint.is_empty() && endpoint.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-') => Ok(Some(endpoint)),
         _ => Err(HostError::new("Android document bridge endpoint is invalid")),

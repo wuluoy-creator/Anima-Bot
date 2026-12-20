@@ -1,9 +1,9 @@
 use super::*;
-use operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
-use operit_store::SyncOperationStore::{
+use animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
+use animabot_store::SyncOperationStore::{
     SyncClock, SyncOperation, SyncOperationOrder, SyncOperationStore,
 };
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 
 /// Opens the real operation log over a node's isolated Host storage.
 fn operationStore(router: &CoreNodeRouter) -> SyncOperationStore {

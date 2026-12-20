@@ -23,13 +23,13 @@ use windows_sys::Win32::System::Threading::{
     GetCurrentProcess, OpenProcessToken, CREATE_NEW_PROCESS_GROUP, DETACHED_PROCESS, CREATE_NO_WINDOW,
 };
 
-use operit_host_native_common::DaemonHost::ControlStream;
+use animabot_host_native_common::DaemonHost::ControlStream;
 
 /// Resolves the identity's local named pipe without using filesystem socket probes.
 pub fn control_endpoint(directory: &Path, identity_hash: &str) -> PathBuf {
     use sha2::{Digest, Sha256};
     let namespace = format!("{:x}", Sha256::digest(directory.as_os_str().as_encoded_bytes()));
-    PathBuf::from(format!(r"\\.\pipe\operit2-{}-{identity_hash}-control", &namespace[..20]))
+    PathBuf::from(format!(r"\\.\pipe\animabot-{}-{identity_hash}-control", &namespace[..20]))
 }
 
 /// Creates daemon directories beneath the identity's Windows storage root.
@@ -238,7 +238,7 @@ mod tests {
     /// Re-executes this probe through the production launcher and checks its console isolation.
     #[test]
     fn detached_process_has_no_console() {
-        const PROBE: &str = "OPERIT_DAEMON_DETACHED_CHILD_PROBE";
+        const PROBE: &str = "ANIMABOT_DAEMON_DETACHED_CHILD_PROBE";
         if std::env::var_os(PROBE) == Some(OsString::from("1")) {
             assert!(
                 unsafe { GetConsoleWindow() }.is_null(),

@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
+import re
 import shutil
 import tarfile
 import tempfile
@@ -11,6 +13,7 @@ import urllib.request
 
 
 INDEX_PATH = Path(__file__).with_name("v8_prebuilts.json")
+REPOSITORY_ENV = "ANIMABOT_ANDROID_V8_PREBUILT_REPOSITORY"
 ARTIFACTS = ("librusty_v8.a", "src_binding.rs", "args.gn", "manifest.json")
 
 
@@ -20,7 +23,23 @@ def configuration_key(configuration):
     return hashlib.sha256(encoded).hexdigest()
 
 
-def install_prebuilt(directory, configuration, validate, index_path=INDEX_PATH, artifacts=ARTIFACTS):
+def release_asset(configuration):
+    version, recipe, target = (configuration[name] for name in ("version", "recipe", "target"))
+    return (f"rusty-v8-{version}-android-r{recipe}",
+            f"rusty-v8-{version}-{target}-{configuration_key(configuration)[:16]}.tar.gz")
+
+
+def prebuilt_repository(value=None):
+    repository = (os.environ.get(REPOSITORY_ENV, "") if value is None else value).strip()
+    if not repository:
+        raise RuntimeError(f"Missing {REPOSITORY_ENV}; set it or pass --prebuilt-repository. See BUILDING.md.")
+    if (re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9_.-]+", repository) is None
+            or repository.split("/", 1)[1] in (".", "..")):
+        raise RuntimeError(f"{REPOSITORY_ENV} or --prebuilt-repository must be a GitHub owner/repository pair")
+    return repository
+
+
+def install_prebuilt(directory, configuration, validate, *, repository, index_path=INDEX_PATH, artifacts=ARTIFACTS):
     """Download, authenticate and validate a bundle before replacing cached artifacts."""
     index = json.loads(index_path.read_text(encoding="utf-8"))
     entry = index["artifacts"].get(configuration_key(configuration))
@@ -34,8 +53,10 @@ def install_prebuilt(directory, configuration, validate, index_path=INDEX_PATH, 
     with tempfile.TemporaryDirectory(prefix="v8-download-", dir=directory.parent) as temporary:
         staging = Path(temporary)
         archive = staging / "bundle.tar.gz"
-        request = urllib.request.Request(entry["url"], headers={"User-Agent": "Operit-V8-build"})
-        print(f"Downloading verified V8 prebuilt: {entry['url']}", flush=True)
+        tag, name = release_asset(configuration)
+        url = f"https://github.com/{repository}/releases/download/{tag}/{name}"
+        request = urllib.request.Request(url, headers={"User-Agent": "Anima-Bot-V8-build"})
+        print(f"Downloading verified V8 prebuilt: {url}", flush=True)
         with urllib.request.urlopen(request, timeout=300) as response, archive.open("wb") as output:
             shutil.copyfileobj(response, output, 1024 * 1024)
         with archive.open("rb") as stream:

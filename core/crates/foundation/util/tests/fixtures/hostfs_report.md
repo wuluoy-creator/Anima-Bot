@@ -5,7 +5,7 @@
 ```
 $ cat /proc/mounts
 rootfs / hostfs rw 0 0
-hostfs /Users/ylvira/Library/Application Support/Operit2/workspaces/identities/identity-1793386259375-790f8038/new hostfs rw 0 0
+hostfs /Users/ylvira/Library/Application Support/Anima-Bot/workspaces/identities/identity-1793386259375-790f8038/new hostfs rw 0 0
 ```
 
 macOS 工作区的**绝对路径本身就是挂载点**，因此不需要 `/host-root`、`/sdcard` 之类的映射前缀。`/` 下也新增了 `Users/ylvira` 这条路径链，目录项数量从 24 变为与挂载一致的 24，且挂载后 `ls /` 会列出 `Users`。
@@ -29,7 +29,7 @@ macOS 工作区的**绝对路径本身就是挂载点**，因此不需要 `/host
 $ cd "/Users/ylvira/.../new" && sh check_env.sh && python3 env_report.py && node probe.js
 
 uname -s -m : Linux aarch64
-pwd         : /Users/ylvira/Library/Application Support/Operit2/workspaces/.../new
+pwd         : /Users/ylvira/Library/Application Support/Anima-Bot/workspaces/.../new
 python      : Python 3.12.16   /usr/bin/python3
 node        : v24.22.1         platform: linux arm64
 gcc         : gcc (Alpine 15.2.0)
@@ -64,7 +64,7 @@ gcc         : gcc (Alpine 15.2.0)
 ## 六、当前工作区内容
 
 ```
-/operitapp/workspaces/new
+/animabot/workspaces/new
 ├── check_env.sh        626 B   ← 三端共用
 ├── env_report.py      1264 B
 ├── probe.js            735 B

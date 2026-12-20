@@ -4,7 +4,7 @@
 #include <iostream>
 #include <thread>
 
-#include "operit_runtime_channel.h"
+#include "animabot_runtime_channel.h"
 
 bool close_intercepted = false;
 bool destroyed = false;
@@ -33,18 +33,18 @@ int main() {
   WNDCLASSW window_class{};
   window_class.lpfnWndProc = WindowMessage;
   window_class.hInstance = GetModuleHandle(nullptr);
-  window_class.lpszClassName = L"OperitApplicationExitTest";
+  window_class.lpszClassName = L"AnimaBotApplicationExitTest";
   Require(RegisterClassW(&window_class) != 0, "Could not register test window");
   const HWND window = CreateWindowW(window_class.lpszClassName, L"", 0,
       0, 0, 1, 1, HWND_MESSAGE, nullptr, window_class.hInstance, nullptr);
   Require(window != nullptr, "Could not create test window");
   SendMessage(window, WM_CLOSE, 0, 0);
   Require(close_intercepted && IsWindow(window), "Tray close did not retain the window");
-  Require(!RequestOperitApplicationExit(0), "Missing platform thread was accepted");
+  Require(!RequestAnimaBotApplicationExit(0), "Missing platform thread was accepted");
 
   const DWORD platform_thread = GetCurrentThreadId();
   bool requested = false;
-  std::thread caller([&]() { requested = RequestOperitApplicationExit(platform_thread); });
+  std::thread caller([&]() { requested = RequestAnimaBotApplicationExit(platform_thread); });
   caller.join();
   Require(requested, "Could not request application exit from another thread");
   MSG message{};

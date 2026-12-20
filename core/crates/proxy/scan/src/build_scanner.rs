@@ -13,8 +13,8 @@ pub(crate) fn object_specs(
     specs.push(required_object_spec(
         runtime_root,
         "application",
-        "core/application/OperitApplication.rs",
-        "OperitApplication",
+        "core/application/AnimaBotApplication.rs",
+        "AnimaBotApplication",
         ObjectAccess::Application,
         ObjectPathMatch::Exact,
     ));
@@ -809,7 +809,7 @@ fn has_core_internal_attribute(function: &ImplItemFn) -> bool {
             .path()
             .segments
             .last()
-            .map(|segment| segment.ident == "operit_core_internal")
+            .map(|segment| segment.ident == "animabot_core_internal")
             .unwrap_or(false)
     })
 }
@@ -912,10 +912,10 @@ fn has_sdk_exposure_attribute(function: &ImplItemFn) -> bool {
         let Some(segment) = attribute.path().segments.last() else {
             return false;
         };
-        if segment.ident == "operit_plugin_sdk_expose" {
+        if segment.ident == "animabot_plugin_sdk_expose" {
             return true;
         }
-        if segment.ident != "operit_core_route" {
+        if segment.ident != "animabot_core_route" {
             return false;
         }
         let syn::Meta::List(list) = &attribute.meta else {
@@ -1110,7 +1110,7 @@ fn plain_stream_item_type(ty: &str, resolver: &TypeResolver) -> Option<String> {
 
 /// Returns the item type for the portable caller-owned reverse stream argument.
 fn reverse_stream_item_type(ty: &str) -> Option<String> {
-    single_generic_arg(ty, "operit_util::stream::ReverseStream::ReverseStream").map(str::to_string)
+    single_generic_arg(ty, "animabot_util::stream::ReverseStream::ReverseStream").map(str::to_string)
 }
 
 #[cfg(test)]
@@ -1130,7 +1130,7 @@ mod method_availability_tests {
             assert_eq!(discover_constructible_type(&syn::parse_file(source).unwrap()), Some((name.into(), access)));
         }
         for (constructor, expected) in [
-            ("pub fn withStorage(storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>) -> Self { unimplemented!() }", ObjectAccess::RuntimeStorageConstruct),
+            ("pub fn withStorage(storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Self { unimplemented!() }", ObjectAccess::RuntimeStorageConstruct),
             ("pub fn newWithStorage(paths: RuntimeStorePaths, storage: Arc<dyn RuntimeStorageHost>) -> Self { unimplemented!() }", ObjectAccess::StorePathsRuntimeStorageConstruct),
         ] {
             let source = format!("pub struct Config; impl Config {{ {constructor} pub fn value(&self) -> bool {{ true }} }}");
@@ -1146,18 +1146,18 @@ mod method_availability_tests {
     /// Scans one method using the same portable node DTO imports as the production facade.
     fn scan_node_method(source: &str) -> SourceMethod {
         let file = syn::parse_file(
-            "use operit_node_runtime::RuntimeRemoteLinkService::{RuntimeDeviceSpaceDevice, SpaceJoinRequest};
-             use operit_node_runtime::PeerStateStore::PeerHostConfig;",
+            "use animabot_node_runtime::RuntimeRemoteLinkService::{RuntimeDeviceSpaceDevice, SpaceJoinRequest};
+             use animabot_node_runtime::PeerStateStore::PeerHostConfig;",
         ).unwrap();
         let types = HashSet::from([
-            "operit_node_runtime::RuntimeRemoteLinkService::RuntimeDeviceSpaceDevice".to_string(),
-            "operit_node_runtime::RuntimeRemoteLinkService::SpaceJoinRequest".to_string(),
-            "operit_node_runtime::PeerStateStore::PeerHostConfig".to_string(),
+            "animabot_node_runtime::RuntimeRemoteLinkService::RuntimeDeviceSpaceDevice".to_string(),
+            "animabot_node_runtime::RuntimeRemoteLinkService::SpaceJoinRequest".to_string(),
+            "animabot_node_runtime::PeerStateStore::PeerHostConfig".to_string(),
         ]);
         let resolver = TypeResolver::from_file(
             &file,
-            "operit_node_runtime::RuntimeRemoteLinkService",
-            "operit_node_runtime",
+            "animabot_node_runtime::RuntimeRemoteLinkService",
+            "animabot_node_runtime",
             types.clone(),
             types,
             TypeRegistry::default(),

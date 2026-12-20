@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
-use operit_proxy_dart_codegen::write_dart_proxy_artifacts;
-use operit_proxy_rust_codegen::write_rust_proxy_artifacts;
-use operit_plugin_sdk_codegen::{generate_plugin_sdk_client_bindings, generate_plugin_sdk_surface};
-use operit_proxy_scan::{scan_core_proxy, CoreProxyScanConfig};
+use animabot_proxy_dart_codegen::write_dart_proxy_artifacts;
+use animabot_proxy_rust_codegen::write_rust_proxy_artifacts;
+use animabot_plugin_sdk_codegen::{generate_plugin_sdk_client_bindings, generate_plugin_sdk_surface};
+use animabot_proxy_scan::{scan_core_proxy, CoreProxyScanConfig};
 
 /// Runs the reusable core-app proxy code generator for this crate.
 fn main() {

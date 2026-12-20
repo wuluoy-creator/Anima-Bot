@@ -1,12 +1,12 @@
 //! Durable application records, not storage-engine changes. A paired gateway
 //! coordinates one request; only its assigned, authorized reviewer may decide.
 //! Applicant traffic stays direct. Reviewer traffic uses authenticated Space routes.
-use operit_util::RuntimeStorageLayout::{RUNTIME_SPACE_MERGE_INBOUND_PATH, RUNTIME_SPACE_MERGE_OUTBOUND_PATH, RUNTIME_SPACE_MERGE_REVIEW_INBOX_PATH, RUNTIME_SPACE_MERGE_REVIEW_RESULTS_PATH, RUNTIME_SPACE_DEPARTURES_PATH, RUNTIME_SPACE_REMOVAL_EFFECTS_PATH};
+use animabot_util::RuntimeStorageLayout::{RUNTIME_SPACE_MERGE_INBOUND_PATH, RUNTIME_SPACE_MERGE_OUTBOUND_PATH, RUNTIME_SPACE_MERGE_REVIEW_INBOX_PATH, RUNTIME_SPACE_MERGE_REVIEW_RESULTS_PATH, RUNTIME_SPACE_DEPARTURES_PATH, RUNTIME_SPACE_REMOVAL_EFFECTS_PATH};
 use super::*;
 use crate::PeerStateStore::PeerStateStore;
-use operit_store::CoreSpaceStore::CoreSpaceDeviceConnection;
-use operit_store::NetworkControlStore::{NetworkControlCommand, NetworkControlCommandRecord};
-use operit_store::PreferencesDataStore::{CoreNodeStateStore, stringPreferencesKey};
+use animabot_store::CoreSpaceStore::CoreSpaceDeviceConnection;
+use animabot_store::NetworkControlStore::{NetworkControlCommand, NetworkControlCommandRecord};
+use animabot_store::PreferencesDataStore::{CoreNodeStateStore, stringPreferencesKey};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Mutex;
 #[path = "space_join_projection.rs"]
@@ -119,7 +119,7 @@ pub(crate) fn saveRecord(service: &dyn NodeSpaceContext, path: &str, id: &str, r
         space: &'a CoreSpace,
         deviceProfiles: &'a [CoreSpaceDeviceProfile],
         controlOperations: &'a [SyncOperation],
-        topology: &'a [operit_store::CoreSpaceStore::CoreSpaceTopologyRecord],
+        topology: &'a [animabot_store::CoreSpaceStore::CoreSpaceTopologyRecord],
         #[serde(skip_serializing_if = "<[SyncOperation]>::is_empty")]
         departures: &'a [SyncOperation],
     }
@@ -461,7 +461,7 @@ pub(crate) fn forgetPairingRecords(service: &dyn NodeSpaceContext, nodeIds: &[St
         .map_err(|error| error.to_string())
         .and_then(|peers| peers.forgetPairingRecords(nodeIds).map_err(|error| error.to_string()));
     if let Err(error) = result {
-        operit_util::AppLogger::AppLogger::w(
+        animabot_util::AppLogger::AppLogger::w(
             "SpaceJoin",
             &format!("Pairing credential forget failed devices={nodeIds:?} error={error}"),
         );
@@ -520,11 +520,11 @@ fn leaveLocked(service: &dyn NodeSpaceContext) -> Result<CoreSpace, String> {
     // Notification is best effort. A device owns its local exit even when the
     // old Space, its approval receipts or its peers cannot be read.
     if let Err(error) = super::super::fault_isolation::run("prepare Space departure", || space_departure::prepare(service)) {
-        operit_util::AppLogger::AppLogger::w("SpaceJoin", &error);
+        animabot_util::AppLogger::AppLogger::w("SpaceJoin", &error);
         let _ = CoreNodeStateStore::newWithStorage(service.storage(), RUNTIME_SPACE_DEPARTURES_PATH).delete();
     }
     if let Err(error) = store(service).clearSpaceApprovals() {
-        operit_util::AppLogger::AppLogger::w("SpaceJoin", &format!("Exit Space: clear approvals: {error}"));
+        animabot_util::AppLogger::AppLogger::w("SpaceJoin", &format!("Exit Space: clear approvals: {error}"));
     }
     let space = service.spaceStore().leave()?;
     for (operation, result) in [
@@ -532,7 +532,7 @@ fn leaveLocked(service: &dyn NodeSpaceContext) -> Result<CoreSpace, String> {
         ("initialize new local policy", super::super::fault_isolation::run("initialize local policy", || service.networkControlStore().initializeCurrentSpace().map(|_| ()))) ,
     ] {
         if let Err(error) = result {
-            operit_util::AppLogger::AppLogger::w("SpaceJoin", &format!("Space {}: {operation}: {error}", space.spaceId));
+            animabot_util::AppLogger::AppLogger::w("SpaceJoin", &format!("Space {}: {operation}: {error}", space.spaceId));
         }
     }
     // Once local membership has switched, ancillary failures cannot turn a
@@ -547,7 +547,7 @@ fn leaveLocked(service: &dyn NodeSpaceContext) -> Result<CoreSpace, String> {
         }
         Ok(())
     }) {
-        operit_util::AppLogger::AppLogger::w("SpaceJoin", &error);
+        animabot_util::AppLogger::AppLogger::w("SpaceJoin", &error);
     }
     Ok(space)
 }
@@ -774,7 +774,7 @@ fn decodeApplicantCommand(bytes: &mut Vec<u8>, method: &str) -> Result<Applicant
     let args = encodedSpaceArguments(bytes)?;
     let input = match method {
         "requestJoin" | "cancelJoin" => ApplicantCommand::Submit(decodeSubmission(args)?),
-        "joinStatus" => ApplicantCommand::Status(operit_link::decodeLink(args).map_err(|e| e.to_string())?),
+        "joinStatus" => ApplicantCommand::Status(animabot_link::decodeLink(args).map_err(|e| e.to_string())?),
         _ => return Err("Unknown Space join method".into()),
     };
     drop(std::mem::take(bytes));
@@ -783,7 +783,7 @@ fn decodeApplicantCommand(bytes: &mut Vec<u8>, method: &str) -> Result<Applicant
 
 /// Decodes submission fields independently so source evidence does not nest decoder frames.
 fn decodeSubmission(args: &[u8]) -> Result<Box<Submission>, String> {
-    let source = operit_link::codec::linkStructField(args, "source", 5)
+    let source = animabot_link::codec::linkStructField(args, "source", 5)
         .map_err(|error| error.to_string())?.ok_or("Missing join source")?;
     Ok(Box::new(Submission {
         requestId: decodeSpaceField(args, "requestId", 0)?,
@@ -796,8 +796,8 @@ fn decodeSubmission(args: &[u8]) -> Result<Box<Submission>, String> {
             deviceProfiles: decodeSpaceField(source, "deviceProfiles", 1)?,
             controlOperations: decodeSpaceField(source, "controlOperations", 2)?,
             topology: decodeSpaceField(source, "topology", 3)?,
-            departures: match operit_link::codec::linkStructField(source, "departures", 4).map_err(|error| error.to_string())? {
-                Some(bytes) => operit_link::decodeLink(bytes).map_err(|error| error.to_string())?,
+            departures: match animabot_link::codec::linkStructField(source, "departures", 4).map_err(|error| error.to_string())? {
+                Some(bytes) => animabot_link::decodeLink(bytes).map_err(|error| error.to_string())?,
                 None => Vec::new(),
             },
         },
@@ -1011,7 +1011,7 @@ pub(crate) async fn incoming(service: &dyn NodeSpaceContext) -> Result<Vec<Space
         let records = match fetched {
             Ok(records) => records,
             Err(error) => {
-                operit_util::AppLogger::AppLogger::v_with_level("SpaceJoin", &format!("Assignment source unavailable {node}: {error}"), operit_util::AppLogger::VERBOSE_LEVEL_3);
+                animabot_util::AppLogger::AppLogger::v_with_level("SpaceJoin", &format!("Assignment source unavailable {node}: {error}"), animabot_util::AppLogger::VERBOSE_LEVEL_3);
                 continue;
             }
         };
@@ -1062,7 +1062,7 @@ fn assignedRequests(service: &dyn NodeSpaceContext, origin: &str, current: &Core
     for mut summary in summaries {
         if !matches!(summary.request.status, SpaceJoinStatus::Pending | SpaceJoinStatus::Approving) { continue; }
         if let Err(error) = crate::fault_isolation::run("join assignment", || reconcileProjection(service, &mut summary, current)) {
-            operit_util::AppLogger::AppLogger::w("SpaceJoin", &format!("request={}: {error}", summary.request.requestId));
+            animabot_util::AppLogger::AppLogger::w("SpaceJoin", &format!("request={}: {error}", summary.request.requestId));
             continue;
         }
         if summary.targetSpaceId == current.spaceId && summary.request.reviewerDeviceId.as_deref() == Some(origin)
@@ -1333,7 +1333,7 @@ pub(crate) async fn refresh(service: &dyn NodeSpaceContext, id: String) -> Resul
     let published = publishOutgoingResponse(service, &id, &remote, false)?;
     if published.status == SpaceJoinStatus::Joined {
         if let Err(e) = service.afterJoined(local.request.targetDeviceId).await {
-            operit_util::AppLogger::AppLogger::w("SpaceJoin", &format!("Join approved; post-join synchronization failed: {e}"));
+            animabot_util::AppLogger::AppLogger::w("SpaceJoin", &format!("Join approved; post-join synchronization failed: {e}"));
         }
     }
     Ok(published)
@@ -1483,7 +1483,7 @@ mod snapshot_retry_tests {
     }
     #[async_trait::async_trait(?Send)]
     impl NodeSpaceContext for Export {
-        fn storage(&self) -> Arc<dyn operit_host_api::RuntimeStorageHost> { panic!("read-only export") }
+        fn storage(&self) -> Arc<dyn animabot_host_api::RuntimeStorageHost> { panic!("read-only export") }
         fn spaceStore(&self) -> &CoreSpaceStore { panic!("read-only export") }
         fn networkControlStore(&self) -> &NetworkControlStore { panic!("read-only export") }
         fn peers(&self) -> Result<Arc<dyn crate::RuntimePeerService::RuntimePeerService>, String> { panic!("read-only export") }
@@ -1494,7 +1494,7 @@ mod snapshot_retry_tests {
                 "projectionProtocol" => {
                     self.protocols.fetch_add(1, Ordering::SeqCst);
                     if self.terminal { return CoreCallResponse::err(request.requestId,
-                        operit_link::CoreLinkError::new("PEER_PERMISSION", "denied")); }
+                        animabot_link::CoreLinkError::new("PEER_PERMISSION", "denied")); }
                     serde_json::json!({"protocol": crate::PeerProtocol::PeerProtocol::current(), "version":1,"nodeId":"peer","endpoint":true,
                         "authorityMode":"localReplay","maxMessageBytes":8192,"snapshotPaging":true})
                 }

@@ -2,10 +2,10 @@ use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 
 /// Runtime plugin contract for registering feature modules.
-pub trait OperitPlugin: Send + Sync {
+pub trait AnimaBotPlugin: Send + Sync {
     /// Returns the stable plugin id.
     fn id(&self) -> &str;
     /// Registers plugin-owned runtime components.
@@ -14,7 +14,7 @@ pub trait OperitPlugin: Send + Sync {
 
 /// One plugin registry per assembled application runtime, keyed by its tool handler.
 struct PluginRegistryState {
-    plugins: Mutex<Vec<Arc<dyn OperitPlugin>>>,
+    plugins: Mutex<Vec<Arc<dyn AnimaBotPlugin>>>,
     installedIds: Mutex<BTreeSet<String>>,
     builtinsInitialized: Mutex<bool>,
 }
@@ -24,7 +24,7 @@ static PLUGIN_REGISTRY_STATES: OnceLock<Mutex<HashMap<usize, Arc<PluginRegistryS
 
 /// Returns the registry state for this runtime's tool handler, creating it when absent.
 #[allow(non_snake_case)]
-fn stateForHandler(handler: &operit_tools::tools::AIToolHandler::AIToolHandler) -> Arc<PluginRegistryState> {
+fn stateForHandler(handler: &animabot_tools::tools::AIToolHandler::AIToolHandler) -> Arc<PluginRegistryState> {
     let states = PLUGIN_REGISTRY_STATES.get_or_init(|| Mutex::new(HashMap::new()));
     let key = handler.registryKey();
     let mut states = states.lock().expect("plugin registry states mutex poisoned");
@@ -48,7 +48,7 @@ impl PluginRegistry {
     }
 
     /// Registers or replaces a plugin by id within one runtime's registry.
-    pub fn register(runtime: &ToolPkgBridgeRuntime, plugin: Arc<dyn OperitPlugin>) {
+    pub fn register(runtime: &ToolPkgBridgeRuntime, plugin: Arc<dyn AnimaBotPlugin>) {
         let state = Self::stateFor(runtime);
         let pluginId = plugin.id().to_string();
         let mut guard = state.plugins.lock().expect("plugin registry mutex poisoned");
@@ -58,7 +58,7 @@ impl PluginRegistry {
             PLUGIN_CHAIN,
             "plugin.registry.register",
             &[("pluginId", pluginId)],
-            operit_util::AppLogger::VERBOSE_LEVEL_4,
+            animabot_util::AppLogger::VERBOSE_LEVEL_4,
         );
     }
 
@@ -101,7 +101,7 @@ impl PluginRegistry {
             PLUGIN_CHAIN,
             "plugin.registry.install.scan",
             &[("pluginCount", plugins.len().to_string())],
-            operit_util::AppLogger::VERBOSE_LEVEL_4,
+            animabot_util::AppLogger::VERBOSE_LEVEL_4,
         );
         for plugin in plugins {
             let mut installed = state
@@ -115,14 +115,14 @@ impl PluginRegistry {
                     PLUGIN_CHAIN,
                     "plugin.registry.install.start",
                     &[("pluginId", pluginId.clone())],
-                    operit_util::AppLogger::VERBOSE_LEVEL_4,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_4,
                 );
                 plugin.register();
                 ChainLogger::verbose_with_level(
                     PLUGIN_CHAIN,
                     "plugin.registry.install.done",
                     &[("pluginId", pluginId)],
-                    operit_util::AppLogger::VERBOSE_LEVEL_4,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_4,
                 );
             }
         }

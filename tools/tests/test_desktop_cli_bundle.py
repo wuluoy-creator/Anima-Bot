@@ -15,12 +15,12 @@ class DesktopCliBundleTests(unittest.TestCase):
 
     # Package the existing CMake payload without building or copying a standalone CLI.
     def test_windows_packages_the_shared_runtime_launcher(self):
-        with tempfile.TemporaryDirectory(prefix="operit-desktop-cli-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="animabot-desktop-cli-") as temporary:
             root = Path(temporary)
             installer = root / "app.msi"
-            files = {"operit2.exe": b"GUI", "operit2-cli.exe": b"small launcher",
-                     "operit2-cli.runtime": b".\n", "operit-core.exe": b"small launcher",
-                     "operit-core.runtime": b".\n", "operit_flutter_bridge.dll": b"shared Core"}
+            files = {"animabot.exe": b"GUI", "animabot-cli.exe": b"small launcher",
+                     "animabot-cli.runtime": b".\n", "animabot-core.exe": b"small launcher",
+                     "animabot-core.runtime": b".\n", "animabot_flutter_bridge.dll": b"shared Core"}
 
             # Model the CMake install component containing both launchers and one Core.
             def install_payload(command):

@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use operit_host_api::{HostError, HostResult, TerminalDistributionStorage, TerminalProfile};
-use operit_host_native_common::TerminalRootfs;
+use animabot_host_api::{HostError, HostResult, TerminalDistributionStorage, TerminalProfile};
+use animabot_host_native_common::TerminalRootfs;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 

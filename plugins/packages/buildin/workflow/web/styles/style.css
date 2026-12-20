@@ -12,7 +12,7 @@ body,
 /* Keeps every scroll surface aligned with Material's quiet, rounded scrollbar. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--operit-outline) transparent;
+  scrollbar-color: var(--animabot-outline) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -27,19 +27,19 @@ body,
 
 *::-webkit-scrollbar-thumb {
   min-height: 36px;
-  background: var(--operit-outline);
+  background: var(--animabot-outline);
   border: 2px solid transparent;
   border-radius: 999px;
   background-clip: padding-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--operit-onSurfaceVariant);
+  background: var(--animabot-onSurfaceVariant);
   border-width: 1px;
 }
 
 *::-webkit-scrollbar-thumb:active {
-  background: var(--operit-primary);
+  background: var(--animabot-primary);
   border-width: 1px;
 }
 
@@ -92,9 +92,9 @@ body,
 .workflow-card {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--operit-outlineVariant) !important;
+  border: 1px solid var(--animabot-outlineVariant) !important;
   border-radius: 14px !important;
-  background: var(--operit-surfaceContainer);
+  background: var(--animabot-surfaceContainer);
   box-shadow: 0 4px 14px rgba(47, 76, 89, 0.07);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
@@ -129,8 +129,8 @@ body,
   height: 30px;
   place-items: center;
   border-radius: 9px;
-  color: var(--operit-primary);
-  background: var(--operit-primaryContainer);
+  color: var(--animabot-primary);
+  background: var(--animabot-primaryContainer);
 }
 
 .workflow-card-name {
@@ -155,11 +155,11 @@ body,
 }
 
 .workflow-card-status.is-enabled {
-  color: var(--operit-primary);
+  color: var(--animabot-primary);
 }
 
 .workflow-card-status.is-disabled {
-  color: var(--operit-onSurfaceVariant);
+  color: var(--animabot-onSurfaceVariant);
 }
 
 .workflow-card-description {
@@ -177,15 +177,15 @@ body,
 .workflow-card-meta .MuiChip-root {
   height: 22px;
   font-size: 11px;
-  color: var(--operit-onSurfaceVariant);
-  background: var(--operit-surfaceContainerHigh);
+  color: var(--animabot-onSurfaceVariant);
+  background: var(--animabot-surfaceContainerHigh);
 }
 
 .workflow-card-actions {
   min-height: 46px;
   padding: 4px 10px 6px !important;
-  border-top: 1px solid var(--operit-outlineVariant);
-  background: var(--operit-surfaceContainerHigh);
+  border-top: 1px solid var(--animabot-outlineVariant);
+  background: var(--animabot-surfaceContainerHigh);
 }
 
 .workflow-card-toggle {
@@ -261,20 +261,20 @@ body,
 .hint {
   margin-left: auto !important;
   white-space: nowrap;
-  color: var(--operit-onSurfaceVariant);
+  color: var(--animabot-onSurfaceVariant);
 }
 
 .canvas {
-  --xy-background-color: var(--operit-surface);
-  --xy-background-pattern-dots-color: var(--operit-outlineVariant);
-  --xy-edge-stroke: var(--operit-outline);
-  --xy-edge-stroke-selected: var(--operit-primary);
-  --xy-controls-button-background-color: var(--operit-surfaceContainer);
-  --xy-controls-button-background-color-hover: var(--operit-surfaceContainerHigh);
-  --xy-controls-button-color: var(--operit-onSurface);
-  --xy-controls-button-border-color: var(--operit-outlineVariant);
-  --xy-minimap-background-color: var(--operit-surfaceContainer);
-  --xy-minimap-node-background-color: var(--operit-primaryContainer);
+  --xy-background-color: var(--animabot-surface);
+  --xy-background-pattern-dots-color: var(--animabot-outlineVariant);
+  --xy-edge-stroke: var(--animabot-outline);
+  --xy-edge-stroke-selected: var(--animabot-primary);
+  --xy-controls-button-background-color: var(--animabot-surfaceContainer);
+  --xy-controls-button-background-color-hover: var(--animabot-surfaceContainerHigh);
+  --xy-controls-button-color: var(--animabot-onSurface);
+  --xy-controls-button-border-color: var(--animabot-outlineVariant);
+  --xy-minimap-background-color: var(--animabot-surfaceContainer);
+  --xy-minimap-node-background-color: var(--animabot-primaryContainer);
   flex: 1;
   min-height: 0;
   position: relative;
@@ -291,8 +291,8 @@ body,
 
 .graph-node {
   width: 180px;
-  background: var(--operit-surfaceContainer);
-  color: var(--operit-onSurface);
+  background: var(--animabot-surfaceContainer);
+  color: var(--animabot-onSurface);
   border: 1.5px solid;
   border-radius: 12px;
   padding: 10px 12px;
@@ -300,17 +300,17 @@ body,
 }
 
 .graph-node.selected {
-  box-shadow: 0 0 0 3px var(--operit-primaryContainer);
+  box-shadow: 0 0 0 3px var(--animabot-primaryContainer);
 }
 
 .graph-node.is-pending {
-  border-color: var(--operit-outline) !important;
+  border-color: var(--animabot-outline) !important;
   opacity: 0.68;
 }
 
 .graph-node.is-running {
-  border-color: var(--operit-primary) !important;
-  box-shadow: 0 0 0 3px var(--operit-primaryContainer);
+  border-color: var(--animabot-primary) !important;
+  box-shadow: 0 0 0 3px var(--animabot-primaryContainer);
 }
 
 .graph-node.is-success {
@@ -318,11 +318,11 @@ body,
 }
 
 .graph-node.is-failed {
-  border-color: var(--operit-error) !important;
+  border-color: var(--animabot-error) !important;
 }
 
 .graph-node.is-skipped {
-  border-color: var(--operit-outline) !important;
+  border-color: var(--animabot-outline) !important;
   opacity: 0.52;
 }
 
@@ -338,7 +338,7 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--operit-onSurfaceVariant);
+  color: var(--animabot-onSurfaceVariant);
 }
 
 .node-status::before {
@@ -350,7 +350,7 @@ body,
 }
 
 .is-running .node-status {
-  color: var(--operit-primary);
+  color: var(--animabot-primary);
 }
 
 .is-running .node-status::before {
@@ -362,7 +362,7 @@ body,
 }
 
 .is-failed .node-status {
-  color: var(--operit-error);
+  color: var(--animabot-error);
 }
 
 @keyframes workflow-node-pulse {
@@ -373,7 +373,7 @@ body,
 }
 
 .workflow-edge.edge-running .react-flow__edge-path {
-  stroke: var(--operit-primary);
+  stroke: var(--animabot-primary);
   stroke-width: 2.5px;
 }
 
@@ -383,7 +383,7 @@ body,
 }
 
 .workflow-edge.edge-failed .react-flow__edge-path {
-  stroke: var(--operit-error);
+  stroke: var(--animabot-error);
   stroke-width: 2px;
 }
 
@@ -411,8 +411,8 @@ body,
 .react-flow__handle {
   width: 12px;
   height: 12px;
-  background: var(--operit-primary);
-  border: 2px solid var(--operit-surface);
+  background: var(--animabot-primary);
+  border: 2px solid var(--animabot-surface);
 }
 
 .log {
@@ -573,7 +573,7 @@ body,
     gap: 8px;
     padding: 6px;
     border-radius: 22px;
-    background: var(--operit-surfaceContainer);
+    background: var(--animabot-surfaceContainer);
     box-shadow: 0 4px 18px #00000024;
     backdrop-filter: blur(12px);
   }
@@ -597,7 +597,7 @@ body,
 
   .MuiDialog-paperFullScreen .MuiDialogActions-root {
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--operit-outlineVariant);
+    border-top: 1px solid var(--animabot-outlineVariant);
   }
 }
 body {

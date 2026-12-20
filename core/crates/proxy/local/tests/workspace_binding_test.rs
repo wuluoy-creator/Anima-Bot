@@ -1,15 +1,15 @@
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost,
     PosixFileSystemHost,
 };
-use operit_link::{toCoreValue, CoreCallRequest, CoreLinkSharedClient};
-use operit_model::ChatMessage::ChatMessage;
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
+use animabot_link::{toCoreValue, CoreCallRequest, CoreLinkSharedClient};
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
 
 use serde_json::json;
 
@@ -19,7 +19,7 @@ async fn flutter_workspace_binding_is_idempotent_and_errors_remain_recoverable()
     tokio::task::LocalSet::new()
         .run_until(async {
             let root = std::env::temp_dir().join(format!(
-                "operit-proxy-workspace-binding-{}-{}",
+                "animabot-proxy-workspace-binding-{}-{}",
                 std::process::id(),
                 SystemTime::now()
                     .duration_since(UNIX_EPOCH)
@@ -42,7 +42,7 @@ async fn flutter_workspace_binding_is_idempotent_and_errors_remain_recoverable()
                 )),
                 ..HostManager::default()
             };
-            let application = OperitApplication::newWithContext(host_manager);
+            let application = AnimaBotApplication::newWithContext(host_manager);
             application.initMcpPlugins().unwrap();
             let proxy = LocalCoreProxy::new(application);
             let target = LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain")
@@ -63,7 +63,7 @@ async fn flutter_workspace_binding_is_idempotent_and_errors_remain_recoverable()
                     "flutter-bind-first",
                     target,
                     "bindChatToWorkspace",
-                    toCoreValue(json!({"chatId": chat_id, "workspace": "/operitapp/workspaces/project"}))
+                    toCoreValue(json!({"chatId": chat_id, "workspace": "/animabot/workspaces/project"}))
                         .unwrap(),
                 ),
             )
@@ -120,19 +120,19 @@ async fn flutter_workspace_binding_is_idempotent_and_errors_remain_recoverable()
             assert_ne!(chat_id, inherited_chat_id);
 
             for (request_id, path, succeeds) in [
-                ("flutter-rebind", "/operitapp/workspaces/project", true),
+                ("flutter-rebind", "/animabot/workspaces/project", true),
                 (
                     "flutter-rebind-normalized",
-                    " /operitapp/workspaces/project/ ",
+                    " /animabot/workspaces/project/ ",
                     true,
                 ),
                 ("flutter-invalid-path", "relative/project", false),
                 (
                     "flutter-invalid-segment",
-                    "/operitapp/workspaces/../escape",
+                    "/animabot/workspaces/../escape",
                     false,
                 ),
-                ("flutter-retry-after-error", "/operitapp/workspaces/project", true),
+                ("flutter-retry-after-error", "/animabot/workspaces/project", true),
             ] {
                 let response = CoreLinkSharedClient::call(
                     &proxy,
@@ -176,7 +176,7 @@ async fn flutter_workspace_binding_is_idempotent_and_errors_remain_recoverable()
                     target,
                     "bindChatToWorkspace",
                     toCoreValue(
-                        json!({"chatId": inherited_chat_id, "workspace": "/operitapp/workspaces/extra"}),
+                        json!({"chatId": inherited_chat_id, "workspace": "/animabot/workspaces/extra"}),
                     )
                     .unwrap(),
                 ),
@@ -197,7 +197,7 @@ async fn flutter_workspace_binding_is_idempotent_and_errors_remain_recoverable()
             assert_eq!(workspace.id, original_workspace.id);
             assert_eq!(workspace.folders.len(), 2);
             assert_eq!(workspace.folders[0], original_workspace.folders[0]);
-            assert_eq!(workspace.folders[1].path, "/operitapp/workspaces/extra");
+            assert_eq!(workspace.folders[1].path, "/animabot/workspaces/extra");
             drop(holder);
             CoreLinkSharedClient::call(&proxy, CoreCallRequest::new(
                 "paired-workspace", target, "createAndBindWorkspace",
@@ -205,7 +205,7 @@ async fn flutter_workspace_binding_is_idempotent_and_errors_remain_recoverable()
             )).await.result.expect("workspace creation must create both storage scopes through the proxy");
             let shared = root.join("workspaces/双目录项目");
             let local = root.join("runtime/data/local_workspaces/双目录项目");
-            assert!(shared.join(".operit/sync.json").is_file());
+            assert!(shared.join(".animabot/sync.json").is_file());
             assert!(local.is_dir());
             std::fs::write(local.join("uncommitted.txt"), b"keep local edits").unwrap();
             let holder = proxy.chatRuntimeHolder();

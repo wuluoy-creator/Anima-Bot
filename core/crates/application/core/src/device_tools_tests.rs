@@ -1,24 +1,24 @@
 use super::*;
 use crate::CoreApplication;
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
     NativeRuntimeStorageHost, PosixFileSystemHost,
 };
-use operit_plugin_sdk::javascript::{JsDeviceToolCall, JsToolCallResultData};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_tools::tools::AIToolHandler::{AIToolHandler, AsyncFnToolExecutor, FnToolExecutor};
-use operit_tools::tools::AIToolHook::{AIToolHook, AIToolHookDecision};
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_plugin_sdk::javascript::{JsDeviceToolCall, JsToolCallResultData};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_tools::tools::AIToolHandler::{AIToolHandler, AsyncFnToolExecutor, FnToolExecutor};
+use animabot_tools::tools::AIToolHook::{AIToolHook, AIToolHookDecision};
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, BinaryResultData, ToolResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{ToolEffect, ToolValidationResult};
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{ToolEffect, ToolValidationResult};
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use operit_host_api::{
+use animabot_host_api::{
     AppListData, AppOperationData, AppUsageTimeResultData, DeviceInfoData, HostResult,
     LocationData, NotificationData, OCRLanguage, OCRQuality, SystemNotificationRequest,
     SystemOperationHost, SystemSettingData,
@@ -28,7 +28,7 @@ use operit_host_api::{
 struct TestSystemLocale;
 
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl SystemOperationHost for TestSystemLocale {
     #[allow(non_snake_case)]
     fn getSystemLanguageCode(&self) -> HostResult<String> {
@@ -37,7 +37,7 @@ impl SystemOperationHost for TestSystemLocale {
 
     async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str) -> HostResult<SystemSettingData> { unreachable!() }
     async fn getSystemSetting(&self, namespace: &str, setting: &str) -> HostResult<SystemSettingData> { unreachable!() }
-    async fn installApp(&self, source: &dyn operit_host_api::FileSource, timing: operit_host_api::AppInstallTiming) -> HostResult<AppOperationData> { unreachable!() }
+    async fn installApp(&self, source: &dyn animabot_host_api::FileSource, timing: animabot_host_api::AppInstallTiming) -> HostResult<AppOperationData> { unreachable!() }
     async fn uninstallApp(&self, packageName: &str) -> HostResult<AppOperationData> { unreachable!() }
     async fn listInstalledApps(&self, includeSystemApps: bool) -> HostResult<AppListData> { unreachable!() }
     async fn startApp(&self, packageName: &str) -> HostResult<AppOperationData> { unreachable!() }
@@ -47,10 +47,10 @@ impl SystemOperationHost for TestSystemLocale {
     async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool) -> HostResult<LocationData> { unreachable!() }
     async fn getDeviceInfo(&self) -> HostResult<DeviceInfoData> { unreachable!() }
     async fn captureScreenshot(&self) -> HostResult<String> { unreachable!() }
-    async fn recognizeText(&self, imagePath: &dyn operit_host_api::FileSource, language: OCRLanguage, quality: OCRQuality) -> HostResult<String> { unreachable!() }
+    async fn recognizeText(&self, imagePath: &dyn animabot_host_api::FileSource, language: OCRLanguage, quality: OCRQuality) -> HostResult<String> { unreachable!() }
 
     /// Rejects notifications outside this fixture's scope.
-    fn sendNotification(&self, _: operit_host_api::SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
+    fn sendNotification(&self, _: animabot_host_api::SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
         panic!("Unexpected host call: sendNotification")
     }
 
@@ -60,17 +60,17 @@ impl SystemOperationHost for TestSystemLocale {
 struct BlockProbe { calls: AtomicUsize }
 impl AIToolHook for BlockProbe {
     fn id(&self) -> &str { "device-probe-hook" }
-    fn onToolCallRequested(&self, _: &operit_tools::ToolExecutionManager::AITool) { self.calls.fetch_add(1, Ordering::SeqCst); }
-    fn onToolCallIntercept(&self, tool: &operit_tools::ToolExecutionManager::AITool) -> AIToolHookDecision {
+    fn onToolCallRequested(&self, _: &animabot_tools::ToolExecutionManager::AITool) { self.calls.fetch_add(1, Ordering::SeqCst); }
+    fn onToolCallIntercept(&self, tool: &animabot_tools::ToolExecutionManager::AITool) -> AIToolHookDecision {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if tool.name == "blocked_probe" { AIToolHookDecision::Block("Blocked by AI hook".into()) }
         else { AIToolHookDecision::Allow }
     }
-    fn onToolPermissionChecked(&self, _: &operit_tools::ToolExecutionManager::AITool, _: bool, _: Option<&str>) { self.calls.fetch_add(1, Ordering::SeqCst); }
-    fn onToolExecutionStarted(&self, _: &operit_tools::ToolExecutionManager::AITool) { self.calls.fetch_add(1, Ordering::SeqCst); }
-    fn onToolExecutionResult(&self, _: &operit_tools::ToolExecutionManager::AITool, _: &ToolResult) { self.calls.fetch_add(1, Ordering::SeqCst); }
-    fn onToolExecutionError(&self, _: &operit_tools::ToolExecutionManager::AITool, _: &str) { self.calls.fetch_add(1, Ordering::SeqCst); }
-    fn onToolExecutionFinished(&self, _: &operit_tools::ToolExecutionManager::AITool) { self.calls.fetch_add(1, Ordering::SeqCst); }
+    fn onToolPermissionChecked(&self, _: &animabot_tools::ToolExecutionManager::AITool, _: bool, _: Option<&str>) { self.calls.fetch_add(1, Ordering::SeqCst); }
+    fn onToolExecutionStarted(&self, _: &animabot_tools::ToolExecutionManager::AITool) { self.calls.fetch_add(1, Ordering::SeqCst); }
+    fn onToolExecutionResult(&self, _: &animabot_tools::ToolExecutionManager::AITool, _: &ToolResult) { self.calls.fetch_add(1, Ordering::SeqCst); }
+    fn onToolExecutionError(&self, _: &animabot_tools::ToolExecutionManager::AITool, _: &str) { self.calls.fetch_add(1, Ordering::SeqCst); }
+    fn onToolExecutionFinished(&self, _: &animabot_tools::ToolExecutionManager::AITool) { self.calls.fetch_add(1, Ordering::SeqCst); }
 }
 struct Cancelled(Arc<AtomicBool>);
 impl Drop for Cancelled {
@@ -104,7 +104,7 @@ async fn wait(flag: &AtomicBool) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semantics() {
-    let root = std::env::temp_dir().join(format!("operit-device-runtime-{}", uuid_suffix()));
+    let root = std::env::temp_dir().join(format!("animabot-device-runtime-{}", uuid_suffix()));
     let data = root.join("runtime");
     let workspace = root.join("workspace");
     std::fs::create_dir_all(&data).unwrap();
@@ -119,7 +119,7 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
         runtimeSqliteHost: Some(storage.clone()),
         fileSystemHost: Some(Arc::new(PosixFileSystemHost::new())),
         httpHost: Some(speech_http.clone()),
-        tcpHost: Some(Arc::new(operit_host_native_common::NativeTcpHost)),
+        tcpHost: Some(Arc::new(animabot_host_native_common::NativeTcpHost)),
         systemOperationHost: Some(Arc::new(TestSystemLocale)),
         hostRuntimeTaskSchedulerHost: Some(scheduler.clone()),
         hostJavaScriptRuntimeHost: Some(Arc::new(NativeHostJavaScriptRuntimeHost::new())),
@@ -127,9 +127,9 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
     };
     // Process-default registration is first-writer-wins, so this fixture claims the slot
     // explicitly to keep its sync journal and ambient store reads on its own host.
-    operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
-    operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
-    let application = OperitApplication::newWithContext(host);
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
+    let application = AnimaBotApplication::newWithContext(host);
     let mut handler: AIToolHandler = application.toolHandler.clone();
     let executor = || {
         Box::new(FnToolExecutor {
@@ -162,11 +162,11 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
         ] {
             manager.setAvailablePackage(
                 name.into(),
-                operit_plugin_sdk::package::ToolPackage {
+                animabot_plugin_sdk::package::ToolPackage {
                     name: name.into(),
                     enabled_by_default: enabled,
                     is_built_in: true,
-                    tools: vec![operit_plugin_sdk::package::PackageTool {
+                    tools: vec![animabot_plugin_sdk::package::PackageTool {
                         name: "echo".into(),
                         ..Default::default()
                     }],
@@ -180,14 +180,14 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
     let approvals = Arc::new(AtomicUsize::new(0));
     let requested = approvals.clone();
     handler.getToolPermissionSystem().saveAiPermissionMode(
-        operit_tools::tools::ToolPermissionSystem::AiPermissionMode::ReadOnly,
+        animabot_tools::tools::ToolPermissionSystem::AiPermissionMode::ReadOnly,
     ).unwrap();
     handler.getToolPermissionSystem().setAsyncPermissionRequester(move |_, _, _| {
         requested.fetch_add(1, Ordering::SeqCst);
-        async { operit_tools::tools::ToolPermissionSystem::PermissionRequestResult::DENY }
+        async { animabot_tools::tools::ToolPermissionSystem::PermissionRequestResult::DENY }
     });
     // The identical executors must still obey AI interception and permission policy.
-    use operit_tools::ToolExecutionManager::{ToolCall, ToolExecutionPolicy};
+    use animabot_tools::ToolExecutionManager::{ToolCall, ToolExecutionPolicy};
     let ai = |name: &str| ToolCall { name: name.into(), parameters: Default::default() };
     let blocked = handler.executeToolInvocation(&ai("blocked_probe"),
         ToolExecutionPolicy::Ai).await.unwrap();
@@ -237,7 +237,7 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
     let proxy = Arc::new(LocalCoreProxy::new(application));
     let mut core = CoreApplication::startWithSharedLocalClientConfigured(
         proxy.clone(),
-        operit_link::protocol::LinkDeviceInfo {
+        animabot_link::protocol::LinkDeviceInfo {
             platform: "test".into(),
             model: "device tools".into(),
             pairingIncarnation: None,
@@ -248,13 +248,13 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
     let node = core.localNodeId();
     let runtime = CoreDeviceToolRuntime::new(Arc::downgrade(&core.nodeRouter), scheduler);
     // Exercise the service injected by Core assembly through the actual JS host.
-    let bound = operit_plugin_sdk::javascript::JsExecutionHost::execute_tool_call(
+    let bound = animabot_plugin_sdk::javascript::JsExecutionHost::execute_tool_call(
         &handler,
         request(&node, "bound-runtime", "binary_probe", 2000),
     )
     .await;
     assert!(bound.success, "{:?}", bound.error);
-    let direct = operit_plugin_sdk::javascript::JsExecutionHost::execute_tool_call(
+    let direct = animabot_plugin_sdk::javascript::JsExecutionHost::execute_tool_call(
         &handler, request(&node, "bound-no-intercept", "blocked_probe", 2000),
     ).await;
     assert!(direct.success, "Direct JS must bypass both source and target AI hooks: {:?}", direct.error);
@@ -265,13 +265,13 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
         .create_execution_engine(Arc::new(handler.clone())).unwrap();
     let mut params = std::collections::BTreeMap::new();
     params.insert("node".into(), node.clone().into());
-    params.insert("__operit_toolpkg_api_version".into(), "2.0.0".into());
+    params.insert("__animabot_toolpkg_api_version".into(), "2.0.0".into());
     let result = engine.execute_script_function_async(
         r#"exports.run=async function(params) {
-            await Tools.Files.mkdir('/operitapp/data/direct-sdk',true);
-            await Tools.Files.write('/operitapp/data/direct-sdk/probe.txt','direct');
-            var local=await Tools.Files.exists('/operitapp/data/direct-sdk/probe.txt');
-            var remote=await Tools.device(params.node).Files.exists('/operitapp/data/direct-sdk/probe.txt');
+            await Tools.Files.mkdir('/animabot/data/direct-sdk',true);
+            await Tools.Files.write('/animabot/data/direct-sdk/probe.txt','direct');
+            var local=await Tools.Files.exists('/animabot/data/direct-sdk/probe.txt');
+            var remote=await Tools.device(params.node).Files.exists('/animabot/data/direct-sdk/probe.txt');
             await Tools.device(params.node).call('blocked_probe',{});
             await Tools.device(params.node).call('internal_probe',{});
             return {local:local.exists,remote:remote.exists};
@@ -283,14 +283,14 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
     assert_eq!(result, serde_json::json!({"local":true,"remote":true}));
     assert_eq!(hooks.calls.load(Ordering::SeqCst), 0, "Real Tools namespaces must skip AI lifecycle");
     assert_eq!(approvals.load(Ordering::SeqCst), 0, "Real Tools writes must skip AI approval");
-    let immediate = operit_plugin_sdk::javascript::JsExecutionHost::execute_tool_call(
+    let immediate = animabot_plugin_sdk::javascript::JsExecutionHost::execute_tool_call(
         &handler,
         request(&node, "immediate-cancel", "delayed_probe", 2000),
     );
     let mut immediate_cancel = request(&node, "immediate-cancel", "delayed_probe", 2000);
     immediate_cancel.device.as_mut().unwrap().action = JsDeviceToolAction::Cancel;
     assert!(
-        operit_plugin_sdk::javascript::JsExecutionHost::execute_tool_call(
+        animabot_plugin_sdk::javascript::JsExecutionHost::execute_tool_call(
             &handler,
             immediate_cancel
         )
@@ -310,7 +310,7 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
     assert!(tools
         .iter()
         .any(|tool| tool["name"] == "enabled_device_probe:echo"));
-    let local_catalog = operit_plugin_sdk::javascript::JsExecutionHost::get_tool_catalog(&handler).unwrap();
+    let local_catalog = animabot_plugin_sdk::javascript::JsExecutionHost::get_tool_catalog(&handler).unwrap();
     assert_eq!(catalog, local_catalog, "Device selection must not add an AI visibility filter");
     let enabled = runtime
         .dispatch(request(
@@ -389,7 +389,7 @@ async fn device_tools_direct_calls_skip_ai_policy_and_preserve_transport_semanti
     assert_eq!(hooks.calls.load(Ordering::SeqCst), 0, "Direct tools must never dispatch AI lifecycle events, including failures and cancellation");
     assert_eq!(approvals.load(Ordering::SeqCst), 0, "Direct tools must never request AI approval");
     // Close the application before deleting its runtime files.
-    operit_link::clearCoreRouteRuntime();
+    animabot_link::clearCoreRouteRuntime();
     drop(runtime);
     drop(core);
     drop(proxy);

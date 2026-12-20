@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatPastedImageHandler.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatPastedImageHandler.dart';
 
 const _wordHtml = '''
 <p>First fragment<a class=msocomanchor href="#_msocom_1">[AB1]</a><span
@@ -28,7 +28,7 @@ void main() {
       'pastes Word notes in the ${useToolbar ? 'toolbar' : 'keyboard'} path',
       (tester) async {
         final messenger = tester.binding.defaultBinaryMessenger;
-        const runtime = MethodChannel('operit/runtime');
+        const runtime = MethodChannel('animabot/runtime');
         var rich = true;
         messenger.setMockMethodCallHandler(runtime, (call) async {
           return switch (call.method) {

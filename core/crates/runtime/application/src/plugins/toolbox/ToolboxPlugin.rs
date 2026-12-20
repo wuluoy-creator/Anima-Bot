@@ -1,8 +1,8 @@
-use crate::plugins::PluginRegistry::OperitPlugin;
+use crate::plugins::PluginRegistry::AnimaBotPlugin;
 
 pub struct ToolboxPlugin;
 
-impl OperitPlugin for ToolboxPlugin {
+impl AnimaBotPlugin for ToolboxPlugin {
     fn id(&self) -> &str {
         "builtin.toolbox"
     }

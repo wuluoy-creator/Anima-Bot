@@ -1,9 +1,9 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import '../../theme/OperitTheme.dart';
+import '../../theme/AnimaBotTheme.dart';
 
 class NavigationDrawerAppearance extends ThemeDrawerPalette {
   const NavigationDrawerAppearance({
@@ -23,7 +23,7 @@ class NavigationDrawerAppearance extends ThemeDrawerPalette {
 
 NavigationDrawerAppearance navigationDrawerAppearanceOf(BuildContext context) {
   final colorScheme = Theme.of(context).colorScheme;
-  final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+  final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
   final style = snapshot.surfaceStyleFor(ThemeSurfaceRegion.sidebar);
   final transparentSurface = style != ThemeSurfaceStyle.normal;
   final palette = ThemeDrawerPalette.fromScheme(

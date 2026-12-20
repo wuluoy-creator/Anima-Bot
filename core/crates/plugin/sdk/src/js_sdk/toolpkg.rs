@@ -3578,7 +3578,7 @@ pub struct ToolPkgFloatingWindowCapabilities {
     pub cameraSupported: bool,
     /// Requires an application window for camera preview on this host.
     pub cameraRequiresApplicationWindow: bool,
-    /// "system", "application", or "unsupported". Application scope stays inside Operit.
+    /// "system", "application", or "unsupported". Application scope stays inside Anima-Bot.
     pub scope: String,
     pub systemOverlay: bool,
     pub applicationOverlay: bool,

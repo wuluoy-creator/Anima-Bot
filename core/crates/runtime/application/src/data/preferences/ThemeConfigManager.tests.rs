@@ -2,9 +2,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-use operit_host_api::{HostError, HostResult, RuntimeStorageEntry};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::PreferencesDataStore::FlowCancellation;
+use animabot_host_api::{HostError, HostResult, RuntimeStorageEntry};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::PreferencesDataStore::FlowCancellation;
 use serde_json::json;
 
 use super::*;
@@ -18,12 +18,12 @@ struct RecordingStorageHost {
 
 impl RuntimeStorageHost for RecordingStorageHost {
     /// Opens the transaction database through the real recording host's storage.
-    fn openTransactionDatabase(&self, path: &str) -> HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> {
+    fn openTransactionDatabase(&self, path: &str) -> HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> {
         self.inner.openTransactionDatabase(path)
     }
 
     /// Delegates durability to the real storage host without rewriting the file.
-    fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+    fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
         self.inner.flushFile(path)
     }
 
@@ -49,13 +49,13 @@ impl RuntimeStorageHost for RecordingStorageHost {
 
     /// Counts business commits; removing a completed file/SQL intent preserves the same business data.
     fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> HostResult<()> {
-        if path == OperitPaths::USER_PREFERENCES_PATH {
+        if path == AnimaBotPaths::USER_PREFERENCES_PATH {
             if self.failPreferenceWrite.load(Ordering::SeqCst) {
                 return Err(HostError::new("injected theme preference write failure"));
             }
             let business = |bytes: &[u8]| {
                 let mut value: Value = serde_json::from_slice(bytes).unwrap();
-                value.as_object_mut().unwrap().remove("__operit_transaction_commit");
+                value.as_object_mut().unwrap().remove("__animabot_transaction_commit");
                 value
             };
             let previous = self.inner.exists(path)?.then(|| self.inner.readBytes(path)).transpose()?;
@@ -105,7 +105,7 @@ struct StoreFixture {
 impl StoreFixture {
     /// Creates an isolated real host with unique runtime and workspace roots.
     fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("operit-theme-tests-{}", Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-theme-tests-{}", Uuid::new_v4()));
         Self {
             host: Arc::new(RecordingStorageHost {
                 inner: NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")),
@@ -128,7 +128,7 @@ impl StoreFixture {
     /// Reads the actual persisted ordinary preference bytes.
     fn bytes(&self) -> Vec<u8> {
         self.host
-            .readBytes(OperitPaths::USER_PREFERENCES_PATH)
+            .readBytes(AnimaBotPaths::USER_PREFERENCES_PATH)
             .unwrap()
     }
 
@@ -198,8 +198,8 @@ fn theme_assets_startup_reclaims_only_unreferenced_paths() {
     assert!(!fixture.host.exists(&abandoned).unwrap());
     assert!(fixture.host.exists(&font).unwrap());
     assert_eq!(files.liveFilePaths(dir).unwrap(), BTreeSet::from([font]));
-    let journal = operit_store::SyncOperationStore::SyncOperationStore::new(fixture.host.clone(), RUNTIME_SYNC_DIR_PATH);
-    let changes = journal.operationsSince(&operit_store::SyncOperationStore::SyncClock::empty(), &["runtime_file".into()], 32).unwrap();
+    let journal = animabot_store::SyncOperationStore::SyncOperationStore::new(fixture.host.clone(), RUNTIME_SYNC_DIR_PATH);
+    let changes = journal.operationsSince(&animabot_store::SyncOperationStore::SyncClock::empty(), &["runtime_file".into()], 32).unwrap();
     for path in [old, missing, abandoned] {
         assert!(changes.iter().any(|op| op.entityId == path && op.operation == "delete"));
     }
@@ -354,7 +354,7 @@ fn initial_catalog_initializes_only_schema_metadata() {
     assert_eq!(values.entries().len(), 1);
     assert_eq!(
         values.get(&stringPreferencesKey(
-            operit_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME
+            animabot_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME
         )),
         Some(&json!(5))
     );
@@ -695,7 +695,7 @@ fn actual_runtime_hosts_isolate_catalogs_and_selection() {
 /// Emits one coherent state per shared commit and no state for rejected mutations.
 #[test]
 fn watch_observes_cross_context_commits_once() {
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
         ThemeObserverScheduler,
     ));
     let fixture = StoreFixture::new();
@@ -902,17 +902,17 @@ fn partial_appearance_without_a_selected_configuration_keeps_an_empty_catalog() 
 /// Executes preference observer callbacks synchronously in this isolated theme-owner test.
 struct ThemeObserverScheduler;
 
-impl operit_host_api::HostRuntimeTaskSchedulerHost for ThemeObserverScheduler {
+impl animabot_host_api::HostRuntimeTaskSchedulerHost for ThemeObserverScheduler {
     /// Supplies the deterministic observer clock used by this test host.
-    fn monotonicTimeMillis(&self) -> operit_host_api::HostResult<u64> {
+    fn monotonicTimeMillis(&self) -> animabot_host_api::HostResult<u64> {
         Ok(0)
     }
     /// Publishes one committed preference callback before the writer acknowledges the change.
     fn scheduleHostRuntimeTask(
         &self,
         _: &str,
-        task: operit_host_api::HostRuntimeTask,
-    ) -> operit_host_api::HostResult<()> {
+        task: animabot_host_api::HostRuntimeTask,
+    ) -> animabot_host_api::HostResult<()> {
         task();
         Ok(())
     }
@@ -920,8 +920,8 @@ impl operit_host_api::HostRuntimeTaskSchedulerHost for ThemeObserverScheduler {
     fn scheduleHostRuntimeAsyncTask(
         &self,
         _: &str,
-        _: operit_host_api::HostRuntimeAsyncTask,
-    ) -> operit_host_api::HostResult<()> {
+        _: animabot_host_api::HostRuntimeAsyncTask,
+    ) -> animabot_host_api::HostResult<()> {
         Err(HostError::new(
             "Theme observer tests do not schedule async work",
         ))
@@ -930,8 +930,8 @@ impl operit_host_api::HostRuntimeTaskSchedulerHost for ThemeObserverScheduler {
     fn scheduleHostRuntimeCooperativeAsyncTask(
         &self,
         _: &str,
-        _: operit_host_api::HostRuntimeAsyncTask,
-    ) -> operit_host_api::HostResult<()> {
+        _: animabot_host_api::HostRuntimeAsyncTask,
+    ) -> animabot_host_api::HostResult<()> {
         Err(HostError::new(
             "Theme observer tests do not schedule cooperative async work",
         ))
@@ -941,14 +941,14 @@ impl operit_host_api::HostRuntimeTaskSchedulerHost for ThemeObserverScheduler {
         &self,
         _: &str,
         _: u64,
-        _: operit_host_api::HostRuntimeTask,
-    ) -> operit_host_api::HostResult<()> {
+        _: animabot_host_api::HostRuntimeTask,
+    ) -> animabot_host_api::HostResult<()> {
         Err(HostError::new(
             "Theme observer tests do not schedule delayed work",
         ))
     }
     /// Rejects delayed futures outside this observer test's synchronous boundary.
-    fn waitForHostRuntimeDelay(&self, _: u64) -> operit_host_api::HostRuntimeTurnFuture {
+    fn waitForHostRuntimeDelay(&self, _: u64) -> animabot_host_api::HostRuntimeTurnFuture {
         Box::pin(async {
             Err(HostError::new(
                 "Theme observer tests do not wait for delays",
@@ -961,8 +961,8 @@ impl operit_host_api::HostRuntimeTaskSchedulerHost for ThemeObserverScheduler {
 #[test]
 fn user_schema_one_migration_preserves_declared_native_types() {
     let fixture = StoreFixture::new();
-    fixture.host.writeBytes(OperitPaths::USER_PREFERENCES_PATH,&serde_json::to_vec(&json!({
-        "__operit_preferences_schema_version":"1", "font_scale":"1.25", "use_custom_colors":"true", "custom_primary_color":"4278190080",
+    fixture.host.writeBytes(AnimaBotPaths::USER_PREFERENCES_PATH,&serde_json::to_vec(&json!({
+        "__animabot_preferences_schema_version":"1", "font_scale":"1.25", "use_custom_colors":"true", "custom_primary_color":"4278190080",
         "long_pasted_text_input_enabled":"false", "long_pasted_text_input_threshold":"5000", "theme_configs":"[]", "active_theme_config_id":"null", "app_language":"true"
     })).unwrap()).unwrap();
     let preferences = fixture.preferences();
@@ -1006,8 +1006,8 @@ fn user_schema_one_migration_preserves_declared_native_types() {
 #[test]
 fn api_schema_one_migration_preserves_declared_native_types() {
     let fixture = StoreFixture::new();
-    fixture.host.writeBytes(OperitPaths::API_PREFERENCES_PATH,&serde_json::to_vec(&json!({
-        "__operit_preferences_schema_version":"1", "enable_tools":"false", "token_input_test":"23", "mcp_startup_timeout_seconds":"15",
+    fixture.host.writeBytes(AnimaBotPaths::API_PREFERENCES_PATH,&serde_json::to_vec(&json!({
+        "__animabot_preferences_schema_version":"1", "enable_tools":"false", "token_input_test":"23", "mcp_startup_timeout_seconds":"15",
         "feature_toggles_json":"{\"feature\":true}", "tool_prompt_visibility_json":"{\"tool\":false}", "api_key":"false"
     })).unwrap()).unwrap();
     let store = super::super::ApiPreferences::ApiPreferences::store(fixture.host.clone());
@@ -1074,7 +1074,7 @@ fn released_named_theme_clears_previous_template_input_preferences() {
     let mut released_snapshot = snapshot();
     released_snapshot.remove("chatContentHorizontalPadding");
     let released = manager.create("Released appearance".into(), released_snapshot).unwrap();
-    let visual: Value = serde_json::from_slice(&operit_plugin_theme::normalize_draft(b"{}").unwrap().canonical_bytes()).unwrap();
+    let visual: Value = serde_json::from_slice(&animabot_plugin_theme::normalize_draft(b"{}").unwrap().canonical_bytes()).unwrap();
     let mut extended_values = BTreeMap::new();
     for field in EXTENDED_SNAPSHOT_FIELDS {
         let value = match field.kind {
@@ -1106,7 +1106,7 @@ fn released_named_theme_clears_previous_template_input_preferences() {
 fn copied_template_palette_survives_configuration_inheritance() {
     let fixture = StoreFixture::new();
     let manager = fixture.manager();
-    let draft = operit_plugin_theme::normalize_draft(b"{}").unwrap();
+    let draft = animabot_plugin_theme::normalize_draft(b"{}").unwrap();
     let visual: Value = serde_json::from_slice(&draft.canonical_bytes()).unwrap();
     let palette = json!(serde_json::to_string(&visual["palette"]).unwrap());
     let mut template = snapshot();
@@ -1169,15 +1169,15 @@ fn user_schema_two_migration_preserves_records_and_active_appearance() {
         snapshot: changedSnapshot("fontScale", json!(1.2)), createdAt: 3, updatedAt: 4,
     };
     let mut saved = Preferences::default();
-    saved.set(&stringPreferencesKey("__operit_preferences_schema_version"), 2);
+    saved.set(&stringPreferencesKey("__animabot_preferences_schema_version"), 2);
     saved.set(&stringPreferencesKey("theme_configs"), json!([first, second]));
     saved.set(&stringPreferencesKey("active_theme_config_id"), json!(second.id));
     writeThemePreferenceSnapshot(&mut saved, &second.snapshot).unwrap();
-    fixture.host.writeBytes(OperitPaths::USER_PREFERENCES_PATH, &serde_json::to_vec(&saved).unwrap()).unwrap();
+    fixture.host.writeBytes(AnimaBotPaths::USER_PREFERENCES_PATH, &serde_json::to_vec(&saved).unwrap()).unwrap();
     let writes = fixture.writes();
     let entries = fixture.preferences().data().unwrap();
     assert_eq!(fixture.writes(), writes + 1);
-    assert_eq!(entries.get(&stringPreferencesKey("__operit_preferences_schema_version")), Some(&json!(5)));
+    assert_eq!(entries.get(&stringPreferencesKey("__animabot_preferences_schema_version")), Some(&json!(5)));
     let migratedBytes = fixture.bytes();
     let manager = fixture.manager();
     assert_eq!(manager.list().unwrap(), vec![first.clone(), second.clone()]);
@@ -1218,7 +1218,7 @@ fn user_schema_four_migration_preserves_chat_styles_and_saved_themes() {
             let mut saved = Preferences::default();
             writeThemePreferenceSnapshot(&mut saved, &expected.snapshot).unwrap();
             saved.set(
-                &stringPreferencesKey("__operit_preferences_schema_version"),
+                &stringPreferencesKey("__animabot_preferences_schema_version"),
                 4,
             );
             saved.set(&record_key, json!(expected));
@@ -1230,7 +1230,7 @@ fn user_schema_four_migration_preserves_chat_styles_and_saved_themes() {
             fixture
                 .host
                 .writeBytes(
-                    OperitPaths::USER_PREFERENCES_PATH,
+                    AnimaBotPaths::USER_PREFERENCES_PATH,
                     &serde_json::to_vec(&saved).unwrap(),
                 )
                 .unwrap();
@@ -1279,9 +1279,9 @@ fn user_schema_four_migration_does_not_invent_chat_style_preferences() {
     fixture
         .host
         .writeBytes(
-            OperitPaths::USER_PREFERENCES_PATH,
+            AnimaBotPaths::USER_PREFERENCES_PATH,
             &serde_json::to_vec(&json!({
-                "__operit_preferences_schema_version": 4,
+                "__animabot_preferences_schema_version": 4,
                 "user_chat_style": "bubble"
             }))
             .unwrap(),
@@ -1310,9 +1310,9 @@ fn user_schema_four_migration_is_atomic_when_saved_theme_is_invalid() {
     fixture
         .host
         .writeBytes(
-            OperitPaths::USER_PREFERENCES_PATH,
+            AnimaBotPaths::USER_PREFERENCES_PATH,
             &serde_json::to_vec(&json!({
-                "__operit_preferences_schema_version": 4,
+                "__animabot_preferences_schema_version": 4,
                 "chat_style": "bubble",
                 "theme_config_invalid-chat-style": invalid
             }))
@@ -1329,8 +1329,8 @@ fn user_schema_four_migration_is_atomic_when_saved_theme_is_invalid() {
 /// Migrates synchronized state without changing its business revision or coverage.
 #[test]
 fn user_schema_four_sync_snapshot_migrates_chat_styles_and_saved_themes() {
-    use operit_store::SyncOperationStore::{SyncClock, SyncOperationStore};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_store::SyncOperationStore::{SyncClock, SyncOperationStore};
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 
     let fixture = StoreFixture::new();
     let old = ThemeConfig {
@@ -1342,7 +1342,7 @@ fn user_schema_four_sync_snapshot_migrates_chat_styles_and_saved_themes() {
     };
     let legacy = PreferencesDataStore::newWithStorage(
         fixture.host.clone(),
-        OperitPaths::USER_PREFERENCES_PATH,
+        AnimaBotPaths::USER_PREFERENCES_PATH,
     )
     .withSchema(4, |_, _| Ok(()));
     legacy
@@ -1416,7 +1416,7 @@ fn user_schema_two_migration_rejects_invalid_catalogs_without_persisting_changes
     ] {
         let fixture = StoreFixture::new();
         let mut saved = Preferences::default();
-        saved.set(&stringPreferencesKey("__operit_preferences_schema_version"), 2);
+        saved.set(&stringPreferencesKey("__animabot_preferences_schema_version"), 2);
         saved.set(&stringPreferencesKey("theme_configs"), catalog);
         saved.set(&stringPreferencesKey("active_theme_config_id"), json!(first.id));
         if let Some(config) = destination {
@@ -1426,7 +1426,7 @@ fn user_schema_two_migration_rejects_invalid_catalogs_without_persisting_changes
             );
         }
         let original = serde_json::to_vec(&saved).unwrap();
-        fixture.host.writeBytes(OperitPaths::USER_PREFERENCES_PATH, &original).unwrap();
+        fixture.host.writeBytes(AnimaBotPaths::USER_PREFERENCES_PATH, &original).unwrap();
         let writes = fixture.writes();
         let store = fixture.preferences();
         assert!(store.data().is_err());
@@ -1440,8 +1440,8 @@ fn user_schema_two_migration_rejects_invalid_catalogs_without_persisting_changes
 /// Keeps two independently synchronized themes instead of replacing a shared catalog array.
 #[test]
 fn synchronized_themes_preserve_independent_identity_records() {
-    use operit_store::SyncOperationStore::{SyncClock, SyncOperationStore};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_store::SyncOperationStore::{SyncClock, SyncOperationStore};
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let source = StoreFixture::new();
     let target = StoreFixture::new();
     let first = source
@@ -1461,7 +1461,7 @@ fn synchronized_themes_preserve_independent_identity_records() {
         .operationsSince(&SyncClock::empty(), &["preferences".into()], 512)
         .unwrap();
     let history = targetJournal.preferenceHistory().unwrap();
-    operit_store::PreferenceMerge::applyOperations(
+    animabot_store::PreferenceMerge::applyOperations(
         target.host.clone(),
         &crate::data::preferences::PreferenceSpaceMerge::schema(),
         &history,
@@ -1515,7 +1515,7 @@ fn legacy_color_migration_covers_existing_user_schema_versions() {
             updatedAt: 20,
         };
         saved.set(
-            &stringPreferencesKey("__operit_preferences_schema_version"),
+            &stringPreferencesKey("__animabot_preferences_schema_version"),
             json!(version),
         );
         saved.set(
@@ -1542,7 +1542,7 @@ fn legacy_color_migration_covers_existing_user_schema_versions() {
         fixture
             .host
             .writeBytes(
-                OperitPaths::USER_PREFERENCES_PATH,
+                AnimaBotPaths::USER_PREFERENCES_PATH,
                 &serde_json::to_vec(&saved).unwrap(),
             )
             .unwrap();
@@ -1621,12 +1621,12 @@ fn october_eighth_preferences_migrate_all_released_field_types() {
         let fixture = StoreFixture::new();
         let mut saved = released["preferences"].clone();
         if version != 0 {
-            saved["__operit_preferences_schema_version"] = json!(version.to_string());
+            saved["__animabot_preferences_schema_version"] = json!(version.to_string());
         }
         fixture
             .host
             .writeBytes(
-                OperitPaths::USER_PREFERENCES_PATH,
+                AnimaBotPaths::USER_PREFERENCES_PATH,
                 &serde_json::to_vec(&saved).unwrap(),
             )
             .unwrap();
@@ -1850,8 +1850,8 @@ fn startup_appearance_migration_does_not_repair_after_its_version_is_committed()
 /// The version, new record, selected identity and effective preferences travel in the same sync transaction.
 #[test]
 fn startup_appearance_migration_synchronizes_without_rewriting_old_history() {
-    use operit_store::SyncOperationStore::{SyncClock, SyncOperationStore};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_store::SyncOperationStore::{SyncClock, SyncOperationStore};
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let source = StoreFixture::new();
     source
         .preferences()
@@ -1881,7 +1881,7 @@ fn startup_appearance_migration_synchronizes_without_rewriting_old_history() {
         let history = SyncOperationStore::new(target.host.clone(), RUNTIME_SYNC_DIR_PATH)
             .preferenceHistory()
             .unwrap();
-        operit_store::PreferenceMerge::applyOperations(
+        animabot_store::PreferenceMerge::applyOperations(
             target.host.clone(),
             &super::super::PreferenceSpaceMerge::schema(),
             &history,

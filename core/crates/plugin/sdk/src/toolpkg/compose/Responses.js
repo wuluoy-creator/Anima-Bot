@@ -6,7 +6,7 @@ function isPromise(value) {
 function profileComposeStage(bundle, sink, stage, started, revision) {
   if (!bundle.profileStages) return;
   var finished = Date.now();
-  var work = stage === 'js-render-sync' ? OperitComposeReactive.metrics(bundle.ctx) : null;
+  var work = stage === 'js-render-sync' ? AnimaBotComposeReactive.metrics(bundle.ctx) : null;
   console.log('event=compose_pipeline_stage stage=' + stage + ' durationMs=' + (finished - started) +
     ' wallMicros=' + (finished * 1000) + ' context=' + bundle.executionContextKey +
     ' call=' + sink.callId + ' revision=' + revision +
@@ -44,7 +44,7 @@ function buildComposeResponse(bundle, entry, actionResult, includeNavigation, re
   var renderStarted = bundle.profileStages ? Date.now() : 0;
   // State notifications drain only indexed changes; eager, final and host renders
   // must also observe ordinary JS closures and mutable refs.
-  var tree = OperitComposeReactive.render(bundle.ctx, entry, refreshOpaqueRoot);
+  var tree = AnimaBotComposeReactive.render(bundle.ctx, entry, refreshOpaqueRoot);
   profileComposeStage(bundle, responseSink, 'js-render-sync', renderStarted, 0);
   /// Uses the just-rendered closure so lifecycle reads observe the new host inputs.
   function complete(resolvedTree) {

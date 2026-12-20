@@ -9,9 +9,9 @@ use crate::dao::MessageDao::MessageDao;
 use crate::dao::MessagePartDao::MessagePartDao;
 use crate::dao::MessageVariantDao::MessageVariantDao;
 use crate::sqliteParams;
-use operit_model::MessagePart::MessagePart;
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::MessagePartEntity::MessagePartEntity;
+use animabot_model::MessagePart::MessagePart;
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::MessagePartEntity::MessagePartEntity;
 
 /// Current SQLite schema version expected by the runtime.
 pub const DATABASE_VERSION: i32 = 34;
@@ -36,7 +36,7 @@ pub struct AppDatabase {
 /// Identifies one shared database by its SQLite host and resolved database path, so
 /// runtimes over distinct hosts (per-identity cores) never share one handle.
 struct AppDatabaseRegistryKey {
-    sqliteHost: std::sync::Weak<dyn operit_host_api::RuntimeSqliteHost>,
+    sqliteHost: std::sync::Weak<dyn animabot_host_api::RuntimeSqliteHost>,
     databasePath: String,
 }
 
@@ -88,7 +88,7 @@ impl AppDatabase {
     /// Instances are keyed by host identity plus the resolved database path, so hosts
     /// bound to different identity roots each own a separate handle.
     pub fn getDatabaseWithStorage(
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
         paths: RuntimeStorePaths,
     ) -> Result<Arc<AppDatabase>, AppDatabaseError> {
         let databasePath = crate::RuntimeStorageHost::runtimeStoragePath(&paths.sqlite_database_path());
@@ -132,12 +132,12 @@ impl AppDatabase {
 
     /// Opens a private selection without registering it or initializing an empty database.
     pub fn openBackup(
-        host: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        host: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
         storagePath: &str,
     ) -> Result<Self, SqliteStoreError> {
         let store = SqliteStore::openWithHost(host, storagePath)?;
         if store.getUserVersion()? == 0 {
-            return Err(SqliteStoreError::Message("Select an Operit database backup (.sqlite)".into()));
+            return Err(SqliteStoreError::Message("Select an Anima-Bot database backup (.sqlite)".into()));
         }
         Ok(Self { store })
     }
@@ -995,7 +995,7 @@ fn parseLegacyMessageParts(
 /// Converts a legacy migration part row into its SQLite insertion values.
 fn legacyPartParams(
     part: &MessagePartEntity,
-) -> Result<Vec<operit_host_api::SqliteValue>, SqliteStoreError> {
+) -> Result<Vec<animabot_host_api::SqliteValue>, SqliteStoreError> {
     let attributesJson = serde_json::to_string(&part.attributes).map_err(|error| {
         SqliteStoreError::Message(format!("message-part attributes cannot serialize: {error}"))
     })?;
@@ -1016,7 +1016,7 @@ fn legacyPartParams(
 /// Converts a legacy sync part row into its SQLite insertion values.
 fn legacySyncPartParams(
     legacyPart: &LegacySyncPart,
-) -> Result<Vec<operit_host_api::SqliteValue>, SqliteStoreError> {
+) -> Result<Vec<animabot_host_api::SqliteValue>, SqliteStoreError> {
     let attributesJson = serde_json::to_string(&legacyPart.part.attributes).map_err(|error| {
         SqliteStoreError::Message(format!("message-part attributes cannot serialize: {error}"))
     })?;
@@ -1036,13 +1036,13 @@ fn legacySyncPartParams(
 }
 
 /// Converts a canonical message-part kind into its SQLite schema label.
-fn legacyPartKindLabel(kind: &operit_model::MessagePart::MessagePartKind) -> &'static str {
+fn legacyPartKindLabel(kind: &animabot_model::MessagePart::MessagePartKind) -> &'static str {
     match kind {
-        operit_model::MessagePart::MessagePartKind::Markdown => "markdown",
-        operit_model::MessagePart::MessagePartKind::Thinking => "thinking",
-        operit_model::MessagePart::MessagePartKind::ToolCall => "tool_call",
-        operit_model::MessagePart::MessagePartKind::ToolResult => "tool_result",
-        operit_model::MessagePart::MessagePartKind::Status => "status",
+        animabot_model::MessagePart::MessagePartKind::Markdown => "markdown",
+        animabot_model::MessagePart::MessagePartKind::Thinking => "thinking",
+        animabot_model::MessagePart::MessagePartKind::ToolCall => "tool_call",
+        animabot_model::MessagePart::MessagePartKind::ToolResult => "tool_result",
+        animabot_model::MessagePart::MessagePartKind::Status => "status",
     }
 }
 
@@ -1273,7 +1273,7 @@ fn MIGRATION_26_27(database: &AppDatabase) -> Result<(), SqliteStoreError> {
             uncachedInputTokens, cachedInputTokens, totalInputTokens, outputTokens
         )
         SELECT
-            'op2-request:' || id, createdAtMs, '', provider, modelName, 1,
+            'chat-request:' || id, createdAtMs, '', provider, modelName, 1,
             MAX(inputTokens - cachedInputTokens, 0), cachedInputTokens,
             inputTokens, outputTokens
         FROM usage_request_records
@@ -1427,8 +1427,8 @@ fn migration27To28Statements() -> &'static [&'static str] {
     &[
         "ALTER TABLE chats ADD COLUMN pluginExtensions TEXT NOT NULL DEFAULT '{}'",
         "ALTER TABLE sync_sql_chat_rows ADD COLUMN pluginExtensions TEXT NOT NULL DEFAULT '{}'",
-        "UPDATE chats SET pluginExtensions=json_object('com.operit.character_cards.migration',json_object('characterCardName',characterCardName,'characterGroupId',characterGroupId))",
-        "UPDATE sync_sql_chat_rows SET pluginExtensions=json_object('com.operit.character_cards.migration',json_object('characterCardName',characterCardName,'characterGroupId',characterGroupId))",
+        "UPDATE chats SET pluginExtensions=json_object('com.animabot.character_cards.migration',json_object('characterCardName',characterCardName,'characterGroupId',characterGroupId))",
+        "UPDATE sync_sql_chat_rows SET pluginExtensions=json_object('com.animabot.character_cards.migration',json_object('characterCardName',characterCardName,'characterGroupId',characterGroupId))",
         "ALTER TABLE chats DROP COLUMN characterCardName",
         "ALTER TABLE chats DROP COLUMN characterGroupId",
         "ALTER TABLE sync_sql_chat_rows DROP COLUMN characterCardName",
@@ -1553,7 +1553,7 @@ fn MIGRATION_33_34(database: &AppDatabase) -> Result<(), SqliteStoreError> {
 
 /// Applies the same semantic conversion to stored rows and validated historical SQL initializers.
 pub(crate) fn migrateMessagePartTables(transaction: &mut crate::SqliteStore::SqliteTransaction<'_>, tables: &[(&str, &str)]) -> Result<(), SqliteStoreError> {
-    use operit_model::MessagePartData::{MessageProviderData, ToolArgumentValue, ToolCallArguments};
+    use animabot_model::MessagePartData::{MessageProviderData, ToolArgumentValue, ToolCallArguments};
     use serde_json::Value;
     use std::collections::{BTreeMap, HashMap, VecDeque};
 

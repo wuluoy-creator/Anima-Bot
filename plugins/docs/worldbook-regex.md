@@ -74,7 +74,7 @@ Compatibility follows [SillyTavern's regex engine](https://github.com/SillyTaver
 and [rule editor](https://github.com/SillyTavern/SillyTavern/blob/release/public/scripts/extensions/regex/index.js)
 for the supported fields. SillyTavern slash-command placement (3) is rejected.
 Deprecated placement (0), arbitrary SillyTavern macros, embedded scripts, and
-browser HTML rendering are outside this feature. Regex output uses Operit's
+browser HTML rendering are outside this feature. Regex output uses Anima-Bot's
 existing Markdown renderer.
 
 ## Plugin API

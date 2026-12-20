@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
@@ -7,9 +7,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:operit2/core/device/DeviceSurfaceController.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/ui/window/OperitWindowPlatform.dart';
+import 'package:animabot/core/device/DeviceSurfaceController.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/ui/window/AnimaBotWindowPlatform.dart';
 import '../WorkspaceArtifactOwner.dart';
 import 'DeviceSurfaceGeometry.dart';
 import 'DeviceSurfaceKeyboard.dart';
@@ -63,7 +63,7 @@ class _WorkspaceDeviceSurfaceContentState
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _title = ValueNotifier(widget.title);
-    _fixed = ValueNotifier(!operitUsesDesktopLayout);
+    _fixed = ValueNotifier(!animabotUsesDesktopLayout);
     _controller = widget.createController(
       widget.owner?.nodeId,
       widget.windowId,

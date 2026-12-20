@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_util::FileUtils::FileUtils;
-use operit_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::FileUtils::FileUtils;
+use animabot_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -24,10 +24,10 @@ struct CapturedFiles {
 
 impl CapturedFiles {
     /// Retains typed scan isolation and records the scope that must not publish deletions.
-    fn read<T>(&mut self, path: &str, result: operit_host_api::HostResult<T>) -> Result<Option<T>, String> {
-        operit_host_api::FileScan::read(result, |error| {
+    fn read<T>(&mut self, path: &str, result: animabot_host_api::HostResult<T>) -> Result<Option<T>, String> {
+        animabot_host_api::FileScan::read(result, |error| {
             self.skipped.insert(path.to_string());
-            operit_util::AppLogger::AppLogger::w("RuntimeFileSyncStore", &format!("Skipping inaccessible path {path}: {error}"));
+            animabot_util::AppLogger::AppLogger::w("RuntimeFileSyncStore", &format!("Skipping inaccessible path {path}: {error}"));
         }).map_err(|error| error.to_string())
     }
 
@@ -301,7 +301,7 @@ impl RuntimeFileSyncStore {
     }
 
     /// Visits each listed entry once, excluding registered databases and device-local files.
-    fn captureEntry(&self, entry: operit_host_api::RuntimeStorageEntry, files: &mut CapturedFiles) -> Result<(), String> {
+    fn captureEntry(&self, entry: animabot_host_api::RuntimeStorageEntry, files: &mut CapturedFiles) -> Result<(), String> {
         let path = &entry.path;
         if !FileUtils::isPortableFilePath(path) { return Ok(()); }
         if crate::WorkspaceFileSyncStore::WorkspaceFileSyncStore::manages(path) { return Ok(()); }
@@ -621,13 +621,13 @@ pub(crate) fn requireSpaceFile(storagePath: &str) -> Result<(), String> {
 mod tests {
     #[test]
     fn local_model_files_cannot_enter_space_file_sync() {
-        for path in ["runtime/models/local/chat/llama_cpp/qwen/model.gguf", "runtime/models/local/chat/mnn/qwen/llm.mnn.weight", operit_util::RuntimeStorageLayout::RUNTIME_LOCAL_MODEL_REGISTRY_PATH] {
+        for path in ["runtime/models/local/chat/llama_cpp/qwen/model.gguf", "runtime/models/local/chat/mnn/qwen/llm.mnn.weight", animabot_util::RuntimeStorageLayout::RUNTIME_LOCAL_MODEL_REGISTRY_PATH] {
             assert!(super::requireSpaceFile(path).is_err(), "{path}");
         }
     }
 
     use std::sync::Arc;
-    use operit_util::RuntimeStorageLayout::{
+    use animabot_util::RuntimeStorageLayout::{
         RUNTIME_CLIENT_LOG_PATH, RUNTIME_SYNC_DIR_PATH, RUNTIME_WEBSESSION_BROWSER_HISTORY_PATH,
     };
     use super::*;
@@ -638,9 +638,9 @@ mod tests {
     impl Drop for TestDirectory {
         fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
     }
-    fn storage() -> (TestDirectory, Arc<operit_host_native_storage::NativeRuntimeStorageHost>) {
-        let root = std::env::temp_dir().join(format!("operit-file-sync-{}", uuid::Uuid::new_v4()));
-        let host = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
+    fn storage() -> (TestDirectory, Arc<animabot_host_native_storage::NativeRuntimeStorageHost>) {
+        let root = std::env::temp_dir().join(format!("animabot-file-sync-{}", uuid::Uuid::new_v4()));
+        let host = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         (TestDirectory(root), host)
     }
 
@@ -651,7 +651,7 @@ mod tests {
         let (_target_directory, target) = storage();
         let files = RuntimeFileSyncStore::new(source.clone(), RUNTIME_SYNC_DIR_PATH);
         let first = RUNTIME_WEBSESSION_BROWSER_HISTORY_PATH;
-        let second = operit_util::RuntimeStorageLayout::RUNTIME_WEBSESSION_BROWSER_BOOKMARKS_PATH;
+        let second = animabot_util::RuntimeStorageLayout::RUNTIME_WEBSESSION_BROWSER_BOOKMARKS_PATH;
         files.writeBytes(first, b"first").unwrap();
         files.writeBytes(second, b"second").unwrap();
         let source_journal = SyncOperationStore::new(source, RUNTIME_SYNC_DIR_PATH);
@@ -686,7 +686,7 @@ mod tests {
     fn reset_file_transactions_recaptures_current_bytes_and_deletions() {
         let (_directory, host) = storage();
         let files = RuntimeFileSyncStore::new(host.clone(), RUNTIME_SYNC_DIR_PATH);
-        let deleted = operit_util::RuntimeStorageLayout::RUNTIME_WEBSESSION_BROWSER_BOOKMARKS_PATH;
+        let deleted = animabot_util::RuntimeStorageLayout::RUNTIME_WEBSESSION_BROWSER_BOOKMARKS_PATH;
         files.writeBytes(RUNTIME_WEBSESSION_BROWSER_HISTORY_PATH,b"old").unwrap();
         files.writeBytes(deleted,b"deleted").unwrap();
         files.delete(deleted).unwrap();
@@ -713,7 +713,7 @@ mod tests {
         let path = RUNTIME_WEBSESSION_BROWSER_HISTORY_PATH;
         let sourceStore = RuntimeFileSyncStore::new(source.clone(), RUNTIME_SYNC_DIR_PATH);
         sourceStore
-            .writeBytes(path, b"[{\"url\":\"https://operit.app\"}]")
+            .writeBytes(path, b"[{\"url\":\"https://github.com/wuluoy-creator/Anima-Bot\"}]")
             .unwrap();
 
         let operationStore = SyncOperationStore::new(source, RUNTIME_SYNC_DIR_PATH);
@@ -742,7 +742,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             target.readBytes(path).unwrap(),
-            b"[{\"url\":\"https://operit.app\"}]"
+            b"[{\"url\":\"https://github.com/wuluoy-creator/Anima-Bot\"}]"
         );
 
         sourceStore.delete(path).unwrap();

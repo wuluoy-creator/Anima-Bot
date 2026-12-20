@@ -4,14 +4,14 @@ use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 
 use crate::core_proxy::{CliCoreBackend, SharedLocalCore};
-use operit_host_api::HostManager::HostManager;
-use operit_link::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_link::{
     CoreEvent, CoreEventKind, CoreLinkClient, CoreLinkError, CoreRequestId, CoreStreamDescriptor,
     CoreValue, CoreWatchRequest,
 };
-use operit_model::ChatMessage::ChatMessage;
-use operit_proxy_local::{GeneratedCoreProxy, LocalCoreProxy};
-use operit_util::AppLogger::AppLogger;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_proxy_local::{GeneratedCoreProxy, LocalCoreProxy};
+use animabot_util::AppLogger::AppLogger;
 use serde::de::DeserializeOwned;
 
 pub(super) struct TuiCore {
@@ -143,7 +143,7 @@ impl TuiCore {
         let mut args = std::collections::BTreeMap::new();
         args.insert(
             "chatId".to_string(),
-            operit_link::toCoreValue(Some(chatId.clone()))
+            animabot_link::toCoreValue(Some(chatId.clone()))
                 .map_err(|error| CoreLinkError::internal(error.to_string()))?,
         );
         let mut stream = chatProxy
@@ -168,7 +168,7 @@ impl TuiCore {
             let mut eventCount = 0_u64;
             while let Some(mut event) = stream.recv().await {
                 eventCount += 1;
-                if eventCount <= 3 || event.kind == operit_link::CoreEventKind::Completed {
+                if eventCount <= 3 || event.kind == animabot_link::CoreEventKind::Completed {
                     AppLogger::trace(
                         "TuiStreamTrace",
                         &format!(
@@ -294,7 +294,7 @@ impl TuiCore {
             let mut eventCount = 0_u64;
             while let Some(mut event) = stream.recv().await {
                 eventCount += 1;
-                if eventCount <= 3 || event.kind == operit_link::CoreEventKind::Completed {
+                if eventCount <= 3 || event.kind == animabot_link::CoreEventKind::Completed {
                     AppLogger::trace(
                         "TuiStreamTrace",
                         &format!(
@@ -368,7 +368,7 @@ impl TuiCore {
         let mut args = std::collections::BTreeMap::new();
         args.insert(
             "chatId".to_string(),
-            operit_link::toCoreValue(Some(chatId.clone()))
+            animabot_link::toCoreValue(Some(chatId.clone()))
                 .map_err(|error| CoreLinkError::internal(error.to_string()))?,
         );
         let mut stream = chatProxy
@@ -393,7 +393,7 @@ impl TuiCore {
             let mut eventCount = 0_u64;
             while let Some(mut event) = stream.recv().await {
                 eventCount += 1;
-                if eventCount <= 3 || event.kind == operit_link::CoreEventKind::Completed {
+                if eventCount <= 3 || event.kind == animabot_link::CoreEventKind::Completed {
                     AppLogger::trace(
                         "TuiStreamTrace",
                         &format!(
@@ -598,19 +598,19 @@ impl DerefMut for TuiCore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_api::{
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_api::{
         FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
         GrepCodeResult, HostEnvironmentDescriptor, HostError, HostResult,
     };
-    use operit_host_native_common::{
+    use animabot_host_native_common::{
         NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
         NativeRuntimeStorageHost,
     };
-    use operit_link::{CoreEventKind, CORE_STREAM_TARGET};
-    use operit_runtime::core::application::OperitApplication::OperitApplication;
-    use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
-    use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
+    use animabot_link::{CoreEventKind, CORE_STREAM_TARGET};
+    use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+    use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
+    use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
 
     use std::io::Write;
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -670,7 +670,7 @@ mod tests {
         {
             let (kind, value) = CoreValue::incrementalEvent(
                 &mut previous,
-                operit_link::toCoreValue(expected.clone()).unwrap(),
+                animabot_link::toCoreValue(expected.clone()).unwrap(),
             );
             assert_eq!(
                 kind,
@@ -693,8 +693,8 @@ mod tests {
     /// Verifies a routed completion delta clears loading and replaces the connecting state.
     #[test]
     fn tui_state_flow_completion_delta_clears_loading() {
-        use operit_model::InputProcessingState::InputProcessingState;
-        use operit_runtime::services::ChatServiceCore::ChatState;
+        use animabot_model::InputProcessingState::InputProcessingState;
+        use animabot_runtime::services::ChatServiceCore::ChatState;
 
         let initial = ChatState {
             currentChatId: "handoff-chat".to_string(),
@@ -720,7 +720,7 @@ mod tests {
         for (index, expected) in [initial, completed].into_iter().enumerate() {
             let (kind, value) = CoreValue::incrementalEvent(
                 &mut previous,
-                operit_link::toCoreValue(expected.clone()).unwrap(),
+                animabot_link::toCoreValue(expected.clone()).unwrap(),
             );
             assert_eq!(
                 kind,
@@ -740,9 +740,9 @@ mod tests {
     /// round-trip, so the approval modal can be driven from chat state.
     #[test]
     fn tui_state_flow_decodes_tool_permission_requests() {
-        use operit_model::InputProcessingState::InputProcessingState;
-        use operit_runtime::services::ChatServiceCore::ChatState;
-        use operit_runtime::services::RuntimeHostInteractionService::{
+        use animabot_model::InputProcessingState::InputProcessingState;
+        use animabot_runtime::services::ChatServiceCore::ChatState;
+        use animabot_runtime::services::RuntimeHostInteractionService::{
             RuntimeHostInteractionToolPermissionRequest,
             RuntimeHostInteractionToolPermissionTool,
             RuntimeHostInteractionToolPermissionToolParameter,
@@ -779,7 +779,7 @@ mod tests {
         let mut previous = None;
         let (kind, value) = CoreValue::incrementalEvent(
             &mut previous,
-            operit_link::toCoreValue(state.clone()).unwrap(),
+            animabot_link::toCoreValue(state.clone()).unwrap(),
         );
         assert_eq!(kind, CoreEventKind::Snapshot);
         let event = state_flow_event("state-1", "chatStateFlow", kind, value);
@@ -787,10 +787,10 @@ mod tests {
         assert!(decoded.toolPermissionRequests.is_empty());
         state.toolPermissionRequests.push(request);
         let (kind, value) = CoreValue::incrementalEvent(
-            &mut previous, operit_link::toCoreValue(state.clone()).unwrap(),
+            &mut previous, animabot_link::toCoreValue(state.clone()).unwrap(),
         );
         assert_eq!(kind, CoreEventKind::Delta);
-        assert!(operit_link::fromCoreValue::<ChatState>(value.clone()).is_err());
+        assert!(animabot_link::fromCoreValue::<ChatState>(value.clone()).is_err());
         let event = state_flow_event("state-1", "chatStateFlow", kind, value);
         let decoded = values.decode::<ChatState>(&event).unwrap().unwrap();
         assert_eq!(decoded.toolPermissionRequests.len(), 1);
@@ -801,7 +801,7 @@ mod tests {
         );
 
         state.toolPermissionRequests.clear();
-        let (kind, value) = CoreValue::incrementalEvent(&mut previous, operit_link::toCoreValue(state).unwrap());
+        let (kind, value) = CoreValue::incrementalEvent(&mut previous, animabot_link::toCoreValue(state).unwrap());
         assert_eq!(kind, CoreEventKind::Delta);
         let event = state_flow_event("state-1", "chatStateFlow", kind, value);
         let decoded = values.decode::<ChatState>(&event).unwrap().unwrap();
@@ -958,7 +958,7 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl FileSystemHost for TestFileSystemHost {
         /// Returns the test environment label.
         #[allow(non_snake_case)]
@@ -1189,7 +1189,7 @@ mod tests {
         let mut hostManager = HostManager::withFileSystemHost(Arc::new(TestFileSystemHost));
         let sequence = TEST_RUNTIME_ROOT_SEQUENCE.fetch_add(1, Ordering::Relaxed);
         let root = std::env::temp_dir().join(format!(
-            "operit-tui-embedded-stream-{}-{}",
+            "animabot-tui-embedded-stream-{}-{}",
             std::process::id(),
             sequence
         ));
@@ -1205,7 +1205,7 @@ mod tests {
             Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
         hostManager.hostRuntimeTaskSchedulerHost =
             Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-        Arc::new(LocalCoreProxy::new(OperitApplication::newWithContext(
+        Arc::new(LocalCoreProxy::new(AnimaBotApplication::newWithContext(
             hostManager,
         )))
     }
@@ -1224,7 +1224,7 @@ mod tests {
                     continue;
                 }
                 let event_kind = event.kind.clone();
-                let markdown: MarkdownStreamEvent = operit_link::fromCoreValue(event.value)
+                let markdown: MarkdownStreamEvent = animabot_link::fromCoreValue(event.value)
                     .expect("content stream event must decode");
                 if event_kind == CoreEventKind::Changed && markdown.eventType == "chunk" {
                     chunk_text.push_str(
@@ -1305,7 +1305,7 @@ mod tests {
             .await
             .expect("TUI route probe message Flow must emit");
         let messages: Vec<ChatMessage> =
-            operit_link::fromCoreValue(flow_event.value).expect("message Flow must decode");
+            animabot_link::fromCoreValue(flow_event.value).expect("message Flow must decode");
 
         assert_eq!(messages.len(), 1);
         let descriptor = messages[0]

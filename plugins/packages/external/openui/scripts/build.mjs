@@ -21,7 +21,7 @@ export async function buildUpstreamReference() {
   });
   if (result.outputFiles.length !== 1) throw new Error("OpenUI reference must produce one script");
   const script = result.outputFiles[0].text;
-  const dom = new JSDOM("<!doctype html>", { url: "https://openui.operit.local/", runScripts: "outside-only", pretendToBeVisual: true });
+  const dom = new JSDOM("<!doctype html>", { url: "https://openui.animabot.local/", runScripts: "outside-only", pretendToBeVisual: true });
   try {
     dom.window.eval(script);
     const { prompt, components } = dom.window.OpenUiReference;

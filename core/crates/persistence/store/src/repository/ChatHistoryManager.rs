@@ -6,7 +6,7 @@ use crate::PreferencesDataStore::{
     combine3, stringPreferencesKey, CoroutineScope, CoreNodeStateStore, PreferencesDataStoreError,
     PreferencesKey, SharingStarted, StateFlow,
 };
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 use crate::RuntimeStorePaths::RuntimeStorePaths;
 use thiserror::Error;
 use uuid::Uuid;
@@ -20,19 +20,19 @@ use crate::repository::WorkspacePreferenceStore::WorkspacePreferenceStore;
 use crate::sqliteParams;
 use crate::sync::SqlChatSyncStore::{SqlChatSyncStore, SqlChatSyncStoreError};
 use crate::SqliteStore::{SqliteRowGet, SqliteStore, SqliteStoreError, SqliteValue};
-use operit_model::ChatEntity::ChatEntity;
-use operit_model::ChatHistory::ChatHistory;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatMessageLocatorPreview::ChatMessageLocatorPreview;
-use operit_model::MessageEntity::MessageEntity;
-use operit_model::MessagePart::MessagePart;
-use operit_model::MessagePartEntity::MessagePartEntity;
-use operit_model::MessageVariantEntity::MessageVariantEntity;
-use operit_model::OperitChatArchive::{
-    OperitArchivedChat, OperitArchivedMessage, OperitArchivedMessageVariant, OperitChatArchive,
+use animabot_model::ChatEntity::ChatEntity;
+use animabot_model::ChatHistory::ChatHistory;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatMessageLocatorPreview::ChatMessageLocatorPreview;
+use animabot_model::MessageEntity::MessageEntity;
+use animabot_model::MessagePart::MessagePart;
+use animabot_model::MessagePartEntity::MessagePartEntity;
+use animabot_model::MessageVariantEntity::MessageVariantEntity;
+use animabot_model::AnimaBotChatArchive::{
+    AnimaBotArchivedChat, AnimaBotArchivedMessage, AnimaBotArchivedMessageVariant, AnimaBotChatArchive,
     ARCHIVE_TYPE, CURRENT_FORMAT_VERSION,
 };
-use operit_model::Workspace::{Workspace, WorkspaceFolder};
+use animabot_model::Workspace::{Workspace, WorkspaceFolder};
 use serde::{Deserialize, Serialize};
 
 const LOCATOR_PREVIEW_CHAR_COUNT: i32 = 48;
@@ -323,7 +323,7 @@ impl ChatHistoryManager {
     /// roots each own a separate manager.
     pub fn getInstanceWithStorage(
         storageHost: Arc<dyn RuntimeStorageHost>,
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
         paths: RuntimeStorePaths,
     ) -> ChatHistoryManagerResult<Self> {
         let key = ChatHistoryManagerRegistryKey {
@@ -356,7 +356,7 @@ impl ChatHistoryManager {
     /// Opens database handles and the persisted current-chat selection flow.
     fn createWithStorage(
         storageHost: Arc<dyn RuntimeStorageHost>,
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
         paths: RuntimeStorePaths,
     ) -> ChatHistoryManagerResult<Self> {
         let currentChatIdDataStore = CoreNodeStateStore::newWithStorage(
@@ -492,10 +492,10 @@ impl ChatHistoryManager {
     }
 
     /// Converts one chat and its messages into an archive entry.
-    fn buildOperitArchivedChat(
+    fn buildAnimaBotArchivedChat(
         &self,
         chatHistory: ChatHistory,
-    ) -> ChatHistoryManagerResult<OperitArchivedChat> {
+    ) -> ChatHistoryManagerResult<AnimaBotArchivedChat> {
         let snapshot = self.messageDao.getSnapshot(&chatHistory.id,
             "SELECT * FROM messages WHERE chatId = ?1 ORDER BY timestamp ASC",
             sqliteParams![chatHistory.id])?;
@@ -537,7 +537,7 @@ impl ChatHistoryManager {
                 let baseParts = partsByRevision
                     .remove(&(messageEntity.timestamp, 0))
                     .unwrap_or_default();
-                OperitArchivedMessage {
+                AnimaBotArchivedMessage {
                     baseMessage: ChatMessage {
                         variantCount: messageVariants.len() as i32 + 1,
                         ..messageEntity.toChatMessage(baseParts)
@@ -548,13 +548,13 @@ impl ChatHistoryManager {
                             let parts = partsByRevision
                                 .remove(&(messageEntity.timestamp, variant.variantIndex))
                                 .unwrap_or_default();
-                            OperitArchivedMessageVariant::fromEntity(variant, parts)
+                            AnimaBotArchivedMessageVariant::fromEntity(variant, parts)
                         })
                         .collect(),
                 }
             })
             .collect();
-        OperitArchivedChat::fromChatHistory(chatHistory, archivedMessages)
+        AnimaBotArchivedChat::fromChatHistory(chatHistory, archivedMessages)
             .map_err(ChatHistoryManagerError::IllegalState)
     }
 
@@ -618,7 +618,7 @@ impl ChatHistoryManager {
         if let Some(id) = chat.workspaceId.as_deref() {
             if let Some(workspace) = self.getWorkspace(id)? {
                 let path = workspace.primaryFolder().path.clone();
-                if let Some(storage) = operit_vfs::VfsPath::managedStoragePath(&path) {
+                if let Some(storage) = animabot_vfs::VfsPath::managedStoragePath(&path) {
                     crate::FileSyncPolicy::FileSyncPolicy::ensure(self.storageHost.as_ref(), &storage)
                         .map_err(ChatHistoryManagerError::IllegalState)?;
                 }
@@ -715,12 +715,12 @@ impl ChatHistoryManager {
     }
 
     #[allow(non_snake_case)]
-    /// Exports all chats and messages as an Operit chat archive.
+    /// Exports all chats and messages as an Anima-Bot chat archive.
     pub fn exportChatHistoriesToJson(&self) -> ChatHistoryManagerResult<String> {
         let chats = self
             .loadChatHistories()?
             .into_iter()
-            .map(|chatHistory| self.buildOperitArchivedChat(chatHistory))
+            .map(|chatHistory| self.buildAnimaBotArchivedChat(chatHistory))
             .collect::<ChatHistoryManagerResult<Vec<_>>>()?;
         let workspaceIds = chats
             .iter()
@@ -732,7 +732,7 @@ impl ChatHistoryManager {
             .into_iter()
             .filter(|workspace| workspaceIds.contains(&workspace.id))
             .collect::<Vec<_>>();
-        let archive = OperitChatArchive {
+        let archive = AnimaBotChatArchive {
             archiveType: ARCHIVE_TYPE.to_string(),
             formatVersion: CURRENT_FORMAT_VERSION,
             exportedAt: currentTimeMillis(),
@@ -744,12 +744,12 @@ impl ChatHistoryManager {
     }
 
     #[allow(non_snake_case)]
-    /// Imports chats and messages from an Operit chat archive.
+    /// Imports chats and messages from an Anima-Bot chat archive.
     pub fn importChatHistoriesFromJson(
         &self,
         jsonString: String,
     ) -> ChatHistoryManagerResult<ChatImportResult> {
-        let archive: OperitChatArchive = serde_json::from_str(&jsonString)
+        let archive: AnimaBotChatArchive = serde_json::from_str(&jsonString)
             .map_err(|error| ChatHistoryManagerError::IllegalArgument(error.to_string()))?;
         self.importChatArchive(archive, |_, _, _| {}, |_, error| Err(error))
     }
@@ -757,7 +757,7 @@ impl ChatHistoryManager {
     /// Imports one validated chat archive and reports each persisted chat.
     pub fn importChatArchiveWithProgress<F>(
         &self,
-        archive: OperitChatArchive,
+        archive: AnimaBotChatArchive,
         onChatPersisted: F,
     ) -> ChatHistoryManagerResult<ChatImportResult>
     where
@@ -769,7 +769,7 @@ impl ChatHistoryManager {
     /// Imports independent chats in one pass and reports failed chats without interrupting later records.
     pub fn importChatArchiveWithSkipped<F, S>(
         &self,
-        archive: OperitChatArchive,
+        archive: AnimaBotChatArchive,
         onChatPersisted: F,
         mut onChatSkipped: S,
     ) -> ChatHistoryManagerResult<ChatImportResult>
@@ -786,7 +786,7 @@ impl ChatHistoryManager {
     /// Validates and imports a chat archive while invoking its persistence callback.
     fn importChatArchive<F, S>(
         &self,
-        archive: OperitChatArchive,
+        archive: AnimaBotChatArchive,
         mut onChatPersisted: F,
         mut onChatError: S,
     ) -> ChatHistoryManagerResult<ChatImportResult>
@@ -851,7 +851,7 @@ impl ChatHistoryManager {
     #[allow(non_snake_case)]
     fn saveArchivedChat(
         &self,
-        archivedChat: OperitArchivedChat,
+        archivedChat: AnimaBotArchivedChat,
         createBinding: bool,
     ) -> ChatHistoryManagerResult<()> {
         let chatId = archivedChat.id.clone();
@@ -934,7 +934,7 @@ impl ChatHistoryManager {
         let node = oldContext.and_then(|p| p.attributes.get("file_node_id")).cloned()
             .or_else(|| crate::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.storageHost.clone()).identity().ok().map(|identity| identity.nodeId));
         for part in &mut messageToPersist.parts {
-            if matches!(part.kind, operit_model::MessagePart::MessagePartKind::Markdown | operit_model::MessagePart::MessagePartKind::Thinking) {
+            if matches!(part.kind, animabot_model::MessagePart::MessagePartKind::Markdown | animabot_model::MessagePart::MessagePartKind::Thinking) {
                 part.attributes.entry("file_base_path".into()).or_insert_with(|| base.clone());
                 if let Some(node) = &node { part.attributes.entry("file_node_id".into()).or_insert_with(|| node.clone()); }
             }
@@ -976,7 +976,7 @@ impl ChatHistoryManager {
                 let current = self.hydrateMessages(snapshot.messages, snapshot.variants, snapshot.parts)
                     .map_err(|error| SqliteStoreError::Message(error.to_string()))?
                     .into_iter()
-                    .filter(|message| message.displayMode != operit_model::ChatMessageDisplayMode::ChatMessageDisplayMode::HIDDEN_PLACEHOLDER)
+                    .filter(|message| message.displayMode != animabot_model::ChatMessageDisplayMode::ChatMessageDisplayMode::HIDDEN_PLACEHOLDER)
                     .collect::<Vec<_>>();
                 if !summarySnapshotStillCurrent(expected, &current) || existing.is_some() {
                     return Ok(None);
@@ -2069,7 +2069,7 @@ impl ChatImportResult {
 }
 
 fn currentTimeMillis() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }
 
 /// Projects workspace names and primary paths from the current workspace records.

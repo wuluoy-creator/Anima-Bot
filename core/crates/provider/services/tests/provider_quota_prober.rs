@@ -2,11 +2,11 @@
 
 #![allow(non_snake_case)]
 
-use operit_model::ModelConfigData::{ApiProviderType, ProviderProfile};
-use operit_model::ProviderQuota::{
+use animabot_model::ModelConfigData::{ApiProviderType, ProviderProfile};
+use animabot_model::ProviderQuota::{
     ProviderBalanceProtocol, QuotaAccountKind, QuotaProbeStatus, QuotaWindowKind,
 };
-use operit_providers::chat::llmprovider::ProviderQuotaProber::{
+use animabot_providers::chat::llmprovider::ProviderQuotaProber::{
     parse_custom_http_json, parse_deepseek_balance, parse_new_api_token, parse_sub2api_usage,
     resolve_effective_protocol,
 };

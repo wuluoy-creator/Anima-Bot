@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use operit_host_api::HostEnvironmentDescriptor;
-use operit_tools::tools::ToolPermissionSystem::AiPermissionMode;
+use animabot_host_api::HostEnvironmentDescriptor;
+use animabot_tools::tools::ToolPermissionSystem::AiPermissionMode;
 /// Describes a workspace by its portable public identity only.
 #[derive(Clone, Debug)]
 pub struct WorkspacePathMapping {
@@ -495,9 +495,9 @@ fn buildWorkspaceRuleFileSection(
 #[allow(non_snake_case)]
 fn getAttachmentGuidelines(use_english: bool) -> &'static str {
     if use_english {
-        "Read supplied relative attachment paths directly (including `..`). Check the current node first. For `.operit-ref.json`, pass `source_path` unchanged to `read_file` without `switch_core`. Only request re-upload after a failed read and `list_core_nodes` confirms the source `node_id` is unreachable."
+        "Read supplied relative attachment paths directly (including `..`). Check the current node first. For `.animabot-ref.json`, pass `source_path` unchanged to `read_file` without `switch_core`. Only request re-upload after a failed read and `list_core_nodes` confirms the source `node_id` is unreachable."
     } else {
-        "直接读取附件提供的相对路径（支持 `..`）。先读取当前节点，遇到 `.operit-ref.json` 将 `source_path` 原样传给 `read_file`，无需 `switch_core`。读取失败且 `list_core_nodes` 确认来源 `node_id` 不可达后才请求重传。"
+        "直接读取附件提供的相对路径（支持 `..`）。先读取当前节点，遇到 `.animabot-ref.json` 将 `source_path` 原样传给 `read_file`，无需 `switch_core`。读取失败且 `list_core_nodes` 确认来源 `node_id` 不可达后才请求重传。"
     }
 }
 
@@ -512,9 +512,9 @@ fn getWorkspaceGuidelines(
 ) -> String {
     let Some(workspace_path) = workspace_path.filter(|p| !p.trim().is_empty()) else {
         let text = if use_english {
-            "`.` is the conversation output area. Only documents, images and small standalone scripts here (sync limits: `.operit/sync.json`). For projects, dependencies or builds, ask to bind a workspace with a non-shared folder or external mount first."
+            "`.` is the conversation output area. Only documents, images and small standalone scripts here (sync limits: `.animabot/sync.json`). For projects, dependencies or builds, ask to bind a workspace with a non-shared folder or external mount first."
         } else {
-            "`.` 是对话产出区域。只放文档、图片和小脚本（同步限额见 `.operit/sync.json`）。项目、依赖和编译任务请先让用户绑定含非共享或外部目录的工作区。"
+            "`.` 是对话产出区域。只放文档、图片和小脚本（同步限额见 `.animabot/sync.json`）。项目、依赖和编译任务请先让用户绑定含非共享或外部目录的工作区。"
         };
         return text.into();
     };
@@ -524,7 +524,7 @@ fn getWorkspaceGuidelines(
         .filter(|folder| !folder.trim().is_empty())
         .filter(|folder| seen.insert(folder.to_string()))
         .map(|folder| {
-            let label = match (operit_vfs::VfsPath::workspaceFolderSharing(folder), use_english) {
+            let label = match (animabot_vfs::VfsPath::workspaceFolderSharing(folder), use_english) {
                 (Some(true), true) => "shared",
                 (Some(true), false) => "共享",
                 (Some(false), true) => "non-shared",
@@ -532,10 +532,10 @@ fn getWorkspaceGuidelines(
                 (None, true) => "external",
                 (None, false) => "外部",
             };
-            let address = if operit_vfs::VfsPath::splitNodePath(folder).is_some() {
+            let address = if animabot_vfs::VfsPath::splitNodePath(folder).is_some() {
                 folder.to_string()
             } else {
-                operit_vfs::VfsPath::relativeFileToolPath(workspace_path, folder).unwrap_or_else(|_| folder.to_string())
+                animabot_vfs::VfsPath::relativeFileToolPath(workspace_path, folder).unwrap_or_else(|_| folder.to_string())
             };
             match mount_names.get(folder) {
                 Some(name) => format!("- `{address}` ({label} {name:?})"),
@@ -547,11 +547,11 @@ fn getWorkspaceGuidelines(
     let folders = mounted_folders.join("\n");
     let base_guidelines = if use_english {
         format!(
-            "WORKSPACE: {count} folders. `.` is the primary workspace. Use relative paths for files and Markdown links.\n{folders}\nShared folders are for documents, images and small scripts only (`.operit/sync.json`). Keep projects, Git, dependencies, bulk data and builds in non-shared or external folders (unsynced). Ask to add one if missing."
+            "WORKSPACE: {count} folders. `.` is the primary workspace. Use relative paths for files and Markdown links.\n{folders}\nShared folders are for documents, images and small scripts only (`.animabot/sync.json`). Keep projects, Git, dependencies, bulk data and builds in non-shared or external folders (unsynced). Ask to add one if missing."
         )
     } else {
         format!(
-            "工作区：共 {count} 个目录，`.` 是主目录。文件和 Markdown 引用用相对路径。\n{folders}\n共享目录只放文档、图片和小脚本（同步规则见 `.operit/sync.json`）。项目、Git、依赖、批量数据和编译产物放非共享或外部目录（不同步），缺少时请用户添加。"
+            "工作区：共 {count} 个目录，`.` 是主目录。文件和 Markdown 引用用相对路径。\n{folders}\n共享目录只放文档、图片和小脚本（同步规则见 `.animabot/sync.json`）。项目、Git、依赖、批量数据和编译产物放非共享或外部目录（不同步），缺少时请用户添加。"
         )
     };
     let rule_section = buildWorkspaceRuleFileSection(workspace_rule_file, use_english);
@@ -580,7 +580,7 @@ fn collapse_blank_lines(input: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::{PackageInfo, SystemPromptConfig, SystemPromptOptions};
-    use operit_tools::tools::ToolPermissionSystem::AiPermissionMode;
+    use animabot_tools::tools::ToolPermissionSystem::AiPermissionMode;
 
     /// Fresh empty registry per call: these tests assert built-in composition, not hook interplay.
     fn empty_registry() -> crate::chat::hooks::PromptHookRegistry::PromptHookRegistry {
@@ -665,8 +665,8 @@ mod tests {
             assert!(prompt.contains("source_path"));
             assert!(prompt.contains("read_file"));
             assert!(prompt.contains("switch_core"));
-            assert!(prompt.contains(".operit/sync.json"));
-            assert!(prompt.contains(".operit-ref.json"));
+            assert!(prompt.contains(".animabot/sync.json"));
+            assert!(prompt.contains(".animabot-ref.json"));
             assert!(!prompt.contains("resolve `id`"));
             assert!(!prompt.contains("物理路径 `id`"));
             assert!(prompt.contains(if use_english {
@@ -682,12 +682,12 @@ mod tests {
         for use_english in [true, false] {
             let prompt = SystemPromptConfig::getSystemPrompt(&empty_registry(), SystemPromptOptions {
                 use_english,
-                workspace_path: Some("/operitapp/workspaces/test".into()),
+                workspace_path: Some("/animabot/workspaces/test".into()),
                 ..SystemPromptOptions::default()
             })
             .await.expect("Tool-prompt policies must succeed in this test");
             assert!(prompt.contains(if use_english { "external folders (unsynced)" } else { "外部目录（不同步）" }));
-            assert!(prompt.contains(".operit/sync.json"));
+            assert!(prompt.contains(".animabot/sync.json"));
         }
     }
 
@@ -712,11 +712,11 @@ mod tests {
     async fn workspacePromptListsAllMountedFolders() {
         let prompt = SystemPromptConfig::getSystemPrompt(&empty_registry(), SystemPromptOptions {
             use_english: true,
-            workspace_path: Some("/operitapp/workspaces/test".to_string()),
+            workspace_path: Some("/animabot/workspaces/test".to_string()),
             workspace_folders: vec![
-                "/operitapp/workspaces/test".to_string(),
+                "/animabot/workspaces/test".to_string(),
                 "/virtual/windows/d/Code/stm32".to_string(),
-                "owner://operitapp/data/data/local_workspaces/test".to_string(),
+                "owner://animabot/data/data/local_workspaces/test".to_string(),
             ],
             ..SystemPromptOptions::default()
         })
@@ -729,24 +729,24 @@ mod tests {
         assert!(prompt.contains("local_workspaces/test` (non-shared)"));
         assert!(prompt.contains("Ask to add one if missing"));
         assert!(prompt.contains("relative paths for files and Markdown links"));
-        assert!(!prompt.contains("/operitapp/workspaces/test"));
+        assert!(!prompt.contains("/animabot/workspaces/test"));
         assert!(!prompt.contains("not in file-tool path parameters"));
     }
 
     fn workspacePromptOptions(use_english: bool) -> SystemPromptOptions {
         SystemPromptOptions {
             use_english,
-            workspace_path: Some("/operitapp/workspaces/main".into()),
+            workspace_path: Some("/animabot/workspaces/main".into()),
             workspace_folders: vec![
-                "/operitapp/workspaces/main".into(),
-                "/operitapp/workspaces/library".into(),
+                "/animabot/workspaces/main".into(),
+                "/animabot/workspaces/library".into(),
             ],
             workspace_path_mappings: vec![
                 super::WorkspacePathMapping {
-                    vfsPath: "/operitapp/workspaces/main".into(),
+                    vfsPath: "/animabot/workspaces/main".into(),
                 },
                 super::WorkspacePathMapping {
-                    vfsPath: "/operitapp/workspaces/library".into(),
+                    vfsPath: "/animabot/workspaces/library".into(),
                 },
             ],
             ..SystemPromptOptions::default()
@@ -758,9 +758,9 @@ mod tests {
     async fn remoteWorkspaceFoldersRemainVisible() {
         for use_english in [false, true] {
             let mut options = workspacePromptOptions(use_english);
-            options.workspace_folders.push("core-remote://operitapp/workspaces/shared".into());
+            options.workspace_folders.push("core-remote://animabot/workspaces/shared".into());
             let prompt = SystemPromptConfig::getSystemPrompt(&empty_registry(), options).await.unwrap();
-            assert!(prompt.contains("- `core-remote://operitapp/workspaces/shared`"));
+            assert!(prompt.contains("- `core-remote://animabot/workspaces/shared`"));
             assert!(prompt.contains("- `../library`"));
         }
     }
@@ -792,7 +792,7 @@ mod tests {
                 let prompt = SystemPromptConfig::getSystemPrompt(&empty_registry(), options)
                     .await.expect("Tool-prompt policies must succeed in this test");
                 assert!(!prompt.contains("/Users/test/My Projects"));
-                assert!(!prompt.contains("/operitapp/workspaces/"));
+                assert!(!prompt.contains("/animabot/workspaces/"));
                 assert!(!prompt.contains("<tool name="));
                 assert!(!prompt.contains("use_package"));
                 assert!(!prompt.contains(if use_english { "WORKSPACE:" } else { "工作区：" }));
@@ -804,12 +804,12 @@ mod tests {
     #[tokio::test(flavor = "current_thread")]
     async fn chat_file_prompt_uses_relative_paths_without_attachment_searches() {
         for use_english in [false, true] {
-            for workspace_path in [None, Some("/operitapp/workspaces/project".to_string())] {
+            for workspace_path in [None, Some("/animabot/workspaces/project".to_string())] {
                 for use_tool_call_api in [false, true] {
                     let prompt = SystemPromptConfig::getSystemPrompt(&empty_registry(), SystemPromptOptions {
                         use_english,
                         workspace_path: workspace_path.clone(),
-                        output_path: Some("/operitapp/outputs/family".into()),
+                        output_path: Some("/animabot/outputs/family".into()),
                         use_tool_call_api,
                         ..SystemPromptOptions::default()
                     }).await.expect("Tool-prompt policies must succeed in this test");
@@ -883,12 +883,12 @@ mod tests {
     async fn unbound_output_directory_uses_a_concise_relative_base() {
         for use_english in [true, false] {
             let prompt = SystemPromptConfig::getSystemPrompt(&empty_registry(), SystemPromptOptions {
-                use_english, output_path: Some("/operitapp/outputs/family".into()),
+                use_english, output_path: Some("/animabot/outputs/family".into()),
                 ..SystemPromptOptions::default()
             }).await.unwrap();
-            assert!(!prompt.contains("/operitapp/outputs/family"));
+            assert!(!prompt.contains("/animabot/outputs/family"));
             assert!(prompt.contains("`.`"));
-            assert!(prompt.contains(".operit-ref.json"));
+            assert!(prompt.contains(".animabot-ref.json"));
             assert!(prompt.contains(if use_english { "`.` is the conversation output area." } else { "`.` 是对话产出区域。" }));
             assert!(!prompt.contains(if use_english { "Sessions start in the primary workspace" } else { "会话从主工作区启动" }));
         }

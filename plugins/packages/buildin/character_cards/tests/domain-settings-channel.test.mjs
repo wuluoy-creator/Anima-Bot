@@ -25,7 +25,7 @@ function transport(version = "2.0.0") {
   const registry=installScopedHostRuntime(context);
   const identities = { models_list_summaries:'Models.listSummaries', tts_list_configs:'Tts.listConfigs', theme_list_configs:'Theme.listConfigs', tts_get_current_config_id:'Tts.getCurrentConfigId', catalog_read_tool_sources:'Catalog.readToolSources', theme_apply_config:'Theme.applyConfig', tts_set_current_config_id:'Tts.setCurrentConfigId' };
   const toolNames = Object.fromEntries(Object.entries(identities).map(([name,path])=>[path,name]));
-  context.__operitNativeCallToolStructured=registry.binding((requestId,type,name,parameters)=>{ assert.equal(type,'default'); enqueue(requestId,identities[name],parameters.id); });
+  context.__animabotNativeCallToolStructured=registry.binding((requestId,type,name,parameters)=>{ assert.equal(type,'default'); enqueue(requestId,identities[name],parameters.id); });
   installGeneratedToolsRuntime(context,version);
   for (const path of [...directoryNames, ...setterNames]) {
     const [namespace, name] = path.split("."); methods[path] = context.Tools[namespace][name];
@@ -40,7 +40,7 @@ function transport(version = "2.0.0") {
     failSchedule(error) { assert.equal(scheduledError, null); scheduledError = new (vm.runInContext("Error",context))(error.message); },
     /** Counts only uncompleted host requests; no completion function is published in the SDK realm. */
     pendingRequests() {
-      assert.equal(Object.keys(context).some(key=>/^__operit_(?:directory|config)_\d+$/.test(key)),false);
+      assert.equal(Object.keys(context).some(key=>/^__animabot_(?:directory|config)_\d+$/.test(key)),false);
       return pending.size;
     },
   };
@@ -63,8 +63,8 @@ test("static: ordinary Theme/TTS SDK methods have real typed bindings and canoni
 
     assert.ok(runtime.includes("fn " + canonical[path] + "(" ) || runtime.includes("fn " + canonical[path] + "<'a>"));
   }
-  assert.match(engine, /"__operitNativeCallToolStructured"/);
-  assert.doesNotMatch(engine, /__operitNativeInvokeDomainAsync|invoke_direct_host_json/);
+  assert.match(engine, /"__animabotNativeCallToolStructured"/);
+  assert.doesNotMatch(engine, /__animabotNativeInvokeDomainAsync|invoke_direct_host_json/);
   assert.match(native, /impl JsExecutionHost for AIToolHandler/);
   assert.doesNotMatch(source("core/crates/plugin/sdk/src/js_sdk/software_settings.rs"), /listModelSummaries|listTtsConfigs|listThemeConfigs|applyThemeConfig|getCurrentTtsConfigId|setCurrentTtsConfigId|readToolSourceCatalog/);
   assert.match(runtime, /runtimeThemeConfigManager\(\)\?\.list\(\)/);

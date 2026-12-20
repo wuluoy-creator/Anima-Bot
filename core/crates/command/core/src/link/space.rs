@@ -4,7 +4,7 @@ use super::{
     LinkCommandContext,
 };
 use crate::CoreCommandOutput;
-use operit_node_runtime::RuntimeRemoteLinkService::{RuntimeRemoteLinkService, SpaceJoinRequest};
+use animabot_node_runtime::RuntimeRemoteLinkService::{RuntimeRemoteLinkService, SpaceJoinRequest};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -116,10 +116,10 @@ pub(super) async fn run(
         }
         [command] if command == "sync" => {
             let synchronizer =
-                operit_node_runtime::SpacePersistenceSyncService::SpacePersistenceSyncService::new(
+                animabot_node_runtime::SpacePersistenceSyncService::SpacePersistenceSyncService::new(
                     Arc::new(context.runtime.clone()),
                     context.router.clone(),
-                    operit_store::CoreSpaceStore::CoreSpaceStore::new(
+                    animabot_store::CoreSpaceStore::CoreSpaceStore::new(
                         context.runtime.runtimeStorageHost(),
                     ),
                 );

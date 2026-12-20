@@ -1,6 +1,6 @@
 import type { ComposeDslContext, ComposeNode } from "../../../../../types/v201/compose-dsl";
 import type { Request } from "../shared/model";
-const URL = "https://music.operit.local/";
+const URL = "https://music.animabot.local/";
 /** Only the bundled page gets a bridge; remote navigation and resources are rejected. */
 export default function screen(ctx: ComposeDslContext): ComposeNode {
   const controller = ctx.createWebViewController("music-studio");
@@ -21,7 +21,7 @@ export default function screen(ctx: ComposeDslContext): ComposeNode {
           const [name, contentBase64] = args[0] as [string, string];
           // 240 seconds of stereo PCM plus the effect tail fits within 64 MiB.
           const maxBase64 = 4 * Math.ceil(64 * 1024 * 1024 / 3);
-          if (typeof name !== "string" || !/^[a-zA-Z0-9_-]+\.(wav|operitmusic\.json)$/.test(name)
+          if (typeof name !== "string" || !/^[a-zA-Z0-9_-]+\.(wav|animabotmusic\.json)$/.test(name)
             || typeof contentBase64 !== "string" || contentBase64.length > maxBase64
             || contentBase64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(contentBase64)) throw new Error((russianPluginUi() ? "Неверный файл музыкального экспорта или размер больше 64 МиБ" : "无效的音乐导出文件或文件超过 64 MiB"));
           const result = await ctx.saveFile({

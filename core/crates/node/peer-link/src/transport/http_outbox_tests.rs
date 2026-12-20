@@ -1,7 +1,7 @@
 //! Deterministic sending turns without wall-clock sleeps or real sockets.
 use super::*;
 use futures_util::poll;
-use operit_host_api::{HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTurnFuture};
+use animabot_host_api::{HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTurnFuture};
 use std::task::Poll;
 use tokio::sync::Semaphore;
 

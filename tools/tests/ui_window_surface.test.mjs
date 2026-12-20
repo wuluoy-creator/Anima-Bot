@@ -9,8 +9,8 @@ import test from 'node:test';
 
 let provider;
 if (process.platform === 'win32') {
-  const directory = mkdtempSync(join(tmpdir(), 'operit-ui-'));
-  provider = join(directory, 'operit-ui-automation.exe');
+  const directory = mkdtempSync(join(tmpdir(), 'animabot-ui-'));
+  provider = join(directory, 'animabot-ui-automation.exe');
   execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', 'build_automation.ps1', provider], {
     cwd: fileURLToPath(new URL('../../hosts/windows/', import.meta.url)), windowsHide: true,
   });
@@ -86,12 +86,12 @@ $samples=@(foreach ($point in @(${points.map(([px, py]) => `@{x=${px};y=${py}}`)
 @{style=[PreviewState]::Style([IntPtr]${windowId},-20).ToInt64(); normalStyle=[PreviewState]::Style([IntPtr]${windowId},-16).ToInt64(); dpi=[PreviewState]::GetDpiForWindow([IntPtr]${windowId}); alpha=$alpha; visible=[PreviewState]::IsWindowVisible([IntPtr]${windowId}); frame=@($frame.left,$frame.top,$frame.right,$frame.bottom); foreground=[PreviewState]::GetForegroundWindow().ToInt64(); pixel=@($pixel.R,$pixel.G,$pixel.B); samples=$samples} | ConvertTo-Json -Compress
 } finally { $graphics.Dispose(); $bitmap.Dispose() }
 ${captureBounds ? `
-if ($env:OPERIT_UI_PREVIEW_SNAPSHOT) {
+if ($env:ANIMABOT_UI_PREVIEW_SNAPSHOT) {
  $gutter=[int][Math]::Ceiling(32*[PreviewState]::GetDpiForWindow([IntPtr]${windowId})/96)
  $capture=[Drawing.Rectangle]::FromLTRB((${captureBounds[0]}-$gutter),(${captureBounds[1]}-$gutter),(${captureBounds[2]}+$gutter),(${captureBounds[3]}+$gutter))
  $capture.Intersect([Windows.Forms.SystemInformation]::VirtualScreen)
  $shot=[Drawing.Bitmap]::new($capture.Width,$capture.Height); $surface=[Drawing.Graphics]::FromImage($shot)
- try { $surface.CopyFromScreen($capture.X,$capture.Y,0,0,$shot.Size); $shot.Save($env:OPERIT_UI_PREVIEW_SNAPSHOT,[Drawing.Imaging.ImageFormat]::Png) }
+ try { $surface.CopyFromScreen($capture.X,$capture.Y,0,0,$shot.Size); $shot.Save($env:ANIMABOT_UI_PREVIEW_SNAPSHOT,[Drawing.Imaging.ImageFormat]::Png) }
  finally { $surface.Dispose(); $shot.Dispose() }
 }` : ''}
 `;
@@ -114,14 +114,14 @@ using System;
 using System.Windows.Forms;
 using System.Drawing;
 using System.Runtime.InteropServices;
-public sealed class OperitTestBackdrop : Form {
+public sealed class AnimaBotTestBackdrop : Form {
     protected override bool ShowWithoutActivation { get { return true; } }
     /// Keeps the fixture behind the preview without taking user focus.
     protected override CreateParams CreateParams {
         get { var value=base.CreateParams; value.ExStyle|=0x08000080; return value; }
     }
 }
-public sealed class OperitTestSource : Form {
+public sealed class AnimaBotTestSource : Form {
     [DllImport("user32.dll")] private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr window, int command);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
@@ -152,7 +152,7 @@ public sealed class OperitTestSource : Form {
         BeginInvoke(new Action(() => {
             ShowWindow(Handle, 4);
             var area=Screen.PrimaryScreen.WorkingArea;
-            backdrop=new OperitTestBackdrop { Text="Operit preview test backdrop", FormBorderStyle=FormBorderStyle.None,
+            backdrop=new AnimaBotTestBackdrop { Text="Anima-Bot preview test backdrop", FormBorderStyle=FormBorderStyle.None,
                 ShowInTaskbar=false, TopMost=true, StartPosition=FormStartPosition.Manual, BackColor=Color.FromArgb(160,160,160),
                 Bounds=new Rectangle(area.Right-560,area.Top,560,Math.Min(600,area.Height)) };
             backdrop.Show(); ShowWindow(backdrop.Handle,4);
@@ -178,8 +178,8 @@ public sealed class OperitTestSource : Form {
     /// Runs the native source under the same parent-pipe lifetime contract as production.
     public static void Run() {
         SetThreadDpiAwarenessContext(new IntPtr(-4));
-        using (var form = new OperitTestSource()) using (var timer = new Timer()) {
-            form.Text = "Operit synthetic window preview test";
+        using (var form = new AnimaBotTestSource()) using (var timer = new Timer()) {
+            form.Text = "Anima-Bot synthetic window preview test";
             var area=Screen.PrimaryScreen.WorkingArea;
             form.StartPosition = FormStartPosition.Manual; form.Location = new Point(area.Right-540,area.Top+100);
             form.ClientSize = new Size(320,240); form.AutoScaleMode = AutoScaleMode.None; form.BackColor = Color.Magenta;
@@ -190,7 +190,7 @@ public sealed class OperitTestSource : Form {
     }
 }
 '@
-[OperitTestSource]::Run()
+[AnimaBotTestSource]::Run()
 `;
   const launch = code => spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-Command', code], {windowsHide: true, stdio: ['pipe','pipe','pipe']});
   return launch(sourceScript);
@@ -304,7 +304,7 @@ test('Windows releases preview ownership across normal and abrupt worker exits',
     /** Reads the public bounds of the selected source after each ownership change. */
     const bounds = async () => (await request('list_windows')).find(w => w.windowId === windowId).bounds;
     const original = await bounds();
-    const cycles = process.env.OPERIT_UI_BENCHMARK ? 20 : 3;
+    const cycles = process.env.ANIMABOT_UI_BENCHMARK ? 20 : 3;
     for (let i = 0; i < cycles; ++i) {
       const preview = launchPreview(windowId);
       try {
@@ -435,7 +435,7 @@ test('Windows worker reads live controls and delivers each hosted tap once', { s
       }
       t.diagnostic(JSON.stringify({label, firstReadMs: Math.round(loaded - start), taps, reads, totalMs: Math.round(performance.now() - start)}));
     }
-    if (process.env.OPERIT_UI_BENCHMARK) await measure('one-shot', windows);
+    if (process.env.ANIMABOT_UI_BENCHMARK) await measure('one-shot', windows);
     await measure('persistent', request);
     const [ack] = await Promise.all([ready(source), request('interact_surface', {
       target_window_id: windowId,
@@ -470,7 +470,7 @@ function checkTree(node) {
   return size;
 }
 
-const stressWindow = process.env.OPERIT_UI_STRESS_WINDOW;
+const stressWindow = process.env.ANIMABOT_UI_STRESS_WINDOW;
 test('Windows samples the selected live window and its image on independent workers', {
   skip: process.platform !== 'win32' || !stressWindow, timeout: 300000,
 }, async t => {

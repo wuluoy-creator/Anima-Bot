@@ -1,4 +1,4 @@
-"""Runs as Termux's app user and relays a real Bash PTY to Operit."""
+"""Runs as Termux's app user and relays a real Bash PTY to Anima-Bot."""
 
 import errno
 import fcntl
@@ -96,7 +96,7 @@ def run(data, control, rows, cols, prompt, directory, mode, command, document_br
             arguments = [shell, "--noprofile", "--norc"] + (["-c", command] if mode == "command" else ["-i"])
             if document_bridge:
                 os.environ.update(PROOT_LOADER=document_bridge["loader"], PROOT_TMP_DIR=os.path.join(os.environ["PREFIX"], "tmp"))
-                arguments = [document_bridge["proot"], "--operit-document-fs=" + document_bridge["endpoint"], "-r", "/", "-w", directory] + arguments
+                arguments = [document_bridge["proot"], "--animabot-document-fs=" + document_bridge["endpoint"], "-r", "/", "-w", directory] + arguments
             os.execv(arguments[0], arguments)
         except BaseException as error:
             print(f"Termux Bash startup failed: {error}", file=sys.stderr, flush=True)

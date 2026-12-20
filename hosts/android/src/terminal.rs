@@ -1,7 +1,7 @@
-use operit_host_api::TerminalPtyOutput::TerminalPtyOutputBuffer;
-use operit_host_api::terminalSessionKey as sessionKey;
-use operit_host_api::TerminalProfiles::{profileMounts, TerminalMount};
-use operit_host_api::TerminalText::{appendPtyOutput as appendAndroidPtyOutput, dropCommandEcho, nonBlank, renderTerminalText, rfindBytes, stripPtyDeviceStatusReports, stripPtyPromptMarkers, scanPtyOutput, updatePtyCursor as updateAndroidPtyCursor, PtyCursor as AndroidPtyCursor};
+use animabot_host_api::TerminalPtyOutput::TerminalPtyOutputBuffer;
+use animabot_host_api::terminalSessionKey as sessionKey;
+use animabot_host_api::TerminalProfiles::{profileMounts, TerminalMount};
+use animabot_host_api::TerminalText::{appendPtyOutput as appendAndroidPtyOutput, dropCommandEcho, nonBlank, renderTerminalText, rfindBytes, stripPtyDeviceStatusReports, stripPtyPromptMarkers, scanPtyOutput, updatePtyCursor as updateAndroidPtyCursor, PtyCursor as AndroidPtyCursor};
 use std::collections::{BTreeMap, VecDeque};
 use std::env;
 use std::ffi::CString;
@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use operit_host_api::{
+use animabot_host_api::{
     HiddenTerminalCommandOutput, HostError, HostResult, TerminalCloseOutput, TerminalCommandOutput,
     TerminalHost, TerminalInfo, TerminalInputOutput, TerminalScreenOutput, TerminalSessionInfo,
     TerminalSessionListEntry, TerminalTypeInfo,
@@ -28,7 +28,7 @@ use std::ptr;
 
 static NEXT_TERMINAL_ID: AtomicU64 = AtomicU64::new(1);
 const PTY_OUTPUT_LIMIT: usize = 16 * 1024 * 1024;
-const PTY_PROMPT_MARKER_PREFIX: &[u8] = b"\x1b]133;OperitPrompt=";
+const PTY_PROMPT_MARKER_PREFIX: &[u8] = b"\x1b]133;AnimaBotPrompt=";
 const PTY_PROMPT_MARKER_END: u8 = 7;
 const PLATFORM: &str = "android";
 const PROOT_TERMINAL: &str = "proot";
@@ -39,7 +39,7 @@ const PRIMARY_TERMINAL_TYPE: &str = "bash";
 
 /// Keeps downloaded Linux systems and installation files in the owner's fixed private storage.
 pub(crate) fn androidTerminalRootfsDirectory() -> HostResult<std::path::PathBuf> {
-    Ok(requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?.join("android-runtime/distributions"))
+    Ok(requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?.join("android-runtime/distributions"))
 }
 
 /// Mounts opaque document resources at their VFS addresses without exposing provider paths.
@@ -48,7 +48,7 @@ fn mountAndroidWorkingDirectory(
     path: &str,
     documentOperation: &dyn Fn(serde_json::Value) -> HostResult<serde_json::Value>,
 ) -> HostResult<String> {
-    let Some(resource) = operit_host_api::FileSystemResource::FileSystemResource::parse(path)? else {
+    let Some(resource) = animabot_host_api::FileSystemResource::FileSystemResource::parse(path)? else {
         return Ok(path.to_string());
     };
     if resource.backend != "android_documents" {
@@ -81,7 +81,7 @@ extern "C" {
 #[derive(Clone, Default)]
 pub struct AndroidTerminalHost {
     state: Arc<Mutex<AndroidTerminalState>>,
-    profile: Option<operit_host_api::TerminalProfile>,
+    profile: Option<animabot_host_api::TerminalProfile>,
     termuxLauncher: Option<TermuxLauncher>,
 }
 
@@ -109,7 +109,7 @@ struct AndroidPtySession {
     exitCode: Option<i32>,
 }
 
-type AndroidPtyCommandOutput = Arc<operit_host_api::TerminalCommand::TerminalCommandBuffer>;
+type AndroidPtyCommandOutput = Arc<animabot_host_api::TerminalCommand::TerminalCommandBuffer>;
 
 /// Keeps remote process ownership distinct from local child PIDs.
 enum AndroidPtyProcess {
@@ -274,18 +274,18 @@ impl Drop for PeerBridge {
 
 impl TerminalHost for AndroidTerminalHost {
     /// Gives each PRoot-backed process a private socket and revocable peer capability.
-    fn mountRemoteDirectory(&self, terminal: &str, directory: Arc<dyn operit_host_api::TerminalDirectory>) -> HostResult<operit_host_api::TerminalDirectoryMount> {
+    fn mountRemoteDirectory(&self, terminal: &str, directory: Arc<dyn animabot_host_api::TerminalDirectory>) -> HostResult<animabot_host_api::TerminalDirectoryMount> {
         if !matches!(terminal, PROOT_TERMINAL | ANDROID_SYSTEM_TERMINAL) {
             return Err(HostError::new(format!("Terminal {terminal} does not support remote workspace mounts")));
         }
-        let mut mount = operit_host_native_common::TerminalDirectory::mount(directory)?;
+        let mut mount = animabot_host_native_common::TerminalDirectory::mount(directory)?;
         crate::document_filesystem::call(serde_json::json!({"operation":"mountPeer", "path":mount.path}))?;
         mount.lease = Box::new((PeerBridge(mount.path.clone()), mount.lease));
         Ok(mount)
     }
 
     /// Launches a fresh Android PTY with its complete command supplied as an argument.
-    fn openTerminalSession(&self, request: &operit_host_api::TerminalSessionRequest) -> HostResult<TerminalSessionInfo> {
+    fn openTerminalSession(&self, request: &animabot_host_api::TerminalSessionRequest) -> HostResult<TerminalSessionInfo> {
         let name = nonBlank(&request.sessionName, "session_name")?;
         let kind = requireAndroidTerminal(&request.terminal, &request.terminalType)?;
         if self.implementation(&kind)? != request.terminal {
@@ -305,15 +305,15 @@ impl TerminalHost for AndroidTerminalHost {
     }
 
     /// Offers ARM64 rootfs archives only on Android devices executing that architecture.
-    fn terminalDistributions(&self) -> HostResult<Vec<operit_host_api::TerminalDistribution>> {
+    fn terminalDistributions(&self) -> HostResult<Vec<animabot_host_api::TerminalDistribution>> {
         if std::env::consts::ARCH != "aarch64" {
             return Ok(Vec::new());
         }
-        Ok(operit_host_native_common::TerminalRootfs::distributions())
+        Ok(animabot_host_native_common::TerminalRootfs::distributions())
     }
 
     /// Lists private downloaded systems independently of the selected runtime storage.
-    fn terminalDistributionStorage(&self) -> HostResult<Option<operit_host_api::TerminalDistributionStorage>> {
+    fn terminalDistributionStorage(&self) -> HostResult<Option<animabot_host_api::TerminalDistributionStorage>> {
         crate::terminal_storage::storage().map(Some)
     }
 
@@ -323,18 +323,18 @@ impl TerminalHost for AndroidTerminalHost {
     }
 
     /// Includes aliases and alternate terminal profiles that reference the same private filesystem.
-    fn terminalDistributionProfileIds(&self, instanceId: &str, profiles: &[operit_host_api::TerminalProfile]) -> HostResult<Vec<String>> {
+    fn terminalDistributionProfileIds(&self, instanceId: &str, profiles: &[animabot_host_api::TerminalProfile]) -> HostResult<Vec<String>> {
         crate::terminal_storage::profileIds(instanceId, profiles)
     }
 
     /// Clears retained archives under the installer's shared download locks.
     fn clearTerminalDistributionCache(&self) -> HostResult<()> {
-        operit_host_native_common::TerminalRootfs::clearCache(&androidTerminalRootfsDirectory()?)
+        animabot_host_native_common::TerminalRootfs::clearCache(&androidTerminalRootfsDirectory()?)
     }
 
     /// Opens the exact managed instance through Android's private-data document provider.
     fn openTerminalDistributionDirectory(&self, instanceId: &str) -> HostResult<()> {
-        let directory = operit_host_native_common::TerminalRootfs::instanceDirectory(&androidTerminalRootfsDirectory()?, instanceId)?;
+        let directory = animabot_host_native_common::TerminalRootfs::instanceDirectory(&androidTerminalRootfsDirectory()?, instanceId)?;
         crate::document_filesystem::call(serde_json::json!({
             "operation": "openTerminalDirectory", "path": directory.to_string_lossy(),
         }))?;
@@ -347,15 +347,15 @@ impl TerminalHost for AndroidTerminalHost {
         distributionId: &str,
         instanceId: &str,
         name: &str,
-        control: operit_host_api::HttpDownloadControl,
-        progress: operit_host_api::TerminalInstallProgressCallback,
-    ) -> HostResult<operit_host_api::TerminalProfile> {
+        control: animabot_host_api::HttpDownloadControl,
+        progress: animabot_host_api::TerminalInstallProgressCallback,
+    ) -> HostResult<animabot_host_api::TerminalProfile> {
         if std::env::consts::ARCH != "aarch64" {
             return Err(HostError::new(
                 "Downloadable rootfs images require an ARM64 Android host",
             ));
         }
-        operit_host_native_common::TerminalRootfs::install(
+        animabot_host_native_common::TerminalRootfs::install(
             &androidTerminalRootfsDirectory()?,
             distributionId,
             instanceId,
@@ -369,13 +369,13 @@ impl TerminalHost for AndroidTerminalHost {
 
     /// Removes only a fresh host-owned instance when durable profile registration fails.
     fn discardTerminalDistribution(&self, instanceId: &str) -> HostResult<()> {
-        operit_host_native_common::TerminalRootfs::discard(&androidTerminalRootfsDirectory()?, instanceId)
+        animabot_host_native_common::TerminalRootfs::discard(&androidTerminalRootfsDirectory()?, instanceId)
     }
 
     /// Registers user-supplied Linux root filesystems without modifying the bundled runtime.
-    fn terminalProfileSupport(&self) -> HostResult<Vec<operit_host_api::TerminalProfileSupport>> {
+    fn terminalProfileSupport(&self) -> HostResult<Vec<animabot_host_api::TerminalProfileSupport>> {
         let mut support: Vec<_> = [PROOT_TERMINAL, CHROOT_TERMINAL, ANDROID_SYSTEM_TERMINAL]
-            .into_iter().map(|terminal| operit_host_api::TerminalProfileSupport {
+            .into_iter().map(|terminal| animabot_host_api::TerminalProfileSupport {
                 fields: if terminal == ANDROID_SYSTEM_TERMINAL {
                     Vec::new()
                 } else {
@@ -387,7 +387,7 @@ impl TerminalHost for AndroidTerminalHost {
             })
             .collect();
         if self.termuxLauncher.is_some() {
-            support.push(operit_host_api::TerminalProfileSupport {
+            support.push(animabot_host_api::TerminalProfileSupport {
                 terminal: TERMUX_TERMINAL.into(),
                 terminalType: "bash".into(),
                 fields: vec!["directoryMode".into()],
@@ -402,7 +402,7 @@ impl TerminalHost for AndroidTerminalHost {
     /// Creates a separate PTY registry for one Linux rootfs and mount configuration.
     fn configuredTerminal(
         &self,
-        profile: &operit_host_api::TerminalProfile,
+        profile: &animabot_host_api::TerminalProfile,
     ) -> HostResult<Arc<dyn TerminalHost>> {
         requireAndroidTerminal(&profile.terminal, &profile.terminalType)?;
         if profile.terminal == TERMUX_TERMINAL {
@@ -439,7 +439,7 @@ impl TerminalHost for AndroidTerminalHost {
             if primary && matches!(terminal, PROOT_TERMINAL | ANDROID_SYSTEM_TERMINAL) {
                 return self.mountWorkingDirectory(path, &locator);
             }
-            if operit_host_api::FileSystemResource::FileSystemResource::parse(&locator)?.is_none() {
+            if animabot_host_api::FileSystemResource::FileSystemResource::parse(&locator)?.is_none() {
                 return Ok(locator);
             }
             let value = crate::document_filesystem::call(serde_json::json!({
@@ -449,7 +449,7 @@ impl TerminalHost for AndroidTerminalHost {
         };
         if terminal == TERMUX_TERMINAL {
             let path = shared(directory)?;
-            if Path::new(&path).starts_with(requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?) {
+            if Path::new(&path).starts_with(requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?) {
                 return Err(HostError::new("Termux cannot access app-private directories"));
             }
             return Ok(path);
@@ -474,7 +474,7 @@ impl TerminalHost for AndroidTerminalHost {
             };
         }
         match terminalType.as_str() {
-            "bash" => operit_host_api::TerminalWorkingDirectory::resolveLinuxGuestDirectory(
+            "bash" => animabot_host_api::TerminalWorkingDirectory::resolveLinuxGuestDirectory(
                 workingDir,
                 &|path| {
                     let directory = resolveHostDirectory(path)?;
@@ -488,7 +488,7 @@ impl TerminalHost for AndroidTerminalHost {
             "shell" => {
                 let directory = resolveHostDirectory(workingDir)?;
                 let transport = crate::terminal_privilege::privileges()?.select()?;
-                let internalRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?;
+                let internalRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?;
                 if androidSystemShellWorkingDirectory(&transport, &directory, &internalRoot) != directory {
                     return Err(HostError::new("Shizuku cannot access app-private directories"));
                 }
@@ -563,7 +563,7 @@ impl TerminalHost for AndroidTerminalHost {
     }
 
     /// Waits on the Android descriptor producer without a timer or a blocking worker.
-    fn nextPtySessionOutput<'a>(&'a self, sessionId: &'a str) -> operit_host_api::TerminalPtyOutputFuture<'a> {
+    fn nextPtySessionOutput<'a>(&'a self, sessionId: &'a str) -> animabot_host_api::TerminalPtyOutputFuture<'a> {
         Box::pin(async move {
             let output = {
                 let state = self.lockState()?;
@@ -687,14 +687,14 @@ impl TerminalHost for AndroidTerminalHost {
         &self, sessionId: &str, command: &str, timeoutMs: u64,
         onOutput: &mut dyn FnMut(&[u8]) -> HostResult<()>,
     ) -> HostResult<TerminalCommandOutput> {
-        operit_host_native_common::runTerminalCommandSynchronously(
+        animabot_host_native_common::runTerminalCommandSynchronously(
             Box::new(self.beginCommand(sessionId, command, timeoutMs)?), onOutput,
         )
     }
 
     /// Returns command state whose output waits never occupy a host worker.
     fn beginInSessionStreaming(self: Arc<Self>, sessionId: String, command: String, timeoutMs: u64)
-        -> HostResult<Box<dyn operit_host_api::TerminalCommand::TerminalCommandExecution>> {
+        -> HostResult<Box<dyn animabot_host_api::TerminalCommand::TerminalCommandExecution>> {
         Ok(Box::new(self.beginCommand(&sessionId, &command, timeoutMs)?))
     }
 
@@ -735,7 +735,7 @@ impl TerminalHost for AndroidTerminalHost {
         control: Option<&str>,
     ) -> HostResult<TerminalInputOutput> {
         let normalizedSessionId = nonBlank(sessionId, "session_id")?;
-        let data = operit_host_api::TerminalControl::terminalInput(input, control)?;
+        let data = animabot_host_api::TerminalControl::terminalInput(input, control)?;
         self.writePtySession(&normalizedSessionId, data.as_bytes())?;
         let acceptedChars = data.chars().count();
         Ok(TerminalInputOutput {
@@ -760,7 +760,7 @@ impl TerminalHost for AndroidTerminalHost {
         let mut state = self.lockState()?;
         let session = state.ptySessions.get(&id)
             .ok_or_else(|| HostError::new(format!("Terminal session does not exist: {id}")))?;
-        if !operit_host_api::terminalSessionNameMatches(&session.sessionName, &name) {
+        if !animabot_host_api::terminalSessionNameMatches(&session.sessionName, &name) {
             return Err(HostError::new("Terminal session name does not match"));
         }
         if session.commandRunning {
@@ -879,7 +879,7 @@ impl AndroidTerminalHost {
     }
 }
 
-impl operit_host_api::TerminalCommand::TerminalCommandExecution for CooperativeCommand {
+impl animabot_host_api::TerminalCommand::TerminalCommandExecution for CooperativeCommand {
     /// Registers a wakeup and parses available protocol records without waiting.
     fn pollOutput(
         &mut self,
@@ -1024,7 +1024,7 @@ fn hiddenAndroidPtySessionId(
 }
 
 fn createAndroidPtySession(
-    profile: Option<&operit_host_api::TerminalProfile>,
+    profile: Option<&animabot_host_api::TerminalProfile>,
     termuxLauncher: Option<&TermuxLauncher>,
     sessionName: String,
     terminalType: String,
@@ -1037,7 +1037,7 @@ fn createAndroidPtySession(
 
 /// Starts a PTY process without routing commands through an interactive line editor.
 fn createAndroidPtyProcess(
-    profile: Option<&operit_host_api::TerminalProfile>, termuxLauncher: Option<&TermuxLauncher>,
+    profile: Option<&animabot_host_api::TerminalProfile>, termuxLauncher: Option<&TermuxLauncher>,
     sessionName: String, terminalType: String, workingDir: String, rows: u16, cols: u16,
     script: Option<&str>, managedPrompt: bool,
 ) -> HostResult<AndroidPtySession> {
@@ -1066,7 +1066,7 @@ fn createAndroidPtyProcess(
     let writer = Arc::new(Mutex::new(masterFd));
     let output = Arc::new(TerminalPtyOutputBuffer::new(PTY_OUTPUT_LIMIT));
     let commandOutput: AndroidPtyCommandOutput =
-        Arc::new(operit_host_api::TerminalCommand::TerminalCommandBuffer::new(PTY_OUTPUT_LIMIT));
+        Arc::new(animabot_host_api::TerminalCommand::TerminalCommandBuffer::new(PTY_OUTPUT_LIMIT));
     let screenOutput = Arc::new(Mutex::new(VecDeque::new()));
     let cursorState: AndroidPtyCursorState =
         Arc::new(Mutex::new(AndroidPtyCursor { row: 1, col: 1 }));
@@ -1099,7 +1099,7 @@ fn createAndroidPtyProcess(
         writeAndroidPtyBytes(&writer, input.as_bytes())?;
     }
     if let Err(error) =
-        operit_host_native_common::waitForTerminalPrompt(
+        animabot_host_native_common::waitForTerminalPrompt(
         &commandOutput,
         10000,
         |bytes| findLastAndroidPtyPromptMarker(bytes).map(|marker| marker.is_some()),
@@ -1141,7 +1141,7 @@ fn scheduleAndroidPtyReader(
         let closed = commandOutput.clone();
         let outputClosed = output.clone();
         let failedScreenOutput = screenOutput.clone();
-        let reader = operit_host_native_common::scheduleNativeFdReader("android-pty-reader", descriptor,
+        let reader = animabot_host_native_common::scheduleNativeFdReader("android-pty-reader", descriptor,
             move |data| {
                 processAndroidPtyTerminalQueries(&writer, &cursorState, data)?;
                 let commandChunk = stripPtyDeviceStatusReports(data);
@@ -1183,7 +1183,7 @@ fn processAndroidPtyTerminalQueries(
             format!("\x1b[{};{}R", cursor.row, cursor.col)
         };
         let writer = writer.clone();
-        operit_host_native_common::scheduleNativeBlockingTask("terminal-cursor-response", move || {
+        animabot_host_native_common::scheduleNativeBlockingTask("terminal-cursor-response", move || {
             writeAndroidPtyBytes(&writer, response.as_bytes()).map(|_| ())
         })?;
         Ok(())
@@ -1346,7 +1346,7 @@ fn initialAndroidWorkingDir(terminal: &str, terminalType: &str) -> HostResult<St
     }
     match terminalType {
         "bash" => Ok("/root".to_string()),
-        "shell" => requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")
+        "shell" => requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")
             .map(|path| path.to_string_lossy().to_string()),
         value => Err(HostError::new(format!(
             "Unsupported terminal type for android host: {value}"
@@ -1372,7 +1372,7 @@ fn androidLogError(_message: &str) {}
 
 #[cfg(target_os = "android")]
 fn androidLogWrite(priority: libc::c_int, message: &str) {
-    if let (Ok(tag), Ok(text)) = (CString::new("OperitTerminal"), CString::new(message)) {
+    if let (Ok(tag), Ok(text)) = (CString::new("AnimaBotTerminal"), CString::new(message)) {
         unsafe {
             let _ = __android_log_write(priority, tag.as_ptr(), text.as_ptr());
         }
@@ -1403,12 +1403,12 @@ struct AndroidPtyCommand {
 }
 
 /// Validates the selected rootfs and keeps the host filesystem itself out of the launcher.
-fn androidProfileRootfs(profile: &operit_host_api::TerminalProfile) -> HostResult<std::path::PathBuf> {
+fn androidProfileRootfs(profile: &animabot_host_api::TerminalProfile) -> HostResult<std::path::PathBuf> {
     let rootfs = match (profile.terminal.as_str(), profile.options.get("rootfs")) {
         (PROOT_TERMINAL | CHROOT_TERMINAL, Some(path)) if Path::new(path).is_absolute() => {
             Path::new(path).canonicalize()?
         }
-        (PROOT_TERMINAL, None) => requiredAndroidRuntimePath("OPERIT_ANDROID_ROOTFS_DIR")?.canonicalize()?,
+        (PROOT_TERMINAL, None) => requiredAndroidRuntimePath("ANIMABOT_ANDROID_ROOTFS_DIR")?.canonicalize()?,
         _ => return Err(HostError::new("Android chroot requires an absolute rootfs directory")),
     };
     if rootfs.parent().is_none() || !rootfs.join("bin/bash").is_file() {
@@ -1419,7 +1419,7 @@ fn androidProfileRootfs(profile: &operit_host_api::TerminalProfile) -> HostResul
 
 /// Supplies the host-owned workspaces to both Android Linux launchers.
 fn androidWorkspaceRoots() -> HostResult<Vec<std::path::PathBuf>> {
-    ["OPERIT_ANDROID_INTERNAL_ROOT", "OPERIT_ANDROID_RUNTIME_ROOT", "OPERIT_ANDROID_WORKSPACE_ROOT"]
+    ["ANIMABOT_ANDROID_INTERNAL_ROOT", "ANIMABOT_ANDROID_RUNTIME_ROOT", "ANIMABOT_ANDROID_WORKSPACE_ROOT"]
         .into_iter().map(requiredAndroidRuntimePath).collect()
 }
 
@@ -1443,7 +1443,7 @@ fn androidMountedWorkingDirectory(directory: &str, mounts: &[TerminalMount]) -> 
 }
 
 /// Validates directory-only Android binds and reserves runtime paths from custom mounts.
-fn androidProfileMounts(profile: &operit_host_api::TerminalProfile) -> HostResult<Vec<TerminalMount>> {
+fn androidProfileMounts(profile: &animabot_host_api::TerminalProfile) -> HostResult<Vec<TerminalMount>> {
     let mounts = profileMounts(profile)?;
     if mounts.is_empty() {
         return Ok(mounts);
@@ -1451,7 +1451,7 @@ fn androidProfileMounts(profile: &operit_host_api::TerminalProfile) -> HostResul
     let mut reserved = androidWorkspaceRoots()?;
     reserved.extend(["/dev", "/proc", "/sys", "/storage", "/sdcard", "/data/local/tmp"].map(std::path::PathBuf::from));
     if profile.terminal == CHROOT_TERMINAL {
-        reserved.extend(["/system", "/apex", "/linkerconfig", "/data/adb", "/run/operit"].map(std::path::PathBuf::from));
+        reserved.extend(["/system", "/apex", "/linkerconfig", "/data/adb", "/run/animabot"].map(std::path::PathBuf::from));
     }
     for mount in &mounts {
         let source = Path::new(&mount.source);
@@ -1478,7 +1478,7 @@ fn buildAndroidChrootCommand(rootfs: &Path, workingDir: &str, mounts: &[Terminal
 
 /// Keeps the unprivileged guest home in app-owned storage mounted at the same path.
 fn androidChrootHome() -> HostResult<std::path::PathBuf> {
-    let home = requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?.join("android-runtime/chroot-home");
+    let home = requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?.join("android-runtime/chroot-home");
     std::fs::create_dir_all(&home)?;
     Ok(home)
 }
@@ -1492,7 +1492,7 @@ fn androidChrootSuDirectory(rootArguments: &[String], systemPath: &str) -> HostR
         env::split_paths(systemPath).map(|directory| directory.join(program)).find(|path| path.is_file())
             .ok_or_else(|| HostError::new("Authorized Android su executable is not on the host PATH"))?
     };
-    let directory = androidChrootHome()?.join(".operit-su");
+    let directory = androidChrootHome()?.join(".animabot-su");
     std::fs::create_dir_all(&directory)?;
     let mut arguments = vec![program.to_string_lossy().into_owned()];
     arguments.extend_from_slice(&rootArguments[1..]);
@@ -1526,7 +1526,7 @@ fn buildAndroidChrootProcess(rootfs: &Path, workingDir: &str, mounts: &[Terminal
     let shell = "/system/bin/sh";
     let mut arguments = vec![
         "/system/bin/unshare".to_string(), "-m".into(), shell.into(), "-c".into(),
-        include_str!("terminal_chroot.sh").into(), "operit-chroot".into(),
+        include_str!("terminal_chroot.sh").into(), "animabot-chroot".into(),
         rootfs.to_string_lossy().into_owned(),
         serde_json::to_string(&launch).map_err(|error| HostError::new(error.to_string()))?,
         classpath.into(), nativeLibraryDir.into(),
@@ -1537,7 +1537,7 @@ fn buildAndroidChrootProcess(rootfs: &Path, workingDir: &str, mounts: &[Terminal
     for path in ["/system", "/apex", "/linkerconfig"] {
         arguments.extend([path.into(), path.into(), "rbind".into()]);
     }
-    arguments.extend([suDirectory.to_string_lossy().into_owned(), "/run/operit/bin".into(), "bind".into()]);
+    arguments.extend([suDirectory.to_string_lossy().into_owned(), "/run/animabot/bin".into(), "bind".into()]);
     arguments.extend([nativeLibraryDir.into(), nativeLibraryDir.into(), "bind".into()]);
     let mut workspaceRoots = androidWorkspaceRoots()?;
     workspaceRoots.sort_unstable();
@@ -1553,7 +1553,7 @@ fn buildAndroidChrootProcess(rootfs: &Path, workingDir: &str, mounts: &[Terminal
         arguments.iter().map(|argument| cstring(argument)).collect::<HostResult<Vec<_>>>()?
     } else {
         let script = arguments.iter().map(|argument| quoteAndroidShellArgument(argument)).collect::<Vec<_>>().join(" ");
-        [vec![shell.into(), "-c".into(), "exec \"$@\"".into(), "operit-root-chroot".into()],
+        [vec![shell.into(), "-c".into(), "exec \"$@\"".into(), "animabot-root-chroot".into()],
             rootArguments.clone(), vec!["-c".into(), format!("exec {script}")]]
             .concat().iter().map(|argument| cstring(argument)).collect::<HostResult<Vec<_>>>()?
     };
@@ -1580,7 +1580,7 @@ fn buildAndroidChrootProcess(rootfs: &Path, workingDir: &str, mounts: &[Terminal
 
 /// Starts Bash using the profile's exact Linux launcher and custom mounts.
 fn buildAndroidProfileCommand(
-    profile: &operit_host_api::TerminalProfile,
+    profile: &animabot_host_api::TerminalProfile,
     workingDir: &str,
 ) -> HostResult<AndroidPtyCommand> {
     if profile.terminal == ANDROID_SYSTEM_TERMINAL { return buildAndroidShellPtyCommand(workingDir); }
@@ -1654,11 +1654,11 @@ fn buildAndroidProotPtyCommand(
 }
 
 /// Builds raw process arguments for every Android launcher without prompt instrumentation.
-fn buildAndroidProcessCommand(profile: Option<&operit_host_api::TerminalProfile>, kind: &str, directory: &str, script: Option<&str>) -> HostResult<AndroidPtyCommand> {
+fn buildAndroidProcessCommand(profile: Option<&animabot_host_api::TerminalProfile>, kind: &str, directory: &str, script: Option<&str>) -> HostResult<AndroidPtyCommand> {
     if kind == "shell" { return buildAndroidShellProcess(directory, script, false); }
     let rootfs = match profile {
         Some(profile) => androidProfileRootfs(profile)?,
-        None => requiredAndroidRuntimePath("OPERIT_ANDROID_ROOTFS_DIR")?,
+        None => requiredAndroidRuntimePath("ANIMABOT_ANDROID_ROOTFS_DIR")?,
     };
     let mounts = match profile { Some(profile) => androidProfileMounts(profile)?, None => Vec::new() };
     if profile.is_some_and(|profile| profile.terminal == CHROOT_TERMINAL) {
@@ -1683,7 +1683,7 @@ fn buildAndroidPtyCommand(terminalType: &str, workingDir: &str) -> HostResult<An
 
 /// Builds the PTY startup command for Android proot Linux bash.
 fn buildAndroidBashPtyCommand(workingDir: &str) -> HostResult<AndroidPtyCommand> {
-    let rootfs = requiredAndroidRuntimePath("OPERIT_ANDROID_ROOTFS_DIR")?;
+    let rootfs = requiredAndroidRuntimePath("ANIMABOT_ANDROID_ROOTFS_DIR")?;
     buildAndroidProotPtyCommand(&rootfs, workingDir, &[], &["--login", "-i"])
 }
 
@@ -1695,10 +1695,10 @@ fn buildAndroidShellPtyCommand(workingDir: &str) -> HostResult<AndroidPtyCommand
 /// Selects Android's real privilege transport before constructing the process arguments.
 fn buildAndroidShellProcess(workingDir: &str, script: Option<&str>, managedPrompt: bool) -> HostResult<AndroidPtyCommand> {
     let transport = crate::terminal_privilege::privileges()?.select()?;
-    let runtimeDir = requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_DIR")?;
-    let internalRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?;
-    let tmpDir = requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_TMP")?;
-    let nativeLibraryDir = requiredAndroidRuntimePath("OPERIT_ANDROID_NATIVE_LIBRARY_DIR")?;
+    let runtimeDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_DIR")?;
+    let internalRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?;
+    let tmpDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_TMP")?;
+    let nativeLibraryDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_NATIVE_LIBRARY_DIR")?;
 
     std::fs::create_dir_all(&tmpDir)?;
 
@@ -1786,11 +1786,11 @@ fn buildAndroidSystemShellProcess(
     };
     let mut startDirectory = workDir.clone();
     if let Some(endpoint) = crate::runtime_common::documentEndpoint(Some(workingDir))? {
-        let proot = requiredAndroidRuntimePath("OPERIT_ANDROID_PROOT")?;
-        let loader = requiredAndroidRuntimePath("OPERIT_ANDROID_LOADER")?;
+        let proot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_PROOT")?;
+        let loader = requiredAndroidRuntimePath("ANIMABOT_ANDROID_LOADER")?;
         environment.extend([format!("PROOT_LOADER={}", loader.to_string_lossy()),
             format!("PROOT_TMP_DIR={}", if transport == ShellTransport::Shizuku { "/data/local/tmp".into() } else { tmpDir.to_string_lossy() })]);
-        let mut args = vec![proot.to_string_lossy().into_owned(), format!("--operit-document-fs={endpoint}"),
+        let mut args = vec![proot.to_string_lossy().into_owned(), format!("--animabot-document-fs={endpoint}"),
             "-r".into(), "/".into(), "-w".into(), workDir.clone(), "/system/bin/sh".into()];
         match command { Some(script) => args.extend(["-c".into(), script.into()]), None => args.push("-i".into()) }
         commandText = format!("exec {}", args.iter().map(|arg| quoteAndroidShellArgument(arg)).collect::<Vec<_>>().join(" "));
@@ -1816,7 +1816,7 @@ fn buildAndroidSystemShellProcess(
                 cstringPath(shell)?,
                 cstring("-c")?,
                 cstring("exec \"$@\"")?,
-                cstring("operit-root-shell")?,
+                cstring("animabot-root-shell")?,
             ];
             for argument in arguments {
                 argv.push(cstring(argument)?);
@@ -1863,21 +1863,21 @@ fn quoteAndroidShellArgument(value: &str) -> String {
 }
 
 fn androidPtyPromptCommand() -> String {
-    r#"__operit_status=$?; printf '\033]133;OperitPrompt=%s:%s\007' "$(printf '%s' "$PWD" | base64 | tr -d '\n')" "$__operit_status""#.to_string()
+    r#"__animabot_status=$?; printf '\033]133;AnimaBotPrompt=%s:%s\007' "$(printf '%s' "$PWD" | base64 | tr -d '\n')" "$__animabot_status""#.to_string()
 }
 
 fn androidTerminalDebugInfo(workingDir: &str) -> HostResult<BTreeMap<String, String>> {
-    let runtimeDir = requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_DIR")?;
-    let rootfsDir = requiredAndroidRuntimePath("OPERIT_ANDROID_ROOTFS_DIR")?;
-    let runtimeRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_ROOT")?;
-    let workspaceRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_WORKSPACE_ROOT")?;
-    let internalRoot = requiredAndroidRuntimePath("OPERIT_ANDROID_INTERNAL_ROOT")?;
-    let tmpDir = requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_TMP")?;
-    let proot = requiredAndroidRuntimePath("OPERIT_ANDROID_PROOT")?;
-    let bash = requiredAndroidRuntimePath("OPERIT_ANDROID_BASH")?;
-    let loader = requiredAndroidRuntimePath("OPERIT_ANDROID_LOADER")?;
-    let busybox = requiredAndroidRuntimePath("OPERIT_ANDROID_BUSYBOX")?;
-    let nativeLibraryDir = requiredAndroidRuntimePath("OPERIT_ANDROID_NATIVE_LIBRARY_DIR")?;
+    let runtimeDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_DIR")?;
+    let rootfsDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_ROOTFS_DIR")?;
+    let runtimeRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_ROOT")?;
+    let workspaceRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_WORKSPACE_ROOT")?;
+    let internalRoot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_INTERNAL_ROOT")?;
+    let tmpDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_TMP")?;
+    let proot = requiredAndroidRuntimePath("ANIMABOT_ANDROID_PROOT")?;
+    let bash = requiredAndroidRuntimePath("ANIMABOT_ANDROID_BASH")?;
+    let loader = requiredAndroidRuntimePath("ANIMABOT_ANDROID_LOADER")?;
+    let busybox = requiredAndroidRuntimePath("ANIMABOT_ANDROID_BUSYBOX")?;
+    let nativeLibraryDir = requiredAndroidRuntimePath("ANIMABOT_ANDROID_NATIVE_LIBRARY_DIR")?;
     let rootfsBash = rootfsDir.join("bin/bash");
     let workDir = nonBlank(workingDir, "working_directory")?;
     let mut info = BTreeMap::new();
@@ -2045,7 +2045,7 @@ fn resizeAndroidPtyProcess(
 
 /// A root-started Shizuku (e.g. KernelSU) passes uid 0 to directly launched processes
 /// children; the terminal promises shell identity, so drop before exec or die.
-/// Mirrors Operit1's shell_identity_launcher: groups → gid → uid → setcon.
+/// Mirrors legacy v1's shell_identity_launcher: groups → gid → uid → setcon.
 #[cfg(target_os = "android")]
 unsafe fn dropRootToShellIdentity() {
     const SHELL_UID: libc::uid_t = 2000;
@@ -2201,7 +2201,7 @@ fn forkPtyExecve(
             HostError::new(format!("Could not create Android PTY diagnostics pipe: {error}"))
         })?;
         let mut masterFd: libc::c_int = -1;
-        let mut termios = operitTermios();
+        let mut termios = animabotTermios();
         let mut winsize = libc::winsize {
             ws_row: rows,
             ws_col: cols,
@@ -2328,7 +2328,7 @@ fn forkPipeExecve(command: &AndroidPtyCommand) -> HostResult<(AndroidPid, RawFd,
 }
 
 #[cfg(target_os = "android")]
-fn operitTermios() -> libc::termios {
+fn animabotTermios() -> libc::termios {
     let mut termios = unsafe { std::mem::zeroed::<libc::termios>() };
     termios.c_iflag = libc::ICRNL | libc::IXON | libc::IXANY;
     termios.c_oflag = libc::OPOST | libc::ONLCR;
@@ -2603,10 +2603,10 @@ mod tests {
     fn pty_reader_error_preserves_startup_stderr() {
         let error = androidPtyReaderError(
             HostError::new("I/O error (os error 5)"),
-            &"proot error: unknown option '--operit-document-fs'\n".bytes().collect(),
+            &"proot error: unknown option '--animabot-document-fs'\n".bytes().collect(),
         );
         assert!(error.message.contains("I/O error (os error 5)"));
-        assert!(error.message.contains("proot error: unknown option '--operit-document-fs'"));
+        assert!(error.message.contains("proot error: unknown option '--animabot-document-fs'"));
     }
 
     /// Failed command completion removes the hidden executor mapping.
@@ -2621,13 +2621,13 @@ mod tests {
             terminal: "bash".to_string(),
             terminalType: "bash".to_string(),
             commandEcho: "echo hello".to_string(),
-            commandOutput: Arc::new(operit_host_api::TerminalCommand::TerminalCommandBuffer::new(16)),
+            commandOutput: Arc::new(animabot_host_api::TerminalCommand::TerminalCommandBuffer::new(16)),
             timeoutMs: 100,
             collected: Vec::new(),
             workingDir: None,
             writer: Arc::new(Mutex::new(-1)),
         });
-        let error = operit_host_api::TerminalCommand::TerminalCommandExecution::finish(
+        let error = animabot_host_api::TerminalCommand::TerminalCommandExecution::finish(
             command,
             Err(HostError::new("Android PTY reached EOF or stopped: I/O error (os error 5)")),
             Ok(()),
@@ -2650,7 +2650,7 @@ mod tests {
             ("/storage/emulated/0/项目 with spaces/src/main", "/workspace/src/main"),
             ("/storage/emulated/0/项目 with spaces/nested/output", "/nested/output"),
             ("/storage/emulated/0/项目 with spaces-other", "/storage/emulated/0/项目 with spaces-other"),
-            ("/storage/emulated/0/Operit/workspaces/chat", "/storage/emulated/0/Operit/workspaces/chat"),
+            ("/storage/emulated/0/Anima-Bot/workspaces/chat", "/storage/emulated/0/Anima-Bot/workspaces/chat"),
         ] {
             assert_eq!(androidMountedWorkingDirectory(host, &mounts), guest);
         }
@@ -2660,7 +2660,7 @@ mod tests {
     #[test]
     fn configured_terminal_resolves_vfs_workspaces_into_its_mounts() {
         let host = AndroidTerminalHost {
-            profile: Some(operit_host_api::TerminalProfile {
+            profile: Some(animabot_host_api::TerminalProfile {
                 id: "project".into(), name: "Project".into(), nameKey: None,
                 terminal: PROOT_TERMINAL.into(), terminalType: "bash".into(),
                 options: [("mounts".into(), r#"[{"source":"/storage/emulated/0/项目 with spaces","target":"/workspace"}]"#.into())].into(),
@@ -2668,8 +2668,8 @@ mod tests {
             ..AndroidTerminalHost::default()
         };
         assert_eq!(host.resolveWorkingDirectory(
-            PROOT_TERMINAL, "bash", "/operitapp/outputs/chat", &|path| {
-                assert_eq!(path, "/operitapp/outputs/chat");
+            PROOT_TERMINAL, "bash", "/animabot/outputs/chat", &|path| {
+                assert_eq!(path, "/animabot/outputs/chat");
                 Ok("/storage/emulated/0/项目 with spaces/outputs/chat".into())
             },
         ).unwrap(), "/workspace/outputs/chat");
@@ -2679,7 +2679,7 @@ mod tests {
     }
 
     fn document_resource() -> String {
-        operit_host_api::FileSystemResource::FileSystemResource {
+        animabot_host_api::FileSystemResource::FileSystemResource {
             backend: "android_documents".into(),
             root: "content://com.android.externalstorage.documents/tree/primary%3AProjects".into(),
             path: "项目 with spaces".into(),
@@ -2768,7 +2768,7 @@ mod tests {
                 "/system/bin/sh",
                 "-c",
                 "exec \"$@\"",
-                "operit-root-shell",
+                "animabot-root-shell",
                 "/custom path/su",
                 "--flag",
                 "-c"
@@ -2776,7 +2776,7 @@ mod tests {
         );
         assert!(argv[7].starts_with("[ \"$(/system/bin/id -u)\" = 0 ] || exit 126;"));
         assert!(argv[7].ends_with("exec /system/bin/sh -i"));
-        assert!(command.startupInput.as_ref().unwrap().contains("OperitPrompt="));
+        assert!(command.startupInput.as_ref().unwrap().contains("AnimaBotPrompt="));
         assert!(!command.shizuku);
     }
 

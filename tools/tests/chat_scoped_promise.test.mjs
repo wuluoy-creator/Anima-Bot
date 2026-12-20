@@ -9,7 +9,7 @@ function fixture() {
   const sandbox=vm.createContext({});
   const registry=installScopedHostRuntime(sandbox);
   const pending=[];
-  sandbox.__operitNativeCallToolStructured=registry.binding((requestId,type,name,parameters)=>{
+  sandbox.__animabotNativeCallToolStructured=registry.binding((requestId,type,name,parameters)=>{
     const observation=parameters.observation;
     pending.push({requestId,name,parameters,method:observation ? observation.op : name,payload:observation ? observation.op === 'open' ? observation.request : observation.handle : parameters.request,target:parameters.target,value:parameters.value});
   });
@@ -57,10 +57,10 @@ test('Chat streams reject concurrent pulls and detach completed observations wit
 
 test('Chat extension requests preserve structured values and the rejection owner',async()=>{
   const f=fixture();const globals=Object.keys(f.sandbox);
-  const result=f.run("Tools.Chat.writeExtension({chatId:'chat'}, {literal:'{\"value\":1}',nested:[null,1]}).catch(error=>({owner:__operitCurrentCallId,message:error.message}))");
+  const result=f.run("Tools.Chat.writeExtension({chatId:'chat'}, {literal:'{\"value\":1}',nested:[null,1]}).catch(error=>({owner:__animabotCurrentCallId,message:error.message}))");
   assert.equal(typeof f.pending[0].requestId,'number');
   assert.deepEqual(structuredClone(f.pending[0].value),{literal:'{"value":1}',nested:[null,1]});
-  f.run("__operitCurrentCallId='unrelated'");f.reply('exact native rejection',true);
+  f.run("__animabotCurrentCallId='unrelated'");f.reply('exact native rejection',true);
   assert.deepEqual(structuredClone(await result),{owner:'owner',message:'exact native rejection'});
   assert.deepEqual(Object.keys(f.sandbox),globals);assert.equal(f.sandbox.refs,0);
 });

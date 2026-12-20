@@ -11,7 +11,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use operit_host_api::{
+use animabot_host_api::{
     BrowserAutomationHost, BrowserAutomationRequest, BrowserAutomationResponse, HostError,
     HostResult, WebVisitLinkData, WebVisitRequest, WebVisitResult,
 };
@@ -190,9 +190,9 @@ impl BrowserAutomationHost for ChromiumBrowserAutomationHost {
     fn executeBrowserTool(
         &self,
         request: BrowserAutomationRequest,
-    ) -> operit_host_api::HostOperationFuture<'_, BrowserAutomationResponse> {
+    ) -> animabot_host_api::HostOperationFuture<'_, BrowserAutomationResponse> {
         let host = self.clone();
-        Box::pin(operit_host_native_common::runNativeBlockingOperation("browser-automation", move || {
+        Box::pin(animabot_host_native_common::runNativeBlockingOperation("browser-automation", move || {
             host.execute(request)
         }))
     }
@@ -1072,7 +1072,7 @@ fn create_profile_dir() -> HostResult<PathBuf> {
         .duration_since(UNIX_EPOCH)
         .map_err(|error| HostError::new(error.to_string()))?
         .as_millis();
-    let path = env::temp_dir().join(format!("operit2_browser_{}_{}", std::process::id(), millis));
+    let path = env::temp_dir().join(format!("animabot_browser_{}_{}", std::process::id(), millis));
     fs::create_dir_all(&path)?;
     Ok(path)
 }

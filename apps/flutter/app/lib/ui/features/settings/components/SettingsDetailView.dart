@@ -1,11 +1,11 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../appearance/AppearanceSettingsPanel.dart';
 import '../access_links/AccessLinksSettingsPanel.dart';
-import '../about/AboutOperitScreen.dart';
+import '../about/AboutAnimaBotScreen.dart';
 import '../data/DataSettingsPanel.dart';
 import '../data/UsageStatisticsDetailScreen.dart';
 import '../global_behavior/GlobalBehaviorSettingsPanel.dart';
@@ -52,7 +52,7 @@ class SettingsDetailView extends StatelessWidget {
         SettingsCategory.accessLinks => AccessLinksSettingsPanel(
           onOpenProfile: () => onOpenCategory(SettingsCategory.profile),
         ),
-        SettingsCategory.about => const AboutOperitScreen(),
+        SettingsCategory.about => const AboutAnimaBotScreen(),
       },
     );
   }

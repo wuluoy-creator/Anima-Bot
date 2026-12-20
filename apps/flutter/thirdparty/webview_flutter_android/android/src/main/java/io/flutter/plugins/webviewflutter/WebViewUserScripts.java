@@ -39,7 +39,7 @@ final class WebViewUserScripts implements MethodChannel.MethodCallHandler {
   /** Registers the per-engine user-script API on Flutter's platform thread. */
   WebViewUserScripts(BinaryMessenger messenger, ProxyApiRegistrar registrar) {
     this.registrar = registrar;
-    channel = new MethodChannel(messenger, "operit/webview_user_scripts");
+    channel = new MethodChannel(messenger, "animabot/webview_user_scripts");
     channel.setMethodCallHandler(this);
   }
 
@@ -63,7 +63,7 @@ final class WebViewUserScripts implements MethodChannel.MethodCallHandler {
           if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             handler = WebViewCompat.addDocumentStartJavaScript(view, source, Collections.singleton("*"));
           }
-          String identifier = "operit-user-script-" + (++nextIdentifier);
+          String identifier = "animabot-user-script-" + (++nextIdentifier);
           scripts.computeIfAbsent(view, ignored -> new LinkedHashMap<>())
               .put(identifier, new UserScript(handler, guardScript(identifier, source)));
           result.success(identifier);
@@ -94,9 +94,9 @@ final class WebViewUserScripts implements MethodChannel.MethodCallHandler {
   /** Guards each lifecycle script once per document, including reloads of the same URL. */
   private static String guardScript(String identifier, String source) {
     return "(function(){var key='" + identifier + "';"
-        + "var scripts=document.__operitLifecycleUserScripts;"
+        + "var scripts=document.__animabotLifecycleUserScripts;"
         + "if(!scripts){scripts=Object.create(null);"
-        + "Object.defineProperty(document,'__operitLifecycleUserScripts',{value:scripts});}"
+        + "Object.defineProperty(document,'__animabotLifecycleUserScripts',{value:scripts});}"
         + "if(scripts[key])return;scripts[key]=true;\n"
         + source + "\n})();";
   }

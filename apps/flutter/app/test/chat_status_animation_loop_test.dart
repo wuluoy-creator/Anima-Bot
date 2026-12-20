@@ -3,8 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/workspace/context_stats/TopBarCapsuleModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/context_stats/TopBarDynamicCapsule.dart';
+import 'package:animabot/ui/features/chat/components/workspace/context_stats/TopBarCapsuleModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/context_stats/TopBarDynamicCapsule.dart';
 
 /// Verifies visible continuity across the repeating status animation boundary.
 void main() {

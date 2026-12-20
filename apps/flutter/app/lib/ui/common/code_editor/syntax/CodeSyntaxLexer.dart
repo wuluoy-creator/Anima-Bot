@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxToken.dart';
 
 /// Describes an immutable multiline comment, string, fence, or indented scalar.
 class CodeSyntaxRegion {

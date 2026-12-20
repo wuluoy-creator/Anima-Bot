@@ -22,7 +22,7 @@ test("registered TS input menu reproduces one avatar and two-line character row 
     /** Requires the exact shared navigation surface rendered directly by the menu host. */
     entry => entry.surface === "chat_input_menu",
   );
-  assert.equal(registrations.length, 1); assert.equal(registrations[0].route, "toolpkg:com.operit.character_cards:ui:chat-input-menu");
+  assert.equal(registrations.length, 1); assert.equal(registrations[0].route, "toolpkg:com.animabot.character_cards:ui:chat-input-menu");
   const ui = menu(runtime, "selector-chat"); await ui.load(); const tree = ui.render().tree;
   assert.equal(tree.type, "Row"); assert.equal(tree.props.paddingHorizontal, 12); assert.equal(tree.props.paddingVertical, 6);
   assert.deepEqual(plain(tree.props.modifier.__modifierOps), [{ name: "heightIn", args: [{ minHeight: 48 }] }]);
@@ -34,7 +34,7 @@ test("registered TS input menu reproduces one avatar and two-line character row 
   assert.equal(avatars.length, 1); assert.equal(avatars[0].props.width, 32); assert.equal(avatars[0].props.height, 32);
   assert.equal(avatars[0].props.uri, card.avatarUri); assert.equal(avatars[0].props.contentScale, "crop");
   const response = await ui.dispatch(keyedNode(tree, "current-character").props.onClick);
-  assert.deepEqual(plain(response.actionResult), { type: "toolpkg.ui.present", routeId: "toolpkg:com.operit.character_cards:ui:selection",
+  assert.deepEqual(plain(response.actionResult), { type: "toolpkg.ui.present", routeId: "toolpkg:com.animabot.character_cards:ui:selection",
     input: { mode: "select", chatId: "selector-chat", openLatestChat: true, kind: "all", selected: { CharacterCard: { id: card.id } } } });
   const selector = mountRegisteredSelector(runtime, { requestId: "menu-click", input: response.actionResult.input }); await selector.load();
   assert.equal(selector.render().tree.type, "Dialog");

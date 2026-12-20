@@ -1,9 +1,9 @@
 //! Bounded, device-owned presentation. No scripts, filesystem paths or business state.
 use base64::{engine::general_purpose::STANDARD, Engine};
 pub mod protocol;
-use operit_link::CoreValue;
+use animabot_link::CoreValue;
 use protocol::*;
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -471,13 +471,13 @@ impl SceneService {
         }
     }
     pub fn call(&self, method: &str, args: CoreValue) -> std::result::Result<CoreValue, String> {
-        let args = operit_link::fromCoreValue::<Value>(args).map_err(|error| error.to_string())?;
+        let args = animabot_link::fromCoreValue::<Value>(args).map_err(|error| error.to_string())?;
         let reply = match self.dispatch(method, args, self.now()) {
             Ok(result) => json!({"v":VERSION,"ok":true,"result":result}),
             Err((code, message)) => json!({"v":VERSION,"ok":false,"error":{"code":code,"message":message}}),
         };
         if serde_json::to_vec(&reply).unwrap().len() > MAX_REPLY { return Err("Scene reply exceeds capacity".into()); }
-        operit_link::toCoreValue(reply).map_err(|error| error.to_string())
+        animabot_link::toCoreValue(reply).map_err(|error| error.to_string())
     }
 }
 fn pack_hash(bytes: &[u8]) -> String {
@@ -653,25 +653,25 @@ mod tests {
     struct Storage {files:Mutex<BTreeMap<String,Vec<u8>>>, fail: std::sync::atomic::AtomicBool}
     impl RuntimeStorageHost for Storage {
         /// Confirms synchronous in-memory publication without copying or rewriting bytes.
-        fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+        fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
             if !self.exists(path)? {
-                return Err(operit_host_api::HostError::new("runtime storage entry not found"));
+                return Err(animabot_host_api::HostError::new("runtime storage entry not found"));
             }
             Ok(())
         }
 
         fn runtimeRootDir(&self)->Option<std::path::PathBuf> {None}
         fn workspaceRootDir(&self)->Option<std::path::PathBuf> {None}
-        fn readBytes(&self,path:&str)->operit_host_api::HostResult<Vec<u8>> {self.files.lock().unwrap().get(path).cloned().ok_or_else(||operit_host_api::HostError::new("missing"))}
-        fn writeBytes(&self,path:&str,data:&[u8])->operit_host_api::HostResult<()> {self.files.lock().unwrap().insert(path.into(),data.to_vec());Ok(())}
-        fn writeBytesAtomically(&self,path:&str,data:&[u8])->operit_host_api::HostResult<()> {
-            if self.fail.swap(false,std::sync::atomic::Ordering::SeqCst) {return Err(operit_host_api::HostError::new("disk failure"));}
+        fn readBytes(&self,path:&str)->animabot_host_api::HostResult<Vec<u8>> {self.files.lock().unwrap().get(path).cloned().ok_or_else(||animabot_host_api::HostError::new("missing"))}
+        fn writeBytes(&self,path:&str,data:&[u8])->animabot_host_api::HostResult<()> {self.files.lock().unwrap().insert(path.into(),data.to_vec());Ok(())}
+        fn writeBytesAtomically(&self,path:&str,data:&[u8])->animabot_host_api::HostResult<()> {
+            if self.fail.swap(false,std::sync::atomic::Ordering::SeqCst) {return Err(animabot_host_api::HostError::new("disk failure"));}
             self.writeBytes(path,data)
         }
-        fn appendBytes(&self,_:&str,_:&[u8])->operit_host_api::HostResult<()> {unimplemented!()}
-        fn delete(&self,path:&str,_:bool)->operit_host_api::HostResult<()> {self.files.lock().unwrap().remove(path);Ok(())}
-        fn exists(&self,path:&str)->operit_host_api::HostResult<bool> {Ok(self.files.lock().unwrap().contains_key(path))}
-        fn list(&self,_:&str)->operit_host_api::HostResult<Vec<operit_host_api::RuntimeStorageEntry>> {Ok(vec![])}
+        fn appendBytes(&self,_:&str,_:&[u8])->animabot_host_api::HostResult<()> {unimplemented!()}
+        fn delete(&self,path:&str,_:bool)->animabot_host_api::HostResult<()> {self.files.lock().unwrap().remove(path);Ok(())}
+        fn exists(&self,path:&str)->animabot_host_api::HostResult<bool> {Ok(self.files.lock().unwrap().contains_key(path))}
+        fn list(&self,_:&str)->animabot_host_api::HostResult<Vec<animabot_host_api::RuntimeStorageEntry>> {Ok(vec![])}
     }
     fn upload(scene:&SceneService, sha: &str)->Result<Value> {
         let data=bytes();

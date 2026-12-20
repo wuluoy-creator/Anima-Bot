@@ -5,7 +5,7 @@ import { uiProductionViolations, sidebarProductionViolations, sidebarViolationsF
 const base = "apps/flutter/app/lib/ui/main/";
 const paths = {
   adaptive: base + "layout/AdaptiveMainLayout.dart",
-  main: base + "screens/OperitMainScreen.dart", phone: base + "layout/PhoneLayout.dart", tablet: base + "layout/TabletLayout.dart",
+  main: base + "screens/AnimaBotMainScreen.dart", phone: base + "layout/PhoneLayout.dart", tablet: base + "layout/TabletLayout.dart",
   drawer: base + "components/DrawerContent.dart", state: base + "components/DrawerConversationState.dart",
   host: "apps/flutter/app/lib/ui/common/contributions/ChatSidebarTabHost.dart",
 };
@@ -14,7 +14,7 @@ const paths = {
 function sourceFixture() {
   return new Map([
     [paths.main, `import '../layout/AdaptiveMainLayout.dart';
-      class _OperitMainScreenState { Widget build(context) { return AdaptiveMainLayout(drawerConversationState: _state, onConversationActivated: _activateConversationRoute); } }`],
+      class _AnimaBotMainScreenState { Widget build(context) { return AdaptiveMainLayout(drawerConversationState: _state, onConversationActivated: _activateConversationRoute); } }`],
     [paths.adaptive, `import 'PhoneLayout.dart'; import 'TabletLayout.dart';
       class _AdaptiveMainLayoutState { Widget build(context) { return children(PhoneLayout(drawerConversationState: widget.drawerConversationState, onConversationActivated: widget.onConversationActivated), TabletLayout(drawerConversationState: widget.drawerConversationState, onConversationActivated: widget.onConversationActivated)); } }`],
     [paths.phone, `import '../components/DrawerContent.dart'; class _PhoneLayoutState {

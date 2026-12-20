@@ -6,8 +6,8 @@ use crate::ChatMessageDisplayMode::ChatMessageDisplayMode;
 use crate::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
 use crate::MessagePart::MessagePart;
 use crate::MessagePartCodec::MessagePartCodec;
-use operit_link::CoreStream;
-use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+use animabot_link::CoreStream;
+use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
 
 /// Host-owned device baseline finalized after the assistant placeholder has been stored.
 pub const ENVIRONMENT_EXTENSION: &str = "host.chat.environment";

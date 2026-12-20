@@ -98,7 +98,7 @@ fn validate_permission(permission: &LitStr) -> syn::Result<()> {
 
 /// Wraps one routed method and preserves its local implementation under a generated name.
 #[proc_macro_attribute]
-pub fn operit_core_route(attribute: TokenStream, item: TokenStream) -> TokenStream {
+pub fn animabot_core_route(attribute: TokenStream, item: TokenStream) -> TokenStream {
     let arguments = parse_macro_input!(attribute as CoreRouteArguments);
     let function = parse_macro_input!(item as ImplItemFn);
     match expand_core_route(arguments, function) {
@@ -109,7 +109,7 @@ pub fn operit_core_route(attribute: TokenStream, item: TokenStream) -> TokenStre
 
 /// Marks one reverse-stream method as an explicit external Plugin SDK route.
 #[proc_macro_attribute]
-pub fn operit_plugin_sdk_expose(_attribute: TokenStream, item: TokenStream) -> TokenStream {
+pub fn animabot_plugin_sdk_expose(_attribute: TokenStream, item: TokenStream) -> TokenStream {
     item
 }
 
@@ -137,11 +137,11 @@ fn owned_future_output(output: &ReturnType) -> Option<&Type> {
 fn expand_owned_core_route(arguments: CoreRouteArguments, mut function: ImplItemFn, output: Type)
     -> syn::Result<proc_macro2::TokenStream> {
     let original = function.sig.ident.clone();
-    let local = format_ident!("__operit_core_local_{}", original);
-    let call = format_ident!("__operit_core_route_call_{}", original);
-    let push = format_ident!("__operit_core_route_push_{}", original);
-    let binding = format_ident!("__operit_core_binding_{}", original);
-    let permission = format_ident!("__operit_core_permission_{}", original);
+    let local = format_ident!("__animabot_core_local_{}", original);
+    let call = format_ident!("__animabot_core_route_call_{}", original);
+    let push = format_ident!("__animabot_core_route_push_{}", original);
+    let binding = format_ident!("__animabot_core_binding_{}", original);
+    let permission = format_ident!("__animabot_core_permission_{}", original);
     let binding_name = arguments.binding.to_string();
     let permission_value = arguments.permission;
     let names = function_argument_names(&function)?;
@@ -157,17 +157,17 @@ fn expand_owned_core_route(arguments: CoreRouteArguments, mut function: ImplItem
     }).collect::<Vec<_>>();
     if reverse.len() > 1 { return Err(Error::new_spanned(&function.sig, "Routed methods accept one ReverseStream input")); }
     let entries = names.iter().filter(|name| reverse.first().map(|v| &v.0) != Some(*name)).map(|name| quote! {
-        operit_rslink_runtime::core_arg_entry(stringify!(#name), &#name)
+        animabot_rslink_runtime::core_arg_entry(stringify!(#name), &#name)
             .expect("annotated route argument must be serializable")
     });
-    let route_args = quote! { operit_rslink_runtime::core_route_args(vec![#(#entries),*]) };
+    let route_args = quote! { animabot_rslink_runtime::core_route_args(vec![#(#entries),*]) };
     let logical_output: ReturnType = syn::parse_quote!(-> #output);
     let decode_response = route_call_decode(&logical_output);
     let remote = if let Some((input, _)) = reverse.first() {
-        quote! { operit_rslink_runtime::core_route_reverse_stream(
+        quote! { animabot_rslink_runtime::core_route_reverse_stream(
             runtime.as_ref(), stringify!(#original), args, #input).await.map_err(|error| error.message) }
     } else { quote! {
-        let __core_route_response = operit_rslink_runtime::core_route_call_response(
+        let __core_route_response = animabot_rslink_runtime::core_route_call_response(
             runtime.as_ref(), stringify!(#original), args).await;
         #decode_response
     } };
@@ -180,28 +180,28 @@ fn expand_owned_core_route(arguments: CoreRouteArguments, mut function: ImplItem
         if reverse.first().map(|v| &v.0) == Some(&name.ident) { return None; }
         let name = &name.ident;
         let ty = owned_decode_type(&arg.ty);
-        Some(quote! { let #name: #ty = operit_rslink_runtime::decode_core_arg(&mut args, stringify!(#name))?; })
+        Some(quote! { let #name: #ty = animabot_rslink_runtime::decode_core_arg(&mut args, stringify!(#name))?; })
     }).collect::<Vec<_>>();
     let encoding = render_return_encoding(&logical_output);
     let helper = if let Some((input, ty)) = reverse.first() { quote! {
         /// Captures a typed input consumer before releasing the chat runtime lock.
         #[doc(hidden)]
-        #vis fn #push(&mut self, request: operit_link::CorePushRequest, #input: #ty)
-            -> impl std::future::Future<Output = Result<(), operit_link::CoreLinkError>> + 'static {
-            let pending = (|| -> Result<_, operit_link::CoreLinkError> {
-                let mut args = operit_rslink_runtime::object_args(request.args)?;
+        #vis fn #push(&mut self, request: animabot_link::CorePushRequest, #input: #ty)
+            -> impl std::future::Future<Output = Result<(), animabot_link::CoreLinkError>> + 'static {
+            let pending = (|| -> Result<_, animabot_link::CoreLinkError> {
+                let mut args = animabot_rslink_runtime::object_args(request.args)?;
                 #(#decode)*
                 Ok(self.#local(#(#names),*))
             })();
-            async move { pending?.await.map_err(|error| operit_link::CoreLinkError::internal(error.to_string())) }
+            async move { pending?.await.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string())) }
         }
     } } else { quote! {
         /// Captures a value operation before releasing the chat runtime lock.
         #[doc(hidden)]
-        #vis fn #call(&mut self, request: operit_link::CoreCallRequest)
-            -> impl std::future::Future<Output = Result<operit_link::CoreValue, operit_link::CoreLinkError>> + 'static {
-            let pending = (|| -> Result<_, operit_link::CoreLinkError> {
-                let mut args = operit_rslink_runtime::object_args(request.args)?;
+        #vis fn #call(&mut self, request: animabot_link::CoreCallRequest)
+            -> impl std::future::Future<Output = Result<animabot_link::CoreValue, animabot_link::CoreLinkError>> + 'static {
+            let pending = (|| -> Result<_, animabot_link::CoreLinkError> {
+                let mut args = animabot_rslink_runtime::object_args(request.args)?;
                 #(#decode)*
                 Ok(self.#local(#(#names),*))
             })();
@@ -212,7 +212,7 @@ fn expand_owned_core_route(arguments: CoreRouteArguments, mut function: ImplItem
     Ok(quote! {
         #(#attrs)*
         #vis #signature {
-            if let Some(runtime) = operit_link::coreRouteRuntime() {
+            if let Some(runtime) = animabot_link::coreRouteRuntime() {
                 let args = #route_args;
                 if runtime.shouldRoute(stringify!(#original), &args).expect("annotated route resolution failed") {
                     return Box::pin(async move { #remote })
@@ -242,7 +242,7 @@ fn expand_core_route(
         return expand_owned_core_route(arguments, function, output);
     }
     let original_name = function.sig.ident.clone();
-    let local_name = format_ident!("__operit_core_local_{}", original_name);
+    let local_name = format_ident!("__animabot_core_local_{}", original_name);
     let binding_argument = arguments.binding;
     let permission = arguments.permission;
     let permission_value = permission.value();
@@ -279,7 +279,7 @@ fn expand_core_route(
     let preserved_attrs = function
         .attrs
         .iter()
-        .filter(|attribute| !attribute.path().is_ident("operit_core_route"))
+        .filter(|attribute| !attribute.path().is_ident("animabot_core_route"))
         .cloned()
         .collect::<Vec<_>>();
     let visibility = function.vis.clone();
@@ -298,33 +298,33 @@ fn expand_core_route(
     let wrapper_signature = function.sig.clone();
     let wrapper_attrs = preserved_attrs.clone();
     let binding_name = binding_argument.to_string();
-    let route_metadata_name = format_ident!("__operit_core_binding_{}", original_name);
-    let route_permission_name = format_ident!("__operit_core_permission_{}", original_name);
-    let call_helper_name = format_ident!("__operit_core_route_call_{}", original_name);
+    let route_metadata_name = format_ident!("__animabot_core_binding_{}", original_name);
+    let route_permission_name = format_ident!("__animabot_core_permission_{}", original_name);
+    let call_helper_name = format_ident!("__animabot_core_route_call_{}", original_name);
     let watch_snapshot_helper_name =
-        format_ident!("__operit_core_route_watch_snapshot_{}", original_name);
-    let watch_helper_name = format_ident!("__operit_core_route_watch_{}", original_name);
+        format_ident!("__animabot_core_route_watch_snapshot_{}", original_name);
+    let watch_helper_name = format_ident!("__animabot_core_route_watch_{}", original_name);
     let route_arg_entries = argument_names
         .iter()
         .filter(|name| reverse_argument != Some(*name))
         .map(|name| {
             quote! {
-                operit_rslink_runtime::core_arg_entry(stringify!(#name), &#name)
+                animabot_rslink_runtime::core_arg_entry(stringify!(#name), &#name)
                     .expect("annotated route argument must be serializable")
             }
         })
         .collect::<Vec<_>>();
     let route_args_value = quote! {
-        operit_rslink_runtime::core_route_args(vec![#(#route_arg_entries),*])
+        animabot_rslink_runtime::core_route_args(vec![#(#route_arg_entries),*])
     };
     let route_call_decode = route_call_decode(&function.sig.output);
     let route_wrapper_body = if let Some(input) = reverse_argument {
         quote! {
-            if let Some(__core_route_runtime) = operit_link::coreRouteRuntime() {
+            if let Some(__core_route_runtime) = animabot_link::coreRouteRuntime() {
                 let __core_route_args_value = #route_args_value;
                 if __core_route_runtime.shouldRoute(stringify!(#original_name), &__core_route_args_value)
                     .expect("annotated route resolution failed") {
-                    return operit_rslink_runtime::core_route_reverse_stream(
+                    return animabot_rslink_runtime::core_route_reverse_stream(
                         __core_route_runtime.as_ref(), stringify!(#original_name),
                         __core_route_args_value, #input,
                     ).await.map_err(|error| error.message);
@@ -334,7 +334,7 @@ fn expand_core_route(
         }
     } else if return_type_is_state_flow(&function.sig.output) {
         let remote_flow = quote! {
-            match operit_rslink_runtime::core_route_state_flow(
+            match animabot_rslink_runtime::core_route_state_flow(
                 __core_route_runtime.clone(),
                 stringify!(#original_name),
                 __core_route_args_value,
@@ -349,7 +349,7 @@ fn expand_core_route(
             }
         };
         let local_source_flow = quote! {
-            match operit_rslink_runtime::core_route_state_flow_with_local_source(
+            match animabot_rslink_runtime::core_route_state_flow_with_local_source(
                 __core_route_runtime.clone(),
                 stringify!(#original_name),
                 __core_route_args_value,
@@ -366,7 +366,7 @@ fn expand_core_route(
         };
         if function.sig.asyncness.is_some() {
             quote! {
-                if let Some(__core_route_runtime) = operit_link::coreRouteRuntime() {
+                if let Some(__core_route_runtime) = animabot_link::coreRouteRuntime() {
                     let __core_route_args_value = #route_args_value;
                     if __core_route_runtime
                         .shouldRouteWatch(stringify!(#original_name), &__core_route_args_value)
@@ -388,12 +388,12 @@ fn expand_core_route(
         }
     } else if function.sig.asyncness.is_some() {
         quote! {
-            if let Some(__core_route_runtime) = operit_link::coreRouteRuntime() {
+            if let Some(__core_route_runtime) = animabot_link::coreRouteRuntime() {
                 let __core_route_args_value = #route_args_value;
                 if __core_route_runtime
                     .shouldRoute(stringify!(#original_name), &__core_route_args_value)
                     .expect("annotated route resolution failed") {
-                    let __core_route_response = operit_rslink_runtime::core_route_call_response(
+                    let __core_route_response = animabot_rslink_runtime::core_route_call_response(
                             __core_route_runtime.as_ref(),
                             stringify!(#original_name),
                             __core_route_args_value,
@@ -411,7 +411,7 @@ fn expand_core_route(
     };
 
     let route_helpers = if let Some(input) = reverse_argument {
-        let push_helper_name = format_ident!("__operit_core_route_push_{}", original_name);
+        let push_helper_name = format_ident!("__animabot_core_route_push_{}", original_name);
         let input_type = function.sig.inputs.iter().find_map(|arg| match arg {
             FnArg::Typed(arg) if matches!(arg.pat.as_ref(), Pat::Ident(p) if p.ident == *input) => Some(arg.ty.clone()),
             _ => None,
@@ -420,7 +420,7 @@ fn expand_core_route(
             FnArg::Typed(arg) => match arg.pat.as_ref() {
                 Pat::Ident(p) if p.ident != *input => {
                     let name = &p.ident; let ty = owned_decode_type(&arg.ty);
-                    Some(quote! { let #name: #ty = operit_rslink_runtime::decode_core_arg(&mut __core_args, stringify!(#name))?; })
+                    Some(quote! { let #name: #ty = animabot_rslink_runtime::decode_core_arg(&mut __core_args, stringify!(#name))?; })
                 }
                 _ => None,
             },
@@ -430,19 +430,19 @@ fn expand_core_route(
             /// Consumes one authorized typed input using the service's local implementation.
             #[doc(hidden)]
             #visibility async fn #push_helper_name(
-                &mut self, request: operit_link::CorePushRequest, #input: #input_type,
-            ) -> Result<(), operit_link::CoreLinkError> {
-                let mut __core_args = operit_rslink_runtime::object_args(request.args)?;
+                &mut self, request: animabot_link::CorePushRequest, #input: #input_type,
+            ) -> Result<(), animabot_link::CoreLinkError> {
+                let mut __core_args = animabot_rslink_runtime::object_args(request.args)?;
                 #(#decode)*
-                #call_expression.map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))
+                #call_expression.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))
             }
 
             /// Rejects value calls to a service whose input is a ReverseStream.
             #[doc(hidden)]
             #visibility async fn #call_helper_name(
-                &mut self, _request: &operit_link::CoreCallRequest,
-            ) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {
-                Err(operit_link::CoreLinkError::new("REVERSE_STREAM_REQUIRES_PUSH", "ReverseStream requires the Push transport"))
+                &mut self, _request: &animabot_link::CoreCallRequest,
+            ) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {
+                Err(animabot_link::CoreLinkError::new("REVERSE_STREAM_REQUIRES_PUSH", "ReverseStream requires the Push transport"))
             }
         }
     } else { render_route_helpers(
@@ -514,7 +514,7 @@ fn render_route_helpers(
                 quote! { #name }
             };
             quote! {
-                let #name: #wire_type = operit_rslink_runtime::decode_core_arg(
+                let #name: #wire_type = animabot_rslink_runtime::decode_core_arg(
                     &mut __core_args,
                     stringify!(#name),
                 )?;
@@ -542,20 +542,20 @@ fn render_route_helpers(
             /// Rejects snapshots for an ordered event source without a current value.
             #[doc(hidden)]
             pub async fn #watch_snapshot_helper_name(
-                &mut self, _request: &operit_link::CoreWatchRequest,
-            ) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {
-                Err(operit_link::CoreLinkError::new("EVENT_STREAM_HAS_NO_SNAPSHOT", "Event streams require a watch"))
+                &mut self, _request: &animabot_link::CoreWatchRequest,
+            ) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {
+                Err(animabot_link::CoreLinkError::new("EVENT_STREAM_HAS_NO_SNAPSHOT", "Event streams require a watch"))
             }
 
             /// Opens the annotated local event source through the shared Link stream adapter.
             #[doc(hidden)]
             pub async fn #watch_helper_name(
-                &mut self, request: operit_link::CoreWatchRequest,
-                _attachmentAdopter: std::sync::Arc<dyn Fn(Vec<operit_link::CoreStreamAttachment>) + Send + Sync>,
-            ) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {
-                let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;
+                &mut self, request: animabot_link::CoreWatchRequest,
+                _attachmentAdopter: std::sync::Arc<dyn Fn(Vec<animabot_link::CoreStreamAttachment>) + Send + Sync>,
+            ) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {
+                let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;
                 #(#decode_statements)*
-                Ok(operit_rslink_runtime::core_json_event_stream(#call_expression, request))
+                Ok(animabot_rslink_runtime::core_json_event_stream(#call_expression, request))
             }
         };
     }
@@ -565,9 +565,9 @@ fn render_route_helpers(
         #[doc(hidden)]
         pub async fn #call_helper_name(
             &mut self,
-            request: operit_link::CoreCallRequest,
-        ) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {
-            let mut __core_args = operit_rslink_runtime::object_args(request.args)?;
+            request: animabot_link::CoreCallRequest,
+        ) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {
+            let mut __core_args = animabot_rslink_runtime::object_args(request.args)?;
             #(#decode_statements)*
             let __core_result = #call_expression;
             #return_encoding
@@ -596,26 +596,26 @@ fn render_route_helpers(
         #[doc(hidden)]
         pub async fn #watch_snapshot_helper_name(
             &mut self,
-            request: &operit_link::CoreWatchRequest,
-        ) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {
-            let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;
+            request: &animabot_link::CoreWatchRequest,
+        ) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {
+            let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;
             #(#decode_statements)*
-            operit_rslink_runtime::to_core_value(#snapshot_expression)
+            animabot_rslink_runtime::to_core_value(#snapshot_expression)
         }
     };
     let watch_helper = quote! {
         #[doc(hidden)]
         pub async fn #watch_helper_name(
             &mut self,
-            request: operit_link::CoreWatchRequest,
+            request: animabot_link::CoreWatchRequest,
             attachmentAdopter: std::sync::Arc<
-                dyn Fn(Vec<operit_link::CoreStreamAttachment>) + Send + Sync,
+                dyn Fn(Vec<animabot_link::CoreStreamAttachment>) + Send + Sync,
             >,
-        ) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {
-            let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;
+        ) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {
+            let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;
             #(#decode_statements)*
             let state_flow = #watch_expression;
-            operit_rslink_runtime::core_state_flow_event_stream(
+            animabot_rslink_runtime::core_state_flow_event_stream(
                 state_flow,
                 request,
                 attachmentAdopter,
@@ -636,29 +636,29 @@ fn owned_decode_type(ty: &Type) -> proc_macro2::TokenStream {
 /// Renders Result-aware Link encoding for one annotated method return type.
 fn render_return_encoding(output: &ReturnType) -> proc_macro2::TokenStream {
     let ReturnType::Type(_, ty) = output else {
-        return quote! { Ok(operit_link::CoreValue::Null) };
+        return quote! { Ok(animabot_link::CoreValue::Null) };
     };
     if is_unit_type(ty) {
-        return quote! { Ok(operit_link::CoreValue::Null) };
+        return quote! { Ok(animabot_link::CoreValue::Null) };
     }
     if let Some((ok_type, _error_type)) = result_arguments(ty) {
         if is_unit_type(ok_type) {
             return quote! {
                 match __core_result {
-                    Ok(()) => Ok(operit_link::CoreValue::Null),
-                    Err(error) => Err(operit_link::CoreLinkError::internal(error.to_string())),
+                    Ok(()) => Ok(animabot_link::CoreValue::Null),
+                    Err(error) => Err(animabot_link::CoreLinkError::internal(error.to_string())),
                 }
             };
         }
         return quote! {
             match __core_result {
-                Ok(value) => operit_rslink_runtime::to_core_value(value),
-                Err(error) => Err(operit_link::CoreLinkError::internal(error.to_string())),
+                Ok(value) => animabot_rslink_runtime::to_core_value(value),
+                Err(error) => Err(animabot_link::CoreLinkError::internal(error.to_string())),
             }
         };
     }
     quote! {
-        operit_rslink_runtime::to_core_value(__core_result)
+        animabot_rslink_runtime::to_core_value(__core_result)
     }
 }
 
@@ -718,7 +718,7 @@ fn route_call_decode(output: &ReturnType) -> proc_macro2::TokenStream {
     };
     if is_unit_type(ty) {
         return quote! {
-            operit_rslink_runtime::decode_core_call_unit_response(__core_route_response)
+            animabot_rslink_runtime::decode_core_call_unit_response(__core_route_response)
                 .expect("annotated route call failed");
             ()
         };
@@ -727,13 +727,13 @@ fn route_call_decode(output: &ReturnType) -> proc_macro2::TokenStream {
         if is_unit_type(ok_type) {
             if is_string_type(error_type) {
                 return quote! {
-                    operit_rslink_runtime::decode_core_call_unit_response(__core_route_response)
+                    animabot_rslink_runtime::decode_core_call_unit_response(__core_route_response)
                         .map_err(|error| error.to_string())
                 };
             }
             return quote! {
                 {
-                    operit_rslink_runtime::decode_core_call_unit_response(__core_route_response)
+                    animabot_rslink_runtime::decode_core_call_unit_response(__core_route_response)
                         .expect("annotated route call failed");
                     Ok(())
                 }
@@ -741,19 +741,19 @@ fn route_call_decode(output: &ReturnType) -> proc_macro2::TokenStream {
         }
         if is_string_type(error_type) {
             return quote! {
-                operit_rslink_runtime::decode_core_call_response::<#ok_type>(__core_route_response)
+                animabot_rslink_runtime::decode_core_call_response::<#ok_type>(__core_route_response)
                     .map_err(|error| error.to_string())
             };
         }
         return quote! {
             Ok(
-                operit_rslink_runtime::decode_core_call_response::<#ok_type>(__core_route_response)
+                animabot_rslink_runtime::decode_core_call_response::<#ok_type>(__core_route_response)
                     .expect("annotated route response failed to decode")
             )
         };
     }
     quote! {
-        operit_rslink_runtime::decode_core_call_response(__core_route_response)
+        animabot_rslink_runtime::decode_core_call_response(__core_route_response)
         .expect("annotated route response failed to decode")
     }
 }
@@ -779,7 +779,7 @@ fn function_argument_names(function: &ImplItemFn) -> syn::Result<Vec<Ident>> {
 
 /// Preserves an internal method marker while excluding it from generated public Core APIs.
 #[proc_macro_attribute]
-pub fn operit_core_internal(_attribute: TokenStream, item: TokenStream) -> TokenStream {
+pub fn animabot_core_internal(_attribute: TokenStream, item: TokenStream) -> TokenStream {
     item
 }
 

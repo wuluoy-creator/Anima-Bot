@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'MarkdownFileScope.dart';
 import 'package:flutter/gestures.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import 'MarkdownCodeTypeface.dart';
 import 'MarkdownFootnotes.dart';
@@ -78,7 +78,7 @@ InlineSpan _inlineSpan(
   var style = inherited;
   switch (node.type) {
     case MarkdownNodeType.bold:
-      style = style.copyWith(fontWeight: OperitFontWeight.bold);
+      style = style.copyWith(fontWeight: AnimaBotFontWeight.bold);
       break;
     case MarkdownNodeType.italic:
       style = style.copyWith(fontStyle: FontStyle.italic);
@@ -105,8 +105,8 @@ InlineSpan _inlineSpan(
           .copyWith(
             // Keep the surrounding line height when reducing the glyph size.
             height: (style.height ?? markdownLineHeight) / fontSizeFactor,
-            fontFamily: operitCodeFontFamilyOf(context),
-            fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
+            fontFamily: animabotCodeFontFamilyOf(context),
+            fontFamilyFallback: animabotCodeFontFamilyFallbackOf(context),
             backgroundColor: color.withValues(
               alpha: color.computeLuminance() > .5 ? .18 : .12,
             ),

@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, Weak};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::task::{Context, Poll, Wake, Waker};
 
-mod operit_link {
+mod animabot_link {
     #[derive(Debug, PartialEq)]
     pub enum CoreValue { Null }
     #[derive(Debug, PartialEq)]
@@ -20,8 +20,8 @@ mod operit_link {
         pub fn registryKey(&self) -> String { self.methodName.clone() }
     }
 }
-mod operit_rslink_runtime {
-    use super::operit_link::{CoreLinkError, CoreValue};
+mod animabot_rslink_runtime {
+    use super::animabot_link::{CoreLinkError, CoreValue};
     /// Accepts a successful value so generated Result-value dispatch can be compiled.
     pub fn to_core_reply_value(_: String) -> Result<CoreValue, CoreLinkError> { Ok(CoreValue::Null) }
     /// Rejects malformed arguments before entering a service operation.
@@ -32,7 +32,7 @@ mod operit_rslink_runtime {
     pub fn decode_core_arg(args: &mut String, _key: &str) -> Result<String, CoreLinkError> {
         Ok(std::mem::take(args))
     }
-    pub fn to_core_value(value: super::operit_link::CoreValue) -> Result<super::operit_link::CoreValue, CoreLinkError> { Ok(value) }
+    pub fn to_core_value(value: super::animabot_link::CoreValue) -> Result<super::animabot_link::CoreValue, CoreLinkError> { Ok(value) }
     /// Preserves business error messages at the response boundary.
     pub fn core_call_error(message: String, _details: ()) -> CoreLinkError { CoreLinkError(message) }
 }
@@ -69,35 +69,35 @@ impl Subject {
     fn fail(&self) -> impl Future<Output = Result<(), String>> + 'static {
         async { Err("original failure".into()) }
     }
-    fn nativeUnit(&self) -> impl Future<Output = Result<(), operit_link::CoreLinkError>> + 'static {
-        async { Err(operit_link::CoreLinkError("native diagnostic payload".into())) }
+    fn nativeUnit(&self) -> impl Future<Output = Result<(), animabot_link::CoreLinkError>> + 'static {
+        async { Err(animabot_link::CoreLinkError("native diagnostic payload".into())) }
     }
-    fn nativeSyncUnit(&self) -> Result<(), operit_link::CoreLinkError> {
-        Err(operit_link::CoreLinkError("native diagnostic payload".into()))
+    fn nativeSyncUnit(&self) -> Result<(), animabot_link::CoreLinkError> {
+        Err(animabot_link::CoreLinkError("native diagnostic payload".into()))
     }
-    fn nativeValue(&self) -> impl Future<Output = Result<operit_link::CoreValue, operit_link::CoreLinkError>> + 'static {
-        async { Err(operit_link::CoreLinkError("native diagnostic payload".into())) }
+    fn nativeValue(&self) -> impl Future<Output = Result<animabot_link::CoreValue, animabot_link::CoreLinkError>> + 'static {
+        async { Err(animabot_link::CoreLinkError("native diagnostic payload".into())) }
     }
-    fn nativeSyncValue(&self) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {
-        Err(operit_link::CoreLinkError("native diagnostic payload".into()))
+    fn nativeSyncValue(&self) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {
+        Err(animabot_link::CoreLinkError("native diagnostic payload".into()))
     }
     /// Exercises mixed synchronous dispatch against the same canonical state.
     fn touch(&mut self) { self.captures += 1; }
     /// Produces a native Link error without implementing Display or a string converter.
-    fn linkFail(&self) -> impl Future<Output = Result<(), operit_link::CoreLinkError>> + 'static {
-        async { Err(operit_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into())) }
+    fn linkFail(&self) -> impl Future<Output = Result<(), animabot_link::CoreLinkError>> + 'static {
+        async { Err(animabot_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into())) }
     }
     /// Exercises native Link errors through synchronous unit dispatch.
-    fn linkFailSync(&self) -> Result<(), operit_link::CoreLinkError> {
-        Err(operit_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into()))
+    fn linkFailSync(&self) -> Result<(), animabot_link::CoreLinkError> {
+        Err(animabot_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into()))
     }
     /// Exercises native Link errors through captured value dispatch.
-    fn linkValueFail(&self) -> impl Future<Output = Result<String, operit_link::CoreLinkError>> + 'static {
-        async { Err(operit_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into())) }
+    fn linkValueFail(&self) -> impl Future<Output = Result<String, animabot_link::CoreLinkError>> + 'static {
+        async { Err(animabot_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into())) }
     }
     /// Exercises native Link errors through synchronous value dispatch.
-    fn linkValueFailSync(&self) -> Result<String, operit_link::CoreLinkError> {
-        Err(operit_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into()))
+    fn linkValueFailSync(&self) -> Result<String, animabot_link::CoreLinkError> {
+        Err(animabot_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into()))
     }
 }
 struct NoopWake;
@@ -118,8 +118,8 @@ fn subject() -> Arc<Mutex<Subject>> {
     }))
 }
 /// Creates the same owned request representation used by the generated dispatcher.
-fn request(method: &str) -> operit_link::CoreCallRequest {
-    operit_link::CoreCallRequest { methodName: method.into(), args: Some("owned argument".into()) }
+fn request(method: &str) -> animabot_link::CoreCallRequest {
+    animabot_link::CoreCallRequest { methodName: method.into(), args: Some("owned argument".into()) }
 }
 /// A suspended asynchronous operation permits another call and preserves canonical mutations.
 #[test]
@@ -128,13 +128,13 @@ fn reentry_and_completion() {
     let mut pending = Box::pin(invoke(object.clone(), request("run")));
     assert!(poll(pending.as_mut()).is_pending());
     let mut other = Box::pin(invoke(object.clone(), request("touch")));
-    assert_eq!(poll(other.as_mut()), Poll::Ready(Ok(operit_link::CoreValue::Null)));
+    assert_eq!(poll(other.as_mut()), Poll::Ready(Ok(animabot_link::CoreValue::Null)));
     let state = object.try_lock().unwrap();
     assert_eq!(state.captures, 2);
     assert_eq!(state.live.load(Ordering::SeqCst), 1);
     state.ready.store(true, Ordering::SeqCst);
     drop(state);
-    assert_eq!(poll(pending.as_mut()), Poll::Ready(Ok(operit_link::CoreValue::Null)));
+    assert_eq!(poll(pending.as_mut()), Poll::Ready(Ok(animabot_link::CoreValue::Null)));
     assert_eq!(object.lock().unwrap().live.load(Ordering::SeqCst), 0);
 }
 /// Cancelling an in-flight call releases captured resources without retaining the receiver lock.
@@ -152,21 +152,21 @@ fn invalid_arguments_do_not_mutate_state() {
     let object = subject();
     let mut invalid = request("run"); invalid.args = None;
     let mut pending = Box::pin(invoke(object.clone(), invalid));
-    assert_eq!(poll(pending.as_mut()), Poll::Ready(Err(operit_link::CoreLinkError("invalid arguments".into()))));
+    assert_eq!(poll(pending.as_mut()), Poll::Ready(Err(animabot_link::CoreLinkError("invalid arguments".into()))));
     assert_eq!(object.lock().unwrap().captures, 0);
 }
 /// A business error retains the original message through the asynchronous response conversion.
 #[test]
 fn business_error_is_preserved() {
     let mut pending = Box::pin(invoke(subject(), request("fail")));
-    assert_eq!(poll(pending.as_mut()), Poll::Ready(Err(operit_link::CoreLinkError("original failure".into()))));
+    assert_eq!(poll(pending.as_mut()), Poll::Ready(Err(animabot_link::CoreLinkError("original failure".into()))));
 }
 /// Native Link failures bypass command wrapping for captured and synchronous calls.
 #[test]
 fn native_link_error_is_preserved() {
     for method in ["linkFail", "linkFailSync", "linkValueFail", "linkValueFailSync"] {
         let mut pending = Box::pin(invoke(subject(), request(method)));
-        assert_eq!(poll(pending.as_mut()), Poll::Ready(Err(operit_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into()))));
+        assert_eq!(poll(pending.as_mut()), Poll::Ready(Err(animabot_link::CoreLinkError("PEER_CONNECT_TIMEOUT: original details".into()))));
     }
 }
 
@@ -175,6 +175,6 @@ fn native_link_error_is_preserved() {
 fn native_errors_are_not_flattened_or_rewrapped() {
     for method in ["nativeUnit", "nativeSyncUnit", "nativeValue", "nativeSyncValue"] {
         let mut pending = Box::pin(invoke(subject(), request(method)));
-        assert_eq!(poll(pending.as_mut()), Poll::Ready(Err(operit_link::CoreLinkError("native diagnostic payload".into()))));
+        assert_eq!(poll(pending.as_mut()), Poll::Ready(Err(animabot_link::CoreLinkError("native diagnostic payload".into()))));
     }
 }

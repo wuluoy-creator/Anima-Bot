@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/ui/main/components/SidebarChatCreation.dart';
-import 'package:operit2/ui/main/screens/OperitMainScreen.dart';
+import 'package:animabot/ui/main/components/SidebarChatCreation.dart';
+import 'package:animabot/ui/main/screens/AnimaBotMainScreen.dart';
 
 /// Creates persisted metadata for startup draft selection.
 core_proxy.ChatHistoryListItem history(

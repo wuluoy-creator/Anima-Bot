@@ -4,8 +4,8 @@ use crate::{
     FileSyncPolicy::{readLimited, FileSyncPolicy},
     RuntimeFileSyncStore::RuntimeFileSyncStore,
 };
-use operit_host_api::RuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::{
     RUNTIME_CHAT_OUTPUTS_DIR_PATH, RUNTIME_CHAT_OUTPUT_BINDINGS_DIR_PATH, RUNTIME_SYNC_DIR_PATH, VFS_OUTPUT_ROOT,
 };
 use serde::{Deserialize, Serialize};

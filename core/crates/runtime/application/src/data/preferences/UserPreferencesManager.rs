@@ -1,12 +1,12 @@
 use super::ThemeConfigManager::{validateConfig, ThemeConfig, THEME_CONFIG_PREFIX};
 use super::ThemePreferenceSnapshot::{migrateLegacyThemePreferences, migrateLegacyThemeSnapshot};
-use operit_host_api::RuntimeStorageHost;
-use operit_store::PreferencesDataStore::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, CoreNodeStateStore, Flow, Preferences, PreferencesDataStore,
     PreferencesDataStoreError,
 };
-use operit_util::LocaleUtils::LanguageCodes;
-use operit_util::OperitPaths;
+use animabot_util::LocaleUtils::LanguageCodes;
+use animabot_util::AnimaBotPaths;
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -34,23 +34,23 @@ impl UserPreferencesManager {
     pub(crate) fn languageStore(storage: Arc<dyn RuntimeStorageHost>) -> CoreNodeStateStore {
         CoreNodeStateStore::newWithStorage(
             storage,
-            operit_util::RuntimeStorageLayout::APP_LANGUAGE_PREFERENCES_PATH,
+            animabot_util::RuntimeStorageLayout::APP_LANGUAGE_PREFERENCES_PATH,
         )
     }
 
     /// Opens the single versioned owner of global user and appearance preferences.
     pub(crate) fn store(storage: Arc<dyn RuntimeStorageHost>) -> PreferencesDataStore {
-        PreferencesDataStore::newWithStorage(storage, OperitPaths::USER_PREFERENCES_PATH)
+        PreferencesDataStore::newWithStorage(storage, AnimaBotPaths::USER_PREFERENCES_PATH)
             .withMigration(5, Self::migration)
     }
 
     /// Applies user preference migrations through the shared transaction context.
     fn migration(
         from: u32,
-        context: &mut operit_store::Transaction::migration::Context,
+        context: &mut animabot_store::Transaction::migration::Context,
     ) -> Result<(), PreferencesDataStoreError> {
         if from == 2 {
-            operit_store::Transaction::Rule::SplitRecords {
+            animabot_store::Transaction::Rule::SplitRecords {
                 key: "theme_configs".into(),
                 prefix: THEME_CONFIG_PREFIX.into(),
                 identity: "id".into(),
@@ -90,7 +90,7 @@ impl UserPreferencesManager {
                 }
                 Ok(())
             }
-            2 => operit_store::Transaction::migration::Definition::new(Self::migration)
+            2 => animabot_store::Transaction::migration::Definition::new(Self::migration)
                 .state(2, preferences),
             3 => {
                 migrateLegacyThemePreferences(preferences, false)?;

@@ -65,14 +65,14 @@ function runtime() {
         }
       } },
     },
-    __operitExpose(name, value) { context[name] = value; },
-    __operitNativeCrypto(algorithm, operation, args) {
+    __animabotExpose(name, value) { context[name] = value; },
+    __animabotNativeCrypto(algorithm, operation, args) {
       assert.equal(algorithm, 'md5');
       assert.equal(operation, 'hash');
       return createHash(algorithm).update(args[0], 'utf8').digest('hex');
     },
-    __operitInvokeHostAsync: (binding, args) => binding(...args),
-    async __operitNativeWaitPluginStorageRecord(handle, collection, key) {
+    __animabotInvokeHostAsync: (binding, args) => binding(...args),
+    async __animabotNativeWaitPluginStorageRecord(handle, collection, key) {
       watchKeys.push(key);
       return entry(collection, key);
     },
@@ -81,7 +81,7 @@ function runtime() {
     'core/crates/plugin/sdk/src/js_sdk/storage_runtime.js',
     'core/crates/plugin/javascript-bridge/src/javascript/CryptoJS.script.js',
   ]) vm.runInContext(readFileSync(new URL(path, root), 'utf8'), context);
-  vm.runInContext('__operitInstallStorageFacade()', context);
+  vm.runInContext('__animabotInstallStorageFacade()', context);
 
   function load(url) {
     if (modules.has(url.href)) return modules.get(url.href).exports;

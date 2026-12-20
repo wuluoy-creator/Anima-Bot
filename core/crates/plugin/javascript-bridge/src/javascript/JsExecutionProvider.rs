@@ -1,16 +1,16 @@
 use std::sync::Arc;
 
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::javascript::{
     JsExecutionEngine, JsExecutionFuture, JsExecutionHost, JsExecutionProvider, JsPackageExecutor,
     JsPackageRuntime, ToolPkgExecutionContext,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgManager::ToolPkgExecutionEngineFactory;
+use animabot_plugin_sdk::toolpkg::ToolPkgManager::ToolPkgExecutionEngineFactory;
 
 use crate::javascript::JsEngine::{JsEngine, PreparedJsEngine};
 use crate::javascript::JsToolManager::JsToolManager;
 use crate::javascript::PreparedEnginePool::PreparedEnginePool;
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_util::AppLogger::AppLogger;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_util::AppLogger::AppLogger;
 
 /// Provides Host-backed execution for caller-owned SDK contracts.
 pub struct HostJsExecutionProvider {

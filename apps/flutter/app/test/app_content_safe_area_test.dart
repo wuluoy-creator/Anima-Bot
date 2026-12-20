@@ -6,24 +6,24 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
-import 'package:operit2/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/PhoneLayout.dart';
-import 'package:operit2/ui/main/layout/TabletLayout.dart';
-import 'package:operit2/ui/main/layout/NavigationSidebarState.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
+import 'package:animabot/ui/features/chat/components/style/input/classic/ClassicChatInputSection.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/PhoneLayout.dart';
+import 'package:animabot/ui/main/layout/TabletLayout.dart';
+import 'package:animabot/ui/main/layout/NavigationSidebarState.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Checks real composers in the shared host, including already-safe pages.
 void main() {
@@ -99,7 +99,7 @@ void main() {
                 onAppBarEntrySelected: (_) {},
               );
               await tester.pumpWidget(
-                OperitTheme(
+                AnimaBotTheme(
                   initialThemePreferenceSnapshot:
                       ThemePreferenceSnapshot.fromJson({
                         ...UserPreferencesManager.defaultThemePreferenceSnapshot
@@ -307,7 +307,7 @@ void main() {
   }
 }
 
-class _ComposerRoute extends OperitScreen {
+class _ComposerRoute extends AnimaBotScreen {
   /// Creates a composer probe with either shared or page-owned system insets.
   const _ComposerRoute({
     required super.handlesBottomSafeArea,
@@ -369,7 +369,7 @@ class _ComposerRoute extends OperitScreen {
 }
 
 /// Leaves metadata pending instead of contacting a real runtime.
-class _PendingModelBridge extends OperitRuntimeBridge {
+class _PendingModelBridge extends AnimaBotRuntimeBridge {
   final _binding = Completer<Uint8List>();
 
   /// Keeps model metadata pending while layout tests exercise the composer.

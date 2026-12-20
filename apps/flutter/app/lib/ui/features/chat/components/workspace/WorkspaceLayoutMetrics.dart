@@ -2,14 +2,14 @@
 
 import '../../../../common/components/AdaptiveSidePanel.dart';
 import '../../../../main/layout/NavigationLayoutMetrics.dart';
-import '../../../../window/OperitWindowPlatform.dart';
+import '../../../../window/AnimaBotWindowPlatform.dart';
 
 // This breakpoint controls navigation attachment and tab chrome, not panel layout.
 const double workspaceTabletBreakpoint = navigationTabletBreakpoint;
 
 /// Desktop workspaces always split; phone and tablet workspaces always cover.
 SidePanelLayout get workspaceSidePanelLayout =>
-    operitUsesDesktopLayout ? SidePanelLayout.split : SidePanelLayout.overlay;
+    animabotUsesDesktopLayout ? SidePanelLayout.split : SidePanelLayout.overlay;
 
 const double workspaceDefaultWidth = 360;
 const double workspaceDefaultWidthFraction = 0.45;

@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:operit2/core/device/DeviceSurfaceController.dart';
+import 'package:animabot/core/device/DeviceSurfaceController.dart';
 
 /// Connects the system IME directly to the controlled surface without a local editor.
 class DeviceSurfaceKeyboard extends ChangeNotifier with TextInputClient {

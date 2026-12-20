@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::SyncOperationStore::SyncOperation;
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 
 type Listener = Arc<dyn Fn(&Arc<dyn RuntimeStorageHost>, &[SyncOperation]) + Send + Sync>;
 static LISTENERS: OnceLock<Mutex<BTreeMap<usize, Listener>>> = OnceLock::new();
@@ -59,7 +59,7 @@ pub fn publish(storage: &Arc<dyn RuntimeStorageHost>, changes: &[SyncOperation])
         if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| listener(storage, changes)))
             .is_err()
         {
-            operit_util::AppLogger::AppLogger::e(
+            animabot_util::AppLogger::AppLogger::e(
                 "SyncAppliedChanges",
                 "Post-commit observer panicked; synchronized data remains committed",
             );

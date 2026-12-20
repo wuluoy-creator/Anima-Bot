@@ -4,7 +4,7 @@
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="${operitAccessibilityPackage}.permission.AUTOMATE_UI" />
+    <uses-permission android:name="${animabotAccessibilityPackage}.permission.AUTOMATE_UI" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -35,8 +35,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
-        android:label="${operitAppLabel}"
-        android:name=".OperitApplication"
+        android:label="${animabotAppLabel}"
+        android:name=".AnimaBotApplication"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:requestLegacyExternalStorage="true"
@@ -59,7 +59,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-        <!-- Keep external shares in Operit's own task and reuse its Flutter Activity. -->
+        <!-- Keep external shares in Anima-Bot's own task and reuse its Flutter Activity. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -81,7 +81,7 @@
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             <meta-data
               android:name="android.app.shortcuts"
-              android:resource="${operitShortcuts}"
+              android:resource="${animabotShortcuts}"
               />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -107,8 +107,8 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service android:name=".PluginSdkService" android:exported="true" />
         <service
-            android:name=".OperitNotificationListener"
-            android:label="Operit notification access"
+            android:name=".AnimaBotNotificationListener"
+            android:label="Anima-Bot notification access"
             android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
@@ -117,7 +117,7 @@
         </service>
         <activity
             android:name=".DataRescueActivity"
-            android:enabled="${operitAppCoreEnabled}"
+            android:enabled="${animabotAppCoreEnabled}"
             android:label="@string/data_rescue_shortcut_short"
             android:exported="true"
             android:process=":maintenance"
@@ -140,9 +140,9 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
         <provider
-            android:name=".OperitDataDocumentsProvider"
+            android:name=".AnimaBotDataDocumentsProvider"
             android:authorities="${applicationId}.data.documents"
-            android:enabled="${operitAppCoreEnabled}"
+            android:enabled="${animabotAppCoreEnabled}"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS"
@@ -152,9 +152,9 @@
             </intent-filter>
         </provider>
         <provider
-            android:name=".OperitStorageDocumentsProvider"
+            android:name=".AnimaBotStorageDocumentsProvider"
             android:authorities="${applicationId}.storage.documents"
-            android:enabled="${operitAppCoreEnabled}"
+            android:enabled="${animabotAppCoreEnabled}"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS"
@@ -164,7 +164,7 @@
             </intent-filter>
         </provider>
         <provider
-            android:name=".OperitOpenFileProvider"
+            android:name=".AnimaBotOpenFileProvider"
             android:authorities="${applicationId}.openfiles"
             android:exported="false"
             android:grantUriPermissions="true" />
@@ -177,8 +177,8 @@
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <service
-            android:name=".OperitCoreService"
-            android:enabled="${operitAppCoreEnabled}"
+            android:name=".AnimaBotCoreService"
+            android:enabled="${animabotAppCoreEnabled}"
             android:exported="false"
             android:foregroundServiceType="specialUse"
             android:stopWithTask="false">
@@ -199,11 +199,11 @@
              backend is autoselected with its normal fallback chain. -->
         <!-- Selects the Impeller rendering backend; an empty value keeps
              engine autoselection, including its driver blacklist. The Android
-             build script sets it through the operitImpellerBackend Gradle
+             build script sets it through the animabotImpellerBackend Gradle
              property. -->
         <meta-data
             android:name="io.flutter.embedding.android.ImpellerBackend"
-            android:value="${operitImpellerBackend}" />
+            android:value="${animabotImpellerBackend}" />
         <meta-data
             android:name="io.flutter.embedding.android.EnablePartialRepaint"
             android:value="true" />
@@ -214,7 +214,7 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
-        <package android:name="${operitAccessibilityPackage}" />
+        <package android:name="${animabotAccessibilityPackage}" />
         <intent>
             <action android:name="android.intent.action.OPEN_DOCUMENT" />
             <category android:name="android.intent.category.OPENABLE" />

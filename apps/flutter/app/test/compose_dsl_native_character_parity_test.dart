@@ -3,15 +3,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/common/components/OperitDialog.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/common/components/AnimaBotDialog.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 // The production TS entry generates this fixture through the real SDK.
 // Reference geometry comes from main's CharacterCardEditorDialog.dart and
-// OperitDialogScaffold, without importing or reusing native character business UI.
+// AnimaBotDialogScaffold, without importing or reusing native character business UI.
 final fixture =
     jsonDecode(
           File('test/fixtures/native_character_editor.json').readAsStringSync(),
@@ -21,7 +21,7 @@ final png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
 );
 
-Widget theme(Widget child) => OperitTheme(
+Widget theme(Widget child) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -58,7 +58,7 @@ Widget reference() => Builder(
         ),
       ),
     );
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: '编辑角色卡',
       maxWidth: 760,
       maxHeight: 820,
@@ -199,7 +199,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     final host = ComposeDslWebViewHostContext(
-      packageName: 'com.operit.character_cards',
+      packageName: 'com.animabot.character_cards',
       routeInstanceId: 'native-resize',
       executionContextKey: 'native-resize',
       dispatchAction: (id, [payload]) async => null,
@@ -247,14 +247,14 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       final host = ComposeDslWebViewHostContext(
-        packageName: 'com.operit.character_cards',
+        packageName: 'com.animabot.character_cards',
         routeInstanceId: 'native-label',
         executionContextKey: 'native-label',
         dispatchAction: (id, [payload]) async => null,
         runtimeOptionsProvider: () => {},
         readFileBytes: (_) async => png,
       );
-      // Inherit Operit's outlined input theme without a nested MaterialApp.
+      // Inherit Anima-Bot's outlined input theme without a nested MaterialApp.
       await tester.pumpWidget(theme(reference()));
       await tester.pumpAndSettle();
       final expectedName = geometry(tester)['角色名称'];
@@ -313,7 +313,7 @@ void main() {
       await tester.pumpAndSettle();
       final actions = <String>[];
       final host = ComposeDslWebViewHostContext(
-        packageName: 'com.operit.character_cards',
+        packageName: 'com.animabot.character_cards',
         routeInstanceId: 'native',
         executionContextKey: 'native',
         dispatchAction: (id, [payload]) async {

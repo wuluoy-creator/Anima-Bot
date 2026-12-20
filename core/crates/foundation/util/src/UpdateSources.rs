@@ -5,12 +5,12 @@ use crate::GithubReleaseUtil::{
 };
 use crate::UpdateHttp::{requestOptional, UpdateHttpEvent};
 use futures_util::{stream::FuturesUnordered, StreamExt};
-use operit_host_api::{
+use animabot_host_api::{
     HostManager::HostManager, HostRuntimeTaskSchedulerHost, HttpDownloadControl, HttpHost,
 };
 use std::sync::{Arc, Mutex};
 
-// Originally imported from Operit 1. Availability is measured per artifact.
+// Originally imported from legacy v1. Availability is measured per artifact.
 const MIRRORS: &[&str] = &[
     "https://ghfast.top/",
     "https://ghproxy.net/",

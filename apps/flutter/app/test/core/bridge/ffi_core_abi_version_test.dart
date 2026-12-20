@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/CoreByteTransport.dart';
-import 'package:operit2/core/bridge/FfiCoreTransport.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/bridge/CoreByteTransport.dart';
+import 'package:animabot/core/bridge/FfiCoreTransport.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
 
 /// Verifies that obsolete native ABI descriptors cannot establish a connection.
 void main() {
@@ -14,7 +14,7 @@ void main() {
     test(
       'rejects ABI v$version before binding session or function addresses',
       () async {
-        const channel = MethodChannel('operit/runtime');
+        const channel = MethodChannel('animabot/runtime');
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         final transport = FfiCoreTransport();

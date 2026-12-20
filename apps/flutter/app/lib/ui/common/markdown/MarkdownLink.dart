@@ -65,7 +65,7 @@ String? markdownFileLinkPath(String source) {
     if (uri.scheme == 'file' && (uri.host.isEmpty || uri.host == 'localhost')) {
       return Uri.decodeComponent(uri.path);
     }
-    if (uri.scheme == 'vfs' || uri.scheme == 'operit-vfs') {
+    if (uri.scheme == 'vfs' || uri.scheme == 'animabot-vfs') {
       final host = uri.host;
       return Uri.decodeComponent(
         host.isEmpty || host == 'localhost' ? uri.path : '/$host${uri.path}',

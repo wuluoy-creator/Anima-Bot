@@ -1,20 +1,20 @@
 #![allow(non_snake_case)]
 
 use std::sync::Arc;
-use operit_node_runtime::NodeServices::NodeServices;
+use animabot_node_runtime::NodeServices::NodeServices;
 
-use operit_link::protocol::LinkDeviceInfo;
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::PluginSdkIpc::PluginSdkIpcEndpoint;
-use operit_node_runtime::{
+use animabot_link::protocol::LinkDeviceInfo;
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::PluginSdkIpc::PluginSdkIpcEndpoint;
+use animabot_node_runtime::{
     CoreNodeRouter::{CoreNodeLocalRuntime, CoreNodeRouter},
     RuntimeRemoteLinkService::RuntimeRemoteLinkService,
 };
-use operit_proxy_local::LocalCoreProxy;
-use operit_plugin_sdk_ipc::PluginSdkLinkTarget;
-use operit_plugin_sdk_ipc_bridge::OperitPluginSdkIpcBridge;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_command_core::link::LinkCommandContext;
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_plugin_sdk_ipc::PluginSdkLinkTarget;
+use animabot_plugin_sdk_ipc_bridge::AnimaBotPluginSdkIpcBridge;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_command_core::link::LinkCommandContext;
 
 mod device_tools;
 mod device_transport;
@@ -76,7 +76,7 @@ pub struct CoreApplication {
     accessServices: Arc<RuntimeRemoteLinkService>,
     // Keeps the weak command binding valid only for this application's lifetime.
     linkCommands: Arc<LinkCommandContext>,
-    pluginSdkIpcBridge: Option<OperitPluginSdkIpcBridge>,
+    pluginSdkIpcBridge: Option<AnimaBotPluginSdkIpcBridge>,
 }
 
 impl CoreApplication {
@@ -84,7 +84,7 @@ impl CoreApplication {
     pub async fn start(config: CoreApplicationConfig) -> Result<Self, String> {
         let startSpaceSync = config.startSpaceSync;
         let nodeServices = config.nodeServices;
-        let mut runtimeApplication = OperitApplication::newWithContext(config.hostManager);
+        let mut runtimeApplication = AnimaBotApplication::newWithContext(config.hostManager);
         runtimeApplication.onCreate()?;
         let mut localClient = LocalCoreProxy::new(runtimeApplication);
         if let Some(configurator) = config.localClientConfigurator {
@@ -95,7 +95,7 @@ impl CoreApplication {
         )?;
         let services = match nodeServices {
             Some(services) => services,
-            None => NodeServices::new(operit_node_runtime::HostRuntimePeerService::HostRuntimePeerService::new(
+            None => NodeServices::new(animabot_node_runtime::HostRuntimePeerService::HostRuntimePeerService::new(
                 Arc::new(application.localClient.hostManager().clone()), &application.nodeRouter, application.deviceInfo.clone())?),
         };
         application.installNodeServices(services)?;
@@ -118,7 +118,7 @@ impl CoreApplication {
         deviceInfo: LinkDeviceInfo,
     ) -> Result<Self, String> {
         let mut application = Self::startWithSharedLocalClientConfigured(localClient, deviceInfo, true)?;
-        let peers = operit_node_runtime::HostRuntimePeerService::HostRuntimePeerService::new(
+        let peers = animabot_node_runtime::HostRuntimePeerService::HostRuntimePeerService::new(
             Arc::new(application.localClient.hostManager().clone()), &application.nodeRouter, application.deviceInfo.clone())?;
         application.installNodeServices(NodeServices::new(peers))?;
         Ok(application)
@@ -151,7 +151,7 @@ impl CoreApplication {
         let deviceInfo = match accessServices.initializeDeviceInfo(deviceInfo.clone()) {
             Ok(info) => info,
             Err(error) => {
-                operit_util::AppLogger::AppLogger::w("CoreApplication", &format!("Initialize local Space device presentation: {error}"));
+                animabot_util::AppLogger::AppLogger::w("CoreApplication", &format!("Initialize local Space device presentation: {error}"));
                 deviceInfo
             }
         };
@@ -171,15 +171,15 @@ impl CoreApplication {
             .hostManager()
             .pluginSdkIpcHost
             .clone()
-            .map(|host| -> Result<OperitPluginSdkIpcBridge, String> {
+            .map(|host| -> Result<AnimaBotPluginSdkIpcBridge, String> {
                 let scheduler = localClient.hostManager().hostRuntimeTaskSchedulerHost.clone().ok_or("Plugin SDK IPC requires a Host task scheduler")?;
                 let target: Arc<dyn PluginSdkLinkTarget> = nodeRouter.clone();
-                Ok(OperitPluginSdkIpcBridge::new(
+                Ok(AnimaBotPluginSdkIpcBridge::new(
                     host,
                     scheduler,
                     PluginSdkIpcEndpoint::standard(),
                     target,
-                    operit_proxy_local::pluginSdkSurface(),
+                    animabot_proxy_local::pluginSdkSurface(),
                 ))
             }).transpose()?;
         if let Some(bridge) = &pluginSdkIpcBridge {
@@ -203,7 +203,7 @@ impl CoreApplication {
         // 同步必须在通信服务注入后启动；不能先启动旧连接管理器填补空缺。
         if self.startSpaceSync {
             if let Err(error) = self.accessServices.startSpaceSync() {
-                operit_util::AppLogger::AppLogger::w("CoreApplication", &format!("Start Space synchronization: {error}"));
+                animabot_util::AppLogger::AppLogger::w("CoreApplication", &format!("Start Space synchronization: {error}"));
             }
         }
         Ok(())
@@ -261,7 +261,7 @@ impl CoreApplication {
         }
         let _ = self.accessServices.stopSpaceSync();
         self.localClient.shutdownToolPkgExecutionEngines();
-        operit_link::clearCoreRouteRuntime();
+        animabot_link::clearCoreRouteRuntime();
     }
 }
 

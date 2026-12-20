@@ -9,7 +9,7 @@ function runtime(options = {}) {
   const ToolPkg = {
     ipc: { on(name, handler) { channels.set(name, handler); }, async call(name, payload) { return channels.get(name)(payload); } },
     async callDependency(owner, method, input) {
-      assert.equal(owner, "com.operit.character_cards");
+      assert.equal(owner, "com.animabot.character_cards");
       switch (method) {
         case "activePrompt.get": return { CharacterCard: { id: "alice" } };
         case "character.get": return { id: input.id, name: "Alice" };

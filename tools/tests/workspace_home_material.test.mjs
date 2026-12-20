@@ -140,7 +140,7 @@ test('context menu keeps a single device action and non-repeating metrics', () =
   for (const label of ['上下文窗口', '输入 Token', '输出 Token', '添加设备']) {
     assert.equal(contextSource.split(`'${label}'`).length - 1, 1, `Duplicated metric/action: ${label}`);
   }
-  assert.doesNotMatch(contextSource, /OperitGlassSurface|LinearProgressIndicator|总 Token|单设备空间|点击添加|claimMissingBindingLocal|Colors\./);
+  assert.doesNotMatch(contextSource, /AnimaBotGlassSurface|LinearProgressIndicator|总 Token|单设备空间|点击添加|claimMissingBindingLocal|Colors\./);
   assert.doesNotMatch(contextSource, /\? '0%'/);
   assert.match(contextSource, /epoch != _requestEpoch/);
   assert.match(contextSource, /无法加载上下文和设备信息/);

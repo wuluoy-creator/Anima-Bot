@@ -1,9 +1,9 @@
 #![allow(non_snake_case)]
 
 use base64::{engine::general_purpose::STANDARD, Engine as _};
-use operit_host_api::HostManager::defaultHttpHost;
-use operit_host_api::{HttpFilePart, HttpRequestData};
-use operit_model::SttConfig::{SttConfig, SttProviderType, SttRecognitionResult};
+use animabot_host_api::HostManager::defaultHttpHost;
+use animabot_host_api::{HttpFilePart, HttpRequestData};
+use animabot_model::SttConfig::{SttConfig, SttProviderType, SttRecognitionResult};
 use serde_json::Value;
 
 use crate::stt::SpeechToTextService::SpeechToTextService;
@@ -17,7 +17,7 @@ impl HttpSpeechToTextProvider {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl SpeechToTextService for HttpSpeechToTextProvider {
     /// Uploads one in-memory audio payload and extracts text from the configured JSON response path.
     async fn transcribe(

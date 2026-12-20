@@ -39,7 +39,7 @@ def package_windows_app(installer_path: Path) -> None:
 
 # Parses command-line options for the Windows Flutter build.
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build the Operit2 Windows Flutter app.")
+    parser = argparse.ArgumentParser(description="Build the Anima-Bot Windows Flutter app.")
     parser.add_argument("--build-name")
     parser.add_argument("--build-number")
     parser.add_argument("--installer-path", type=Path)

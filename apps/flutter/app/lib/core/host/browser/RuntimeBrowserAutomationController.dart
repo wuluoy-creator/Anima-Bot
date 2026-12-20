@@ -278,7 +278,7 @@ class RuntimeBrowserAutomationController {
       }
       try {
         await controller.runJavaScript(
-          'delete (window.__operitRunCodeResults || {})["$id"];',
+          'delete (window.__animabotRunCodeResults || {})["$id"];',
         );
       } catch (_) {
         // A disposed WebView must not hide the timeout error.
@@ -291,7 +291,7 @@ class RuntimeBrowserAutomationController {
   String _runCodeKickoffScript(String id, String code) {
     return '''
 (function() {
-  const store = window.__operitRunCodeResults || (window.__operitRunCodeResults = {});
+  const store = window.__animabotRunCodeResults || (window.__animabotRunCodeResults = {});
   const id = "$id";
   store[id] = { pending: true };
   const encode = (value) => {
@@ -314,7 +314,7 @@ $code
   String _runCodePollScript(String id) {
     return '''
 (function() {
-  const store = window.__operitRunCodeResults;
+  const store = window.__animabotRunCodeResults;
   const state = store && store["$id"];
   if (state && !state.pending) delete store["$id"];
   return JSON.stringify(state || null);

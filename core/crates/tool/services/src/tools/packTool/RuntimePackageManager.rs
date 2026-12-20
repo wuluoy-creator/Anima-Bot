@@ -1,4 +1,4 @@
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 #[path = "PackageRegistryReadiness.rs"]
 mod package_registry_readiness;
 pub use package_registry_readiness::{PackageRegistryLoadState, PackageRegistryReadiness};
@@ -24,9 +24,9 @@ use crate::tools::packTool::ToolPkgPublicApiUiCatalog::{
 
 use crate::tools::packTool::ToolPkgComposeDslSession::ToolPkgComposeDslSession;
 use crate::tools::packTool::ToolPkgDesktopWidgetService::ToolPkgDesktopWidgetSnapshot;
-use operit_store::ExtensionStore::{ExtensionRecord, ExtensionStore};
-use operit_store::PreferencesDataStore::CoreNodeStateStore;
-use operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
+use animabot_store::ExtensionStore::{ExtensionRecord, ExtensionStore};
+use animabot_store::PreferencesDataStore::CoreNodeStateStore;
+use animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
@@ -49,40 +49,40 @@ use crate::tools::PackageLoadingProgress::{
 use crate::tools::ToolJsRuntime::{JsExecutionEngine, JsExecutionProvider};
 use crate::tools::ToolResultDataClasses::stringResultData;
 use crate::ConversationMarkupManager::ToolResult;
-use operit_host_api::{
+use animabot_host_api::{
     HostEnvironmentDescriptor, HostManager::HostManager, HostPlatform, RuntimeStorageHost,
     TimeUtils::{currentLocalDateTime, currentTimeMillis},
 };
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::javascript::{
     JsToolPkgWasmRequest, JsToolPkgWasmResult, ToolPkgConfigScope, ToolPkgExecutionContext,
 };
-use operit_plugin_sdk::package::{LocalizedText, ToolPackage};
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::{ToolPkgHookDispatcher, ToolPkgHookInvocation};
-use operit_plugin_sdk::toolpkg::ToolPkgLoader::ToolPkgLoader;
-use operit_plugin_sdk::toolpkg::ToolPkgManager::{
+use animabot_plugin_sdk::package::{LocalizedText, ToolPackage};
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::{ToolPkgHookDispatcher, ToolPkgHookInvocation};
+use animabot_plugin_sdk::toolpkg::ToolPkgLoader::ToolPkgLoader;
+use animabot_plugin_sdk::toolpkg::ToolPkgManager::{
     ToolPkgAssetSource, ToolPkgExecutionEngineFactory, ToolPkgManager, ToolPkgRuntimeChangeListener,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgPackageModels::{
+use animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::{
     ToolPkgChatMessageMenuItem, ToolPkgContainerDetails, ToolPkgDesktopWidget, ToolPkgLogoBytes,
     ToolPkgNavigationActionHook, ToolPkgNavigationEntry, ToolPkgSubpackageInfo,
     ToolPkgToolboxUiModule, ToolPkgUiRoute, ToolPkgWorkspaceTemplate,
     ToolPkgWorkspaceTemplateImportResult,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgPackageService::{
+use animabot_plugin_sdk::toolpkg::ToolPkgPackageService::{
     ToolPkgPackageHost, ToolPkgPackageService,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgParser::{
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::{
     ToolPkgArchiveParser, ToolPkgContainerRuntime, ToolPkgLoadResult, ToolPkgManifestPreview,
     ToolPkgResourceRuntime, ToolPkgSourceType,
     ToolPkgSubpackageRuntime,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgProtection;
-use operit_plugin_sdk::JsPackageLoader::JsPackageLoader;
-use operit_plugin_sdk::PackageManager::{PackageStateResolver, PluginPackageManager};
-use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_util::AppLogger::AppLogger;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_plugin_sdk::toolpkg::ToolPkgProtection;
+use animabot_plugin_sdk::JsPackageLoader::JsPackageLoader;
+use animabot_plugin_sdk::PackageManager::{PackageStateResolver, PluginPackageManager};
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Serialize};
 
 const MARKET_TOOLPKG_INSTALLATION_ID_KEY: &str = "toolpkg_market_installation_id";
@@ -134,7 +134,7 @@ pub struct ToolPkgCoreCommandExecutionResult {
     #[serde(default)]
     pub json: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub picker: Option<operit_plugin_sdk::js_sdk::toolpkg::ToolPkgCoreCommandPicker>,
+    pub picker: Option<animabot_plugin_sdk::js_sdk::toolpkg::ToolPkgCoreCommandPicker>,
 }
 
 /// Creates SDK-owned ToolPkg execution engines through the installed JavaScript bridge.
@@ -167,7 +167,7 @@ impl ToolPkgExecutionEngineFactory for RuntimeToolPkgExecutionEngineFactory {
     fn acquireToolPkgExecutionEngine(
         &self,
         context: ToolPkgExecutionContext,
-    ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn JsExecutionEngine>, String>>
+    ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn JsExecutionEngine>, String>>
     {
         self.jsExecutionProvider
             .acquire_toolpkg_execution_engine(Arc::new(self.toolHandler.clone()), context)
@@ -320,7 +320,7 @@ struct PackageScanCandidateResult {
 #[derive(Default)]
 struct PackageScanActivation {
     states: BTreeMap<String, (bool, bool)>,
-    selection: operit_store::ExtensionStore::ExtensionSelection,
+    selection: animabot_store::ExtensionStore::ExtensionSelection,
 }
 
 impl PackageScanActivation {
@@ -498,7 +498,7 @@ impl RuntimePackageManager {
 
     /// Returns the shared lifecycle handle without cloning an incomplete registration snapshot.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_internal]
+    #[animabot_route_macros::animabot_core_internal]
     pub fn packageRegistryReadiness(&self) -> PackageRegistryReadiness {
         self.packageRegistryReadiness.clone()
     }
@@ -658,7 +658,7 @@ impl RuntimePackageManager {
             {
                 return Err("ToolPkg execution context has been released or replaced".to_string());
             }
-            let event = operit_plugin_sdk::js_sdk::toolpkg::ToolPkgPublicApiEvent {
+            let event = animabot_plugin_sdk::js_sdk::toolpkg::ToolPkgPublicApiEvent {
                 payload,
                 callerPackage: "host".to_string(),
             };
@@ -668,7 +668,7 @@ impl RuntimePackageManager {
             };
             let mut params = event.into_iter().collect::<BTreeMap<_, _>>();
             params.insert(
-                "__operit_ui_package_name".to_string(),
+                "__animabot_ui_package_name".to_string(),
                 serde_json::Value::String(runtime.packageName.clone()),
             );
             params.insert(
@@ -680,28 +680,28 @@ impl RuntimePackageManager {
                 serde_json::Value::String(runtime.packageName.clone()),
             );
             params.insert(
-                "__operit_execution_context_key".to_string(),
+                "__animabot_execution_context_key".to_string(),
                 serde_json::Value::String(contextKey),
             );
             params.insert(
-                "__operit_toolpkg_runtime_kind".to_string(),
+                "__animabot_toolpkg_runtime_kind".to_string(),
                 serde_json::Value::String("main".to_string()),
             );
             params.insert(
-                "__operit_script_screen".to_string(),
+                "__animabot_script_screen".to_string(),
                 serde_json::Value::String(runtime.mainEntry),
             );
             params.insert(
-                "__operit_toolpkg_api_version".to_string(),
+                "__animabot_toolpkg_api_version".to_string(),
                 serde_json::Value::String(runtime.apiVersion),
             );
             if let Some(source) = declaration.functionSource {
                 params.insert(
-                    "__operit_inline_function_name".to_string(),
+                    "__animabot_inline_function_name".to_string(),
                     serde_json::Value::String(declaration.function.clone()),
                 );
                 params.insert(
-                    "__operit_inline_function_source".to_string(),
+                    "__animabot_inline_function_source".to_string(),
                     serde_json::Value::String(source),
                 );
             }
@@ -746,7 +746,7 @@ impl RuntimePackageManager {
                     completedAt.saturating_sub(startedAt),
                     result.is_ok(),
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
             let raw = result
                 .map_err(|error| error.to_string())?
@@ -784,7 +784,7 @@ impl RuntimePackageManager {
     }
 
     /// Marks a package as active for the current prompt session.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn activatePackage(&mut self, packageName: &str) -> bool {
         self.pluginPackageManager.activatePackage(packageName)
     }
@@ -1071,14 +1071,14 @@ impl RuntimePackageManager {
     }
 
     /// Returns whether a package has been activated for the current prompt session.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn isPackageActivated(&self, packageName: &str) -> bool {
         self.pluginPackageManager.isPackageActivated(packageName)
     }
 
     #[allow(non_snake_case)]
     /// Activates a package and returns its system prompt contribution.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn usePackage(&mut self, packageName: &str) -> String {
         let normalizedPackageName = self.normalizePackageName(packageName);
 
@@ -1131,7 +1131,7 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Executes the built-in package activation tool.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn executeUsePackageTool(&mut self, toolName: &str, packageName: &str) -> ToolResult {
         if packageName.trim().is_empty() {
             return ToolResult {
@@ -1186,7 +1186,7 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Projects enabled packages from container activation and each child's declared state.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getEnabledPackageNames(&self) -> Vec<String> {
         let availablePackages = self.availablePackages();
         let subpackages = self.toolPkgSubpackageByPackageNameInternal();
@@ -1252,7 +1252,7 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Returns the package's effective state from the shared enabled-package projection.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn isPackageEnabled(&self, packageName: &str) -> bool {
         let name = self.normalizePackageName(packageName);
         let requested = self.getEnabledPackageNames();
@@ -1268,14 +1268,14 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Returns package names currently active in the prompt session.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getActivePackageNames(&self) -> Vec<String> {
         self.pluginPackageManager.activePackageNames()
     }
 
     #[allow(non_snake_case)]
     /// Enables a package and loads its tools into available package state.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn enablePackage(&mut self, packageName: &str) -> impl Future<Output = String> + 'static {
         let manager = self.toolHandler.getOrCreatePackageManager();
         let prepared = (|| -> Result<(String, Option<String>), String> {
@@ -1397,7 +1397,7 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Disables a package and removes its tools from active package state.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn disablePackage(&mut self, packageName: &str) -> String {
         let normalizedPackageName = self.normalizePackageName(packageName);
         if self.availablePackages().get(&normalizedPackageName).is_some_and(|package| is_a2a_package(package)) {
@@ -1638,7 +1638,7 @@ impl RuntimePackageManager {
             .ok_or("Package load issue is no longer present; refresh the package list")?;
         if self.isManualImportFailure(&issue) {
             Arc::make_mut(&mut self.manualToolPkgLoadIssues).retain(|current| current != &issue);
-            operit_store::ExtensionStore::notifyCatalogChanged();
+            animabot_store::ExtensionStore::notifyCatalogChanged();
             return Ok(());
         }
         if issue.packageKind == "a2a" {
@@ -1670,7 +1670,7 @@ impl RuntimePackageManager {
         }
         self.clearManualToolPkgLoadIssues(&issue.sourcePath, issue.packageName.as_deref());
         self.loadAvailablePackages();
-        operit_store::ExtensionStore::notifyCatalogChanged();
+        animabot_store::ExtensionStore::notifyCatalogChanged();
         Ok(())
     }
 
@@ -1741,7 +1741,7 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Returns localized details for all registered ToolPkg containers.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getToolPkgPluginContainerDetails(
         &self,
         useEnglish: bool,
@@ -1777,14 +1777,14 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Returns the dependency-ordered catalog with diagnostics for blocked containers.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getToolPkgContainerRuntimes(&self) -> Vec<ToolPkgContainerRuntime> {
         self.toolPkgManager().resolveToolPkgDependencies(&self.getEnabledPackageNames())
     }
 
     #[allow(non_snake_case)]
     /// Returns localized details for a ToolPkg container.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getToolPkgContainerDetails(
         &self,
         packageName: &str,
@@ -1797,7 +1797,7 @@ impl RuntimePackageManager {
     /// Reads the manifest-declared logo bytes for one ToolPkg container once the canonical
     /// package snapshot is ready: a read before startup finished waits for it rather than
     /// answering that the package declares no logo.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn readToolPkgLogoBytes(
         &self,
         packageName: &str,
@@ -1867,7 +1867,7 @@ impl RuntimePackageManager {
                         icon: item.icon,
                         order: item.order,
                         dialog: item.dialog.map(|dialog| {
-                            operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgChatMessageMenuDialog {
+                            animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgChatMessageMenuDialog {
                                 screen: dialog.screen,
                                 screenExport: dialog.screenExport,
                                 title: dialog.title.resolve(useEnglish),
@@ -1919,7 +1919,7 @@ impl RuntimePackageManager {
             Ok::<_, String>(ToolPkgHookInvocation {
                 containerPackageName: runtime.packageName.clone(),
                 functionName: item.function.clone(),
-                event: operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_MESSAGE_MENU_ITEM.to_string(),
+                event: animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_MESSAGE_MENU_ITEM.to_string(),
                 eventName: Some("chat_message_menu_item_click".into()),
                 pluginId: Some(item.id.clone()), inlineFunctionSource: item.functionSource.clone(),
                 eventPayload: serde_json::json!({"action": "click", "chatId": chatId,
@@ -2071,7 +2071,7 @@ impl RuntimePackageManager {
             containerPackageName: info.containerPackageName.clone(),
             functionName: command.function.clone(),
             event:
-                operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CORE_COMMAND
+                animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CORE_COMMAND
                     .to_string(),
             eventName: Some("core_command".into()),
             pluginId: Some(command.id.clone()),
@@ -2202,7 +2202,7 @@ impl RuntimePackageManager {
         let invocation = ToolPkgHookInvocation {
                     containerPackageName: self.normalizePackageName(containerPackageName),
                     functionName: functionName.to_string(),
-                    event: operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_NAVIGATION_ENTRY_ACTION.to_string(),
+                    event: animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_NAVIGATION_ENTRY_ACTION.to_string(),
                     eventName: Some("navigation_entry_action".to_string()),
                     pluginId: Some(entryId.to_string()),
                     inlineFunctionSource: inlineFunctionSource.map(str::to_string),
@@ -2219,7 +2219,7 @@ impl RuntimePackageManager {
             AppLogger::v_with_level(
                 PACKAGE_MANAGER_LOG_TAG,
                 &format!("Navigation action started: {actionContext}"),
-                operit_util::AppLogger::VERBOSE_LEVEL_2,
+                animabot_util::AppLogger::VERBOSE_LEVEL_2,
             );
             let result = manager
                 .dispatchToolPkgHookAsync(&enabled, invocation)
@@ -2229,7 +2229,7 @@ impl RuntimePackageManager {
                 Ok(_) => AppLogger::v_with_level(
                     PACKAGE_MANAGER_LOG_TAG,
                     &format!("Navigation action completed: {actionContext}"),
-                    operit_util::AppLogger::VERBOSE_LEVEL_2,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_2,
                 ),
                 Err(error) => AppLogger::e(
                     PACKAGE_MANAGER_LOG_TAG,
@@ -2302,7 +2302,7 @@ impl RuntimePackageManager {
             return Ok(false);
         }
         Ok(self.getToolPkgContainerRuntime(&candidate.packageName).is_some_and(|installed| {
-            operit_util::GithubReleaseUtil::GithubReleaseUtil::compareVersions(
+            animabot_util::GithubReleaseUtil::GithubReleaseUtil::compareVersions(
                 &candidate.version, &installed.version,
             ).is_ok_and(|order| order > 0)
         }))
@@ -2514,7 +2514,7 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Returns effective tools using the owning extension type's enabled state.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getEffectivePackageTools(&self, packageName: &str) -> Option<ToolPackage> {
         let enabled = if self.isRegisteredMCPServer(packageName) {
             MCPLocalServer::getInstance(&self.context).isServerEnabled(packageName)
@@ -2528,7 +2528,7 @@ impl RuntimePackageManager {
     #[allow(non_snake_case)]
     /// Resolves one executable without materializing the complete effective package.
     pub(crate) fn selectPackageTool(&self, packageName: &str, functionName: &str)
-        -> Result<operit_plugin_sdk::package::PackageTool, String> {
+        -> Result<animabot_plugin_sdk::package::PackageTool, String> {
         if !self.isPackageEnabled(packageName) { return Err(format!("Package is disabled: {packageName}")); }
         self.pluginPackageManager.effectiveTool(packageName, functionName)
     }
@@ -2540,7 +2540,7 @@ impl RuntimePackageManager {
     }
 
     /// Returns raw package tool metadata by package name.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getPackageTools(&self, packageName: &str) -> Option<ToolPackage> {
         self.pluginPackageManager.package(packageName)
     }
@@ -2563,13 +2563,13 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Returns all package definitions currently available to the manager.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getAvailablePackages(&self) -> BTreeMap<String, ToolPackage> {
         self.pluginPackageManager.availablePackages()
     }
 
     /// Returns every package load or import issue currently shown by the manager.
-    #[operit_route_macros::operit_plugin_sdk_expose]
+    #[animabot_route_macros::animabot_plugin_sdk_expose]
     pub fn getToolPkgLoadIssues(&self) -> Vec<ToolPkgLoadIssue> {
         let mut issues = self.toolPkgLoadIssues.as_ref().clone();
         for entry in self.bundledExternalPackageScanCache.values() {
@@ -2735,7 +2735,7 @@ impl RuntimePackageManager {
             .expect("HostRuntimeTaskSchedulerHost is required for ToolPkg runtime changes");
         scheduler
             .scheduleHostRuntimeTask(
-                "operit-toolpkg-runtime-change",
+                "animabot-toolpkg-runtime-change",
                 Box::new(move || {
                     toolPkgManager.notifyToolPkgRuntimeChangeListeners(activeContainers);
                 }),
@@ -2761,7 +2761,7 @@ impl RuntimePackageManager {
         let manager = self.toolHandler.getOrCreatePackageManager();
         self.context.hostRuntimeTaskSchedulerHost.as_ref()
             .expect("Package scanning requires a runtime scheduler")
-            .scheduleHostRuntimeAsyncTask("operit-package-scan", Box::new(move || Box::pin(async move {
+            .scheduleHostRuntimeAsyncTask("animabot-package-scan", Box::new(move || Box::pin(async move {
                 if let Err(error) = Self::reloadRegistry(manager).await {
                     AppLogger::e("PackageRegistry", &error);
                 }
@@ -2834,7 +2834,7 @@ impl RuntimePackageManager {
         };
         drop(_loading);
         for engine in retired { engine.destroy(); }
-        operit_store::ExtensionStore::notifyCatalogChanged();
+        animabot_store::ExtensionStore::notifyCatalogChanged();
         Ok(())
     }
 
@@ -2875,7 +2875,7 @@ impl RuntimePackageManager {
     #[allow(non_snake_case)]
     /// Returns whether the ToolPkg protection secret is configured.
     pub fn isToolPkgProtectionSecretConfigured(&self) -> bool {
-        operit_plugin_sdk::toolpkg::ToolPkgProtection::isSecretConfigured()
+        animabot_plugin_sdk::toolpkg::ToolPkgProtection::isSecretConfigured()
     }
 
     #[allow(non_snake_case)]
@@ -3276,7 +3276,7 @@ impl RuntimePackageManager {
 
     /// Resolves caller file paths through the runtime VFS, preserving compatibility inputs.
     #[allow(non_snake_case)]
-    fn resolveInputFile(&self, path: &str) -> Result<(operit_vfs::VisualFileSystem::VisualFileSystem, String), String> {
+    fn resolveInputFile(&self, path: &str) -> Result<(animabot_vfs::VisualFileSystem::VisualFileSystem, String), String> {
         let storage = self.context.runtimeStorageHost.clone().ok_or("Package import requires runtime storage")?;
         let context = crate::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
         let directory = context.as_ref().map(|context| context.fileDirectory(storage)).transpose()?.flatten();
@@ -3730,7 +3730,7 @@ impl RuntimePackageManager {
         self.pluginPackageManager.replaceAvailablePackages(packages);
         let retired = self.pluginPackageManager.publishToolPkgRuntimes(prepared);
         self.context.hostRuntimeTaskSchedulerHost.as_ref().ok_or("Package publication requires a runtime scheduler")?
-            .scheduleHostRuntimeTask("operit-package-retire", Box::new(move || {
+            .scheduleHostRuntimeTask("animabot-package-retire", Box::new(move || {
                 for engine in retired { engine.destroy(); }
             })).map_err(|error| error.to_string())?;
         Arc::make_mut(&mut self.externalPackageScanCache).remove(&sourcePath);
@@ -3835,7 +3835,7 @@ impl RuntimePackageManager {
         prepared: &PreparedToolPkgImport,
     ) -> Result<ExternalPackageImportResult, String> {
         let storage = self.storageHost.clone();
-        let descriptorKey = operit_store::ExtensionStore::recordPath(
+        let descriptorKey = animabot_store::ExtensionStore::recordPath(
             "package", &target.record.id, &target.record.scope,
         )?;
         let descriptor = storage.readBytes(&descriptorKey).map_err(|error| error.to_string())?;
@@ -4074,7 +4074,7 @@ impl RuntimePackageManager {
 
     #[allow(non_snake_case)]
     /// Loads a declared module while preserving enabled-container ownership checks.
-    pub fn loadToolPkgWasmModule(&self, target: &str, moduleId: &str) -> Result<operit_plugin_sdk::javascript::JsToolPkgWasmModule, String> {
+    pub fn loadToolPkgWasmModule(&self, target: &str, moduleId: &str) -> Result<animabot_plugin_sdk::javascript::JsToolPkgWasmModule, String> {
         ToolPkgPackageService::new(self).loadToolPkgWasmModule(target, moduleId, true)
     }
 
@@ -4090,7 +4090,7 @@ impl RuntimePackageManager {
             &request.export_name,
             preferEnabledContainer,
         )?;
-        operit_plugin_sdk::toolpkg::ToolPkgWasmRuntime::callWasmExport(
+        animabot_plugin_sdk::toolpkg::ToolPkgWasmRuntime::callWasmExport(
             &bytes,
             &request.export_name,
             &request.args,
@@ -4201,7 +4201,7 @@ impl RuntimePackageManager {
         runtimeKind: Option<&str>,
         onIntermediateResult: Option<std::sync::Arc<dyn Fn(String) + Send + Sync>>,
         timeoutMillis: u64,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<Result<Option<String>, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<Result<Option<String>, String>> {
         self.runToolPkgMainHookWithDeadline(
             containerPackageName,
             functionName,
@@ -4236,7 +4236,7 @@ impl RuntimePackageManager {
         executionContextKey: Option<&str>,
         runtimeKind: Option<&str>,
         onIntermediateResult: Option<std::sync::Arc<dyn Fn(String) + Send + Sync>>,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<Result<Option<String>, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<Result<Option<String>, String>> {
         self.runToolPkgMainHookWithDeadline(
             containerPackageName,
             functionName,
@@ -4267,7 +4267,7 @@ impl RuntimePackageManager {
         runtimeKind: Option<&str>,
         onIntermediateResult: Option<std::sync::Arc<dyn Fn(String) + Send + Sync>>,
         timeoutMillis: Option<u64>,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<Result<Option<String>, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<Result<Option<String>, String>> {
         let startedAt = currentTimeMillis();
         let packageName = self.normalizePackageName(containerPackageName);
         let timedFunction = functionName.to_string();
@@ -4285,7 +4285,7 @@ impl RuntimePackageManager {
                 executionContextKey: executionContextKey.map(str::to_string),
                 runtimeKind: runtimeKind.map(str::to_string),
                 envOverrides: BTreeMap::new(),
-                timestampMs: operit_host_api::TimeUtils::currentTimeMillis(),
+                timestampMs: animabot_host_api::TimeUtils::currentTimeMillis(),
                 timeoutMillis,
                 dispatchIntermediateOnMain: true,
                 onIntermediateResult,
@@ -4305,13 +4305,13 @@ impl RuntimePackageManager {
                     preparedAt.saturating_sub(startedAt), completedAt.saturating_sub(preparedAt),
                     completedAt.saturating_sub(startedAt), result.is_ok(),
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
             match result {
                 Ok(value) => Ok(value),
                 Err(error)
                     if error.kind
-                        == operit_plugin_sdk::execution_result::JsExecutionErrorKind::Timeout =>
+                        == animabot_plugin_sdk::execution_result::JsExecutionErrorKind::Timeout =>
                 {
                     Err(manager.reportToolPkgHookTimeout(
                         &packageName,
@@ -5265,7 +5265,7 @@ fn reportPackageScanProgress(result: &PackageScanCandidateResult) {
 fn selectToolPkgPublicApi<'a>(
     runtime: &'a ToolPkgContainerRuntime,
     methodName: &str,
-) -> Result<&'a operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook, String> {
+) -> Result<&'a animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook, String> {
     let methodName = methodName.trim();
     if methodName.is_empty() {
         return Err("Public API method name is required".to_string());
@@ -5299,7 +5299,7 @@ fn selectToolPkgPublicApi<'a>(
 #[cfg(test)]
 mod public_api_selection_tests {
     use super::*;
-    use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook;
+    use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook;
 
     /// Creates a public-method declaration with an explicit exported handler.
     fn declaration(name: &str, function: &str) -> ToolPkgRegisteredFunctionHook {
@@ -5465,7 +5465,7 @@ mod package_registration_tests {
         let mut subpackages = BTreeMap::new();
         let load = ToolPkgLoadResult {
             containerPackage: ToolPackage {
-                name: "com.operit.daily_life".into(),
+                name: "com.animabot.daily_life".into(),
                 ..Default::default()
             },
             subpackagePackages: vec![ToolPackage {
@@ -5561,7 +5561,7 @@ mod hook_timeout_notification_tests {
     #[test]
     fn before_hook_timeout_preserves_presentation_failure() {
         let context = HostManager::new().withToastHost(Arc::new(|_message: &str| {
-            Err(operit_host_api::HostError::new("toast channel closed"))
+            Err(animabot_host_api::HostError::new("toast channel closed"))
         }));
         let error =
             notifyToolPkgHookTimeout(&context, "bridge.wechat", "before-send", "submit_requested");

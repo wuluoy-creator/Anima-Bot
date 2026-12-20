@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/layout/ApplicationZoom.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/window/DesktopWindowChrome.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot/ui/common/layout/ApplicationZoom.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/window/DesktopWindowChrome.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-const _channel = MethodChannel('operit/window_chrome');
+const _channel = MethodChannel('animabot/window_chrome');
 const _contentKey = ValueKey('content');
 
 void main() {

@@ -18,7 +18,7 @@ fn approvalService(node: &str) -> (CoreNodeRouter, RuntimeRemoteLinkService) {
 }
 
 /// Exercises controlOperationsForSpace through isolated runtime stores.
-fn controlOperationsForSpace(router: &CoreNodeRouter, spaceId: &str) -> Vec<operit_store::SyncOperationStore::SyncOperation> {
+fn controlOperationsForSpace(router: &CoreNodeRouter, spaceId: &str) -> Vec<animabot_store::SyncOperationStore::SyncOperation> {
     router.networkControlStore.spaceOperations(spaceId).unwrap()
 }
 
@@ -93,8 +93,8 @@ impl RuntimePeerService for ApprovalMeshPeer {
         unreachable!()
     }
     /// Declares that this routing fixture owns no listener or discovery Host.
-    fn listenerCapabilities(&self) -> operit_peer_link::PeerListenerCapabilities {
-        operit_peer_link::PeerListenerCapabilities {
+    fn listenerCapabilities(&self) -> animabot_peer_link::PeerListenerCapabilities {
+        animabot_peer_link::PeerListenerCapabilities {
             transports: Vec::new(),
             discoveryAdvertisement: false,
         }
@@ -434,7 +434,7 @@ fn assertRecordStatus(router: &CoreNodeRouter, path: &str, id: &str, status: Spa
 fn submissionArgs(router: &CoreNodeRouter, id: &str) -> CoreValue {
     let records = protocolRecords(router, OUTBOUND_RECORDS);
     let record = &records[id];
-    operit_link::toCoreValue(serde_json::json!({
+    animabot_link::toCoreValue(serde_json::json!({
         "requestId": id, "sourceSpaceId": record["sourceSpaceId"], "sourceRevision": record["sourceRevision"],
         "targetSpaceId": record["targetSpaceId"], "profile": record["profile"], "source": record["source"],
     })).unwrap()
@@ -470,7 +470,7 @@ async fn reviewerCommand(
         format!("review-{method}"),
         crate::RuntimeRemoteLinkService::NODE_SPACE_APPROVAL_TARGET,
         method,
-        operit_link::toCoreValue(args).unwrap(),
+        animabot_link::toCoreValue(args).unwrap(),
     );
     let requestId = request.requestId.clone();
     let result = pair

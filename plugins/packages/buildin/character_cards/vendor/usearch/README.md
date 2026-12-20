@@ -1,7 +1,7 @@
 # Memory plugin's USearch dependency
 
 This directory belongs to `character_cards`. It is not part of the external
-Plugin SDK in `plugins/sdk`, whose clients use IPC/Link to connect to Operit.
+Plugin SDK in `plugins/sdk`, whose clients use IPC/Link to connect to Anima-Bot.
 
 The bundled module in `../../resources/usearch.wasm` is built from USearch commit
 `a985f77553d2d58d5ef1516eafaae81480bb3c30` plus this directory's `index.cpp`.

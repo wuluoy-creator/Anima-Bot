@@ -1,14 +1,14 @@
 use crate::output::CoreCommandOutput;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_tools::tools::packTool::RuntimePackageManager::BundledExternalPackageCandidate;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_tools::tools::packTool::RuntimePackageManager::BundledExternalPackageCandidate;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
 use std::collections::BTreeSet;
 
 use super::delegated::ReadyCommandRegistry;
 
 /// Runs plugin management while reusing the invocation's ready command registry for command operations.
 pub async fn run_plugin_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     registry: &ReadyCommandRegistry,
     args: &[String],
     output: &mut CoreCommandOutput,
@@ -31,13 +31,13 @@ pub async fn run_plugin_command(
         "show" => {
             let name = args
                 .get(1)
-                .ok_or_else(|| "usage: operit2 plugin show <name>".to_string())?;
+                .ok_or_else(|| "usage: animabot plugin show <name>".to_string())?;
             show_plugin(tool_handler, name, output)
         }
         "import" => {
             let path = args
                 .get(1)
-                .ok_or_else(|| "usage: operit2 plugin import <toolpkg-path>".to_string())?;
+                .ok_or_else(|| "usage: animabot plugin import <toolpkg-path>".to_string())?;
             let package_manager = package_manager(&tool_handler);
             let import = package_manager.lock().expect("package manager mutex poisoned")
                 .addPackageFileFromExternalStorageResult(path);
@@ -51,13 +51,13 @@ pub async fn run_plugin_command(
         "load" => {
             let name = args
                 .get(1)
-                .ok_or_else(|| "usage: operit2 plugin load <name>".to_string())?;
+                .ok_or_else(|| "usage: animabot plugin load <name>".to_string())?;
             load_more_plugin(tool_handler, name, output)
         }
         "delete" | "remove" => {
             let name = args
                 .get(1)
-                .ok_or_else(|| "usage: operit2 plugin delete <name>".to_string())?;
+                .ok_or_else(|| "usage: animabot plugin delete <name>".to_string())?;
             delete_plugin(tool_handler, name, output)
         }
         "enable" => set_plugin_enabled(tool_handler, args.get(1), true, output).await,
@@ -100,7 +100,7 @@ async fn execute_plugin_command(
     };
     let command_name = args
         .first()
-        .ok_or_else(|| "usage: operit2 plugin exec <command> [args...]".to_string())?;
+        .ok_or_else(|| "usage: animabot plugin exec <command> [args...]".to_string())?;
     super::delegated::run_delegated_command(registry, command_name, &args[1..], chat_id, output).await
 }
 
@@ -336,9 +336,9 @@ async fn set_plugin_enabled(
 ) -> Result<(), String> {
     let name = name.ok_or_else(|| {
         if enabled {
-            "usage: operit2 plugin enable <name>".to_string()
+            "usage: animabot plugin enable <name>".to_string()
         } else {
-            "usage: operit2 plugin disable <name>".to_string()
+            "usage: animabot plugin disable <name>".to_string()
         }
     })?;
     let package_manager = package_manager(&tool_handler);
@@ -360,7 +360,7 @@ async fn set_plugin_enabled(
 
 /// Reads the enabled ToolPkg plugin names from the package manager.
 fn enabled_plugin_names_from_manager(
-    manager: &operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager,
+    manager: &animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager,
 ) -> BTreeSet<String> {
     manager
         .getEnabledToolPkgContainerRuntimes()
@@ -373,7 +373,7 @@ fn enabled_plugin_names_from_manager(
 fn package_manager(
     tool_handler: &AIToolHandler,
 ) -> std::sync::Arc<
-    std::sync::Mutex<operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager>,
+    std::sync::Mutex<animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager>,
 > {
     tool_handler.getOrCreatePackageManager()
 }
@@ -390,18 +390,18 @@ fn enabled_status(enabled: bool) -> &'static str {
 /// Prints ToolPkg plugin command usage.
 fn print_plugin_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 plugin help",
-        "operit2 plugin list                         List loaded ToolPkg plugins.",
-        "operit2 plugin commands                     List slash commands from enabled ToolPkg plugins.",
-        "operit2 plugin exec <command> [args...]     Execute a ToolPkg slash command.",
-        "operit2 plugin more                         List app-bundled official extras not loaded yet; type=toolpkg/script.",
-        "operit2 plugin load <name>                  Load one item from 'plugin more' into the user package directory.",
-        "operit2 plugin show <name>                  Show a loaded ToolPkg plugin.",
-        "operit2 plugin import <toolpkg-path>        Import a ToolPkg file.",
-        "operit2 plugin delete <name>                Delete an external ToolPkg plugin.",
-        "operit2 plugin enable <name>                Enable a loaded ToolPkg plugin.",
-        "operit2 plugin disable <name>               Disable a loaded ToolPkg plugin.",
-        "note: ordinary script packages shown by type=script can also be managed with 'operit2 package more/load'.",
+        "animabot plugin help",
+        "animabot plugin list                         List loaded ToolPkg plugins.",
+        "animabot plugin commands                     List slash commands from enabled ToolPkg plugins.",
+        "animabot plugin exec <command> [args...]     Execute a ToolPkg slash command.",
+        "animabot plugin more                         List app-bundled official extras not loaded yet; type=toolpkg/script.",
+        "animabot plugin load <name>                  Load one item from 'plugin more' into the user package directory.",
+        "animabot plugin show <name>                  Show a loaded ToolPkg plugin.",
+        "animabot plugin import <toolpkg-path>        Import a ToolPkg file.",
+        "animabot plugin delete <name>                Delete an external ToolPkg plugin.",
+        "animabot plugin enable <name>                Enable a loaded ToolPkg plugin.",
+        "animabot plugin disable <name>               Disable a loaded ToolPkg plugin.",
+        "note: ordinary script packages shown by type=script can also be managed with 'animabot package more/load'.",
     ];
     for line in &lines {
         output.push_stdout_line(line);

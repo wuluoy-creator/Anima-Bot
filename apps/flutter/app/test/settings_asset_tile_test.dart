@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/components/SettingsAssetTile.dart';
-import 'package:operit2/ui/features/settings/components/SettingsControlStyles.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/components/SettingsAssetTile.dart';
+import 'package:animabot/ui/features/settings/components/SettingsControlStyles.dart';
 
 /// Verifies that bubble image actions stay inside their tile and accept taps.
 void main() {

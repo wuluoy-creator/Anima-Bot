@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebViewBridgeRuntime.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebViewBridgeRuntime.dart';
 
 const _interfaces = <String, List<String>>{
   'ChanzhiHost': ['loadData', 'saveData'],
@@ -17,7 +17,7 @@ void main() {
       javascriptInterfaces: _interfaces,
     );
     expect(
-      prepared.indexOf('data-operit-webview-bridge-runtime'),
+      prepared.indexOf('data-animabot-webview-bridge-runtime'),
       greaterThan(prepared.indexOf('<script>ChanzhiHost.loadData()')),
     );
     expect(
@@ -27,7 +27,7 @@ void main() {
       ),
     );
     expect(
-      prepared.indexOf('data-operit-webview-bridge-runtime'),
+      prepared.indexOf('data-animabot-webview-bridge-runtime'),
       lessThan(prepared.indexOf('<script>startBridge()')),
     );
     expect(prepared, isNot(contains('hiddenBridge.listInterfaces().then')));
@@ -47,7 +47,7 @@ void main() {
         javascriptInterfaces: _interfaces,
       );
       expect(
-        prepared.indexOf('data-operit-webview-bridge-runtime'),
+        prepared.indexOf('data-animabot-webview-bridge-runtime'),
         lessThan(prepared.indexOf('<script>startBridge()')),
       );
       expect(

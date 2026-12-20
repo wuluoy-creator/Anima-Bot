@@ -1,4 +1,4 @@
-use operit_model::SttConfig::{SttConfig, SttProviderType};
+use animabot_model::SttConfig::{SttConfig, SttProviderType};
 
 use crate::stt::HttpSpeechToTextProvider::HttpSpeechToTextProvider;
 use crate::stt::SpeechToTextService::SpeechToTextService;

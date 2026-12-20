@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserSurfaceStream.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserSurfaceStream.dart';
 
 /// Exercises actual admission and capture ownership without a network or native codec.
 void main() {

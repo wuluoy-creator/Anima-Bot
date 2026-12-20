@@ -1,19 +1,19 @@
-use operit_store::ExtensionStore::ExtensionStore;
+use animabot_store::ExtensionStore::ExtensionStore;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_host_api::HostManager::HostManager;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_api::HostManager::HostManager;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 #[derive(Clone)]
 pub struct MCPLocalServer {
     storePaths: RuntimeStorePaths,
     filesystem: Arc<VisualFileSystem>,
-    storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-    sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+    sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -133,8 +133,8 @@ impl MCPLocalServer {
     pub fn new(
         storePaths: RuntimeStorePaths,
         filesystem: Arc<VisualFileSystem>,
-        storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     ) -> Self {
         let server = Self {
             storePaths,
@@ -894,7 +894,7 @@ fn displayNameFromId(serverId: &str) -> String {
 
 #[allow(non_snake_case)]
 fn currentTimeMillis() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }
 
 #[allow(non_snake_case)]

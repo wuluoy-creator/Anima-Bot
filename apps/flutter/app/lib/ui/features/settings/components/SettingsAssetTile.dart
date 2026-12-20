@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 /// Displays an asset summary with bounded actions and optional controls.
 class SettingsAssetTile extends StatelessWidget {
@@ -53,7 +53,7 @@ class SettingsAssetTile extends StatelessWidget {
                     Text(
                       title,
                       style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

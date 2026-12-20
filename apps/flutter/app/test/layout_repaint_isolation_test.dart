@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/theme/OperitGlassSurface.dart';
-import 'package:operit2/ui/main/components/CollapsedDrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/PhoneLayout.dart';
-import 'package:operit2/ui/main/layout/TabletLayout.dart';
-import 'package:operit2/ui/main/layout/NavigationSidebarState.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
-import 'package:operit2/l10n/generated/app_localizations_en.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/theme/AnimaBotGlassSurface.dart';
+import 'package:animabot/ui/main/components/CollapsedDrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/PhoneLayout.dart';
+import 'package:animabot/ui/main/layout/TabletLayout.dart';
+import 'package:animabot/ui/main/layout/NavigationSidebarState.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot/l10n/generated/app_localizations_en.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import 'support/native_sidebar_bridge.dart';
 
@@ -51,7 +51,7 @@ void main() {
             'transparentSurfaceEnabled': transparent,
           });
           await tester.pumpWidget(
-            OperitTheme(
+            AnimaBotTheme(
               initialThemePreferenceSnapshot: snapshot,
               initialThemeIsReady: false,
               unconfiguredChildEnabled: true,
@@ -102,7 +102,7 @@ void main() {
           final surface = layout.startsWith('phone')
               ? find.descendant(
                   of: find.byKey(const ValueKey('phoneDrawerLayer')),
-                  matching: find.byType(OperitGlassSurface),
+                  matching: find.byType(AnimaBotGlassSurface),
                 )
               : find.byType(ThemeDesktopSidebarSurface);
           final sidebar = _nearestBoundary(tester.element(surface));

@@ -1,9 +1,9 @@
 //! Bounded subprocess transport for platform-owned accessibility providers.
-use operit_host_api::UiAutomation::{UiAction, UiAutomationHost, UiPage, UiWindow, UiSurfaceFrame, UiSurfaceInput, decode_surface_frame, UiVideoConfig, UiVideoSession, UiVideoFeedback};
+use animabot_host_api::UiAutomation::{UiAction, UiAutomationHost, UiPage, UiWindow, UiSurfaceFrame, UiSurfaceInput, decode_surface_frame, UiVideoConfig, UiVideoSession, UiVideoFeedback};
 #[path = "device_video.rs"]
 mod device_video;
 use device_video::VideoWorker;
-use operit_host_api::{HostError, HostResult};
+use animabot_host_api::{HostError, HostResult};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -150,7 +150,7 @@ impl ScriptUiAutomationHost {
     ) -> HostResult<T> {
         let mut channel = self.automation.clone().lock_owned().await;
         channel.window_scan = None;
-        operit_host_native_common::runNativeBlockingOperation("ui-automation", move || operation(&mut channel)).await
+        animabot_host_native_common::runNativeBlockingOperation("ui-automation", move || operation(&mut channel)).await
     }
 }
 
@@ -240,7 +240,7 @@ impl Automation {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl UiAutomationHost for ScriptUiAutomationHost {
     /// Opens an independent native hardware encoder and retains its exact lifetime pipe.
     async fn open_surface_video(&self, window_id: Option<&str>, config: &UiVideoConfig) -> HostResult<UiVideoSession> {
@@ -261,7 +261,7 @@ impl UiAutomationHost for ScriptUiAutomationHost {
         Ok(session)
     }
     /// Attaches one bounded output consumer while leaving the command pipe independently usable.
-    async fn start_surface_video(&self, session_id: &str, sink: operit_host_api::UiAutomation::UiVideoSink) -> HostResult<()> {
+    async fn start_surface_video(&self, session_id: &str, sink: animabot_host_api::UiAutomation::UiVideoSink) -> HostResult<()> {
         let slot = self.videos.lock().map_err(|_| HostError::new("Video registry is poisoned"))?.get(session_id).cloned()
             .ok_or_else(|| HostError::new("This video session has ended"))?;
         let result = slot.lock().map_err(|_| HostError::new("Video worker lock is poisoned"))?.start(session_id, sink);
@@ -281,7 +281,7 @@ impl UiAutomationHost for ScriptUiAutomationHost {
         Ok(())
     }
     /// Reads provider capabilities through the persistent native transport.
-    async fn surface_capabilities(&self) -> HostResult<operit_host_api::UiAutomation::UiSurfaceCapabilities> {
+    async fn surface_capabilities(&self) -> HostResult<animabot_host_api::UiAutomation::UiSurfaceCapabilities> {
         serde_json::from_value(self.capture_request("surface_capabilities", serde_json::json!({})).await?)
             .map_err(|e| HostError::new(e.to_string()))
     }
@@ -319,7 +319,7 @@ impl UiAutomationHost for ScriptUiAutomationHost {
         })).map(|_| ())
     }
     /// Lists attached displays through the native capture provider.
-    async fn list_displays(&self) -> HostResult<Vec<operit_host_api::UiAutomation::UiDisplay>> {
+    async fn list_displays(&self) -> HostResult<Vec<animabot_host_api::UiAutomation::UiDisplay>> {
         serde_json::from_value(self.capture_request("list_displays", serde_json::json!({})).await?["displays"].clone())
             .map_err(|e| HostError::new(format!("Invalid display list: {e}")))
     }
@@ -335,7 +335,7 @@ impl UiAutomationHost for ScriptUiAutomationHost {
             }
         }
         channel.window_scan = None;
-        operit_host_native_common::runNativeBlockingOperation("ui-automation", move || {
+        animabot_host_native_common::runNativeBlockingOperation("ui-automation", move || {
             let started = Instant::now();
             let windows: Vec<UiWindow> = serde_json::from_value(channel.invoke("list_windows", serde_json::json!({}))?)
                 .map_err(|e| HostError::new(e.to_string()))?;
@@ -361,7 +361,7 @@ impl UiAutomationHost for ScriptUiAutomationHost {
             }
         };
         let result = self.capture_request("capture_screenshot", parameters).await?;
-        operit_host_api::UiAutomation::decode_ui_screenshot(&result)
+        animabot_host_api::UiAutomation::decode_ui_screenshot(&result)
     }
 
     /// Serializes an action against manual takeover before dispatching it once.
@@ -372,7 +372,7 @@ impl UiAutomationHost for ScriptUiAutomationHost {
             return Err(HostError::new("A user is controlling this device; release manual control before UI automation continues"));
         }
         let action = action.clone();
-        operit_host_native_common::runNativeBlockingOperation("ui-input", move || channel.perform_action(&action)).await
+        animabot_host_native_common::runNativeBlockingOperation("ui-input", move || channel.perform_action(&action)).await
     }
 }
 
@@ -431,7 +431,7 @@ impl ScriptUiAutomationHost {
     async fn capture_request(&self, operation: &'static str, parameters: serde_json::Value) -> HostResult<serde_json::Value> {
         let mut slot = self.surface_capture.clone().lock_owned().await;
         let command = self.capture_command.clone();
-        operit_host_native_common::runNativeBlockingOperation("ui-capture", move || {
+        animabot_host_native_common::runNativeBlockingOperation("ui-capture", move || {
             SurfaceWorker::request(&mut slot, &command, operation, parameters, 20)
         }).await
     }
@@ -491,7 +491,7 @@ impl SurfaceWorker {
                     },
                 })?
                 .map_err(|e| HostError::new(e.to_string()))?;
-            let mut response: serde_json::Value = operit_host_api::UiAutomation::decode_ui_json(line.as_bytes())?;
+            let mut response: serde_json::Value = animabot_host_api::UiAutomation::decode_ui_json(line.as_bytes())?;
             if let Some(error) = response["error"].as_str() {
                 return Err(HostError::new(error));
             }

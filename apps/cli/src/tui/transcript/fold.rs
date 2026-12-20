@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 
-use operit_util::streamnative::NativeMarkdownSplitter::{
+use animabot_util::streamnative::NativeMarkdownSplitter::{
     MarkdownNodeStable, MarkdownProcessorType,
 };
-use operit_util::ChatMarkupRegex::{attr_value, tag_body, tag_ranges, ChatMarkupRegex};
+use animabot_util::ChatMarkupRegex::{attr_value, tag_body, tag_ranges, ChatMarkupRegex};
 
 use super::i18n::TuiText;
 
@@ -679,7 +679,7 @@ fn opening_tag_has_flag(content: &str, flag: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use operit_util::streamnative::NativeMarkdownStreamOperators::NativeMarkdownStreamOperators;
+    use animabot_util::streamnative::NativeMarkdownStreamOperators::NativeMarkdownStreamOperators;
 
     use super::*;
 

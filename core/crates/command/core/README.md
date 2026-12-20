@@ -1,12 +1,12 @@
-# operit-command-core
+# animabot-command-core
 
-`operit-command-core` contains reusable command-mode behavior for Operit2.
+`animabot-command-core` contains reusable command-mode behavior for Anima-Bot.
 The CLI crate delegates command invocation here so command execution shares the
 runtime application context and the existing output shape.
 
 ## Responsibilities
 
-- Initialize an `OperitApplication` from an application context for command runs.
+- Initialize an `AnimaBotApplication` from an application context for command runs.
 - Resolve each root command's unique owner from inherent Core declarations and
   the runtime's ready ToolPkg command catalog.
 - Execute the selected inherent handler or immutable plugin handler token once.
@@ -102,7 +102,7 @@ catalog.
 
 The consumer-side readiness barrier is connected in this crate. Startup-side
 lifecycle wiring still needs acceptance in the runtime that owns loading.
-At this integration checkpoint, `OperitApplication::dispatchPluginLoading`
+At this integration checkpoint, `AnimaBotApplication::dispatchPluginLoading`
 submits its background task without calling
 `claimInitialPackageRegistryLoad`; submission errors use `expect` rather than
 publishing the original error through `failPackageRegistryLoad`.

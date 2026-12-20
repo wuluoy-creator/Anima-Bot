@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
@@ -6,10 +6,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import '../../../theme/OperitGlassSurface.dart';
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import '../../settings/components/SettingsControlStyles.dart';
 import 'ExtensionMotion.dart';
 
@@ -72,7 +72,7 @@ class StoreKind {
 /// Fixed-height shelves and grid rows multiply by this so the theme font scale
 /// and the system text scale cannot push their text out of bounds.
 double storeTextScale(BuildContext context) {
-  final fontScale = OperitTheme.of(context).themePreferenceSnapshot.fontScale;
+  final fontScale = AnimaBotTheme.of(context).themePreferenceSnapshot.fontScale;
   return math.max(1.0, fontScale * MediaQuery.textScalerOf(context).scale(1));
 }
 
@@ -168,12 +168,12 @@ class _StorePressableState extends State<StorePressable> {
           child: child,
           builder: (context, glow, child) => Transform.translate(
             offset: Offset(0, -2 * lift),
-            child: OperitGlassSurface(
+            child: AnimaBotGlassSurface(
               color: Color.alphaBlend(
                 colorScheme.primary.withValues(alpha: 0.10 * glow),
                 fill,
               ),
-              layer: OperitGlassSurfaceLayer.card,
+              layer: AnimaBotGlassSurfaceLayer.card,
               borderRadius: widget.borderRadius,
               border: Border.all(
                 color: Color.lerp(
@@ -334,7 +334,7 @@ class StoreGetButton extends StatelessWidget {
             child: DefaultTextStyle.merge(
               style: textTheme.labelLarge?.copyWith(
                 color: foreground,
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
               child: Center(
                 widthFactor: 1,
@@ -411,7 +411,7 @@ class StoreSectionHeader extends StatelessWidget {
                           text: '  $count',
                           style: TextStyle(
                             color: colorScheme.onSurfaceVariant,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                           ),
                         ),
                     ],
@@ -646,7 +646,7 @@ class StoreBadge extends StatelessWidget {
               label,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: fg,
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
           ],

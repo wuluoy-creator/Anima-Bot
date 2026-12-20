@@ -35,42 +35,42 @@ export function mountRegisteredComposeRoute(plugin, presentation, routeId, hostS
     route => route.id === routeId,
   );
   assert.equal(routes.length, 1); assert.equal(typeof routes[0].screen, "function");
-  assert.equal(routes[0].route, "toolpkg:com.operit.character_cards:ui:" + routeId);
+  assert.equal(routes[0].route, "toolpkg:com.animabot.character_cards:ui:" + routeId);
   const pageRuntime = plugin.openComposeRoute?.(routeId);
   const screen = pageRuntime?.screen ?? routes[0].screen;
-  const exportName = screen.__operit_toolpkg_export_name ?? "default";
+  const exportName = screen.__animabot_toolpkg_export_name ?? "default";
   const module = { exports: { [exportName]: screen } };
-  Object.defineProperty(module.exports, "__operit_compose_entry_export", { value: exportName });
+  Object.defineProperty(module.exports, "__animabot_compose_entry_export", { value: exportName });
   const context = pageRuntime?.context ?? vm.createContext({ console, setTimeout, clearTimeout, getLang: () => 'zh-CN' });
   context.module = module;
   context.exports = module.exports;
   /** Uses the documented async host ABI for actual file-picker and file-save callbacks. */
-  context.__operitInvokeHostAsync = async (command, args, decode = value => value) => decode(await command(...(command.length === 1 && args.length === 0 ? ["fixture"] : args)));
+  context.__animabotInvokeHostAsync = async (command, args, decode = value => value) => decode(await command(...(command.length === 1 && args.length === 0 ? ["fixture"] : args)));
   if (webViewCommands !== null) {
-    context.__operitNativeComposeWebViewControllerCommandSuspend = async (_owner, request) => ({ success: true, data: await webViewCommands(request) ?? null });
+    context.__animabotNativeComposeWebViewControllerCommandSuspend = async (_owner, request) => ({ success: true, data: await webViewCommands(request) ?? null });
   }
-  if (!context.OperitComposeDslRuntime) {
+  if (!context.AnimaBotComposeDslRuntime) {
     vm.runInContext(sdkScript("ToolPkgComposeDslBridge.rs", "buildComposeDslContextBridgeDefinition"), context);
   }
   vm.runInContext(wrapComposeScript(), context);
   composeStreamFixture(context).adapt();
-  const options = { state: { "character-ui-size": { width: 390, height: 844 }, ...hostState, presentation }, packageName: "com.operit.character_cards", toolPkgId: "com.operit.character_cards", uiModuleId: routeId, routeInstanceId: "native-selector-test", executionContextKey: "selector-test" };
-  const first = module.exports.__operit_render_compose_dsl(options);
+  const options = { state: { "character-ui-size": { width: 390, height: 844 }, ...hostState, presentation }, packageName: "com.animabot.character_cards", toolPkgId: "com.animabot.character_cards", uiModuleId: routeId, routeInstanceId: "native-selector-test", executionContextKey: "selector-test" };
+  const first = module.exports.__animabot_render_compose_dsl(options);
   return {
     first,
     /** Rerenders using the actual retained SDK state and controller reference. */
-    render() { return context.__operit_render_compose_dsl({ executionContextKey: options.executionContextKey, __operit_update_inputs: true }); },
+    render() { return context.__animabot_render_compose_dsl({ executionContextKey: options.executionContextKey, __animabot_update_inputs: true }); },
     /** Supplies a changed real request to verify the plugin refuses stale or retargeted modal state. */
-    retarget(value) { context.__operit_compose_bundle.ctx.useState("presentation", null)[1](value); return context.__operit_render_compose_dsl({ executionContextKey: options.executionContextKey, __operit_update_inputs: true }); },
+    retarget(value) { context.__animabot_compose_bundle.ctx.useState("presentation", null)[1](value); return context.__animabot_render_compose_dsl({ executionContextKey: options.executionContextKey, __animabot_update_inputs: true }); },
     /** Updates explicit host state through the real SDK to test retained callback ownership. */
     updateHostState(values) {
-      for (const [key, value] of Object.entries(values)) context.__operit_compose_bundle.ctx.useState(key, null)[1](value);
-      return context.__operit_render_compose_dsl({ executionContextKey: options.executionContextKey, __operit_update_inputs: true });
+      for (const [key, value] of Object.entries(values)) context.__animabot_compose_bundle.ctx.useState(key, null)[1](value);
+      return context.__animabot_render_compose_dsl({ executionContextKey: options.executionContextKey, __animabot_update_inputs: true });
     },
     /** Dispatches one encoded callback through the actual generic SDK action-result channel. */
     dispatch(action, payload) {
       assert.equal(typeof action.__actionId, "string");
-      return module.exports.__operit_dispatch_compose_dsl_action({ actionId: action.__actionId, ...(payload === undefined ? {} : { payload }) });
+      return module.exports.__animabot_dispatch_compose_dsl_action({ actionId: action.__actionId, ...(payload === undefined ? {} : { payload }) });
     },
     /** Loads the real selector through its root callback, not a test-side catalog provider. */
     async load() { return this.dispatch(first.tree.props.onLoad); },

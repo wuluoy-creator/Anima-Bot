@@ -1,14 +1,14 @@
 //! 节点通信持久化。沿用原 link_access 路径和 Preferences 格式，不恢复旧握手或 HTTP 接口。
 use crate::NodeServices::{PairedPeer, PeerTransport};
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
-use operit_host_api::RuntimeStorageHost;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_link::protocol::LinkDeviceInfo;
-use operit_store::PreferencesDataStore::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_link::protocol::LinkDeviceInfo;
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, CoreNodeStateStore, Preferences, PreferencesDataStoreError,
     PREFERENCES_SCHEMA_VERSION_KEY_NAME,
 };
-use operit_util::RuntimeStorageLayout::*;
+use animabot_util::RuntimeStorageLayout::*;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::Value;
 use std::{collections::BTreeMap, sync::Arc};
@@ -27,7 +27,7 @@ pub struct PeerHostConfig {
     pub bindAddress: String,
     /// 显式暴露的传输方式；空列表不启动监听。
     #[serde(default)]
-    pub transports: Vec<operit_peer_link::PeerTransport>,
+    pub transports: Vec<animabot_peer_link::PeerTransport>,
     pub discoveryEnabled: bool,
     /// Optional generic directory; saved atomically with listener settings.
     #[serde(default)]
@@ -127,7 +127,7 @@ impl PeerStateStore {
     /// Opens peer preferences with their declared storage schema.
     fn store(&self, path: &str) -> CoreNodeStateStore {
         if path == RUNTIME_LINK_ACCESS_IDENTITY_PATH {
-            return operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(
+            return animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(
                 self.storage.clone(),
             )
             .dataStore();
@@ -342,7 +342,7 @@ impl PeerStateStore {
         self.store(path).visitEncodedEntries(|name, encoded| {
             match serde_json::from_str(encoded.get()) {
                 Ok(record) => { records.insert(name.to_owned(), record); },
-                Err(error) => { operit_util::AppLogger::AppLogger::w("PeerStateStore",
+                Err(error) => { animabot_util::AppLogger::AppLogger::w("PeerStateStore",
                     &format!("Invalid peer state record at {path}, key {name}: {error}")); },
             }
             Ok(())
@@ -515,8 +515,8 @@ impl PeerStateStore {
         supplied: LinkDeviceInfo,
         replace: bool,
     ) -> Result<LinkDeviceInfo, String> {
-        use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-        use operit_store::PreferencesDataStore::PreferencesDataStoreError;
+        use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+        use animabot_store::PreferencesDataStore::PreferencesDataStoreError;
         if supplied.platform.trim().is_empty() || supplied.model.trim().is_empty() {
             return Err("Host device platform and model must not be empty".to_string());
         }
@@ -590,7 +590,7 @@ impl PeerStateStore {
             Ok(Some(generation)) => info.pairingIncarnation = Some(generation),
             Ok(None) => {}
             Err(error) => {
-                operit_util::AppLogger::AppLogger::w(
+                animabot_util::AppLogger::AppLogger::w(
                     "PeerStateStore",
                     &format!("Pairing generation read failed error={error}"),
                 );
@@ -636,8 +636,8 @@ impl PeerStateStore {
     /// Applies one replacement to the persisted pairing generation: an explicit
     /// value replaces it, `None` keeps an existing one or mints.
     fn editPairingIncarnation(&self, replacement: Option<String>) -> Result<String, String> {
-        use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-        use operit_store::PreferencesDataStore::PreferencesDataStoreError;
+        use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+        use animabot_store::PreferencesDataStore::PreferencesDataStoreError;
         let identity = CoreNodeIdentityStore::new(self.storage.clone()).initialize()?;
         self.store(RUNTIME_LINK_ACCESS_IDENTITY_PATH)
             .try_edit_result(|preferences| {
@@ -697,7 +697,7 @@ impl PeerStateStore {
     }
 
     /// Reads private relay registration independently of local listener preferences.
-    pub fn relayConfig(&self) -> Result<Option<operit_peer_link::relay_protocol::RelayConfig>, String> {
+    pub fn relayConfig(&self) -> Result<Option<animabot_peer_link::relay_protocol::RelayConfig>, String> {
         let preferences = self.preferences(RUNTIME_LINK_ACCESS_HOST_CONFIG_PATH)?;
         preferences.get(&stringPreferencesKey("relayConfig"))
             .map(|value| serde_json::from_value(value.clone()).map_err(|error| error.to_string()))
@@ -705,7 +705,7 @@ impl PeerStateStore {
     }
 
     /// Preserves the receiver identity across restarts without exporting it in device invitations.
-    pub fn saveRelayConfig(&self, config: &Option<operit_peer_link::relay_protocol::RelayConfig>) -> Result<(), String> {
+    pub fn saveRelayConfig(&self, config: &Option<animabot_peer_link::relay_protocol::RelayConfig>) -> Result<(), String> {
         let value = serde_json::to_value(config).map_err(|error| error.to_string())?;
         self.store(RUNTIME_LINK_ACCESS_HOST_CONFIG_PATH).try_edit_result(|preferences| {
             preferences.set(&stringPreferencesKey("relayConfig"), value);
@@ -905,8 +905,8 @@ fn mergePeer(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::{HostError, HostResult, RuntimeStorageEntry};
-    use operit_store::PreferencesDataStore::emptyPreferences;
+    use animabot_host_api::{HostError, HostResult, RuntimeStorageEntry};
+    use animabot_store::PreferencesDataStore::emptyPreferences;
     use std::sync::Mutex;
     #[derive(Default)]
     struct Storage(
@@ -915,9 +915,9 @@ mod tests {
     );
     impl RuntimeStorageHost for Storage {
         /// Confirms synchronous in-memory publication without copying or rewriting bytes.
-        fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+        fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
             if !self.exists(path)? {
-                return Err(operit_host_api::HostError::new("runtime storage entry not found"));
+                return Err(animabot_host_api::HostError::new("runtime storage entry not found"));
             }
             Ok(())
         }
@@ -937,7 +937,7 @@ mod tests {
                 .ok_or_else(|| HostError::new("missing"))
         }
         /// Atomically publishes one complete in-memory test entry.
-        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
             self.writeBytes(path, content)
         }
 

@@ -1,5 +1,5 @@
 use super::*;
-use operit_model::ModelConfigData::{
+use animabot_model::ModelConfigData::{
     ApiProviderType, AvailableProviderModelSource, ProviderOperationResultSpec,
 };
 
@@ -46,7 +46,7 @@ fn test_operation(requires_api_key: bool) -> ProviderOperationSpec {
 
 /// Uses the actual catalog operation for Gemini discovery tests.
 fn google_operation(provider_type: &ApiProviderType) -> ProviderOperationSpec {
-    operit_model::ModelCatalog::ModelCatalog::provider(provider_type.name())
+    animabot_model::ModelCatalog::ModelCatalog::provider(provider_type.name())
         .expect("Google provider catalog")
         .operations
         .into_iter()
@@ -134,7 +134,7 @@ fn google_model_list_preserves_configured_origin_and_version() {
 /// Encodes selected key-pool entries as one query parameter without leaking old keys.
 #[test]
 fn google_model_list_encodes_preferred_api_key() {
-    use operit_model::ApiKeyInfo::ApiKeyInfo;
+    use animabot_model::ApiKeyInfo::ApiKeyInfo;
     let mut provider = test_provider("unused", "{}");
     provider.providerType = ApiProviderType::GOOGLE;
     provider.endpoint = "https://example.com/v1beta/models?key=old".to_string();
@@ -367,7 +367,7 @@ fn anthropic_invalid_authentication_and_version_are_reported() {
 /// Authenticates Anthropic discovery with the preferred enabled entry.
 #[test]
 fn anthropic_model_list_uses_the_selected_api_key_pool_entry() {
-    use operit_model::ApiKeyInfo::ApiKeyInfo;
+    use animabot_model::ApiKeyInfo::ApiKeyInfo;
     let mut provider = test_provider("unused", "{}");
     provider.providerType = ApiProviderType::ANTHROPIC;
     provider.useMultipleApiKeys = true;
@@ -438,7 +438,7 @@ fn opencode_provider(endpoint: &str, api_key: &str, custom_headers: &str) -> Pro
 
 /// Reads the OpenCode model-list operation from the actual provider catalog.
 fn opencode_operation() -> ProviderOperationSpec {
-    operit_model::ModelCatalog::ModelCatalog::provider("OPENCODE")
+    animabot_model::ModelCatalog::ModelCatalog::provider("OPENCODE")
         .expect("OpenCode catalog should exist")
         .operations
         .into_iter()
@@ -507,7 +507,7 @@ fn opencode_model_listing_sets_agent_user_agent() {
         .collect();
     assert_eq!(
         user_agents,
-        vec![concat!("Operit/", env!("CARGO_PKG_VERSION"))]
+        vec![concat!("Anima-Bot/", env!("CARGO_PKG_VERSION"))]
     );
     assert!(headers.contains(&("X-Test".to_string(), "keep-me".to_string())));
     assert!(headers.contains(&("Authorization".to_string(), "Bearer sk-test".to_string())));
@@ -557,7 +557,7 @@ fn catalog_model_urls_preserve_nested_gateway_paths() {
         let mut provider = test_provider("sk-test", "{}");
         provider.providerType = provider_type;
         let operation =
-            operit_model::ModelCatalog::ModelCatalog::provider(provider.providerType.name())
+            animabot_model::ModelCatalog::ModelCatalog::provider(provider.providerType.name())
                 .unwrap()
                 .operations
                 .into_iter()
@@ -665,7 +665,7 @@ fn catalog_model_urls_preserve_provider_namespaces() {
         provider.providerType = provider_type;
         provider.endpoint = format!("https://example.com{endpoint_path}");
         let operation =
-            operit_model::ModelCatalog::ModelCatalog::provider(provider.providerType.name())
+            animabot_model::ModelCatalog::ModelCatalog::provider(provider.providerType.name())
                 .unwrap()
                 .operations
                 .into_iter()
@@ -721,7 +721,7 @@ fn opencode_optional_auth_preserves_custom_authorization() {
 /// Uses the physical preferred entry without advancing it during header construction.
 #[test]
 fn opencode_optional_auth_uses_preferred_pool_entry() {
-    use operit_model::ApiKeyInfo::ApiKeyInfo;
+    use animabot_model::ApiKeyInfo::ApiKeyInfo;
     let mut provider = opencode_provider("https://opencode.ai/zen/go", "unused", "{}");
     provider.useMultipleApiKeys = true;
     let mut disabled = ApiKeyInfo::new("disabled".to_string(), "disabled-key".to_string());
@@ -750,7 +750,7 @@ impl DiscoveryProtocol {
         self,
         provider: &ProviderProfile,
         operation: &ProviderOperationSpec,
-    ) -> Result<operit_host_api::HttpRequestData, String> {
+    ) -> Result<animabot_host_api::HttpRequestData, String> {
         use crate::chat::llmprovider::ApiKeyProvider::{ApiKeyPoolState, KeyGetter};
         use crate::chat::llmprovider::ProviderHttp::apply_key;
         let mut request = super::super::ModelListFetcher::request(provider, operation, self)?;
@@ -792,7 +792,7 @@ impl DiscoveryProtocol {
 /// Reads only selectable Codex models and projects the advertised priority tier.
 #[test]
 fn codex_catalog_projects_account_models_and_fast_tier() {
-    let catalog = operit_model::ModelCatalog::ModelCatalog::provider("OPENAI_CODEX").unwrap();
+    let catalog = animabot_model::ModelCatalog::ModelCatalog::provider("OPENAI_CODEX").unwrap();
     let mut provider = test_provider("", r#"{"ChatGPT-Account-Id":"test-account"}"#);
     provider.endpoint = catalog.defaultEndpoint;
     let operation = &catalog.operations[0];

@@ -1,17 +1,17 @@
 //! Chat-owned, bounded projection for constrained displays.
 #![allow(non_snake_case)]
-use operit_edge_contract::chat_display::{
+use animabot_edge_contract::chat_display::{
     ChatDisplayCursor, ChatDisplayEvent, ChatDisplayMessage, ChatDisplayWindow,
 };
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_link::{CoreEventKind, CoreEventStream, CoreStream, CoreStreamSource, CoreValue};
-use operit_model::ChatHistoryListItem::ChatHistoryListItem;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::AiResponseStream::{AiResponseEvent, AiResponseState};
-use operit_util::ChatMarkupRegex::{attr_value, tag_ranges};
-use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_link::{CoreEventKind, CoreEventStream, CoreStream, CoreStreamSource, CoreValue};
+use animabot_model::ChatHistoryListItem::ChatHistoryListItem;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::AiResponseStream::{AiResponseEvent, AiResponseState};
+use animabot_util::ChatMarkupRegex::{attr_value, tag_ranges};
+use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -323,11 +323,11 @@ fn compactStream(
                                 },
                             };
                             if event.kind == CoreEventKind::Completed {
-                                match operit_link::fromCoreValue::<MarkdownStreamEvent>(event.value.clone()) {
+                                match animabot_link::fromCoreValue::<MarkdownStreamEvent>(event.value.clone()) {
                                     Ok(terminal) if terminal.eventType == "error" => {
                                         event.kind = CoreEventKind::Delta;
                                         event.value =
-                                            operit_link::toCoreValue(ChatDisplayEvent::Error {
+                                            animabot_link::toCoreValue(ChatDisplayEvent::Error {
                                                 message: bounded(terminal.value.as_deref().unwrap_or("Message generation failed"), EDGE_TEXT_LIMIT),
                                             })
                                             .expect("display errors serialize");
@@ -338,7 +338,7 @@ fn compactStream(
                                 break;
                             }
                             let output =
-                                operit_link::fromCoreValue::<MarkdownStreamEvent>(event.value)
+                                animabot_link::fromCoreValue::<MarkdownStreamEvent>(event.value)
                                     .map_err(|e| e.to_string())
                                     .and_then(|upstream| projection.project(upstream));
                             let output = match output {
@@ -346,7 +346,7 @@ fn compactStream(
                                 Ok(None) => continue,
                                 Err(message) => {
                                     event.value =
-                                        operit_link::toCoreValue(ChatDisplayEvent::Error {
+                                        animabot_link::toCoreValue(ChatDisplayEvent::Error {
                                             message: bounded(&message, EDGE_TEXT_LIMIT),
                                         })
                                         .expect("display errors serialize");
@@ -355,7 +355,7 @@ fn compactStream(
                                 }
                             };
                             event.value =
-                                operit_link::toCoreValue(output).expect("display edits serialize");
+                                animabot_link::toCoreValue(output).expect("display edits serialize");
                             if sender.send(event).is_err() {
                                 break;
                             }
@@ -364,7 +364,7 @@ fn compactStream(
                 }),
             )
             .map_err(|error| {
-                operit_link::CoreLinkError::new("EDGE_STREAM_SCHEDULE_FAILED", error.to_string())
+                animabot_link::CoreLinkError::new("EDGE_STREAM_SCHEDULE_FAILED", error.to_string())
             })?;
         Ok(receiver)
     });
@@ -443,7 +443,7 @@ mod window_tests {
         ));
         let page = chatMessageWindow(vec![message], None, None, 1024, 15);
         let (encoded, attachments) =
-            operit_link::withCoreStreamCaptureSync(|| operit_link::toCoreValue(page));
+            animabot_link::withCoreStreamCaptureSync(|| animabot_link::toCoreValue(page));
         assert!(encoded.is_ok());
         assert_eq!(attachments.len(), 1);
         assert_eq!(attachments[0].streamId, "edge:live");
@@ -548,7 +548,7 @@ mod display_contract_tests {
         for split in (0..=text.len()).filter(|&n| text.is_char_boundary(n)) {
             let mut projection = DisplayProjection::new(1536, 64);
             for value in [&text[..split], &text[split..]] { semantic_input(&mut projection, AiResponseEvent::text(value)).unwrap(); }
-            let call = MessagePart::nativeToolCall("call".into(), "id".into(), "date".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"secret":"PRIVATE"})).unwrap());
+            let call = MessagePart::nativeToolCall("call".into(), "id".into(), "date".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"secret":"PRIVATE"})).unwrap());
             semantic_input(&mut projection, AiResponseEvent::Part(call)).unwrap();
             semantic_input(&mut projection, AiResponseEvent::Part(MessagePart::toolResult("result".into(), 2, Some("id".into()), "date".into(), "success".into(), "PRIVATE".into()))).unwrap();
             assert_eq!(projection.text, "正文😀结束\n【date】");
@@ -571,7 +571,7 @@ mod display_contract_tests {
     #[test]
     fn unfinished_semantics_fail_at_completion() {
         let mut projection = DisplayProjection::new(640, 15);
-        let mut call = MessagePart::nativeToolCall("call".into(), "id".into(), "date".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"secret":"PRIVATE"})).unwrap());
+        let mut call = MessagePart::nativeToolCall("call".into(), "id".into(), "date".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"secret":"PRIVATE"})).unwrap());
         call.incomplete = true;
         semantic_input(&mut projection, AiResponseEvent::Part(call)).unwrap();
         assert!(!projection.text.contains("PRIVATE"));

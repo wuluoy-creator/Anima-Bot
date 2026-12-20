@@ -3,18 +3,18 @@ import 'support/native_sidebar_bridge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/AdaptiveMainLayout.dart';
-import 'package:operit2/ui/main/layout/NavigationLayoutMetrics.dart';
-import 'package:operit2/ui/main/layout/PhoneLayout.dart';
-import 'package:operit2/ui/main/layout/TabletLayout.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/AdaptiveMainLayout.dart';
+import 'package:animabot/ui/main/layout/NavigationLayoutMetrics.dart';
+import 'package:animabot/ui/main/layout/PhoneLayout.dart';
+import 'package:animabot/ui/main/layout/TabletLayout.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Tests cached main pages through the real navigation and transition host.
 void main() {
@@ -53,10 +53,10 @@ void main() {
           _PageProbe(key: chatKey, counts: chatCounts),
         );
 
-        Future<void> pumpScreen(OperitScreen screen, double width) async {
+        Future<void> pumpScreen(AnimaBotScreen screen, double width) async {
           tester.view.physicalSize = Size(width, 900);
           await tester.pumpWidget(
-            OperitTheme(
+            AnimaBotTheme(
               initialThemePreferenceSnapshot:
                   UserPreferencesManager.defaultThemePreferenceSnapshot,
               initialThemeIsReady: false,
@@ -209,9 +209,9 @@ void main() {
     );
 
     /// Pumps the real cached page host with a chosen keyboard viewport.
-    Future<void> pumpScreen(OperitScreen screen, double inset) async {
+    Future<void> pumpScreen(AnimaBotScreen screen, double inset) async {
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -290,7 +290,7 @@ void main() {
   });
 }
 
-class _FixtureScreen extends OperitScreen {
+class _FixtureScreen extends AnimaBotScreen {
   /// Creates a keep-alive route with a deterministic widget fixture.
   const _FixtureScreen(String name, this.content)
     : super(routeTypeName: name, keepAlive: true);

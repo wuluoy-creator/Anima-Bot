@@ -340,7 +340,7 @@ void main() {
     test(
       'approved application links preserve Intent syntax and native results',
       () async {
-        const channel = MethodChannel('operit/webview_external_navigation');
+        const channel = MethodChannel('animabot/webview_external_navigation');
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         final calls = <MethodCall>[];
@@ -1047,7 +1047,7 @@ void main() {
       expect(fileSelectorParams.filenameHint, 'filenameHint');
       expect(fileSelectorParams.mode, FileSelectorMode.open);
 
-      const channel = MethodChannel('operit/file_input');
+      const channel = MethodChannel('animabot/file_input');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       final selected = <String>[

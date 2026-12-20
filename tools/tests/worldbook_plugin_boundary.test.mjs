@@ -55,7 +55,7 @@ test('mismatched execution chat is rejected instead of using another chat role',
 
 test('worldbook declares and calls its character-plugin dependency, not a host business API', () => {
   const manifest = JSON.parse(readFileSync(new URL('../../plugins/packages/external/worldbook/manifest.json', import.meta.url), 'utf8'));
-  assert.ok(manifest.requires.some(entry => entry.id === 'com.operit.character_cards'));
+  assert.ok(manifest.requires.some(entry => entry.id === 'com.animabot.character_cards'));
   const service = readFileSync(new URL('../../plugins/packages/external/worldbook/src/shared/worldbook_service.ts', import.meta.url), 'utf8');
   assert.match(service, /ToolPkg\.callDependency/);
   assert.doesNotMatch(service, /Tools\.Chat\.listCharacterCards/);

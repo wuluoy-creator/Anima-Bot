@@ -1,6 +1,6 @@
-# Operit2 Plugins
+# Anima-Bot Plugins
 
-This directory contains the Operit2 plugin workspace.
+This directory contains the Anima-Bot plugin workspace.
 
 New packages declare `"api_version": "2.0.1"` in `manifest.json` for ToolPkg
 and in the `METADATA` root object for standalone scripts. Packages
@@ -39,7 +39,7 @@ the latest published snapshot synchronously. In `2.0.1` those commands return pr
 
 Bundled Skill sources may include `skill.include.json`. The runtime build script resolves each declared source into the final bundled Skill tree, so shared resources such as `types/` and docs can stay in their canonical locations. PackageBuilder provides VFS entry paths for browsing installed plugins on demand instead of bundling package examples or indexing their archive members.
 
-`skills/buildin/PackageBuilder/` contains the built-in plugin development suite, displayed as “Operit 插件开发套件”. `PackageBuilder` remains its stable skill identity and directory name. It starts hidden from AI; quick plugin creation explicitly enables it. `packages/external/12306.ts` is an optional bundled external plugin, while the built-in `operit_editor` package is enabled by default.
+`skills/buildin/PackageBuilder/` contains the built-in plugin development suite, displayed as “Anima-Bot 插件开发套件”. `PackageBuilder` remains its stable skill identity and directory name. It starts hidden from AI; quick plugin creation explicitly enables it. `packages/external/12306.ts` is an optional bundled external plugin, while the built-in `animabot_editor` package is enabled by default.
 
 # Plugin development hot reload
 
@@ -65,7 +65,7 @@ From the repository root, the equivalent command is
 
 Use a package folder name, optionally qualified with `--source buildin`,
 `--source external` or `--source examples`. Use `--android SERIAL` for a
-specific adb device. The script brings Operit Debug to the foreground and
+specific adb device. The script brings Anima-Bot Debug to the foreground and
 removes its temporary port forward on exit. If the VM startup log has expired,
 restart Debug. For a desktop process, omit `--android` to use Flutter service
 discovery or pass `--vm-service` with its private authenticated URL.

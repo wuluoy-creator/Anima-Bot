@@ -1,8 +1,8 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/ui/common/markdown/MarkdownCodeTypeface.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../workspace/WorkspaceFileIcon.dart';
 import '../workspace/WorkspaceInlineDiff.dart';
@@ -85,7 +85,7 @@ class FileDiffDisplay extends StatelessWidget {
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant
                                   .withValues(alpha: 0.85),
-                              fontWeight: OperitFontWeight.medium,
+                              fontWeight: AnimaBotFontWeight.medium,
                               fontSize: 12,
                             ),
                           ),
@@ -99,10 +99,10 @@ class FileDiffDisplay extends StatelessWidget {
                                   text: fileName,
                                   style: theme.textTheme.labelMedium?.copyWith(
                                     color: theme.colorScheme.onSurface,
-                                    fontWeight: OperitFontWeight.bold,
-                                    fontFamily: operitCodeFontFamilyOf(context),
+                                    fontWeight: AnimaBotFontWeight.bold,
+                                    fontFamily: animabotCodeFontFamilyOf(context),
                                     fontFamilyFallback:
-                                        operitCodeFontFamilyFallbackOf(context),
+                                        animabotCodeFontFamilyFallbackOf(context),
                                     fontSize: 12.5,
                                   ),
                                 ),
@@ -112,11 +112,11 @@ class FileDiffDisplay extends StatelessWidget {
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onSurfaceVariant
                                           .withValues(alpha: 0.5),
-                                      fontFamily: operitCodeFontFamilyOf(
+                                      fontFamily: animabotCodeFontFamilyOf(
                                         context,
                                       ),
                                       fontFamilyFallback:
-                                          operitCodeFontFamilyFallbackOf(
+                                          animabotCodeFontFamilyFallbackOf(
                                             context,
                                           ),
                                       fontSize: 11,
@@ -134,10 +134,10 @@ class FileDiffDisplay extends StatelessWidget {
                             '+${stats.additions}',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: const Color(0xFF4ADE80),
-                              fontWeight: OperitFontWeight.bold,
-                              fontFamily: operitCodeFontFamilyOf(context),
+                              fontWeight: AnimaBotFontWeight.bold,
+                              fontFamily: animabotCodeFontFamilyOf(context),
                               fontFamilyFallback:
-                                  operitCodeFontFamilyFallbackOf(context),
+                                  animabotCodeFontFamilyFallbackOf(context),
                               fontSize: 12,
                             ),
                           ),
@@ -148,10 +148,10 @@ class FileDiffDisplay extends StatelessWidget {
                             '-${stats.deletions}',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: const Color(0xFFF87171),
-                              fontWeight: OperitFontWeight.bold,
-                              fontFamily: operitCodeFontFamilyOf(context),
+                              fontWeight: AnimaBotFontWeight.bold,
+                              fontFamily: animabotCodeFontFamilyOf(context),
                               fontFamilyFallback:
-                                  operitCodeFontFamilyFallbackOf(context),
+                                  animabotCodeFontFamilyFallbackOf(context),
                               fontSize: 12,
                             ),
                           ),
@@ -162,10 +162,10 @@ class FileDiffDisplay extends StatelessWidget {
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant
                                   .withValues(alpha: 0.45),
-                              fontWeight: OperitFontWeight.bold,
-                              fontFamily: operitCodeFontFamilyOf(context),
+                              fontWeight: AnimaBotFontWeight.bold,
+                              fontFamily: animabotCodeFontFamilyOf(context),
                               fontFamilyFallback:
-                                  operitCodeFontFamilyFallbackOf(context),
+                                  animabotCodeFontFamilyFallbackOf(context),
                               fontSize: 12,
                             ),
                           ),

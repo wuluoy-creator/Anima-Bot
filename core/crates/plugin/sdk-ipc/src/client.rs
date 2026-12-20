@@ -2,11 +2,11 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use operit_host_api::{
+use animabot_host_api::{
     PluginSdkIpcEndpoint, PluginSdkIpcHost, PluginSdkIpcSessionCallbacks,
     PluginSdkIpcSessionId,
 };
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkClient,
     CoreLinkError, CoreLinkPushSession, CoreLinkSharedClient, CorePushItem, CorePushRequest,
     CoreValue, CoreWatchRequest,
@@ -41,7 +41,7 @@ pub struct PluginSdkClient {
 }
 
 impl PluginSdkClient {
-    /// Activates and connects to Operit through the selected platform host.
+    /// Activates and connects to Anima-Bot through the selected platform host.
     pub fn connect(
         host: Arc<dyn PluginSdkIpcHost>,
         endpoint: PluginSdkIpcEndpoint,
@@ -321,8 +321,8 @@ impl CoreLinkSharedClient for PluginSdkClient {
     /// Opens one IPC input stream without requiring mutable client ownership.
     async fn openPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         PluginSdkClient::openPush(self, request).await
     }
 }
@@ -479,7 +479,7 @@ fn failPending(state: &Arc<Mutex<ClientState>>, message: &str) {
         match pending {
             PendingCall::Call(sender) => {
                 let _ = sender.send(CoreCallResponse::err(
-                    operit_link::CoreRequestId::new(requestId),
+                    animabot_link::CoreRequestId::new(requestId),
                     error(),
                 ));
             }

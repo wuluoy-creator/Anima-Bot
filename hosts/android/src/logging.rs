@@ -1,7 +1,7 @@
 use std::ffi::CString;
 use std::sync::Arc;
 
-use operit_host_api::setHostConsoleLogSink;
+use animabot_host_api::setHostConsoleLogSink;
 
 #[link(name = "log")]
 extern "C" {
@@ -15,7 +15,7 @@ extern "C" {
 /// Installs the Android Logcat sink for all runtime log records.
 pub fn installAndroidLogSink() {
     setHostConsoleLogSink(Arc::new(|priority, _tag, message| {
-        let Ok(tag) = CString::new("OperitRust") else {
+        let Ok(tag) = CString::new("AnimaBotRust") else {
             return;
         };
         let Ok(text) = CString::new(message) else {

@@ -1,4 +1,4 @@
-// Modified by Operit: use embedded libraries, public TLS key export and bounded pairing network I/O.
+// Modified for the embedded runtime: use embedded libraries, public TLS key export and bounded pairing network I/O.
 package moe.shizuku.manager.adb
 
 import android.os.Build
@@ -313,7 +313,7 @@ class AdbPairingClient(private val host: String, private val port: Int, private 
     companion object {
 
         init {
-            System.loadLibrary("operit_adb")
+            System.loadLibrary("animabot_adb")
         }
 
     }

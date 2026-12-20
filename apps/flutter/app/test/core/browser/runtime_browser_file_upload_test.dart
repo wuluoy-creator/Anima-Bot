@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserFileUpload.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserFileUpload.dart';
 import 'package:webview_all/webview_all.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -41,11 +41,11 @@ void main() {
   test('unknown optional media types are not fabricated', () async {
     await upload.upload(
       jsonEncode([
-        {'name': 'data.operitunknown', 'base64': ''},
+        {'name': 'data.animabotunknown', 'base64': ''},
       ]),
     );
     expect(_selectionPayload(platform.scripts.single), [
-      {'name': 'data.operitunknown', 'base64': ''},
+      {'name': 'data.animabotunknown', 'base64': ''},
     ]);
   });
 
@@ -182,7 +182,7 @@ void main() {
 /// Extracts the exact final upload invocation from the production transport script.
 Object? _selectionPayload(String script) {
   final match = RegExp(
-    r'window\.__operitBrowserFileChooser\.upload\((.*)\)\);',
+    r'window\.__animabotBrowserFileChooser\.upload\((.*)\)\);',
   ).firstMatch(script);
   expect(match, isNotNull);
   return jsonDecode(match!.group(1)!);

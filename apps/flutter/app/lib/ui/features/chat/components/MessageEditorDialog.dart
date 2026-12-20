@@ -1,11 +1,11 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/ui/common/markdown/MarkdownCodeTypeface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import '../../../common/components/OperitDialog.dart';
+import '../../../common/components/AnimaBotDialog.dart';
 
 enum _MessagePartType { text, xml }
 
@@ -119,7 +119,7 @@ class _MessageEditorDialogState extends State<MessageEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: widget.showResendButton
           ? l10n.chatEditMessage
           : l10n.chatEditMemory,
@@ -223,8 +223,8 @@ class _RawEditorState extends State<_RawEditor> {
         minLines: 6,
         maxLines: 16,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontFamily: operitCodeFontFamilyOf(context),
-          fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
+          fontFamily: animabotCodeFontFamilyOf(context),
+          fontFamilyFallback: animabotCodeFontFamilyFallbackOf(context),
         ),
         decoration: InputDecoration(
           labelText: l10n.chatEditorPlainTextContent,
@@ -482,7 +482,7 @@ class _XmlTagItemState extends State<_XmlTagItem> {
                               : 'XML',
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: colorScheme.primary,
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                           ),
                         ),
                         if (widget.part.attributes?.trim().isNotEmpty == true)
@@ -570,7 +570,7 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.chatEditorEditTag,
       icon: const Icon(Icons.tag_outlined, size: 20),
       maxWidth: 520,

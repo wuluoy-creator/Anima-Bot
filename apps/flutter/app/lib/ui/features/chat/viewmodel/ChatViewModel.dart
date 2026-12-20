@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
@@ -6,7 +6,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/bridge/OperitRuntimeBridge.dart';
+import '../../../../core/bridge/AnimaBotRuntimeBridge.dart';
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/host/SelectedFileInput.dart';
 import '../../../../core/logging/ClientLogger.dart';
@@ -116,7 +116,7 @@ class ChatViewModel {
   /// Creates a chat model whose selection and observations use the same runtime.
   ChatViewModel({
     this.bridge = const ProxyCoreRuntimeBridge(),
-    OperitRuntimeBridge? attachmentSourceBridge,
+    AnimaBotRuntimeBridge? attachmentSourceBridge,
     GeneratedChatRuntimeHolderMainCoreProxy? chat,
   }) : _attachmentSourceClients = GeneratedCoreProxyClients(
          attachmentSourceBridge ?? const ProxyCoreRuntimeBridge(),
@@ -131,7 +131,7 @@ class ChatViewModel {
     required this.bridge,
     required GeneratedChatRuntimeHolderMainCoreProxy chat,
     required GeneratedChatRuntimeHolderMainCoreProxy observationChat,
-    OperitRuntimeBridge? attachmentSourceBridge,
+    AnimaBotRuntimeBridge? attachmentSourceBridge,
   }) : _attachmentSourceClients = GeneratedCoreProxyClients(
          attachmentSourceBridge ?? const ProxyCoreRuntimeBridge(),
        ),
@@ -139,7 +139,7 @@ class ChatViewModel {
        _chat = chat,
        _observationChat = observationChat;
 
-  final OperitRuntimeBridge bridge;
+  final AnimaBotRuntimeBridge bridge;
   final GeneratedCoreProxyClients clients;
   final GeneratedCoreProxyClients _attachmentSourceClients;
   final GeneratedChatRuntimeHolderMainCoreProxy _chat;
@@ -447,7 +447,7 @@ class ChatViewModel {
       } else {
         if (large && file.byteLength != null && file.byteLength! > totalLimit) {
           throw StateError(
-            'This file has no reusable source and exceeds the retention limit in .operit/sync.json.',
+            'This file has no reusable source and exceeds the retention limit in .animabot/sync.json.',
           );
         }
         Stream<Uint8List> checkedChunks() async* {

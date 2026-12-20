@@ -2,23 +2,23 @@
 
 #![allow(non_snake_case, dead_code)]
 
-use operit_model::FunctionType::FunctionType;
-use operit_model::MessagePart::MessagePartKind;
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::ModelConfigData::{
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::MessagePart::MessagePartKind;
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::ModelConfigData::{
     ApiProviderType, ModelCapabilities, ModelRequestSpec, ProviderProfile, ResolvedModelConfig,
 };
-use operit_providers::chat::llmprovider::AIService::{AIService, AiServiceError};
-use operit_providers::chat::llmprovider::ApiKeyProvider::ApiKeyOutcome;
-use operit_providers::chat::llmprovider::ToolPkgJsAiProviderService::ToolPkgJsAiProviderService;
-use operit_providers::runtime_support::{
+use animabot_providers::chat::llmprovider::AIService::{AIService, AiServiceError};
+use animabot_providers::chat::llmprovider::ApiKeyProvider::ApiKeyOutcome;
+use animabot_providers::chat::llmprovider::ToolPkgJsAiProviderService::ToolPkgJsAiProviderService;
+use animabot_providers::runtime_support::{
     ChatConfigurationRequest, ChatConfigurationResult, ProviderFunctionModelBinding,
     ProviderMessageTiming, ProviderPackageInfo, ProviderRuntimeContext, ProviderRuntimeSupport,
     ProviderToolPkgAiProviderRegistration,
 };
-use operit_providers::{chat, runtime_support};
-use operit_tools::ToolExecutionManager::{ToolExecutionManager, ToolParameter};
-use operit_util::stream::RevisableTextStream::ResponseStreamItem;
+use animabot_providers::{chat, runtime_support};
+use animabot_tools::ToolExecutionManager::{ToolExecutionManager, ToolParameter};
+use animabot_util::stream::RevisableTextStream::ResponseStreamItem;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -321,14 +321,14 @@ fn service(support: Arc<HookSupport>, tool_call: bool) -> ToolPkgJsAiProviderSer
 }
 
 /// Collects the canonical semantic response while preserving terminal failure inspection.
-async fn collect_parts(stream: &mut Box<dyn operit_model::AiResponseStream::AiResponseStream>) -> Vec<operit_model::MessagePart::MessagePart> {
-    let mut state = operit_model::AiResponseStream::AiResponseState::default();
+async fn collect_parts(stream: &mut Box<dyn animabot_model::AiResponseStream::AiResponseStream>) -> Vec<animabot_model::MessagePart::MessagePart> {
+    let mut state = animabot_model::AiResponseStream::AiResponseState::default();
     tokio::time::timeout(Duration::from_secs(5), stream.collect(&mut |event| state.apply(&event).unwrap())).await.expect("plugin response stream must close");
     state.parts().to_vec()
 }
 
 /// Projects literal text for the cancellation cases that do not invoke tools.
-async fn collect_chunks(stream: &mut Box<dyn operit_model::AiResponseStream::AiResponseStream>) -> Vec<String> {
+async fn collect_chunks(stream: &mut Box<dyn animabot_model::AiResponseStream::AiResponseStream>) -> Vec<String> {
     collect_parts(stream).await.into_iter().filter(|part| part.kind == MessagePartKind::Markdown && !part.content.is_empty()).map(|part| part.content).collect()
 }
 

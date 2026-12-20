@@ -16,7 +16,7 @@ function fields(text, name) {
 /** Evaluates the current scoped host-directory helper using an explicit native callback boundary. */
 function directoryRuntime(native) {
   const context = vm.createContext({}), registry = installScopedHostRuntime(context);
-  context.__operitNativeCallToolStructured = registry.binding((id, type, name, parameters) => {
+  context.__animabotNativeCallToolStructured = registry.binding((id, type, name, parameters) => {
     assert.equal(type, 'default'); assert.deepEqual(structuredClone(parameters), {});
     return native({settle(requestId,value,reject) { registry.settle(requestId,reject ? value : {success:true,data:value},reject); }}, id, name);
   });

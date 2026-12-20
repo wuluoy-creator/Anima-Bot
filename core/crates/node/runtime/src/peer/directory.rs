@@ -3,7 +3,7 @@ use super::*;
 use crate::PeerStateStore::PeerDiscoveryConfig;
 use bytes::Bytes;
 use http_body_util::{BodyExt, Full, Limited};
-use operit_host_api::{HttpRequestData, HttpServer::*, ServiceDiscovery::DiscoveredService};
+use animabot_host_api::{HttpRequestData, HttpServer::*, ServiceDiscovery::DiscoveredService};
 use std::{
     net::{IpAddr, SocketAddr},
     time::Duration,
@@ -26,7 +26,7 @@ pub(super) fn startEndpoint(service: &HostRuntimePeerService) -> std::pin::Pin<B
     })
 }
 
-const PATH: &str = "/operit/discovery/v1";
+const PATH: &str = "/animabot/discovery/v1";
 pub(super) const LEASE_MS: u64 = 45_000;
 pub(super) const MAX_PEERS: usize = 64;
 const MAX_RESPONSE: usize = 64 * 1024;
@@ -242,7 +242,7 @@ impl HostRuntimePeerService {
                 match (HostRuntimePeerService { state }).directoryRequest(request).await {
                     Ok(reply) => reply,
                     Err(failure) => {
-                        operit_util::AppLogger::AppLogger::w(
+                        animabot_util::AppLogger::AppLogger::w(
                             "RuntimePeerService",
                             &format!("Directory request failed: {failure}"),
                         );
@@ -267,7 +267,7 @@ impl HostRuntimePeerService {
                             )
                             .await
                         {
-                            operit_util::AppLogger::AppLogger::w(
+                            animabot_util::AppLogger::AppLogger::w(
                                 "RuntimePeerService",
                                 &format!("Directory listener stopped: {failure}"),
                             );
@@ -426,7 +426,7 @@ impl HostRuntimePeerService {
             .ok_or_else(|| error("HTTP Host is not installed"))?;
         let id = format!("discovery-{}", uuid::Uuid::new_v4());
         struct Stream {
-            host: Arc<dyn operit_host_api::HttpHost>,
+            host: Arc<dyn animabot_host_api::HttpHost>,
             id: String,
         }
         impl Drop for Stream {

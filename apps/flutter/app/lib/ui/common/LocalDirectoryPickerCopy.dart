@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/widgets.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
 
 import '../../l10n/AppLocalization.dart';
 

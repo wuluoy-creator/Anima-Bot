@@ -1,4 +1,4 @@
-use operit_tools::tools::mcp::MCPToolParameter::MCPToolParameter;
+use animabot_tools::tools::mcp::MCPToolParameter::MCPToolParameter;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MCPTool {

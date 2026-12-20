@@ -1,6 +1,6 @@
 import screen from "./call.ui.js";
 
-const CONTROL_ROUTE = "toolpkg:com.operit.voice_call:ui:control";
+const CONTROL_ROUTE = "toolpkg:com.animabot.voice_call:ui:control";
 const title = { zh: "语音通话", en: "Voice Call", ru: "Голосовой звонок" };
 
 /** Publishes one launcher, shared by the toolbox and chat attachment menu. */

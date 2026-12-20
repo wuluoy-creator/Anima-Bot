@@ -2,18 +2,18 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/contributions/ChatAttachmentResult.dart';
-import 'package:operit2/ui/common/contributions/ContributionPresentationResult.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatAttachmentMenuPopup.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/contributions/ChatAttachmentResult.dart';
+import 'package:animabot/ui/common/contributions/ContributionPresentationResult.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatAttachmentMenuPopup.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 import 'support/compose_session_fixture.dart';
 
@@ -59,7 +59,7 @@ void main() {
   testWidgets(
     'phone entry in the plus menu auto-launches once and closes without attaching',
     (tester) async {
-      const owner = 'com.operit.voice_call';
+      const owner = 'com.animabot.voice_call';
       final launches = <Map<String, Object?>>[];
       final bridge = _AttachmentRegistryBridge(
         entries: [
@@ -620,8 +620,8 @@ Map<String, Object?> _fileValue() => {
   'type': 'file',
   'attachment': {
     'filePath':
-        '/runtime/data/chat_outputs/test/.operit/attachments/id/received.bin',
-    'vfsPath': '/operitapp/outputs/test/.operit/attachments/id/received.bin',
+        '/runtime/data/chat_outputs/test/.animabot/attachments/id/received.bin',
+    'vfsPath': '/animabot/outputs/test/.animabot/attachments/id/received.bin',
     'nodeId': 'test-node',
     'fileName': 'received.bin',
     'mimeType': 'application/octet-stream',
@@ -663,7 +663,7 @@ core_proxy.ToolPkgUiRoute _route(String owner) => core_proxy.ToolPkgUiRoute(
 );
 
 /// Models real generated catalog calls and serialized Compose action events.
-class _AttachmentRegistryBridge extends OperitRuntimeBridge {
+class _AttachmentRegistryBridge extends AnimaBotRuntimeBridge {
   /// Supplies explicit test registrations without default production providers.
   _AttachmentRegistryBridge({
     List<core_proxy.ToolPkgNavigationEntry>? entries,
@@ -825,7 +825,7 @@ core_proxy.ToolPkgContainerRuntime _runtime(String owner) =>
       optionalRequires: const [],
       dependencyIssues: const [],
       manifestExtensions: const {},
-      author: const ['Operit'],
+      author: const ['Anima-Bot'],
       mainEntry: 'dist/main.js',
       themes: const [],
       license: null,

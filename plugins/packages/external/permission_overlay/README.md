@@ -1,6 +1,6 @@
 # 权限悬浮窗
 
-`com.operit.permission_overlay` 是默认关闭的官方可选插件。从「更多插件」导入并启用后，
+`com.animabot.permission_overlay` 是默认关闭的官方可选插件。从「更多插件」导入并启用后，
 工具需要批准时会同步打开权限悬浮窗；工具箱中的「权限悬浮窗」可查询状态和申请
 系统悬浮窗权限。Android 需先授予此权限，返回应用后 Core 会重放待审批请求。
 
@@ -28,8 +28,12 @@ Android 和 Windows 按宿主接口报告的范围显示悬浮窗；Android 的�
 ```sh
 tsc -p plugins/packages/external/permission_overlay/tsconfig.json --noEmit
 node --test tools/tests/tool_permission_overlay.test.mjs
-# 在 apps/flutter/app 下通过 FVM 执行宿主测试：
-fvm flutter test test/floating_window_managed_test.dart test/floating_window_ownership_test.dart --no-pub
+```
+
+在 Windows 上，从 `apps/flutter/app` 使用已准备的 SDK 执行宿主测试：
+
+```powershell
+& ./.fvm/flutter_sdk/bin/flutter.bat test test/floating_window_managed_test.dart test/floating_window_ownership_test.dart --no-pub
 ```
 
 设备验证：授予悬浮权限后，在受限 AI 模式下触发一个需要批准的工具，切到其他应用

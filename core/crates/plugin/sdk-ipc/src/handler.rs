@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream,
     CoreLinkError, CoreLinkPushSession, CoreLinkSharedClient, CorePushRequest, CoreWatchRequest,
 };

@@ -1,6 +1,6 @@
 use std::sync::{Mutex, OnceLock};
 
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, HostRuntimeEventSchedule, HostRuntimeEventScheduleFire,
     HostRuntimeEventScheduleSink, HostRuntimeEventSchedulerHost,
 };

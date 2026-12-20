@@ -141,7 +141,7 @@ window.onmessage = (event: MessageEvent) => {
       );
       download(
         bytes.slice().buffer,
-        "operit-software-design-changes.zip",
+        "animabot-software-design-changes.zip",
         "application/zip",
       );
       status.textContent = `已导出 ${message.documents.length} 个软件界面的修改、图层与来源信息。`;

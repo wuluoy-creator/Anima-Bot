@@ -7,7 +7,7 @@ use std::env;
 
 use error::CliError;
 use futures_util::FutureExt;
-use operit_util::AppLogger::AppLogger;
+use animabot_util::AppLogger::AppLogger;
 
 mod acp;
 mod bootstrap;

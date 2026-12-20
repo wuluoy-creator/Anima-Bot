@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/part/CustomXmlRenderer.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolDisplayComponents.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/part/CustomXmlRenderer.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolDisplayComponents.dart';
 
 /// Verifies thinking and tool headers share geometry and theme-aware typography.
 void main() {
@@ -30,7 +30,7 @@ void main() {
           Widget toolRow() => ToolCallRow(
             presentation: ToolPresentation.fromCall(
               'read_file',
-              '<param name="path">/operitapp/work</param>',
+              '<param name="path">/animabot/work</param>',
               display: const ToolDisplayDeclaration(
                 labels: {'en': 'Read', 'zh': 'Read'},
                 icon: 'file',
@@ -89,7 +89,7 @@ void main() {
               .first;
           final toolTitle = find.text('Read').first;
           final preview = find.text('Review files').first;
-          final target = find.text('/operitapp/work').first;
+          final target = find.text('/animabot/work').first;
           final thinkingIcon = find.byIcon(Icons.psychology_outlined).first;
           final toolIcon = find.byIcon(Icons.description_outlined).first;
 

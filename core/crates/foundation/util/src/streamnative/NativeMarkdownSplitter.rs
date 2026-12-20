@@ -815,7 +815,7 @@ mod tests {
 
     #[test]
     fn image_blocks_remain_literal_without_link_children() {
-        let image = "![](operit_art.jpg)";
+        let image = "![](animabot_art.jpg)";
         let nodes = NativeMarkdownSplitter::native_markdown_split_by_block(image);
         assert_eq!(nodes.len(), 1);
         assert_eq!(nodes[0].r#type, MarkdownProcessorType::Image);

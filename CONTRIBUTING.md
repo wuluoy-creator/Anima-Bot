@@ -35,17 +35,18 @@ Windows CLI/TUI 和 Relay：
 
 ```powershell
 cargo check --manifest-path apps/cli/Cargo.toml
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli version
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- cli version
 cargo test --locked --manifest-path tools/apps/external/relay/Cargo.toml
 ```
 
-Flutter 应用：
+按 [BUILDING.md](BUILDING.md#local-build-tools) 准备 Flutter SDK 后：
 
 ```powershell
 Set-Location apps/flutter/app
-fvm flutter pub get --enforce-lockfile
-fvm flutter analyze
-fvm flutter test
+$flutter = './.fvm/flutter_sdk/bin/flutter.bat'
+& $flutter pub get --enforce-lockfile
+& $flutter analyze
+& $flutter test
 ```
 
 Rust 或 Flutter bridge 改动也应按照 [BUILDING.md](BUILDING.md) 中 Android 或 Windows 章节执行检查。涉及构建脚本或发布工具的改动，请运行对应目录已有的 smoke test 或验证脚本。
@@ -85,7 +86,7 @@ PR 应当：
 
 ## 商业化说明
 
-本项目目前由个人维护。项目维护者可能围绕 Operit2 提供收费的托管、部署、技术支持、定制开发、咨询、培训、企业集成及其他商业服务。
+本项目目前由个人维护。项目维护者可能围绕 Anima-Bot 提供收费的托管、部署、技术支持、定制开发、咨询、培训、企业集成及其他商业服务。
 
 仓库当前公开版本使用 [AGPL-3.0](LICENSE)，接收者仍须按照其所取得版本的许可证履行义务。对维护者自行拥有版权或已通过 CLA 等方式取得充分再许可权利的内容，维护者可以另行提供商业许可；涉及第三方或历史贡献时，必须逐项满足其许可要求或取得必要授权。发布 CLA 不会撤销已发布副本的 AGPL-3.0 许可，也不会使整个仓库自动具备闭源发行条件。
 

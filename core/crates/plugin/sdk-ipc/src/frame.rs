@@ -1,4 +1,4 @@
-use operit_link::{
+use animabot_link::{
     decodeLink, encodeLink, CoreCallRequest, CoreCallResponse, CoreEvent, CoreLinkError,
     CorePushItem, CorePushRequest, CoreWatchRequest,
 };

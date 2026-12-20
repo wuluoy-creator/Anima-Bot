@@ -1,5 +1,5 @@
 //! Installed APK capability; native package paths never leave the Android Host.
-use operit_host_api::{FileInfo, FileSource, HostError, HostResult};
+use animabot_host_api::{FileInfo, FileSource, HostError, HostResult};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::PathBuf;
 
@@ -8,7 +8,7 @@ pub(super) struct InstalledApk(pub PathBuf);
 impl FileSource for InstalledApk {
     /// Gives the retained package capability a stable virtual identity.
     fn vfsPath(&self) -> &str {
-        "/operitapp/application/installed.apk"
+        "/animabot/application/installed.apk"
     }
     /// Reads package bytes when a consumer explicitly requests the whole file.
     fn readBytes(&self) -> HostResult<Vec<u8>> {

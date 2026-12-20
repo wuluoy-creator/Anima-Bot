@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Localizes built-in authorization cards by their stable host requirement ID.
 /// Hosts without a recognized requirement keep their supplied display text.

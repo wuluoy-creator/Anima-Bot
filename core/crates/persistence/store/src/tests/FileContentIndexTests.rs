@@ -1,9 +1,9 @@
 use super::*;
 use crate::SyncOperationStore::{SyncClock, SyncOperationKnowledge};
-use operit_host_native_storage::NativeRuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
 
 const ROOT: &str = "runtime/sync";
-const FILE: &str = "runtime/plugin_data/space/com.operit.workflow/workflows.json";
+const FILE: &str = "runtime/plugin_data/space/com.animabot.workflow/workflows.json";
 
 /// Repeated exports renew the lease without rewriting an already published immutable blob.
 #[test]
@@ -34,12 +34,12 @@ fn active_blob_lease_does_not_compete_for_a_database_write_lock() {
     connection.executeBatch("ROLLBACK; UPDATE sync_blob_leases SET expires_ms=0").unwrap();
     assert!(files.hasBlob(&reference).unwrap());
     let rows = connection.query("SELECT expires_ms FROM sync_blob_leases", vec![]).unwrap();
-    assert!(rows[0].valueAt(0).unwrap().asI64().unwrap() > operit_host_api::TimeUtils::tryCurrentTimeMillis().unwrap());
+    assert!(rows[0].valueAt(0).unwrap().asI64().unwrap() > animabot_host_api::TimeUtils::tryCurrentTimeMillis().unwrap());
 }
 
 struct Node(std::path::PathBuf);
 impl Node {
-    fn new() -> Self { Self(std::env::temp_dir().join(format!("operit-file-index-{}", uuid::Uuid::new_v4()))) }
+    fn new() -> Self { Self(std::env::temp_dir().join(format!("animabot-file-index-{}", uuid::Uuid::new_v4()))) }
     fn host(&self) -> Arc<NativeRuntimeStorageHost> {
         Arc::new(NativeRuntimeStorageHost::new(self.0.join("runtime"), self.0.join("workspaces")))
     }
@@ -215,14 +215,14 @@ fn blob_sweep_keeps_sql_roots_and_active_transfers_then_reclaims_replaced_initia
     let files = RuntimeFileSyncStore::new(host.clone(), ROOT);
     let path = "runtime/owner.sqlite".to_owned();
     let mut database = host.openTransactionDatabase(&path).unwrap();
-    database.executeBatch("CREATE TABLE _operit_transaction_initialization(original TEXT);
-        CREATE TABLE _operit_log(payload TEXT);
+    database.executeBatch("CREATE TABLE _animabot_transaction_initialization(original TEXT);
+        CREATE TABLE _animabot_log(payload TEXT);
         CREATE TABLE sync_sql_operations(opId TEXT);").unwrap();
     let current = files.storeJsonBlob(&serde_json::json!({"initialize":"current"})).unwrap();
     let history = files.storeJsonBlob(&serde_json::json!({"operation":"retained"})).unwrap();
     let orphan = files.storeJsonBlob(&serde_json::json!({"snapshot":"obsolete"})).unwrap();
-    for (table, reference) in [("_operit_transaction_initialization", &current),("_operit_log", &history)] {
-        database.execute(&format!("INSERT INTO {table} VALUES(?1)"), vec![operit_host_api::SqliteValue::Text(serde_json::to_string(reference).unwrap())]).unwrap();
+    for (table, reference) in [("_animabot_transaction_initialization", &current),("_animabot_log", &history)] {
+        database.execute(&format!("INSERT INTO {table} VALUES(?1)"), vec![animabot_host_api::SqliteValue::Text(serde_json::to_string(reference).unwrap())]).unwrap();
     }
     let sweep = |now| files.syncOperationStore.withJournal(|journal|
         journal.collect_blobs(host.as_ref(), ROOT, now, Some(std::slice::from_ref(&path)))).unwrap();
@@ -230,16 +230,16 @@ fn blob_sweep_keeps_sql_roots_and_active_transfers_then_reclaims_replaced_initia
     // An old file being read by a peer is protected even when it has no durable owner.
     host.setModifiedAt(&blob(&orphan), 0).unwrap();
     files.readBlobChunk(&orphan.contentHash, 0, 1).unwrap();
-    sweep(operit_host_api::TimeUtils::tryCurrentTimeMillis().unwrap());
+    sweep(animabot_host_api::TimeUtils::tryCurrentTimeMillis().unwrap());
     assert!(host.exists(&blob(&orphan)).unwrap());
     sweep(i64::MAX);
     assert!(!host.exists(&blob(&orphan)).unwrap());
     assert!(host.exists(&blob(&current)).unwrap());
     assert!(host.exists(&blob(&history)).unwrap());
     // The next initializer atomically replaces the previous root; no unbounded snapshot history remains.
-    database.execute("DELETE FROM _operit_transaction_initialization", vec![]).unwrap();
+    database.execute("DELETE FROM _animabot_transaction_initialization", vec![]).unwrap();
     let replacement = files.storeJsonBlob(&serde_json::json!({"initialize":"replacement"})).unwrap();
-    database.execute("INSERT INTO _operit_transaction_initialization VALUES(?1)",vec![operit_host_api::SqliteValue::Text(serde_json::to_string(&replacement).unwrap())]).unwrap();
+    database.execute("INSERT INTO _animabot_transaction_initialization VALUES(?1)",vec![animabot_host_api::SqliteValue::Text(serde_json::to_string(&replacement).unwrap())]).unwrap();
     sweep(i64::MAX);
     assert!(!host.exists(&blob(&current)).unwrap());
     assert!(host.exists(&blob(&replacement)).unwrap());

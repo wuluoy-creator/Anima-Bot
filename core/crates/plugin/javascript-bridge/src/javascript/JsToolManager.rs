@@ -5,12 +5,12 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
 use serde_json::Value;
 
-use operit_plugin_sdk::execution_result::{JsExecutionError, JsExecutionResult};
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::execution_result::{JsExecutionError, JsExecutionResult};
+use animabot_plugin_sdk::javascript::{
     JsExecutionCompletion, JsExecutionEngine, JsPackageExecutor, JsPackageRuntime,
     JsPackageToolCallRequest, JsPackageToolCallResult, JsPackageToolSelection,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgManager::ToolPkgExecutionEngineFactory;
+use animabot_plugin_sdk::toolpkg::ToolPkgManager::ToolPkgExecutionEngineFactory;
 
 #[derive(Clone)]
 /// Executes JavaScript-backed package tools through reusable JS engines.
@@ -95,7 +95,7 @@ impl JsToolManager {
     #[allow(non_snake_case)]
     async fn withExecutionEngineForPackage<T>(
         &self,
-        runtime: Option<&operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime>,
+        runtime: Option<&animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime>,
         block: impl FnOnce(Arc<dyn JsExecutionEngine>) -> JsExecutionCompletion<JsExecutionResult<T>>,
     ) -> JsExecutionResult<T> {
         if let Some(runtime) = runtime {
@@ -143,36 +143,36 @@ impl JsToolManager {
         let mut runtimeParams = params;
         let packageLanguage = self.packageRuntime.package_language()?;
         runtimeParams.insert(
-            "__operit_package_lang".to_string(),
+            "__animabot_package_lang".to_string(),
             Value::String(packageLanguage),
         );
         if let Some(stateId) = selection.active_state_id.as_ref() {
             runtimeParams.insert(
-                "__operit_package_state".to_string(),
+                "__animabot_package_state".to_string(),
                 Value::String(stateId.clone()),
             );
         }
 
         runtimeParams.insert(
-            "__operit_package_name".to_string(),
+            "__animabot_package_name".to_string(),
             Value::String(packageName.to_string()),
         );
         runtimeParams.insert(
-            "__operit_package_api_version".to_string(),
+            "__animabot_package_api_version".to_string(),
             Value::String(selection.api_version.clone()),
         );
         runtimeParams.insert(
-            "__operit_toolpkg_runtime_kind".to_string(),
+            "__animabot_toolpkg_runtime_kind".to_string(),
             Value::String("sandbox".to_string()),
         );
 
         if let Some(runtime) = selection.toolpkg_runtime.as_ref() {
             runtimeParams.insert(
-                "__operit_execution_context_key".to_string(),
+                "__animabot_execution_context_key".to_string(),
                 Value::String(format!("toolpkg_main:{}", runtime.containerPackageName)),
             );
             runtimeParams.insert(
-                "__operit_toolpkg_subpackage_id".to_string(),
+                "__animabot_toolpkg_subpackage_id".to_string(),
                 Value::String(runtime.subpackageId.clone()),
             );
             runtimeParams.insert(
@@ -184,19 +184,19 @@ impl JsToolManager {
                 Value::String(runtime.containerPackageName.clone()),
             );
             runtimeParams.insert(
-                "__operit_ui_package_name".to_string(),
+                "__animabot_ui_package_name".to_string(),
                 Value::String(runtime.containerPackageName.clone()),
             );
             runtimeParams.insert(
-                "__operit_script_screen".to_string(),
+                "__animabot_script_screen".to_string(),
                 Value::String(runtime.entryPath.clone()),
             );
         } else {
-            runtimeParams.remove("__operit_toolpkg_subpackage_id");
+            runtimeParams.remove("__animabot_toolpkg_subpackage_id");
             runtimeParams.remove("containerPackageName");
             runtimeParams.remove("toolPkgId");
-            runtimeParams.remove("__operit_ui_package_name");
-            runtimeParams.remove("__operit_script_screen");
+            runtimeParams.remove("__animabot_ui_package_name");
+            runtimeParams.remove("__animabot_script_screen");
         }
         Ok(runtimeParams)
     }
@@ -412,12 +412,12 @@ impl JsToolManager {
     }
 }
 
-impl operit_plugin_sdk::javascript::ToolPkgRegistrationExecutor for JsToolManager {
+impl animabot_plugin_sdk::javascript::ToolPkgRegistrationExecutor for JsToolManager {
     /// Shares the existing four-slot engine pool with package registration.
     fn register_toolpkg(
         &self, script: &str, function: &str, params: &BTreeMap<String, Value>,
-        resources: Option<Arc<dyn operit_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
-    ) -> JsExecutionCompletion<JsExecutionResult<operit_plugin_sdk::javascript::ToolPkgMainRegistrationCapture>> {
+        resources: Option<Arc<dyn animabot_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
+    ) -> JsExecutionCompletion<JsExecutionResult<animabot_plugin_sdk::javascript::ToolPkgMainRegistrationCapture>> {
         let manager = self.clone();
         let (script, function, params) = (script.to_owned(), function.to_owned(), params.clone());
         Box::pin(async move {
@@ -446,28 +446,28 @@ mod tests {
     use super::JsToolManager;
     use crate::javascript::JsEngine::JsEngine;
     use crate::javascript::TestJsToolsHost::{expect_js_output, register_test_runtime_storage};
-    use operit_host_api::{
+    use animabot_host_api::{
         FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
         GrepCodeResult, HostEnvironmentDescriptor, HostError, HostResult,
     };
-    use operit_plugin_sdk::javascript::{
+    use animabot_plugin_sdk::javascript::{
         JsExecutionEngine, JsExecutionHost, JsPackageRuntime, JsPackageToolSelection, JsToolCallRequest, JsToolCallResult,
         JsToolNameResolutionRequest, JsToolPkgIpcRequest,
         JsToolPkgResourceRequest, JsToolPkgWasmRequest, JsToolPkgWasmResult, ToolPkgConfigScope,
         ToolPkgExecutionContext,
     };
-    use operit_plugin_sdk::package::{PackageTool, ToolPackage};
-    use operit_plugin_sdk::toolpkg::ToolPkgLoader::ToolPkgLoader;
-    use operit_plugin_sdk::toolpkg::ToolPkgManager::{
+    use animabot_plugin_sdk::package::{PackageTool, ToolPackage};
+    use animabot_plugin_sdk::toolpkg::ToolPkgLoader::ToolPkgLoader;
+    use animabot_plugin_sdk::toolpkg::ToolPkgManager::{
         ToolPkgAssetSource, ToolPkgExecutionEngineFactory,
     };
-    use operit_plugin_sdk::toolpkg::ToolPkgParser::{
+    use animabot_plugin_sdk::toolpkg::ToolPkgParser::{
         ToolPkgContainerRuntime, ToolPkgLoadResult, ToolPkgMarketOrigin, ToolPkgSourceType,
         ToolPkgSubpackageRuntime,
     };
-    use operit_plugin_sdk::toolpkg::ToolPkgProtection;
-    use operit_plugin_sdk::JsPackageLoader::JsPackageLoader;
-    use operit_plugin_sdk::PackageManager::{PackageStateResolver, PluginPackageManager};
+    use animabot_plugin_sdk::toolpkg::ToolPkgProtection;
+    use animabot_plugin_sdk::JsPackageLoader::JsPackageLoader;
+    use animabot_plugin_sdk::PackageManager::{PackageStateResolver, PluginPackageManager};
     use serde_json::Value;
     use std::collections::BTreeMap;
     use std::io::{Cursor, Read, Write};
@@ -485,7 +485,7 @@ mod tests {
         /// Retains the explicit manager test host when an engine supplies a real package context.
         fn for_toolpkg_execution_context(
             &self,
-            context: &operit_plugin_sdk::javascript::ToolPkgExecutionContext,
+            context: &animabot_plugin_sdk::javascript::ToolPkgExecutionContext,
         ) -> Result<Arc<dyn JsExecutionHost>, String> {
             if context.container_package_name.trim().is_empty()
                 || context.context_key.trim().is_empty()
@@ -504,7 +504,7 @@ mod tests {
         fn execute_tool_call(
             &self,
             request: JsToolCallRequest,
-        ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<JsToolCallResult> {
+        ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<JsToolCallResult> {
             Box::pin(async move {
                 JsToolCallResult {
                     success: false,
@@ -523,17 +523,17 @@ mod tests {
         }
 
         /// Reports no environment value in manager tests.
-        fn prepare_environment(&self, _owner: &operit_plugin_sdk::javascript::JsEnvironmentOwner, _declared_names: &[String]) -> Result<(), String> {
+        fn prepare_environment(&self, _owner: &animabot_plugin_sdk::javascript::JsEnvironmentOwner, _declared_names: &[String]) -> Result<(), String> {
             Ok(())
         }
 
         /// Returns the environment value selected by the test host.
-        fn read_environment_variable(&self, _owner: &operit_plugin_sdk::javascript::JsEnvironmentOwner, _key: &str) -> Result<Option<String>, String> {
+        fn read_environment_variable(&self, _owner: &animabot_plugin_sdk::javascript::JsEnvironmentOwner, _key: &str) -> Result<Option<String>, String> {
             Ok(None)
         }
 
         /// Ignores environment writes in manager tests.
-        fn write_environment_variable(&self, _owner: &operit_plugin_sdk::javascript::JsEnvironmentOwner, _key: &str, _value: &str) -> Result<(), String> {
+        fn write_environment_variable(&self, _owner: &animabot_plugin_sdk::javascript::JsEnvironmentOwner, _key: &str, _value: &str) -> Result<(), String> {
             Ok(())
         }
 
@@ -610,7 +610,7 @@ mod tests {
         fn handle_compose_webview_controller_command(
             &self,
             _payload: serde_json::Value,
-        ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+        ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
             Box::pin(async { Err("Compose DSL WebView control is not part of this test".to_string()) })
         }
 
@@ -618,12 +618,12 @@ mod tests {
         fn open_compose_file_picker(
             &self,
             _payload: serde_json::Value,
-        ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+        ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
             Box::pin(async { Err("Compose DSL file picking is not part of this test".to_string()) })
         }
 
         /// Rejects Compose DSL file-save requests in manager tests.
-        fn save_compose_file(&self, _payload: serde_json::Value) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
+        fn save_compose_file(&self, _payload: serde_json::Value) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<serde_json::Value, String>> {
             Box::pin(async { Err("Compose DSL file saving is not part of this test".to_string()) })
         }
 
@@ -633,7 +633,7 @@ mod tests {
         }
 
         /// Rejects package import in manager tests.
-        fn import_package(&self, _package_name: &str) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<String, String>> {
+        fn import_package(&self, _package_name: &str) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<String, String>> {
             Box::pin(async { Err("Package import is not part of this test".to_string()) })
         }
 
@@ -664,7 +664,7 @@ mod tests {
         fn invoke_toolpkg_ipc(
             &self,
             _request: JsToolPkgIpcRequest,
-        ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
+        ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Value, String>> {
             Box::pin(async { Err("ToolPkg IPC is not part of this test".to_string()) })
         }
 
@@ -677,8 +677,8 @@ mod tests {
         /// Creates a generic isolated JavaScript engine for manager tests.
         #[allow(non_snake_case)]
         fn createExecutionEngine(&self) -> Result<Arc<dyn JsExecutionEngine>, String> {
-            operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
-            operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+            animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
+            animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
             JsEngine::new(Arc::new(TestJsExecutionHost)).map(|engine| Arc::new(engine) as Arc<dyn JsExecutionEngine>).map_err(|error| error.to_string())
         }
 
@@ -698,7 +698,7 @@ mod tests {
         #[allow(non_snake_case)]
         fn acquireToolPkgExecutionEngine(
             &self, context: ToolPkgExecutionContext,
-        ) -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn JsExecutionEngine>, String>> {
+        ) -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn JsExecutionEngine>, String>> {
             let result = self.createToolPkgExecutionEngine(context);
             Box::pin(async move { result })
         }
@@ -727,7 +727,7 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl FileSystemHost for RejectingFileSystemHost {
         /// Returns the test host label.
         fn envLabel(&self) -> &str {
@@ -858,7 +858,7 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl FileSystemHost for DownloadedToolPkgFileSystemHost {
         /// Returns the test host label.
         fn envLabel(&self) -> &str {
@@ -997,7 +997,7 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl FileSystemHost for DownloadedStandaloneJsFileSystemHost {
         /// Returns the test host label.
         fn envLabel(&self) -> &str {
@@ -1142,7 +1142,7 @@ mod tests {
   "main": "dist/main.js",
   "display_name": "Market Flow ToolPkg",
   "description": "Protected marketplace flow test",
-  "author": ["Operit"],
+  "author": ["Anima-Bot"],
   "subpackages": [
     {
       "id": "market_flow_sub",
@@ -1236,16 +1236,16 @@ mod tests {
         let filesystem = test_filesystem(Arc::new(host));
         let registration_engine = JsEngine::new(Arc::new(TestJsExecutionHost)).expect("registration fixture must initialize");
         let load_errors = Mutex::new(Vec::<String>::new());
-        let bytes = filesystem.readFileBytes("/operitapp/data/marketplace/downloaded/market_flow_toolpkg.toolpkg").unwrap();
+        let bytes = filesystem.readFileBytes("/animabot/data/marketplace/downloaded/market_flow_toolpkg.toolpkg").unwrap();
         let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&bytes)).unwrap();
-        let index = operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgArchiveParser::buildZipEntryIndex(&mut archive);
+        let index = animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgArchiveParser::buildZipEntryIndex(&mut archive);
         let resources = index.entryNames.iter().filter_map(|name| {
-            operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgArchiveParser::readZipEntryText(&mut archive, &index, name)
+            animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgArchiveParser::readZipEntryText(&mut archive, &index, name)
                 .map(|text| (name.to_ascii_lowercase(), text))
         }).collect::<BTreeMap<_, _>>();
         let load_result = ToolPkgLoader::loadToolPkgFromArchiveBytes(
-            &bytes, operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType::EXTERNAL,
-            "/operitapp/data/marketplace/downloaded/market_flow_toolpkg.toolpkg",
+            &bytes, animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType::EXTERNAL,
+            "/animabot/data/marketplace/downloaded/market_flow_toolpkg.toolpkg",
             false,
             ToolPkgConfigScope::Device,
             &registration_engine,
@@ -1270,13 +1270,13 @@ mod tests {
     fn load_downloaded_standalone_js(downloaded_bytes: Vec<u8>) -> ToolPackage {
         let source_path = "/marketplace/downloaded/standalone_market_flow.js";
         let host = DownloadedStandaloneJsFileSystemHost::new(source_path, downloaded_bytes);
-        JsPackageLoader::load_from_file(&test_filesystem(Arc::new(host)), "/operitapp/data/marketplace/downloaded/standalone_market_flow.js")
+        JsPackageLoader::load_from_file(&test_filesystem(Arc::new(host)), "/animabot/data/marketplace/downloaded/standalone_market_flow.js")
             .expect("downloaded external standalone JavaScript should load")
     }
 
     /// Wraps isolated fixture storage in the same VFS boundary required by package loaders.
-    fn test_filesystem(host: Arc<dyn FileSystemHost>) -> operit_vfs::VisualFileSystem::VisualFileSystem {
-        operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host, "/".into(), "/workspaces".into())
+    fn test_filesystem(host: Arc<dyn FileSystemHost>) -> animabot_vfs::VisualFileSystem::VisualFileSystem {
+        animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(host, "/".into(), "/workspaces".into())
     }
 
     #[derive(Clone, Copy)]
@@ -1345,7 +1345,7 @@ mod tests {
                 .ok_or_else(|| format!("Package not registered: {package_name}"))?;
             Ok(JsPackageToolSelection {
                 api_version: package.api_version.clone(),
-                definition: operit_plugin_sdk::javascript::select_registered_package_tool(
+                definition: animabot_plugin_sdk::javascript::select_registered_package_tool(
                     package,
                     function_name,
                 )?,
@@ -1413,8 +1413,8 @@ mod tests {
     /// Reports the registered schema and proxy wait placement before running an invalid tool call.
     #[test]
     fn unknown_parameter_lists_allowed_names_and_proxy_timeout_location() {
-        use operit_plugin_sdk::javascript::JsPackageToolCallRequest;
-        use operit_plugin_sdk::package::PackageToolParameter;
+        use animabot_plugin_sdk::javascript::JsPackageToolCallRequest;
+        use animabot_plugin_sdk::package::PackageToolParameter;
         let (manager, _) = toolpkg_manager("return 'unused';");
         let mut selection = JsPackageToolSelection {
             api_version: "2.0".into(), active_state_id: None, toolpkg_runtime: None,
@@ -1449,17 +1449,17 @@ mod tests {
     /// Registers many owners through one pooled engine and clears captures after failure.
     #[tokio::test(flavor = "current_thread")]
     async fn registration_reuses_bounded_pool_without_cross_package_capture() {
-        use operit_plugin_sdk::javascript::ToolPkgRegistrationExecutor;
-        use operit_host_api::HostManager::{setDefaultHostJavaScriptRuntimeHost, setDefaultHostRuntimeTaskSchedulerHost};
-        setDefaultHostJavaScriptRuntimeHost(Arc::new(operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
-        setDefaultHostRuntimeTaskSchedulerHost(Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        use animabot_plugin_sdk::javascript::ToolPkgRegistrationExecutor;
+        use animabot_host_api::HostManager::{setDefaultHostJavaScriptRuntimeHost, setDefaultHostRuntimeTaskSchedulerHost};
+        setDefaultHostJavaScriptRuntimeHost(Arc::new(animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
+        setDefaultHostRuntimeTaskSchedulerHost(Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
         register_test_runtime_storage("registration-pool");
         let (manager, _) = toolpkg_manager("exports.run = () => true;");
         let first = manager.withEngine(|engine| Box::pin(async move { Ok(engine) })).await.unwrap();
         for index in 0..24 {
             let params = BTreeMap::from([
                 ("toolPkgId".into(), serde_json::json!(format!("test.owner{index}"))),
-                ("__operit_registration_config_scope".into(), serde_json::json!("device")),
+                ("__animabot_registration_config_scope".into(), serde_json::json!("device")),
             ]);
             let script = if index == 12 { "exports.registerToolPkg = () => { throw Error('expected'); };" }
                 else { "if (typeof ToolPkg.route !== 'function') throw Error('Missing route API'); exports.probe = () => true; exports.registerToolPkg = () => { ToolPkg.registerApi({name:'probe', function:exports.probe}); };" };
@@ -1476,9 +1476,9 @@ mod tests {
     /// Idle and in-flight engines must both leave the pool when its manager closes.
     #[tokio::test(flavor = "current_thread")]
     async fn manager_shutdown_releases_idle_and_returning_engines() {
-        use operit_host_api::HostManager::{setDefaultHostJavaScriptRuntimeHost, setDefaultHostRuntimeTaskSchedulerHost};
-        setDefaultHostJavaScriptRuntimeHost(Arc::new(operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
-        setDefaultHostRuntimeTaskSchedulerHost(Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        use animabot_host_api::HostManager::{setDefaultHostJavaScriptRuntimeHost, setDefaultHostRuntimeTaskSchedulerHost};
+        setDefaultHostJavaScriptRuntimeHost(Arc::new(animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
+        setDefaultHostRuntimeTaskSchedulerHost(Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
         register_test_runtime_storage("js-tool-manager-shutdown");
         let (manager, _) = toolpkg_manager("exports.run = () => true;");
         let idle = manager.withEngine(|engine| Box::pin(async move { Ok(engine) })).await.unwrap();
@@ -1553,15 +1553,15 @@ mod tests {
         );
         assert_eq!(
             load_result.containerRuntime.sourcePath,
-            "/operitapp/data/marketplace/downloaded/market_flow_toolpkg.toolpkg"
+            "/animabot/data/marketplace/downloaded/market_flow_toolpkg.toolpkg"
         );
         assert_eq!(
             load_result.marketOrigin,
             Some(ToolPkgMarketOrigin {
-                market: "Operit".to_string(),
+                market: "Anima-Bot".to_string(),
                 toolpkgId: "market_flow_toolpkg".to_string(),
                 version: "1.0.0".to_string(),
-                author: vec!["Operit".to_string()],
+                author: vec!["Anima-Bot".to_string()],
             })
         );
         assert_eq!(load_result.subpackagePackages.len(), 1);
@@ -1588,8 +1588,8 @@ mod tests {
     #[tokio::test(flavor = "current_thread")]
     /// Verifies a minified standalone script downloads and executes without encryption.
     async fn minified_standalone_download_executes_registered_tool() {
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(Arc::new(animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
         register_test_runtime_storage("js-tool-manager-standalone-marketplace-flow");
         let upload_source_bytes = build_standalone_js_bytes();
         assert!(contains_bytes(
@@ -1637,14 +1637,14 @@ mod tests {
             // HJSON packages can hold scripts without an embedded METADATA block.
             let package = JsPackageLoader::parse_metadata(
                 &format!("{{name: versions{declaration}, tools: [{{name: inspect}}]}}"),
-                "exports.inspect = async function() { await Promise.resolve(); return {version: __operitToolPkgApi.currentVersion(), ffmpeg: typeof Tools.FFmpeg}; };",
+                "exports.inspect = async function() { await Promise.resolve(); return {version: __animabotToolPkgApi.currentVersion(), ffmpeg: typeof Tools.FFmpeg}; };",
             ).unwrap();
             runtime.package_manager.lock().unwrap().registerPackage(package);
             let output = manager.executeScriptByName("versions.inspect", BTreeMap::new()).await.unwrap().unwrap();
             let value: Value = serde_json::from_str(&output).unwrap();
             assert_eq!(value["version"], expected);
             assert_eq!(value["ffmpeg"], if expected == "2.0.0" { "undefined" } else { "object" });
-            let result = manager.executeScript(&operit_plugin_sdk::javascript::JsPackageToolCallRequest {
+            let result = manager.executeScript(&animabot_plugin_sdk::javascript::JsPackageToolCallRequest {
                 tool_name: "versions:inspect".into(), parameters: BTreeMap::new(),
             }).await;
             assert!(result.success, "{:?}", result.error);
@@ -1658,7 +1658,7 @@ mod tests {
     async fn subpackage_runtime_context_is_detached_from_business_params() {
         let script = r#"
             exports.inspect = function(params) {
-                return { params: params, language: getLang(), context: globalThis.__operitGetCallState(globalThis.__operitCurrentCallId).params.__operit_execution_context_key };
+                return { params: params, language: getLang(), context: globalThis.__animabotGetCallState(globalThis.__animabotCurrentCallId).params.__animabot_execution_context_key };
             };
         "#;
         let (manager, _) = toolpkg_manager(script);
@@ -1693,7 +1693,7 @@ mod tests {
             };
         "#;
         let seed_params = BTreeMap::from([(
-            "__operit_package_lang".to_string(),
+            "__animabot_package_lang".to_string(),
             Value::String("en".to_string()),
         )]);
         let seed_output = engine

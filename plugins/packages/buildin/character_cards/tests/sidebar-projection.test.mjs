@@ -73,7 +73,7 @@ test("sidebar character sections follow the supplied card directory order", () =
   const projection = loadModule("src/ui-sidebar.ts"), directory = fixture().snapshot, chats = summaries();
   const reversed = { ...directory, cards: [...directory.cards].reverse() };
   const sections = plain(projection.characterSidebarSections(reversed, [
-    { chatId: chats[0].id, selection: "card:operit" },
+    { chatId: chats[0].id, selection: "card:animabot" },
     { chatId: chats[1].id, selection: null },
   ], chats));
   assert.deepEqual(sections.filter(section => section.kind === "card").map(section => section.id), reversed.cards.map(card => "card:" + card.id));
@@ -83,7 +83,7 @@ test("sidebar character sections follow the supplied card directory order", () =
 test("section drag payload is recognized only for explicit section identities", () => {
   const layout = loadModule("src/ui-sidebar-native-layout.ts");
   assert.equal(layout.sectionDragType, "character-sidebar.section");
-  assert.equal(layout.isSectionDragData({ sectionId: "card:operit" }), true);
+  assert.equal(layout.isSectionDragData({ sectionId: "card:animabot" }), true);
   assert.equal(layout.isSectionDragData("ui-chat-one"), false);
   assert.equal(layout.isSectionDragData({ sectionId: 3 }), false);
   assert.equal(layout.isSectionDragData(null), false);

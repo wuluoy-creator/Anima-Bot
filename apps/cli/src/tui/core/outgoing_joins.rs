@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use futures_util::stream::{FuturesUnordered, Stream};
 use futures_util::{FutureExt, StreamExt};
-use operit_node_runtime::RuntimeRemoteLinkService::{SpaceJoinRequest, SpaceJoinStatus};
+use animabot_node_runtime::RuntimeRemoteLinkService::{SpaceJoinRequest, SpaceJoinStatus};
 
 use crate::tui::NetworkUiEvent;
 use super::network_control::TuiNetworkControl;
@@ -58,7 +58,7 @@ pub(super) fn spawn_outgoing_join_monitor(
                         Ok((prompts, requests)) => {
                             let _ = events.send(NetworkUiEvent::Snapshot { prompts, requests });
                         }
-                        Err(error) => { operit_util::AppLogger::AppLogger::w("TuiNetwork", &error); }
+                        Err(error) => { animabot_util::AppLogger::AppLogger::w("TuiNetwork", &error); }
                     }
                 }
             },
@@ -70,7 +70,7 @@ pub(super) fn spawn_outgoing_join_monitor(
 /// Reads current pairing and join state through generated Core calls.
 pub(super) async fn network_snapshot(
     network: &TuiNetworkControl,
-) -> Result<(Vec<operit_node_runtime::NodeServices::PairingPrompt>, Vec<SpaceJoinRequest>), String> {
+) -> Result<(Vec<animabot_node_runtime::NodeServices::PairingPrompt>, Vec<SpaceJoinRequest>), String> {
     let prompts = network.pairingPrompts().await?;
     let requests = network.incomingDeviceSpaceJoins().await?;
     Ok((prompts, requests))

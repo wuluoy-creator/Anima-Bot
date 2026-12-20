@@ -26,7 +26,7 @@ impl TestEndpoint {
             .fetch_add(1, Ordering::Relaxed)
             .hash(&mut hash);
         let key = format!("{:016x}", hash.finish()).repeat(4);
-        let directory = std::env::temp_dir().join(format!("operit2-{}", &key[..8]));
+        let directory = std::env::temp_dir().join(format!("animabot-{}", &key[..8]));
         Self(control_endpoint(&directory, &key))
     }
 }

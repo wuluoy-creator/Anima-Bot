@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/components/AnimatedLazyIndexedStack.dart';
-import 'package:operit2/ui/common/components/LazyIndexedStack.dart';
+import 'package:animabot/ui/common/components/AnimatedLazyIndexedStack.dart';
+import 'package:animabot/ui/common/components/LazyIndexedStack.dart';
 
 /// Verifies that cached tab builders run only for visible or transitioning tabs.
 void main() {

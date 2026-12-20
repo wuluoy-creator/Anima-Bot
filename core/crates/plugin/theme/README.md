@@ -1,4 +1,4 @@
-# operit-plugin-theme
+# animabot-plugin-theme
 
 Theme template definitions and renderer media validation for ordinary ToolPkg contributions.
 

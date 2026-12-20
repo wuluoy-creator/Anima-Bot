@@ -1,35 +1,35 @@
 use crate::commands::util::read_content_arg;
 use crate::output::CoreCommandOutput;
-use operit_host_api::{TerminalProfile, TerminalProfileSettings};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::services::RuntimeTerminalService::RuntimeTerminalService;
+use animabot_host_api::{TerminalProfile, TerminalProfileSettings};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::services::RuntimeTerminalService::RuntimeTerminalService;
 use serde_json::json;
 
 /// Manages the same device-owned terminal registry and installation jobs as the GUI.
 pub async fn run_terminal_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     if args.is_empty() || matches!(args, [flag] if flag == "help" || flag == "--help") {
         let usage = [
-            "operit2 terminal info",
-            "operit2 terminal support",
-            "operit2 terminal profiles",
-            "operit2 terminal save <settings-json|@vfs-file>",
-            "operit2 terminal add <profile-json|@vfs-file>",
-            "operit2 terminal update <profile-json|@vfs-file>",
-            "operit2 terminal default <profile-id>",
-            "operit2 terminal delete <profile-id>",
-            "operit2 terminal distributions",
-            "operit2 terminal install <distribution-id> <instance-name>",
-            "operit2 terminal installs",
-            "operit2 terminal cancel <install-id>",
-            "operit2 terminal sessions",
-            "operit2 terminal open <session-name> <vfs-directory> [profile-id]",
-            "operit2 terminal input <session-id> <text|@vfs-file>",
-            "operit2 terminal screen <session-id>",
-            "operit2 terminal close <session-id>",
+            "animabot terminal info",
+            "animabot terminal support",
+            "animabot terminal profiles",
+            "animabot terminal save <settings-json|@vfs-file>",
+            "animabot terminal add <profile-json|@vfs-file>",
+            "animabot terminal update <profile-json|@vfs-file>",
+            "animabot terminal default <profile-id>",
+            "animabot terminal delete <profile-id>",
+            "animabot terminal distributions",
+            "animabot terminal install <distribution-id> <instance-name>",
+            "animabot terminal installs",
+            "animabot terminal cancel <install-id>",
+            "animabot terminal sessions",
+            "animabot terminal open <session-name> <vfs-directory> [profile-id]",
+            "animabot terminal input <session-id> <text|@vfs-file>",
+            "animabot terminal screen <session-id>",
+            "animabot terminal close <session-id>",
         ];
         for line in usage {
             output.push_stdout_line(line);
@@ -124,7 +124,7 @@ pub async fn run_terminal_command(
             service.closeTerminalPty(id.clone(), None)?;
             json!({"sessionId": id, "closed": true})
         }
-        _ => return Err("Invalid terminal arguments; use 'operit2 terminal help'".into()),
+        _ => return Err("Invalid terminal arguments; use 'animabot terminal help'".into()),
     };
     output
         .push_stdout_line(serde_json::to_string_pretty(&value).map_err(|error| error.to_string())?);

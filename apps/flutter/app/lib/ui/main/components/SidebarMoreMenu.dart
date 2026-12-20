@@ -1,9 +1,9 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 @immutable
 class SidebarMenuAction<T> {
@@ -162,7 +162,7 @@ List<PopupMenuEntry<T>> buildSidebarMenuItems<T>(
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                     color: !action.enabled
                         ? colorScheme.onSurface.withValues(alpha: 0.38)
                         : action.danger

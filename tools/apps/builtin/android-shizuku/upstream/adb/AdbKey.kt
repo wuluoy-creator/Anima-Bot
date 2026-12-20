@@ -1,4 +1,4 @@
-// Modified by Operit: use Kotlin lazy initialization and an app-owned ADB TLS provider.
+// Modified for the embedded runtime: use Kotlin lazy initialization and an app-owned ADB TLS provider.
 package moe.shizuku.manager.adb
 
 import android.annotation.SuppressLint

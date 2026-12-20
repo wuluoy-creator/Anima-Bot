@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/FileSaveService.dart';
+import 'package:animabot/core/host/FileSaveService.dart';
 
 /// Verifies that snapshot file references never pass through whole-file byte saving.
 void main() {

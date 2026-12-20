@@ -4,15 +4,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../common/components/RetainedPage.dart';
 import '../MainLayoutController.dart';
-import '../../theme/OperitTheme.dart';
+import '../../theme/AnimaBotTheme.dart';
 import '../TopBarController.dart';
 import '../navigation/AppNavigationModels.dart';
 import '../layout/DrawerMotionScope.dart';
-import '../screens/OperitScreens.dart';
+import '../screens/AnimaBotScreens.dart';
 import 'TopBarTitleText.dart';
 
 class AppContent extends StatefulWidget {
@@ -36,7 +36,7 @@ class AppContent extends StatefulWidget {
   });
 
   final AppRouterState routerState;
-  final OperitScreen currentScreen;
+  final AnimaBotScreen currentScreen;
   final RouteEntry currentRouteEntry;
   final String currentRouteTitle;
   final bool useTabletLayout;
@@ -72,7 +72,7 @@ class _AppContentState extends State<AppContent> {
   final Map<String, String> _routeScreenKeys = <String, String>{};
 
   String? _lastObservedCurrentKey;
-  OperitScreen? _lastObservedScreen;
+  AnimaBotScreen? _lastObservedScreen;
   String? _transitionFromKey;
   String? _pendingRemovalKey;
   bool _isTransitioning = false;
@@ -145,7 +145,7 @@ class _AppContentState extends State<AppContent> {
   }
 
   /// Retains each page widget independently of its visibility in the stack.
-  void _ensureScreenCached(String screenKey, OperitScreen screen) {
+  void _ensureScreenCached(String screenKey, AnimaBotScreen screen) {
     _screenKeepAliveCache[screenKey] = screen.keepAlive;
     _routeScreenKeys[widget.currentRouteEntry.instanceId] = screenKey;
     if (screen.retainInBackStack) {
@@ -163,7 +163,7 @@ class _AppContentState extends State<AppContent> {
           ));
 
   /// Starts the current transition and cancels cleanup from its predecessor.
-  void _updateTransition(String currentScreenKey, OperitScreen currentScreen) {
+  void _updateTransition(String currentScreenKey, AnimaBotScreen currentScreen) {
     final fromKey = _lastObservedCurrentKey;
     final fromScreen = _lastObservedScreen;
     if (fromKey == null || fromScreen == null || currentScreenKey == fromKey) {
@@ -242,7 +242,7 @@ class _AppContentState extends State<AppContent> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final themeSnapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final themeSnapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final backgroundVisible =
         themeSnapshot.useBackgroundImage &&
         themeSnapshot.backgroundImageUri != null &&

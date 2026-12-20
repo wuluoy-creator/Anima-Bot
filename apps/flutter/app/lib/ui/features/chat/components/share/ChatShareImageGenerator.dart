@@ -6,11 +6,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import '../../../../common/OperitLogoMark.dart';
+import '../../../../common/AnimaBotLogoMark.dart';
 import '../../../../common/markdown/StreamMarkdownRenderer.dart';
 import '../../viewmodel/ChatViewModel.dart';
 import '../style/cursor/CursorStyleChatMessage.dart';
@@ -30,7 +30,7 @@ class ChatShareImageGenerator {
   }) async {
     final boundaryKey = GlobalKey();
     final overlay = Overlay.of(context);
-    await precacheImage(OperitLogoMark.image, context);
+    await precacheImage(AnimaBotLogoMark.image, context);
     if (!overlay.mounted) throw StateError('The share preview was closed');
     late final OverlayEntry entry;
     entry = OverlayEntry(
@@ -70,7 +70,7 @@ class ChatShareImageGenerator {
     final directory = await _clients.repositoryRuntimeStorageRepository
         .shareImageDirPath();
     final storagePath =
-        '$directory/operit_share_${DateTime.now().millisecondsSinceEpoch}.png';
+        '$directory/animabot_share_${DateTime.now().millisecondsSinceEpoch}.png';
     await _clients.repositoryRuntimeStorageRepository.writeBase64(
       path: storagePath,
       base64Content: base64Encode(pngBytes),
@@ -121,12 +121,12 @@ class ChatShareImageSurface extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      const OperitLogoMark(size: 24, contentScale: 0.84),
+                      const AnimaBotLogoMark(size: 24, contentScale: 0.84),
                       const SizedBox(width: 8),
                       Text(
                         'Anima-Bot',
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ],

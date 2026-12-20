@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use operit_link::{
+use animabot_link::{
     decodeLink, encodeLink, encodeLinkInto, fromCoreValue, toCoreValue, CoreCallRequest,
     CoreCallResponse, CoreEvent, CoreEventKind, CorePushItem, CorePushRequest, CoreRequestId,
     CoreValue,
@@ -41,7 +41,7 @@ fn growing_writer_matches_standard_messagepack_and_reuses_output() {
         ),
     ]);
     let expected = rmp_serde::to_vec_named(&value).unwrap();
-    assert_eq!(operit_link::encodedLinkSize(&value).unwrap(), expected.len());
+    assert_eq!(animabot_link::encodedLinkSize(&value).unwrap(), expected.len());
     let mut output = vec![0xff; 3];
     encodeLinkInto(&value, &mut output).unwrap();
     assert_eq!(output, expected);
@@ -63,7 +63,7 @@ fn growing_writer_matches_standard_messagepack_and_reuses_output() {
     encodeLinkInto(Counted(&count), &mut output).unwrap();
     assert_eq!(count.get(), 1);
     assert_eq!(output, rmp_serde::to_vec_named("once").unwrap());
-    assert_eq!(operit_link::encodedLinkSize(Counted(&count)).unwrap(), output.len());
+    assert_eq!(animabot_link::encodedLinkSize(Counted(&count)).unwrap(), output.len());
     assert_eq!(count.get(), 2, "counting also serializes exactly once");
 }
 
@@ -189,7 +189,7 @@ fn frozen_typed_values_preserve_native_bytes_and_shared_ownership() {
     let value = toCoreValue(&source).unwrap().freeze().unwrap();
     assert_eq!(fromCoreValue::<TypedValue>(value.clone()).unwrap(), source);
     #[derive(Deserialize)]
-    struct SharedValue { payload: operit_link::CoreBuffer }
+    struct SharedValue { payload: animabot_link::CoreBuffer }
     let CoreValue::Snapshot(snapshot) = &value else { panic!("Frozen value expected") };
     let address = snapshot.bytes.as_ptr() as usize;
     let end = address + snapshot.bytes.len();
@@ -316,9 +316,9 @@ fn compact_decoder_rejects_unbounded_or_incomplete_values() {
         vec![0xc0, 0xc0],
         [vec![0x91; 2048], vec![0xc0]].concat(),
     ] {
-        assert!(operit_link::decodeLink::<operit_link::CoreValue>(&bytes).is_err());
+        assert!(animabot_link::decodeLink::<animabot_link::CoreValue>(&bytes).is_err());
     }
     let value: Vec<u8> = (0..128).collect();
-    let bytes = operit_link::encodeLink(&value).unwrap();
-    assert_eq!(operit_link::decodeLink::<Vec<u8>>(&bytes).unwrap(), value);
+    let bytes = animabot_link::encodeLink(&value).unwrap();
+    assert_eq!(animabot_link::decodeLink::<Vec<u8>>(&bytes).unwrap(), value);
 }

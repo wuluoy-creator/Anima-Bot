@@ -1,13 +1,13 @@
-# operit-local-models
+# animabot-local-models
 
-`operit-local-models` owns Operit's local model contracts. It is the sibling
-crate to `operit-providers`: provider code talks to remote APIs and external
+`animabot-local-models` owns Anima-Bot's local model contracts. It is the sibling
+crate to `animabot-providers`: provider code talks to remote APIs and external
 services, while this crate describes model files installed on the user's device
 and the local inference sessions that consume them.
 
 The crate implements STT/TTS asset management, model download, verification,
 installation inventory and engine selection. Native inference and engine processes
-belong to `operit-host-local-inference`; Core sends VFS file capabilities to that Host.
+belong to `animabot-host-local-inference`; Core sends VFS file capabilities to that Host.
 
 The crate intentionally models local assets, not cloud API providers. A model
 entry names its kind, compatible engine, license, declared files, byte sizes,
@@ -27,7 +27,7 @@ registry.
 - Provide storage path helpers for model files under the runtime data tree.
 - Define STT, TTS, and local chat inference session interfaces.
 - Define `LocalModelRuntimeSupport`, the local-model-side contract implemented
-  by `operit-runtime`.
+  by `animabot-runtime`.
 - Keep model assets out of the application binary; models are installed as
   runtime data.
 
@@ -82,8 +82,8 @@ formatter, since the pinned llama.cpp template formatter does not recognize
 Spark's Jinja template. Its native regression checks can be run with:
 
 ```sh
-c++ -std=c++17 -Wall -Wextra -Werror native/tests/spark_chat_template_test.cpp -o /tmp/operit-spark-chat-test
-/tmp/operit-spark-chat-test
+c++ -std=c++17 -Wall -Wextra -Werror native/tests/spark_chat_template_test.cpp -o /tmp/animabot-spark-chat-test
+/tmp/animabot-spark-chat-test
 ```
 
 Hub imports recognize complete GGUF files and MNN text model bundles. GGUF
@@ -129,13 +129,13 @@ directory together with its registry record.
 
 ## Boundary
 
-`operit-local-models` depends on the contracts in `operit-host-api`, but not on
+`animabot-local-models` depends on the contracts in `animabot-host-api`, but not on
 a concrete Android or Windows host.
-It does not depend on `operit-runtime`, `operit-store`, `operit-tools`,
-`operit-providers`, or UI code. Runtime-owned behavior is requested through
+It does not depend on `animabot-runtime`, `animabot-store`, `animabot-tools`,
+`animabot-providers`, or UI code. Runtime-owned behavior is requested through
 `LocalModelRuntimeSupport`.
 
-`operit-providers` remains responsible for API providers, HTTP voice providers,
+`animabot-providers` remains responsible for API providers, HTTP voice providers,
 market API calls, and provider orchestration. Local engines such as Sherpa,
 Piper, llama.cpp, and MNN belong behind this crate's local session contracts.
 
@@ -180,11 +180,11 @@ template with the same template-aware response parser. The Host returns a decode
 assistant `message` alongside the raw `text` and token counts. Core consumes its
 content, reasoning and typed function calls without parsing application XML.
 
-Disabling **Tool call** explicitly selects the existing Operit XML compatibility
+Disabling **Tool call** explicitly selects the existing Anima-Bot XML compatibility
 protocol. Models whose template cannot represent native tools report that error;
 the runtime does not switch protocols automatically. A model's own native syntax
 can contain tags such as Qwen's `<tool_call>`; the model template and parser own
-those tags, independently of Operit's `<tool><param>` compatibility format.
+those tags, independently of Anima-Bot's `<tool><param>` compatibility format.
 
 The current bridge returns a complete result, including input/output token
 counts. It does not yet stream individual tokens or cancel native generation.
@@ -196,21 +196,21 @@ The platform Host's default `native-llm` feature builds CPU backends with CMake 
 a C++17 compiler, and Ninja for Android cross builds. The first native build downloads SHA-256 checked source archives
 for llama.cpp `v1.0.0` and MNN `3.6.1`. Existing GGUF installations keep their
 model files and use the updated embedded engine when the app reads the registry.
-Set `OPERIT_LLAMA_SOURCE` and
-`OPERIT_MNN_SOURCE` to pre-extracted source directories for offline builds.
+Set `ANIMABOT_LLAMA_SOURCE` and
+`ANIMABOT_MNN_SOURCE` to pre-extracted source directories for offline builds.
 Android builds require `ANDROID_NDK_HOME` (or `ANDROID_NDK_ROOT`/`ANDROID_NDK`).
 The Host build script selects the Android SDK CMake toolchain. Native inference
 has been verified on Windows x64; Android still requires device validation.
 
 ```powershell
-cargo test --manifest-path core/Cargo.toml -p operit-local-models --lib
-cargo test --manifest-path core/Cargo.toml -p operit-runtime --lib LocalLlmService::tests
+cargo test --manifest-path core/Cargo.toml -p animabot-local-models --lib
+cargo test --manifest-path core/Cargo.toml -p animabot-runtime --lib LocalLlmService::tests
 ```
 
-Two ignored smoke tests use real local weights. Set `OPERIT_LLAMA_TEST_MODEL`
-to a complete GGUF instruct model and `OPERIT_MNN_TEST_CONFIG` to an installed
+Two ignored smoke tests use real local weights. Set `ANIMABOT_LLAMA_TEST_MODEL`
+to a complete GGUF instruct model and `ANIMABOT_MNN_TEST_CONFIG` to an installed
 MNN bundle's config.json, then run:
 
 ```powershell
-cargo test --manifest-path core/Cargo.toml -p operit-local-models --lib native -- --include-ignored --nocapture --test-threads=1
+cargo test --manifest-path core/Cargo.toml -p animabot-local-models --lib native -- --include-ignored --nocapture --test-threads=1
 ```

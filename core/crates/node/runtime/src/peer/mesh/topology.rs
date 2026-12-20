@@ -13,7 +13,7 @@ impl HostRuntimePeerService {
     /// Selects the owning store's projection mode without platform branches or duplicated wire code.
     pub(super) fn meshSpaceStore(
         &self,
-    ) -> Result<operit_store::CoreSpaceStore::CoreSpaceStore, CoreLinkError> {
+    ) -> Result<animabot_store::CoreSpaceStore::CoreSpaceStore, CoreLinkError> {
         let storage = self
             .state
             .host
@@ -21,9 +21,9 @@ impl HostRuntimePeerService {
             .clone()
             .ok_or_else(|| error("Storage Host is not installed"))?;
         Ok(if self.router()?.nodeLocalControlProjection() {
-            operit_store::CoreSpaceStore::CoreSpaceStore::newNodeLocal(storage)
+            animabot_store::CoreSpaceStore::CoreSpaceStore::newNodeLocal(storage)
         } else {
-            operit_store::CoreSpaceStore::CoreSpaceStore::new(storage)
+            animabot_store::CoreSpaceStore::CoreSpaceStore::new(storage)
         })
     }
 
@@ -97,7 +97,7 @@ impl HostRuntimePeerService {
             let timestamp = currentTimeMillis();
             store
                 .publishLocalLinkAdvertisement(
-                    operit_store::CoreSpaceStore::CoreSpaceLinkAdvertisement {
+                    animabot_store::CoreSpaceStore::CoreSpaceLinkAdvertisement {
                         targetNodeId: peer,
                         channelEpoch: channel.generation().to_string(),
                         sequence: now.saturating_add(1),

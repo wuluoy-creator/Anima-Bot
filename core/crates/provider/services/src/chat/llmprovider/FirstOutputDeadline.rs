@@ -1,8 +1,8 @@
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::{HostResult, HostRuntimeTaskSchedulerHost};
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::{HostResult, HostRuntimeTaskSchedulerHost};
 use tokio::sync::Notify;
 
 use super::AIService::AiServiceError;
@@ -97,7 +97,7 @@ mod tests {
     async fn host_timer_failure_is_not_a_first_output_timeout() {
         let result: Result<(), _> = FirstOutputDeadline::default()
             .run_with_delay(std::future::pending(), async {
-                Err(operit_host_api::HostError::new("timer unavailable"))
+                Err(animabot_host_api::HostError::new("timer unavailable"))
             })
             .await;
         assert_eq!(

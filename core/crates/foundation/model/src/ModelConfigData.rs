@@ -190,7 +190,7 @@ impl Default for ApiProviderType {
 pub struct ModelConfigDefaults;
 
 impl ModelConfigDefaults {
-    /// Default context for Operit1's persisted kilo-token field.
+    /// Default context for legacy v1's persisted kilo-token field.
     pub const DEFAULT_MAX_CONTEXT_LENGTH: f32 = 200.0;
     /// Default model context window, in tokens.
     pub const DEFAULT_MAX_CONTEXT_TOKENS: i32 = 200_000;

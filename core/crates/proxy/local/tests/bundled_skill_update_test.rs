@@ -1,12 +1,12 @@
 //! Keeps legacy built-in skill updates visible through the Flutter catalog and import route.
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost,
     PosixFileSystemHost,
 };
-use operit_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
+use animabot_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
 use serde_json::{json, Value};
 use std::sync::Arc;
 
@@ -32,7 +32,7 @@ async fn call(proxy: &LocalCoreProxy, target: &str, method: &str, args: Value) -
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn legacy_package_builder_is_updatable_through_the_extension_catalog() {
     tokio::task::LocalSet::new().run_until(async {
-        let root = std::env::temp_dir().join(format!("operit-skill-update-{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let root = std::env::temp_dir().join(format!("animabot-skill-update-{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         let runtime = root.join("runtime");
         std::fs::create_dir_all(&runtime).unwrap();
         let storage = Arc::new(NativeRuntimeStorageHost::new(runtime.clone(), root.join("workspaces")));
@@ -41,7 +41,7 @@ async fn legacy_package_builder_is_updatable_through_the_extension_catalog() {
         std::fs::create_dir_all(&skill_dir).unwrap();
         std::fs::write(skill_dir.join("SKILL.md"),
             "---\nname: PackageBuilder\ndescription: Legacy package builder\n---\n# PackageBuilder\n").unwrap();
-        let application = OperitApplication::newWithContext(HostManager {
+        let application = AnimaBotApplication::newWithContext(HostManager {
             fileSystemHost: Some(Arc::new(PosixFileSystemHost::new())),
             runtimeStorageHost: Some(storage.clone()), runtimeSqliteHost: Some(storage),
             hostJavaScriptRuntimeHost: Some(Arc::new(NativeHostJavaScriptRuntimeHost::new())),
@@ -62,7 +62,7 @@ async fn legacy_package_builder_is_updatable_through_the_extension_catalog() {
         let skill = snapshot["installed"].as_array().unwrap().iter()
             .find(|entry| entry["kind"] == "skill" && entry["id"] == "PackageBuilder").unwrap();
         assert_eq!(skill["source"], "builtin");
-        assert_eq!(skill["displayName"], "Operit 插件开发套件");
+        assert_eq!(skill["displayName"], "Anima-Bot 插件开发套件");
         assert_eq!(skill["updateState"], "current");
         assert_eq!(skill["activationState"], "aiVisible");
         std::fs::remove_dir_all(root).unwrap();

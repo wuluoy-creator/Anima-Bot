@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/common/layout/ApplicationZoomPreferences.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/common/layout/ApplicationZoomPreferences.dart';
 
 /// Checks node-local zoom through the uniform Core/Host storage API.
 void main() {
@@ -53,7 +53,7 @@ void main() {
 }
 
 /// Rejects shared preference calls and accepts only the Core storage repository.
-class _ZoomStorageBridge extends OperitRuntimeBridge {
+class _ZoomStorageBridge extends AnimaBotRuntimeBridge {
   static const path = 'runtime/client/application_zoom.local';
   String? value;
   bool fail = false;

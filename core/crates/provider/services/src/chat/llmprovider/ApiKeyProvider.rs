@@ -1,6 +1,6 @@
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_model::ApiKeyInfo::candidate_keys;
-use operit_model::ModelConfigData::ProviderProfile;
+use animabot_model::ApiKeyInfo::candidate_keys;
+use animabot_model::ModelConfigData::ProviderProfile;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 
@@ -41,7 +41,7 @@ impl ApiKeyPoolState {
             return Ok(provider.apiKey.trim().to_string());
         }
         let eligible = candidate_keys(&provider.apiKeyPool);
-        let usable = |entry: &&operit_model::ApiKeyInfo::ApiKeyInfo| {
+        let usable = |entry: &&animabot_model::ApiKeyInfo::ApiKeyInfo| {
             self.health
                 .get(&(provider.id.clone(), credential_id(&entry.key)))
                 .map_or(true, |health| !health.blocked && health.retry_at <= now)
@@ -63,7 +63,7 @@ impl ApiKeyPoolState {
                             .get(&(provider.id.clone(), credential_id(&entry.key)))
                             .map_or(0, |h| h.failures),
                         entry.availabilityStatus
-                            != operit_model::ApiKeyInfo::ApiKeyAvailabilityStatus::AVAILABLE,
+                            != animabot_model::ApiKeyInfo::ApiKeyAvailabilityStatus::AVAILABLE,
                         entry.errorCount,
                     )
                 })
@@ -220,8 +220,8 @@ impl From<&str> for KeyGetter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_model::ApiKeyInfo::{ApiKeyAvailabilityStatus::*, ApiKeyInfo};
-    use operit_model::ModelConfigData::ApiProviderType;
+    use animabot_model::ApiKeyInfo::{ApiKeyAvailabilityStatus::*, ApiKeyInfo};
+    use animabot_model::ModelConfigData::ApiProviderType;
     /// Creates an independent provider and shared decision state.
     fn fixture() -> (ProviderProfile, ApiKeyPoolState) {
         let mut provider = ProviderProfile::new(

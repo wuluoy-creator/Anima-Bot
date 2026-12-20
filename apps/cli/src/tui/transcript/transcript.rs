@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::InputProcessingState::InputProcessingState;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::InputProcessingState::InputProcessingState;
 use ratatui::text::Line;
 
 use super::empty_state::render_blue_cat_lines;
@@ -302,7 +302,7 @@ mod tests {
     /// Builds the structured thinking fixture used by transcript hit testing.
     fn open_thinking_message() -> ChatMessage {
         let mut message = ChatMessage::new_with_markdown_timestamp("ai".into(), "你好！".into(), 1);
-        message.parts.insert(0, operit_model::MessagePart::MessagePart::thinking("reasoning".into(), 0, "内部推理".into()));
+        message.parts.insert(0, animabot_model::MessagePart::MessagePart::thinking("reasoning".into(), 0, "内部推理".into()));
         message
     }
 

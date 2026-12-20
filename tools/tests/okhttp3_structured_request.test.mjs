@@ -9,12 +9,12 @@ function runtime(native = {}) {
   const requests = [];
   const context = vm.createContext({
     ...native,
-    __operitCurrentCallId: 'owner',
-    __operitExpose(name, value) { context[name] = value; },
-    __operitRetainCallReference() {},
-    __operitReleaseCallReference() {},
-    __operitActivateCall() {},
-    __operitNativeCallToolStructured(scope, type, name, params) {
+    __animabotCurrentCallId: 'owner',
+    __animabotExpose(name, value) { context[name] = value; },
+    __animabotRetainCallReference() {},
+    __animabotReleaseCallReference() {},
+    __animabotActivateCall() {},
+    __animabotNativeCallToolStructured(scope, type, name, params) {
       requests.push({ type, name, params });
       return Promise.resolve({
         success: true,
@@ -37,13 +37,13 @@ async function flush() {
 test('GET requests omit the body field so the structured walker accepts them', async () => {
   const { context, requests } = runtime();
   const response = await context.OkHttp.newClient()
-    .get('https://api.crossref.org/works?query=machine+learning', { 'User-Agent': 'Operit/1.0' });
+    .get('https://api.crossref.org/works?query=machine+learning', { 'User-Agent': 'Anima-Bot/1.0' });
   assert.equal(requests.length, 1);
   assert.equal(requests[0].type, 'default');
   assert.equal(requests[0].name, 'http_request');
   assert.equal(requests[0].params.url, 'https://api.crossref.org/works?query=machine+learning');
   assert.equal(requests[0].params.method, 'GET');
-  assert.equal(requests[0].params.headers, JSON.stringify({ 'User-Agent': 'Operit/1.0' }));
+  assert.equal(requests[0].params.headers, JSON.stringify({ 'User-Agent': 'Anima-Bot/1.0' }));
   assert.equal(Object.hasOwn(requests[0].params, 'body'), false);
   assert.equal(response.statusCode, 200);
   assert.equal(response.isSuccessful(), true);

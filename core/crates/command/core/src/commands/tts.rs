@@ -1,15 +1,15 @@
 use crate::commands::util::read_content_arg;
 use crate::output::CoreCommandOutput;
-use operit_model::TtsConfig::{TtsConfig, TtsProviderType};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::data::preferences::TtsConfigManager::TtsConfigManager;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_runtime::services::TtsSynthesisService::TtsSynthesisService;
+use animabot_model::TtsConfig::{TtsConfig, TtsProviderType};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::data::preferences::TtsConfigManager::TtsConfigManager;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_runtime::services::TtsSynthesisService::TtsSynthesisService;
 use serde_json::json;
 
 /// Shares speech configuration, provider voices and synthesis across local and remote commands.
 pub async fn run_tts_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -40,7 +40,7 @@ pub async fn run_tts_command(
                     [flag, value] if flag == "--text" && text.is_none() => text = Some(value),
                     _ => {
                         return Err(
-                            "usage: operit2 tts synthesize --config <id> --text <text>".into()
+                            "usage: animabot tts synthesize --config <id> --text <text>".into()
                         )
                     }
                 }
@@ -54,16 +54,16 @@ pub async fn run_tts_command(
         }
         [] => {
             let usage = [
-                "operit2 tts provider-list",
-                "operit2 tts voices <provider-config-id>",
-                "operit2 tts voice-add <provider-config-id> <model> <voice>",
-                "operit2 tts voice-custom <provider-config-id> <model> <voice>",
-                "operit2 tts config <list|show <id>|current|use <id>|delete <id>>",
-                "operit2 tts config create <name> <endpoint> <api-key> <model> <voice> <response-format> <speed>",
-                "operit2 tts config create-local <name> <model-id> <version> <voice> <speed>",
-                "operit2 tts config update <id> <name|endpoint|api-key|model|voice|response-format|speed|http-method|request-body|content-type> <value>",
-                "operit2 tts config <create-json|save> <config-json|@vfs-file>",
-                "operit2 tts synthesize --config <id> --text <text>",
+                "animabot tts provider-list",
+                "animabot tts voices <provider-config-id>",
+                "animabot tts voice-add <provider-config-id> <model> <voice>",
+                "animabot tts voice-custom <provider-config-id> <model> <voice>",
+                "animabot tts config <list|show <id>|current|use <id>|delete <id>>",
+                "animabot tts config create <name> <endpoint> <api-key> <model> <voice> <response-format> <speed>",
+                "animabot tts config create-local <name> <model-id> <version> <voice> <speed>",
+                "animabot tts config update <id> <name|endpoint|api-key|model|voice|response-format|speed|http-method|request-body|content-type> <value>",
+                "animabot tts config <create-json|save> <config-json|@vfs-file>",
+                "animabot tts synthesize --config <id> --text <text>",
             ];
             for line in usage {
                 output.push_stdout_line(line);
@@ -71,7 +71,7 @@ pub async fn run_tts_command(
             output.setJsonStdout(json!({"usage": usage}));
             return Ok(());
         }
-        _ => return Err("Invalid TTS arguments; use 'operit2 tts'".into()),
+        _ => return Err("Invalid TTS arguments; use 'animabot tts'".into()),
     };
     let mut display = value.clone();
     redact_keys(&mut display);
@@ -104,7 +104,7 @@ fn redact_keys(value: &mut serde_json::Value) {
 
 /// Retains existing CLI spellings while adding complete provider and pipeline editing.
 fn config(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     manager: &TtsConfigManager,
     args: &[String],
 ) -> Result<serde_json::Value, String> {
@@ -172,7 +172,7 @@ fn config(
                 speed
             )?)?)
         }
-        _ => return Err("Invalid TTS config arguments; use 'operit2 tts'".into()),
+        _ => return Err("Invalid TTS config arguments; use 'animabot tts'".into()),
     })
 }
 

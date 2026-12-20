@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/settings/components/ApiKeyTextField.dart';
+import 'package:animabot/ui/features/settings/components/ApiKeyTextField.dart';
 
 /// Hosts the key input and a second field for realistic focus transitions.
 class _Harness extends StatelessWidget {

@@ -1,7 +1,7 @@
 //! ToolPkg duplex facade over the existing authenticated Watch and Push routes.
 use super::device_tools::CoreDeviceToolRuntime;
-use operit_link::{CoreCallRequest, CoreEventStream, CoreLinkPushSession, CorePushRequest, CoreValue, CoreWatchRequest};
-use operit_plugin_sdk::javascript::{JsDeviceToolCall, JsToolCallRequest, JsToolCallResult, JsToolCallResultData};
+use animabot_link::{CoreCallRequest, CoreEventStream, CoreLinkPushSession, CorePushRequest, CoreValue, CoreWatchRequest};
+use animabot_plugin_sdk::javascript::{JsDeviceToolCall, JsToolCallRequest, JsToolCallResult, JsToolCallResultData};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -34,9 +34,9 @@ fn decode(value: Value) -> Result<CoreValue, String> {
         "bytes" => CoreValue::Bytes(serde_json::from_value::<Vec<u8>>(data).map_err(|_| "Invalid transport bytes")?.into()),
         "list" => CoreValue::List(data.as_array().ok_or("Invalid transport list")?.iter().cloned().map(decode).collect::<Result<_, _>>()?),
         "map" => CoreValue::Map(data.as_object().ok_or("Invalid transport map")?.iter().map(|(k,v)| Ok((k.clone(),decode(v.clone())?))).collect::<Result<_,String>>()?),
-        "bool" if data.is_boolean() => operit_link::toCoreValue(data).map_err(|e|e.to_string())?,
-        "number" if data.is_number() => operit_link::toCoreValue(data).map_err(|e|e.to_string())?,
-        "string" if data.is_string() => operit_link::toCoreValue(data).map_err(|e|e.to_string())?,
+        "bool" if data.is_boolean() => animabot_link::toCoreValue(data).map_err(|e|e.to_string())?,
+        "number" if data.is_number() => animabot_link::toCoreValue(data).map_err(|e|e.to_string())?,
+        "string" if data.is_string() => animabot_link::toCoreValue(data).map_err(|e|e.to_string())?,
         _ => return Err("Invalid transport value".into()),
     })
 }
@@ -69,7 +69,7 @@ async fn run_channel(
         let mut input=Some(input);
         while let Some((value, reply)) = send.recv().await {
             let result = match value {
-                Some(value) => match input.as_mut() {Some(input) => input.send(value).await, None => Err(operit_link::CoreLinkError::internal("Channel input is finished"))},
+                Some(value) => match input.as_mut() {Some(input) => input.send(value).await, None => Err(animabot_link::CoreLinkError::internal("Channel input is finished"))},
                 None => match input.take() {Some(input) => input.close().await, None => Ok(())},
             }.map(|_| Value::Null).map_err(|e|e.to_string());
             let failed = result.is_err();
@@ -82,7 +82,7 @@ async fn run_channel(
         while let Some(reply) = receive.recv().await {
             // Keep remote errors as errors; EOF is only a transport end.
             let result = match if completed {None} else {output.recv().await} {
-                Some(event) => {completed=event.kind==operit_link::CoreEventKind::Completed; encode(event.value).map(|value| json!({"done":false,"kind":event.kind,"value":value}))},
+                Some(event) => {completed=event.kind==animabot_link::CoreEventKind::Completed; encode(event.value).map(|value| json!({"done":false,"kind":event.kind,"value":value}))},
                 None => Ok(json!({"done":true})),
             };
             let ended = result.as_ref().map(|v|v["done"]==true).unwrap_or(true);
@@ -118,14 +118,14 @@ impl CoreDeviceToolRuntime {
                 let args = decode(p.get("args").cloned().ok_or("Missing transport args")?)?;
                 let method = p.get("method").and_then(Value::as_str).filter(|s|!s.is_empty()&&s.len()<=128).ok_or("Invalid transport method")?;
                 if op=="call" {
-                    let result = router.callNode(device.node_id, CoreCallRequest::new(operit_link::nextCoreRouteRequestId("transport"),target,method,args)).await.result.map_err(|e|e.to_string())?;
+                    let result = router.callNode(device.node_id, CoreCallRequest::new(animabot_link::nextCoreRouteRequestId("transport"),target,method,args)).await.result.map_err(|e|e.to_string())?;
                     encode(result)?
                 } else {
                     if self.channels.0.lock().unwrap().len()>=8 { return Err("Too many open device channels".into()); }
                     let property = p.get("property").and_then(Value::as_str).filter(|s|!s.is_empty()&&s.len()<=128).ok_or("Invalid transport property")?;
-                    let output = router.watchNode(device.node_id.clone(), CoreWatchRequest {requestId:operit_link::CoreRequestId(operit_link::nextCoreRouteRequestId("transport")),target:target.into(),propertyName:property.into(),args:args.clone()}).await.map_err(|e|e.to_string())?;
-                    let input = router.openPushNode(device.node_id.clone(),CorePushRequest::new(operit_link::nextCoreRouteRequestId("transport"),target,method).withArgs(args)).await.map_err(|e|e.to_string())?;
-                    let id = operit_link::nextCoreRouteRequestId("channel");
+                    let output = router.watchNode(device.node_id.clone(), CoreWatchRequest {requestId:animabot_link::CoreRequestId(animabot_link::nextCoreRouteRequestId("transport")),target:target.into(),propertyName:property.into(),args:args.clone()}).await.map_err(|e|e.to_string())?;
+                    let input = router.openPushNode(device.node_id.clone(),CorePushRequest::new(animabot_link::nextCoreRouteRequestId("transport"),target,method).withArgs(args)).await.map_err(|e|e.to_string())?;
+                    let id = animabot_link::nextCoreRouteRequestId("channel");
                     let (send, sending) = mpsc::channel(1);
                     let (receive, receiving) = mpsc::channel(1);
                     let (cancel, cancelled) = watch::channel(false);
@@ -211,8 +211,8 @@ mod tests {
             panic!("freeze must produce a snapshot");
         };
         let mut bytes = snapshot.bytes.to_vec();
-        bytes[operit_link::snapshot::SNAPSHOT_HEADER] = 0xc1;
-        let snapshot = operit_link::CoreLinkSnapshot::new(bytes.into()).unwrap();
+        bytes[animabot_link::snapshot::SNAPSHOT_HEADER] = 0xc1;
+        let snapshot = animabot_link::CoreLinkSnapshot::new(bytes.into()).unwrap();
         let value = CoreValue::Snapshot(snapshot);
         assert!(encode(value.clone()).is_err());
         assert!(encode(CoreValue::List(vec![value.clone()])).is_err());
@@ -226,7 +226,7 @@ mod tests {
 mod duplex_tests {
     use super::*;
     use async_trait::async_trait;
-    use operit_link::{CoreEvent, CoreEventKind, CoreLinkError, CoreRequestId};
+    use animabot_link::{CoreEvent, CoreEventKind, CoreLinkError, CoreRequestId};
     struct Echo(mpsc::Sender<CoreEvent>);
     #[async_trait]
     impl CoreLinkPushSession for Echo {

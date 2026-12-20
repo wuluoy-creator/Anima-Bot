@@ -5,10 +5,10 @@ use async_trait::async_trait;
 use crate::chat::llmprovider::AIService::{AIService, AiServiceError, SendMessageRequest};
 use crate::chat::llmprovider::RequestConcurrencyRegistry::RequestSemaphore;
 use crate::chat::llmprovider::SlidingWindowRateLimiter::SlidingWindowRateLimiter;
-use operit_model::OpenAIModels::ModelOption;
-use operit_model::PromptTurn::PromptTurn;
-use operit_model::ToolPrompt::ToolPrompt;
-use operit_model::AiResponseStream::AiResponseStream;
+use animabot_model::OpenAIModels::ModelOption;
+use animabot_model::PromptTurn::PromptTurn;
+use animabot_model::ToolPrompt::ToolPrompt;
+use animabot_model::AiResponseStream::AiResponseStream;
 
 pub struct RateLimitedAIService {
     delegate: Box<dyn AIService>,
@@ -35,7 +35,7 @@ impl RateLimitedAIService {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for RateLimitedAIService {
     /// Forwards server usage independently of the live display counters.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         self.delegate.reported_token_usage()
     }
 

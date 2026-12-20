@@ -199,7 +199,7 @@ test("extraction pipeline template forwards its output reference", async () => {
   const run = await execute(workflow, null, {}, executionHost);
   assert.equal(run.status, "SUCCESS");
   assert.deepEqual(executionHost.calls, [
-    { name: "toast", params: { message: "Operit-4" } },
+    { name: "toast", params: { message: "Anima-Bot-4" } },
   ]);
 });
 

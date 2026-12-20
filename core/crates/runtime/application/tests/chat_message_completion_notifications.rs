@@ -1,17 +1,17 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::{
+use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::{
     HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     HostRuntimeTurnFuture,
 };
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::{ChatEntity::ChatEntity, ChatMessage::ChatMessage};
-use operit_runtime::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
-use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_store::db::AppDatabase::AppDatabase;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::{ChatEntity::ChatEntity, ChatMessage::ChatMessage};
+use animabot_runtime::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
+use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_store::db::AppDatabase::AppDatabase;
 
 /// Retains scheduled work so the test can observe dispatch before any JS runtime is started.
 #[derive(Default)]
@@ -59,7 +59,7 @@ impl HostRuntimeTaskSchedulerHost for NotificationScheduler {
 #[test]
 fn streaming_checkpoints_preserve_chat_identity_and_only_notify_on_completion() {
     let root = std::env::temp_dir().join(format!(
-        "operit-message-completion-{}",
+        "animabot-message-completion-{}",
         uuid::Uuid::new_v4()
     ));
     let runtime = root.join("runtime");
@@ -74,12 +74,12 @@ fn streaming_checkpoints_preserve_chat_identity_and_only_notify_on_completion() 
     setDefaultRuntimeSqliteHost(host);
     let scheduler = Arc::new(NotificationScheduler::default());
     setDefaultHostRuntimeTaskSchedulerHost(scheduler.clone());
-    let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
+    let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
     database
         .chatDao()
         .insertChat(ChatEntity::new("chat".into(), "Completion test".into(), 1))
         .unwrap();
-    let mut history = ChatHistoryDelegate::withManager(ChatSelectionMode::FOLLOW_GLOBAL, operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
+    let mut history = ChatHistoryDelegate::withManager(ChatSelectionMode::FOLLOW_GLOBAL, animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
     let placeholder = ChatMessage::new_with_markdown_timestamp("ai".into(), String::new(), 123);
     history.addMessageToChat(placeholder.clone(), Some("chat".into()));
     let snapshot = ChatMessage::new_with_markdown_timestamp("ai".into(), "x".repeat(4610), 123);
@@ -135,7 +135,7 @@ fn streaming_checkpoints_preserve_chat_identity_and_only_notify_on_completion() 
         1,
         "the terminal commit must schedule its notification"
     );
-    assert_eq!(tasks[0].0, "operit-toolpkg-notifications");
+    assert_eq!(tasks[0].0, "animabot-toolpkg-notifications");
     drop(tasks);
     assert_checkpoint_stays_in_owning_chat_during_selection_change(&database);
     AppDatabase::closeDatabase();
@@ -150,7 +150,7 @@ fn assert_checkpoint_stays_in_owning_chat_during_selection_change(database: &App
             .insertChat(ChatEntity::new(chat_id.into(), chat_id.into(), 1))
             .unwrap();
     }
-    let mut history = ChatHistoryDelegate::withManager(ChatSelectionMode::LOCAL_ONLY, operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
+    let mut history = ChatHistoryDelegate::withManager(ChatSelectionMode::LOCAL_ONLY, animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap());
     let original =
         ChatMessage::new_with_markdown_timestamp("ai".into(), "first chat reply".into(), 2001);
     let other =

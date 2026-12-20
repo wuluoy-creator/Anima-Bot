@@ -1,6 +1,6 @@
-//! Tests direct Operit1 domain import against the production SQLite and storage Hosts.
+//! Tests direct legacy v1 domain import against the production SQLite and storage Hosts.
 use super::*;
-use operit_host_native_storage::NativeRuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
 
 struct Fixture {
     root: std::path::PathBuf,
@@ -11,7 +11,7 @@ impl Fixture {
     /// Opens an isolated production Host and the actual plugin migration writer.
     fn new() -> Self {
         let root = std::env::temp_dir().join(format!(
-            "operit-character-migration-{}",
+            "animabot-character-migration-{}",
             uuid::Uuid::new_v4()
         ));
         std::fs::create_dir_all(&root).unwrap();
@@ -40,7 +40,7 @@ impl Drop for Fixture {
     }
 }
 
-/// Builds valid source data using the Operit1 projection records.
+/// Builds valid source data using the legacy v1 projection records.
 fn data() -> CharacterMigrationData {
     let card: CharacterCard = serde_json::from_value(json!({
         "id":"legacy","name":"Original","description":"description","characterSetting":"setting",
@@ -108,7 +108,7 @@ fn import_without_memory_preferences_rejects_before_publication() {
     let fixture = Fixture::new();
     let mut source = data();
     source.memory_preferences = None;
-    assert!(fixture.writer().import("operit1", source).is_err());
+    assert!(fixture.writer().import("legacy_v1", source).is_err());
     assert!(fixture.writer().get("meta", "state").unwrap().is_none());
     assert!(fixture.writer().list("cards").unwrap().is_empty());
 }
@@ -122,7 +122,7 @@ fn imports_pages_and_reopens_without_replacing_completed_data() {
         source.records.push(memory(id));
     }
     source.records.push(memory(9007199254740993));
-    fixture.writer().import("operit1:fixture", source).unwrap();
+    fixture.writer().import("legacy-v1:fixture", source).unwrap();
     assert_eq!(fixture.writer().list("memories").unwrap().len(), 1006);
     let entry = fixture
         .writer()
@@ -136,7 +136,7 @@ fn imports_pages_and_reopens_without_replacing_completed_data() {
     );
     fixture
         .writer()
-        .import("operit1:fixture", CharacterMigrationData::default())
+        .import("legacy-v1:fixture", CharacterMigrationData::default())
         .unwrap();
     let reopened = CharacterPluginWriter::open(fixture.host.clone(), fixture.host.clone()).unwrap();
     assert_eq!(reopened.list("memories").unwrap().len(), 1006);
@@ -191,10 +191,10 @@ fn removes_missing_group_members_without_changing_surviving_records() {
     validateMigrationData(&source).unwrap();
 }
 
-/// Imports Operit1 groups without rebinding a deleted role to a same-name replacement.
+/// Imports legacy v1 groups without rebinding a deleted role to a same-name replacement.
 #[test]
-fn imports_groups_with_deleted_characters_from_operit1() {
-    let source_id = "operit1:test:100";
+fn imports_groups_with_deleted_characters_from_legacy_v1() {
+    let source_id = "legacy-v1:test:100";
     let fixture = Fixture::new();
     let mut source = data();
     source.cards[0].name = "Viya".to_string();
@@ -235,7 +235,7 @@ fn keeps_active_group_after_removing_all_deleted_members() {
     let mut expected = serde_json::to_value(&source.groups[0]).unwrap();
     expected["members"] = json!([]);
     expected["themeConfigId"] = Value::Null;
-    fixture.writer().import("operit1:fixture", source).unwrap();
+    fixture.writer().import("legacy-v1:fixture", source).unwrap();
     assert_eq!(fixture.writer().get("groups", "empty").unwrap().unwrap()["value"], expected);
     assert_eq!(fixture.writer().get("meta", "state").unwrap().unwrap()["value"]["active"],
         json!({"CharacterGroup":{"id":"empty"}}));
@@ -248,12 +248,12 @@ fn empty_group_members_and_tag_references_do_not_block_import() {
     let mut source = data();
     source.groups.push(group("group", &[("", 0), ("deleted", 1), ("legacy", 2)]));
     source.cards[0].attachedTagIds.push("".to_string());
-    fixture.writer().import("operit1:fixture", source).unwrap();
+    fixture.writer().import("legacy-v1:fixture", source).unwrap();
     let writer = fixture.writer();
     assert_eq!(writer.get("groups", "group").unwrap().unwrap()["value"]["members"],
         json!([{"characterCardId":"legacy","orderIndex":2}]));
     assert_eq!(writer.get("cards", "legacy").unwrap().unwrap()["value"]["attachedTagIds"], json!([]));
-    assert!(writer.get("imports", "operit1:fixture").unwrap().is_some());
+    assert!(writer.get("imports", "legacy-v1:fixture").unwrap().is_some());
 }
 
 /// Keeps resolvable relationships and drops references to a legacy memory that was deleted without cleanup.
@@ -270,7 +270,7 @@ fn drops_relationships_whose_legacy_target_was_deleted() {
     };
     source.records.push(link(1, 2));
     source.records.push(link(2, 99));
-    fixture.writer().import("operit1:fixture", source).unwrap();
+    fixture.writer().import("legacy-v1:fixture", source).unwrap();
     let links = fixture.writer().list("links").unwrap();
     assert_eq!(links.len(), 1);
     assert_eq!(links[0]["value"]["record"]["targetMemoryId"], "2");
@@ -295,7 +295,7 @@ fn drops_chunks_whose_legacy_document_was_deleted() {
     };
     source.records.push(chunk(1, "uuid-1"));
     source.records.push(chunk(2, "uuid-99"));
-    fixture.writer().import("operit1:fixture", source).unwrap();
+    fixture.writer().import("legacy-v1:fixture", source).unwrap();
     let chunks = fixture.writer().list("chunks").unwrap();
     assert_eq!(chunks.len(), 1);
     assert_eq!(chunks[0]["value"]["record"]["memoryUuid"], "uuid-1");
@@ -323,7 +323,7 @@ fn resolves_only_unique_legacy_binding_targets() {
         .unwrap(),
         Some(json!({"version":1,"selection":"model:chat"}))
     );
-    for name in ["Operit", "Deleted card"] {
+    for name in ["Anima-Bot", "Deleted card"] {
         assert_eq!(
             resolveBinding(
                 &cards,
@@ -335,7 +335,7 @@ fn resolves_only_unique_legacy_binding_targets() {
         );
     }
     assert_eq!(
-        resolveBinding(&[], &[], &json!({"characterCardName":"Operit"})).unwrap(),
+        resolveBinding(&[], &[], &json!({"characterCardName":"Anima-Bot"})).unwrap(),
         None
     );
     let duplicate = json!({"id":"two","name":"User renamed card","isDefault":false});
@@ -353,7 +353,7 @@ fn resolves_only_unique_legacy_binding_targets() {
         resolveBinding(
             &cards,
             &groups,
-            &json!({"characterCardName":"Operit","characterGroupId":"group"})
+            &json!({"characterCardName":"Anima-Bot","characterGroupId":"group"})
         )
         .unwrap(),
         Some(json!({"version":1,"selection":"group:group"}))
@@ -483,7 +483,7 @@ fn rejects_invalid_global_memory_policy_before_publication() {
 fn themePreferences(fixture: &Fixture) -> PreferencesDataStore {
     PreferencesDataStore::newWithStorage(
         fixture.host.clone(),
-        operit_util::RuntimeStorageLayout::USER_PREFERENCES_PATH,
+        animabot_util::RuntimeStorageLayout::USER_PREFERENCES_PATH,
     )
 }
 
@@ -491,7 +491,7 @@ fn themePreferences(fixture: &Fixture) -> PreferencesDataStore {
 #[test]
 fn theme_migration_discards_missing_and_duplicate_targets() {
     let fixture = Fixture::new();
-    fixture.writer().import("operit1:fixture", data()).unwrap();
+    fixture.writer().import("legacy-v1:fixture", data()).unwrap();
     let preferences = themePreferences(&fixture);
     preferences
         .edit(|saved| {
@@ -508,7 +508,7 @@ fn theme_migration_discards_missing_and_duplicate_targets() {
     fixture
         .writer()
         .migrateThemes(
-            "operit1:fixture",
+            "legacy-v1:fixture",
             &preferences.data().unwrap(),
             &[
                 ("cards".to_string(), "missing".to_string()),
@@ -534,7 +534,7 @@ fn archive_theme_adoption_uses_source_snapshot_and_keeps_destination_preferences
     let fixture = Fixture::new();
     fixture
         .writer()
-        .import("operit1:archive:1", data())
+        .import("legacy-v1:archive:1", data())
         .unwrap();
     let destination = themePreferences(&fixture);
     destination
@@ -546,18 +546,18 @@ fn archive_theme_adoption_uses_source_snapshot_and_keeps_destination_preferences
             saved.set(&stringPreferencesKey("theme_mode"), "light".to_string());
             saved.set(
                 &stringPreferencesKey("custom_user_avatar_uri"),
-                "/operitapp/data/current-user.png".to_string(),
+                "/animabot/data/current-user.png".to_string(),
             );
         })
         .unwrap();
     let before = fixture
         .host
-        .readBytes(operit_util::RuntimeStorageLayout::USER_PREFERENCES_PATH)
+        .readBytes(animabot_util::RuntimeStorageLayout::USER_PREFERENCES_PATH)
         .unwrap();
-    let mut source = operit_store::PreferencesDataStore::emptyPreferences();
+    let mut source = animabot_store::PreferencesDataStore::emptyPreferences();
     source.set(
         &stringPreferencesKey("character_card_theme_legacy_background_image_uri"),
-        "/operitapp/data/imported/archive-background.png".to_string(),
+        "/animabot/data/imported/archive-background.png".to_string(),
     );
     source.set(
         &stringPreferencesKey("character_card_theme_legacy_use_background_image"),
@@ -569,12 +569,12 @@ fn archive_theme_adoption_uses_source_snapshot_and_keeps_destination_preferences
     );
     source.set(
         &stringPreferencesKey("custom_user_avatar_uri"),
-        "/operitapp/data/imported/archive-user.png".to_string(),
+        "/animabot/data/imported/archive-user.png".to_string(),
     );
     let targets = vec![("cards".to_string(), "legacy".to_string())];
     fixture
         .writer()
-        .migrateThemes("operit1:archive:1", &source, &targets)
+        .migrateThemes("legacy-v1:archive:1", &source, &targets)
         .unwrap();
     let manager =
         crate::data::preferences::ThemeConfigManager::ThemeConfigManager::new(fixture.host.clone());
@@ -582,11 +582,11 @@ fn archive_theme_adoption_uses_source_snapshot_and_keeps_destination_preferences
     assert_eq!(configs.len(), 1);
     assert_eq!(
         configs[0].snapshot["backgroundImageUri"],
-        "/operitapp/data/imported/archive-background.png"
+        "/animabot/data/imported/archive-background.png"
     );
     assert_eq!(
         configs[0].snapshot["customUserAvatarUri"],
-        "/operitapp/data/imported/archive-user.png"
+        "/animabot/data/imported/archive-user.png"
     );
     let saved = destination.data().unwrap();
     assert_eq!(
@@ -597,31 +597,31 @@ fn archive_theme_adoption_uses_source_snapshot_and_keeps_destination_preferences
         saved
             .get(&stringPreferencesKey("custom_user_avatar_uri"))
             .unwrap(),
-        "/operitapp/data/current-user.png"
+        "/animabot/data/current-user.png"
     );
     assert!(source.contains(&stringPreferencesKey(
         "character_card_theme_legacy_theme_mode"
     )));
     let committed = fixture
         .host
-        .readBytes(operit_util::RuntimeStorageLayout::USER_PREFERENCES_PATH)
+        .readBytes(animabot_util::RuntimeStorageLayout::USER_PREFERENCES_PATH)
         .unwrap();
     assert_ne!(committed, before);
     fixture
         .writer()
-        .migrateThemes("operit1:archive:1", &source, &targets)
+        .migrateThemes("legacy-v1:archive:1", &source, &targets)
         .unwrap();
     assert_eq!(
         fixture
             .host
-            .readBytes(operit_util::RuntimeStorageLayout::USER_PREFERENCES_PATH)
+            .readBytes(animabot_util::RuntimeStorageLayout::USER_PREFERENCES_PATH)
             .unwrap(),
         committed
     );
     assert_eq!(
         fixture
             .writer()
-            .get("imports", "operit1:archive:1:themes")
+            .get("imports", "legacy-v1:archive:1:themes")
             .unwrap()
             .unwrap()["value"],
         json!({"complete":true})
@@ -636,7 +636,7 @@ fn current_plugin_import_is_ready_without_typescript_identity_migration() {
     let metadata = json!({"version":1,"active":{"Model":{"id":"chat"}},
         "memoryPreferences":{"userDescriptionEnabled":true,"autoUpdateEnabled":true}});
     writer.commit(vec![writer.mutation("meta", "state", metadata).unwrap()]).unwrap();
-    writer.import("operit1-new-source", data()).unwrap();
+    writer.import("legacy-v1-new-source", data()).unwrap();
     let current = writer.get("meta", "state").unwrap().unwrap()["value"].clone();
     assert_eq!(current["version"], 1);
     assert!(current.get("legacyImportPending").is_none());
@@ -716,10 +716,10 @@ fn removes_missing_tag_attachments_without_changing_surviving_records() {
     assert_eq!(dropUnresolvableRecords(&mut source), DroppedLegacyRecords::default());
 }
 
-/// Imports dangling Operit1 tag references and confirms durable completion without invented tags.
+/// Imports dangling legacy v1 tag references and confirms durable completion without invented tags.
 #[test]
-fn imports_cards_with_deleted_tags_from_operit1() {
-    let source_id = "operit1:test:100";
+fn imports_cards_with_deleted_tags_from_legacy_v1() {
+    let source_id = "legacy-v1:test:100";
     for retain_tag in [false, true] {
         let fixture = Fixture::new();
         let mut source = data();
@@ -750,7 +750,7 @@ fn imports_cards_with_deleted_tags_from_operit1() {
 /// Prunes deleted mount targets while retaining permissions and the explicit primary library selection.
 #[test]
 fn removes_deleted_shared_memory_mounts_without_rebinding_primary_memory() {
-    for source_id in ["operit1", "operit1:fixture"] {
+    for source_id in ["legacy_v1", "legacy-v1:fixture"] {
         let fixture = Fixture::new();
         let mut source = data();
         source.stores.push(SharedMemoryStore {
@@ -797,11 +797,11 @@ fn empty_tag_and_mount_targets_do_not_block_import() {
     source.cards[0].sharedMemoryMounts.push(CharacterSharedMemoryMount {
         sharedMemoryId: "".to_string(), readable: true, writable: false,
     });
-    fixture.writer().import("operit1:fixture", source).unwrap();
+    fixture.writer().import("legacy-v1:fixture", source).unwrap();
     let card = fixture.writer().get("cards", "legacy").unwrap().unwrap()["value"].clone();
     assert_eq!(card["attachedTagIds"], json!([]));
     assert_eq!(card["sharedMemoryMounts"], json!([]));
-    assert!(fixture.writer().get("imports", "operit1:fixture").unwrap().is_some());
+    assert!(fixture.writer().get("imports", "legacy-v1:fixture").unwrap().is_some());
 }
 
 /// Converts supported settings and collects every obsolete key for cleanup without a retired-field allowlist.
@@ -811,7 +811,7 @@ fn legacy_role_theme_projects_supported_fields_and_collects_arbitrary_cleanup_in
         "character_card_theme_c9cd4098-e3f9-4979-9675-fb8b486b3f9e_",
         "character_group_theme_legacy-group_",
     ] {
-        let mut source = operit_store::PreferencesDataStore::emptyPreferences();
+        let mut source = animabot_store::PreferencesDataStore::emptyPreferences();
         let entries = vec![
             (
                 format!("{prefix}bubble_ai_bubble_liquid_glass"),
@@ -897,7 +897,7 @@ fn legacy_role_theme_colors_use_one_schema_conversion() {
                 (json!("null"), Value::Null),
                 (Value::Null, Value::Null),
             ] {
-                let mut source = operit_store::PreferencesDataStore::emptyPreferences();
+                let mut source = animabot_store::PreferencesDataStore::emptyPreferences();
                 source.set(
                     &stringPreferencesKey(&format!("{prefix}{}", field.preference_key)),
                     raw,
@@ -912,7 +912,7 @@ fn legacy_role_theme_colors_use_one_schema_conversion() {
 /// Preserves missing primary libraries through both import sources without selecting another owner.
 #[test]
 fn retains_unresolved_primary_memory_bindings_without_blocking_import() {
-    for source_id in ["operit1", "operit1:fixture"] {
+    for source_id in ["legacy_v1", "legacy-v1:fixture"] {
         for mode in ["SHARED", "CHARACTER"] {
             for shared_id in [None, Some(""), Some("  "), Some("deleted-store")] {
                 let fixture = Fixture::new();
@@ -957,8 +957,8 @@ fn retains_unresolved_primary_memory_bindings_without_blocking_import() {
 
 /// Retains a deleted active role without altering imported records or selecting a replacement role.
 #[test]
-fn retains_deleted_active_roles_from_operit1() {
-    let source_id = "operit1:test:100";
+fn retains_deleted_active_roles_from_legacy_v1() {
+    let source_id = "legacy-v1:test:100";
     for active in [
         json!({"CharacterCard":{"id":"deleted-character"}}),
         json!({"CharacterGroup":{"id":"deleted-group"}}),
@@ -990,7 +990,7 @@ fn retains_deleted_active_roles_from_operit1() {
 /// Rejects malformed active metadata before any record is published.
 #[test]
 fn invalid_active_shapes_do_not_publish_a_legacy_import() {
-    for source_id in ["operit1", "operit1:fixture"] {
+    for source_id in ["legacy_v1", "legacy-v1:fixture"] {
         for active in [
             None,
             Some(Value::Null),

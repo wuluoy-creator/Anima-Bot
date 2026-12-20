@@ -33,11 +33,11 @@ public static class MsiContractTests
                 uint modeLength = 32;
                 RequireSuccess(MsiGetProperty(session, "REINSTALLMODE", mode, ref modeLength));
                 Require(mode.ToString() == "amus");
-                var prepare = ReadAction(database, "OperitPrepareRemoval");
-                var close = ReadAction(database, "OperitCloseApplications");
+                var prepare = ReadAction(database, "AnimaBotPrepareRemoval");
+                var close = ReadAction(database, "AnimaBotCloseApplications");
                 var validate = ReadAction(database, "InstallValidate");
-                var finish = ReadAction(database, "OperitFinishRemoval");
-                var complete = ReadAction(database, "OperitInstallCompleted");
+                var finish = ReadAction(database, "AnimaBotFinishRemoval");
+                var complete = ReadAction(database, "AnimaBotInstallCompleted");
                 var initialize = ReadAction(database, "InstallInitialize");
                 var finalize = ReadAction(database, "InstallFinalize");
                 var removeExisting = ReadAction(database, "RemoveExistingProducts");
@@ -57,7 +57,7 @@ public static class MsiContractTests
                     Evaluate(session, condition, "", "", "", false);
                     Evaluate(session, condition, "", "ALL", "", false);
                     // An explicit command line cleanup opt-in must never bypass the upgrade guard.
-                    RequireSuccess(MsiSetProperty(session, "OPERIT_DELETE_USER_DATA", "1"));
+                    RequireSuccess(MsiSetProperty(session, "ANIMABOT_DELETE_USER_DATA", "1"));
                     Evaluate(session, condition, "1", "ALL", "{old-product}", false);
                 }
                 Console.WriteLine("PASS compiled MSI full-payload overwrite, transactional early upgrade, logging, and lifecycle conditions");

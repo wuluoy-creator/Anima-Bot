@@ -2,7 +2,7 @@
 
 use crate::secret_store::{androidHostSecretStoreBridge, AndroidHostSecretStoreBridge};
 use jni::objects::GlobalRef;
-use operit_host_api::{HostError, HostResult};
+use animabot_host_api::{HostError, HostResult};
 use std::sync::Arc;
 
 struct MulticastLease {
@@ -61,7 +61,7 @@ impl Drop for MulticastLease {
                         .map_err(hostError)
                 });
             if let Err(error) = result {
-                operit_host_api::tryLogHostConsole(6, "ServiceDiscovery", &error.to_string());
+                animabot_host_api::tryLogHostConsole(6, "ServiceDiscovery", &error.to_string());
             }
         }
     }

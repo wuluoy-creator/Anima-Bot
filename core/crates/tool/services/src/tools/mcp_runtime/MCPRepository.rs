@@ -1,4 +1,4 @@
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use std::io::{Cursor, Read};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -12,10 +12,10 @@ use crate::tools::mcp_runtime::plugins::MCPProjectAnalyzer::MCPProjectAnalyzer;
 use crate::tools::mcp_runtime::MCPLocalServer::{
     MCPConfig, MCPLocalServer, PluginMetadata, ServerConfig,
 };
-use operit_host_api::{
+use animabot_host_api::{
     HostManager::defaultHttpHost, HostManager::HostManager, HttpRequestData,
 };
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 use url::Url;
 
 const API_REQUEST_TIMEOUT_SECONDS: u64 = 15;
@@ -561,7 +561,7 @@ async fn getGithubDefaultBranch(owner: &str, repoName: &str) -> Option<String> {
                     "Accept".to_string(),
                     "application/vnd.github.v3+json".to_string(),
                 ),
-                ("User-Agent".to_string(), "Operit".to_string()),
+                ("User-Agent".to_string(), "Anima-Bot".to_string()),
             ],
             body: Vec::new(),
             formFields: Vec::new(),

@@ -5,8 +5,8 @@ use super::ToolPkgComposeDslProgramStore::ToolPkgComposeDslProgramStore;
 use super::ToolPkgComposeDslSession::{
     ToolPkgComposeDslCommand, ToolPkgComposeDslEventStream, ToolPkgComposeDslSession,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgDesktopWidget;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgDesktopWidget;
+use animabot_util::stream::ReverseStream::ReverseStream;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -24,7 +24,7 @@ static NEXT_RENDER_ID: AtomicU64 = AtomicU64::new(1);
 
 /// Releases the widget's execution ownership on success, failure, or cancellation.
 struct ExecutionOwner {
-    manager: operit_plugin_sdk::toolpkg::ToolPkgManager::ToolPkgManager,
+    manager: animabot_plugin_sdk::toolpkg::ToolPkgManager::ToolPkgManager,
     session: Option<ToolPkgComposeDslSession>,
     context_key: String,
     package_name: String,
@@ -88,7 +88,7 @@ pub(super) fn render(
             ("uiModuleId".into(), json!(route.uiModuleId)),
             ("routeInstanceId".into(), json!(instance_id)),
             ("executionContextKey".into(), json!(context_key)),
-            ("__operit_script_screen".into(), json!(route.screen)),
+            ("__animabot_script_screen".into(), json!(route.screen)),
             ("moduleSpec".into(), json!(route.moduleSpec)),
         ]);
         let resources = manager.toolPkgTextResources(package_name);

@@ -3,14 +3,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
 import '../../../../data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../common/components/OperitDialog.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../common/components/AnimaBotDialog.dart';
 import '../../../main/components/TopBarTitleText.dart';
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import '../../../theme/ThemeTemplateService.dart';
 import 'ChatAppearancePreview.dart';
 import 'ThemeAppearancePreview.dart';
@@ -151,7 +151,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.settingsAppearanceThemeConfigCreate,
       maxWidth: 840,
       maxHeight: 590,
@@ -182,7 +182,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
               Text(
                 l10n.settingsAppearanceThemeConfigName,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
               const SizedBox(height: 10),
@@ -236,7 +236,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
                 child: Text(
                   l10n.settingsAppearanceLivePreviewTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),
@@ -260,7 +260,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
                       modeText,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                       ),
                     ),
                   ],
@@ -460,7 +460,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                           ),
                         ),
                         if (subtitle != null) ...[
@@ -519,7 +519,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
         Text(
           l10n.settingsAppearanceThemeConfigSource,
           style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
           ),
         ),
         const SizedBox(height: 10),
@@ -540,7 +540,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
           Text(
             l10n.settingsAppearanceThemeConfigSavedSources,
             style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
           const SizedBox(height: 10),
@@ -560,7 +560,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
           Text(
             l10n.settingsAppearanceThemeConfigPluginSources,
             style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
           const SizedBox(height: 10),
@@ -653,7 +653,7 @@ class _CreationPreviewStage extends StatelessWidget {
       );
     }
 
-    return OperitThemePreview(
+    return AnimaBotThemePreview(
       snapshot: snapshot,
       assets: assets,
       visual: visual,
@@ -662,7 +662,7 @@ class _CreationPreviewStage extends StatelessWidget {
           final previewTheme = Theme.of(previewContext);
           final previewScheme = previewTheme.colorScheme;
           final previewDark = previewTheme.brightness == Brightness.dark;
-          final resolvedSnapshot = OperitTheme.of(
+          final resolvedSnapshot = AnimaBotTheme.of(
             previewContext,
           ).themePreferenceSnapshot;
           final hasBg =

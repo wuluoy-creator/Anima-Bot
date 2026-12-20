@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use operit_host_contract::{
+use animabot_host_contract::{
     FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
     GrepCodeResult, GrepFileMatch, HostError, HttpHost, HttpRequestData,
 };
-use operit_host_contract::RuntimeStorageLayout::FILE_TOOL_PROTECTED_DIR_PATHS;
+use animabot_host_contract::RuntimeStorageLayout::FILE_TOOL_PROTECTED_DIR_PATHS;
 
 use crate::PathMapper::{PathMapper, ResolvedVfsPath};
 
@@ -39,7 +39,7 @@ impl VisualFileSystem {
     pub fn openAppendFile(
         &self,
         path: &str,
-    ) -> Result<Box<dyn operit_host_contract::FileAppendHandle>, String> {
+    ) -> Result<Box<dyn animabot_host_contract::FileAppendHandle>, String> {
         let resolved = self.resolveWritePath(path)?;
         let handle = self.host
             .openAppendFile(&resolved.physicalPath)
@@ -49,7 +49,7 @@ impl VisualFileSystem {
     }
 
     /// Describes the filesystem backend without granting direct backend access.
-    pub fn environmentDescriptor(&self) -> operit_host_contract::HostEnvironmentDescriptor {
+    pub fn environmentDescriptor(&self) -> animabot_host_contract::HostEnvironmentDescriptor {
         self.host.environmentDescriptor()
     }
 
@@ -88,7 +88,7 @@ impl VisualFileSystem {
     /// Assembles one filesystem from its backend and owning storage capability.
     pub fn fromStorage(
         host: Arc<dyn FileSystemHost>,
-        storage: Arc<dyn operit_host_contract::RuntimeStorageHost>,
+        storage: Arc<dyn animabot_host_contract::RuntimeStorageHost>,
     ) -> Result<Self, String> {
         let runtimeRoot = storage
             .runtimeRootDir()
@@ -153,7 +153,7 @@ impl VisualFileSystem {
     /// Resolves a terminal directory through the selected platform consumer.
     pub fn terminalDirectory(
         &self,
-        host: &dyn operit_host_contract::TerminalHost,
+        host: &dyn animabot_host_contract::TerminalHost,
         path: &str,
     ) -> Result<String, String> {
         self.resolvePath(path)?.terminalDirectory(host)
@@ -161,11 +161,11 @@ impl VisualFileSystem {
 
     /// Returns the guest path and the native binding, if the profile requested one.
     pub fn terminalWorkspace(
-        &self, host: &dyn operit_host_contract::TerminalHost, terminal: &str, kind: &str, path: &str, primary: bool,
-    ) -> operit_host_contract::HostResult<(String, Option<String>)> {
+        &self, host: &dyn animabot_host_contract::TerminalHost, terminal: &str, kind: &str, path: &str, primary: bool,
+    ) -> animabot_host_contract::HostResult<(String, Option<String>)> {
         let native = std::cell::Cell::new(None);
         let guest = host.resolveWorkspaceDirectory(terminal, kind, path, primary, &|directory| {
-            let resolved = self.resolvePath(directory).map_err(operit_host_contract::HostError::new)?;
+            let resolved = self.resolvePath(directory).map_err(animabot_host_contract::HostError::new)?;
             native.set(resolved.nativePath().ok());
             Ok(resolved.physicalPath)
         })?;
@@ -176,7 +176,7 @@ impl VisualFileSystem {
     pub fn isWithin(&self, root: &str, path: &str) -> Result<bool, String> {
         let root = self.resolvePath(root)?;
         let path = self.resolvePath(path)?;
-        use operit_host_contract::FileSystemResource::FileSystemResource;
+        use animabot_host_contract::FileSystemResource::FileSystemResource;
         match (
             FileSystemResource::parse(&root.physicalPath).map_err(hostErrorMessage)?,
             FileSystemResource::parse(&path.physicalPath).map_err(hostErrorMessage)?,
@@ -226,10 +226,10 @@ impl VisualFileSystem {
     pub fn downloadFiles(
         &self,
         http: &dyn HttpHost,
-        request: operit_host_contract::HttpDownloadRequest,
-        control: operit_host_contract::HttpDownloadControl,
-        progress: operit_host_contract::HttpDownloadProgressCallback,
-    ) -> operit_host_contract::HostResult<operit_host_contract::HttpDownloadResult> {
+        request: animabot_host_contract::HttpDownloadRequest,
+        control: animabot_host_contract::HttpDownloadControl,
+        progress: animabot_host_contract::HttpDownloadProgressCallback,
+    ) -> animabot_host_contract::HostResult<animabot_host_contract::HttpDownloadResult> {
         let targets = request
             .files
             .iter()
@@ -237,7 +237,7 @@ impl VisualFileSystem {
             .collect::<Result<Vec<_>, _>>()?;
         let references = targets
             .iter()
-            .map(|target| target as &dyn operit_host_contract::FileTarget)
+            .map(|target| target as &dyn animabot_host_contract::FileTarget)
             .collect::<Vec<_>>();
         let paths = request.files.iter().map(|file| self.resolveWritePath(&file.targetPath))
             .collect::<Result<Vec<_>, _>>().map_err(HostError::new)?;
@@ -507,16 +507,16 @@ impl VisualFileSystem {
 
 /// Publishes committed append chunks through the same mutation boundary as ordinary writes.
 struct ObservedAppend {
-    handle: Box<dyn operit_host_contract::FileAppendHandle>,
+    handle: Box<dyn animabot_host_contract::FileAppendHandle>,
     path: String,
 }
 
-impl operit_host_contract::FileAppendHandle for ObservedAppend {
+impl animabot_host_contract::FileAppendHandle for ObservedAppend {
     /// Preserves the backend's exact committed length.
     fn byteLength(&self) -> u64 { self.handle.byteLength() }
 
     /// Notifies observers only after the backend accepted the complete chunk.
-    fn append(&mut self, content: &[u8]) -> operit_host_contract::HostResult<()> {
+    fn append(&mut self, content: &[u8]) -> animabot_host_contract::HostResult<()> {
         self.handle.append(content)?;
         crate::FileChanges::publish(&[&self.path]).map_err(HostError::new)
     }
@@ -546,14 +546,14 @@ fn virtualDirectoryInfo(path: String) -> FileInfo {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
-    use operit_host_contract::{
+    use animabot_host_contract::{
         HostResult, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
         HttpDownloadResult, HttpFileDownloadResult, HttpImageDelivery, HttpResponseData,
         HttpStreamChunkCallback, HttpStreamClosedCallback, HttpStreamHost,
         HttpStreamOpenedCallback,
     };
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
     struct DownloadHost {
@@ -578,7 +578,7 @@ mod tests {
         }
     }
 
-    #[operit_host_contract::async_trait]
+    #[animabot_host_contract::async_trait]
     impl HttpHost for DownloadHost {
         /// Declares the test host's ordinary byte delivery capability.
         fn imageDelivery(&self) -> HttpImageDelivery {
@@ -592,7 +592,7 @@ mod tests {
         fn downloadToFile(
             &self,
             request: HttpRequestData,
-            target: &dyn operit_host_contract::FileTarget,
+            target: &dyn animabot_host_contract::FileTarget,
         ) -> HostResult<HttpFileDownloadResult> {
             self.calls.fetch_add(1, Ordering::SeqCst);
             if request.method != "GET" {
@@ -649,9 +649,9 @@ mod tests {
         assert!(tools.downloadFile(&http, request.clone(), "/app/data/sync/journal").is_err());
         let batch = HttpDownloadRequest {
             downloadId: "protected".into(),
-            files: vec![operit_host_contract::HttpDownloadFileRequest {
+            files: vec![animabot_host_contract::HttpDownloadFileRequest {
                 fileId: "journal".into(), url: request.url.clone(),
-                targetPath: "/operitapp/data/data/database/operit2.sqlite".into(),
+                targetPath: "/animabot/data/data/database/animabot.sqlite".into(),
                 headers: vec![], expectedBytes: 0,
             }],
             maxConcurrency: 1, connectTimeoutSeconds: 1, readTimeoutSeconds: 1,
@@ -677,13 +677,13 @@ mod tests {
     #[test]
     fn transfer_validation_rejects_aliases_and_descendants() {
         let (vfs, root) = vfs();
-        assert!(vfs.validateTransfer("/operitapp/workspaces/a", "/app/workspaces/a", true).is_err());
-        assert!(vfs.validateTransfer("/app/workspaces/a", "/operitapp/workspaces/a/child", true).is_err());
-        assert!(vfs.validateTransfer("/operitapp/workspaces/a", "/operitapp/workspaces/a-copy", true).is_ok());
-        assert!(vfs.validateTransfer("/operitapp/workspaces/a", "/operitapp/workspaces/b/a", true).is_ok());
-        vfs.makeDirectory("/operitapp/workspaces/a", true).unwrap();
-        assert!(vfs.copyFile("/operitapp/workspaces/a", "/app/workspaces/a/child", true).is_err());
-        assert!(vfs.moveFile("/operitapp/workspaces/a", "/app/workspaces/a/child").is_err());
+        assert!(vfs.validateTransfer("/animabot/workspaces/a", "/app/workspaces/a", true).is_err());
+        assert!(vfs.validateTransfer("/app/workspaces/a", "/animabot/workspaces/a/child", true).is_err());
+        assert!(vfs.validateTransfer("/animabot/workspaces/a", "/animabot/workspaces/a-copy", true).is_ok());
+        assert!(vfs.validateTransfer("/animabot/workspaces/a", "/animabot/workspaces/b/a", true).is_ok());
+        vfs.makeDirectory("/animabot/workspaces/a", true).unwrap();
+        assert!(vfs.copyFile("/animabot/workspaces/a", "/app/workspaces/a/child", true).is_err());
+        assert!(vfs.moveFile("/animabot/workspaces/a", "/app/workspaces/a/child").is_err());
         let storage = Arc::new(NativeRuntimeStorageHost::new(root.clone(), root.join("workspaces")));
         let mount = crate::MountRegistry::MountRegistry::withStorage(storage)
             .register("/virtual/test/documents", "test", "opaque-root", "documents").unwrap();
@@ -693,7 +693,7 @@ mod tests {
 
     fn vfs() -> (VisualFileSystem, PathBuf) {
         let root =
-            std::env::temp_dir().join(format!("operit-vfs-tools-test-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-vfs-tools-test-{}", uuid::Uuid::new_v4()));
         let storage = Arc::new(NativeRuntimeStorageHost::new(
             root.clone(),
             root.join("workspaces"),
@@ -710,24 +710,24 @@ mod tests {
     fn file_tools_protect_internal_state_and_aliases() {
         let (files, root) = vfs();
         let tools = files.clone().forAiTools();
-        let workspace = "/operitapp/workspaces/main";
+        let workspace = "/animabot/workspaces/main";
         files.makeDirectory(workspace, true).unwrap();
         let source = format!("{workspace}/source.txt");
         tools.writeFile(&source, "workspace", false).unwrap();
-        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+        use animabot_host_contract::HostFileSystemRoots::HostFileSystemRoots;
         let nativeRoot = (HostFileSystemRoots::current() != HostFileSystemRoots::Unsupported).then(|| {
             files.storageLocations().unwrap().into_iter()
-                .find(|location| location.vfsPath == "/operitapp/data").unwrap().locationVfsPath
+                .find(|location| location.vfsPath == "/animabot/data").unwrap().locationVfsPath
         });
         let storage = Arc::new(NativeRuntimeStorageHost::new(root.clone(), root.join("workspaces")));
         let mount = crate::MountRegistry::MountRegistry::withStorage(storage)
             .register("/virtual/test/folders", "native", root.to_str().unwrap(), "runtime").unwrap();
         let mountedRoot = mount.vfsPath();
-        let roots = ["/operitapp/data", "/app/data", mountedRoot.as_str()];
+        let roots = ["/animabot/data", "/app/data", mountedRoot.as_str()];
         for storagePath in FILE_TOOL_PROTECTED_DIR_PATHS {
             let directory = VisualFileSystem::runtimePath(storagePath).unwrap();
             let relative = crate::VfsPath::relativePath(
-                operit_host_contract::RuntimeStorageLayout::VFS_RUNTIME_ROOT, &directory,
+                animabot_host_contract::RuntimeStorageLayout::VFS_RUNTIME_ROOT, &directory,
             ).unwrap().unwrap();
             let protected = format!("{directory}/state");
             files.makeDirectory(&directory, true).unwrap();
@@ -748,8 +748,8 @@ mod tests {
                 assert!(tools.zipFiles(&source, &path).is_err());
                 assert!(tools.unzipFiles(&source, &path).is_err());
                 let target = tools.file(&path).unwrap();
-                assert!(operit_host_contract::FileTarget::nativePath(&target).is_err());
-                assert!(operit_host_contract::FileTarget::writeBytes(&target, b"corrupt").is_err());
+                assert!(animabot_host_contract::FileTarget::nativePath(&target).is_err());
+                assert!(animabot_host_contract::FileTarget::writeBytes(&target, b"corrupt").is_err());
             }
             assert!(tools.deleteFile(&directory, true).is_err());
             assert_eq!(files.readFile(&protected).unwrap(), "internal");
@@ -761,14 +761,14 @@ mod tests {
             assert!(tools.moveFile(base, &format!("{workspace}/runtime")).is_err());
         }
         assert_eq!(tools.readFile(&source).unwrap(), "workspace");
-        use operit_host_contract::RuntimeStorageLayout::*;
+        use animabot_host_contract::RuntimeStorageLayout::*;
         for storagePath in [CONFIG_PREFERENCES_DIR_PATH, RUNTIME_SYNC_LOCAL_DEVICE_ID_PATH,
             RUNTIME_SPACE_MEMBERS_DIR_PATH, RUNTIME_LINK_ACCESS_IDENTITY_PATH,
             CLIENT_RUNTIME_BOOTSTRAP_PATH, CURRENT_CHAT_ID_PREFERENCES_PATH, SQLITE_DATABASE_PATH] {
             let path = VisualFileSystem::runtimePath(storagePath).unwrap();
             assert!(tools.resolveWritePath(&path).is_err(), "{storagePath}");
         }
-        for path in ["/operitapp/outputs/main/output.txt", "/operitapp/data/extensions/device/plugins/data/test.txt", "/operitapp/data/data/memory/shared/main/USER.md", "/operitapp/data/sync-notes/state"] {
+        for path in ["/animabot/outputs/main/output.txt", "/animabot/data/extensions/device/plugins/data/test.txt", "/animabot/data/data/memory/shared/main/USER.md", "/animabot/data/sync-notes/state"] {
             tools.writeFile(path, "ordinary", false).unwrap();
             assert_eq!(tools.readFile(path).unwrap(), "ordinary");
             tools.deleteFile(path, false).unwrap();
@@ -780,7 +780,7 @@ mod tests {
     #[test]
     fn directory_changes_are_automatic_scoped_and_commit_ordered() {
         let (files, root) = vfs();
-        let base = "/operitapp/data/extensions/device/plugins/configs/book";
+        let base = "/animabot/data/extensions/device/plugins/configs/book";
         files.makeDirectory(base, true).unwrap();
         let count = Arc::new(AtomicUsize::new(0));
         let observed = count.clone();
@@ -797,14 +797,14 @@ mod tests {
         let (other, other_root) = vfs();
         other.makeDirectory(base, true).unwrap();
         other.writeFile(&format!("{base}/rules.json"), "different runtime", false).unwrap();
-        files.writeFile("/operitapp/data/unrelated", "unrelated", false).unwrap();
+        files.writeFile("/animabot/data/unrelated", "unrelated", false).unwrap();
         assert_eq!(count.load(Ordering::SeqCst), 4);
-        files.copyFile("/operitapp/data/unrelated", &format!("{base}/copied"), false).unwrap();
+        files.copyFile("/animabot/data/unrelated", &format!("{base}/copied"), false).unwrap();
         files.moveFile(&format!("{base}/copied"), &format!("{base}/moved")).unwrap();
         assert_eq!(count.load(Ordering::SeqCst), 6, "A rename notifies once even when both paths are watched");
         assert!(files.writeFile(base, "failed", false).is_err());
         assert_eq!(count.load(Ordering::SeqCst), 6);
-        files.deleteFile("/operitapp/data/extensions/device/plugins/configs", true).unwrap();
+        files.deleteFile("/animabot/data/extensions/device/plugins/configs", true).unwrap();
         assert_eq!(count.load(Ordering::SeqCst), 7);
         drop(subscription);
         files.makeDirectory(base, true).unwrap();
@@ -817,10 +817,10 @@ mod tests {
     /// Startup logging must reach the active identity's physical storage only.
     #[test]
     fn runtime_log_files_resolve_through_identity_storage() {
-        let root = std::env::temp_dir().join(format!("operit-vfs-logs-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-vfs-logs-{}", uuid::Uuid::new_v4()));
         for identity in ["identity-a", "identity-b"] {
             let runtime = root
-                .join("Library/Application Support/Operit2/runtime/identities")
+                .join("Library/Application Support/Anima-Bot/runtime/identities")
                 .join(identity);
             let storage = Arc::new(NativeRuntimeStorageHost::new(
                 runtime.clone(),
@@ -830,9 +830,9 @@ mod tests {
                 Arc::new(PosixFileSystemHost::new()),
                 storage,
             ).unwrap();
-            vfs.makeDirectory("/operitapp/data/logs", true).unwrap();
-            for name in ["operit.log", "toolpkg.log"] {
-                let path = format!("/operitapp/data/logs/{name}");
+            vfs.makeDirectory("/animabot/data/logs", true).unwrap();
+            for name in ["animabot.log", "toolpkg.log"] {
+                let path = format!("/animabot/data/logs/{name}");
                 assert!(!vfs.fileExists(&path).unwrap().exists);
                 vfs.writeFile(&path, "", false).unwrap();
                 let mut writer = vfs.openAppendFile(&path).unwrap();
@@ -843,7 +843,7 @@ mod tests {
                 );
                 assert_eq!(vfs.readFile(&path).unwrap(), identity);
             }
-            assert!(!runtime.join("operitapp").exists());
+            assert!(!runtime.join("animabot").exists());
         }
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -851,17 +851,17 @@ mod tests {
     #[test]
     fn resource_inputs_keep_vfs_native_and_relative_compatibility() {
         let (vfs, root) = vfs();
-        vfs.makeDirectory("/operitapp/data/uploads", true).unwrap();
-        vfs.writeFile("/operitapp/data/uploads/input.txt", "through VFS", false)
+        vfs.makeDirectory("/animabot/data/uploads", true).unwrap();
+        vfs.writeFile("/animabot/data/uploads/input.txt", "through VFS", false)
             .unwrap();
         for input in [
-            "/operitapp/data/uploads/input.txt",
+            "/animabot/data/uploads/input.txt",
             "/app/data/uploads/input.txt",
             "input.txt",
             "./input.txt",
             "../uploads/input.txt",
         ] {
-            let path = PathMapper::resolveFileResourcePath(Some("/operitapp/data/uploads"), input)
+            let path = PathMapper::resolveFileResourcePath(Some("/animabot/data/uploads"), input)
                 .unwrap();
             assert_eq!(vfs.readFile(&path).unwrap(), "through VFS", "{input}");
         }
@@ -870,7 +870,7 @@ mod tests {
             .to_string_lossy()
             .into_owned();
         let path = PathMapper::resolveFileResourcePath(None, &native);
-        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+        use animabot_host_contract::HostFileSystemRoots::HostFileSystemRoots;
         if HostFileSystemRoots::current() == HostFileSystemRoots::Unsupported {
             assert!(path.is_err());
         } else {
@@ -884,7 +884,7 @@ mod tests {
     /// Legacy plugins write with Files and replay the same path through WebView resources.
     #[test]
     fn legacy_voice_cache_paths_share_file_and_resource_storage() {
-        use operit_host_contract::FileSource;
+        use animabot_host_contract::FileSource;
         let (vfs, root) = vfs();
         let directory = "/sdcard/Download/voice_bar_voices";
         vfs.makeDirectory(directory, true).unwrap();
@@ -905,16 +905,16 @@ mod tests {
         vfs.writeFile("/app/workspaces/demo/file.txt", "shared", false)
             .unwrap();
         assert_eq!(
-            vfs.readFile("/operitapp/workspaces/demo/file.txt").unwrap(),
+            vfs.readFile("/animabot/workspaces/demo/file.txt").unwrap(),
             "shared"
         );
-        vfs.writeFile("/operitapp/workspaces/demo/file.txt", "updated", false)
+        vfs.writeFile("/animabot/workspaces/demo/file.txt", "updated", false)
             .unwrap();
         assert_eq!(
             vfs.readFile("/app/workspaces/demo/file.txt").unwrap(),
             "updated"
         );
-        for base in ["/app", "/operitapp"] {
+        for base in ["/app", "/animabot"] {
             let path = format!("{base}/workspaces/demo/file.txt");
             assert_eq!(vfs.fileInfo(&path).unwrap().path, path);
             assert_eq!(vfs.fileInfo(base).unwrap().path, base);
@@ -925,13 +925,13 @@ mod tests {
             .into_iter()
             .map(|entry| entry.name)
             .collect();
-        assert!(names.iter().any(|name| name == "operitapp"));
+        assert!(names.iter().any(|name| name == "animabot"));
         assert!(!names
             .iter()
             .any(|name| matches!(name.as_str(), "app" | "mnt" | "sdcard" | "data")));
         assert_eq!(
             vfs.listFiles("/app").unwrap(),
-            vfs.listFiles("/operitapp").unwrap()
+            vfs.listFiles("/animabot").unwrap()
         );
         let registry = super::super::MountRegistry::MountRegistry::withStorage(Arc::new(
             NativeRuntimeStorageHost::new(root.clone(), root.join("workspaces")),
@@ -968,7 +968,7 @@ mod tests {
             );
             registry.remove(&format!("/virtual/{relative}")).unwrap();
         }
-        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+        use animabot_host_contract::HostFileSystemRoots::HostFileSystemRoots;
         let legacy = vfs.listFiles("/mnt");
         let current = vfs.listFiles("/virtual");
         if HostFileSystemRoots::current() == HostFileSystemRoots::Unsupported {
@@ -984,49 +984,49 @@ mod tests {
     #[test]
     fn moveCopyFileInfoRoundTripThroughVfsWorkspacePaths() {
         let (vfs, root) = vfs();
-        vfs.makeDirectory("/operitapp/workspaces/ws-a", true)
+        vfs.makeDirectory("/animabot/workspaces/ws-a", true)
             .unwrap();
-        vfs.writeFile("/operitapp/workspaces/ws-a/src.txt", "hello vfs", false)
+        vfs.writeFile("/animabot/workspaces/ws-a/src.txt", "hello vfs", false)
             .unwrap();
 
-        let info = vfs.fileInfo("/operitapp/workspaces/ws-a/src.txt").unwrap();
+        let info = vfs.fileInfo("/animabot/workspaces/ws-a/src.txt").unwrap();
         assert!(info.exists);
-        assert_eq!(info.path, "/operitapp/workspaces/ws-a/src.txt");
+        assert_eq!(info.path, "/animabot/workspaces/ws-a/src.txt");
         assert_eq!(info.size, "hello vfs".len() as i64);
 
         vfs.copyFile(
-            "/operitapp/workspaces/ws-a/src.txt",
-            "/operitapp/workspaces/ws-a/copy.txt",
+            "/animabot/workspaces/ws-a/src.txt",
+            "/animabot/workspaces/ws-a/copy.txt",
             false,
         )
         .unwrap();
         assert_eq!(
-            vfs.readFile("/operitapp/workspaces/ws-a/copy.txt").unwrap(),
+            vfs.readFile("/animabot/workspaces/ws-a/copy.txt").unwrap(),
             "hello vfs"
         );
 
         vfs.moveFile(
-            "/operitapp/workspaces/ws-a/src.txt",
-            "/operitapp/workspaces/ws-a/renamed.txt",
+            "/animabot/workspaces/ws-a/src.txt",
+            "/animabot/workspaces/ws-a/renamed.txt",
         )
         .unwrap();
         assert!(
-            !vfs.fileExists("/operitapp/workspaces/ws-a/src.txt")
+            !vfs.fileExists("/animabot/workspaces/ws-a/src.txt")
                 .unwrap()
                 .exists
         );
         assert_eq!(
-            vfs.readFile("/operitapp/workspaces/ws-a/renamed.txt")
+            vfs.readFile("/animabot/workspaces/ws-a/renamed.txt")
                 .unwrap(),
             "hello vfs"
         );
 
-        let dirInfo = vfs.fileInfo("/operitapp/workspaces/ws-a").unwrap();
+        let dirInfo = vfs.fileInfo("/animabot/workspaces/ws-a").unwrap();
         assert!(dirInfo.exists && dirInfo.fileType == "directory");
 
-        let virtualInfo = vfs.fileInfo("/operitapp/workspaces").unwrap();
+        let virtualInfo = vfs.fileInfo("/animabot/workspaces").unwrap();
         assert!(virtualInfo.exists && virtualInfo.fileType == "directory");
-        assert_eq!(virtualInfo.path, "/operitapp/workspaces");
+        assert_eq!(virtualInfo.path, "/animabot/workspaces");
 
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -1038,7 +1038,7 @@ mod tests {
         let (vfs, root) = vfs();
         let directory = crate::VfsPath::storageLocationPath(
             &std::env::temp_dir()
-                .join(format!("operit-vfs-check-{}", uuid::Uuid::new_v4()))
+                .join(format!("animabot-vfs-check-{}", uuid::Uuid::new_v4()))
                 .to_string_lossy(),
         ).unwrap();
         let marker = crate::VfsPath::joinVfsPath(&directory, "marker.txt").unwrap();

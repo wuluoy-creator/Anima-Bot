@@ -106,7 +106,7 @@ test("registered management Web IPC preserves a full file-backed snapshot with e
   const disk = await createDiskHarness(t, { legacyIdentity: "default" }), settings = createHostDirectoriesFixture(disk, directoryInput), plugin = openPlugin(settings.harness);
   assert.equal(settings.calls.length, 0, "Registration must not read configured directories");
   assert.equal(disk.calls.length, 0, "Registration must not open plugin files");
-  const managementRoute = "toolpkg:com.operit.character_cards:ui:main", attachmentRoute = "toolpkg:com.operit.character_cards:ui:memory-attachment";
+  const managementRoute = "toolpkg:com.animabot.character_cards:ui:main", attachmentRoute = "toolpkg:com.animabot.character_cards:ui:memory-attachment";
   assert.equal(plugin.routes.length, 9);
   assert.deepEqual(plain(plugin.routes.map(
     /** Inspects the actual route identities and lifetimes without rendering either screen or synthesizing a host. */
@@ -114,13 +114,13 @@ test("registered management Web IPC preserves a full file-backed snapshot with e
   )), [
     { id: "main", route: managementRoute, runtime: "compose_dsl", keepAlive: true },
     { id: "memory-attachment", route: attachmentRoute, runtime: "compose_dsl", keepAlive: false },
-    { id: "chat-sidebar", route: "toolpkg:com.operit.character_cards:ui:chat-sidebar", runtime: "compose_dsl", keepAlive: true },
-    { id: "chat-input-menu", route: "toolpkg:com.operit.character_cards:ui:chat-input-menu", runtime: "compose_dsl", keepAlive: false },
-    { id: "selection", route: "toolpkg:com.operit.character_cards:ui:selection", runtime: "compose_dsl", keepAlive: false },
-    { id: "group-execution", route: "toolpkg:com.operit.character_cards:ui:group-execution", runtime: "compose_dsl", keepAlive: false },
-    { id: "memory", route: "toolpkg:com.operit.character_cards:ui:memory", runtime: "compose_dsl", keepAlive: true },
-    { id: "chat-input-memory", route: "toolpkg:com.operit.character_cards:ui:chat-input-memory", runtime: "compose_dsl", keepAlive: false },
-    { id: "memory-status", route: "toolpkg:com.operit.character_cards:ui:memory-status", runtime: "compose_dsl", keepAlive: false },
+    { id: "chat-sidebar", route: "toolpkg:com.animabot.character_cards:ui:chat-sidebar", runtime: "compose_dsl", keepAlive: true },
+    { id: "chat-input-menu", route: "toolpkg:com.animabot.character_cards:ui:chat-input-menu", runtime: "compose_dsl", keepAlive: false },
+    { id: "selection", route: "toolpkg:com.animabot.character_cards:ui:selection", runtime: "compose_dsl", keepAlive: false },
+    { id: "group-execution", route: "toolpkg:com.animabot.character_cards:ui:group-execution", runtime: "compose_dsl", keepAlive: false },
+    { id: "memory", route: "toolpkg:com.animabot.character_cards:ui:memory", runtime: "compose_dsl", keepAlive: true },
+    { id: "chat-input-memory", route: "toolpkg:com.animabot.character_cards:ui:chat-input-memory", runtime: "compose_dsl", keepAlive: false },
+    { id: "memory-status", route: "toolpkg:com.animabot.character_cards:ui:memory-status", runtime: "compose_dsl", keepAlive: false },
   ]);
   assert.equal(typeof plugin.routes[0].screen, "function"); assert.equal(typeof plugin.routes[1].screen, "function");
   assert.notEqual(plugin.routes[0].screen, plugin.routes[1].screen);
@@ -355,7 +355,7 @@ test("fresh exported chat UI APIs retain package routes without replaying regist
   });
   const event = { callerPackage: "host", payload: { chatId: null } };
   const menu = plain(await fresh.chatContextActionsApi(event));
-  const registeredRouteIds = registered.routes.map(route => "toolpkg:com.operit.character_cards:ui:" + route.id);
+  const registeredRouteIds = registered.routes.map(route => "toolpkg:com.animabot.character_cards:ui:" + route.id);
   assert.equal(Object.hasOwn(menu, "selectors"), false);
   const menuEntries = registered.navigation.filter(
     /** Requires the single registered DSL surface rather than host-projected selector metadata. */
@@ -377,7 +377,7 @@ test("sidebar preparation supplies avatar paths without binary reads or opening 
   const harness = { ...settings.harness, globals: { ...settings.harness.globals,
     Tools: { ...settings.harness.globals.Tools, Files: { ...settings.harness.globals.Tools.Files, readBinary: async () => { binaryReads++; throw new Error("Preparation must not read avatar bytes"); } }, Chat: { readExtension: async request => { extensionReads.push(request); return { extension: null }; } } },
     ToolPkg: { ...settings.harness.globals.ToolPkg, readResource: async (key, file) => {
-      assert.equal(key, "character_default_avatar"); assert.equal(file, "operit-avatar.png"); return avatar;
+      assert.equal(key, "character_default_avatar"); assert.equal(file, "animabot-avatar.png"); return avatar;
     } },
   } };
   const plugin = openPlugin(harness);

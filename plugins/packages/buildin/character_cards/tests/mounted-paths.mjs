@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const repository = fileURLToPath(new URL("../../../../../", import.meta.url));
-const application = "core/crates/runtime/application/src/core/application/OperitApplication.rs";
+const application = "core/crates/runtime/application/src/core/application/AnimaBotApplication.rs";
 const applicationModules = "core/crates/runtime/application/src/core/application/mod.rs";
 const services = "core/crates/runtime/application/src/services";
 const serviceModules = `${services}/mod.rs`;
@@ -90,7 +90,7 @@ export function domainTraitViolations() {
 /** Rejects mounted old background controls and the application startup scheduler call. */
 export function backgroundMemoryViolations() {
   const violations = [];
-  if (mounted(applicationModules, "OperitApplication")) {
+  if (mounted(applicationModules, "AnimaBotApplication")) {
     reportCalls(violations, application, ["MemoryAutoSaveScheduler::schedule", "MemoryManagementService::new"], "application still invokes old memory lifecycle");
   }
   if (mounted(serviceModules, "MemoryManagementService")) {

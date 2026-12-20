@@ -1,5 +1,5 @@
 use super::*;
-use operit_command_core::progress::{
+use animabot_command_core::progress::{
     command_progress_channel, run_core_command_with_progress, CoreCommandEvent,
 };
 
@@ -9,12 +9,12 @@ impl LocalCoreProxy {
         &self,
         request: CoreWatchRequest,
     ) -> Result<CoreEventStream, CoreLinkError> {
-        let mut args = operit_rslink_runtime::object_args(request.args.clone())?;
-        let args: Vec<String> = operit_rslink_runtime::decode_core_arg(&mut args, "args")?;
+        let mut args = animabot_rslink_runtime::object_args(request.args.clone())?;
+        let args: Vec<String> = animabot_rslink_runtime::decode_core_arg(&mut args, "args")?;
         let application = self.application.clone();
         let (sender, stream) = CoreEventStream::boundedChannel(1);
-        operit_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(
-            operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(),
+        animabot_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(
+            animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(),
             "core-proxy-command-stream",
             Box::new(move || {
                 Box::pin(async move {
@@ -40,9 +40,9 @@ async fn forward_command_stream(
     request: CoreWatchRequest,
     sender: tokio::sync::mpsc::Sender<CoreEvent>,
     mut progress: tokio::sync::watch::Receiver<
-        Option<operit_command_core::progress::CoreCommandProgress>,
+        Option<animabot_command_core::progress::CoreCommandProgress>,
     >,
-    command: impl std::future::Future<Output = Result<operit_command_core::CoreCommandOutput, String>>,
+    command: impl std::future::Future<Output = Result<animabot_command_core::CoreCommandOutput, String>>,
 ) {
     tokio::pin!(command);
     let mut observing = true;
@@ -113,7 +113,7 @@ fn command_event(request: &CoreWatchRequest, event: CoreCommandEvent) -> CoreEve
         target: request.target.clone(),
         propertyName: request.propertyName.clone(),
         kind,
-        value: operit_link::toCoreValue(event)
+        value: animabot_link::toCoreValue(event)
             .expect("Command events contain only serializable data"),
     }
 }
@@ -121,7 +121,7 @@ fn command_event(request: &CoreWatchRequest, event: CoreCommandEvent) -> CoreEve
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_command_core::progress::CoreCommandProgress;
+    use animabot_command_core::progress::CoreCommandProgress;
 
     /// Builds an invocation without requiring application startup or a provider connection.
     fn request() -> CoreWatchRequest {
@@ -147,19 +147,19 @@ mod tests {
             progress.publish(CoreCommandProgress::ChatSnapshot {
                 chatId: "chat".into(),
                 messageTimestamp: 10,
-                parts: vec![operit_model::MessagePart::MessagePart::markdown(
+                parts: vec![animabot_model::MessagePart::MessagePart::markdown(
                     "part".into(),
                     0,
                     "final".into(),
                 )],
             });
-            Ok(operit_command_core::CoreCommandOutput::new())
+            Ok(animabot_command_core::CoreCommandOutput::new())
         };
         let consume = async move {
             let first: CoreEvent = stream.recv().await.unwrap();
             assert_eq!(first.kind, CoreEventKind::Changed);
             assert!(matches!(
-                operit_link::fromCoreValue::<CoreCommandEvent>(first.value).unwrap(),
+                animabot_link::fromCoreValue::<CoreCommandEvent>(first.value).unwrap(),
                 CoreCommandEvent::Progress {
                     progress: CoreCommandProgress::ChatSubmitting { .. }
                 }
@@ -167,7 +167,7 @@ mod tests {
             continue_tx.send(()).unwrap();
             let last = stream.recv().await.unwrap();
             assert!(matches!(
-                operit_link::fromCoreValue::<CoreCommandEvent>(last.value).unwrap(),
+                animabot_link::fromCoreValue::<CoreCommandEvent>(last.value).unwrap(),
                 CoreCommandEvent::Progress {
                     progress: CoreCommandProgress::ChatSnapshot { .. }
                 }
@@ -175,7 +175,7 @@ mod tests {
             let terminal: CoreEvent = stream.recv().await.unwrap();
             assert_eq!(terminal.kind, CoreEventKind::Completed);
             assert!(matches!(
-                operit_link::fromCoreValue::<CoreCommandEvent>(terminal.value).unwrap(),
+                animabot_link::fromCoreValue::<CoreCommandEvent>(terminal.value).unwrap(),
                 CoreCommandEvent::Completed { .. }
             ));
             assert!(stream.recv().await.is_none());
@@ -208,7 +208,7 @@ mod tests {
             });
             tokio::task::yield_now().await;
             finished_tx.send(()).unwrap();
-            Ok(operit_command_core::CoreCommandOutput::new())
+            Ok(animabot_command_core::CoreCommandOutput::new())
         };
         let stalled_consumer = async move {
             finished_rx.await.unwrap();
@@ -229,7 +229,7 @@ mod tests {
             let terminal: CoreEvent = stream.recv().await.unwrap();
             assert_eq!(terminal.kind, CoreEventKind::Completed);
             assert_eq!(
-                operit_link::fromCoreValue::<CoreCommandEvent>(terminal.value).unwrap(),
+                animabot_link::fromCoreValue::<CoreCommandEvent>(terminal.value).unwrap(),
                 CoreCommandEvent::Failed {
                     error: "provider failed".into()
                 }
@@ -251,12 +251,12 @@ mod tests {
         drop(progress);
         let command = async {
             tokio::task::yield_now().await;
-            Ok(operit_command_core::CoreCommandOutput::new())
+            Ok(animabot_command_core::CoreCommandOutput::new())
         };
         let consume = async {
             let event: CoreEvent = stream.recv().await.unwrap();
             assert!(matches!(
-                operit_link::fromCoreValue::<CoreCommandEvent>(event.value).unwrap(),
+                animabot_link::fromCoreValue::<CoreCommandEvent>(event.value).unwrap(),
                 CoreCommandEvent::Completed { .. }
             ));
         };

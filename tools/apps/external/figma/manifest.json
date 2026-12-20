@@ -1,6 +1,6 @@
 {
-  "name": "Operit · UI Design Bridge",
-  "id": "operit-ui-design-bridge",
+  "name": "Anima-Bot · UI Design Bridge",
+  "id": "animabot-ui-design-bridge",
   "api": "1.0.0",
   "main": "dist/plugin.js",
   "ui": "dist/ui.html",

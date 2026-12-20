@@ -145,7 +145,7 @@ fn codex_standard_model_removes_service_tier() {
 fn codex_request_keeps_prompt_cache_key_and_attaches_session_id_header() {
     use super::{attach_codex_session_header, OpenAIResponsesProvider};
     use crate::chat::llmprovider::ProviderMediaTestSupport::{send_request, test_runtime_context};
-    use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
+    use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
 
     let provider = OpenAIResponsesProvider::new(
         "https://chatgpt.com/backend-api/codex/responses".into(),
@@ -174,7 +174,7 @@ fn codex_request_keeps_prompt_cache_key_and_attaches_session_id_header() {
         ]))
         .unwrap();
     let first_key = first["prompt_cache_key"].as_str().unwrap();
-    assert!(first_key.starts_with("operit_resp_"));
+    assert!(first_key.starts_with("animabot_resp_"));
     assert_eq!(second["prompt_cache_key"].as_str(), Some(first_key));
     let dynamic_system = provider.create_request_body(&send_request(vec![
         PromptTurn::new(PromptTurnKind::SYSTEM, "current time changed"),
@@ -194,7 +194,7 @@ fn codex_request_keeps_prompt_cache_key_and_attaches_session_id_header() {
 /// Buffered output retains interleaved prose, native calls and prose without regrouping by kind.
 #[test]
 fn buffered_response_retains_item_order_and_argument_types() {
-    use operit_model::MessagePart::MessagePartKind;
+    use animabot_model::MessagePart::MessagePartKind;
     let parsed = OpenAIResponsesPayloadAdapter::parse_non_streaming_response(&json!({"output":[
         {"type":"message","content":[{"type":"output_text","text":"before"}]},
         {"type":"function_call","id":"output-id","call_id":"call-id","name":"echo","arguments":"{\"n\":2}"},

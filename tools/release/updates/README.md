@@ -39,7 +39,7 @@ with its Python to check the raw DEFLATE output before a release. Python builds 
 zlib-ng can decode APKs but emit different bytes at the same level. Both generation and
 restoration check a known standard-zlib stream independently of the APK inputs.
 
-APK releases use schema 4 and the `O2PATCH4\0` envelope. The generator expands changed
+APK releases use schema 4 and the `ABPATCH4\0` envelope. The generator expands changed
 DEFLATE entries before matching native libraries and DEX bytes. Unchanged compressed
 entries, APK signatures, local headers, padding and the central directory remain in the
 original shell. The Android Host restores the exact raw DEFLATE streams using standard
@@ -106,10 +106,10 @@ do not replace existing test release manifests or patches before distributing a 
 MSI deltas use reversible CAB expansion. The builder reads the compound allocation table,
 removes embedded LZX folder streams from the original physical shell, and appends their
 uncompressed payloads. It matches these compact images instead of compressed CAB bytes.
-The `O2PATCH3\0` envelope binds the original package sizes/hashes, the original expansion
+The `ABPATCH3\0` envelope binds the original package sizes/hashes, the original expansion
 recipe (u32 JSON byte length, then JSON), both expanded sizes/hashes, and the residual
 instructions. The recipe is covered by the authenticated patch digest; the client does
-not need an MSI parser. Each expanded image contains `O2MSI1\0\0`, a u32 JSON length,
+not need an MSI parser. Each expanded image contains `ABMSI1\0\0`, a u32 JSON length,
 the recipe, the physical shell with recipe ranges removed, and folder payloads in order.
 
 The Windows Host uses the built-in `expand.exe` and `makecab.exe` to decode/recreate the
@@ -166,9 +166,9 @@ Further profiling of the same Preview.40 → .41 assets identified the remaining
 
 | Container | Largest independent stream | Raw bytes | Isolated stream restoration |
 | --- | --- | ---: | ---: |
-| APK | `lib/arm64-v8a/liboperit_flutter_bridge.so` | 161,796,232 | 5.61 s |
+| APK | `lib/arm64-v8a/libanimabot_flutter_bridge.so` | 161,796,232 | 5.61 s |
 | APK | `lib/arm64-v8a/libapp.so` | 20,775,856 | 1.00 s |
-| MSI | CAB folder 1, including `operit_flutter_bridge.dll` (188,203,008 bytes) | 208,085,361 | 82.81 s |
+| MSI | CAB folder 1, including `animabot_flutter_bridge.dll` (188,203,008 bytes) | 208,085,361 | 82.81 s |
 | MSI | CAB folder 0, including Flutter/FFmpeg and the executable | 42,241,968 | 18.93 s |
 | MSI | CAB folder 13 | 35,888,762 | 15.20 s |
 
@@ -212,8 +212,8 @@ APK/CAB codecs, and assert phase order, monotonic counters, completion before re
 and cleanup after cancellation from a local progress callback. The `Incremental Update Merge`
 workflow runs this suite on Linux and Windows and runs focused Flutter tests for phase
 transport, progress presentation, narrow layouts and controller timer disposal.
-Real-release tests remain opt-in: provide `OPERIT_APK_TEST_{MANIFEST,BASE,PATCH,TARGET}` or
-`OPERIT_MSI_TEST_{MANIFEST,BASE,PATCH,TARGET}` and run the corresponding ignored
+Real-release tests remain opt-in: provide `ANIMABOT_APK_TEST_{MANIFEST,BASE,PATCH,TARGET}` or
+`ANIMABOT_MSI_TEST_{MANIFEST,BASE,PATCH,TARGET}` and run the corresponding ignored
 `apk_real_release_round_trip` or `msi_real_release_round_trip` test with `--nocapture`.
 
 The application observes normalized Host network events. Automatic preparation allows any

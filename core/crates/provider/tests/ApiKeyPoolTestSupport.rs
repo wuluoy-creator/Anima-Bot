@@ -1,12 +1,12 @@
 use super::{ApiKeyPoolState, KeyGetter};
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
     HttpDownloadResult, HttpHost, HttpImageDelivery, HttpRequestData, HttpResponseData,
     HttpResponseHead, HttpStreamChunkCallback, HttpStreamClosedCallback, HttpStreamHost,
     HttpStreamOpenedCallback, HttpStreamResponseCallback,
 };
-use operit_model::ApiKeyInfo::ApiKeyInfo;
-use operit_model::ModelConfigData::{ApiProviderType, ProviderProfile};
+use animabot_model::ApiKeyInfo::ApiKeyInfo;
+use animabot_model::ModelConfigData::{ApiProviderType, ProviderProfile};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
@@ -112,7 +112,7 @@ impl HttpStreamHost for ScriptHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for ScriptHost {
     /// Uses in-memory image delivery for the fixture host.
     fn imageDelivery(&self) -> HttpImageDelivery {
@@ -164,7 +164,7 @@ pub fn fixture() -> (KeyGetter, Arc<Mutex<(ProviderProfile, ApiKeyPoolState)>>) 
             Arc::new(move || {
                 let mut state = acquire.lock().unwrap();
                 let (provider, policy) = &mut *state;
-                policy.reserve(provider, operit_host_api::TimeUtils::currentTimeMillis())
+                policy.reserve(provider, animabot_host_api::TimeUtils::currentTimeMillis())
             }),
             Arc::new(move |key, started, outcome| {
                 let mut state = report.lock().unwrap();
@@ -174,7 +174,7 @@ pub fn fixture() -> (KeyGetter, Arc<Mutex<(ProviderProfile, ApiKeyPoolState)>>) 
                     key,
                     started,
                     outcome,
-                    operit_host_api::TimeUtils::currentTimeMillis(),
+                    animabot_host_api::TimeUtils::currentTimeMillis(),
                 );
                 Ok(())
             }),

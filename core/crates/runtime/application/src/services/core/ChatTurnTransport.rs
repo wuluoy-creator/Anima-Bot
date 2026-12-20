@@ -3,14 +3,14 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use operit_plugin_sdk::js_sdk::chat::{ChatInitialTurn, ChatRuntime, ChatSendRequest, ChatSummaryPolicy, ChatTurnInput};
-use operit_plugin_sdk::js_sdk::results::{
+use animabot_plugin_sdk::js_sdk::chat::{ChatInitialTurn, ChatRuntime, ChatSendRequest, ChatSummaryPolicy, ChatTurnInput};
+use animabot_plugin_sdk::js_sdk::results::{
     MessageSendOutcome, MessageSendResultData, MessageSendStatus,
 };
-use operit_tools::runtime_support::{ChatSequenceFinishResultData, ChatSequenceStatus, ChatTurnHandle};
-use operit_model::ChatTurnOptions::ChatOutputObserver;
-use operit_store::ChatExecutionLease::ChatExecutionLease;
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_tools::runtime_support::{ChatSequenceFinishResultData, ChatSequenceStatus, ChatTurnHandle};
+use animabot_model::ChatTurnOptions::ChatOutputObserver;
+use animabot_store::ChatExecutionLease::ChatExecutionLease;
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
 use tokio::sync::watch;
 
 use crate::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
@@ -236,7 +236,7 @@ pub(crate) type SharedChatTurnTransport = Arc<Mutex<ChatTurnTransport>>;
 #[cfg(test)]
 mod summary_policy_tests {
     use super::*;
-    use operit_plugin_sdk::js_sdk::results::ChatCommittedMessage;
+    use animabot_plugin_sdk::js_sdk::results::ChatCommittedMessage;
 
     /// Requires final-policy completion and an actual assistant commit before checking summary thresholds.
     #[test]

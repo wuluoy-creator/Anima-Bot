@@ -2,7 +2,7 @@
 //! This crate depends only on platform contracts, never tools, providers or runtime assembly.
 //! Mapping is private so consumers cannot assemble another conversion pipeline.
 //! ```compile_fail
-//! use operit_vfs::PathMapper::PathMapper;
+//! use animabot_vfs::PathMapper::PathMapper;
 //! ```
 #![allow(non_snake_case)]
 

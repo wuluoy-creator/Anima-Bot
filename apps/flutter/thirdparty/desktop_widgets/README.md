@@ -3,7 +3,7 @@
 A Flutter plugin for transparent, content-only desktop widget windows.
 The package owns startup dispatch, window creation, and presentation; the embedding application owns
 its widget tree, data, refresh policy, and navigation. There is no dependency on
-Operit, Rust, a particular DSL, or an application state-management library.
+Anima-Bot, Rust, a particular DSL, or an application state-management library.
 
 ## Current support
 

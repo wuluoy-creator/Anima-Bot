@@ -3,12 +3,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
-const android = 'apps/flutter/app/android/app/src/main/kotlin/app/operit/';
+const android = 'apps/flutter/app/android/app/src/main/kotlin/com/animabot/';
 const payload = 'tools/apps/builtin/android-ui-server/';
 
 test('floating windows bound their input layer to the card and expose the entire top drag strip', () => {
-  const window = source(payload + 'src/main/java/app/operit/uiserver/DisplayWindow.java');
-  const chrome = source(payload + 'src/main/java/app/operit/uiserver/WindowChrome.java');
+  const window = source(payload + 'src/main/java/com/animabot/uiserver/DisplayWindow.java');
+  const chrome = source(payload + 'src/main/java/com/animabot/uiserver/WindowChrome.java');
   assert.match(window, /layout\.width = frame\.width\(\) \+ 2 \* shadow/);
   assert.match(window, /layout\.height = frame\.height\(\) \+ 2 \* shadow/);
   assert.match(window, /side < 0 \? Gravity\.RIGHT : Gravity\.LEFT/);
@@ -18,7 +18,7 @@ test('floating windows bound their input layer to the card and expose the entire
 });
 
 test('shell window labels skip themed widgets and typeface factories that can recurse on HyperOS', () => {
-  const chrome = source(payload + 'src/main/java/app/operit/uiserver/WindowChrome.java');
+  const chrome = source(payload + 'src/main/java/com/animabot/uiserver/WindowChrome.java');
   assert.doesNotMatch(chrome, /\b(?:TextView|Button)\b|\bTypeface\.create\w*\s*\(/);
 });
 
@@ -31,13 +31,13 @@ test('the independent DEX payload is built and embedded without installed Androi
   const module = source(payload + 'build.gradle.kts');
   assert.match(settings, /project\(":windowServer"\)\.projectDir = file\("\.\.\/\.\.\/\.\.\/\.\.\/tools\/apps\/builtin\/android-ui-server"\)/);
   assert.match(gradle, /"path" to ":windowServer"/);
-  assert.match(gradle, /rename \{ "operit-ui-server\.jar" \}/);
+  assert.match(gradle, /rename \{ "animabot-ui-server\.jar" \}/);
   assert.match(module, /SingleArtifact\.APK/);
   assert.match(module, /isMinifyEnabled = false/);
   assert.doesNotMatch(source(payload + 'src/main/AndroidManifest.xml'), /<(?:service|provider|activity|receiver)\b/);
   const client = source(android + 'AndroidUiServer.kt');
-  assert.match(client, /assets\.open\("companions\/operit-ui-server\.jar"\)/);
-  assert.match(client, /\/data\/local\/tmp\/operit-ui-/);
+  assert.match(client, /assets\.open\("companions\/animabot-ui-server\.jar"\)/);
+  assert.match(client, /\/data\/local\/tmp\/animabot-ui-/);
   assert.match(client, /chmod 444/);
   assert.match(client, /Process\.is64Bit\(\)/);
   assert.doesNotMatch(client, /sourceDir|AccessibilityService|ContentResolver|su 2000|requestPermission\(/);
@@ -46,7 +46,7 @@ test('the independent DEX payload is built and embedded without installed Androi
 test('automation completion releases hosted displays without needing an accessibility connection or restarting the server', () => {
   const owner = source(android + 'AndroidUiAutomation.kt');
   const client = source(android + 'AndroidUiServer.kt');
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
   const clear = owner.slice(owner.indexOf('if (operation == "focus_window"'), owner.indexOf('val hosted = uiServer.windows()', owner.indexOf('private fun executeOperation')));
   assert.match(clear, /optBoolean\("close_windows", false\)\) uiServer\.closeWindows\(\)/);
   assert.match(clear, /selectedWindowId = null/);
@@ -64,12 +64,12 @@ test('Root and Shizuku use the existing Host shell identity boundary before the 
   assert.match(client, /AndroidPrivilegedCommandExecutor\.execute\(context, target/);
   assert.match(client, /rootExecutionSettings\(context\)/);
   assert.match(client, /chown 2000:2000/);
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
   assert.ok(main.indexOf('restartAsShell(new String[]') < main.indexOf('Looper.prepare();'));
   assert.match(main, /Process\.myUid\(\) != 2000 \|\| Os\.getgid\(\) != 2000/);
-  const jni = source('apps/flutter/native/operit-flutter-bridge/src/AndroidJni.rs');
-  assert.match(jni, /Java_app_operit_uiserver_UiServerMain_restartAsShell/);
-  assert.match(jni, /operit_host_android_native::androidExecShellProcess\(&decoded\)/);
+  const jni = source('apps/flutter/native/animabot-flutter-bridge/src/AndroidJni.rs');
+  assert.match(jni, /Java_com_animabot_uiserver_UiServerMain_restartAsShell/);
+  assert.match(jni, /animabot_host_android_native::androidExecShellProcess\(&decoded\)/);
   const terminal = source('hosts/android/src/terminal.rs');
   const entry = terminal.slice(terminal.indexOf('pub fn androidExecShellProcess('), terminal.indexOf('fn forkPtyExecve('));
   assert.match(entry, /dropRootToShellIdentity\(\)/);
@@ -78,7 +78,7 @@ test('Root and Shizuku use the existing Host shell identity boundary before the 
 });
 
 test('the tmp process owns direct Surfaces and preserves full native event streams', () => {
-  const directory = new URL(payload + 'src/main/java/app/operit/uiserver/', root);
+  const directory = new URL(payload + 'src/main/java/com/animabot/uiserver/', root);
   const java = readdirSync(directory).filter(name => name.endsWith('.java') && !['ShellUiAutomation.java', 'DisplayOutput.java'].includes(name))
     .map(name => readFileSync(new URL(name, directory), 'utf8')).join('\n');
   assert.doesNotMatch(java, /MediaCodec|ImageReader|Bitmap|VideoSink|Base64/);
@@ -92,8 +92,8 @@ test('the tmp process owns direct Surfaces and preserves full native event strea
 });
 
 test('hosted output survives preview destruction without CPU pixel transport or display replacement', () => {
-  const window = source(payload + 'src/main/java/app/operit/uiserver/DisplayWindow.java');
-  const output = source(payload + 'src/main/java/app/operit/uiserver/DisplayOutput.java');
+  const window = source(payload + 'src/main/java/com/animabot/uiserver/DisplayWindow.java');
+  const output = source(payload + 'src/main/java/com/animabot/uiserver/DisplayOutput.java');
   assert.match(output, /ImageFormat\.PRIVATE, 2, HardwareBuffer\.USAGE_GPU_SAMPLED_IMAGE/);
   assert.match(output, /image\.close\(\)/);
   assert.doesNotMatch(output, /getPlanes|getHardwareBuffer|Bitmap|ByteBuffer|USAGE_CPU/);
@@ -106,8 +106,8 @@ test('hosted output survives preview destruction without CPU pixel transport or 
 });
 
 test('screen-off sessions share asynchronous power ownership and preserve secure keyguard policy', () => {
-  const power = source(payload + 'src/main/java/app/operit/uiserver/ShellDisplayPower.java');
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
+  const power = source(payload + 'src/main/java/com/animabot/uiserver/ShellDisplayPower.java');
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
   assert.match(power, /primary\.getState\(\) == Display\.STATE_OFF/);
   assert.match(power, /dark && keyguard\.isKeyguardLocked\(\) && !keyguard\.isKeyguardSecure\(\)/);
   assert.match(power, /main\.postDelayed\(poll, 32\)/);
@@ -120,7 +120,7 @@ test('screen-off sessions share asynchronous power ownership and preserve secure
 
 test('nonce, caller identity and Binder death bind all windows to one live owner', () => {
   const client = source(android + 'AndroidUiServer.kt');
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
   assert.match(client, /intent\.getStringExtra\("nonce"\) != nonce/);
   assert.match(client, /Manifest\.permission\.DUMP/);
   assert.match(client, /endpoint\.attach\(owner, windowSession\.asBinder\(\)\)/);
@@ -132,8 +132,8 @@ test('nonce, caller identity and Binder death bind all windows to one live owner
 });
 
 test('the standalone renderer reuses the registered owner window session on Android 15', () => {
-  const context = source(payload + 'src/main/java/app/operit/uiserver/ShellContext.java');
-  const window = source(payload + 'src/main/java/app/operit/uiserver/DisplayWindow.java');
+  const context = source(payload + 'src/main/java/com/animabot/uiserver/ShellContext.java');
+  const window = source(payload + 'src/main/java/com/animabot/uiserver/DisplayWindow.java');
   const client = source(android + 'AndroidUiServer.kt');
   assert.match(context, /ownerInfo\.uid != ownerUid/);
   assert.match(context, /"sWindowSession", standalone/);
@@ -144,9 +144,9 @@ test('the standalone renderer reuses the registered owner window session on Andr
 });
 
 test('standalone input uses native window channels without application gesture hooks or vendor fields', () => {
-  const context = source(payload + 'src/main/java/app/operit/uiserver/ShellContext.java');
-  const receiver = source(payload + 'src/main/java/app/operit/uiserver/WindowInputReceiver.java');
-  const window = source(payload + 'src/main/java/app/operit/uiserver/DisplayWindow.java');
+  const context = source(payload + 'src/main/java/com/animabot/uiserver/ShellContext.java');
+  const receiver = source(payload + 'src/main/java/com/animabot/uiserver/WindowInputReceiver.java');
+  const window = source(payload + 'src/main/java/com/animabot/uiserver/DisplayWindow.java');
   assert.match(context, /INPUT_FEATURE_NO_INPUT_CHANNEL/);
   assert.match(context, /parameters\[index\] == InputChannel\.class/);
   assert.match(context, /method\.invoke\(session, arguments\)/);
@@ -160,8 +160,8 @@ test('standalone input uses native window channels without application gesture h
 });
 
 test('standalone rendering initializes platform libraries and uses public display metrics', () => {
-  const context = source(payload + 'src/main/java/app/operit/uiserver/ShellContext.java');
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
+  const context = source(payload + 'src/main/java/com/animabot/uiserver/ShellContext.java');
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
   assert.ok(main.indexOf('"setArgV0", String.class') < main.indexOf('Looper.prepare();'));
   assert.match(context, /set\(bindClass, bind, "processName", PROCESS_NAME\)/);
   assert.match(context, /ZygoteInit.*getDeclaredMethod\("preloadSharedLibraries"\)/);
@@ -181,7 +181,7 @@ test('ordinary launch and window selection share the existing public abstraction
   assert.match(host, /result\.put\("windowId", targetId\)/);
   assert.match(host, /operation == "get_page_info" && targetId != null\) selectedWindowId = targetId/);
   assert.match(host, /overlay\.remove\("displayId"\)/);
-  const service = source('tools/apps/builtin/android-accessibility/src/main/kotlin/app/operit/accessibility/UiAccessibilityService.kt');
+  const service = source('tools/apps/builtin/android-accessibility/src/main/kotlin/com/animabot/accessibility/UiAccessibilityService.kt');
   assert.match(service, /it\.isActive && displayIdOf\(it\) == displayId/);
   assert.match(service, /builder\.setDisplayId\(displayId\)/);
   for (const path of [
@@ -198,7 +198,7 @@ test('Android automation targets the display without restoring or gating its min
   const route = host.slice(host.indexOf('val virtual = hosted.values.singleOrNull'), host.indexOf('val result = readProviderResponse(JSONObject().put("operation", operation)'));
   assert.match(route, /parameters\.put\("display_id", displayId\)/);
   assert.doesNotMatch(route, /isMinimized|uiServer\.control\("focus"/);
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
   const reuse = main.slice(main.indexOf('if (window.packageName.equals(packageName))'), main.indexOf('DisplayWindow window = new DisplayWindow'));
   assert.match(reuse, /window\.launch\(component\)/);
   assert.doesNotMatch(reuse, /window\.raise\(\)/);
@@ -208,8 +208,8 @@ test('authorized shell automation uses a private streamed endpoint and never req
   const host = source(android + 'AndroidUiAutomation.kt');
   const client = source(android + 'AndroidUiServer.kt');
   const setup = source(android + 'AndroidAccessibilitySetup.kt');
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
-  assert.match(source(payload + 'contract/src/main/aidl/app/operit/windowserver/IUiServer.aidl'), /ParcelFileDescriptor executeAutomation\(String requestJson\)/);
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
+  assert.match(source(payload + 'contract/src/main/aidl/com/animabot/windowserver/IUiServer.aidl'), /ParcelFileDescriptor executeAutomation\(String requestJson\)/);
   assert.match(client, /endpoint\.executeAutomation\(request\.toString\(\)\)/);
   assert.doesNotMatch(client.slice(client.indexOf('private fun requireServer()')), /canDrawOverlays/);
   assert.match(host, /if \(privileged\) uiServer\.executeAutomation\(request\)\s+else readResponse\(requireProvider\(\), request\)/);
@@ -222,8 +222,8 @@ test('authorized shell automation uses a private streamed endpoint and never req
 });
 
 test('one page read waits only for a live virtual display to publish its next root', () => {
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
-  const shell = source(payload + 'src/main/java/app/operit/uiserver/ShellUiAutomation.java');
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
+  const shell = source(payload + 'src/main/java/com/animabot/uiserver/ShellUiAutomation.java');
   const read = shell.slice(shell.indexOf('JSONObject pageSnapshot('), shell.indexOf('private AccessibilityNodeInfo root('));
   assert.match(read, /hosted = id == null && display != Display\.DEFAULT_DISPLAY/);
   assert.match(read, /hosted && screen == null/);
@@ -243,7 +243,7 @@ test('one page read waits only for a live virtual display to publish its next ro
 });
 
 test('a shell tap posts an ordered down and up without a hold interval', () => {
-  const shell = source(payload + 'src/main/java/app/operit/uiserver/ShellUiAutomation.java');
+  const shell = source(payload + 'src/main/java/com/animabot/uiserver/ShellUiAutomation.java');
   const gesture = shell.slice(shell.indexOf('private void gesture('), shell.indexOf('private void touch('));
   const tap = gesture.slice(gesture.indexOf('if (operation.equals("tap"))'), gesture.indexOf('long duration ='));
   assert.match(tap, /ACTION_DOWN, down, start\[0\], start\[1\][\s\S]+ACTION_UP, down, start\[0\], start\[1\][\s\S]+return;/);
@@ -252,9 +252,9 @@ test('a shell tap posts an ordered down and up without a hold interval', () => {
 });
 
 test('shell input preserves exact displays, native hover and physical state without an accessibility gesture dependency', () => {
-  const shell = source(payload + 'src/main/java/app/operit/uiserver/ShellUiAutomation.java');
+  const shell = source(payload + 'src/main/java/com/animabot/uiserver/ShellUiAutomation.java');
   assert.match(shell, /UiAutomation\.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES/);
-  assert.match(shell, /new HandlerThread\("operit-ui-events"\)/);
+  assert.match(shell, /new HandlerThread\("animabot-ui-events"\)/);
   assert.match(shell, /getWindowsOnAllDisplays\(\)/);
   assert.match(shell, /if \(first\) mouse\(pointerDisplay, MotionEvent\.ACTION_DOWN/);
   assert.match(shell, /MotionEvent\.ACTION_HOVER_MOVE : MotionEvent\.ACTION_MOVE/);
@@ -273,13 +273,13 @@ test('device smoke coverage can exercise the privileged endpoint with no install
   const fixture = source('tools/tests/fixtures/android_window_smoke/SmokeActivity.java');
   const driver = source('tools/tests/run_android_window_smoke.py');
   assert.match(fixture, /server\.executeAutomation\(request\)/);
-  assert.doesNotMatch(fixture, /IUiAutomationProvider|bindService|app\.operit\.accessibility/);
+  assert.doesNotMatch(fixture, /IUiAutomationProvider|bindService|com\.animabot\.accessibility/);
   assert.match(driver, /parser\.add_argument\("--automation", action="store_true"\)/);
   assert.doesNotMatch(driver, /accessibilityCompanion\/generated/);
 });
 
 test('shell semantics accept existing window snapshots without requiring a change event', () => {
-  const shell = source(payload + 'src/main/java/app/operit/uiserver/ShellUiAutomation.java');
+  const shell = source(payload + 'src/main/java/com/animabot/uiserver/ShellUiAutomation.java');
   assert.match(shell, /AccessibilityEvent\.TYPE_WINDOWS_CHANGED\) windowsReady\.countDown\(\)/);
   assert.match(shell, /if \(!hasWindows\(created\)\) windowsReady\.await\(5, TimeUnit\.SECONDS\)/);
   assert.ok(shell.indexOf('windowsReady.await(') < shell.indexOf('automation = created;'));
@@ -290,7 +290,7 @@ test('shell semantics accept existing window snapshots without requiring a chang
 });
 
 test('shell framework services receive a container-free application context with shell app-op identity', () => {
-  const context = source(payload + 'src/main/java/app/operit/uiserver/ShellContext.java');
+  const context = source(payload + 'src/main/java/com/animabot/uiserver/ShellContext.java');
   assert.match(context, /getDeclaredMethod\("createAppContext", threadClass,/);
   assert.match(context, /createAppContext\.invoke\(null, thread, packageInfo\.get\(shellPackage\)\)/);
   assert.match(context, /!"com\.android\.shell"\.equals\(shell\.getOpPackageName\(\)\)/);
@@ -298,7 +298,7 @@ test('shell framework services receive a container-free application context with
 });
 
 test('shell semantics preserve the current editor caret', () => {
-  const shell = source(payload + 'src/main/java/app/operit/uiserver/ShellUiAutomation.java');
+  const shell = source(payload + 'src/main/java/com/animabot/uiserver/ShellUiAutomation.java');
   assert.match(shell, /node\.isShowingHintText\(\) \? "" : text\(node\.getText\(\)\)/);
   assert.match(shell, /int start = current\.isEmpty\(\) \? 0/);
   assert.match(shell, /if \(!node\.refresh\(\)\)/);
@@ -326,13 +326,13 @@ test('authorized physical display video reaches the GPU through shell without pr
   assert.match(video, /server\.attachVideoSurface\(windowId, gpu\.surface\)/);
   assert.match(video, /ProjectionVideoEncoder\(context, gpu, bounds, config\)/);
   assert.match(video, /if \(shellVideo\) server\.checkVideo\(windowId\)/);
-  const mirror = source(payload + 'src/main/java/app/operit/uiserver/ShellDisplayMirror.java');
+  const mirror = source(payload + 'src/main/java/com/animabot/uiserver/ShellDisplayMirror.java');
   assert.doesNotMatch(mirror, /import .*MediaProjection|ImageReader|Bitmap|captureLayers|captureDisplay/);
   assert.match(mirror, /setDisplayIdToMirror", int\.class\)\.invoke\(builder, displayId\)/);
   assert.match(mirror, /setDisplayLayerStack/);
   assert.match(mirror, /destroyDisplay/);
-  const shell = source(payload + 'src/main/java/app/operit/uiserver/ShellUiAutomation.java');
+  const shell = source(payload + 'src/main/java/com/animabot/uiserver/ShellUiAutomation.java');
   assert.match(shell, /current\.display != source\.target\.display \|\| !current\.bounds\.equals\(source\.target\.bounds\)/);
-  const main = source(payload + 'src/main/java/app/operit/uiserver/UiServerMain.java');
+  const main = source(payload + 'src/main/java/com/animabot/uiserver/UiServerMain.java');
   assert.match(main, /automation\.closeVideoSurfaces\(\)/);
 });

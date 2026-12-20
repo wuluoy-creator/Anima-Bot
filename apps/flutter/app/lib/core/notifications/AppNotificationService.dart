@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../bridge/ProxyCoreRuntimeBridge.dart';
 import '../logging/ClientLogger.dart';
 import '../proxy/generated/CoreProxyClients.g.dart';
@@ -23,7 +23,7 @@ class AppNotificationService with WidgetsBindingObserver {
   static final AppNotificationService instance = AppNotificationService();
 
   static const String _logTag = 'AppNotification';
-  static const MethodChannel _runtimeChannel = MethodChannel('operit/runtime');
+  static const MethodChannel _runtimeChannel = MethodChannel('animabot/runtime');
   final GeneratedCoreProxyClients _clients;
 
   StreamSubscription<RuntimeHostInteractionRequest>? _subscription;

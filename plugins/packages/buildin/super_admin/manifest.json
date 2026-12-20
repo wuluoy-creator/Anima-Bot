@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.super_admin",
+  "toolpkg_id": "com.animabot.super_admin",
   "version": "1.0.2",
   "api_version": "2.0.1",
   "main": "dist/main.js",

@@ -362,7 +362,7 @@ pub struct ProviderQuotaCenterState {
     pub checkins: Vec<ProviderCheckinState>,
 }
 
-/// Normalized local balance/key probe response produced by `operit-providers`.
+/// Normalized local balance/key probe response produced by `animabot-providers`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ProviderQuotaProbeOutcome {
     pub accountKind: QuotaAccountKind,

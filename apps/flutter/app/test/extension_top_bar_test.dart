@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/packages/components/ExtensionTopBar.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/packages/components/ExtensionTopBar.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies the shell top bar shows only the current page's title and actions.
 void main() {
@@ -211,7 +211,7 @@ class _Location {
     this.navigatingBack = false,
   });
 
-  final OperitScreen screen;
+  final AnimaBotScreen screen;
   final RouteEntry entry;
   final bool canGoBack;
   final bool navigatingBack;
@@ -228,7 +228,7 @@ Future<void> _pumpShell(
   addTearDown(layout.dispose);
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -267,7 +267,7 @@ Future<void> _pumpShell(
 
 /// A retained list page with its own title and an action, like the package
 /// manager.
-class _ListScreen extends OperitScreen {
+class _ListScreen extends AnimaBotScreen {
   const _ListScreen()
     : super(routeTypeName: 'List', title: 'List route', keepAlive: true);
 
@@ -290,7 +290,7 @@ class _ListScreen extends OperitScreen {
 
 /// A detail page that rebuilds on every catalog change, like the extension
 /// detail page.
-class _DetailScreen extends OperitScreen {
+class _DetailScreen extends AnimaBotScreen {
   const _DetailScreen(this.catalog, {bool crossfade = true})
     : super(
         routeTypeName: 'Detail',

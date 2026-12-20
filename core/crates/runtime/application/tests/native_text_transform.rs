@@ -1,4 +1,4 @@
-use operit_runtime::plugins::toolpkg::NativeTextTransform::*;
+use animabot_runtime::plugins::toolpkg::NativeTextTransform::*;
 
 /// Compiles shared programs once, retains assignment order, and rejects incomplete or invalid indexes.
 #[test]

@@ -1,11 +1,11 @@
 use std::future::Future;
 
 use crate::output::CoreCommandOutput;
-use operit_tools::tools::packTool::RuntimePackageManager::{
+use animabot_tools::tools::packTool::RuntimePackageManager::{
     ResolvedToolPkgCoreCommand, RuntimePackageManager, ToolPkgCoreCommandCatalog,
     ToolPkgCoreCommandExecutionResult, ToolPkgCoreCommandInfo,
 };
-use operit_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
 
 use super::catalog::{resolve_root, RootCommandOwner, BUILTIN_ROOTS};
 

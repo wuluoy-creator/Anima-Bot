@@ -68,6 +68,8 @@ jobs:
     env:
       RUSTFLAGS: -Awarnings
       RUSTUP_TOOLCHAIN: '1.95.0'
+      ANIMABOT_FLUTTER_SDK_URL: ${{ vars.ANIMABOT_FLUTTER_SDK_URL }}
+      ANIMABOT_FLUTTER_SDK_REF: ${{ vars.ANIMABOT_FLUTTER_SDK_REF }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,15 +93,15 @@ jobs:
         with:
           prefix-key: windows-2025
           key: windows-app-x86_64
-          workspaces: apps/flutter/native/operit-flutter-bridge
+          workspaces: apps/flutter/native/animabot-flutter-bridge
           cache-targets: false
       - name: Build and package Windows app
         run: python tools/build_scripts/build_flutter_windows.py --enforce-lockfile
       - name: Upload Windows MSI
         uses: actions/upload-artifact@v4
         with:
-          name: operit2-windows-app-${{ github.sha }}
-          path: tools/release/dist/operit2-app-windows-x86_64-*.msi
+          name: animabot-app-windows-${{ github.sha }}
+          path: tools/release/dist/animabot-app-windows-x86_64-*.msi
           if-no-files-found: error
           overwrite: true
           compression-level: 0
@@ -151,8 +153,8 @@ jobs:
       - name: Upload Windows CLI ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: operit2-windows-cli-${{ matrix.arch }}-${{ github.sha }}
-          path: tools/release/dist/operit2-cli-windows-${{ matrix.arch }}-*.zip
+          name: animabot-cli-windows-${{ matrix.arch }}-${{ github.sha }}
+          path: tools/release/dist/animabot-cli-windows-${{ matrix.arch }}-*.zip
           if-no-files-found: error
           overwrite: true
           compression-level: 0

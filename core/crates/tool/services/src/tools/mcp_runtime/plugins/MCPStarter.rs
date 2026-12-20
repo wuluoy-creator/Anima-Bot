@@ -10,9 +10,9 @@ use crate::tools::PackageLoadingProgress::{
     markPluginLoadingItemLoading, markPluginLoadingItemSuccess, pluginLoadingSessionActive,
     PLUGIN_LOAD_KIND_MCP,
 };
-use operit_host_api::HostManager::HostManager;
-use operit_tools::tools::mcp::MCPManager::MCPManager;
-use operit_tools::tools::mcp::MCPServerConfig::MCPServerConfig;
+use animabot_host_api::HostManager::HostManager;
+use animabot_tools::tools::mcp::MCPManager::MCPManager;
+use animabot_tools::tools::mcp::MCPServerConfig::MCPServerConfig;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PluginInitStatus {
@@ -197,7 +197,7 @@ impl MCPStarter {
 
 #[allow(non_snake_case)]
 fn currentTimeMillis() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }
 
 fn mcpPluginDisplayName(pluginId: &str, localServer: &MCPLocalServer) -> String {

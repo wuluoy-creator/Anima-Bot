@@ -63,12 +63,12 @@ function canonicalTag(tags: Tag[], id: string): Tag {
   throw new Error(`导入角色引用的标签不存在：${id}`);
 }
 
-/** Converts the schema-declared Operit extension to a full, staged character record. */
-function decodeOperitExtension(value: unknown, tags: Tag[], changes: TagChanges): Card {
-  assertObject(value, "Operit 酒馆扩展");
-  const extension: Record<string, unknown> = { schema: "operit_character_card_v1", ...value };
-  assertString(extension.schema, "Operit 扩展 schema");
-  assertObject(extension.character_card, "Operit 扩展角色卡");
+/** Converts the schema-declared Anima-Bot extension to a full, staged character record. */
+function decodeAnimaBotExtension(value: unknown, tags: Tag[], changes: TagChanges): Card {
+  assertObject(value, "Anima-Bot 酒馆扩展");
+  const extension: Record<string, unknown> = { schema: "animabot_character_card_v1", ...value };
+  assertString(extension.schema, "Anima-Bot 扩展 schema");
+  assertObject(extension.character_card, "Anima-Bot 扩展角色卡");
   const payload: Record<string, unknown> = { ...createCharacterDraft(), attachedTags: [], ...extension.character_card };
   assertStrings(payload.attachedTagIds, "扩展角色标签标识");
   if (!Array.isArray(payload.attachedTags)) throw new Error("扩展角色标签必须是数组");
@@ -144,11 +144,11 @@ function convertStandardTavern(data: TavernData, spec: string, version: string):
 }
 
 /** Parses the explicitly selected interchange format without switching transport or input interpretation on error. */
-export function decodeCharacterImport(content: string, format: "operit" | "tavern", tags: Tag[]): CharacterImportPlan {
+export function decodeCharacterImport(content: string, format: "animabot" | "tavern", tags: Tag[]): CharacterImportPlan {
   assertString(content, "角色卡导入内容");
   const document: unknown = JSON.parse(content);
   const tagChanges: TagChanges = { created: [], updated: [], deleted: [] };
-  if (format === "operit") {
+  if (format === "animabot") {
     const card = readCharacter(document);
     for (const id of card.attachedTagIds) canonicalTag(tags, id);
     return { card: { ...card, id: "", createdAt: 0, updatedAt: 0 }, tagChanges };
@@ -160,7 +160,7 @@ export function decodeCharacterImport(content: string, format: "operit" | "taver
   const data = decodeTavernData(envelope.data);
   requireName(data.name, "角色卡名称");
   let card: Card;
-  if (data.extensions !== null && Object.prototype.hasOwnProperty.call(data.extensions, "operit") && data.extensions.operit !== null) card = decodeOperitExtension(data.extensions.operit, tags, tagChanges);
+  if (data.extensions !== null && Object.prototype.hasOwnProperty.call(data.extensions, "animabot") && data.extensions.animabot !== null) card = decodeAnimaBotExtension(data.extensions.animabot, tags, tagChanges);
   else card = convertStandardTavern(data, envelope.spec, envelope.spec_version);
   const worldBookTag = stageWorldBook(data, tags, tagChanges);
   if (worldBookTag !== null) card.attachedTagIds = normalizeNames([...card.attachedTagIds, worldBookTag]);
@@ -168,8 +168,8 @@ export function decodeCharacterImport(content: string, format: "operit" | "taver
 }
 
 /** Exports all character fields and attached tag content in the explicitly selected format. */
-export function encodeCharacterExport(card: Card, format: "operit" | "tavern", tags: Tag[]): string {
-  if (format === "operit") return JSON.stringify(card, null, 2);
+export function encodeCharacterExport(card: Card, format: "animabot" | "tavern", tags: Tag[]): string {
+  if (format === "animabot") return JSON.stringify(card, null, 2);
   if (format !== "tavern") throw new Error("角色卡导出格式无效");
   const attachedTags: { id: string; name: string; description: string; promptContent: string; tagType: string }[] = [];
   const tagNames: string[] = [];
@@ -188,8 +188,8 @@ export function encodeCharacterExport(card: Card, format: "operit" | "tavern", t
       alternate_greetings: [], tags: tagNames, creator: "", character_version: "", character_book: null,
       extensions: {
         chub: null, depth_prompt: null,
-        operit: {
-          schema: "operit_character_card_v1",
+        animabot: {
+          schema: "animabot_character_card_v1",
           character_card: {
             name: card.name, description: card.description, characterSetting: card.characterSetting,
             openingStatement: card.openingStatement, otherContent: card.otherContentChat,

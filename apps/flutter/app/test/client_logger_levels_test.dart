@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
 
 /// Captures actual console output while preserving the logger backend writes.
 List<String> captureConsole(void Function() action) {

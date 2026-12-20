@@ -1,6 +1,6 @@
 # QQ Bot
 
-将 `assistance/examples/qqbot` 迁入 Operit2，使用 ToolPkg API `2.0.0`。包 ID 保持为 `com.operit.qqbot_bundle`，作为可选官方插件放在 `plugins/packages/external/qqbot`。
+将 `assistance/examples/qqbot` 迁入 Anima-Bot，使用 ToolPkg API `2.0.0`。包 ID 保持为 `com.animabot.qqbot_bundle`，作为可选官方插件放在 `plugins/packages/external/qqbot`。
 
 Gateway 直接使用 `Tools.Net.webSocket`；HTTP 和附件下载分别使用 `Tools.Net.http`、`Tools.Files`。配置页使用 Compose DSL。Python Gateway、终端会话、本地控制服务器、端口和 shell 命令均已移除。
 
@@ -44,7 +44,7 @@ Gateway 直接使用 `Tools.Net.webSocket`；HTTP 和附件下载分别使用 `T
 ## 生命周期与边界
 
 - 设置页和工具通过包内 IPC 调用同一个 main runtime；Gateway、队列和自动回复只有一个所有者。
-- 自动回复可选使用 `com.operit.waifu >= 1.0.0` 分句并匹配表情，未安装或未启用时只发送原生 Chat 的最终文本。Waifu 图片通过 `/v2/users/{openid}/files` 或 `/v2/groups/{openid}/files` 上传后以 `msg_type: 7` 发送。所有消息段共用原始 `msg_id` 和单调递增的序号。失败后不会换用另一个模式重跑同一轮聊天。
+- 自动回复可选使用 `com.animabot.waifu >= 1.0.0` 分句并匹配表情，未安装或未启用时只发送原生 Chat 的最终文本。Waifu 图片通过 `/v2/users/{openid}/files` 或 `/v2/groups/{openid}/files` 上传后以 `msg_type: 7` 发送。所有消息段共用原始 `msg_id` 和单调递增的序号。失败后不会换用另一个模式重跑同一轮聊天。
 - `waifu_profile` 指定依赖插件中的命名配置（初始为 `default`），打字节奏、标点、表情和自拍规则统一在 Waifu 模式页管理。取消、被拦截、被消费和超时均明确报错，已经交付的消息段保留。
 - 自动回复通过宿主文件接口下载图片、视频、语音、文件及嵌套引用中的附件，并将其作为结构化 Chat 附件提交。语音优先使用 QQ 提供的 WAV 地址，并将 ASR 参考文本交给模型。嵌套消息最多 6 层、50 个元素；合计最多 10 个附件。自动回复会跳过超过 20 MiB 的附件，继续处理正文和其余附件。文件保存在当前插件配置目录的 `incoming` 子目录，保留聊天附件引用。
 - 待消费队列容量为 200，单次读取最多 100 条。队列满时停止连接并显示错误，由使用者读取或清空事件后显式启动。
@@ -97,7 +97,7 @@ for (const message of messages) {
 
 事件摘要和渠道收件箱现在提供 `author`（昵称、头像、机器人标记）、`messageType`、`attachments`（类型、MIME、大小、宽高、WAV 地址和语音转写）、`card`、递归 `elements`，以及本条消息的 `referenceIndex` 和用户引用对象的 `referencedMessageIndex`。这些属性不依赖 `include_raw`。原始事件仍可按需读取。
 
-`msg_id` 用于被动回复及去重；`message_reference.message_id` 使用 QQ 的引用索引：收到消息时取 `message_scene.ext` 的 `msg_idx`（规范化为 `referenceIndex`），机器人自己发送的消息取响应 `ext_info.ref_idx`。不能用 Operit 内部消息 ID 替代。自动回复和渠道 `reply` 默认只提交 `msg_id`。调用 `reply` 时可用 `quote: true` 引用原消息，或显式传入 `message_reference`。渠道 `send` 使用已发现会话的 `conversationKey` 主动发送，受 QQ 的主动消息设置和频控限制。
+`msg_id` 用于被动回复及去重；`message_reference.message_id` 使用 QQ 的引用索引：收到消息时取 `message_scene.ext` 的 `msg_idx`（规范化为 `referenceIndex`），机器人自己发送的消息取响应 `ext_info.ref_idx`。不能用 Anima-Bot 内部消息 ID 替代。自动回复和渠道 `reply` 默认只提交 `msg_id`。调用 `reply` 时可用 `quote: true` 引用原消息，或显式传入 `message_reference`。渠道 `send` 使用已发现会话的 `conversationKey` 主动发送，受 QQ 的主动消息设置和频控限制。
 
 统一发送出口会移除已知的内部引用封套（如 `[[reply_to:...]]`、`[CQ:reply,id=...]` 和 XML 引用属性）。流式回复跨分句缓存未闭合的引用标记，避免把 ID 的片段发到群里。模型输入使用结构化 JSON，区分消息 ID、发送者身份和正文，正文包含可读引用、卡片摘要和附件；鉴权令牌及原始事件不会进入模型输入。此过滤针对已知协议标记，不会任意删改普通正文中的数字、URL 或用户自行书写的标识。
 
@@ -122,9 +122,9 @@ await request({ action: "reply", key: message.key,
 
 - 默认同群共享一个持久聊天。会触发自动回复的新消息会打断该群正在生成的回复，并替换尚未开始的自动回复。不同群和私聊独立，最多同时处理 3 个会话。
 - 设置页“按成员隔离群上下文”可为成员使用独立 AI 会话。只有同群同一成员的新消息会打断该成员的回复，上下文工具也按成员过滤。关闭隔离恢复原来的共享聊天。
-- 「记录群友普通消息」默认开启。QQ Bot 的近期记录最多保留 80 条，每条正文最多 6000 字。已绑定的 Operit 群对话也会显示新收到的普通消息，即使机器人保持沉默。仅写入聊天记录时，附件显示为名称。修复从新收到的消息开始生效。能否收到未 @ 的消息取决于 QQ 授予机器人的事件权限。
+- 「记录群友普通消息」默认开启。QQ Bot 的近期记录最多保留 80 条，每条正文最多 6000 字。已绑定的 Anima-Bot 群对话也会显示新收到的普通消息，即使机器人保持沉默。仅写入聊天记录时，附件显示为名称。修复从新收到的消息开始生效。能否收到未 @ 的消息取决于 QQ 授予机器人的事件权限。
 - 群消息回复条件默认「仅被 @ 时回复」，可切换为「回复所有收到的群消息」或「AI 判断是否接话」。
-- 在「AI 判断是否接话」模式下，被 @ 时直接进入回复流程。普通消息先交给聊天模型判断，输入包括当前文本和最多 8 条近期历史。QQ 提供的语音转写可参与判断。模型决定跳过、判断超时、失败或输出无效时，机器人保持沉默。开启「记录群友普通消息」后，这些新消息也会出现在已绑定的 Operit 群对话中。
+- 在「AI 判断是否接话」模式下，被 @ 时直接进入回复流程。普通消息先交给聊天模型判断，输入包括当前文本和最多 8 条近期历史。QQ 提供的语音转写可参与判断。模型决定跳过、判断超时、失败或输出无效时，机器人保持沉默。开启「记录群友普通消息」后，这些新消息也会出现在已绑定的 Anima-Bot 群对话中。
 - 回复时 AI 可调用 `qqbot_chat_context` 读取所在会话的前文，默认 20 条、最多 50 条、总正文最多 12000 字。工具只读当前会话，也不消费消息。
 - 待回复任务会持久保存，同一会话只保留最新一条。此前已发出的内容保留，入站消息可通过近期历史和订阅查看。发送失败或应用中断后，可在“诊断信息”核对已发送的内容，再选择重试或跳过。
 - `channel.v1` 提供 `conversations`、`open_chat`、`history`、`subscribe` 和带 `consumerId` 的 `peek/ack`。反馈插件从真实 Bot 会话订阅消息，每个消费者独立确认。维护不改写 Bot 的全局过滤配置。复制 `src/channel-api.ts` 即可单文件引用全部类型和客户端。

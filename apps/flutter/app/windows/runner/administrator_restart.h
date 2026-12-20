@@ -7,12 +7,12 @@
 #include <vector>
 
 /// Reports whether the current process has an elevated Windows token.
-bool IsOperitProcessElevated();
+bool IsAnimaBotProcessElevated();
 
 /// Starts an elevated replacement and quits only after it acknowledges readiness.
-void RequestOperitAdministratorRestart(HWND window, DWORD platform_thread_id);
+void RequestAnimaBotAdministratorRestart(HWND window, DWORD platform_thread_id);
 
 /// Consumes restart arguments and waits for the old process before any app startup.
-bool CompleteOperitAdministratorRestart(std::vector<std::string>* arguments);
+bool CompleteAnimaBotAdministratorRestart(std::vector<std::string>* arguments);
 
 #endif  // RUNNER_ADMINISTRATOR_RESTART_H_

@@ -1,7 +1,7 @@
 //! 字节流传输共用的消息边界处理；不含 socket、配对或路由。
 use crate::{PeerConnection, PeerEndpoint, PeerMessage, PeerTransport};
 use async_trait::async_trait;
-use operit_link::encodeLink;
+use animabot_link::encodeLink;
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
 use std::time::Duration;
 use tokio::sync::Mutex;
@@ -417,7 +417,7 @@ mod tests {
 
     #[tokio::test]
     async fn injected_limit_rejects_oversized_sends_without_writing() {
-        use operit_link::{CoreCallRequest, CoreLinkRequest, CoreValue};
+        use animabot_link::{CoreCallRequest, CoreLinkRequest, CoreValue};
         let (peer, io) = connection(Vec::new());
         let mut peer = Arc::try_unwrap(peer).ok().unwrap();
         peer.maxMessageBytes = 16;
@@ -518,7 +518,7 @@ mod tests {
 
     #[tokio::test]
     async fn serial_sessions_acknowledge_end_before_following_handshake() {
-        use operit_link::{CoreCallRequest, CoreLinkRequest, CoreValue};
+        use animabot_link::{CoreCallRequest, CoreLinkRequest, CoreValue};
         let (pc, board) = uartPipes();
         for _ in 0..3 {
             let client = serialPeer(pc.clone(), true);
@@ -735,7 +735,7 @@ mod tests {
 
     #[tokio::test]
     async fn serial_send_preserves_wire_format() {
-        use operit_link::{CoreCallRequest, CoreLinkRequest, CoreValue};
+        use animabot_link::{CoreCallRequest, CoreLinkRequest, CoreValue};
         let message = PeerMessage::Request(CoreLinkRequest::Call(CoreCallRequest::new(
             "test", "object", "method", CoreValue::Null,
         )));
@@ -748,7 +748,7 @@ mod tests {
 
     #[tokio::test]
     async fn in_place_send_preserves_wire_format() {
-        use operit_link::{CoreCallRequest, CoreLinkRequest, CoreValue};
+        use animabot_link::{CoreCallRequest, CoreLinkRequest, CoreValue};
         let message = PeerMessage::Request(CoreLinkRequest::Call(CoreCallRequest::new(
             "test",
             "object",
@@ -762,7 +762,7 @@ mod tests {
     }
     #[tokio::test]
     async fn binary_audio_push_roundtrips_existing_serial_frames_and_acks() {
-        use operit_link::{CoreLinkPushRequestMessage, CoreLinkPushResponse, CoreLinkRequest,
+        use animabot_link::{CoreLinkPushRequestMessage, CoreLinkPushResponse, CoreLinkRequest,
             CoreLinkResponse, CorePushItem, CoreValue};
         let (pc, board) = uartPipes();
         let sender = serialPeer(pc.clone(), true);
@@ -793,7 +793,7 @@ mod tests {
     }
     #[tokio::test]
     async fn binary_audio_push_survives_fragmented_tcp_frames() {
-        use operit_link::{CoreLinkPushRequestMessage, CoreLinkRequest, CorePushItem, CoreValue};
+        use animabot_link::{CoreLinkPushRequestMessage, CoreLinkRequest, CorePushItem, CoreValue};
         let mut wire = Vec::new();
         let mut expected = Vec::new();
         for sequence in 0..100 {

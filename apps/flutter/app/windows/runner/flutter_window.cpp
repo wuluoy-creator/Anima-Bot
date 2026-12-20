@@ -13,7 +13,7 @@
 #include "crash_channel.h"
 #include "engine_channel_lifetime.h"
 #include "flutter/generated_plugin_registrant.h"
-#include "operit_runtime_channel.h"
+#include "animabot_runtime_channel.h"
 #include "system_audio_input_channel.h"
 #include "window_chrome.h"
 
@@ -23,7 +23,7 @@ namespace {
 std::function<void()> RegisterAppVisibilityChannel(flutter::FlutterEngine* engine, HWND window) {
   using flutter::EncodableValue;
   auto channel = std::make_shared<flutter::MethodChannel<EncodableValue>>(
-      engine->messenger(), "operit/app_visibility",
+      engine->messenger(), "animabot/app_visibility",
       &flutter::StandardMethodCodec::GetInstance());
   channel->SetMethodCallHandler([window](const auto& call, auto result) {
     if (call.method_name() == "getVisibility") {
@@ -32,7 +32,7 @@ std::function<void()> RegisterAppVisibilityChannel(flutter::FlutterEngine* engin
       result->NotImplemented();
     }
   });
-  RegisterOperitEngineChannelShutdown(engine, [channel]() {
+  RegisterAnimaBotEngineChannelShutdown(engine, [channel]() {
     channel->SetMethodCallHandler(nullptr);
   });
   return [channel, window, last = std::optional<bool>()]() mutable {
@@ -46,7 +46,7 @@ std::function<void()> RegisterAppVisibilityChannel(flutter::FlutterEngine* engin
 /// Detaches recording transport before Flutter invalidates this engine's messenger.
 void RegisterRecordingPluginLifetime(flutter::FlutterEngine* engine) {
   const auto registrar = engine->GetRegistrarForPlugin("RecordWindowsPluginCApi");
-  RegisterOperitEngineChannelShutdown(engine, [registrar]() {
+  RegisterAnimaBotEngineChannelShutdown(engine, [registrar]() {
     RecordWindowsPluginCApiShutdownWithRegistrar(registrar);
   });
 }
@@ -56,7 +56,7 @@ void RegisterWindowChromeChannel(flutter::FlutterEngine* engine, HWND view) {
   using flutter::EncodableMap;
   using flutter::EncodableValue;
   auto channel = std::make_shared<flutter::MethodChannel<EncodableValue>>(
-      engine->messenger(), "operit/window_chrome",
+      engine->messenger(), "animabot/window_chrome",
       &flutter::StandardMethodCodec::GetInstance());
   channel->SetMethodCallHandler(
       [view](const auto& call, auto result) {
@@ -123,7 +123,7 @@ void RegisterWindowChromeChannel(flutter::FlutterEngine* engine, HWND view) {
         }
         result->Success(EncodableValue(32.0));
       });
-  RegisterOperitEngineChannelShutdown(engine, [channel]() {
+  RegisterAnimaBotEngineChannelShutdown(engine, [channel]() {
     channel->SetMethodCallHandler(nullptr);
   });
 }
@@ -162,10 +162,10 @@ bool FlutterWindow::OnCreate() {
     RegisterPlugins(flutter_controller_->engine());
     RegisterRecordingPluginLifetime(flutter_controller_->engine());
   }
-  RegisterOperitRuntimeChannel(flutter_controller_->engine(), GetHandle());
+  RegisterAnimaBotRuntimeChannel(flutter_controller_->engine(), GetHandle());
   publish_visibility_ = RegisterAppVisibilityChannel(flutter_controller_->engine(), GetHandle());
   if (!data_rescue_) {
-    RegisterOperitCrashChannel(flutter_controller_->engine());
+    RegisterAnimaBotCrashChannel(flutter_controller_->engine());
     RegisterSystemAudioInputChannel(flutter_controller_->engine());
     RegisterWindowChromeChannel(flutter_controller_->engine(),
                                flutter_controller_->view()->GetNativeWindow());
@@ -174,7 +174,7 @@ bool FlutterWindow::OnCreate() {
         reinterpret_cast<flutter::FlutterViewController*>(controller);
     RegisterPlugins(flutter_view_controller->engine());
     RegisterRecordingPluginLifetime(flutter_view_controller->engine());
-    RegisterOperitRuntimeChannel(
+    RegisterAnimaBotRuntimeChannel(
         flutter_view_controller->engine(),
         flutter_view_controller->view()->GetNativeWindow());
     RegisterSystemAudioInputChannel(flutter_view_controller->engine());
@@ -185,7 +185,7 @@ bool FlutterWindow::OnCreate() {
     DesktopMultiWindowSetWindowDestroyedCallback([](void* controller) {
       auto* flutter_view_controller =
           static_cast<flutter::FlutterViewController*>(controller);
-      ShutdownOperitEngineChannels(flutter_view_controller->engine());
+      ShutdownAnimaBotEngineChannels(flutter_view_controller->engine());
     });
   }
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
@@ -208,10 +208,10 @@ void FlutterWindow::OnDestroy() {
   auto controller = std::move(flutter_controller_);
   if (controller) {
     DesktopMultiWindowShutdown();
-    ShutdownOperitRuntimeChannel();
-    ShutdownAllOperitEngineChannels();
+    ShutdownAnimaBotRuntimeChannel();
+    ShutdownAllAnimaBotEngineChannels();
     ShutdownSystemAudioInputChannel();
-    ShutdownOperitCrashChannel();
+    ShutdownAnimaBotCrashChannel();
     controller.reset();
   }
 
@@ -240,14 +240,14 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   if (publish_visibility_ && (message == WM_WINDOWPOSCHANGED || message == WM_SIZE)) {
     publish_visibility_();
   }
-  LRESULT operit_runtime_result = 0;
-  if (HandleOperitNotificationActivationWindowMessage(
-          message, wparam, lparam, &operit_runtime_result)) {
-    return operit_runtime_result;
+  LRESULT animabot_runtime_result = 0;
+  if (HandleAnimaBotNotificationActivationWindowMessage(
+          message, wparam, lparam, &animabot_runtime_result)) {
+    return animabot_runtime_result;
   }
-  if (HandleOperitRuntimeChannelWindowMessage(message, wparam, lparam,
-                                              &operit_runtime_result)) {
-    return operit_runtime_result;
+  if (HandleAnimaBotRuntimeChannelWindowMessage(message, wparam, lparam,
+                                              &animabot_runtime_result)) {
+    return animabot_runtime_result;
   }
 
   // Give Flutter, including plugins, an opportunity to handle window messages.

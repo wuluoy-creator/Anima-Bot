@@ -5,8 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_all/webview_all.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../../theme/OperitGlassSurface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../../theme/AnimaBotGlassSurface.dart';
 import 'WorkspaceHtmlPreviewServer.dart';
 
 class WorkspaceHtmlPreviewWidget extends StatefulWidget {
@@ -234,9 +234,9 @@ class _WorkspaceHtmlPreviewToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.5),
-      layer: OperitGlassSurfaceLayer.control,
+      layer: AnimaBotGlassSurfaceLayer.control,
       enableBackdropFilter: false,
       border: Border(
         bottom: BorderSide(

@@ -1,6 +1,6 @@
-use operit_host_api::HostManager::HostManager;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_host_api::HostManager::HostManager;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
 
 /// Holds the ToolPkg execution dependencies owned by one runtime instance.
 #[derive(Clone)]
@@ -41,18 +41,18 @@ impl ToolPkgBridgeRuntime {
 /// Enqueues notifications in order on one Host-owned asynchronous consumer.
 pub fn scheduleToolPkgNotification(
     task_name: &'static str,
-    task: impl FnOnce() -> operit_plugin_sdk::javascript::JsExecutionFuture<()> + Send + 'static,
+    task: impl FnOnce() -> animabot_plugin_sdk::javascript::JsExecutionFuture<()> + Send + 'static,
 ) {
     type Notification =
-        Box<dyn FnOnce() -> operit_plugin_sdk::javascript::JsExecutionFuture<()> + Send>;
+        Box<dyn FnOnce() -> animabot_plugin_sdk::javascript::JsExecutionFuture<()> + Send>;
     static QUEUE: std::sync::OnceLock<
         Result<tokio::sync::mpsc::UnboundedSender<Notification>, String>,
     > = std::sync::OnceLock::new();
     let queue = QUEUE.get_or_init(|| {
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel::<Notification>();
-        operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask(
-                "operit-toolpkg-notifications",
+                "animabot-toolpkg-notifications",
                 Box::new(move || {
                     Box::pin(async move {
                         while let Some(notification) = receiver.recv().await {
@@ -71,7 +71,7 @@ pub fn scheduleToolPkgNotification(
         Err(error) => Err(error.clone()),
     };
     if let Err(error) = result {
-        operit_util::AppLogger::AppLogger::e(
+        animabot_util::AppLogger::AppLogger::e(
             "ToolPkgHookBridge",
             &format!("enqueue {task_name} failed: {error}"),
         );

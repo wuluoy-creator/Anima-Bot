@@ -16,8 +16,8 @@
 #include <floating_windows/floating_windows_plugin.h>
 #include <fvp/fvp_plugin_c_api.h>
 #include <geolocator_windows/geolocator_windows.h>
-#include <operit_keep_alive/operit_keep_alive_plugin.h>
-#include <operit_system_fonts/operit_system_fonts_plugin.h>
+#include <animabot_keep_alive/animabot_keep_alive_plugin.h>
+#include <animabot_system_fonts/animabot_system_fonts_plugin.h>
 #include <printing/printing_plugin.h>
 #include <record_windows/record_windows_plugin_c_api.h>
 #include <share_plus/share_plus_windows_plugin_c_api.h>
@@ -45,10 +45,10 @@ void RegisterPlugins(flutter::PluginRegistry* registry) {
       registry->GetRegistrarForPlugin("FvpPluginCApi"));
   GeolocatorWindowsRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("GeolocatorWindows"));
-  OperitKeepAlivePluginRegisterWithRegistrar(
-      registry->GetRegistrarForPlugin("OperitKeepAlivePlugin"));
-  OperitSystemFontsPluginRegisterWithRegistrar(
-      registry->GetRegistrarForPlugin("OperitSystemFontsPlugin"));
+  AnimaBotKeepAlivePluginRegisterWithRegistrar(
+      registry->GetRegistrarForPlugin("AnimaBotKeepAlivePlugin"));
+  AnimaBotSystemFontsPluginRegisterWithRegistrar(
+      registry->GetRegistrarForPlugin("AnimaBotSystemFontsPlugin"));
   PrintingPluginRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("PrintingPlugin"));
   RecordWindowsPluginCApiRegisterWithRegistrar(

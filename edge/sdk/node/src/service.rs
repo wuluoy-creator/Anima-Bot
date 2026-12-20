@@ -5,8 +5,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc::{UnboundedReceiver as Receiver, UnboundedSender as Sender};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{
     DeviceDigitalOutputRequest, DeviceDigitalOutputState, RobotFaceExpressionRequest,
     RobotFaceState,
 };
@@ -89,13 +89,13 @@ impl DeviceIoStateStream {
     /// Transfers the typed receiver to Link while retaining subscription cancellation.
     pub(crate) fn intoEventStream(
         mut self,
-        map: impl FnMut(DeviceDigitalOutputState) -> Option<operit_link::CoreEvent> + Send + 'static,
-    ) -> operit_link::CoreEventStream {
+        map: impl FnMut(DeviceDigitalOutputState) -> Option<animabot_link::CoreEvent> + Send + 'static,
+    ) -> animabot_link::CoreEventStream {
         let receiver = self
             .receiver
             .take()
             .expect("typed stream receiver must be owned");
-        operit_link::CoreEventStream::fromMappedReceiver(receiver, map)
+        animabot_link::CoreEventStream::fromMappedReceiver(receiver, map)
             .withOnClose(move || drop(self))
     }
 }
@@ -170,13 +170,13 @@ impl RobotFaceStateStream {
     /// Transfers robot face updates to Link without a forwarding task.
     pub(crate) fn intoEventStream(
         mut self,
-        map: impl FnMut(RobotFaceState) -> Option<operit_link::CoreEvent> + Send + 'static,
-    ) -> operit_link::CoreEventStream {
+        map: impl FnMut(RobotFaceState) -> Option<animabot_link::CoreEvent> + Send + 'static,
+    ) -> animabot_link::CoreEventStream {
         let receiver = self
             .receiver
             .take()
             .expect("typed stream receiver must be owned");
-        operit_link::CoreEventStream::fromMappedReceiver(receiver, map)
+        animabot_link::CoreEventStream::fromMappedReceiver(receiver, map)
             .withOnClose(move || drop(self))
     }
 }
@@ -411,7 +411,7 @@ pub fn createRobotFaceService(hostManager: HostManager) -> Arc<dyn RobotFaceServ
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::{DeviceIoHost, HostResult, RobotFaceHost};
+    use animabot_host_api::{DeviceIoHost, HostResult, RobotFaceHost};
 
     /// Provides a deterministic GPIO host for Service subscription tests.
     struct TestDeviceIoHost;

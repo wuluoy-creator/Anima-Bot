@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use operit_link::{CoreEvent, CoreEventKind, CoreRequestId, CoreValue};
+use animabot_link::{CoreEvent, CoreEventKind, CoreRequestId, CoreValue};
 use serde::de::DeserializeOwned;
 
 type StateFlowKey = (Option<CoreRequestId>, String, String);
@@ -30,7 +30,7 @@ impl StateFlowValues {
                 return Ok(None);
             }
         };
-        let decoded = operit_link::fromCoreValue(value.clone())
+        let decoded = animabot_link::fromCoreValue(value.clone())
             .map_err(|error| format!("StateFlow decode failed: {context}: {error}"))?;
         self.values.insert(key, value);
         Ok(Some(decoded))

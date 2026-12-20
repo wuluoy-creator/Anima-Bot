@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../components/SettingsSatinControls.dart';
 
 /// Parses a `HH:MM` clock string (`00:00`..`24:00`) into minutes since midnight.
@@ -711,8 +711,12 @@ class _ProviderCustomHeadersEditorState
   static const List<(String label, String key, String value)> _presets =
       <(String, String, String)>[
         ('User-Agent (Chrome)', 'User-Agent', 'Mozilla/5.0'),
-        ('OpenRouter App Title', 'X-Title', 'Operit2'),
-        ('OpenRouter Referer', 'HTTP-Referer', 'https://operit.app'),
+        ('OpenRouter App Title', 'X-Title', 'Anima-Bot'),
+        (
+          'OpenRouter Referer',
+          'HTTP-Referer',
+          'https://github.com/wuluoy-creator/Anima-Bot',
+        ),
         (
           'Anthropic 1M Context Beta',
           'anthropic-beta',

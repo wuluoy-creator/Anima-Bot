@@ -1,15 +1,15 @@
 #![allow(non_snake_case)]
 //! Executes configured HTTP gateways on their Binding owner through the platform HTTP host.
-use operit_host_api::{HostManager::HostManager, HttpRequestData, RuntimeStorageHost};
-use operit_link::{
+use animabot_host_api::{HostManager::HostManager, HttpRequestData, RuntimeStorageHost};
+use animabot_link::{
     CoreEvent, CoreEventKind, CoreEventStream, CoreStream, CoreStreamSource, CoreValue,
 };
-use operit_model::ModelConfigData::{ApiProviderType, ProviderProfile};
-use operit_providers::chat::llmprovider::EndpointCompleter::EndpointCompleter;
-use operit_providers::chat::llmprovider::LocalGatewayTransport::{
+use animabot_model::ModelConfigData::{ApiProviderType, ProviderProfile};
+use animabot_providers::chat::llmprovider::EndpointCompleter::EndpointCompleter;
+use animabot_providers::chat::llmprovider::LocalGatewayTransport::{
     event_value, protocol, GatewayEvent, GatewayRequest,
 };
-use operit_store::{
+use animabot_store::{
     CoreNodeBindingStore::CoreNodeBindingStore, CoreNodeIdentityStore::CoreNodeIdentityStore,
 };
 use std::sync::Arc;
@@ -82,11 +82,11 @@ pub(crate) fn response(
         let request = request
             .lock()
             .map_err(|_| {
-                operit_link::CoreLinkError::internal("Local gateway request lock poisoned")
+                animabot_link::CoreLinkError::internal("Local gateway request lock poisoned")
             })?
             .take()
             .ok_or_else(|| {
-                operit_link::CoreLinkError::new(
+                animabot_link::CoreLinkError::new(
                     "GATEWAY_STREAM_ALREADY_OPENED",
                     "Local gateway responses can only be opened once",
                 )
@@ -151,7 +151,7 @@ pub(crate) fn response(
             Arc::new(move |value| bytes(GatewayEvent::Bytes(value))),
             Arc::new(move |value| emit(GatewayEvent::Closed(value))),
         )
-        .map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;
+        .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;
         Ok(stream)
     });
     Ok(CoreStream::fromSource(Arc::new(source)))

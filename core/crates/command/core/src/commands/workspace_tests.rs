@@ -1,18 +1,18 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_http::NativeHttpHost;
-use operit_host_native_scheduler::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_http::NativeHttpHost;
+use animabot_host_native_scheduler::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
 };
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_tools::runtime_support::{
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_tools::runtime_support::{
     CoreNodeToolRuntime, RuntimeCoreNodeRouteState, RuntimeCoreNodeStatus,
 };
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_vfs::VfsPath;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_vfs::VfsPath;
 use serde_json::{json, Value};
 
 /// Supplies the same local-node ownership route installed by the production CLI proxy.
@@ -58,7 +58,7 @@ fn workspace_commands_keep_identity_separate_from_mounted_directories() {
 
 /// Uses real stores and folders to cover creation before binding, shared mutations and file preservation.
 async fn exercise_workspaces() {
-    let root = std::env::temp_dir().join(format!("operit-cli-workspaces-{}", uuid_for_fixture()));
+    let root = std::env::temp_dir().join(format!("animabot-cli-workspaces-{}", uuid_for_fixture()));
     let project = root.join("app");
     let other = root.join("other folder");
     std::fs::create_dir_all(&project).unwrap();
@@ -78,14 +78,14 @@ async fn exercise_workspaces() {
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
     // Process-default registration is first-writer-wins, so this fixture claims the slot
     // explicitly before asserting through the ambient store entries.
-    operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(
         hosts.runtimeStorageHost.clone().unwrap(),
     );
-    operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(
         hosts.runtimeSqliteHost.clone().unwrap(),
     );
-    let mut app = OperitApplication::newWithContext(hosts);
-    let node_id = operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+    let mut app = AnimaBotApplication::newWithContext(hosts);
+    let node_id = animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
         .identity()
         .unwrap()
         .nodeId;
@@ -93,7 +93,7 @@ async fn exercise_workspaces() {
         .runtimeSupport()
         .bindCoreNodeToolRuntime(Arc::new(LocalNodeRoute(node_id)))
         .unwrap();
-    operit_runtime::data::preferences::UserPreferencesManager::UserPreferencesManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+    animabot_runtime::data::preferences::UserPreferencesManager::UserPreferencesManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
     .saveAppLanguage("en".into())
     .unwrap();
     RuntimePackageManager::reloadRegistry(app.packageManager())
@@ -274,9 +274,9 @@ async fn exercise_workspaces() {
         .await
         .is_err());
 
-    std::fs::create_dir_all(project.join(".operit")).unwrap();
+    std::fs::create_dir_all(project.join(".animabot")).unwrap();
     std::fs::write(
-        project.join(".operit/config.json"),
+        project.join(".animabot/config.json"),
         json!({"commands": [{
             "id": "read", "label": "Read project sentinel", "tool": "read_file_full",
             "toolParameters": {"path": "sentinel.txt"}
@@ -346,7 +346,7 @@ async fn exercise_workspaces() {
 
 /// Generates an isolated fixture name through the workspace model's existing UUID owner.
 fn uuid_for_fixture() -> String {
-    operit_model::Workspace::Workspace::fromSingleFolder(
+    animabot_model::Workspace::Workspace::fromSingleFolder(
         "fixture".into(),
         "fixture".into(),
         "/fixture".into(),
@@ -356,7 +356,7 @@ fn uuid_for_fixture() -> String {
 }
 
 /// Requires a structured result from the same Core entry point used by the local and daemon clients.
-async fn execute(app: &mut OperitApplication, args: &[&str]) -> Result<Value, String> {
+async fn execute(app: &mut AnimaBotApplication, args: &[&str]) -> Result<Value, String> {
     let args = std::iter::once("--json")
         .chain(args.iter().copied())
         .map(str::to_owned)

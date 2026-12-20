@@ -1,11 +1,11 @@
 //! Local integration tests for the production Streamable HTTP client.
 #![cfg(windows)]
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_windows_native::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_windows_native::{
     WindowsHostRuntimeTaskSchedulerHost as NativeTaskScheduler, WindowsHttpHost as NativeHttpHost,
 };
-use operit_tools::tools::mcp_runtime::plugins::{
+use animabot_tools::tools::mcp_runtime::plugins::{
     MCPBridge::MCPBridge, MCPBridgeClient::MCPBridgeClient,
 };
 use serde_json::json;

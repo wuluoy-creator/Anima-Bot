@@ -2,28 +2,28 @@
 
 use serde_json::Value;
 
-use operit_model::ModelConfigData::ProviderProfile;
-use operit_model::ProviderQuota::{
+use animabot_model::ModelConfigData::ProviderProfile;
+use animabot_model::ProviderQuota::{
     ProviderBalanceProtocol, ProviderQuotaProbeOutcome, QuotaAccountKind, QuotaBalanceBreakdown,
     QuotaProbeStatus, QuotaWindow, QuotaWindowKind,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_AI_PROVIDER_USAGE;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_AI_PROVIDER_USAGE;
 
 use crate::services::ToolPkgProviderAuthService::ToolPkgProviderAuthService;
 
 /// Reads a ToolPkg AI provider's allowance through the plugin's `usage` hook.
 pub struct ToolPkgProviderUsageService {
-    storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
 }
 
 impl ToolPkgProviderUsageService {
     /// Returns the runtime-managed singleton.
-    pub fn getInstance(context: &operit_host_api::HostManager::HostManager) -> Self {
+    pub fn getInstance(context: &animabot_host_api::HostManager::HostManager) -> Self {
         Self::withStorage(context.runtimeStorageHost.clone().expect("Provider usage requires runtime storage"))
     }
 
     /// Binds quota probing to the same identity that owns the provider catalog.
-    pub(crate) fn withStorage(storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>) -> Self {
+    pub(crate) fn withStorage(storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Self {
         Self { storage }
     }
 

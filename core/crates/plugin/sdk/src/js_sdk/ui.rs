@@ -2,7 +2,7 @@
 use super::results::*;
 use super::{JsDate, JsFuture, JsObject, JsUndefined};
 use serde::{Deserialize, Serialize};
-use operit_plugin_sdk_macros::js_declaration;
+use animabot_plugin_sdk_macros::js_declaration;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 #[derive(Clone, Debug, Serialize, Deserialize)]

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     AudioPlaybackHost, AudioPlaybackStatus, HostResult, MusicPlaybackRequest, MusicPlaybackStatus,
 };
 
@@ -33,7 +33,7 @@ impl AndroidAudioPlaybackHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl AudioPlaybackHost for AndroidAudioPlaybackHost {
     async fn playAudio(&self, path: &str) -> HostResult<AudioPlaybackStatus> {
         (self.player)(path)

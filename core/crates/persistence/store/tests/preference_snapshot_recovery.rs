@@ -4,9 +4,9 @@ use std::{
     sync::{atomic::{AtomicBool, AtomicUsize, Ordering}, Arc, Mutex},
 };
 
-use operit_host_api::{HostError, HostResult, RuntimeSqliteConnection, RuntimeStorageEntry, RuntimeStorageHost};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::{HostError, HostResult, RuntimeSqliteConnection, RuntimeStorageEntry, RuntimeStorageHost};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     CoreSpaceStore::CoreSpaceStore,
     PreferenceMerge::{self, PreferenceMergeSchema},
     PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore, PreferencesDataStore},
@@ -70,9 +70,9 @@ struct Fixture {
 impl Fixture {
     /// Creates observed native storage with the Host scheduler required by production replay.
     fn new() -> Self {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
-        let root = std::env::temp_dir().join(format!("operit-snapshot-recovery-{}", uuid::Uuid::new_v4()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        let root = std::env::temp_dir().join(format!("animabot-snapshot-recovery-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(ObservedHost {
             native: NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")),
             watched: Mutex::new(String::new()), writes: AtomicUsize::new(0),
@@ -155,7 +155,7 @@ fn a_schema_only_file_can_be_corrected_with_its_observed_token() {
     let original = store.syncSnapshot().unwrap();
     let history = f.journal().preferenceHistory().unwrap();
     // Reproduce files produced by the previous consistency implementation, including a live cache.
-    f.host.native.writeBytes(&f.path, br#"{"__operit_preferences_schema_version":3}"#).unwrap();
+    f.host.native.writeBytes(&f.path, br#"{"__animabot_preferences_schema_version":3}"#).unwrap();
     let observed = store.syncSnapshot().unwrap();
     assert!(observed.data.values.is_empty());
     assert_ne!(observed.token().unwrap(), original.token().unwrap());
@@ -164,7 +164,7 @@ fn a_schema_only_file_can_be_corrected_with_its_observed_token() {
     assert!(CoreSpaceStore::new(f.host.clone()).space().is_ok());
     let compacted = f.journal().preferenceHistory().unwrap();
     assert_eq!(compacted.len(), 1);
-    let initialization = operit_store::Transaction::compaction::Initialization::decode(&compacted[0]).unwrap().unwrap();
+    let initialization = animabot_store::Transaction::compaction::Initialization::decode(&compacted[0]).unwrap().unwrap();
     assert_eq!(initialization.data, original.data);
     assert!(history.iter().all(|op|initialization.covered.contains(&op.opId)));
 }
@@ -174,7 +174,7 @@ fn a_schema_only_file_can_be_corrected_with_its_observed_token() {
 fn malformed_preferences_are_force_corrected_with_raw_file_cas() {
     let f = Fixture::new(); let store = f.store();
     let source = store.syncSnapshot().unwrap();
-    let file = operit_store::Transaction::preference::file_snapshot(&store, &source.token().unwrap()).unwrap();
+    let file = animabot_store::Transaction::preference::file_snapshot(&store, &source.token().unwrap()).unwrap();
     f.host.native.writeBytes(&f.path, b"{broken").unwrap();
     let capture = store.syncSnapshot().unwrap();
     assert!(capture.manifest().unwrap().damaged);
@@ -233,17 +233,17 @@ fn a_committed_record_deletion_is_preserved_when_its_projection_is_missing() {
 
 #[test]
 fn interrupted_file_copy_recovers_the_exact_file_and_its_baseline() {
-    use operit_store::Transaction::preference;
+    use animabot_store::Transaction::preference;
     let f = Fixture::new();
     let original = f.store().syncSnapshot().unwrap();
     let file = preference::file_snapshot(&f.store(), &original.token().unwrap()).unwrap() + "\n";
-    f.host.native.writeBytes(&f.path, br#"{"__operit_preferences_schema_version":3}"#).unwrap();
+    f.host.native.writeBytes(&f.path, br#"{"__animabot_preferences_schema_version":3}"#).unwrap();
     let observed = f.store().syncSnapshot().unwrap();
     f.host.fail_on_write.store(f.host.writes.load(Ordering::SeqCst) + 2, Ordering::SeqCst);
     assert!(preference::repair_file(&f.store(), &observed.token().unwrap(), &original, Some(&file)).is_err());
     // The SQL commit succeeded but final publication failed: the intent must finish the copy.
     let intent: Value = serde_json::from_slice(&f.host.readBytes(&f.path).unwrap()).unwrap();
-    assert!(intent.get("__operit_transaction_commit").is_some());
+    assert!(intent.get("__animabot_transaction_commit").is_some());
     let recovered = f.store().syncSnapshot().unwrap();
     assert_eq!(recovered.data, original.data);
     assert!(original.covered.is_subset(&recovered.covered));
@@ -257,7 +257,7 @@ fn interrupted_file_copy_recovers_the_exact_file_and_its_baseline() {
 fn received_increment_recovers_without_copying_its_original_into_the_file() {
     let source = Fixture::new();
     let target = Fixture::new();
-    let path = "runtime/plugin_data/space/com.operit.test/counter.preferences.json";
+    let path = "runtime/plugin_data/space/com.animabot.test/counter.preferences.json";
     let key = stringPreferencesKey("counter");
     let source_store = PreferencesDataStore::newWithStorage(source.host.clone(),path);
     source_store.try_edit_result(|values|values.incrementInteger(&key,5)).unwrap();
@@ -273,8 +273,8 @@ fn received_increment_recovers_without_copying_its_original_into_the_file() {
     let registry = PreferenceMerge::registry(target.host.clone(),&schema,&incoming,|_,_|true).unwrap();
     assert!(!registry.receive(&incoming).unwrap().errors.is_empty());
     let intent: Value = serde_json::from_slice(&target.host.readBytes(path).unwrap()).unwrap();
-    assert_eq!(intent["__operit_transaction_commit"]["originals"],json!([]));
-    assert!(!intent["__operit_transaction_commit"]["completed"].as_array().unwrap().is_empty());
+    assert_eq!(intent["__animabot_transaction_commit"]["originals"],json!([]));
+    assert!(!intent["__animabot_transaction_commit"]["completed"].as_array().unwrap().is_empty());
     let reopened = Arc::new(NativeRuntimeStorageHost::new(target.root.join("runtime"),target.root.join("workspaces")));
     let recovered = PreferencesDataStore::newWithStorage(reopened.clone(),path).syncSnapshot().unwrap();
     assert_eq!(recovered.data.values["counter"],json!(5));
@@ -293,7 +293,7 @@ fn interrupted_increment_publication_recovers_the_committed_batch_once() {
     f.host.fail_on_write.store(f.host.writes.load(Ordering::SeqCst) + 2, Ordering::SeqCst);
     assert!(f.store().try_edit_result(|values| values.incrementInteger(&key, 5)).is_err());
     let intent: Value = serde_json::from_slice(&f.host.readBytes(&f.path).unwrap()).unwrap();
-    assert_eq!(intent["__operit_transaction_commit"]["append_additions"], true);
+    assert_eq!(intent["__animabot_transaction_commit"]["append_additions"], true);
     let after = f.store().syncSnapshot().unwrap();
     assert_eq!(after.data.values["counter"], json!(15));
     assert_eq!(after.generation, before.generation + 1);
@@ -307,7 +307,7 @@ fn invalid_file_correction_leaves_the_current_file_and_checkpoint_untouched() {
     let f = Fixture::new();
     let original = f.store().syncSnapshot().unwrap();
     let bytes = f.host.readBytes(&f.path).unwrap();
-    let result = operit_store::Transaction::preference::repair_file(&f.store(), &original.token().unwrap(), &original, Some("{}"));
+    let result = animabot_store::Transaction::preference::repair_file(&f.store(), &original.token().unwrap(), &original, Some("{}"));
     assert!(result.is_err());
     assert_eq!(f.host.readBytes(&f.path).unwrap(), bytes);
     assert_eq!(f.store().syncSnapshot().unwrap(), original);
@@ -315,10 +315,10 @@ fn invalid_file_correction_leaves_the_current_file_and_checkpoint_untouched() {
 
 #[test]
 fn a_missing_generic_preference_installs_the_source_format_and_exact_file() {
-    use operit_store::Transaction::preference;
+    use animabot_store::Transaction::preference;
     let source = Fixture::new();
     let target = Fixture::new();
-    let path = "runtime/plugin_data/space/com.operit.test/versioned.preferences.json";
+    let path = "runtime/plugin_data/space/com.animabot.test/versioned.preferences.json";
     let store = PreferencesDataStore::newWithStorage(source.host.clone(), path).withSchema(1, |_, _| Ok(()));
     store.edit(|values| values.set(&stringPreferencesKey("record"), json!({"name":"authority"}))).unwrap();
     let snapshot = store.syncSnapshot().unwrap();
@@ -337,7 +337,7 @@ fn a_missing_generic_preference_installs_the_source_format_and_exact_file() {
 
 #[test]
 fn aligning_the_baseline_of_an_unchanged_file_does_not_rewrite_it() {
-    use operit_store::Transaction::preference;
+    use animabot_store::Transaction::preference;
     let f = Fixture::new();
     let store = f.store();
     let original = store.syncSnapshot().unwrap();
@@ -356,17 +356,17 @@ fn aligning_the_baseline_of_an_unchanged_file_does_not_rewrite_it() {
 
 #[test]
 fn a_rejected_missing_file_copy_does_not_create_a_placeholder_checkpoint() {
-    use operit_store::Transaction::preference;
+    use animabot_store::Transaction::preference;
     let f = Fixture::new();
-    let path = "runtime/plugin_data/space/com.operit.test/invalid.preferences.json";
+    let path = "runtime/plugin_data/space/com.animabot.test/invalid.preferences.json";
     let store = PreferencesDataStore::newWithStorage(f.host.clone(), path);
-    let source = operit_store::Transaction::Snapshot { damage: None, node: "peer".into(), data: operit_store::Transaction::Data::empty(
-        operit_store::Transaction::Owner { backend: operit_store::Transaction::Backend::DataStore, path: path.into(), format: 1, layout: 1 }
+    let source = animabot_store::Transaction::Snapshot { damage: None, node: "peer".into(), data: animabot_store::Transaction::Data::empty(
+        animabot_store::Transaction::Owner { backend: animabot_store::Transaction::Backend::DataStore, path: path.into(), format: 1, layout: 1 }
     ), covered: Default::default(), generation: 0 };
     assert!(preference::repair_file(&store, "", &source, Some("{} ")).is_err());
     assert!(!f.host.exists(path).unwrap());
     assert!(!f.journal().preferenceOwnerPaths().unwrap().contains(&path.to_owned()));
-    let valid = "{\"__operit_preferences_schema_version\":1}";
+    let valid = "{\"__animabot_preferences_schema_version\":1}";
     assert!(preference::repair_file(&store, "", &source, Some(valid)).unwrap());
     assert_eq!(f.host.readBytes(path).unwrap(), valid.as_bytes());
 }

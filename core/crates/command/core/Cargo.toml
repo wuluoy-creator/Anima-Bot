@@ -1,23 +1,23 @@
 [package]
-name = "operit-command-core"
+name = "animabot-command-core"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-operit-node-runtime = { path = "../../node/runtime" }
+animabot-node-runtime = { path = "../../node/runtime" }
 uuid.workspace = true
-operit-vfs = { version = "0.1.0", path = "../../foundation/vfs" }
-operit-runtime = { path = "../../runtime/application" }
-operit-providers = { path = "../../provider/services" }
-operit-store = { path = "../../persistence/store" }
-operit-host-api = { path = "../../foundation/host-api" }
-operit-local-models = { path = "../../provider/local-model" }
-operit-model = { path = "../../foundation/model" }
-operit-tools = { path = "../../tool/services" }
-operit-plugin-sdk = { version = "2.0.0-preview.17", path = "../../plugin/sdk" }
-operit-util = { path = "../../foundation/util" }
+animabot-vfs = { version = "0.1.0", path = "../../foundation/vfs" }
+animabot-runtime = { path = "../../runtime/application" }
+animabot-providers = { path = "../../provider/services" }
+animabot-store = { path = "../../persistence/store" }
+animabot-host-api = { path = "../../foundation/host-api" }
+animabot-local-models = { path = "../../provider/local-model" }
+animabot-model = { path = "../../foundation/model" }
+animabot-tools = { path = "../../tool/services" }
+animabot-plugin-sdk = { version = "2.0.0-preview.17", path = "../../plugin/sdk" }
+animabot-util = { path = "../../foundation/util" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
@@ -26,7 +26,7 @@ tokio = { workspace = true, features = ["rt", "time", "sync", "macros"] }
 [dev-dependencies]
 reqwest = { workspace = true, features = ["blocking"] }
 zip.workspace = true
-operit-host-native-http = { path = "../../../../hosts/common/operit-host-native-http" }
-operit-host-native-filesystem = { path = "../../../../hosts/common/operit-host-native-filesystem" }
-operit-host-native-scheduler = { path = "../../../../hosts/common/operit-host-native-scheduler" }
-operit-host-native-storage = { path = "../../../../hosts/common/operit-host-native-storage" }
+animabot-host-native-http = { path = "../../../../hosts/common/animabot-host-native-http" }
+animabot-host-native-filesystem = { path = "../../../../hosts/common/animabot-host-native-filesystem" }
+animabot-host-native-scheduler = { path = "../../../../hosts/common/animabot-host-native-scheduler" }
+animabot-host-native-storage = { path = "../../../../hosts/common/animabot-host-native-storage" }

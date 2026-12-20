@@ -1,4 +1,4 @@
-// Modified by Operit: publish only to the owning package, never external Shizuku clients.
+// Modified for the embedded runtime: publish only to the owning package, never external Shizuku clients.
 package rikka.shizuku.server;
 
 import static android.app.ActivityManagerHidden.UID_OBSERVER_ACTIVE;

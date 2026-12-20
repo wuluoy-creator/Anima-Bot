@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
@@ -9,7 +9,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../../../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
@@ -1037,7 +1037,7 @@ class _SegmentedTabBar extends StatelessWidget {
         style: textTheme.labelSmall?.copyWith(
           fontSize: 9.5,
           height: 1.15,
-          fontWeight: OperitFontWeight.bold,
+          fontWeight: AnimaBotFontWeight.bold,
           color: hasActive ? colorScheme.primary : colorScheme.onSurfaceVariant,
         ),
       ),
@@ -1072,7 +1072,7 @@ class _SegmentedTabLabel extends StatelessWidget {
           style: textTheme.bodySmall!.copyWith(
             fontSize: 11.5,
             color: color,
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
           ),
         ),
         if (trailing != null) ...<Widget>[const SizedBox(width: 4), trailing!],
@@ -1123,7 +1123,7 @@ class _ControlsTabPane extends StatelessWidget {
                     style: textTheme.labelSmall?.copyWith(
                       fontSize: 11,
                       color: colorScheme.onSurfaceVariant,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -1180,7 +1180,7 @@ class _ControlsTabPane extends StatelessWidget {
             style: textTheme.labelSmall?.copyWith(
               fontSize: 11,
               color: colorScheme.onSurfaceVariant,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
         ),
@@ -1242,7 +1242,7 @@ class _ControlsTabPane extends StatelessWidget {
                               style: textTheme.bodySmall?.copyWith(
                                 fontSize: 11.5,
                                 color: colorScheme.onSurface,
-                                fontWeight: OperitFontWeight.bold,
+                                fontWeight: AnimaBotFontWeight.bold,
                               ),
                             ),
                             const SizedBox(height: 1),
@@ -1411,7 +1411,7 @@ class _PluginsTabPane extends StatelessWidget {
                     style: textTheme.bodySmall?.copyWith(
                       fontSize: 11.5,
                       color: colorScheme.onSurfaceVariant,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1535,7 +1535,7 @@ class _PluginToggleRow extends StatelessWidget {
                             : colorScheme.onSurfaceVariant.withValues(
                                 alpha: 0.65,
                               ),
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     if (description.isNotEmpty) ...<Widget>[
@@ -1917,7 +1917,7 @@ class _ChatSessionSummarySectionState
                           : '${contextUsagePercentage.toStringAsFixed(0)}%',
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.primary,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     const SizedBox(width: 5),
@@ -2044,8 +2044,8 @@ class _ChatStatValueRow extends StatelessWidget {
                   ? colorScheme.primary
                   : colorScheme.onSurfaceVariant,
               fontWeight: highlighted
-                  ? OperitFontWeight.bold
-                  : OperitFontWeight.regular,
+                  ? AnimaBotFontWeight.bold
+                  : AnimaBotFontWeight.regular,
             ),
           ),
         ],
@@ -2242,7 +2242,7 @@ class _PermissionModeSelectorState extends State<_PermissionModeSelector>
                   style: textTheme.bodySmall!.copyWith(
                     fontSize: 11.5,
                     color: color,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),

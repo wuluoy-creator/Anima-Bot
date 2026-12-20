@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use mdns_sd::{ServiceDaemon, ServiceEvent, ServiceInfo};
 
-pub const OPERIT_SERVICE_TYPE: &str = "_operit._tcp.local.";
+pub const ANIMABOT_SERVICE_TYPE: &str = "_animabot._tcp.local.";
 type MdnsIpv4Rank = (u8, [u8; 4]);
 
 pub struct MdnsRegistration {
@@ -15,9 +15,9 @@ pub struct MdnsRegistration {
 impl MdnsRegistration {
     pub fn register(port: u16, properties: HashMap<String, String>) -> Result<Self, String> {
         let daemon = ServiceDaemon::new().map_err(|e| e.to_string())?;
-        let service_type = OPERIT_SERVICE_TYPE.to_string();
-        let hostname = operit_mdns_hostname(port);
-        let instance_name = operit_mdns_instance_name(port);
+        let service_type = ANIMABOT_SERVICE_TYPE.to_string();
+        let hostname = animabot_mdns_hostname(port);
+        let instance_name = animabot_mdns_instance_name(port);
         let service_info = ServiceInfo::new(
             &service_type,
             &instance_name,
@@ -40,18 +40,18 @@ impl Drop for MdnsRegistration {
     }
 }
 
-fn operit_mdns_hostname(port: u16) -> String {
-    format!("operit-{}-{port}.local.", std::process::id())
+fn animabot_mdns_hostname(port: u16) -> String {
+    format!("animabot-{}-{port}.local.", std::process::id())
 }
 
-fn operit_mdns_instance_name(port: u16) -> String {
-    format!("operit-{}-{port}", std::process::id())
+fn animabot_mdns_instance_name(port: u16) -> String {
+    format!("animabot-{}-{port}", std::process::id())
 }
 
 pub fn discover_devices(timeout_ms: u64) -> Result<Vec<DiscoveredDevice>, String> {
     let daemon = ServiceDaemon::new().map_err(|e| e.to_string())?;
     let receiver = daemon
-        .browse(OPERIT_SERVICE_TYPE)
+        .browse(ANIMABOT_SERVICE_TYPE)
         .map_err(|e| e.to_string())?;
 
     let deadline = Instant::now() + Duration::from_millis(timeout_ms);

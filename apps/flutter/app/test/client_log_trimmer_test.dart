@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogTrimmer.dart';
+import 'package:animabot/core/logging/ClientLogTrimmer.dart';
 
 void main() {
   test('keeps text under the cap unchanged', () {

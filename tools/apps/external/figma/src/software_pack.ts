@@ -16,7 +16,7 @@ export interface SoftwareEntry {
   source?: Record<string, Json>;
 }
 export interface SoftwareIndex {
-  format: "operit-software-design";
+  format: "animabot-software-design";
   version: 1;
   name: string;
   captures: SoftwareEntry[];
@@ -37,7 +37,7 @@ export function readSoftwarePack(bytes: Uint8Array): SoftwarePack {
         throw new Error("软件设计包解压尺寸超出限制");
       return (
         file.name === "index.json" ||
-        /^designs\/[a-zA-Z0-9_.-]+\.operit-design\.json$/.test(file.name)
+        /^designs\/[a-zA-Z0-9_.-]+\.animabot-design\.json$/.test(file.name)
       );
     },
   });
@@ -45,7 +45,7 @@ export function readSoftwarePack(bytes: Uint8Array): SoftwarePack {
     throw new Error("缺少或超大软件界面目录");
   const index = JSON.parse(strFromU8(files["index.json"])) as SoftwareIndex;
   if (
-    index.format !== "operit-software-design" ||
+    index.format !== "animabot-software-design" ||
     index.version !== 1 ||
     !Array.isArray(index.captures) ||
     !index.captures.length ||
@@ -62,7 +62,7 @@ export function readSoftwarePack(bytes: Uint8Array): SoftwarePack {
       typeof entry.name !== "string" ||
       typeof entry.group !== "string" ||
       typeof entry.file !== "string" ||
-      !/^designs\/[a-zA-Z0-9_.-]+\.operit-design\.json$/.test(entry.file) ||
+      !/^designs\/[a-zA-Z0-9_.-]+\.animabot-design\.json$/.test(entry.file) ||
       paths.has(entry.file) ||
       !files[entry.file]
     )
@@ -79,7 +79,7 @@ export function writeSoftwarePack(
 ): Uint8Array {
   const files: Record<string, Uint8Array> = {};
   const captures = documents.map(({ entry, document }, i) => {
-    const file = `designs/scene-${i + 1}.operit-design.json`;
+    const file = `designs/scene-${i + 1}.animabot-design.json`;
     files[file] = strToU8(JSON.stringify(document));
     return { ...entry, file };
   });

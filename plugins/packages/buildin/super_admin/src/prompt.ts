@@ -7,7 +7,7 @@ export async function onEnvironmentPrompt(event: ToolPkg.SystemPromptComposeHook
     if (!profile) throw new Error("Default terminal profile is missing from the Host catalog");
     const shell = `${terminal.platform} · ${profile.name} (${profile.terminal}/${profile.terminalType}, profileId=${profile.id}, available=${profile.available})`;
     const guidance = payload.useEnglish
-        ? `Terminal: ${shell}. Operit resolves \`cwd\` from the workspace list (default \`.\`, keep any node prefix) before launch. Never copy VFS paths into commands or scripts. Use \`./file.txt\`, or get an absolute path with \`pwd\` or \`pathlib.Path.cwd()\`. Remote mounts are read-only. Use file tools for writes or unsupported mounts.`
-        : `终端：${shell}。\`cwd\` 填工作区路径（默认 \`.\`，保留节点前缀），由 Operit 在启动前解析。命令和脚本里不要照抄 VFS 路径，直接用 \`./文件名\`。绝对路径用 \`pwd\` 或 \`pathlib.Path.cwd()\` 获取。远程挂载只读，写入或不支持挂载时用文件工具。`;
+        ? `Terminal: ${shell}. Anima-Bot resolves \`cwd\` from the workspace list (default \`.\`, keep any node prefix) before launch. Never copy VFS paths into commands or scripts. Use \`./file.txt\`, or get an absolute path with \`pwd\` or \`pathlib.Path.cwd()\`. Remote mounts are read-only. Use file tools for writes or unsupported mounts.`
+        : `终端：${shell}。\`cwd\` 填工作区路径（默认 \`.\`，保留节点前缀），由 Anima-Bot 在启动前解析。命令和脚本里不要照抄 VFS 路径，直接用 \`./文件名\`。绝对路径用 \`pwd\` 或 \`pathlib.Path.cwd()\` 获取。远程挂载只读，写入或不支持挂载时用文件工具。`;
     return { systemPrompt: `${payload.systemPrompt}\n\n${guidance}` };
 }

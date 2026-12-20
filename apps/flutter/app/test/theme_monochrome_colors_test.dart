@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Verifies exact custom accents, independent secondary tones and neutral palettes.
 void main() {
@@ -24,7 +24,7 @@ void main() {
             ..['customPrimaryColor'] = primary
             ..['customSecondaryColor'] = secondary,
         );
-        final scheme = operitColorScheme(brightness, snapshot);
+        final scheme = animabotColorScheme(brightness, snapshot);
         expect(scheme.primary.toARGB32(), primary);
         expect(scheme.primaryContainer.toARGB32(), primary);
         expect(scheme.secondary.toARGB32(), secondary);
@@ -40,7 +40,7 @@ void main() {
       final schemes = <ColorScheme>[];
       for (final primary in [0xFFFF00FF, 0xFF000000, 0xFF123456]) {
         schemes.add(
-          operitColorScheme(
+          animabotColorScheme(
             brightness,
             ThemePreferenceSnapshot.fromJson(
               UserPreferencesManager.defaultThemePreferenceSnapshot.toJson()
@@ -73,8 +73,8 @@ void main() {
             ..['customPrimaryColor'] = 0xFFFF00FF
             ..['customSecondaryColor'] = 0xFF00FFFF;
       expect(
-        operitColorScheme(brightness, ThemePreferenceSnapshot.fromJson(values)),
-        operitColorScheme(
+        animabotColorScheme(brightness, ThemePreferenceSnapshot.fromJson(values)),
+        animabotColorScheme(
           brightness,
           UserPreferencesManager.defaultThemePreferenceSnapshot,
         ),
@@ -90,7 +90,7 @@ void main() {
         );
         final restored = ThemePreferenceSnapshot.fromJson(snapshot.toJson());
         expect(restored.customPrimaryColor, seed);
-        final scheme = operitColorScheme(brightness, restored);
+        final scheme = animabotColorScheme(brightness, restored);
         expect(scheme.brightness, brightness);
         for (final color in <Color>[
           scheme.primary,
@@ -159,7 +159,7 @@ void main() {
             ..['customPrimaryColor'] = 0xFF000000
             ..['customSecondaryColor'] = 0xFFFFFFFF,
         );
-        final scheme = operitColorScheme(brightness, snapshot);
+        final scheme = animabotColorScheme(brightness, snapshot);
         expect(scheme.secondary.r, scheme.secondary.g);
         expect(scheme.secondary.g, scheme.secondary.b);
         expect(
@@ -183,7 +183,7 @@ void main() {
             ..['customSecondaryColor'] = 0xFF15985D,
         );
         expect(
-          operitColorScheme(brightness, snapshot).secondary,
+          animabotColorScheme(brightness, snapshot).secondary,
           const Color(0xFF15985D),
         );
       },

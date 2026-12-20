@@ -2,7 +2,7 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../common/components/PageActivityMixin.dart';
 
@@ -11,14 +11,14 @@ import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as generated;
 import '../../../../core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/DeviceSpaceDiscoveryPanel.dart';
 import '../../../common/PeerErrorText.dart';
 import '../../../common/device/DeviceSphere.dart';
 import '../../../common/SpaceJoinWidgets.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
-import '../../../theme/OperitGlassSurface.dart';
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import '../components/SettingsControlStyles.dart';
 import '../profile/UserProfileSummaryTile.dart';
 import 'DeviceSpaceGraph.dart';
@@ -721,7 +721,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
             Text(
               '${l10n.settingsRuntimeControlCurrentIdentity}: $identityLabel',
               style: textTheme.bodyMedium?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
           if (capabilityLabels.isNotEmpty)
@@ -1599,7 +1599,7 @@ class _DeviceSpaceOverviewCard extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: OperitGlassSurface(
+      child: AnimaBotGlassSurface(
         color: scheme.surface.withValues(alpha: 0.88),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
@@ -1731,7 +1731,7 @@ class _DeviceSpaceIdentityChip extends StatelessWidget {
     final identity = RuntimeBootstrapManager.instance.activeIdentity;
     final name = runtimeIdentityDisplayName(identity, l10n);
     final scheme = Theme.of(context).colorScheme;
-    final customAvatarUri = OperitTheme.of(
+    final customAvatarUri = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot.customUserAvatarUri;
     final suffix = context.l10n.uiRuntimeSettingsPanelBuild;
@@ -1769,7 +1769,7 @@ class _DeviceSpaceIdentityChip extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: scheme.primary,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -1782,7 +1782,7 @@ class _DeviceSpaceIdentityChip extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: scheme.onSurface,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -1820,7 +1820,7 @@ class _SectionCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: OperitGlassSurface(
+      child: AnimaBotGlassSurface(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.36),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
@@ -1989,7 +1989,7 @@ class _DeviceSpaceRow extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.labelLarge?.copyWith(
-                              fontWeight: OperitFontWeight.bold,
+                              fontWeight: AnimaBotFontWeight.bold,
                             ),
                           ),
                         ),
@@ -2081,7 +2081,7 @@ class _IdentityBadge extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: scheme.onSecondaryContainer,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
             ),
           ),
         ),
@@ -2103,7 +2103,7 @@ class _InlineStatus extends StatelessWidget {
       message,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
         color: failed ? colorScheme.error : colorScheme.primary,
-        fontWeight: OperitFontWeight.bold,
+        fontWeight: AnimaBotFontWeight.bold,
       ),
     );
   }

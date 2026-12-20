@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/browser/BrowserSurfaceImageController.dart';
+import 'package:animabot/core/browser/BrowserSurfaceImageController.dart';
 
 /// Verifies asynchronous decode ownership and cumulative retirement on the actual controller.
 void main() {

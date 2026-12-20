@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-const image = readFileSync(new URL("../resources/operit-avatar.png", import.meta.url));
+const image = readFileSync(new URL("../resources/animabot-avatar.png", import.meta.url));
 
 /** Inserts standards-compliant text chunks into the existing real PNG resource. */
 export function cardPng(entries) {

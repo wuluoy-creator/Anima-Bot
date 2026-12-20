@@ -8,13 +8,13 @@ use std::sync::{Arc, Mutex, OnceLock};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use operit_host_api::HostManager::{defaultHostRuntimeTaskSchedulerHost, HostManager};
-use operit_host_api::TimeUtils::tryCurrentTimeMillisU128;
-use operit_host_api::{SystemNotificationActivation, SystemNotificationRequest, SystemOperationHost};
-use operit_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
-use operit_util::stream::Stream::{CollectFuture, Stream};
-use operit_util::ImagePoolManager::ImagePoolManager;
-use operit_util::MediaPoolManager::MediaPoolManager;
+use animabot_host_api::HostManager::{defaultHostRuntimeTaskSchedulerHost, HostManager};
+use animabot_host_api::TimeUtils::tryCurrentTimeMillisU128;
+use animabot_host_api::{SystemNotificationActivation, SystemNotificationRequest, SystemOperationHost};
+use animabot_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
+use animabot_util::stream::Stream::{CollectFuture, Stream};
+use animabot_util::ImagePoolManager::ImagePoolManager;
+use animabot_util::MediaPoolManager::MediaPoolManager;
 use tokio::sync::{oneshot, Notify};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1026,7 +1026,7 @@ impl ChatToolPermissionBroker {
 pub struct RuntimeHostInteractionService {
     broker: Arc<RuntimeHostInteractionBroker>,
     systemOperationHost: Option<Arc<dyn SystemOperationHost>>,
-    httpHost: Option<Arc<dyn operit_host_api::HttpHost>>,
+    httpHost: Option<Arc<dyn animabot_host_api::HttpHost>>,
 }
 
 /// A terminal image download result transported through the runtime proxy.
@@ -1041,13 +1041,13 @@ pub struct RuntimeImageData {
 /// A cold image source whose collection lifetime owns any host byte request.
 pub struct RuntimeImageStream {
     url: String,
-    host: Option<Arc<dyn operit_host_api::HttpHost>>,
+    host: Option<Arc<dyn animabot_host_api::HttpHost>>,
 }
 
 /// Closes the host request when collection completes or is cancelled.
 struct RuntimeImageRequest {
     id: String,
-    host: Arc<dyn operit_host_api::HttpHost>,
+    host: Arc<dyn animabot_host_api::HttpHost>,
 }
 
 impl Drop for RuntimeImageRequest {
@@ -1185,7 +1185,7 @@ impl RuntimeImageStream {
             Some("heic" | "heif")
         );
         match host.imageDelivery() {
-            operit_host_api::HttpImageDelivery::DisplayUrl if !requiresDecode => {
+            animabot_host_api::HttpImageDelivery::DisplayUrl if !requiresDecode => {
                 return Ok(RuntimeImageData {
                     bytes: Vec::new(),
                     displayUrl: Some(url.to_string()),
@@ -1208,7 +1208,7 @@ impl RuntimeImageStream {
             .host
             .openHttpByteStream(
                 request.id.clone(),
-                operit_host_api::HttpRequestData {
+                animabot_host_api::HttpRequestData {
                     tlsProfile: None,
                     url: url.to_string(),
                     method: "GET".to_string(),
@@ -1650,7 +1650,7 @@ pub fn pendingToolPermissions(scope: &str) -> Vec<RuntimeHostInteractionToolPerm
     let mut requests = chatToolPermissionBroker(scope).requests.value();
     for request in &mut requests {
         request.tool.parameters.retain(|parameter| !matches!(parameter.name.as_str(),
-            "__operit_package_caller_name" | "__operit_package_chat_id" | "__operit_package_caller_card_id"));
+            "__animabot_package_caller_name" | "__animabot_package_chat_id" | "__animabot_package_caller_card_id"));
     }
     requests
 }
@@ -1873,7 +1873,7 @@ mod tests {
         let second = scopedBroker("identity-broker-test-second");
         assert!(!Arc::ptr_eq(&first, &second));
         assert!(Arc::ptr_eq(&first, &scopedBroker("identity-broker-test-first")));
-        let request = RuntimeHostInteractionRequest::fileOpen(RuntimeHostInteractionFileOpenPayload { path: "/operitapp/data/test".into() });
+        let request = RuntimeHostInteractionRequest::fileOpen(RuntimeHostInteractionFileOpenPayload { path: "/animabot/data/test".into() });
         let id = request.requestId.clone();
         first.publish(RuntimeHostInteractionTarget::OwnerHost, request);
         assert!(first.state.lock().unwrap().pending.contains_key(&id));
@@ -1881,8 +1881,8 @@ mod tests {
         assert!(second.acknowledge(&id).is_err());
         assert!(second.respond(&id, RuntimeHostInteractionResponse::empty()).is_err());
         first.acknowledge(&id).unwrap();
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
         let request = RuntimeHostInteractionRequest::systemOperation(
             RuntimeHostInteractionSystemOperationPayload { operation: "toast".into(), paramsJson: "{}".into() },
@@ -1902,8 +1902,8 @@ mod tests {
     /// A held owner reply leaves the same executor free to complete another request.
     #[tokio::test]
     async fn ownerRepliesResumeOnlyTheirMatchingWaiter() {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
         let broker = RuntimeHostInteractionBroker::default();
         let first = RuntimeHostInteractionRequest::systemOperation(
@@ -2098,8 +2098,8 @@ mod tests {
     /// Verifies that a structured owner error returns without waiting for timeout.
     #[tokio::test]
     async fn brokerReturnsStructuredOwnerErrorImmediately() {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
         let broker = RuntimeHostInteractionBroker::default();
         let request = RuntimeHostInteractionRequest::fileOpen(

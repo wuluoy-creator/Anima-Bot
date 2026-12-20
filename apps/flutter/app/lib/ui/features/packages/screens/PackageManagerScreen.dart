@@ -6,16 +6,16 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/host/AppToastController.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/components/PageActivityMixin.dart';
 import '../../../common/device/DeviceSpaceState.dart';
 import '../../../main/navigation/AppNavigationModels.dart';
-import '../../../main/screens/OperitScreens.dart';
+import '../../../main/screens/AnimaBotScreens.dart';
 import '../../../main/screens/ScreenRouteRegistry.dart';
 import '../../chat/PendingChatDraftHandler.dart';
 import '../../settings/components/SettingsControlStyles.dart';
@@ -387,7 +387,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       case _AddAction.script:
         await _importFile(
           const XTypeGroup(
-            label: 'Operit package',
+            label: 'Anima-Bot package',
             extensions: _importableExtensions,
           ),
           requireToolPkg: false,
@@ -562,7 +562,7 @@ class _LibraryTitle extends StatelessWidget {
               '$count',
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
@@ -660,7 +660,7 @@ class _DropOverlay extends StatelessWidget {
                 l10n.extensionsDrop,
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: colorScheme.primary,
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
               const SizedBox(height: 2),
@@ -771,7 +771,7 @@ class _AddExtensionSheet extends StatelessWidget {
                         Text(
                           l10n.extensionsAiCreate,
                           style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -828,7 +828,7 @@ class _AddOption extends StatelessWidget {
                 Text(
                   title,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 2),

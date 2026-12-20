@@ -6,17 +6,17 @@ use std::sync::{
     Arc, Mutex,
 };
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::*;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::FunctionType::FunctionType;
-use operit_providers::chat::EnhancedAIService::{EnhancedAIService, SendMessageOptions};
-use operit_providers::runtime_support::{ChatConfigurationResult, ChatParticipantProfile};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::data::preferences::FunctionalConfigManager::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::*;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::FunctionType::FunctionType;
+use animabot_providers::chat::EnhancedAIService::{EnhancedAIService, SendMessageOptions};
+use animabot_providers::runtime_support::{ChatConfigurationResult, ChatParticipantProfile};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::data::preferences::FunctionalConfigManager::{
     FunctionModelBinding, FunctionalConfigManager,
 };
-use operit_runtime::data::preferences::ModelConfigManager::{ModelConfigError, ModelConfigManager};
+use animabot_runtime::data::preferences::ModelConfigManager::{ModelConfigError, ModelConfigManager};
 
 /// Rejects network access during local startup and model construction.
 struct UnusedHttp;
@@ -37,7 +37,7 @@ impl HttpStreamHost for UnusedHttp {
         panic!("unexpected HTTP stream")
     }
 }
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for UnusedHttp {
     /// Declares host-owned byte delivery.
     fn imageDelivery(&self) -> HttpImageDelivery {
@@ -151,7 +151,7 @@ impl HostJavaScriptRuntimeHost for UnusedJavaScript {
 
 /// Counts owner package queries and rejects all unrelated system operations.
 struct OwnerSystem(AtomicUsize);
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl SystemOperationHost for OwnerSystem {
     /// Models Android's package query crossing an owner interaction boundary.
     async fn applicationUpdateBase(&self) -> HostResult<ApplicationUpdateBase> {
@@ -171,7 +171,7 @@ impl SystemOperationHost for OwnerSystem {
         Ok("en".into())
     }
     /// Rejects notifications.
-    fn sendNotification(&self, _: SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
+    fn sendNotification(&self, _: SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
         panic!("unexpected system operation")
     }
     /// Rejects settings writes.
@@ -250,7 +250,7 @@ fn configuration(binding: &FunctionModelBinding) -> ChatConfigurationResult {
     })).unwrap();
     ChatConfigurationResult {
         contextKey: "model:chat".into(),
-        historyPolicy: operit_providers::runtime_support::ChatHistoryPolicy {
+        historyPolicy: animabot_providers::runtime_support::ChatHistoryPolicy {
             isolateParticipants: false,
             labelUserMessages: false,
         },
@@ -269,7 +269,7 @@ fn configuration(binding: &FunctionModelBinding) -> ChatConfigurationResult {
 #[tokio::test]
 async fn startup_and_plain_chat_do_not_require_owner_or_missing_auxiliary_models() {
     let root = std::env::temp_dir().join(format!(
-        "operit-startup-dependencies-{}",
+        "animabot-startup-dependencies-{}",
         uuid::Uuid::new_v4()
     ));
     let storage = Arc::new(NativeRuntimeStorageHost::new(
@@ -279,7 +279,7 @@ async fn startup_and_plain_chat_do_not_require_owner_or_missing_auxiliary_models
     let owner = Arc::new(OwnerSystem(AtomicUsize::new(0)));
     let scheduledTasks = Arc::new(Mutex::new(Vec::new()));
     let mut context = HostManager::withFileSystemHost(Arc::new(
-        operit_host_native_filesystem::PosixFileSystemHost::new(),
+        animabot_host_native_filesystem::PosixFileSystemHost::new(),
     ))
     .withRuntimeStorageHost(storage.clone())
     .withHttpHost(Arc::new(UnusedHttp))
@@ -287,11 +287,11 @@ async fn startup_and_plain_chat_do_not_require_owner_or_missing_auxiliary_models
     .withHostJavaScriptRuntimeHost(Arc::new(UnusedJavaScript));
     context.runtimeSqliteHost = Some(storage);
     context.systemOperationHost = Some(owner.clone());
-    let mut application = OperitApplication::newWithContext(context);
+    let mut application = AnimaBotApplication::newWithContext(context);
     assert!(!scheduledTasks.lock().unwrap().iter().any(|name| name == "scheduled-chat-messages"));
     application.onCreate().unwrap();
     let tasks = scheduledTasks.lock().unwrap().clone();
-    assert!(tasks.iter().position(|name| name == "operit-plugin-startup").unwrap()
+    assert!(tasks.iter().position(|name| name == "animabot-plugin-startup").unwrap()
         < tasks.iter().position(|name| name == "scheduled-chat-messages").unwrap());
     assert!(application.initialized);
     assert_eq!(
@@ -309,7 +309,7 @@ async fn startup_and_plain_chat_do_not_require_owner_or_missing_auxiliary_models
         "cleanup still runs when updates are checked"
     );
 
-    let functions = FunctionalConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let functions = FunctionalConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let mut bindings = functions
         .functionModelBindingFlow()
         .unwrap()
@@ -341,11 +341,11 @@ async fn startup_and_plain_chat_do_not_require_owner_or_missing_auxiliary_models
             && !runtime.hasVideoRecognition
     );
     assert!(matches!(
-        ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost()).getResolvedModelConfig(&missing.providerId, &missing.modelId),
+        ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost()).getResolvedModelConfig(&missing.providerId, &missing.modelId),
         Err(ModelConfigError::ProviderNotFound(_))
     ));
 
-    let models = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let models = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let mut provider = models.getProviderProfile(&chat.providerId).unwrap();
     let model = provider
         .models

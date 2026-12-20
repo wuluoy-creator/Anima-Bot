@@ -242,12 +242,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "operit-edge-scene"
+name = "animabot-edge-scene"
 version = "0.1.0"
 dependencies = [
  "base64",
- "operit-host-api",
- "operit-link",
+ "animabot-host-api",
+ "animabot-link",
  "ring",
  "serde",
  "serde_json",
@@ -255,7 +255,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-host-api"
+name = "animabot-host-api"
 version = "0.1.0"
 dependencies = [
  "async-trait",
@@ -269,12 +269,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "operit-link"
+name = "animabot-link"
 version = "0.1.0"
 dependencies = [
  "async-trait",
  "bytes",
- "operit-host-api",
+ "animabot-host-api",
  "rmp-serde",
  "serde",
  "serde_bytes",

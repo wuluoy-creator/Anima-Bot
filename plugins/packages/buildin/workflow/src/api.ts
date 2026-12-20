@@ -512,7 +512,7 @@ export namespace Workflow {
 
 /** Calls the package's explicitly registered public method through the host dependency boundary. */
 function call<T>(method: string, payload: object): Promise<T> {
-    return ToolPkg.callDependency<object, T>("com.operit.workflow", method, payload);
+    return ToolPkg.callDependency<object, T>("com.animabot.workflow", method, payload);
 }
 
 /** Public client for dependent packages; this file has no imports or business implementation. */

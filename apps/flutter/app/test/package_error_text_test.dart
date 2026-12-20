@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations_en.dart';
-import 'package:operit2/l10n/generated/app_localizations_fr.dart';
-import 'package:operit2/l10n/generated/app_localizations_ru.dart';
-import 'package:operit2/l10n/generated/app_localizations_zh.dart';
-import 'package:operit2/ui/common/PackageErrorText.dart';
+import 'package:animabot/l10n/generated/app_localizations_en.dart';
+import 'package:animabot/l10n/generated/app_localizations_fr.dart';
+import 'package:animabot/l10n/generated/app_localizations_ru.dart';
+import 'package:animabot/l10n/generated/app_localizations_zh.dart';
+import 'package:animabot/ui/common/PackageErrorText.dart';
 
 /// Verifies package errors use stable codes instead of guessing English sentences.
 void main() {

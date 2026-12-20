@@ -1,32 +1,32 @@
 # AndroidRuntimeHost methods are resolved by Rust through JNI GetMethodID.
 # Their Java names and descriptors are an ABI shared with the native bridge.
--keepclassmembers class app.operit.AndroidRuntimeHost {
+-keepclassmembers class com.animabot.AndroidRuntimeHost {
     public *** *(...);
 }
 
-# OperitRuntimeNative methods are exported by liboperit_flutter_bridge with exact JNI symbol names.
--keep class app.operit.OperitRuntimeNative {
+# AnimaBotRuntimeNative methods are exported by libanimabot_flutter_bridge with exact JNI symbol names.
+-keep class com.animabot.AnimaBotRuntimeNative {
     *;
 }
--keep class app.operit.PeerDocuments { native <methods>; }
+-keep class com.animabot.PeerDocuments { native <methods>; }
 
 # Shizuku's direct process API launches this standalone terminal entry point by name.
--keep class app.operit.AndroidTerminalProcess {
+-keep class com.animabot.AndroidTerminalProcess {
     *;
 }
 
 # Root-backed Shizuku launches this class directly through app_process without a UserService.
--keep class app.operit.AndroidShellCommand {
+-keep class com.animabot.AndroidShellCommand {
     *;
 }
 
 # Root launches the managed rootfs entry point by its exact JVM name.
--keep class app.operit.AndroidTerminalStorage {
+-keep class com.animabot.AndroidTerminalStorage {
     *;
 }
 
 # Root launches the chroot identity boundary by its exact JVM and JNI names.
--keep class app.operit.AndroidChrootProcess {
+-keep class com.animabot.AndroidChrootProcess {
     *;
 }
 

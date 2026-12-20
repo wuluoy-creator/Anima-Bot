@@ -19,11 +19,11 @@ const NATIVE_MODULES: &[(&str, &str)] = &[
         "VFS backend dispatch",
     ),
     (
-        "apps/flutter/native/operit-flutter-bridge/src/platform_runtime/android.rs",
+        "apps/flutter/native/animabot-flutter-bridge/src/platform_runtime/android.rs",
         "Android host assembly",
     ),
     (
-        "apps/flutter/native/operit-flutter-bridge/src/platform_runtime/ios.rs",
+        "apps/flutter/native/animabot-flutter-bridge/src/platform_runtime/ios.rs",
         "iOS host assembly",
     ),
 ];
@@ -36,7 +36,7 @@ const NATIVE_LOCATOR_MODULES: &[&str] = &[
     "core/crates/foundation/vfs/src/MountRegistry.rs",
     "core/crates/foundation/vfs/src/StorageManagement.rs",
     "apps/cli/src/cli/host_ops.rs",
-    "apps/flutter/native/operit-flutter-bridge/src/FlutterOwnerCapabilities.rs",
+    "apps/flutter/native/animabot-flutter-bridge/src/FlutterOwnerCapabilities.rs",
 ];
 #[derive(Default)]
 struct NativeUse {
@@ -220,7 +220,7 @@ pub fn check_repository(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
     }
     for directory in [
         "core/crates",
-        "apps/flutter/native/operit-flutter-bridge/src",
+        "apps/flutter/native/animabot-flutter-bridge/src",
         "apps/cli/src",
     ] {
         check_directory(root, &root.join(directory))?;
@@ -270,8 +270,8 @@ mod tests {
     #[test]
     fn rejects_unapproved_native_access_and_aliases() {
         for source in [
-            "use operit_host_api::FileSystemHost;",
-            "use operit_host_api::FileSystemHost as Files;",
+            "use animabot_host_api::FileSystemHost;",
+            "use animabot_host_api::FileSystemHost as Files;",
             "fn bypass(host: HostManager) { host.fileSystemHost.unwrap(); }",
             "fn bypass(manager: Manager) { manager.fileSystemHost(); }",
         ] {
@@ -286,8 +286,8 @@ mod tests {
     fn allows_vfs_consumers_and_test_fixtures() {
         for source in [
             "fn read(context: HostManager) { (&context).vfs(); }",
-            "#[cfg(test)] mod tests { use operit_host_api::FileSystemHost; }",
-            "#[cfg(all(test, not(target_arch = \"wasm32\")))] mod tests { use operit_host_api::FileSystemHost; }",
+            "#[cfg(test)] mod tests { use animabot_host_api::FileSystemHost; }",
+            "#[cfg(all(test, not(target_arch = \"wasm32\")))] mod tests { use animabot_host_api::FileSystemHost; }",
             "const MESSAGE: &str = \"FileSystemHost\";",
         ] {
             check_source("core/crates/runtime/application/src/services/NewService.rs", source).unwrap();
@@ -297,7 +297,7 @@ mod tests {
     fn permits_reviewed_native_modules() {
         check_source(
             "core/crates/foundation/vfs/src/VisualFileSystem.rs",
-            "use operit_host_api::FileSystemHost;",
+            "use animabot_host_api::FileSystemHost;",
         )
         .unwrap();
     }

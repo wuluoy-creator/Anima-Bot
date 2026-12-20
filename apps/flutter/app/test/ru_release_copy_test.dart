@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/features/chat/components/part/ThinkingPreviewBuffer.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/features/chat/components/part/ThinkingPreviewBuffer.dart';
 
 /// Checks one catalog across widgets, non-widget surfaces, and retained previews.
 void main() {

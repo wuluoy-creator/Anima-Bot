@@ -1,1 +1,1 @@
--keep class com.operit.edgephone.EdgeNative { *; }
+-keep class com.animabot.edgephone.EdgeNative { *; }

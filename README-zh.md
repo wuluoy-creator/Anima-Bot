@@ -46,14 +46,14 @@ Space 中的节点地位对等。长期在线的 Windows 设备可以因具备�
 CLI 已经提供配对、发现、连接、session、传输方式和 Space 成员管理入口；节点之间使用 Link Access 建立认证连接，再由 PeerLink 承载 Space 请求和同步流量。适合在本地或受控局域网环境中试验：
 
 ```powershell
-operit2 cli link serve --bind <address:port> --token <strong-token>
-operit2 cli link discover
-operit2 cli link connect <url> --token <token> --save <session-name>
-operit2 cli link space join <session-name>
-operit2 cli link space show
+animabot cli link serve --bind <address:port> --token <strong-token>
+animabot cli link discover
+animabot cli link connect <url> --token <token> --save <session-name>
+animabot cli link space join <session-name>
+animabot cli link space show
 ```
 
-命令参数以 `operit2 --help` 和 `operit2 cli` 的实际输出为准。不要使用默认开发 token 对公网监听，也不要把 token、私钥或真实业务数据放入公开日志和截图。
+命令参数以 `animabot --help` 和 `animabot cli` 的实际输出为准。不要使用默认开发 token 对公网监听，也不要把 token、私钥或真实业务数据放入公开日志和截图。
 
 ### 插件、Skill、ToolPkg 和 MCP
 
@@ -72,14 +72,14 @@ Anima-Bot 的扩展面已经从“内置工具集合”逐步抽象为可管理�
 
 ### 数据备份与迁移
 
-Anima-Bot 把迁移视为个人设备连续性的一部分。CLI 已提供身份、存储路径、快照导出/恢复、备份检查以及 Operit 一代快照检查入口：
+Anima-Bot 把迁移视为个人设备连续性的一部分。CLI 已提供身份、存储路径、快照导出/恢复、备份检查和旧版快照检查入口：
 
 ```powershell
-operit2 cli identity list
-operit2 cli storage paths
-operit2 cli export snapshot <snapshot.zip>
-operit2 cli backup inspect <snapshot.zip>
-operit2 cli backup restore <snapshot.zip>
+animabot cli identity list
+animabot cli storage paths
+animabot cli export snapshot <snapshot.zip>
+animabot cli backup inspect <snapshot.zip>
+animabot cli backup restore <snapshot.zip>
 ```
 
 快照、配置和身份数据的具体范围以当前命令帮助和格式版本为准。活动中的进程和实时会话仍然属于原节点，不能把“有备份”理解成已经完成了所有运行时的无缝迁移。
@@ -157,32 +157,34 @@ Rust Core、平台 Host、节点连接、持久化同步和插件运行时已经
 
 ```powershell
 cargo check --manifest-path apps/cli/Cargo.toml
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- --help
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli version
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- tui
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- --help
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- cli version
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- tui
 ```
 
-没有参数时，`operit2` 默认进入 TUI。更多入口可以通过以下命令查看：
+没有参数时，`animabot` 默认进入 TUI。更多入口可以通过以下命令查看：
 
 ```powershell
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli
-cargo run --manifest-path apps/cli/Cargo.toml --bin operit2 -- cli link
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- cli
+cargo run --manifest-path apps/cli/Cargo.toml --bin animabot -- cli link
 ```
 
 ### Flutter App
 
-从 `apps/flutter/app` 目录执行：
+按[构建说明](BUILDING.md#local-build-tools)准备锁定的 SDK，然后在 Windows 上从 `apps/flutter/app` 执行：
 
 ```powershell
-fvm install --skip-pub-get
-fvm dart pub get --enforce-lockfile
-fvm flutter analyze
-fvm flutter run -d windows
+$flutter = './.fvm/flutter_sdk/bin/flutter.bat'
+& $flutter pub get --enforce-lockfile
+& $flutter analyze
+& $flutter run -d windows
 ```
 
-运行 Android 版本时，先用 `fvm flutter devices` 列出设备，再在 `fvm flutter run -d` 中以模拟器或已连接的 Android 设备 ID 替换 `windows`。
+运行 Android 版本时，先用 `& $flutter devices` 列出设备，再用连接的设备或模拟器 ID 替换 `windows`。
 
 Android 正式包名为 `com.animabot`，调试版为 `com.animabot.debug`，[模块版](apps/android-module/README.md)为 `com.animabot.module`。内置无障碍辅助应用使用 `com.animabot.accessibility` 或 `com.animabot.accessibility.debug`。这些包与 Operit2 各自安装，应用私有数据和系统授权不会自动迁移。如需转移数据，请先导出备份，并在新应用中按需重新授权。
+
+本次标识切换请保留旧安装包并预先导出重要数据，再手动安装完整的 `animabot-*` 包；旧客户端不会识别新资产名称，已有数据也不会自动迁移到新路径。App、CLI、Relay 和 Edge 需一起升级，按需重新配对；使用过旧插件 ID 或 SDK 的扩展需重新构建。如需回退，请将旧安装包和备份与新数据分开保存。
 
 ## 仓库结构
 
@@ -239,7 +241,7 @@ Anima-Bot 欢迎代码、文档、测试、平台 Host、插件、Skill、MCP �
 
 ## 许可证
 
-Anima-Bot 的整体衍生作品遵循仓库根目录 [`LICENSE`](LICENSE) 中的 GNU Affero General Public License v3.0（AGPL-3.0）。上游项目为 [Operit2](https://github.com/AAswordman/Operit2)，原有版权、署名、许可及无担保声明继续保留。
+Anima-Bot 的整体衍生作品遵循仓库根目录 [`LICENSE`](LICENSE) 中的 GNU Affero General Public License v3.0（AGPL-3.0）。上游项目为 [Operit2](https://github.com/AAswordman/Operit2)，原有版权（© 2025–2026 Operit）、署名、许可及无担保声明继续保留。
 
 分发修改版时，应显著说明修改及日期，并遵循 AGPL-3.0 第 4、5 条。分发 APK、安装包或其他二进制时，应按第 6 条提供与该版本对应的完整源码，包括构建和安装所需的脚本；通过网络提供下载时，应在下载处说明如何获取对应源码，且不得另收源码费用。部署修改版供用户通过网络远程交互时，应按第 13 条显著向这些用户提供免费获取对应源码的入口。仅链接上游源码或变动中的默认分支不能替代修改版的对应源码。
 

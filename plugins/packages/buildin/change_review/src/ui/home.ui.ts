@@ -5,7 +5,7 @@ import { text } from '../lang.js';
 export default function Home(ctx: ComposeDslContext): ComposeNode {
   const { UI, Modifier: M } = ctx, c = ctx.MaterialTheme.colorScheme;
   async function open(): Promise<void> {
-    await ctx.navigate('toolpkg:com.operit.change_review:ui:workspace');
+    await ctx.navigate('toolpkg:com.animabot.change_review:ui:workspace');
   }
   return UI.InkWell({ onClick: open, shape: { cornerRadius: 8 } },
     UI.Row({ modifier: M.padding(12, 16), verticalAlignment: 'center' }, [

@@ -1,14 +1,14 @@
 #![allow(non_snake_case)]
 
-use operit_host_api::HostManager::setDefaultHttpHost;
-use operit_host_api::{
+use animabot_host_api::HostManager::setDefaultHttpHost;
+use animabot_host_api::{
     HostError, HostResult, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
     HttpDownloadResult, HttpHost, HttpRequestData, HttpResponseData, HttpStreamChunkCallback,
     HttpStreamClosedCallback, HttpStreamHost, HttpStreamOpenedCallback,
 };
-use operit_model::SttConfig::{SttConfig, SttHttpHeader, SttProviderType};
-use operit_providers::stt::HttpSpeechToTextProvider::HttpSpeechToTextProvider;
-use operit_providers::stt::SpeechToTextService::SpeechToTextService;
+use animabot_model::SttConfig::{SttConfig, SttHttpHeader, SttProviderType};
+use animabot_providers::stt::HttpSpeechToTextProvider::HttpSpeechToTextProvider;
+use animabot_providers::stt::SpeechToTextService::SpeechToTextService;
 use serde_json::Value;
 use std::sync::{Arc, Mutex};
 
@@ -39,11 +39,11 @@ impl HttpStreamHost for CapturingHttpHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for CapturingHttpHost {
     /// Declares the image delivery supported by this HTTP host.
-    fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery {
-        operit_host_api::HttpImageDelivery::Bytes
+    fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery {
+        animabot_host_api::HttpImageDelivery::Bytes
     }
 
     /// Captures one buffered HTTP request and returns a valid STT response.
@@ -132,7 +132,7 @@ async fn uploadsInMemoryAudioPayload() {
     assert_eq!(file.content, vec![0x52, 0x49, 0x46, 0x46]);
 
     for provider in ["DEEPSEEK_STT", "SILICONFLOW_STT", "ZHIPU_STT"] {
-        let catalog = operit_model::SttCatalog::SttCatalog::provider(provider).unwrap();
+        let catalog = animabot_model::SttCatalog::SttCatalog::provider(provider).unwrap();
         let config = SttConfig {
             providerType: catalog.providerTypeId,
             endpoint: catalog.defaultEndpoint,
@@ -174,7 +174,7 @@ async fn uploadsInMemoryAudioPayload() {
         (SttProviderType::MIMO_STT, "data:audio/wav;base64,UklGRg=="),
         (SttProviderType::MULTIMODAL_STT, "UklGRg=="),
     ] {
-        let catalog = operit_model::SttCatalog::SttCatalog::provider(provider).unwrap();
+        let catalog = animabot_model::SttCatalog::SttCatalog::provider(provider).unwrap();
         let config = SttConfig {
             providerType: catalog.providerTypeId,
             model: "test-model".to_string(),

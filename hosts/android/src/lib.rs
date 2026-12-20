@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 #[cfg(target_os = "android")]
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 mod audio_playback;
 #[cfg(target_os = "android")]
 mod bundled_resources;
@@ -59,8 +59,8 @@ pub use local_inference::AndroidLocalInferenceHost;
 #[cfg(target_os = "android")]
 pub use logging::installAndroidLogSink;
 pub use managed_runtime::AndroidManagedRuntimeHost;
-pub use operit_host_native_common::NativeHostJavaScriptRuntimeHost as AndroidHostJavaScriptRuntimeHost;
-pub use operit_host_native_common::NativeHostRuntimeTaskSchedulerHost as AndroidHostRuntimeTaskSchedulerHost;
+pub use animabot_host_native_common::NativeHostJavaScriptRuntimeHost as AndroidHostJavaScriptRuntimeHost;
+pub use animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost as AndroidHostRuntimeTaskSchedulerHost;
 #[cfg(target_os = "android")]
 pub use plugin_sdk_ipc::{
     acceptAndroidPluginSdkPipes, setAndroidPluginSdkBridge, AndroidPluginSdkIpcHost,
@@ -76,7 +76,7 @@ pub use system_operation::AndroidSystemOperationHost;
 pub use terminal::AndroidTerminalHost;
 pub use terminal_storage::androidTerminalStorageOperation;
 pub use terminal_termux::TermuxLauncher;
-pub use operit_host_native_common::TerminalDirectory;
+pub use animabot_host_native_common::TerminalDirectory;
 pub use tts_playback::{AndroidTtsPlaybackCommand, AndroidTtsPlaybackHost};
 pub use tts_synthesis::AndroidTtsSynthesisHost;
 pub use web_visit::AndroidWebVisitHost;
@@ -89,8 +89,8 @@ pub fn createRuntimeHostManager(
     runtimeRoot: PathBuf,
     workspaceRoot: PathBuf,
     archiveRuntimeRoot: PathBuf,
-    webVisitHost: Arc<dyn operit_host_api::WebVisitHost>,
-    systemOperationHost: Arc<dyn operit_host_api::SystemOperationHost>,
+    webVisitHost: Arc<dyn animabot_host_api::WebVisitHost>,
+    systemOperationHost: Arc<dyn animabot_host_api::SystemOperationHost>,
 ) -> HostManager {
     let secrets = Arc::new(AndroidRuntimeStorageHost::new(
         runtimeRoot.clone(),
@@ -104,10 +104,10 @@ pub fn createRuntimeHostManager(
         systemOperationHost,
     )
     .withHostSecretStore(secrets)
-    .withLocalInferenceHost(Arc::new(operit_host_local_inference::NativeLocalInferenceHost::withSpeech(Arc::new(AndroidLocalInferenceHost::new()))))
+    .withLocalInferenceHost(Arc::new(animabot_host_local_inference::NativeLocalInferenceHost::withSpeech(Arc::new(AndroidLocalInferenceHost::new()))))
     .withHostRuntimeEventSchedulerHost(Arc::new(AndroidHostRuntimeEventSchedulerHost::new()))
     .withServiceDiscoveryHost(Arc::new(
-        operit_host_native_common::ServiceDiscovery::ServiceDiscoveryProvider::withNetworkLease(
+        animabot_host_native_common::ServiceDiscovery::ServiceDiscoveryProvider::withNetworkLease(
             service_discovery::acquireMulticastLease,
         ),
     ))
@@ -120,8 +120,8 @@ pub fn createPrivilegedRuntimeHostManager(
     runtimeRoot: PathBuf,
     workspaceRoot: PathBuf,
     secretRoot: PathBuf,
-    webVisitHost: Arc<dyn operit_host_api::WebVisitHost>,
-    systemOperationHost: Arc<dyn operit_host_api::SystemOperationHost>,
+    webVisitHost: Arc<dyn animabot_host_api::WebVisitHost>,
+    systemOperationHost: Arc<dyn animabot_host_api::SystemOperationHost>,
 ) -> HostManager {
     createBaseRuntimeHostManager(
         runtimeRoot.clone(),
@@ -130,11 +130,11 @@ pub fn createPrivilegedRuntimeHostManager(
         webVisitHost,
         systemOperationHost,
     )
-    .withHostSecretStore(Arc::new(operit_host_native_common::NativeFileSecretStore(
+    .withHostSecretStore(Arc::new(animabot_host_native_common::NativeFileSecretStore(
         secretRoot,
     )))
     .withHostRuntimeEventSchedulerHost(Arc::new(
-        operit_host_native_common::NativeHostRuntimeEventSchedulerHost::new(),
+        animabot_host_native_common::NativeHostRuntimeEventSchedulerHost::new(),
     ))
 }
 
@@ -144,8 +144,8 @@ fn createBaseRuntimeHostManager(
     runtimeRoot: PathBuf,
     workspaceRoot: PathBuf,
     archiveRuntimeRoot: PathBuf,
-    webVisitHost: Arc<dyn operit_host_api::WebVisitHost>,
-    systemOperationHost: Arc<dyn operit_host_api::SystemOperationHost>,
+    webVisitHost: Arc<dyn animabot_host_api::WebVisitHost>,
+    systemOperationHost: Arc<dyn animabot_host_api::SystemOperationHost>,
 ) -> HostManager {
     installAndroidLogSink();
     let runtimeStorageHost = Arc::new(AndroidRuntimeStorageHost::new(runtimeRoot, workspaceRoot));
@@ -154,7 +154,7 @@ fn createBaseRuntimeHostManager(
     // Android shared storage rejects flock with ENOSYS. Archive payloads and their
     // cross-process leases belong to the owner's private storage, even when user
     // data lives in a selected shared directory. Module runtime roots are private.
-    let archiveStagingHost = Arc::new(operit_host_native_common::NativeArchiveStagingHost::new(
+    let archiveStagingHost = Arc::new(animabot_host_native_common::NativeArchiveStagingHost::new(
         archiveRuntimeRoot,
     ));
     HostManager::withFileSystemWebVisitSystemOperationAndManagedRuntimeHosts(
@@ -167,10 +167,10 @@ fn createBaseRuntimeHostManager(
         runtimeSqliteHost,
     )
     .withWebSocketHost(Arc::new(AndroidHttpHost::new()))
-    .withHttpServerHost(Arc::new(operit_host_native_common::NativeHttpServerHost))
-    .withTcpHost(Arc::new(operit_host_native_common::NativeTcpHost))
-    .withIceHost(Arc::new(operit_host_native_common::NativeIceHost))
-    .withSerialPortHost(Arc::new(operit_host_native_common::NativeSerialPortHost))
+    .withHttpServerHost(Arc::new(animabot_host_native_common::NativeHttpServerHost))
+    .withTcpHost(Arc::new(animabot_host_native_common::NativeTcpHost))
+    .withIceHost(Arc::new(animabot_host_native_common::NativeIceHost))
+    .withSerialPortHost(Arc::new(animabot_host_native_common::NativeSerialPortHost))
     .withArchiveStagingHost(archiveStagingHost)
     .withRuntimeStorageWriteHost(runtimeStorageWriteHost)
     .withHostJavaScriptRuntimeHost(Arc::new(AndroidHostJavaScriptRuntimeHost::new()))

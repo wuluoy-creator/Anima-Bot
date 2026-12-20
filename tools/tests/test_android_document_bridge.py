@@ -20,7 +20,7 @@ MOUNT = "/virtual/android/documents/opaque-tree"
 class Provider:
     """Owns opaque directory records and memfds; none of the guest paths exists on the host."""
     def __init__(self):
-        self.name = "operit-test-" + uuid.uuid4().hex
+        self.name = "animabot-test-" + uuid.uuid4().hex
         self.server = socket.socket(socket.AF_UNIX)
         self.server.bind("\0" + self.name)
         self.server.listen()
@@ -203,7 +203,7 @@ print("DOCUMENT_BRIDGE_PASSED")
                     environment = os.environ.copy()
                     if not seccomp:
                         environment["PROOT_NO_SECCOMP"] = "1"
-                    result = subprocess.run([str(PROOT), "-0", f"--operit-document-fs={provider.name}",
+                    result = subprocess.run([str(PROOT), "-0", f"--animabot-document-fs={provider.name}",
                                              "--kill-on-exit", "-r", "/", "-w", MOUNT, "/usr/bin/python3", "-c", guest],
                                             env=environment, capture_output=True, text=True, timeout=45)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

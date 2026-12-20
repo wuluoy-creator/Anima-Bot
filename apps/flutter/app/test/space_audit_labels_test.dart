@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations_en.dart';
-import 'package:operit2/l10n/generated/app_localizations_zh.dart';
-import 'package:operit2/ui/features/settings/runtime/SpaceAuditLabels.dart';
+import 'package:animabot/l10n/generated/app_localizations_en.dart';
+import 'package:animabot/l10n/generated/app_localizations_zh.dart';
+import 'package:animabot/ui/features/settings/runtime/SpaceAuditLabels.dart';
 
 void main() {
   final zh = AppLocalizationsZh();

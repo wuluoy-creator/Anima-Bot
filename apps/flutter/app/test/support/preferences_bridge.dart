@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
 
 const _userFile = 'user_preferences.preferences.json';
 const _languageFile = 'app_language.preferences.json';
@@ -11,7 +11,7 @@ const _zoomFile = 'application_zoom.preferences.json';
 const _dockFile = 'sidebar_dock.preferences.json';
 
 /// Supplies exact Core calls and real encoded watch events for preference consumers.
-class PreferenceBridge extends OperitRuntimeBridge {
+class PreferenceBridge extends AnimaBotRuntimeBridge {
   final valuesByFile = <String, Map<String, Object?>>{
     for (final file in [_userFile, _languageFile, _zoomFile, _dockFile])
       file: <String, Object?>{},

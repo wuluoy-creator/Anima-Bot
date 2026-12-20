@@ -4,7 +4,7 @@ use std::future::Future;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use futures_util::FutureExt;
-use operit_link::{CoreCallResponse, CoreLinkError};
+use animabot_link::{CoreCallResponse, CoreLinkError};
 
 fn panicMessage(context: &str, payload: Box<dyn std::any::Any + Send>) -> String {
     let detail = payload.downcast_ref::<String>().map(String::as_str)
@@ -29,7 +29,7 @@ pub(crate) async fn operation<T>(context: &str, operation: impl Future<Output = 
         .map_err(|error| format!("{context}: {error}"))
 }
 
-pub(crate) async fn call(context: &str, requestId: operit_link::CoreRequestId, operation: impl Future<Output = CoreCallResponse>) -> CoreCallResponse {
+pub(crate) async fn call(context: &str, requestId: animabot_link::CoreRequestId, operation: impl Future<Output = CoreCallResponse>) -> CoreCallResponse {
     match link(context, async { Ok(operation.await) }).await {
         Ok(response) => response,
         Err(error) => CoreCallResponse::err(requestId, error),

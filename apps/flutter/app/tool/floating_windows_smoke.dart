@@ -1,16 +1,16 @@
-// Run: fvm flutter run -d windows -t tool/floating_windows_smoke.dart
-// Optionally pass --dart-define=OPERIT_DAFEIYU_SPRITE=/absolute/path/idle.webp.
-// Full display geometry: --dart-define=OPERIT_FLOATING_SMOKE_FILL=true.
-// Native target geometry: --dart-define=OPERIT_FLOATING_SMOKE_REGION=true.
+// Run: & ./.fvm/flutter_sdk/bin/flutter.bat run -d windows -t tool/floating_windows_smoke.dart
+// Optionally pass --dart-define=ANIMABOT_DAFEIYU_SPRITE=/absolute/path/idle.webp.
+// Full display geometry: --dart-define=ANIMABOT_FLOATING_SMOKE_FILL=true.
+// Native target geometry: --dart-define=ANIMABOT_FLOATING_SMOKE_REGION=true.
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:floating_windows/floating_windows.dart';
-import 'package:operit2/ui/features/packages/screens/compose_dsl/glow_border.dart';
+import 'package:animabot/ui/features/packages/screens/compose_dsl/glow_border.dart';
 
-const _fill = bool.fromEnvironment('OPERIT_FLOATING_SMOKE_FILL');
-const _region = bool.fromEnvironment('OPERIT_FLOATING_SMOKE_REGION');
+const _fill = bool.fromEnvironment('ANIMABOT_FLOATING_SMOKE_FILL');
+const _region = bool.fromEnvironment('ANIMABOT_FLOATING_SMOKE_REGION');
 
 Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -132,7 +132,7 @@ Future<void> main(List<String> arguments) async {
           debugPrint('FLOATING_WINDOWS_SMOKE_PASSED');
           return;
         }
-        const sprite = String.fromEnvironment('OPERIT_DAFEIYU_SPRITE');
+        const sprite = String.fromEnvironment('ANIMABOT_DAFEIYU_SPRITE');
         final window = await FloatingWindows.open(
           payload: {if (sprite.isNotEmpty) 'sprite': sprite},
           options: const FloatingWindowOptions(

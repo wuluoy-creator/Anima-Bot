@@ -30,10 +30,10 @@ test("character decoding defaults missing or unusable theme references", () => {
 /** Native and Tavern codecs preserve the exact independent ID, never a legacy role-prefixed theme target. */
 test("native and Tavern character export import preserve themeConfigId and TTS references losslessly", () => {
   const card = { ...character("independent-theme-one"), id: "saved-role", ttsConfigId: "independent-voice-one", createdAt: 1, updatedAt: 2 };
-  for (const format of ["operit", "tavern"]) {
+  for (const format of ["animabot", "tavern"]) {
     const encoded = codec.encodeCharacterExport(card, format, []), imported = codec.decodeCharacterImport(encoded, format, []);
     assert.equal(imported.card.themeConfigId, card.themeConfigId); assert.equal(imported.card.ttsConfigId, card.ttsConfigId);
-    if (format === "tavern") assert.equal(JSON.parse(encoded).data.extensions.operit.character_card.themeConfigId, "independent-theme-one");
+    if (format === "tavern") assert.equal(JSON.parse(encoded).data.extensions.animabot.character_card.themeConfigId, "independent-theme-one");
   }
 });
 

@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/style/ThemedChatMessage.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/style/ThemedChatMessage.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/semantic_markdown_fixture.dart';
 
@@ -71,11 +71,11 @@ void main() {
         });
         for (final isUser in [true, false]) {
           expect(
-            operitMessageFontFamily(device, isUser: isUser),
+            animabotMessageFontFamily(device, isUser: isUser),
             visual.resources.sans.family,
           );
           expect(
-            operitMessageFontFamilyFallback(device, isUser: isUser),
+            animabotMessageFontFamilyFallback(device, isUser: isUser),
             isEmpty,
           );
         }
@@ -128,7 +128,7 @@ Future<PreparedThemeVisual> _visual({
   final json =
       jsonDecode(
             await rootBundle.loadString(
-              'packages/operit_ui/assets/fixtures/theme-v1.json',
+              'packages/animabot_ui/assets/fixtures/theme-v1.json',
             ),
           )
           as Map<String, dynamic>;
@@ -155,13 +155,13 @@ Future<void> _mountMessages(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: OperitThemePreview(
+      home: AnimaBotThemePreview(
         snapshot: settings,
         visual: visual,
         child: Scaffold(
           body: Builder(
             builder: (context) {
-              final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+              final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
               return SingleChildScrollView(
                 child: Column(
                   children: [
@@ -195,12 +195,12 @@ void _expectMessageFonts(WidgetTester tester, String family) {
   expect(user.text.style!.fontFamily, family);
   final heading = texts.singleWhere((text) => text.text.toPlainText() == '标题');
   expect(heading.text.style!.fontFamily, family);
-  expect(heading.text.style!.fontWeight, OperitFontWeight.bold);
+  expect(heading.text.style!.fontWeight, AnimaBotFontWeight.bold);
   final bold = texts
       .expand((text) => _leaves(text.text))
       .singleWhere((span) => span.text == '粗体');
   expect(bold.style!.fontFamily, family);
-  expect(bold.style!.fontWeight, OperitFontWeight.bold);
+  expect(bold.style!.fontWeight, AnimaBotFontWeight.bold);
   final preview = texts.singleWhere(
     (text) => text.text.toPlainText() == 'Preview global text',
   );

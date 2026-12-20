@@ -148,6 +148,6 @@ impl ToolPkgComposeDslDecodedTransaction {
         let mut writer = SnapshotWriter {bytes:vec![0;32]};
         let update = writer.value(&value)?; let navigation = writer.value(&json!([]))?;
         writer.word(0, 0x31425043); writer.word(4, 1); writer.word(8, writer.bytes.len() as u32); writer.word(12, 1); writer.word(16, update); writer.word(24, navigation);
-        Ok(ToolPkgComposeDslTransaction {buffer: operit_link::CoreBuffer(writer.bytes.into())})
+        Ok(ToolPkgComposeDslTransaction {buffer: animabot_link::CoreBuffer(writer.bytes.into())})
     }
 }

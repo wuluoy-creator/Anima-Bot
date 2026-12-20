@@ -10,22 +10,22 @@ use tokio::sync::Mutex as AsyncMutex;
 use url::Url;
 use uuid::Uuid;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_model::ModelConfigData::ApiProviderType;
-use operit_plugin_sdk::javascript::JsExecutionEngine;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_model::ModelConfigData::ApiProviderType;
+use animabot_plugin_sdk::javascript::JsExecutionEngine;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{
     TOOLPKG_EVENT_AI_PROVIDER_AUTH_COMPLETE, TOOLPKG_EVENT_AI_PROVIDER_AUTH_REFRESH,
     TOOLPKG_EVENT_AI_PROVIDER_AUTH_START,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::decodeToolPkgHookResult;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::{
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::decodeToolPkgHookResult;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::{
     ToolPkgAiProviderAuthMethod, ToolPkgAiProviderHandlerRuntime,
 };
-use operit_store::PreferencesDataStore::{
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, CoreNodeSecretStore, PreferencesDataStoreError,
 };
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 
 use crate::data::preferences::ModelConfigManager::{ModelConfigError, ModelConfigManager};
 use crate::plugins::toolpkg::ToolPkgAiProviderRegistry::{
@@ -990,7 +990,7 @@ fn authSecretStore(storage: Arc<dyn RuntimeStorageHost>) -> CoreNodeSecretStore 
         })
 }
 
-fn credentialKey(providerId: &str) -> operit_store::PreferencesDataStore::PreferencesKey {
+fn credentialKey(providerId: &str) -> animabot_store::PreferencesDataStore::PreferencesKey {
     stringPreferencesKey(&format!("provider:{providerId}"))
 }
 
@@ -1029,7 +1029,7 @@ fn credentialSnapshotMatches(expected: &Value, current: Option<&Value>) -> bool 
 }
 
 fn currentTimeMillis() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }
 
 fn requiredText(

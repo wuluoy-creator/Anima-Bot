@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/ComposeDslFileSaveService.dart';
+import 'package:animabot/core/host/ComposeDslFileSaveService.dart';
 
 /// Verifies the Compose export owner against the registered file-selector boundary.
 void main() {
@@ -12,7 +12,7 @@ void main() {
     'routeInstanceId': 'character-route',
     'executionContextKey': 'character-owner',
     'options': <String, Object?>{
-      'suggestedName': '角色-operit.json',
+      'suggestedName': '角色-animabot.json',
       'content': content,
       'mimeType': 'application/json',
       'extensions': <String>['json'],
@@ -35,7 +35,7 @@ void main() {
       });
       expect(platform.bytes, utf8.encode(content));
       expect(platform.mimeType, 'application/json');
-      expect(platform.options!.suggestedName, '角色-operit.json');
+      expect(platform.options!.suggestedName, '角色-animabot.json');
       expect(platform.groups!.single.extensions, <String>['json']);
       expect(platform.groups!.single.mimeTypes, <String>['application/json']);
       expect(platform.calls, 1);

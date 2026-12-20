@@ -21,23 +21,23 @@ export function toolModuleScript(relative) {
 /** Supplies temporary runtime metadata for production bootstrap detachment and SDK getters. */
 export function nativeToolParameters(participantId) {
   return {
-    __operit_package_lang: "zh",
-    __operit_package_state: "fixture.state",
-    __operit_package_caller_name: "Fixture Speaker",
-    __operit_package_chat_id: "fixture.chat",
-    __operit_package_caller_participant_id: participantId,
-    __operit_package_caller_owner: "com.operit.character_cards",
-    __operit_package_name: "character_memory_tools",
-    __operit_package_api_version: "2.0.0",
-    __operit_environment_owner: "com.operit.character_cards",
-    __operit_toolpkg_runtime_kind: "sandbox",
-    __operit_toolpkg_api_version: "2.0.0",
-    __operit_execution_context_key: "toolpkg_main:com.operit.character_cards",
-    __operit_toolpkg_subpackage_id: "fixture.tools",
-    containerPackageName: "com.operit.character_cards",
-    toolPkgId: "com.operit.character_cards",
-    __operit_ui_package_name: "com.operit.character_cards",
-    __operit_script_screen: "tools/index.js",
+    __animabot_package_lang: "zh",
+    __animabot_package_state: "fixture.state",
+    __animabot_package_caller_name: "Fixture Speaker",
+    __animabot_package_chat_id: "fixture.chat",
+    __animabot_package_caller_participant_id: participantId,
+    __animabot_package_caller_owner: "com.animabot.character_cards",
+    __animabot_package_name: "character_memory_tools",
+    __animabot_package_api_version: "2.0.0",
+    __animabot_environment_owner: "com.animabot.character_cards",
+    __animabot_toolpkg_runtime_kind: "sandbox",
+    __animabot_toolpkg_api_version: "2.0.0",
+    __animabot_execution_context_key: "toolpkg_main:com.animabot.character_cards",
+    __animabot_toolpkg_subpackage_id: "fixture.tools",
+    containerPackageName: "com.animabot.character_cards",
+    toolPkgId: "com.animabot.character_cards",
+    __animabot_ui_package_name: "com.animabot.character_cards",
+    __animabot_script_screen: "tools/index.js",
   };
 }
 
@@ -48,33 +48,33 @@ export function createNativeToolRuntime(globals, dispatchIpc, dispatchTool) {
   const context=vm.createContext({...globals});
   const registry=installNativeHostBindings(context);
   /** Tracks the native execution owner selected by the production continuation runtime. */
-  context.__operitNativeActivateCall = (callId, interrupt) => {
+  context.__animabotNativeActivateCall = (callId, interrupt) => {
     assert.equal(typeof callId, "string");
     assert.equal(typeof interrupt, "boolean");
     context.nativeActiveCallId = callId;
   };
   /** Supplies the trusted library source through the production structured binding. */
-  context.__operitNativeReadBootstrapLibrary=registry.syncBinding(bootstrapLibrarySource);
+  context.__animabotNativeReadBootstrapLibrary=registry.syncBinding(bootstrapLibrarySource);
   /** Captures ordinary tool results and Compose results through their respective native bindings. */
   const receiveResult=(callId,value)=>{
     const request=pending.get(callId);assert.ok(request,'Unexpected native result '+callId);
     pending.delete(callId);terminal.push({callId,type:'result',value});request.resolve(value);
   };
-  context.__operitNativeSetCallStructuredResult=receiveResult;
-  context.__operitNativeSetCallResult=receiveResult;
-  context.__operitNativeSetCallError=registry.syncBinding((callId,value)=>{
+  context.__animabotNativeSetCallStructuredResult=receiveResult;
+  context.__animabotNativeSetCallResult=receiveResult;
+  context.__animabotNativeSetCallError=registry.syncBinding((callId,value)=>{
     const request=pending.get(callId);assert.ok(request,'Unexpected native failure '+callId);
     pending.delete(callId);terminal.push({callId,type:'error',value});request.reject(new Error(value.message));
   });
-  context.__operitNativeLogJsExecutionTrace=(callId,message)=>{assert.equal(typeof callId,'string');assert.equal(typeof message,'string');};
-  context.__operitNativeLog=()=>{};
-  context.__operitNativeCancelJavaScriptPromises=scope=>registry.cancel(scope);
+  context.__animabotNativeLogJsExecutionTrace=(callId,message)=>{assert.equal(typeof callId,'string');assert.equal(typeof message,'string');};
+  context.__animabotNativeLog=()=>{};
+  context.__animabotNativeCancelJavaScriptPromises=scope=>registry.cancel(scope);
   /** Records calls retained by pending JavaScript continuations after terminal delivery. */
-  context.__operitNativeNotifyDetachedCall = callId => { assert.equal(typeof callId, "string"); detached.add(callId); };
-  context.__operitNativeHashText=text=>{let hash=0;for(let i=0;i<text.length;i++)hash=(Math.imul(hash,31)+text.charCodeAt(i))>>>0;return hash.toString(16);};
-  context.__operitNativeInvokeToolPkgIpc=registry.binding((requestId,packageTarget,callerContextKey,targetContextKey,targetRuntime,channel,payload)=>{
-    assert.equal(packageTarget,'com.operit.character_cards');
-    assert.equal(callerContextKey,'toolpkg_main:com.operit.character_cards');
+  context.__animabotNativeNotifyDetachedCall = callId => { assert.equal(typeof callId, "string"); detached.add(callId); };
+  context.__animabotNativeHashText=text=>{let hash=0;for(let i=0;i<text.length;i++)hash=(Math.imul(hash,31)+text.charCodeAt(i))>>>0;return hash.toString(16);};
+  context.__animabotNativeInvokeToolPkgIpc=registry.binding((requestId,packageTarget,callerContextKey,targetContextKey,targetRuntime,channel,payload)=>{
+    assert.equal(packageTarget,'com.animabot.character_cards');
+    assert.equal(callerContextKey,'toolpkg_main:com.animabot.character_cards');
     assert.equal(targetContextKey,'');assert.equal(targetRuntime,'main');
     assert.equal(typeof dispatchIpc,'function');
     Promise.resolve().then(()=>dispatchIpc(channel,payload,{targetRuntime})).then(
@@ -82,14 +82,14 @@ export function createNativeToolRuntime(globals, dispatchIpc, dispatchTool) {
       error=>registry.settle(requestId,String(error.message),true),
     );
   });
-  context.__operitNativeCallToolStructured=registry.binding((requestId,type,name,params)=>{
+  context.__animabotNativeCallToolStructured=registry.binding((requestId,type,name,params)=>{
     assert.equal(typeof dispatchTool,'function');
     Promise.resolve().then(()=>dispatchTool(type,name,params)).then(
       data=>registry.settle(requestId,{success:true,data},false),
       error=>registry.settle(requestId,String(error.message),true),
     );
   });
-  context.__operitNativePrepareComposeModule = compileComposeModule;
+  context.__animabotNativePrepareComposeModule = compileComposeModule;
   installTestJavaScriptCompiler(context);
   vm.runInContext(productionBootstrap(),context);
 
@@ -101,13 +101,13 @@ export function createNativeToolRuntime(globals, dispatchIpc, dispatchTool) {
       (resolve, reject) => pending.set(callId, { resolve, reject }),
     );
     const sourceId = callId + ":" + createHash("sha256").update(script).digest("hex");
-    context.__operitRegisterScriptSource(sourceId, script);
+    context.__animabotRegisterScriptSource(sourceId, script);
     // Native Host imports produce realm-owned JSON data, including nested objects.
     const imported = vm.runInContext(`JSON.parse(${JSON.stringify(JSON.stringify(params))})`, context);
-    context.__operitExecuteScriptFunction(callId, imported, sourceId, name, compose, {
-      packageTarget: 'com.operit.character_cards',
-      contextKey: 'toolpkg_main:com.operit.character_cards',
-      runtime: params.__operit_toolpkg_runtime_kind,
+    context.__animabotExecuteScriptFunction(callId, imported, sourceId, name, compose, {
+      packageTarget: 'com.animabot.character_cards',
+      contextKey: 'toolpkg_main:com.animabot.character_cards',
+      runtime: params.__animabot_toolpkg_runtime_kind,
     });
     return result;
   }

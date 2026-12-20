@@ -3,7 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
@@ -13,7 +13,7 @@ import '../../../common/markdown/StreamMarkdownRenderer.dart';
 
 /// Enables optional plugin display projection only in explicitly opted-in builds.
 const chatMessageProjectionEnabled = bool.fromEnvironment(
-  'OPERIT_CHAT_MESSAGE_PROJECTION',
+  'ANIMABOT_CHAT_MESSAGE_PROJECTION',
   defaultValue: false,
 );
 

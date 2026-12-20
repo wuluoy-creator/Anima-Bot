@@ -2,11 +2,11 @@
 use std::collections::BTreeMap;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
-use operit_host_api::HostSecretStore;
+use animabot_host_api::HostSecretStore;
 
 pub const SYSTEM_SECRETS: &str = "system/host-secrets.json";
 pub const SECRET_KEYS: &[&str] = &[
-    "operit.preferences.encryption_key.v1",
+    "animabot.preferences.encryption_key.v1",
     "market.github-oauth-pending",
 ];
 pub type PortableSecrets = BTreeMap<String, String>;
@@ -83,7 +83,7 @@ pub fn restore_secrets(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::{HostError, HostResult};
+    use animabot_host_api::{HostError, HostResult};
     use std::sync::Mutex;
 
     #[derive(Default)]

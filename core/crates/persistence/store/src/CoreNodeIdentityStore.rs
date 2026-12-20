@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -12,7 +12,7 @@ use crate::PreferencesDataStore::{
 
 const CORE_NODE_IDENTITY_RECORD_KEY: &str = "record";
 
-/// Identifies one Operit CoreNode independently from its platform presentation.
+/// Identifies one Anima-Bot CoreNode independently from its platform presentation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CoreNodeIdentity {
     pub nodeId: String,
@@ -49,7 +49,7 @@ impl CoreNodeIdentityStore {
 
     /// Resolves an address in the filesystem of the executing CoreNode.
     pub fn localVfsPath(address: &str, storage: Option<Arc<dyn RuntimeStorageHost>>) -> Result<&str, String> {
-        let Some((owner, path)) = operit_vfs::VfsPath::splitNodePath(address) else { return Ok(address); };
+        let Some((owner, path)) = animabot_vfs::VfsPath::splitNodePath(address) else { return Ok(address); };
         let node = Self::new(storage.ok_or("Runtime storage is required for node-owned paths")?).identity()?;
         (owner == node.nodeId).then_some(path)
             .ok_or_else(|| format!("Open {address} on its owning device"))

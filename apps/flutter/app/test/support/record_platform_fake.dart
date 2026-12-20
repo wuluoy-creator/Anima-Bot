@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:operit2/core/host/LocalSpeechRecorder.dart';
+import 'package:animabot/core/host/LocalSpeechRecorder.dart';
 import 'package:record/record.dart';
 
 /// Feeds synthetic PCM16 microphone chunks in place of a platform recorder.

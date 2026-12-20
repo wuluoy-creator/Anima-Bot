@@ -26,7 +26,7 @@ var PluginConfig = (function() {
 
     function activeRuntime() {
         var root = typeof globalThis !== "undefined" ? globalThis : this;
-        var runtime = root && root.__operit_call_runtime_ref;
+        var runtime = root && root.__animabot_call_runtime_ref;
         if (!runtime || typeof runtime !== "object") {
             throw new Error("PluginConfig active runtime is unavailable");
         }
@@ -119,7 +119,7 @@ var PluginConfig = (function() {
 
         return new Proxy(values, {
             get: function(target, prop) {
-                if (prop === "__operitPluginConfigFlush") {
+                if (prop === "__animabotPluginConfigFlush") {
                     return flushWrites;
                 }
                 return target[prop];
@@ -161,7 +161,7 @@ var PluginConfig = (function() {
             if (!config || typeof config !== "object") {
                 throw new Error("PluginConfig.flush requires a config object");
             }
-            var flush = config.__operitPluginConfigFlush;
+            var flush = config.__animabotPluginConfigFlush;
             if (typeof flush !== "function") {
                 throw new Error("PluginConfig.flush requires a PluginConfig value");
             }
@@ -170,4 +170,4 @@ var PluginConfig = (function() {
     };
 })();
 
-__operitExpose('PluginConfig', PluginConfig);
+__animabotExpose('PluginConfig', PluginConfig);

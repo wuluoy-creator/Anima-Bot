@@ -3,8 +3,8 @@
 //! peer cannot resurrect them. Only the current bounded projection is stored.
 #![allow(non_snake_case)]
 use crate::PreferencesDataStore::{stringPreferencesKey, CoreNodeSecretStore};
-use operit_host_api::AtomicCounter::AtomicU64;
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::AtomicCounter::AtomicU64;
+use animabot_host_api::RuntimeStorageHost;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -190,10 +190,10 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             let root = std::env::temp_dir().join(format!(
-                "operit-device-preferences-{}",
+                "animabot-device-preferences-{}",
                 uuid::Uuid::new_v4()
             ));
-            let host = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+            let host = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
                 root.join("runtime"),
                 root.join("workspaces"),
             ));

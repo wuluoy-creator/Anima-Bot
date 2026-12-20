@@ -50,7 +50,7 @@ test("character choose parses to the name-based activation invocation", () => {
     kind: "domain", operation: "activePrompt.activateForChat",
     payload: { characterCardName: "Some Role", characterGroupId: null },
   });
-  assert.throws(() => parseActivePromptCommand(["apply", "chat-one", "extra"]), /usage: operit2 active-prompt apply/,
+  assert.throws(() => parseActivePromptCommand(["apply", "chat-one", "extra"]), /usage: animabot active-prompt apply/,
     "apply takes exactly one chat id");
 });
 

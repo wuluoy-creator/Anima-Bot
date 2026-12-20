@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace Operit.Installer
+namespace AnimaBot.Installer
 {
     public static class Program
     {
@@ -29,7 +29,7 @@ namespace Operit.Installer
         /// <summary>Lists resolved roots and requires explicit consent before enabling permanent deletion.</summary>
         public CleanupWindow()
         {
-            Title = "Operit2 用户数据清理";
+            Title = "Anima-Bot 用户数据清理";
             Width = 760;
             Height = 640;
             MinWidth = 620;
@@ -40,13 +40,13 @@ namespace Operit.Installer
             Background = System.Windows.Media.Brushes.White;
             var panel = new DockPanel { Margin = new Thickness(26), Background = System.Windows.Media.Brushes.White };
             Content = panel;
-            var heading = new TextBlock { Text = "清理本机 Operit2 用户数据", FontSize = 23, Margin = new Thickness(0, 0, 0, 16) };
+            var heading = new TextBlock { Text = "清理本机 Anima-Bot 用户数据", FontSize = 23, Margin = new Thickness(0, 0, 0, 16) };
             DockPanel.SetDock(heading, Dock.Top);
             panel.Children.Add(heading);
             var actions = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
             DockPanel.SetDock(actions, Dock.Bottom);
             panel.Children.Add(actions);
-            consent = new CheckBox { Content = "我已备份需要的数据，并理解这会影响本机所有 Operit2 副本。", Margin = new Thickness(0, 0, 0, 14) };
+            consent = new CheckBox { Content = "我已备份需要的数据，并理解这会影响本机所有 Anima-Bot 副本。", Margin = new Thickness(0, 0, 0, 14) };
             actions.Children.Add(consent);
             remove = new Button { Content = "永久删除上述数据", Height = 42, IsEnabled = false,
                 Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(54, 97, 142)),
@@ -59,7 +59,7 @@ namespace Operit.Installer
             try
             {
                 plan = cleanup.CreatePlan();
-                details.Text = plan.Describe() + "\n\n请先退出所有 Operit2 窗口和后台进程。\n" +
+                details.Text = plan.Describe() + "\n\n请先退出所有 Anima-Bot 窗口和后台进程。\n" +
                     "此工具只清理数据；MSI 安装请通过系统设置卸载应用，压缩包版随后可删除程序目录。";
             }
             catch (Exception error) { details.Text = "无法确定安全的清理范围：\n" + error.Message; }
@@ -87,7 +87,7 @@ namespace Operit.Installer
             {
                 await Task.Run(() => cleanup.DeleteData(plan));
                 details.Text = "用户数据清理完成。其他设备和云端的数据未被修改。\n" +
-                    "重新运行任一 Operit2 副本会重新创建本机数据。";
+                    "重新运行任一 Anima-Bot 副本会重新创建本机数据。";
                 consent.Visibility = Visibility.Collapsed;
                 remove.Content = "清理完成";
                 plan = null;

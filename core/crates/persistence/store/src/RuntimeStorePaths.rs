@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
-use operit_util::RuntimeStorageLayout::*;
-use operit_util::RuntimeStoreRoot::{default_runtime_dir, default_workspace_dir};
+use animabot_util::RuntimeStorageLayout::*;
+use animabot_util::RuntimeStoreRoot::{default_runtime_dir, default_workspace_dir};
 
 #[derive(Clone, Debug)]
 /// Resolves persisted runtime and workspace paths from two explicit roots.
@@ -13,7 +13,7 @@ impl RuntimeStorePaths {
     pub fn default() -> Self { Self }
     /// Returns the directory used for runtime files.
     pub fn runtime_dir(&self) -> &Path {
-        Path::new("/operitapp/data")
+        Path::new("/animabot/data")
     }
 
     /// Returns the model configuration preferences path.
@@ -142,11 +142,11 @@ impl RuntimeStorePaths {
 
     /// Returns the canonical VFS address of a runtime storage key.
     pub fn runtime_storage_path(&self, storage_path: &str) -> PathBuf {
-        operit_util::OperitPaths::runtimePath(storage_path).expect("runtime storage key must be valid")
+        animabot_util::AnimaBotPaths::runtimePath(storage_path).expect("runtime storage key must be valid")
     }
     /// Converts one physical runtime path into its host-relative storage key.
     pub fn runtime_storage_key(&self, path: &Path) -> Result<String, String> {
-        let relative = path.strip_prefix(Path::new("/operitapp/data")).map_err(|_| {
+        let relative = path.strip_prefix(Path::new("/animabot/data")).map_err(|_| {
             format!(
                 "runtime path {} is outside {}",
                 path.display(),

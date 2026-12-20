@@ -6,10 +6,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:operit2/ui/common/code_editor/CodeTextLayout.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorScrollController.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
+import 'package:animabot/ui/common/code_editor/CodeTextLayout.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorScrollController.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
 
 /// Uses Flutter's editable geometry contract with viewport-only paragraphs.
 class CodeEditorSurface extends LeafRenderObjectWidget {

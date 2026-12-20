@@ -30,7 +30,7 @@ HISTORY_TABLES = ("chats", "messages", "message_variants", "message_parts")
 def write_fixture(root):
     """Seed only released Core files, with all values encoded by the old writers."""
     runtime = root / "runtime/identities" / IDENTITY
-    database = runtime / "data/database/operit2.sqlite"
+    database = runtime / "data/database/animabot.sqlite"
     database.parent.mkdir(parents=True)
     (root / "workspaces/identities" / IDENTITY).mkdir(parents=True)
     (root / "appdata").mkdir()
@@ -44,17 +44,17 @@ def write_fixture(root):
     with sqlite3.connect(database) as db:
         db.executescript(V27_SCHEMA.read_text(encoding="utf-8"))
         for identity, name in [("release15-card-chat", "legacy-card"),
-                               ("release15-default-chat", "Operit"),
+                               ("release15-default-chat", "Anima-Bot"),
                                ("release15-null-chat", None)]:
             db.execute("INSERT INTO chats(id,title,createdAt,updatedAt,characterCardName) VALUES(?,?,100,200,?)",
                        (identity, identity, name))
         history = history_rows(db)
     preferences = runtime / "config/preferences"
     preferences.mkdir(parents=True)
-    cards = {"__operit_preferences_schema_version": "1",
+    cards = {"__animabot_preferences_schema_version": "1",
              "character_card_list": json.dumps(["default_character", "release15-card"]),
              "active_character_card_id": "release15-card"}
-    for identity, name in [("default_character", "Operit"), ("release15-card", "legacy-card")]:
+    for identity, name in [("default_character", "Anima-Bot"), ("release15-card", "legacy-card")]:
         values = {
             "name": name, "description": "Released role", "character_setting": "Keep released prompt",
             "opening_statement": "Hello", "other_content_chat": "Keep chat", "other_content_voice": "Keep voice",
@@ -69,7 +69,7 @@ def write_fixture(root):
     (preferences / "character_cards.preferences.json").write_text(json.dumps(cards), encoding="utf-8")
     group = {"id": "legacy-role-group", "name": "Released group", "description": "Keep group",
              "members": [{"characterCardId": "release15-card", "orderIndex": 0}], "createdAt": 100, "updatedAt": 200}
-    groups = {"__operit_preferences_schema_version": "1", "character_group_list": json.dumps([group["id"]]),
+    groups = {"__animabot_preferences_schema_version": "1", "character_group_list": json.dumps([group["id"]]),
               "active_character_group_id": "", "character_group_legacy-role-group_data": json.dumps(group)}
     (preferences / "character_groups.preferences.json").write_text(json.dumps(groups), encoding="utf-8")
     return history
@@ -95,7 +95,7 @@ def verify(root, before):
         actual = dict(db.execute('SELECT "_key", "selection" FROM "chat_bindings"'))
         assert actual == EXPECTED_BINDINGS, (actual, EXPECTED_BINDINGS)
         names = dict(db.execute('SELECT "_key", "name" FROM "cards"'))
-        assert names == {"default_character": "Operit", "release15-card": "legacy-card"}, names
+        assert names == {"default_character": "Anima-Bot", "release15-card": "legacy-card"}, names
         assert list(db.execute('SELECT "id", "name" FROM "groups"')) == [("legacy-role-group", "Released group")]
         owners = list(db.execute('SELECT "ownerKey", "userDocumentPath" FROM "owners"'))
         assert {owner for owner, _ in owners} == {"character:default_character", "character:release15-card"}, owners
@@ -103,33 +103,33 @@ def verify(root, before):
             identity = owner.removeprefix("character:")
             content = (candidates[0].parent / relative).read_text(encoding="utf-8")
             assert content == f"# Keep released USER: {identity}\n", (owner, relative, content)
-    with sqlite3.connect(runtime / "data/database/operit2.sqlite") as db:
+    with sqlite3.connect(runtime / "data/database/animabot.sqlite") as db:
         assert db.execute("PRAGMA user_version").fetchone()[0] == 28
         assert history_rows(db) == before, "History changed during character-binding adoption"
         for encoded, in db.execute("SELECT pluginExtensions FROM chats"):
             extensions = json.loads(encoded)
-            assert "com.operit.character_cards.migration" not in extensions, extensions
-            assert "com.operit.character_cards" not in extensions, extensions
+            assert "com.animabot.character_cards.migration" not in extensions, extensions
+            assert "com.animabot.character_cards" not in extensions, extensions
     assert not (runtime / "config/preferences/character_cards.preferences.json").exists()
     assert not (runtime / "config/preferences/character_groups.preferences.json").exists()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=REPO / "apps/cli/target/debug/operit2.exe")
+    parser.add_argument("--binary", type=Path, default=REPO / "apps/cli/target/debug/animabot.exe")
     args = parser.parse_args()
     if sys.platform != "win32":
         parser.error("This smoke test requires a Windows CLI build")
     binary = args.binary.resolve()
     if not binary.is_file():
         parser.error(f"CLI executable does not exist: {binary}")
-    root = Path(tempfile.mkdtemp(prefix="operit-release15-upgrade-"))
+    root = Path(tempfile.mkdtemp(prefix="animabot-release15-upgrade-"))
     print("Isolated upgrade fixture:", root, flush=True)
     passed = False
     try:
         before = write_fixture(root)
         environment = dict(os.environ, APPDATA=str(root / "appdata"),
-                           OPERIT_CLI_CONFIG_DIR=str(root / "config"), OPERIT_CLI_SECRET_STORE="file")
+                           ANIMABOT_CLI_CONFIG_DIR=str(root / "config"), ANIMABOT_CLI_SECRET_STORE="file")
         for step in ("upgrade", "restart"):
             result = subprocess.run([str(binary), "cli", "character", "list", "--json"],
                                     env=environment, cwd=root, capture_output=True, encoding="utf-8", timeout=180)

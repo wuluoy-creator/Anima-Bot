@@ -2,11 +2,11 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 import '../../../../common/markdown/StreamMarkdownRenderer.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../theme/OperitGlassSurface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../theme/AnimaBotGlassSurface.dart';
 import '../../viewmodel/WorkspaceFileModels.dart';
 import 'browser/WorkspaceBrowserContent.dart';
 import 'device/WorkspaceDeviceSurfaceContent.dart';
@@ -20,7 +20,7 @@ import 'WorkspaceArtifactOwner.dart';
 import 'browser/WorkspaceBrowserViewStore.dart';
 import 'terminal/WorkspaceTerminalContent.dart';
 import 'terminal/WorkspaceTerminalSessions.dart';
-import '../../../../main/screens/OperitScreens.dart';
+import '../../../../main/screens/AnimaBotScreens.dart';
 import '../../../../common/contributions/PluginWorkspacePageHost.dart';
 
 class WorkspaceTabContent extends StatelessWidget {
@@ -217,7 +217,7 @@ class WorkspaceTabContent extends StatelessWidget {
         );
         // Match Core's managed workspace VFS root, regardless of the mount name.
         final isSyncedFolder =
-            folder?.path.startsWith('/operitapp/workspaces/') == true;
+            folder?.path.startsWith('/animabot/workspaces/') == true;
         return Column(
           children: [
             if (isSyncedFolder) const _WorkspaceSyncedFolderNotice(),
@@ -391,11 +391,11 @@ class _WorkspaceSimplePane extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: OperitGlassSurface(
+        child: AnimaBotGlassSurface(
           color: theme.colorScheme.surfaceContainerHighest.withValues(
             alpha: 0.36,
           ),
-          layer: OperitGlassSurfaceLayer.card,
+          layer: AnimaBotGlassSurfaceLayer.card,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: theme.colorScheme.outlineVariant.withValues(alpha: 0.18),
@@ -411,7 +411,7 @@ class _WorkspaceSimplePane extends StatelessWidget {
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.onSurface,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 6),

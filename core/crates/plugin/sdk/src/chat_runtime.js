@@ -1,14 +1,14 @@
 // Canonical current Chat bindings use the same scoped host Promise transport as Tools.
 
 /** Captures one complete send request before its caller can mutate it across asynchronous pulls. */
-function __operitChatRequestValue(request, label) {
+function __animabotChatRequestValue(request, label) {
     if (request === null || typeof request !== 'object' || Array.isArray(request)) throw new Error(label ? label + ' requires one request object' : 'Chat requires one send request object');
-    return __operitSnapshotJsonObject(request);
+    return __animabotSnapshotJsonObject(request);
 }
 
 /** Returns one bounded pull-based iterator with tool-specific disposal semantics. */
-function __operitCreateToolStream(toolName, request, openOperation) {
-    var requestValue = __operitChatRequestValue(request, toolName === "terminal_observe" ? "Terminal execution" : undefined);
+function __animabotCreateToolStream(toolName, request, openOperation) {
+    var requestValue = __animabotChatRequestValue(request, toolName === "terminal_observe" ? "Terminal execution" : undefined);
     var label = toolName === "terminal_observe" ? "Terminal execution" : "Chat observation";
     var opening = null, streamId = null, disposal = null, closed = false, pulling = false;
 

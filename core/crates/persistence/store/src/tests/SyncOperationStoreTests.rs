@@ -4,8 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Barrier, Mutex};
 
-use operit_host_api::{HostError, RuntimeStorageEntry};
-use operit_util::RuntimeStorageLayout::{
+use animabot_host_api::{HostError, RuntimeStorageEntry};
+use animabot_util::RuntimeStorageLayout::{
     CONFIG_PREFERENCES_DIR_PATH, RUNTIME_WEBSESSION_BROWSER_BOOKMARKS_PATH,
 };
 use serde_json::{json, Value};
@@ -35,16 +35,16 @@ impl MemoryStorageHost {
 }
 
 impl RuntimeStorageHost for MemoryStorageHost {
-    fn openTransactionDatabase(&self, path: &str) -> operit_host_api::HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> {
+    fn openTransactionDatabase(&self, path: &str) -> animabot_host_api::HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> {
         self.journalOpenCount.fetch_add(1, Ordering::SeqCst);
         self.journalHost.open(path)
     }
 
     fn retainPreferencesCache(&self) -> bool { !self.releasePreferencesCache }
     /// Confirms synchronous in-memory publication without copying or rewriting bytes.
-    fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+    fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
         if !self.exists(path)? {
-            return Err(operit_host_api::HostError::new("runtime storage entry not found"));
+            return Err(animabot_host_api::HostError::new("runtime storage entry not found"));
         }
         Ok(())
     }
@@ -57,7 +57,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         None
     }
 
-    fn readBytes(&self, path: &str) -> operit_host_api::HostResult<Vec<u8>> {
+    fn readBytes(&self, path: &str) -> animabot_host_api::HostResult<Vec<u8>> {
         if self.forbidControlHistoryReads.load(Ordering::SeqCst)
             && (path.ends_with(".jsonl") || path.ends_with("space_policy.preferences.json")) {
             return Err(HostError::new("control query attempted to read authority history"));
@@ -88,7 +88,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         path: &str,
         offset: u64,
         length: usize,
-    ) -> operit_host_api::HostResult<Vec<u8>> {
+    ) -> animabot_host_api::HostResult<Vec<u8>> {
         if self.forbidControlHistoryReads.load(Ordering::SeqCst)
             && (path.ends_with(".jsonl") || path.ends_with("space_policy.preferences.json")) {
             return Err(HostError::new("control query attempted to read authority history"));
@@ -115,7 +115,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
 
     /// Atomically replaces one in-memory file.
 
-    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         match self.failAtomic.load(Ordering::SeqCst) {
             1 if path.ends_with("receive_state.json") => return Err(HostError::new("receive ledger commit failed")),
             2 if path.contains("/pending/") => return Err(HostError::new("pending record commit failed")),
@@ -125,7 +125,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         self.writeBytes(path, content)
     }
 
-    fn writeBytes(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytes(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         self.writeCount.fetch_add(1, Ordering::SeqCst);
         let mut files = self
             .files
@@ -136,7 +136,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
     }
 
     /// Appends bytes to one in-memory sync-operation storage entry.
-    fn appendBytes(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn appendBytes(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         self.writeCount.fetch_add(1, Ordering::SeqCst);
         self.files
             .lock()
@@ -147,7 +147,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         Ok(())
     }
 
-    fn delete(&self, path: &str, _recursive: bool) -> operit_host_api::HostResult<()> {
+    fn delete(&self, path: &str, _recursive: bool) -> animabot_host_api::HostResult<()> {
         if self.failDelete.swap(0, Ordering::SeqCst) > 0 { return Err(HostError::new("injected delete failure")); }
         let mut files = self
             .files
@@ -157,7 +157,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         Ok(())
     }
 
-    fn exists(&self, path: &str) -> operit_host_api::HostResult<bool> {
+    fn exists(&self, path: &str) -> animabot_host_api::HostResult<bool> {
         let files = self
             .files
             .lock()
@@ -165,7 +165,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         Ok(files.contains_key(path))
     }
 
-    fn list(&self, prefix: &str) -> operit_host_api::HostResult<Vec<RuntimeStorageEntry>> {
+    fn list(&self, prefix: &str) -> animabot_host_api::HostResult<Vec<RuntimeStorageEntry>> {
         let files = self
             .files
             .lock()
@@ -186,7 +186,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
 #[test]
 fn endpoint_control_reads_do_not_open_sql_and_core_can_load_afterwards() {
     use crate::NetworkControlStore::NetworkControlStore;
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let host = Arc::new(MemoryStorageHost::default());
     let endpoint = NetworkControlStore::newNodeLocal(host.clone()).unwrap();
     let expected = endpoint.initializeCurrentSpace().unwrap();
@@ -210,7 +210,7 @@ fn endpoint_control_reads_do_not_open_sql_and_core_can_load_afterwards() {
 fn endpoint_control_operations_import_into_core_and_do_not_reuse_sequences() {
     use crate::NetworkControlStore::NetworkControlStore;
     use crate::CoreSpaceStore::CoreSpaceStore;
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let host = Arc::new(MemoryStorageHost::default());
     let endpoint = NetworkControlStore::newNodeLocal(host.clone()).unwrap();
     endpoint.initializeCurrentSpace().unwrap();
@@ -348,7 +348,7 @@ fn sequences(operations: &[SyncOperation]) -> Vec<i64> {
 #[test]
 fn domain_filtered_reads_do_not_publish_unrelated_preference_outboxes() {
     use crate::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 
     for budgeted in [false, true] {
         for exportDomains in [vec!["preferences".to_string()], Vec::new()] {
@@ -612,7 +612,7 @@ fn legacy_space_admission_survives_upgrade_without_rewriting_history() {
     store.projectPeerControlOperations("zz-reviewer", &[legacy.clone()]).unwrap();
     drop(store);
     // Persist the exact pre-upgrade wire record, including its immutable operation ID and payload.
-    let journal = SyncOperationStore::new(storage.clone(), operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH);
+    let journal = SyncOperationStore::new(storage.clone(), animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH);
     journal.appendUnobservedOperation(&legacy).unwrap();
     let upgraded = NetworkControlStore::new(storage.clone()).unwrap();
     assert_eq!(upgraded.currentState().unwrap().deviceIdentityIds["old-phone"], "user");
@@ -1894,7 +1894,7 @@ fn retained_preferences_advance_past_retired_history_with_count_and_byte_limits(
     card.createdAt = 522;
     card.entityId = "saved-card".into();
     card.payload = json!({
-        "storagePath": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json",
+        "storagePath": "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json",
         "formatVersion": 2, "key": "record_saved", "value": {"id":"saved"},
     });
     history.extend([theme.clone(), card.clone()]);
@@ -2178,14 +2178,14 @@ fn receive_and_completion_keep_payloads_and_receipts_atomic() {
 #[test]
 fn archived_control_replay_is_bounded_and_does_not_publish_preference_outboxes() {
     use crate::PreferencesDataStore::{PreferencesDataStore, stringPreferencesKey};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 
     let host = Arc::new(MemoryStorageHost::default());
     let path = "runtime/config/preferences/control-replay.preferences.json";
     let preferences = PreferencesDataStore::newWithStorage(host.clone(), path);
     preferences.edit(|data| data.set(&stringPreferencesKey("theme"), json!("dark"))).unwrap();
     let committed: Value = serde_json::from_slice(&host.readBytes(path).unwrap()).unwrap();
-    assert!(committed.get("__operit_transaction_commit").is_none());
+    assert!(committed.get("__animabot_transaction_commit").is_none());
 
     let store = SyncOperationStore::new(host.clone(), RUNTIME_SYNC_DIR_PATH);
     let mut archived = operation(1, "command", "archived", "apply",
@@ -2212,7 +2212,7 @@ fn archived_control_replay_is_bounded_and_does_not_publish_preference_outboxes()
     // The fixture has a real pending outbox: an explicit export still publishes it.
     assert!(reopened.publishPreferenceOutboxes().unwrap().is_empty());
     let published: Value = serde_json::from_slice(&host.readBytes(path).unwrap()).unwrap();
-    assert!(published.get("__operit_transaction_commit").is_none());
+    assert!(published.get("__animabot_transaction_commit").is_none());
 }
 
 /// Receipt lookup validates immutable conflicts even when the matching receipt
@@ -2265,7 +2265,7 @@ fn endpoint_control_export_streams_ranges_with_identical_digest_for_all_key_orde
     storage.writeBytes(path, &serde_json::to_vec_pretty(&pretty).unwrap()).unwrap();
     let revision = projection.withEncodedEntries(|entries| {
         let mut hash = Sha256::new();
-        hash.update(b"operit.endpoint-control-export.v1\0");
+        hash.update(b"animabot.endpoint-control-export.v1\0");
         hash.update((state.spaceId.len() as u64).to_be_bytes()); hash.update(state.spaceId.as_bytes());
         for (key, raw) in entries {
             for bytes in [key.as_bytes(), raw.get().as_bytes()] {
@@ -2373,7 +2373,7 @@ fn authored_clock_retains_only_local_origins() {
 #[test]
 fn control_state_reads_skip_history_after_business_writes_and_handle_reopen() {
     use crate::NetworkControlStore::NetworkControlStore;
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let host = Arc::new(MemoryStorageHost::default());
     let control = NetworkControlStore::new(host.clone()).unwrap();
     control.bootstrapCurrentSpace().unwrap();
@@ -2435,7 +2435,7 @@ fn controlTestCommand(
 #[test]
 fn control_state_write_path_reorders_late_commands_and_survives_cold_reopen() {
     use crate::NetworkControlStore::{NetworkControlCommand, NetworkControlStore};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let host = Arc::new(MemoryStorageHost::default());
     let control = NetworkControlStore::new(host.clone()).unwrap();
     control.bootstrapCurrentSpace().unwrap();
@@ -2496,7 +2496,7 @@ fn control_state_write_path_reorders_late_commands_and_survives_cold_reopen() {
 #[test]
 fn control_state_tracks_atomic_receipts_and_pending_completion() {
     use crate::NetworkControlStore::{NetworkControlCommand, NetworkControlStore};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let host = Arc::new(MemoryStorageHost::default());
     let control = NetworkControlStore::new(host.clone()).unwrap();
     control.bootstrapCurrentSpace().unwrap();
@@ -2539,7 +2539,7 @@ fn control_state_tracks_atomic_receipts_and_pending_completion() {
 #[test]
 fn quarantining_legacy_files_preserves_committed_sql_authority() {
     use crate::NetworkControlStore::NetworkControlStore;
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let host = Arc::new(MemoryStorageHost::default());
     let control = NetworkControlStore::new(host.clone()).unwrap();
     control.bootstrapCurrentSpace().unwrap();
@@ -2617,7 +2617,7 @@ fn control_state_follows_durable_append_when_clock_commit_fails() {
 #[test]
 fn concurrent_control_writes_publish_one_shared_state() {
     use crate::NetworkControlStore::{NetworkControlCommand, NetworkControlStore};
-    use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+    use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
     let host = Arc::new(MemoryStorageHost::default());
     let control = NetworkControlStore::new(host.clone()).unwrap();
     control.bootstrapCurrentSpace().unwrap();
@@ -2668,7 +2668,7 @@ fn repeated_preference_snapshots_do_not_rewrite_prepared_files() {
     use crate::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
     let storage = Arc::new(MemoryStorageHost::default());
     let stores: Vec<_> = (0..20).map(|index| {
-        let path = format!("runtime/plugin_data/space/com.operit.test/{index}.preferences.json");
+        let path = format!("runtime/plugin_data/space/com.animabot.test/{index}.preferences.json");
         let store = PreferencesDataStore::newWithStorage(storage.clone(), &path)
             .withSchema(1, |_, _| Ok(()));
         store.edit(|values| values.set(&stringPreferencesKey("value"), json!(index))).unwrap();
@@ -2696,7 +2696,7 @@ fn repeated_preference_snapshots_do_not_rewrite_prepared_files() {
 fn preference_replay_reads_only_its_completed_sql_target() {
     let storage = Arc::new(MemoryStorageHost::default());
     let store = SyncOperationStore::new(storage, "runtime/sync");
-    let path = "runtime/plugin_data/space/com.operit.test/selected.preferences.json";
+    let path = "runtime/plugin_data/space/com.animabot.test/selected.preferences.json";
     let make = |sequence, path: &str| {
         let mut op = operationFromOrigin("peer", sequence, "preference", &serde_json::to_string(&(path, "value")).unwrap(),
             "set", json!({"storagePath":path,"key":"value","value":sequence,"encrypted":false,"formatVersion":1}));
@@ -2705,13 +2705,13 @@ fn preference_replay_reads_only_its_completed_sql_target() {
     };
     let selected = make(1, path);
     let mut completed = vec![selected.clone()];
-    completed.extend((2..1002).map(|sequence| make(sequence, "runtime/plugin_data/space/com.operit.test/other.preferences.json")));
+    completed.extend((2..1002).map(|sequence| make(sequence, "runtime/plugin_data/space/com.animabot.test/other.preferences.json")));
     store.appendOperations(&completed).unwrap();
     let pending = make(1002, path);
     store.receiveOperations(std::slice::from_ref(&pending)).unwrap();
     // An all-history scan would try to parse these unrelated headers and fail.
     store.withJournal(|journal| journal.transaction(|tx| {
-        tx.execute("UPDATE originals SET header='not a JSON header' WHERE target<>?1", vec![operit_host_api::SqliteValue::Text(path.into())])?;
+        tx.execute("UPDATE originals SET header='not a JSON header' WHERE target<>?1", vec![animabot_host_api::SqliteValue::Text(path.into())])?;
         Ok(())
     })).unwrap();
     for _ in 0..3 {
@@ -2726,7 +2726,7 @@ fn empty_preference_preparation_only_initializes_requested_owners() {
     use crate::{PreferenceMerge::{self, PreferenceMergeSchema, PreferenceMergeStore},
         PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore, PreferencesDataStore}};
     let storage = Arc::new(MemoryStorageHost::default());
-    let other = "runtime/plugin_data/space/com.operit.test/existing.preferences.json";
+    let other = "runtime/plugin_data/space/com.animabot.test/existing.preferences.json";
     CoreNodeStateStore::newWithStorage(storage.clone(), other)
         .edit(|values| values.set(&stringPreferencesKey("value"), json!("existing"))).unwrap();
     let path = "runtime/config/preferences/requested.preferences.json";
@@ -2751,7 +2751,7 @@ fn empty_preference_preparation_only_initializes_requested_owners() {
 #[ignore = "manual history query benchmark"]
 fn benchmark_preference_owner_history_queries() {
     let store = SyncOperationStore::new(Arc::new(MemoryStorageHost::default()), "runtime/sync");
-    let paths: Vec<_> = (0..45).map(|i| format!("runtime/plugin_data/space/com.operit.test/{i}.preferences.json")).collect();
+    let paths: Vec<_> = (0..45).map(|i| format!("runtime/plugin_data/space/com.animabot.test/{i}.preferences.json")).collect();
     let operations: Vec<_> = (1..=15_389).map(|sequence| {
         let path = &paths[sequence as usize % paths.len()];
         let mut op = operationFromOrigin("peer", sequence, "preference", &serde_json::to_string(&(path, "value")).unwrap(),
@@ -2781,7 +2781,7 @@ fn empty_preference_preparation_replays_explicit_history_for_a_prepared_dynamic_
         PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore}};
     let source = Arc::new(MemoryStorageHost::default());
     let target = Arc::new(MemoryStorageHost::default());
-    let path = "runtime/plugin_data/space/com.operit.test/history.preferences.json";
+    let path = "runtime/plugin_data/space/com.animabot.test/history.preferences.json";
     let remote = PreferencesDataStore::newWithStorage(source.clone(), path);
     remote.edit(|values| values.set(&stringPreferencesKey("remote"), json!(true))).unwrap();
     let history = SyncOperationStore::new(source, "runtime/sync").preferenceHistory().unwrap();

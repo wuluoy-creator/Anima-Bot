@@ -6,34 +6,34 @@ use crate::core::chat::plugins::MessageProcessingPluginRegistry::MessageProcessi
 use crate::core::chat::ChatEnvironment;
 use crate::plugins::toolpkg::ToolPkgMessageProcessingBridge::ToolPkgMessageProcessingBridge;
 use crate::data::preferences::ApiPreferences::ApiPreferences;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_providers::chat::enhance::InputProcessor::{InputProcessor, ProcessUserInputRequest};
-use operit_providers::chat::llmprovider::AIService::{AiServiceError, SharedAiResponseStream};
-use operit_providers::chat::llmprovider::MediaLinkParser::MediaLinkParser;
-use operit_providers::chat::EnhancedAIService::{
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_providers::chat::enhance::InputProcessor::{InputProcessor, ProcessUserInputRequest};
+use animabot_providers::chat::llmprovider::AIService::{AiServiceError, SharedAiResponseStream};
+use animabot_providers::chat::llmprovider::MediaLinkParser::MediaLinkParser;
+use animabot_providers::chat::EnhancedAIService::{
     ChatGuidanceInbox, EnhancedAIService, MessageCancellationToken, ResumeRequest,
     SendMessageCallbacks, SendMessageOptions, SendMessageRuntime,
     SummaryConversationOptions,
 };
-use operit_providers::runtime_support::ChatConfigurationResult;
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_store::PreferencesDataStore::FlowLike;
-use operit_util::stream::RevisableTextStream::with_event_channel_shared;
-use operit_util::stream::Stream::Stream;
-use operit_util::AppLogger::AppLogger;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN, RECEIVE_CHAIN, SEND_CHAIN};
-use operit_util::ChatMarkupRegex::ChatMarkupRegex;
-use operit_util::ImagePoolManager::ImagePoolManager;
-use operit_util::MediaLinkBuilder::MediaLinkBuilder;
-use operit_util::MediaPoolManager::MediaPoolManager;
+use animabot_providers::runtime_support::ChatConfigurationResult;
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_store::PreferencesDataStore::FlowLike;
+use animabot_util::stream::RevisableTextStream::with_event_channel_shared;
+use animabot_util::stream::Stream::Stream;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN, RECEIVE_CHAIN, SEND_CHAIN};
+use animabot_util::ChatMarkupRegex::ChatMarkupRegex;
+use animabot_util::ImagePoolManager::ImagePoolManager;
+use animabot_util::MediaLinkBuilder::MediaLinkBuilder;
+use animabot_util::MediaPoolManager::MediaPoolManager;
 
 const DEFAULT_CHAT_KEY: &str = "__DEFAULT_CHAT__";
 const MESSAGE_PROCESS_TIMING_TAG: &str = "MessageProcessTiming";
@@ -64,7 +64,7 @@ pub struct BuildUserMessageContentRequest {
     pub participantId: Option<String>,
     /// The owning runtime's prompt hook registry; hooks registered here and only here run.
     pub promptHooks: std::sync::Arc<
-        operit_providers::chat::hooks::PromptHookRegistry::PromptHookRegistry,
+        animabot_providers::chat::hooks::PromptHookRegistry::PromptHookRegistry,
     >,
 }
 
@@ -177,7 +177,7 @@ static CHAT_MANAGER_STATES: OnceLock<Mutex<HashMap<usize, Arc<ChatManagerState>>
 
 /// Returns the chat manager state for this tool handler's runtime, creating it when absent.
 #[allow(non_snake_case)]
-fn chatManagerState(handler: &operit_tools::tools::AIToolHandler::AIToolHandler) -> Arc<ChatManagerState> {
+fn chatManagerState(handler: &animabot_tools::tools::AIToolHandler::AIToolHandler) -> Arc<ChatManagerState> {
     let states = CHAT_MANAGER_STATES.get_or_init(|| Mutex::new(HashMap::new()));
     let key = handler.registryKey();
     let mut states = states.lock().expect("chat manager states mutex poisoned");
@@ -190,12 +190,12 @@ fn chatManagerState(handler: &operit_tools::tools::AIToolHandler::AIToolHandler)
 }
 
 pub fn messageTimingNow() -> MessageTiming {
-    let startedAtMs = operit_host_api::TimeUtils::currentTimeMillis() as u64;
+    let startedAtMs = animabot_host_api::TimeUtils::currentTimeMillis() as u64;
     MessageTiming { startedAtMs }
 }
 
 pub fn logMessageTiming(stage: &str, startTimeMs: MessageTiming, details: Option<String>) {
-    let now = operit_host_api::TimeUtils::currentTimeMillis() as u64;
+    let now = animabot_host_api::TimeUtils::currentTimeMillis() as u64;
     let elapsed = now.saturating_sub(startTimeMs.startedAtMs);
     let suffix = details
         .filter(|value| !value.trim().is_empty())
@@ -204,7 +204,7 @@ pub fn logMessageTiming(stage: &str, startTimeMs: MessageTiming, details: Option
     AppLogger::v_with_level(
         MESSAGE_PROCESS_TIMING_TAG,
         &format!("{stage} 耗时={elapsed}ms{suffix}"),
-        operit_util::AppLogger::VERBOSE_LEVEL_2,
+        animabot_util::AppLogger::VERBOSE_LEVEL_2,
     );
 }
 
@@ -229,7 +229,7 @@ impl AIMessageManager {
         );
     }
 
-    pub fn initialize(handler: &operit_tools::tools::AIToolHandler::AIToolHandler) {
+    pub fn initialize(handler: &animabot_tools::tools::AIToolHandler::AIToolHandler) {
         let _ = chatManagerState(handler);
     }
 
@@ -338,8 +338,8 @@ impl AIMessageManager {
     pub async fn sendMessage(
         request: SendMessageRequest<'_>,
     ) -> Result<
-        operit_providers::chat::llmprovider::AIService::SharedAiResponseStream,
-        operit_providers::chat::llmprovider::AIService::AiServiceError,
+        animabot_providers::chat::llmprovider::AIService::SharedAiResponseStream,
+        animabot_providers::chat::llmprovider::AIService::AiServiceError,
     > {
         let chatKey = match &request.chatId {
             Some(chatId) => chatId.clone(),
@@ -375,7 +375,7 @@ impl AIMessageManager {
                 ),
                 ("historyCount", request.chatHistory.len().to_string()),
             ],
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         let memory = match request.promptHistoryOverride.clone() {
@@ -420,7 +420,7 @@ impl AIMessageManager {
                         ChainLogger::lenField(&request.messageContent),
                     ),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
             Self::finishOperation(&managerState, &chatKey, operationId);
             return Ok(pluginExecution.stream);
@@ -474,7 +474,7 @@ impl AIMessageManager {
                 ),
                 ("modelOverrideSet", ChainLogger::boolField(modelOverrideSet)),
             ],
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         // A pre-send hook may have yielded while the user cancelled this operation.
         if managerState
@@ -542,7 +542,7 @@ impl AIMessageManager {
                     RECEIVE_CHAIN,
                     "receive.provider.stream.ready",
                     &[("chatKey", chatKey.clone())],
-                    operit_util::AppLogger::VERBOSE_LEVEL_2,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_2,
                 );
                 Ok(stream)
             }
@@ -567,10 +567,10 @@ impl AIMessageManager {
         chatId: String,
         configuration: &ChatConfigurationResult,
         options: SummaryConversationOptions,
-        progress: Option<operit_providers::chat::enhance::ConversationService::SummaryProgressCallback>,
-        trigger: Option<operit_providers::chat::enhance::ConversationService::SummaryTriggerContext>,
+        progress: Option<animabot_providers::chat::enhance::ConversationService::SummaryProgressCallback>,
+        trigger: Option<animabot_providers::chat::enhance::ConversationService::SummaryTriggerContext>,
         onNonFatalError: Arc<dyn Fn(String) + Send + Sync>,
-    ) -> Result<Option<ChatMessage>, operit_providers::chat::llmprovider::AIService::AiServiceError>
+    ) -> Result<Option<ChatMessage>, animabot_providers::chat::llmprovider::AIService::AiServiceError>
     {
         let lastSummaryIndex = messages
             .iter()
@@ -641,7 +641,7 @@ impl AIMessageManager {
 
         Ok(Some(ChatMessage {
             sender: "summary".to_string(),
-            parts: vec![operit_model::MessagePart::MessagePart::markdown(
+            parts: vec![animabot_model::MessagePart::MessagePart::markdown(
                 "part-0".to_string(),
                 0,
                 finalSummary,
@@ -662,7 +662,7 @@ impl AIMessageManager {
     #[allow(non_snake_case)]
     pub async fn calculateStableContextWindow(
         request: StableContextWindowRequest<'_>,
-    ) -> Result<i64, operit_providers::chat::llmprovider::AIService::AiServiceError> {
+    ) -> Result<i64, animabot_providers::chat::llmprovider::AIService::AiServiceError> {
         let (windowSize, _) = Self::calculateStableContextWindowWithBreakdown(request).await?;
         Ok(windowSize)
     }
@@ -672,8 +672,8 @@ impl AIMessageManager {
     pub async fn calculateStableContextWindowWithBreakdown(
         request: StableContextWindowRequest<'_>,
     ) -> Result<
-        (i64, Option<operit_model::ContextWindowBreakdown::ContextWindowBreakdown>),
-        operit_providers::chat::llmprovider::AIService::AiServiceError,
+        (i64, Option<animabot_model::ContextWindowBreakdown::ContextWindowBreakdown>),
+        animabot_providers::chat::llmprovider::AIService::AiServiceError,
     > {
         let memory = Self::getMemoryFromMessages(request.chatHistory, &request.runtime.chatConfiguration)?;
         request
@@ -772,7 +772,7 @@ impl AIMessageManager {
         }
         let base = Self::getMemoryFromMessages(messages.iter()
             .filter(|message| message.timestamp < firstAssistantTimestamp && Some(*message) != committedSwitch).cloned().collect(), configuration)?;
-        let baseUnchanged = operit_providers::chat::enhance::ConversationContext::sourceFingerprint(&base) == expectedBase;
+        let baseUnchanged = animabot_providers::chat::enhance::ConversationContext::sourceFingerprint(&base) == expectedBase;
         let onlyAssistantAdditions = messages.iter()
             .filter(|message| message.timestamp >= firstAssistantTimestamp)
             .all(|message| message.sender == "ai");
@@ -835,7 +835,7 @@ impl AIMessageManager {
             return Ok(format!("<attachment {attributes}>{content}</attachment>"));
         }
         let replica = filesystem.zip(attachment.vfsPath.as_deref()).map(|(files, path)| {
-            let address = attachment.nodeId.as_deref().map(|node| operit_vfs::VfsPath::nodePath(node, path)).unwrap_or_else(|| path.to_owned());
+            let address = attachment.nodeId.as_deref().map(|node| animabot_vfs::VfsPath::nodePath(node, path)).unwrap_or_else(|| path.to_owned());
             files.localFilePath(&address, currentNodeId).map(|path| path.map(|path| {
                 let mut local = attachment.clone(); local.filePath = path; local
             }))
@@ -922,7 +922,7 @@ impl AIMessageManager {
             return Err("VFS is required for direct image attachment".to_string());
         };
         let source = filesystem.fileResource(None, &attachment.filePath)?;
-        let bytes = operit_host_api::FileSource::readBytes(&source).map_err(|error| error.message)?;
+        let bytes = animabot_host_api::FileSource::readBytes(&source).map_err(|error| error.message)?;
         if bytes.is_empty() {
             return Err(format!(
                 "image attachment is empty: {}",
@@ -969,7 +969,7 @@ impl AIMessageManager {
             ));
         };
         let source = filesystem.fileResource(None, &attachment.filePath)?;
-        let bytes = operit_host_api::FileSource::readBytes(&source).map_err(|error| error.message)?;
+        let bytes = animabot_host_api::FileSource::readBytes(&source).map_err(|error| error.message)?;
         if bytes.is_empty() {
             return Err(format!(
                 "{mediaType} attachment is empty: {}",
@@ -1010,7 +1010,7 @@ impl AIMessageManager {
         {
             attributes.push_str(&format!(" node_id=\"{}\"", escape(nodeId)));
         }
-        if ["/app/", "/operitapp/", "/mnt/", "/virtual/"].iter().any(|root| toolPath.starts_with(root)) {
+        if ["/app/", "/animabot/", "/mnt/", "/virtual/"].iter().any(|root| toolPath.starts_with(root)) {
             attributes.push_str(&format!(" path=\"{}\"", escape(&toolPath)));
         }
         if attachment.fileSize > 0 {
@@ -1068,7 +1068,7 @@ impl AIMessageManager {
 
     /// Cancels the most recent send owned by the specified application runtime.
     #[allow(non_snake_case)]
-    pub async fn cancelCurrentOperation(handler: &operit_tools::tools::AIToolHandler::AIToolHandler) -> Result<(), AiServiceError> {
+    pub async fn cancelCurrentOperation(handler: &animabot_tools::tools::AIToolHandler::AIToolHandler) -> Result<(), AiServiceError> {
         let state = chatManagerState(handler);
         let key = state.lastActiveChatKey.lock().expect("last active chat key mutex poisoned").clone();
         Self::cancelOperationForId(&state, &key, None).await
@@ -1076,7 +1076,7 @@ impl AIMessageManager {
 
     /// Cancels a chat only within its owning application runtime.
     #[allow(non_snake_case)]
-    pub async fn cancelOperation(handler: &operit_tools::tools::AIToolHandler::AIToolHandler, chatId: String) -> Result<(), AiServiceError> {
+    pub async fn cancelOperation(handler: &animabot_tools::tools::AIToolHandler::AIToolHandler, chatId: String) -> Result<(), AiServiceError> {
         let key = if chatId.trim().is_empty() { DEFAULT_CHAT_KEY } else { &chatId };
         Self::cancelOperationForId(&chatManagerState(handler), key, None).await
     }
@@ -1103,7 +1103,7 @@ impl AIMessageManager {
                 ("chatKey", chatKey.to_string()),
                 ("operationId", operationId.to_string()),
             ],
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         // The token already stops response callbacks and new tool rounds. Close
         // output promptly, without waiting for a busy provider mutex; cleanup cannot
@@ -1125,7 +1125,7 @@ impl AIMessageManager {
 
     /// Cancels every send owned by one application without touching sibling runtimes.
     #[allow(non_snake_case)]
-    pub async fn cancelAllOperations(handler: &operit_tools::tools::AIToolHandler::AIToolHandler) -> Result<(), AiServiceError> {
+    pub async fn cancelAllOperations(handler: &animabot_tools::tools::AIToolHandler::AIToolHandler) -> Result<(), AiServiceError> {
         let state = chatManagerState(handler);
         let operations = state.operations.lock().expect("active chat operations mutex poisoned").snapshot();
         let mut errors = Vec::new();
@@ -1449,7 +1449,7 @@ mod tests {
         let link = "<link type=\"image\" id=\"img\"/>";
         let mut result = MessagePart::toolResult("result".into(), 2, Some("id".into()), "read_file".into(), "success".into(), format!("display{link}"));
         result.attributes.insert("model_content".into(), format!("model{link}"));
-        let call = MessagePart::nativeToolCall("call".into(), "id".into(), "write_file".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"content":link})).unwrap());
+        let call = MessagePart::nativeToolCall("call".into(), "id".into(), "write_file".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"content":link})).unwrap());
         let history = AIMessageManager::limitImageLinksInChatHistory(vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![call.clone(), result])], 0);
         assert_eq!(history[0].parts[0], call);
         assert_eq!(history[0].parts[1].content, "display");
@@ -1487,20 +1487,20 @@ mod tests {
     #[test]
     fn environment_switch_commits_once_and_preserves_the_first_prefix() {
         use crate::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
-        use operit_host_native_storage::NativeRuntimeStorageHost;
-        use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+        use animabot_host_native_storage::NativeRuntimeStorageHost;
+        use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
-        let root = std::env::temp_dir().join(format!("operit-switch-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-switch-{}", uuid::Uuid::new_v4()));
         let node = |name: &str| {
             let storage = Arc::new(NativeRuntimeStorageHost::new(root.join(name), root.join(name).join("workspaces")));
             CoreNodeIdentityStore::new(storage.clone()).initialize().unwrap();
-            let database = operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(
+            let database = animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(
                 storage.clone(), RuntimeStorePaths::default(),
             ).unwrap();
-            database.chatDao().insertChat(operit_model::ChatEntity::ChatEntity::new("chat".into(), "test".into(), 1)).unwrap();
+            database.chatDao().insertChat(animabot_model::ChatEntity::ChatEntity::new("chat".into(), "test".into(), 1)).unwrap();
             ChatHistoryDelegate::withStorage(ChatSelectionMode::LOCAL_ONLY, storage.clone(), storage)
         };
         let desktop = node("desktop");
@@ -1547,7 +1547,7 @@ mod tests {
         assert_eq!(first[3].content, "[From user]\nnext");
         let base = AIMessageManager::getMemoryFromMessages(switched.iter()
             .filter(|message| message.sender != "switch").cloned().collect(), &configuration).unwrap();
-        let digest = operit_providers::chat::enhance::ConversationContext::sourceFingerprint(&base);
+        let digest = animabot_providers::chat::enhance::ConversationContext::sourceFingerprint(&base);
         let completed = ChatMessage::new_with_markdown("ai".into(), "completed on phone".into());
         let mut completedHistory = switched.clone();
         completedHistory.push(completed.clone());
@@ -1584,7 +1584,7 @@ mod tests {
         let mut user = ChatMessage::new_with_parts("user".into(), vec![MessagePart::markdown("user".into(), 0, "question".into())]);
         user.timestamp = 10;
         let base = AIMessageManager::getMemoryFromMessages(vec![user.clone()], &configuration).unwrap();
-        let digest = operit_providers::chat::enhance::ConversationContext::sourceFingerprint(&base);
+        let digest = animabot_providers::chat::enhance::ConversationContext::sourceFingerprint(&base);
         let mut reply = ChatMessage::new_with_parts("ai".into(), vec![MessagePart::markdown("reply".into(), 0, "answer".into())]);
         reply.timestamp = 20;
         assert!(AIMessageManager::committedConversationContextSource(
@@ -1679,7 +1679,7 @@ mod tests {
         for sender in ["ai", "user"] {
             let mut message = ChatMessage::new(sender.into());
             message.pluginExtensions.insert("host.chat.identity".into(),
-                serde_json::json!({"title":"Operit","avatarUri":null}));
+                serde_json::json!({"title":"Anima-Bot","avatarUri":null}));
             AIMessageManager::applyConfigurationIdentity(&mut message, &configuration);
             let mut expected = serde_json::json!({
                 "configuration-owner":{"participantId":"author-id"}
@@ -1702,13 +1702,13 @@ mod tests {
             3,
         );
         attachment.nodeId = Some("core-b".into());
-        attachment.vfsPath = Some("/operitapp/outputs/family/.operit/attachments/id/report.pdf".into());
+        attachment.vfsPath = Some("/animabot/outputs/family/.animabot/attachments/id/report.pdf".into());
         let tag =
             AIMessageManager::buildAttachmentTag(&attachment, None, None, false, false, false).unwrap();
         assert!(tag.contains("node_id=\"core-b\""));
-        assert!(tag.contains("path=\"/operitapp/outputs/family/.operit/attachments/id/report.pdf\""));
+        assert!(tag.contains("path=\"/animabot/outputs/family/.animabot/attachments/id/report.pdf\""));
         assert!(tag.contains("filename=\"报价单&quot;.pdf\""));
-        assert!(tag.contains("id=\"/operitapp/outputs/family/.operit/attachments/id/report.pdf\""));
+        assert!(tag.contains("id=\"/animabot/outputs/family/.animabot/attachments/id/report.pdf\""));
         assert!(!tag.contains("/device-b/"));
     }
 
@@ -1734,8 +1734,8 @@ mod tests {
     /// Keeps inline attachment identifiers out of file resolution when preparing a send.
     #[test]
     fn inline_attachment_markup_keeps_its_content_identifier() {
-        use operit_host_native_filesystem::PosixFileSystemHost;
-        use operit_host_native_storage::NativeRuntimeStorageHost;
+        use animabot_host_native_filesystem::PosixFileSystemHost;
+        use animabot_host_native_storage::NativeRuntimeStorageHost;
 
         let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
         let storage = Arc::new(NativeRuntimeStorageHost::new(root.clone(), root.join("workspaces")));
@@ -1901,7 +1901,7 @@ mod tests {
     fn summary_review_selects_typed_fields_instead_of_parsing_meta_tags() {
         let text = "前文<meta>字面文本</meta>后文";
         let mut assistant = ChatMessage::new_with_markdown("ai".into(), text.into());
-        assistant.parts[0].providerData.responsesReasoning.push(operit_model::MessagePartData::ResponseReasoning { encrypted_content: Some("PRIVATE".into()), ..Default::default() });
+        assistant.parts[0].providerData.responsesReasoning.push(animabot_model::MessagePartData::ResponseReasoning { encrypted_content: Some("PRIVATE".into()), ..Default::default() });
         assert_eq!(cleanSummarySourceMessage(&assistant), text);
         assert_eq!(condenseAssistantMessageForReview(&assistant), text);
     }
@@ -2048,10 +2048,10 @@ mod cancellation_tests {
     #[test]
     fn output_attachment_uses_its_saved_vfs_locator_in_ai_metadata() {
         let mut attachment = AttachmentInfo::new("/device-a/output/report.md".into(), "report.md".into(), "text/markdown".into(), 12);
-        attachment.vfsPath = Some("/operitapp/outputs/family/.operit/attachments/id/report.md".into());
+        attachment.vfsPath = Some("/animabot/outputs/family/.animabot/attachments/id/report.md".into());
         attachment.nodeId = Some("source-node".into());
         let tag = AIMessageManager::buildAttachmentTag(&attachment, None, None, false, false, false).unwrap();
-        assert!(tag.contains("path=\"/operitapp/outputs/family/.operit/attachments/id/report.md\""));
+        assert!(tag.contains("path=\"/animabot/outputs/family/.animabot/attachments/id/report.md\""));
         assert!(tag.contains("node_id=\"source-node\""));
         assert!(!tag.contains("/device-a/"));
     }

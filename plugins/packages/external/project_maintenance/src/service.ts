@@ -16,14 +16,14 @@ import { connectorIssue } from "./connectors.js";
 interface AgentsResponse { timed_out: boolean; agents: Agent[] }
 const workers: Workers = {
   async spawn(parentChatId, name, task) {
-    return ToolPkg.callDependency("com.operit.subagents", "agents.request", { action: "spawn", parentChatId, name, task, participantId: null });
+    return ToolPkg.callDependency("com.animabot.subagents", "agents.request", { action: "spawn", parentChatId, name, task, participantId: null });
   },
   async cleanup(parentChatId, agentId) {
     // The completion event can precede native observer cleanup by a few ticks.
     let failure: unknown = null;
     for (let attempt = 0; attempt < 10; attempt++) {
       try {
-        const result = await ToolPkg.callDependency<unknown, {closed: string[]; retained: string[]}>("com.operit.subagents", "agents.request", {action:"release_idle_terminals", parentChatId, agentId});
+        const result = await ToolPkg.callDependency<unknown, {closed: string[]; retained: string[]}>("com.animabot.subagents", "agents.request", {action:"release_idle_terminals", parentChatId, agentId});
         if (!result || !Array.isArray(result.closed) || !Array.isArray(result.retained) ||
             !result.closed.every(id => typeof id === "string") || !result.retained.every(id => typeof id === "string")) throw new Error("Invalid terminal cleanup result");
         return result;
@@ -36,14 +36,14 @@ const workers: Workers = {
   },
   async safeToRetry(parentChatId, agentId) {
     return prepareRetry(parentChatId, agentId, {
-      list: parent => ToolPkg.callDependency("com.operit.subagents", "agents.request", {action:"list", parentChatId:parent}),
-      close: (parent, id) => ToolPkg.callDependency("com.operit.subagents", "agents.request", {action:"close_if_completed", parentChatId:parent, agentId:id}),
+      list: parent => ToolPkg.callDependency("com.animabot.subagents", "agents.request", {action:"list", parentChatId:parent}),
+      close: (parent, id) => ToolPkg.callDependency("com.animabot.subagents", "agents.request", {action:"close_if_completed", parentChatId:parent, agentId:id}),
       status: id => Tools.Chat.agentStatus(id),
     });
   },
   async wait(parentChatId, agentId) {
     while (true) {
-      const result = await ToolPkg.callDependency<unknown, AgentsResponse>("com.operit.subagents", "agents.request", { action: "wait", parentChatId, agentIds: [agentId], timeoutMs: 30000 });
+      const result = await ToolPkg.callDependency<unknown, AgentsResponse>("com.animabot.subagents", "agents.request", { action: "wait", parentChatId, agentIds: [agentId], timeoutMs: 30000 });
       if (!result.timed_out) {
         if (!Array.isArray(result.agents) || result.agents.length !== 1) throw new Error("Subagent returned an invalid terminal result");
         return result.agents[0];
@@ -135,7 +135,7 @@ export async function receive(request: Request): Promise<Responses[Request["acti
     case "get": return engine.get(required(request.id, "id"));
     case "inspect": return inspect(await engine.get(required(request.id, "id")), {
       claim: path => repository.projectClaim(path),
-      list: parentChatId => ToolPkg.callDependency("com.operit.subagents", "agents.request", {action: "list", parentChatId}),
+      list: parentChatId => ToolPkg.callDependency("com.animabot.subagents", "agents.request", {action: "list", parentChatId}),
       status: chatId => Tools.Chat.agentStatus(chatId), now: () => Date.now(),
     });
     case "start": return engine.start(required(request.id, "id"));

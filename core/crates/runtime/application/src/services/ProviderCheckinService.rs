@@ -4,12 +4,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::Value;
 
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_model::ModelConfigData::ApiProviderType;
-use operit_model::ProviderQuota::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_model::ModelConfigData::ApiProviderType;
+use animabot_model::ProviderQuota::{
     ProviderCheckinOutcome, ProviderCheckinRecord, ProviderCheckinState,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_AI_PROVIDER_CHECKIN;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_AI_PROVIDER_CHECKIN;
 
 use crate::data::preferences::ModelConfigManager::ModelConfigManager;
 use crate::data::preferences::ProviderQuotaPreferences::ProviderQuotaPreferences;
@@ -37,7 +37,7 @@ const OUTCOMES: [&str; 7] = [
 
 /// Presses plugin providers' vendor daily check-ins (签到), by hand or once a vendor day.
 pub struct ProviderCheckinService {
-    context: operit_host_api::HostManager::HostManager,
+    context: animabot_host_api::HostManager::HostManager,
     state: std::sync::Arc<CheckinRuntimeState>,
 }
 
@@ -49,7 +49,7 @@ struct CheckinRuntimeState {
 
 /// Shares automatic-loop ownership only among facades of the same runtime storage.
 fn runtimeState(
-    context: &operit_host_api::HostManager::HostManager,
+    context: &animabot_host_api::HostManager::HostManager,
 ) -> std::sync::Arc<CheckinRuntimeState> {
     static STATES: std::sync::OnceLock<
         std::sync::Mutex<std::collections::BTreeMap<usize, std::sync::Arc<CheckinRuntimeState>>>,
@@ -70,7 +70,7 @@ fn runtimeState(
 
 impl ProviderCheckinService {
     /// Returns the runtime-managed singleton.
-    pub fn getInstance(context: &operit_host_api::HostManager::HostManager) -> Self {
+    pub fn getInstance(context: &animabot_host_api::HostManager::HostManager) -> Self {
         Self {
             context: context.clone(),
             state: runtimeState(context),
@@ -85,14 +85,14 @@ impl ProviderCheckinService {
 
     /// Lists check-in states bound to one application runtime's storage.
     fn listStatesWith(
-        hostManager: &operit_host_api::HostManager::HostManager,
+        hostManager: &animabot_host_api::HostManager::HostManager,
     ) -> Result<Vec<ProviderCheckinState>, String> {
         Self::listStatesForStorage(Self::preferencesStorage(hostManager))
     }
 
     /// Reads only the provider catalog and check-in records owned by this storage.
     pub(crate) fn listStatesForStorage(
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Result<Vec<ProviderCheckinState>, String> {
         let profiles: Vec<_> = ModelConfigManager::withStorage(storage.clone())
             .getProviderProfiles()
@@ -154,7 +154,7 @@ impl ProviderCheckinService {
     }
 
     /// Presses one provider's check-in now and keeps what came of it.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn checkinProvider(
         &self,
         providerId: String,
@@ -200,7 +200,7 @@ impl ProviderCheckinService {
     /// application runtime's storage.
     async fn checkinAllWith(
         &self,
-        hostManager: &operit_host_api::HostManager::HostManager,
+        hostManager: &animabot_host_api::HostManager::HostManager,
     ) -> Result<Vec<ProviderCheckinState>, String> {
         let states = Self::listStatesWith(hostManager)?;
         let due: Vec<ProviderCheckinState> = states
@@ -209,7 +209,7 @@ impl ProviderCheckinService {
             .collect();
         let mut pressed = Vec::new();
         for state in due {
-            let now = operit_host_api::TimeUtils::currentTimeMillis();
+            let now = animabot_host_api::TimeUtils::currentTimeMillis();
             if !isDue(now, state.last.as_ref()) {
                 pressed.push(state);
                 continue;
@@ -237,7 +237,7 @@ impl ProviderCheckinService {
     }
 
     /// Presses every switched-on provider against one application runtime.
-    async fn runDueCheckinsWith(&self, hostManager: &operit_host_api::HostManager::HostManager) {
+    async fn runDueCheckinsWith(&self, hostManager: &animabot_host_api::HostManager::HostManager) {
         if self.state.runInFlight.swap(true, Ordering::SeqCst) {
             return;
         }
@@ -252,7 +252,7 @@ impl ProviderCheckinService {
             .into_iter()
             .filter(|state| state.supportsCheckin && state.autoEnabled)
         {
-            let now = operit_host_api::TimeUtils::currentTimeMillis();
+            let now = animabot_host_api::TimeUtils::currentTimeMillis();
             if !isDue(now, state.last.as_ref()) {
                 continue;
             }
@@ -268,7 +268,7 @@ impl ProviderCheckinService {
     /// Starts the once-a-day automatic loop; it is a no-op when already running.
     pub fn startAutoLoop(
         &self,
-        hostManager: &operit_host_api::HostManager::HostManager,
+        hostManager: &animabot_host_api::HostManager::HostManager,
     ) -> Result<(), String> {
         if self.state.loopRunning.swap(true, Ordering::SeqCst) {
             return Ok(());
@@ -282,7 +282,7 @@ impl ProviderCheckinService {
         let loopHostManager = hostManager.clone();
         scheduler
             .scheduleHostRuntimeAsyncTask(
-                "operit-provider-checkin-loop",
+                "animabot-provider-checkin-loop",
                 Box::new(move || {
                     let scheduler = loopScheduler.clone();
                     Box::pin(async move {
@@ -320,11 +320,11 @@ impl ProviderCheckinService {
     /// Invokes a check-in hook with this runtime's authorization and preferences.
     async fn press(
         &self,
-        hostManager: &operit_host_api::HostManager::HostManager,
+        hostManager: &animabot_host_api::HostManager::HostManager,
         providerId: &str,
         previous: Option<&ProviderCheckinRecord>,
     ) -> ProviderCheckinRecord {
-        let now = operit_host_api::TimeUtils::currentTimeMillis();
+        let now = animabot_host_api::TimeUtils::currentTimeMillis();
         let tries = previous
             .filter(|record| record.day == beijing_day(now))
             .map_or(0, |record| record.tries);
@@ -385,7 +385,7 @@ impl ProviderCheckinService {
 
     /// Persists a failed attempt in the requesting runtime.
     fn failed(
-        hostManager: &operit_host_api::HostManager::HostManager,
+        hostManager: &animabot_host_api::HostManager::HostManager,
         mut record: ProviderCheckinRecord,
         error: String,
     ) -> ProviderCheckinRecord {
@@ -398,7 +398,7 @@ impl ProviderCheckinService {
     /// Re-reads the allowance after a check-in that may have changed it.
     async fn refreshAllowance(
         &self,
-        hostManager: &operit_host_api::HostManager::HostManager,
+        hostManager: &animabot_host_api::HostManager::HostManager,
         providerId: &str,
         record: &ProviderCheckinRecord,
     ) {
@@ -414,15 +414,15 @@ impl ProviderCheckinService {
 
     /// Opens check-in preferences bound to one application runtime's storage.
     fn quotaPreferences(
-        hostManager: &operit_host_api::HostManager::HostManager,
+        hostManager: &animabot_host_api::HostManager::HostManager,
     ) -> ProviderQuotaPreferences {
         ProviderQuotaPreferences::withStorage(Self::preferencesStorage(hostManager))
     }
 
     /// Resolves the runtime storage host behind one application runtime.
     fn preferencesStorage(
-        hostManager: &operit_host_api::HostManager::HostManager,
-    ) -> std::sync::Arc<dyn operit_host_api::RuntimeStorageHost> {
+        hostManager: &animabot_host_api::HostManager::HostManager,
+    ) -> std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost> {
         hostManager
             .runtimeStorageHost
             .clone()

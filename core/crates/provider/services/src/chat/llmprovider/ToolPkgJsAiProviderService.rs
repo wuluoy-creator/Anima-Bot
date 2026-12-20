@@ -9,20 +9,20 @@ use crate::chat::llmprovider::AIService::{
     AIService, AiServiceError, SendMessageRequest, SharedAiResponseStream,
 };
 use crate::runtime_support::{ProviderRuntimeContext, ProviderToolPkgAiProviderRegistration};
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_model::ModelConfigData::ResolvedModelConfig;
-use operit_model::ModelConfigData::{ModelCapabilities, ModelContextSpec, ModelListedSpec};
-use operit_model::ModelThinking::{ModelThinkingSpec, ThinkingLevel};
-use operit_model::OpenAIModels::ModelOption;
-use operit_model::PromptTurn::PromptTurn;
-use operit_model::ToolPrompt::ToolPrompt;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_model::ModelConfigData::ResolvedModelConfig;
+use animabot_model::ModelConfigData::{ModelCapabilities, ModelContextSpec, ModelListedSpec};
+use animabot_model::ModelThinking::{ModelThinkingSpec, ThinkingLevel};
+use animabot_model::OpenAIModels::ModelOption;
+use animabot_model::PromptTurn::PromptTurn;
+use animabot_model::ToolPrompt::ToolPrompt;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{
     TOOLPKG_EVENT_AI_PROVIDER_CALCULATE_INPUT_TOKENS, TOOLPKG_EVENT_AI_PROVIDER_LIST_MODELS,
     TOOLPKG_EVENT_AI_PROVIDER_SEND_MESSAGE, TOOLPKG_EVENT_AI_PROVIDER_TEST_CONNECTION,
 };
-use operit_util::ChatMarkupRegex::ChatMarkupRegex;
-use operit_util::stream::HotStream::mutable_shared_stream;
-use operit_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
+use animabot_util::ChatMarkupRegex::ChatMarkupRegex;
+use animabot_util::stream::HotStream::mutable_shared_stream;
+use animabot_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
 
 #[derive(Clone)]
 pub struct ToolPkgJsAiProviderService {
@@ -39,7 +39,7 @@ pub struct ToolPkgJsAiProviderService {
 #[derive(Clone, Debug, Default)]
 struct ToolPkgProviderTokenCounts {
     reportedUsageFields: serde_json::Map<String, Value>,
-    reportedUsage: Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
+    reportedUsage: Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
     input: i64,
     cachedInput: i64,
     output: i64,
@@ -80,7 +80,7 @@ impl ToolPkgJsAiProviderService {
             executionChatId: format!(
                 "toolpkg-ai-provider:{}:{}",
                 provider.providerId,
-                operit_host_api::TimeUtils::currentTimeMillis()
+                animabot_host_api::TimeUtils::currentTimeMillis()
             ),
             providerRuntimeContextKey: format!(
                 "toolpkg_provider:{}:{}",
@@ -393,14 +393,14 @@ impl ToolPkgToolCallStreamState {
         } else if let Some(delta) = delta { call.arguments.push_str(delta); }
         let partId = format!("plugin-tool-{index}");
         if !call.published || snapshot.is_some() {
-            let mut part = operit_model::MessagePart::MessagePart::new(partId, index as i32, operit_model::MessagePart::MessagePartKind::ToolCall, call.arguments.clone());
+            let mut part = animabot_model::MessagePart::MessagePart::new(partId, index as i32, animabot_model::MessagePart::MessagePartKind::ToolCall, call.arguments.clone());
             part.toolCallId = Some(call.id.clone());
             part.toolName = (!call.name.is_empty()).then(|| call.name.clone());
             part.incomplete = true;
             self.progress.push(AiResponseEvent::Part(part));
             call.published = true;
         } else if let Some(delta) = delta {
-            self.progress.push(AiResponseEvent::TextDelta { partId, kind: operit_model::MessagePart::MessagePartKind::ToolCall, text: delta.into() });
+            self.progress.push(AiResponseEvent::TextDelta { partId, kind: animabot_model::MessagePart::MessagePartKind::ToolCall, text: delta.into() });
         }
         call.complete |= matches!(
             update,
@@ -460,7 +460,7 @@ fn escape_xml(value: &str) -> String {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for ToolPkgJsAiProviderService {
     /// Returns only counters explicitly reported by the ToolPkg provider.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         self.tokenCounts.lock().expect("token mutex poisoned").reportedUsage.clone()
     }
 
@@ -710,7 +710,7 @@ fn parseModelOption(raw: &Value) -> Option<ModelOption> {
     }
 }
 
-/// Reads what a plugin's model list says of one model, as Operit's listed spec.
+/// Reads what a plugin's model list says of one model, as Anima-Bot's listed spec.
 ///
 /// The spec is what the vendor serves the model with: context and output windows, whether it
 /// reads images and calls tools, the efforts it takes, and the multiple of the plan's credits
@@ -784,7 +784,7 @@ fn listedSpec(object: &serde_json::Map<String, Value>) -> ModelListedSpec {
 }
 
 /// The name a plugin's model list gives a model, when it is a name: `name`, `displayName` or
-/// `title`, other than the id. Operit's labels show it in place of the formatted id, since
+/// `title`, other than the id. Anima-Bot's labels show it in place of the formatted id, since
 /// a vendor's keys (`qmodel_38max`) are not what its users read (`Qwen3.8-Max`).
 fn listedName(object: &serde_json::Map<String, Value>) -> Option<String> {
     let id = object
@@ -984,7 +984,7 @@ mod usage_tests {
     fn plugin_tool_fragments_are_published_before_hook_completion() {
         let mut state = ToolPkgToolCallStreamState::default();
         let raw = "{\"text\":\"中文🌙partial";
-        let mut observed = operit_model::AiResponseStream::AiResponseState::default();
+        let mut observed = animabot_model::AiResponseStream::AiResponseState::default();
         for ch in raw.chars() {
             state.record_intermediate(&serde_json::json!({"toolCall":{"index":0,"name":"write_file","argumentsDelta":ch.to_string()}}), None);
             for event in state.progress.drain(..) { observed.apply(&event).unwrap(); }

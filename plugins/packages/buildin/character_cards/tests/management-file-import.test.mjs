@@ -19,7 +19,7 @@ async function action(ui, key, payload) {
 async function environment(t) {
   let selected = null, pickerOptions;
   const plugin = await selectorEnvironment(t, { Theme: { async listConfigs() { return { configs: [] }; } } }, {
-    async __operitNativeComposeFilePickerCommand(payload) {
+    async __animabotNativeComposeFilePickerCommand(payload) {
       pickerOptions = plain(payload.options);
       return selected === null ? { cancelled: true, files: [] } : { cancelled: false, files: [{ path: selected, uri: selected, size: 100 }] };
     },
@@ -28,7 +28,7 @@ async function environment(t) {
   return { plugin, ui, select(path) { selected = path; }, pickerOptions() { return pickerOptions; } };
 }
 
-for (const format of ["operit", "tavern"]) test(`native ${format} character import selects a JSON file and cancellation leaves storage unchanged`, async t => {
+for (const format of ["animabot", "tavern"]) test(`native ${format} character import selects a JSON file and cancellation leaves storage unchanged`, async t => {
   const env = await environment(t), { plugin, ui } = env;
   const card = await plugin.api("character.create", { values: { name: "文件导入角色", description: "保留角色设定" } });
   const content = await plugin.web({ action: "exportCharacter", id: card.id, format });

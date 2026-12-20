@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,7 +31,7 @@ def check_snapshot() -> None:
 
 
 def import_snapshot(source_repository: Path) -> None:
-    """Import committed v1 declarations and apply the documented runtime alias extension."""
+    """Import committed v1 declarations and adapt the local runtime names."""
     repository = source_repository.resolve(strict=True)
     source = repository / "examples" / "types"
     paths = sorted(source.glob("*.d.ts"))
@@ -51,12 +52,22 @@ def import_snapshot(source_repository: Path) -> None:
         )
         for path in paths
     }
+    for name in ("core.d.ts", "index.d.ts"):
+        data[name] = re.sub(rb"/sdcard/Download/[^/\r\n`]+/plugins/<id>",
+                            b"/sdcard/Download/Anima-Bot/plugins/<id>", data[name])
+    index = data["index.d.ts"]
+    for suffix in (b"DOWNLOAD_DIR", b"CLEAN_ON_EXIT_DIR"):
+        index, updates = re.subn(rb"(?<=    const )[A-Z][A-Z0-9_]*_" + suffix + rb"(?=: string;)",
+                                 b"ANIMABOT_" + suffix, index)
+        if updates != 1:
+            raise ValueError(f"Unexpected v1 path declaration for {suffix.decode()}")
+    data["index.d.ts"] = index
     runtime_header = b"declare global {\n"
     runtime = data["quickjs-runtime.d.ts"]
     if not runtime.startswith(runtime_header):
         raise ValueError("Unsupported v1 runtime declaration header")
     data["quickjs-runtime.d.ts"] = runtime_header + (
-        b"    /** Operit2 runtime extension: alias of the standard global object. */\n"
+        b"    /** Anima-Bot runtime extension: alias of the standard global object. */\n"
         b"    var global: typeof globalThis;\n\n"
     ) + runtime[len(runtime_header):]
     license_data = subprocess.check_output(
@@ -75,6 +86,8 @@ def import_snapshot(source_repository: Path) -> None:
         "commit": commit,
         "files": {name: digest(content) for name, content in data.items()},
         "localExtensions": {
+            "core.d.ts": ["Document the Anima-Bot plugin configuration directory."],
+            "index.d.ts": ["Use Anima-Bot names for the runtime path constants and plugin configuration directory."],
             "quickjs-runtime.d.ts": [
                 "Declare global as an alias of globalThis supplied by the shared engine bootstrap."
             ]

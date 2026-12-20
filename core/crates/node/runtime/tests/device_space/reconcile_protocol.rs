@@ -1,9 +1,9 @@
 use super::*;
 use crate::NodeSpaceService::space_reconcile;
 use crate::NodeSpaceService::NodeSpaceContext;
-use operit_link::protocol::{fromCoreValue, toCoreValue};
+use animabot_link::protocol::{fromCoreValue, toCoreValue};
 use crate::PeerStateStore::PeerStateStore;
-use operit_store::SyncOperationStore::{SyncClock, SyncOperation};
+use animabot_store::SyncOperationStore::{SyncClock, SyncOperation};
 
 const CAPS_PATH: &str = "runtime/link_access/space_reconcile_caps.preferences.json";
 
@@ -156,7 +156,7 @@ async fn oversize_offer_is_refused_and_counted() {
             entityType: "command".into(),
             entityId: format!("flood-{index}"),
             operation: "apply".into(),
-            semantics: operit_store::SyncOperationStore::SyncOperationSemantics::Transaction,
+            semantics: animabot_store::SyncOperationStore::SyncOperationSemantics::Transaction,
             payload: serde_json::json!({}),
             createdAt: index,
             schemaVersion: 1,

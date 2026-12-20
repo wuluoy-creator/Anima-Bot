@@ -71,10 +71,10 @@ function harness(values={},version=0) {
     }
     throw new Error("Storage handle is not active");
   }
-  const context=vm.createContext({Tools:{Storage:{request}},console,AbortController,__operitNativeWaitPluginStorageRecord:wait,
+  const context=vm.createContext({Tools:{Storage:{request}},console,AbortController,__animabotNativeWaitPluginStorageRecord:wait,
     /** Executes the host's existing cancellable asynchronous subscription bridge. */
-    __operitInvokeHostAsync(fn,args){return fn(...args);}});
-  vm.runInContext(source+"\n__operitInstallStorageFacade();",context);
+    __animabotInvokeHostAsync(fn,args){return fn(...args);}});
+  vm.runInContext(source+"\n__animabotInstallStorageFacade();",context);
   return {state,requests,context,
     /** Runs plugin JavaScript within its own realm and ordinary SDK globals. */
     run(code){return vm.runInContext(code,context);},
@@ -106,7 +106,7 @@ test("data returns typed immutable preference snapshots",async()=>{
   assert.equal(h.run('data.contains("nullable")'),true);assert.equal(h.run('data.contains("missing")'),false);
   assert.equal(h.run('Object.isFrozen(data.get("card").tags)'),true);
   assert.throws(()=>h.run('"use strict";data.get("card").name="broken"'),/read only|readonly/i);
-  assert.throws(()=>h.run('data.get("__operit_preferences_merge")'),/metadata/);
+  assert.throws(()=>h.run('data.get("__animabot_preferences_merge")'),/metadata/);
   assert.equal(h.state.values.card.name,"A");
 });
 
@@ -136,7 +136,7 @@ test("callback errors cancel the native edit without publication",async()=>{
 /** Rejects invalid values before crossing the host boundary and cancels the outstanding baseline. */
 test("unsupported preference mutations do not reach native publication",async()=>{
   const h=harness();await h.execute('globalThis.store=await Tools.Storage.dataStore.open({path:"roles.preferences.json"})');
-  for(const expression of ['p.set("x",undefined)','p.set("__operit_preferences_schema_version",3)','p.incrementInteger("count",Number.MAX_SAFE_INTEGER+1)','p.setObjectField("scalar","field",()=>{})']) {
+  for(const expression of ['p.set("x",undefined)','p.set("__animabot_preferences_schema_version",3)','p.incrementInteger("count",Number.MAX_SAFE_INTEGER+1)','p.setObjectField("scalar","field",()=>{})']) {
     await assert.rejects(h.run(`store.edit(p=>{${expression}})`));
   }
   assert.deepEqual(h.state.values,{});

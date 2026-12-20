@@ -60,7 +60,7 @@ pub struct ToolPkgComposeDslDecodedTransaction {
 /// Carries the exact arena allocated by the composition producer.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ToolPkgComposeDslTransaction {
-    pub buffer: operit_link::CoreBuffer,
+    pub buffer: animabot_link::CoreBuffer,
 }
 
 #[path = "ToolPkgComposeDslBuffer.rs"]

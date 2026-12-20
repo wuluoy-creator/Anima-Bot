@@ -6,13 +6,13 @@ use super::OnboardingPreferences::OnboardingPreferences;
 use super::RemoteAnnouncementPreferences::RemoteAnnouncementPreferences;
 use super::SidebarDockPreferences::SidebarDockPreferences;
 use super::ProviderQuotaPreferences::ProviderQuotaPreferences;
-use operit_host_api::PluginStorage::{
+use animabot_host_api::PluginStorage::{
     StoragePreferencesMergeCatalog, StoragePreferencesMergeDescriptor, StoragePreferencesMergeKey,
     StoragePreferencesMergePathSegment, StoragePreferencesMergeProjection,
     StoragePreferencesMergeReference,
 };
-use operit_host_api::RuntimeStorageHost;
-use operit_store::PreferenceMerge::{PreferenceMergeSchema, PreferenceMergeStore};
+use animabot_host_api::RuntimeStorageHost;
+use animabot_store::PreferenceMerge::{PreferenceMergeSchema, PreferenceMergeStore};
 
 use super::FunctionalConfigManager::FunctionalConfigManager;
 use super::ModelConfigManager::ModelConfigManager;
@@ -25,7 +25,7 @@ pub(crate) fn schema() -> PreferenceMergeSchema {
     PreferenceMergeSchema {
         stores: vec![
             {
-                let path = operit_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH;
+                let path = animabot_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH;
                 PreferenceMergeStore {
                     path: path.to_string(),
                     encrypted: false,
@@ -46,7 +46,7 @@ pub(crate) fn schema() -> PreferenceMergeSchema {
                 }
             },
             {
-                let path = operit_util::RuntimeStorageLayout::TTS_CONFIGS_PREFERENCES_PATH;
+                let path = animabot_util::RuntimeStorageLayout::TTS_CONFIGS_PREFERENCES_PATH;
                 PreferenceMergeStore {
                     path: path.to_string(),
                     encrypted: false,
@@ -71,7 +71,7 @@ pub(crate) fn schema() -> PreferenceMergeSchema {
                 }
             },
             {
-                let path = operit_util::RuntimeStorageLayout::STT_CONFIGS_PREFERENCES_PATH;
+                let path = animabot_util::RuntimeStorageLayout::STT_CONFIGS_PREFERENCES_PATH;
                 PreferenceMergeStore {
                     path: path.to_string(),
                     encrypted: false,
@@ -96,7 +96,7 @@ pub(crate) fn schema() -> PreferenceMergeSchema {
                 }
             },
             {
-                let path = operit_util::RuntimeStorageLayout::USER_PREFERENCES_PATH;
+                let path = animabot_util::RuntimeStorageLayout::USER_PREFERENCES_PATH;
                 PreferenceMergeStore {
                     path: path.to_string(),
                     encrypted: false,
@@ -128,7 +128,7 @@ pub(crate) fn schema() -> PreferenceMergeSchema {
             },
             {
                 PreferenceMergeStore {
-                    path: operit_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH.to_string(),
+                    path: animabot_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH.to_string(),
                     encrypted: false,
                     open: |storage, path| FunctionalConfigManager::preferenceStore(storage, path),
                     merge: StoragePreferencesMergeDescriptor {
@@ -138,30 +138,30 @@ pub(crate) fn schema() -> PreferenceMergeSchema {
                                 key: StoragePreferencesMergeKey::Exact { key: "function_model_binding".to_string() },
                                 path: vec![StoragePreferencesMergePathSegment::ObjectValues,
                                     StoragePreferencesMergePathSegment::Field { name: "providerId".to_string() }],
-                                target: operit_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH.to_string(),
+                                target: animabot_util::RuntimeStorageLayout::MODEL_CONFIGS_PREFERENCES_PATH.to_string(),
                         }],
                         projection: None,
                     },
                 }
             },
             {
-                operit_store::PreferenceMerge::PreferenceMergeStore::values(operit_util::RuntimeStorageLayout::API_PREFERENCES_PATH, false, |storage, _| ApiPreferences::store(storage))
+                animabot_store::PreferenceMerge::PreferenceMergeStore::values(animabot_util::RuntimeStorageLayout::API_PREFERENCES_PATH, false, |storage, _| ApiPreferences::store(storage))
             },
             {
-                operit_store::PreferenceMerge::PreferenceMergeStore::values(operit_util::RuntimeStorageLayout::ONBOARDING_PREFERENCES_PATH, false, |storage, _| OnboardingPreferences::store(storage))
+                animabot_store::PreferenceMerge::PreferenceMergeStore::values(animabot_util::RuntimeStorageLayout::ONBOARDING_PREFERENCES_PATH, false, |storage, _| OnboardingPreferences::store(storage))
             },
             {
-                operit_store::PreferenceMerge::PreferenceMergeStore::values(operit_util::RuntimeStorageLayout::REMOTE_ANNOUNCEMENT_PREFERENCES_PATH, false, |storage, _| RemoteAnnouncementPreferences::store(storage))
+                animabot_store::PreferenceMerge::PreferenceMergeStore::values(animabot_util::RuntimeStorageLayout::REMOTE_ANNOUNCEMENT_PREFERENCES_PATH, false, |storage, _| RemoteAnnouncementPreferences::store(storage))
             },
             {
-                operit_store::PreferenceMerge::PreferenceMergeStore::values(operit_util::RuntimeStorageLayout::SIDEBAR_DOCK_PREFERENCES_PATH, false, |storage, _| SidebarDockPreferences::store(storage))
+                animabot_store::PreferenceMerge::PreferenceMergeStore::values(animabot_util::RuntimeStorageLayout::SIDEBAR_DOCK_PREFERENCES_PATH, false, |storage, _| SidebarDockPreferences::store(storage))
             },
             {
-                operit_store::PreferenceMerge::PreferenceMergeStore::values(operit_util::RuntimeStorageLayout::PROVIDER_QUOTA_PREFERENCES_PATH, false, |storage, _| ProviderQuotaPreferences::store(storage))
+                animabot_store::PreferenceMerge::PreferenceMergeStore::values(animabot_util::RuntimeStorageLayout::PROVIDER_QUOTA_PREFERENCES_PATH, false, |storage, _| ProviderQuotaPreferences::store(storage))
             },
             PreferenceMergeStore::values(
-            operit_util::RuntimeStorageLayout::WORKSPACES_PREFERENCES_PATH, false,
-            operit_store::repository::WorkspacePreferenceStore::WorkspacePreferenceStore::openStore),
+            animabot_util::RuntimeStorageLayout::WORKSPACES_PREFERENCES_PATH, false,
+            animabot_store::repository::WorkspacePreferenceStore::WorkspacePreferenceStore::openStore),
         ],
     }
 }
@@ -170,15 +170,15 @@ pub(crate) fn open(
     storage: Arc<dyn RuntimeStorageHost>,
     path: &str,
 ) -> Result<
-    operit_store::PreferencesDataStore::PreferencesDataStore,
-    operit_store::PreferencesDataStore::PreferencesDataStoreError,
+    animabot_store::PreferencesDataStore::PreferencesDataStore,
+    animabot_store::PreferencesDataStore::PreferencesDataStoreError,
 > {
     let owner = schema()
         .stores
         .into_iter()
         .find(|owner| owner.path == path)
         .ok_or_else(|| {
-            operit_store::PreferencesDataStore::PreferencesDataStoreError::Message(format!(
+            animabot_store::PreferencesDataStore::PreferencesDataStoreError::Message(format!(
                 "Undeclared preference owner: {path}"
             ))
         })?;
@@ -187,20 +187,20 @@ pub(crate) fn open(
 /// Versions preference ownership changes separately from each file's representation.
 pub(crate) fn layout(
     storage: Arc<dyn RuntimeStorageHost>,
-) -> operit_store::PreferenceLayout::PreferenceLayout {
-    use operit_store::PreferencesDataStore::PreferencesDataStoreError;
-    use operit_util::RuntimeStorageLayout::{
+) -> animabot_store::PreferenceLayout::PreferenceLayout {
+    use animabot_store::PreferencesDataStore::PreferencesDataStoreError;
+    use animabot_util::RuntimeStorageLayout::{
         CURRENT_CHAT_ID_PREFERENCES_PATH, PACKAGE_MANAGER_PREFERENCES_PATH,
         SKILL_VISIBILITY_PREFERENCES_PATH,
     };
-    operit_store::PreferenceLayout::PreferenceLayout::new(
+    animabot_store::PreferenceLayout::PreferenceLayout::new(
         storage,
-        operit_util::RuntimeStorageLayout::RUNTIME_SYNC_PREFERENCE_LAYOUT_PATH,
+        animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_PREFERENCE_LAYOUT_PATH,
     )
     .withSchema(3, |from, migration| match from {
         0 => {
             let extensions =
-                operit_store::ExtensionStore::ExtensionStore::new(migration.storage.clone());
+                animabot_store::ExtensionStore::ExtensionStore::new(migration.storage.clone());
             extensions
                 .migrateLegacyLayout()
                 .map_err(PreferencesDataStoreError::Message)?;
@@ -212,7 +212,7 @@ pub(crate) fn layout(
             migration.retireFile(PACKAGE_MANAGER_PREFERENCES_PATH);
             migration.retireFile(SKILL_VISIBILITY_PREFERENCES_PATH);
             migration.retireDirectory(
-                &operit_store::ExtensionStore::legacySettingsDirectory("space")
+                &animabot_store::ExtensionStore::legacySettingsDirectory("space")
                     .map_err(PreferencesDataStoreError::Message)?,
             );
             Ok(())
@@ -238,7 +238,7 @@ pub(crate) fn prepareLayout(storage: Arc<dyn RuntimeStorageHost>) -> Result<(), 
 
 /// Prepares existing datasets through the same migration, import and replay path as incoming data.
 pub(crate) fn prepare(storage: Arc<dyn RuntimeStorageHost>) -> Vec<String> {
-    use operit_store::PreferenceMerge::applyIndependentOperations;
+    use animabot_store::PreferenceMerge::applyIndependentOperations;
     let mut errors = Vec::new();
     if let Err(error) = prepareLayout(storage.clone()) {
         errors.push(format!("preference layout: {error}"));
@@ -257,11 +257,11 @@ pub(crate) fn prepare(storage: Arc<dyn RuntimeStorageHost>) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_store::PreferenceMerge::{applyIndependentOperations, PreferenceMergeSchema};
-    use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
-    use operit_store::SyncOperationStore::{SyncOperation, SyncOperationSemantics};
-    use operit_util::RuntimeStorageLayout;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_store::PreferenceMerge::{applyIndependentOperations, PreferenceMergeSchema};
+    use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+    use animabot_store::SyncOperationStore::{SyncOperation, SyncOperationSemantics};
+    use animabot_util::RuntimeStorageLayout;
     use serde_json::{json, Value};
     use std::path::PathBuf;
 
@@ -275,7 +275,7 @@ mod tests {
         fn new() -> Self {
             super::installTestHostSecrets();
             let root = std::env::temp_dir().join(format!(
-                "operit-preference-contract-{}",
+                "animabot-preference-contract-{}",
                 uuid::Uuid::new_v4()
             ));
             std::fs::create_dir_all(&root).unwrap();
@@ -299,7 +299,7 @@ mod tests {
     #[test]
     fn app_language_stays_local_across_space_replay() {
         use super::super::UserPreferencesManager::UserPreferencesManager;
-        use operit_store::PreferenceMerge::applyOperations;
+        use animabot_store::PreferenceMerge::applyOperations;
 
         let devices = [Fixture::new(), Fixture::new()];
         let key = stringPreferencesKey("app_language");
@@ -333,7 +333,7 @@ mod tests {
                     .get(&key),
                 Some(&json!(language)),
             );
-            assert!(operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(
+            assert!(animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(
                 device.host.clone(),
                 RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
             )
@@ -345,8 +345,8 @@ mod tests {
     /// Upgrades existing layouts and acknowledges shared selection history without changing either device.
     #[test]
     fn current_chat_selection_stays_local_while_legacy_transactions_complete() {
-        use operit_store::PreferencesDataStore::CoreNodeStateStore;
-        use operit_store::SyncOperationStore::{SyncOperationKnowledge, SyncOperationStore};
+        use animabot_store::PreferencesDataStore::CoreNodeStateStore;
+        use animabot_store::SyncOperationStore::{SyncOperationKnowledge, SyncOperationStore};
         let path = RuntimeStorageLayout::CURRENT_CHAT_ID_PREFERENCES_PATH;
         let key = stringPreferencesKey("current_chat_id");
         let devices = [Fixture::new(), Fixture::new()];
@@ -369,11 +369,11 @@ mod tests {
             let selection = CoreNodeStateStore::newWithStorage(device.host.clone(), path);
             let saved = device.host.readBytes(path).unwrap();
             assert_eq!(RuntimeStorageLayout::runtimeStorageOwnership(path).unwrap(), RuntimeStorageLayout::RuntimeStorageOwnership::CoreNode);
-            assert!(operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(device.host.clone(), RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH)
+            assert!(animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(device.host.clone(), RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH)
                 .writeBytes(path, b"remote selection").is_err());
             prepareLayout(device.host.clone()).unwrap();
             let declarations = schema();
-            let registry = operit_store::PreferenceMerge::registry(device.host.clone(), &declarations, [], |_, _| true).unwrap();
+            let registry = animabot_store::PreferenceMerge::registry(device.host.clone(), &declarations, [], |_, _| true).unwrap();
             let report = registry.receive(&[]).unwrap();
             assert!(report.errors.is_empty(), "{:?}", report.errors);
             assert!(report.pending.is_empty());
@@ -422,7 +422,7 @@ mod tests {
     /// State upgrades and historical atomic transactions use the actual owners' same migration.
     #[test]
     fn catalog_migrations_commute_for_state_and_atomic_history() {
-        use operit_store::{PreferenceMerge::applyOperations, SyncOperationStore::SyncOperationStore};
+        use animabot_store::{PreferenceMerge::applyOperations, SyncOperationStore::SyncOperationStore};
 
         fn legacy_store(host: Arc<dyn RuntimeStorageHost>, path: &str) -> PreferencesDataStore {
             let store = if path == RuntimeStorageLayout::WORKSPACES_PREFERENCES_PATH {
@@ -441,7 +441,7 @@ mod tests {
             "fileFieldName":"file","modelFieldName":"model","languageFieldName":"language",
             "responseTextJsonPath":"text","headers":[],"createdAt":1,"updatedAt":2});
         let workspace = json!({"id":"remote-workspace","name":"Remote workspace",
-            "folders":[{"name":"Root","path":"/operitapp/workspaces/remote"}],"createdAt":1,"updatedAt":2});
+            "folders":[{"name":"Root","path":"/animabot/workspaces/remote"}],"createdAt":1,"updatedAt":2});
         for (path, index, key, record) in [
             (
                 RuntimeStorageLayout::TTS_CONFIGS_PREFERENCES_PATH,
@@ -504,7 +504,7 @@ mod tests {
                     .syncSnapshot()
                     .unwrap();
                 assert_eq!(replayed.data, migrated.data, "{path}");
-                let business_ids = |snapshot: &operit_store::Transaction::Snapshot| snapshot.covered.iter()
+                let business_ids = |snapshot: &animabot_store::Transaction::Snapshot| snapshot.covered.iter()
                     .filter(|id| !id.starts_with("~init:")).cloned().collect::<std::collections::BTreeSet<_>>();
                 assert_eq!(business_ids(&replayed), business_ids(&migrated), "{path}");
                 assert_eq!(replayed.data.values.get(key), Some(&record));
@@ -574,11 +574,11 @@ mod tests {
     /// Migrates released catalog files on the sender before replaying their current-version operations.
     #[test]
     fn owners_prepare_migrated_catalogs_before_peer_replay() {
-        use operit_store::PreferencesDataStore::CoreNodeSecretStore;
-        use operit_store::SyncOperationStore::SyncOperationStore;
+        use animabot_store::PreferencesDataStore::CoreNodeSecretStore;
+        use animabot_store::SyncOperationStore::SyncOperationStore;
         let source = Fixture::new();
         let target = Fixture::new();
-        let provider = operit_model::ModelConfigData::default_deepseek_provider();
+        let provider = animabot_model::ModelConfigData::default_deepseek_provider();
         let providerKey = format!("provider_{}", provider.id);
         let tts = json!({"id":"remote-tts","name":"Remote TTS","providerType":"HTTP_TTS","endpoint":"https://example.test/tts",
             "apiKey":"","model":"voice","voice":"a","responseFormat":"mp3","speed":1.0,"createdAt":1,"updatedAt":2});
@@ -699,11 +699,11 @@ mod tests {
     #[test]
     fn upgraded_api_owner_publishes_current_counter_transactions() {
         use super::super::ApiPreferences::ApiPreferences;
-        use operit_store::PreferencesDataStore::CoreNodeStateStore;
-        use operit_store::SyncOperationStore::SyncOperationStore;
+        use animabot_store::PreferencesDataStore::CoreNodeStateStore;
+        use animabot_store::SyncOperationStore::SyncOperationStore;
         let source = Fixture::new();
         let target = Fixture::new();
-        let path = operit_util::RuntimeStorageLayout::API_PREFERENCES_PATH;
+        let path = animabot_util::RuntimeStorageLayout::API_PREFERENCES_PATH;
         let counter = stringPreferencesKey("token_input_test");
         CoreNodeStateStore::newWithStorage(source.host.clone(), path)
             .withSchema(1, |_, _| Ok(()))
@@ -714,7 +714,7 @@ mod tests {
             .try_edit_result(|preferences| {
                 preferences.incrementInteger(&counter, 2)?;
                 preferences.set(&stringPreferencesKey("enable_tools"), true);
-                Ok::<(), operit_store::PreferencesDataStore::PreferencesDataStoreError>(())
+                Ok::<(), animabot_store::PreferencesDataStore::PreferencesDataStoreError>(())
             })
             .unwrap();
         let operations = SyncOperationStore::new(
@@ -758,16 +758,16 @@ mod tests {
     fn historical_topology_is_receipted_without_replay_or_file_correction() {
         let fixture = Fixture::new();
         let path = format!("{}/old-peer.preferences.json", RuntimeStorageLayout::RUNTIME_SPACE_TOPOLOGY_DIR_PATH);
-        let bytes = serde_json::to_vec(&json!({"__operit_preferences_schema_version":3,
+        let bytes = serde_json::to_vec(&json!({"__animabot_preferences_schema_version":3,
             "record":{"nodeId":"old-peer","peers":[],"links":[],"updatedAt":20}})).unwrap();
         fixture.host.writeBytesAtomically(&path, &bytes).unwrap();
         let operation = historical(&path, "record", json!({"nodeId":"old-peer","updatedAt":1}), 0, false, 1);
-        let journal = operit_store::SyncOperationStore::SyncOperationStore::new(
+        let journal = animabot_store::SyncOperationStore::SyncOperationStore::new(
             fixture.host.clone(), RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH);
         journal.receiveOperations(std::slice::from_ref(&operation)).unwrap();
         assert!(prepare(fixture.host.clone()).is_empty());
         assert_eq!(journal.pendingOperationCount().unwrap(), 0);
-        assert!(operit_store::SyncOperationStore::SyncOperationKnowledge::containsSequence(
+        assert!(animabot_store::SyncOperationStore::SyncOperationKnowledge::containsSequence(
             &journal.receipt().unwrap(), &operation.originDeviceId, operation.sequence));
         assert_eq!(fixture.host.readBytes(&path).unwrap(), bytes);
         assert!(schema().owner(&path).unwrap().is_none());
@@ -776,7 +776,7 @@ mod tests {
     /// Released Space journals omitted schemaVersion and stored record as encoded JSON.
     #[test]
     fn historical_space_records_stay_typed_after_replay_and_reopen() {
-        use operit_store::CoreSpaceStore::CoreSpaceStore;
+        use animabot_store::CoreSpaceStore::CoreSpaceStore;
         let fixture = Fixture::new();
         let record = json!({"spaceId":"old-space","spaceName":"ios-aarch64","spaceRevision":12,
             "nodeId":"old-peer","joinedAt":1,"updatedAt":2});
@@ -795,7 +795,7 @@ mod tests {
                 .writeBytesAtomically(
                     &path,
                     &serde_json::to_vec(&json!({
-                        "record":record.to_string(),"__operit_preferences_schema_version":0,
+                        "record":record.to_string(),"__animabot_preferences_schema_version":0,
                     }))
                     .unwrap(),
                 )
@@ -823,7 +823,7 @@ mod tests {
                 .remove("schemaVersion");
             operations.push(operation);
         }
-        let journal = operit_store::SyncOperationStore::SyncOperationStore::new(
+        let journal = animabot_store::SyncOperationStore::SyncOperationStore::new(
             fixture.host.clone(),
             RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
         );
@@ -858,7 +858,7 @@ mod tests {
                 .initialize()
                 .unwrap();
         }
-        let journal = operit_store::SyncOperationStore::SyncOperationStore::new(
+        let journal = animabot_store::SyncOperationStore::SyncOperationStore::new(
             fixture.host.clone(),
             RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
         );
@@ -888,7 +888,7 @@ mod tests {
                     path,
                     false,
                     |storage, path| {
-                        operit_store::PreferencesDataStore::PreferencesDataStore::newWithStorage(
+                        animabot_store::PreferencesDataStore::PreferencesDataStore::newWithStorage(
                             storage, path,
                         )
                     })],
@@ -918,7 +918,7 @@ mod tests {
     #[test]
     fn two_hosts_converge_after_offline_counter_transactions() {
         use super::super::ApiPreferences::ApiPreferences;
-        use operit_store::SyncOperationStore::SyncOperationStore;
+        use animabot_store::SyncOperationStore::SyncOperationStore;
         let first = Fixture::new();
         let second = Fixture::new();
         let firstStore = ApiPreferences::store(first.host.clone());
@@ -993,8 +993,8 @@ mod tests {
     #[test]
     fn preparation_imports_unopened_owners_once_through_the_shared_schema() {
         let fixture = Fixture::new();
-        let sidebar = operit_util::RuntimeStorageLayout::SIDEBAR_DOCK_PREFERENCES_PATH.to_owned();
-        let extension = operit_store::ExtensionStore::legacySettingsPath("package", "unopened", "space").unwrap();
+        let sidebar = animabot_util::RuntimeStorageLayout::SIDEBAR_DOCK_PREFERENCES_PATH.to_owned();
+        let extension = animabot_store::ExtensionStore::legacySettingsPath("package", "unopened", "space").unwrap();
         fixture
             .host
             .writeBytesAtomically(&sidebar, br#"{"layout":"{\"wide\":true}"}"#)
@@ -1004,7 +1004,7 @@ mod tests {
             .writeBytesAtomically(&extension, br#"{"settings":"{\"enabled\":true}"}"#)
             .unwrap();
         assert_eq!(prepare(fixture.host.clone()), Vec::<String>::new());
-        let journal = operit_store::SyncOperationStore::SyncOperationStore::new(
+        let journal = animabot_store::SyncOperationStore::SyncOperationStore::new(
             fixture.host.clone(),
             RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
         );
@@ -1032,8 +1032,8 @@ mod tests {
     fn retired_extension_operations(source: &Fixture) -> Vec<SyncOperation> {
         for path in [
             RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH.to_owned(),
-            operit_store::ExtensionStore::legacySettingsPath("package", "demo", "space").unwrap(),
-            operit_store::ExtensionStore::legacySettingsPath("skill", "demo", "space").unwrap(),
+            animabot_store::ExtensionStore::legacySettingsPath("package", "demo", "space").unwrap(),
+            animabot_store::ExtensionStore::legacySettingsPath("skill", "demo", "space").unwrap(),
         ] {
             let store = PreferencesDataStore::newWithStorage(source.host.clone(), path)
                 .withSchema(2, |_, _| Ok(()));
@@ -1045,7 +1045,7 @@ mod tests {
                     .unwrap();
             }
         }
-        let journal = operit_store::SyncOperationStore::SyncOperationStore::new(
+        let journal = animabot_store::SyncOperationStore::SyncOperationStore::new(
             source.host.clone(),
             RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
         );
@@ -1057,14 +1057,14 @@ mod tests {
     /// Commits the existing extension migration before retiring sources and keeps new-owner edits authoritative.
     #[test]
     fn layout_migrates_local_extension_settings_and_confirms_retired_history() {
-        use operit_store::ExtensionStore::{ExtensionRecord, ExtensionStore};
-        use operit_store::SyncOperationStore::SyncOperationStore;
+        use animabot_store::ExtensionStore::{ExtensionRecord, ExtensionStore};
+        use animabot_store::SyncOperationStore::SyncOperationStore;
         let source = Fixture::new();
         let incoming = retired_extension_operations(&source);
         let target = Fixture::new();
-        let recordPath = operit_store::ExtensionStore::recordPath("package", "demo", "space").unwrap();
+        let recordPath = animabot_store::ExtensionStore::recordPath("package", "demo", "space").unwrap();
         let settingsPath =
-            operit_store::ExtensionStore::legacySettingsPath("package", "demo", "space").unwrap();
+            animabot_store::ExtensionStore::legacySettingsPath("package", "demo", "space").unwrap();
         let record = ExtensionRecord {
             schemaVersion: 0,
             kind: "package".into(),
@@ -1083,7 +1083,7 @@ mod tests {
             .writeBytesAtomically(
                 &settingsPath,
                 &serde_json::to_vec(&json!({
-                    "__operit_preferences_schema_version":1,
+                    "__animabot_preferences_schema_version":1,
                     "settings":json!({"order":7,"builtin":true}).to_string()
                 }))
                 .unwrap(),
@@ -1112,7 +1112,7 @@ mod tests {
         assert_eq!(migrated.settings["builtin"], false);
         assert!(!target
             .host
-            .exists(&operit_store::ExtensionStore::legacySettingsPath("skill", "demo", "space").unwrap())
+            .exists(&animabot_store::ExtensionStore::legacySettingsPath("skill", "demo", "space").unwrap())
             .unwrap());
         migrated.settings["order"] = json!(9);
         extensions
@@ -1145,7 +1145,7 @@ mod tests {
         assert_eq!(journal.pendingOperationCount().unwrap(), 16);
         assert!(pending.iter().any(|op|op.payload["settings"] == json!(99) || op.payload["value"]["order"] == 99));
         let declarations = schema();
-        let registry = operit_store::PreferenceMerge::registry(target.host.clone(), &declarations, [], |_, _| true).unwrap();
+        let registry = animabot_store::PreferenceMerge::registry(target.host.clone(), &declarations, [], |_, _| true).unwrap();
         let report = registry.receive(&[]).unwrap();
         assert!(report.errors.is_empty(), "{:?}", report.errors);
         assert!(report.pending.is_empty());
@@ -1157,11 +1157,11 @@ mod tests {
     /// Failed business migration leaves the layout uncommitted and preserves all received originals.
     #[test]
     fn failed_extension_layout_preserves_pending_until_business_migration_succeeds() {
-        use operit_store::SyncOperationStore::SyncOperationStore;
+        use animabot_store::SyncOperationStore::SyncOperationStore;
         let source = Fixture::new();
         let incoming = retired_extension_operations(&source);
         let target = Fixture::new();
-        let broken = &format!("{}/package-{}.json", operit_store::ExtensionStore::SPACE_EXTENSION_RECORDS, "a".repeat(64));
+        let broken = &format!("{}/package-{}.json", animabot_store::ExtensionStore::SPACE_EXTENSION_RECORDS, "a".repeat(64));
         target
             .host
             .writeBytesAtomically(broken, b"invalid record")
@@ -1197,7 +1197,7 @@ mod tests {
     /// The production theme owner retains collection absence through migration and correction.
     #[test]
     fn theme_collection_migration_and_correction_preserve_late_history_priority() {
-        use operit_store::{PreferenceMerge::applyOperations, Transaction};
+        use animabot_store::{PreferenceMerge::applyOperations, Transaction};
         use super::super::UserPreferencesManager::UserPreferencesManager;
         let source = Fixture::new();
         let target = Fixture::new();
@@ -1246,25 +1246,25 @@ mod tests {
 #[cfg(test)]
 fn installTestHostSecrets() {
     struct TestSecrets;
-    impl operit_host_api::HostSecretStore for TestSecrets {
-        fn readSecret(&self, key: &str) -> operit_host_api::HostResult<Option<Vec<u8>>> {
-            if key != "operit.preferences.encryption_key.v1" {
-                return Err(operit_host_api::HostError::new("unexpected test secret key"));
+    impl animabot_host_api::HostSecretStore for TestSecrets {
+        fn readSecret(&self, key: &str) -> animabot_host_api::HostResult<Option<Vec<u8>>> {
+            if key != "animabot.preferences.encryption_key.v1" {
+                return Err(animabot_host_api::HostError::new("unexpected test secret key"));
             }
-            Ok(Some(br#"{"format":"operit.preferences.encryption.key","version":1,"algorithm":"XChaCha20Poly1305","keyId":"owner-fixture","key":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}"#.to_vec()))
+            Ok(Some(br#"{"format":"animabot.preferences.encryption.key","version":1,"algorithm":"XChaCha20Poly1305","keyId":"owner-fixture","key":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}"#.to_vec()))
         }
-        fn writeSecret(&self, _: &str, _: &[u8]) -> operit_host_api::HostResult<()> {
+        fn writeSecret(&self, _: &str, _: &[u8]) -> animabot_host_api::HostResult<()> {
             panic!("existing fixture key must not be replaced")
         }
-        fn deleteSecret(&self, _: &str) -> operit_host_api::HostResult<()> {
+        fn deleteSecret(&self, _: &str) -> animabot_host_api::HostResult<()> {
             panic!("existing fixture key must not be deleted")
         }
     }
     static INSTALL: std::sync::Once = std::sync::Once::new();
     INSTALL.call_once(|| {
-        operit_store::setDefaultHostSecretStore(Arc::new(TestSecrets));
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_store::setDefaultHostSecretStore(Arc::new(TestSecrets));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
     });
 }

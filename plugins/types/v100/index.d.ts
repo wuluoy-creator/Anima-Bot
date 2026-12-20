@@ -274,7 +274,7 @@ declare global {
     // Get environment variable function
     function getEnv(key: string): string | undefined;
 
-    // Get persistent plugin config directory under /sdcard/Download/Operit/plugins/<id>
+    // Get persistent plugin config directory under /sdcard/Download/Anima-Bot/plugins/<id>
     function getPluginConfigDir(pluginId?: string): string;
 
     function getState(): string | undefined;
@@ -303,8 +303,8 @@ declare global {
 
     function getCallerCardId(): string | undefined;
 
-    const OPERIT_DOWNLOAD_DIR: string;
-    const OPERIT_CLEAN_ON_EXIT_DIR: string;
+    const ANIMABOT_DOWNLOAD_DIR: string;
+    const ANIMABOT_CLEAN_ON_EXIT_DIR: string;
 
     // Utility objects
     const _: {

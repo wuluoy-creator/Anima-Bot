@@ -3,19 +3,19 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceHomeContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileBrowserContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceOverviewModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceUnbindDialog.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceHomeContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileBrowserContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceOverviewModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceUnbindDialog.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 
-Widget _app(Widget child) => OperitTheme(
+Widget _app(Widget child) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -247,7 +247,7 @@ void main() {
   });
 }
 
-class _UnbindBridge extends OperitRuntimeBridge {
+class _UnbindBridge extends AnimaBotRuntimeBridge {
   final List<CoreCallRequest> calls = [];
 
   @override

@@ -3,14 +3,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/ChatScrollNavigator.dart';
-import 'package:operit2/ui/features/chat/components/ChatMessageLocatorHost.dart';
-import 'package:operit2/ui/features/chat/components/ChatMessageLocatorPanel.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatMessageLookupRequests.dart';
-import 'package:operit2/ui/features/chat/components/ChatScrollRailGeometry.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/ChatScrollNavigator.dart';
+import 'package:animabot/ui/features/chat/components/ChatMessageLocatorHost.dart';
+import 'package:animabot/ui/features/chat/components/ChatMessageLocatorPanel.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatMessageLookupRequests.dart';
+import 'package:animabot/ui/features/chat/components/ChatScrollRailGeometry.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart'
     show ChatMessagePresentation;
 
 /// Exercises the production rail geometry and real pointer gesture boundaries.
@@ -560,7 +560,7 @@ void main() {
   testWidgets('preview uses identities returned by the global index', (
     tester,
   ) async {
-    const names = <String>['Operit', 'Operit', '', '', '', ''];
+    const names = <String>['Anima-Bot', 'Anima-Bot', '', '', '', ''];
     final messages = List<ChatMessage>.generate(
       names.length,
       (index) => _message(index, roleName: index >= 4 ? '废弃角色卡名字' : ''),
@@ -594,7 +594,7 @@ void main() {
     await mouse.addPointer(location: Offset.zero);
     const expectedTitles = <String>[
       '用户 #1',
-      'Operit',
+      'Anima-Bot',
       '用户 #3',
       'AI',
       '用户 #5',
@@ -607,7 +607,7 @@ void main() {
       await tester.pump();
       expect(find.text(expectedTitles[index]), findsOneWidget);
       expect(find.textContaining('废弃角色卡名字'), findsNothing);
-      if (index.isEven) expect(find.textContaining('Operit'), findsNothing);
+      if (index.isEven) expect(find.textContaining('Anima-Bot'), findsNothing);
     }
     await mouse.removePointer();
   });

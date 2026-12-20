@@ -234,7 +234,7 @@ export type MemoryCreate = Pick<MemoryRecord, "title" | "content"> & Partial<Omi
 /** Defines an explicit memory patch, including all stored metadata. */
 export type MemoryChanges = Partial<Omit<MemoryRecord, "id" | "tags">> & { tags?: string[] };
 /** Defines the supported character interchange formats. */
-export type CharacterFormat = "operit" | "tavern";
+export type CharacterFormat = "animabot" | "tavern";
 /** Defines the repository's memory import strategies. */
 export type MemoryImportStrategy = "SKIP" | "UPDATE" | "CREATE_NEW";
 /** Defines manager backup import counts. */
@@ -349,24 +349,24 @@ export type DomainOutput<K extends DomainOperation> = DomainOperations[K]["outpu
 
 /** Calls an explicitly registered method on the character package's dependency boundary. */
 function call<K extends DomainOperation>(operation: K, payload: DomainInput<K>): Promise<DomainOutput<K>> {
-  return ToolPkg.callDependency<DomainInput<K>, DomainOutput<K>>("com.operit.character_cards", operation, payload);
+  return ToolPkg.callDependency<DomainInput<K>, DomainOutput<K>>("com.animabot.character_cards", operation, payload);
 }
 /** Exposes typed domain methods to packages declaring a dependency on character cards. */
 export const characterCards = {
-  /** Returns the shared VFS image path for the default Operit avatar. Requires character cards 0.2.8. */
+  /** Returns the shared VFS image path for the default Anima-Bot avatar. Requires character cards 0.2.8. */
   defaultAvatar: (): Promise<string> =>
-    ToolPkg.callDependency<EmptyParams, string>("com.operit.character_cards", "avatar.default", {}),
+    ToolPkg.callDependency<EmptyParams, string>("com.animabot.character_cards", "avatar.default", {}),
 
   chat: {
     /** Reads the complete presentation roster, including silent members. Requires 0.2.12. */
     presentation: (payload: ChatIdentityRequest): Promise<ChatPresentation> =>
-      ToolPkg.callDependency<ChatIdentityRequest, ChatPresentation>("com.operit.character_cards", "chat.presentation", payload),
+      ToolPkg.callDependency<ChatIdentityRequest, ChatPresentation>("com.animabot.character_cards", "chat.presentation", payload),
     /** Runs the existing group planner; non-group chats return not_group without submitting input. */
     groupTurn: (payload: ChatGroupTurnRequest): Promise<ChatGroupTurnStatus> =>
-      ToolPkg.callDependency<ChatGroupTurnRequest, ChatGroupTurnStatus>("com.operit.character_cards", "chat.groupTurn", payload),
+      ToolPkg.callDependency<ChatGroupTurnRequest, ChatGroupTurnStatus>("com.animabot.character_cards", "chat.groupTurn", payload),
     /** Reads the selected role's display identity; model-only mode has no role identity. Requires 0.2.9. */
     identity: (payload: ChatIdentityRequest): Promise<ChatDisplayIdentity | null> =>
-      ToolPkg.callDependency<ChatIdentityRequest, ChatDisplayIdentity | null>("com.operit.character_cards", "chat.identity", payload),
+      ToolPkg.callDependency<ChatIdentityRequest, ChatDisplayIdentity | null>("com.animabot.character_cards", "chat.identity", payload),
     configuration: {
       /** Resolves this chat's stored configuration without changing its selection. */
       resolve: (payload: ChatConfigurationRequest): Promise<ChatConfigurationResult> => call("chat.configuration.resolve", payload),
@@ -460,7 +460,7 @@ export const characterCards = {
   },
   memory: {
     /** Queries participant-bound memories using provider-owned snapshots and document matching. */
-    query: (payload: MemoryQueryRequest): Promise<MemoryQueryResult> => ToolPkg.callDependency<MemoryQueryRequest, MemoryQueryResult>("com.operit.character_cards", "memory.query", payload),
+    query: (payload: MemoryQueryRequest): Promise<MemoryQueryResult> => ToolPkg.callDependency<MemoryQueryRequest, MemoryQueryResult>("com.animabot.character_cards", "memory.query", payload),
     chats: {
       /** Lists actual generic chat summaries selected by persisted plugin bindings, including missing-binding ids. */
       list: (payload: OwnerParams): Promise<MemoryChatListing> => call("memory.chat.list", payload),

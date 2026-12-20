@@ -20,12 +20,12 @@ function screen(count = 500) {
   vm.runInContext(wrapComposeScript(compileComposeModule(source, 'lazy-items-test')), context);
   const fixture = composeStreamFixture(context);
   fixture.adapt();
-  const first = context.__operit_render_compose_dsl({ executionContextKey: 'lazy-items-test' });
+  const first = context.__animabot_render_compose_dsl({ executionContextKey: 'lazy-items-test' });
   return {
     context, first,
     /** Uses the page's actual range action and retained update stream. */
     dispatch(action, payload) {
-      return context.__operit_dispatch_compose_dsl_action({ actionId: action.__actionId, payload });
+      return context.__animabot_dispatch_compose_dsl_action({ actionId: action.__actionId, payload });
     },
   };
 }
@@ -93,7 +93,7 @@ test('lazy item options and range events are validated at the SDK boundary', asy
   for (const range of [{ firstIndex: -1, lastIndex: 5 }, { firstIndex: 4, lastIndex: 2 }, { firstIndex: 0.5, lastIndex: 2 }, null]) {
     assert.throws(() => ui.dispatch(action, range), /Invalid Compose lazy item range/);
   }
-  const ctx = ui.context.__operit_compose_bundle.ctx;
+  const ctx = ui.context.__animabot_compose_bundle.ctx;
   for (const options of [{ key: '', itemCount: 5, itemExtent: 40, initialItemCount: 12 },
     { key: 'invalid', itemCount: -1, itemExtent: 40, initialItemCount: 12 },
     { key: 'invalid', itemCount: 5, itemExtent: 0, initialItemCount: 12 }]) {
@@ -129,7 +129,7 @@ test('ordinary actions conservatively refresh lazy content without observable st
 test('cached lazy windows construct only entering items and rebuild evicted items on return', async () => {
   const ui = screen(500);
   const initial = list(ui.first);
-  const handles = ui.context.__operit_compose_bundle.composition.metrics();
+  const handles = ui.context.__animabot_compose_bundle.composition.metrics();
   const removedAction = initial.children[0].props.onClick;
   const sharedAction = initial.children[8].props.onClick;
   const sharedId = ui.first.update.instances.find(record => record.values.includes('item:8')).id;
@@ -143,7 +143,7 @@ test('cached lazy windows construct only entering items and rebuild evicted item
   const returned = await ui.dispatch(list(shifted).props.viewport.onRangeChanged, { firstIndex: 0, lastIndex: 12 });
   assert.equal(ui.context.builderRuns, runsBeforeReturn + 8, 'evicted items are rebuilt; four overlapping items stay cached');
   assert.equal((await ui.dispatch(list(returned).children[0].props.onClick)).actionResult, 0);
-  assert.ok(ui.context.__operit_compose_bundle.composition.metrics().releasedInstances > handles.releasedInstances);
+  assert.ok(ui.context.__animabot_compose_bundle.composition.metrics().releasedInstances > handles.releasedInstances);
 });
 
 /** Each item owns its effects even when a shifted window skips overlapping builders. */
@@ -170,15 +170,15 @@ test('cached lazy item effects survive overlap and dispose exactly when an item 
   }
   const fixture = composeStreamFixture(context);
   install(source);
-  const first = context.__operit_render_compose_dsl({ executionContextKey:'lazy-effect-test' });
+  const first = context.__animabot_render_compose_dsl({ executionContextKey:'lazy-effect-test' });
   const action = first.tree.props.viewport.onRangeChanged.__actionId;
-  const shifted = await context.__operit_dispatch_compose_dsl_action({actionId:action, payload:{firstIndex:2,lastIndex:6}});
+  const shifted = await context.__animabot_dispatch_compose_dsl_action({actionId:action, payload:{firstIndex:2,lastIndex:6}});
   assert.deepEqual(Array.from(context.runs), [0,1,2,3,4,5]);
   assert.deepEqual(Array.from(context.mounted), [0,1,2,3,4,5]);
   assert.deepEqual(Array.from(context.disposed).sort(), [0,1]);
-  assert.equal((await context.__operit_dispatch_compose_dsl_action({ actionId:shifted.tree.children[0].props.onClick.__actionId })).actionResult, 2);
+  assert.equal((await context.__animabot_dispatch_compose_dsl_action({ actionId:shifted.tree.children[0].props.onClick.__actionId })).actionResult, 2);
   install(source.replace("text:'old '", "text:'new '"));
-  const reloaded = context.__operit_render_compose_dsl({ executionContextKey:'lazy-effect-test' });
+  const reloaded = context.__animabot_render_compose_dsl({ executionContextKey:'lazy-effect-test' });
   assert.deepEqual(Array.from(reloaded.tree.children, node => node.props.text), ['new 2','new 3','new 4','new 5']);
 });
 
@@ -194,15 +194,15 @@ test('cached overlap keeps unkeyed descendants and callbacks on their original r
   vm.runInContext(wrapComposeScript(compileComposeModule(source, 'lazy-nested-test')), context);
   const fixture = composeStreamFixture(context);
   fixture.adapt();
-  const first = context.__operit_render_compose_dsl({ executionContextKey:'lazy-nested-test' });
+  const first = context.__animabot_render_compose_dsl({ executionContextKey:'lazy-nested-test' });
   const action = first.tree.props.viewport.onRangeChanged.__actionId;
   const shared = first.tree.children[2].children[0].props.onClick.__actionId;
-  const shifted = await context.__operit_dispatch_compose_dsl_action({actionId:action, payload:{firstIndex:2,lastIndex:14}});
+  const shifted = await context.__animabot_dispatch_compose_dsl_action({actionId:action, payload:{firstIndex:2,lastIndex:14}});
   assert.equal(shifted.update.instances.length, 3, 'only two new row instances and the list root are sent');
   assert.deepEqual(Array.from(shifted.tree.children, node => node.children[0].props.text),
     Array.from({length:12}, (_, index) => 'row ' + (index + 2)));
   assert.equal(shifted.tree.children[0].children[0].props.onClick.__actionId, shared);
-  assert.equal((await context.__operit_dispatch_compose_dsl_action({actionId:shared})).actionResult, 2);
+  assert.equal((await context.__animabot_dispatch_compose_dsl_action({actionId:shared})).actionResult, 2);
 });
 
 /** Window invalidation uses engine revisions without serializing the captured catalog. */
@@ -225,9 +225,9 @@ test('lazy range shifts never serialize a captured catalog', async () => {
   vm.runInContext(wrapComposeScript(compileComposeModule(source, 'lazy-catalog-test')), context);
   const fixture = composeStreamFixture(context);
   fixture.adapt();
-  const first = context.__operit_render_compose_dsl({ executionContextKey:'lazy-catalog-test' });
+  const first = context.__animabot_render_compose_dsl({ executionContextKey:'lazy-catalog-test' });
   assert.equal(context.catalogSerializations, 0);
-  await context.__operit_dispatch_compose_dsl_action({
+  await context.__animabot_dispatch_compose_dsl_action({
     actionId:first.tree.props.viewport.onRangeChanged.__actionId, payload:{firstIndex:2,lastIndex:14},
   });
   assert.equal(context.catalogSerializations, 0);
@@ -240,12 +240,12 @@ function program(source, precompiled = true, runtimeOptions = {}) {
   vm.runInContext(wrapComposeScript(precompiled ? compileComposeModule(source, 'automatic-lazy') : source), context);
   const fixture = composeStreamFixture(context);
   fixture.adapt();
-  const first = context.__operit_render_compose_dsl({ executionContextKey: 'automatic-lazy', ...runtimeOptions });
+  const first = context.__animabot_render_compose_dsl({ executionContextKey: 'automatic-lazy', ...runtimeOptions });
   return { context, first,
     dispatch(action, payload, options = {}) {
-      return context.__operit_dispatch_compose_dsl_action({ actionId: action.__actionId, payload, ...options });
+      return context.__animabot_dispatch_compose_dsl_action({ actionId: action.__actionId, payload, ...options });
     },
-    render(options = {}) { return context.__operit_render_compose_dsl({ executionContextKey: 'automatic-lazy', ...options }); },
+    render(options = {}) { return context.__animabot_render_compose_dsl({ executionContextKey: 'automatic-lazy', ...options }); },
   };
 }
 
@@ -260,7 +260,7 @@ for (const precompiled of [true, false]) {
     const saved = ui.first.tree.children[2].props.onClick;
     const shifted = await ui.dispatch(ui.first.tree.props.viewport.onRangeChanged, {firstIndex:2,lastIndex:6});
     assert.equal(shifted.tree.children[0].props.text, 'before2');
-    const updated = ui.render({__operit_update_inputs:true,__operit_input_state:{label:'after'}});
+    const updated = ui.render({__animabot_update_inputs:true,__animabot_input_state:{label:'after'}});
     assert.deepEqual(Array.from(updated.tree.children, node => node.props.text), ['after2','after3','after4','after5']);
     assert.equal((await ui.dispatch(saved)).actionResult, 'after2');
   });
@@ -325,7 +325,7 @@ test('changing a template callback slot from viewport to business clears its old
   };`);
   const saved = ui.first.tree.props.onClick;
   await ui.dispatch(saved, {firstIndex:2,lastIndex:6});
-  ui.render({__operit_update_inputs:true,__operit_input_state:{viewport:false}});
+  ui.render({__animabot_update_inputs:true,__animabot_input_state:{viewport:false}});
   const updated = await ui.dispatch(saved);
   assert.equal(updated.tree.children[0].props.text, 'after2');
 });

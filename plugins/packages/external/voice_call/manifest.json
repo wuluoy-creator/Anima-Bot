@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.voice_call",
+  "toolpkg_id": "com.animabot.voice_call",
   "version": "0.1.14",
   "api_version": "2.0.0",
   "main": "dist/main.js",
@@ -12,7 +12,7 @@
   "enabled_by_default": false,
   "subpackages": [],
   "requires": [
-    { "id": "com.operit.character_cards", "min_version": "0.2.12" }
+    { "id": "com.animabot.character_cards", "min_version": "0.2.12" }
   ],
   "resources": []
 }

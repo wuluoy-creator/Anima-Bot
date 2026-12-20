@@ -3,9 +3,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/ui/features/settings/model/ProviderLogo.dart';
+import 'package:animabot/ui/features/settings/model/ProviderLogo.dart';
 
 void main() {
   test('every remote provider type has a bundled logo asset', () {

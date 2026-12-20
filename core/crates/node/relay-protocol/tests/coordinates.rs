@@ -1,4 +1,4 @@
-use operit_relay_protocol::*;
+use animabot_relay_protocol::*;
 
 /// Keeps relay endpoints distinct from direct peers and validates public service coordinates.
 #[test]

@@ -18,8 +18,8 @@ function screen(source) {
   }
   const compiled = install(source);
   return { context, fixture, compiled, install,
-    render(options = {}) { return context.__operit_render_compose_dsl({ executionContextKey: 'templates', ...options }); },
-    action(id, payload) { return context.__operit_dispatch_compose_dsl_action({ actionId: id, payload }); },
+    render(options = {}) { return context.__animabot_render_compose_dsl({ executionContextKey: 'templates', ...options }); },
+    action(id, payload) { return context.__animabot_dispatch_compose_dsl_action({ actionId: id, payload }); },
   };
 }
 
@@ -42,8 +42,8 @@ test('templates retain strict mode, source evaluation order and latest callback 
   assert.equal((await s.action(id)).tree.children[0].props.text, '1');
   assert.equal((await s.action(id)).tree.children[0].props.text, '2');
   assert.deepEqual(Array.from(s.context.order), ['first', 'second', 'first', 'second', 'first', 'second']);
-  assert.match(s.compiled, /OperitComposeComposition\.evaluate/);
-  assert.match(s.compiled, /var __operitUiPrograms_/);
+  assert.match(s.compiled, /AnimaBotComposeComposition\.evaluate/);
+  assert.match(s.compiled, /var __animabotUiPrograms_/);
 });
 
 test('dynamic objects, node handles and plugin node mutations preserve their semantics', () => {
@@ -106,14 +106,14 @@ test('spread UI arguments keep dependency subscriptions in compiled lexical fram
     const args = [{ text: count, onClick: () => setCount(count + 1) }];
     return ctx.UI.Text(...args);
   };`);
-  assert.match(s.compiled, /OperitComposeReactive\.frame/);
+  assert.match(s.compiled, /AnimaBotComposeReactive\.frame/);
   const first = s.render();
   const next = await s.action(first.tree.props.onClick.__actionId);
   assert.equal(String(next.tree.props.text), '1');
 });
 
 test('old executable artifacts are rejected before entering the program runtime', () => {
-  for (const version of [1, 2, 3]) assert.throws(() => screen('// @operit-compose-artifact ' + version + '\nmodule.exports.default=ctx=>ctx.UI.Text({});'), /rebuild the plugin/);
+  for (const version of [1, 2, 3]) assert.throws(() => screen('// @animabot-compose-artifact ' + version + '\nmodule.exports.default=ctx=>ctx.UI.Text({});'), /rebuild the plugin/);
 });
 
 /** A skipped memo must not donate its call-site occurrence to a freshly evaluated sibling. */
@@ -304,9 +304,9 @@ test('compiled fixed layouts construct normalized properties and children direct
   }, [[ctx.UI.Text({ text: 'first' })], null, 7, [ctx.UI.Text({ text: 'second' })]]);`);
   const counts = { property: 0, value: 0, children: 0 };
   for (const name of Object.keys(counts)) {
-    const original = s.context.OperitComposeNodes[name];
+    const original = s.context.AnimaBotComposeNodes[name];
     /** Counts interpreter entry points without changing their return values. */
-    s.context.OperitComposeNodes[name] = function (...args) { counts[name]++; return original(...args); };
+    s.context.AnimaBotComposeNodes[name] = function (...args) { counts[name]++; return original(...args); };
   }
   const result = s.render();
   assert.deepEqual(counts, { property: 0, value: 0, children: 0 });

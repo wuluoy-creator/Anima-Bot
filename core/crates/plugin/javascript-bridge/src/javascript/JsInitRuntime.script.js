@@ -13,7 +13,7 @@
         windowRef[key] = value;
     }
 
-    expose('__operitExpose', expose);
+    expose('__animabotExpose', expose);
     root.window = windowRef;
 
     /** Implements standard cancellation consistently in every plugin runtime. */
@@ -45,10 +45,10 @@
     expose('AbortController', AbortController);
 
     function ensureCallRegistry() {
-        var registry = root.__operitExecutionCallRegistry;
+        var registry = root.__animabotExecutionCallRegistry;
         if (!registry || typeof registry !== 'object') {
             registry = {};
-            root.__operitExecutionCallRegistry = registry;
+            root.__animabotExecutionCallRegistry = registry;
         }
         return registry;
     }
@@ -75,11 +75,11 @@
     function restoreCallContext(callId) {
         var state = getCallState(callId);
         if (state && !state.completed) {
-            root.__operitCurrentCallId = state.callId;
-            root.__operit_call_runtime_ref = state.callRuntime;
+            root.__animabotCurrentCallId = state.callId;
+            root.__animabot_call_runtime_ref = state.callRuntime;
         } else {
-            root.__operitCurrentCallId = '';
-            delete root.__operit_call_runtime_ref;
+            root.__animabotCurrentCallId = '';
+            delete root.__animabot_call_runtime_ref;
         }
     }
 
@@ -118,16 +118,16 @@
 
     // These exact fields belong to the call runtime, never to a tool's business input.
     var runtimeParameterNames = new Set([
-        '__operit_environment_owner', '__operit_package_lang', '__operit_package_state',
-        '__operit_package_caller_name', '__operit_package_chat_id',
-        '__operit_package_caller_participant_id', '__operit_package_caller_owner',
-        '__operit_package_name', '__operit_package_api_version',
-        '__operit_toolpkg_runtime_kind', '__operit_toolpkg_api_version',
-        '__operit_execution_context_key', '__operit_toolpkg_subpackage_id',
-        '__operit_ui_package_name', '__operit_script_screen',
-        '__operit_inline_function_name', '__operit_inline_function_source',
-        '__operit_registration_mode', '__operit_registration_config_scope',
-        '__operit_registration_environment_names', '__operit_plugin_id', '__operit_ipc_trace_id'
+        '__animabot_environment_owner', '__animabot_package_lang', '__animabot_package_state',
+        '__animabot_package_caller_name', '__animabot_package_chat_id',
+        '__animabot_package_caller_participant_id', '__animabot_package_caller_owner',
+        '__animabot_package_name', '__animabot_package_api_version',
+        '__animabot_toolpkg_runtime_kind', '__animabot_toolpkg_api_version',
+        '__animabot_execution_context_key', '__animabot_toolpkg_subpackage_id',
+        '__animabot_ui_package_name', '__animabot_script_screen',
+        '__animabot_inline_function_name', '__animabot_inline_function_source',
+        '__animabot_registration_mode', '__animabot_registration_config_scope',
+        '__animabot_registration_environment_names', '__animabot_plugin_id', '__animabot_ipc_trace_id'
     ]);
 
     /** Detaches temporary host fields before any package module or business handler executes. */
@@ -148,7 +148,7 @@
             var packageIdentity = key === 'toolPkgId' || key === 'containerPackageName';
             var runtimeParameter = runtimeParameterNames.has(key);
             if (runtimeParameter || packageIdentity) callState.params[key] = input[key];
-            if (!runtimeParameter && !(packageIdentity && input.__operit_toolpkg_runtime_kind === 'sandbox')) {
+            if (!runtimeParameter && !(packageIdentity && input.__animabot_toolpkg_runtime_kind === 'sandbox')) {
                 Object.defineProperty(callState.arguments, key, { value: input[key], enumerable: true, configurable: true, writable: true });
             }
         });
@@ -205,7 +205,7 @@
         if (!callState) return;
         callState.pendingReferences = Math.max(0, Number(callState.pendingReferences || 0) - 1);
         if (callState.detached && callState.pendingReferences === 0) {
-            root.__operitNotifyDetachedCall(callId);
+            root.__animabotNotifyDetachedCall(callId);
         }
     }
 
@@ -228,7 +228,7 @@
 
     /** Returns the structured registration capture required by the runtime lifecycle contract. */
     function readRegistrationCapture() {
-        return root.__operitToolPkgRegistrationCapture;
+        return root.__animabotToolPkgRegistrationCapture;
     }
 
     function detachedCallIds() {
@@ -245,39 +245,39 @@
         var state = getCallState(callId);
         if (!state || state.completed) {
             nextCallActivation();
-            root.__operitCurrentCallId = callId;
-            root.__operitNativeActivateCall(callId, true);
-            delete root.__operit_call_runtime_ref;
+            root.__animabotCurrentCallId = callId;
+            root.__animabotNativeActivateCall(callId, true);
+            delete root.__animabot_call_runtime_ref;
             return false;
         }
         state.activatedAt = nextCallActivation();
-        root.__operitCurrentCallId = callId;
-        root.__operit_call_runtime_ref = state.callRuntime;
+        root.__animabotCurrentCallId = callId;
+        root.__animabot_call_runtime_ref = state.callRuntime;
         return true;
     }
 
     // Explicit Promise continuations (including lowered async functions) belong to
     // their subscribing call, not to the call which happens to resolve a shared Promise.
-    var activeCallId = root.__operitCurrentCallId;
-    Object.defineProperty(root, '__operitCurrentCallId', {
+    var activeCallId = root.__animabotCurrentCallId;
+    Object.defineProperty(root, '__animabotCurrentCallId', {
         configurable: true,
         /** Returns the currently executing call identity. */
         get: function() { return activeCallId; },
         /** Selects the exact native execution owner whenever JavaScript changes context. */
         set: function(callId) {
             activeCallId = callId;
-            root.__operitNativeActivateCall(callId == null ? '' : String(callId), false);
+            root.__animabotNativeActivateCall(callId == null ? '' : String(callId), false);
         }
     });
 
     var originalThen = Promise.prototype.then;
     /** Internal timer reactions already retain their owner through the timer registration. */
-    expose('__operitThenUntracked', function(promise, fulfilled, rejected) {
+    expose('__animabotThenUntracked', function(promise, fulfilled, rejected) {
         return originalThen.call(promise, fulfilled, rejected);
     });
     /** Retains each subscribed reaction until delivery under its exact execution owner. */
     Promise.prototype.then = function(onFulfilled, onRejected) {
-        var ownerCallId = normalizeCallId(root.__operitCurrentCallId);
+        var ownerCallId = normalizeCallId(root.__animabotCurrentCallId);
         if (!ownerCallId) {
             return originalThen.call(this, onFulfilled, onRejected);
         }
@@ -299,16 +299,16 @@
                         return value;
                     }
                     var ownerState = getCallState(ownerCallId);
-                    var previousCallId = normalizeCallId(root.__operitCurrentCallId);
+                    var previousCallId = normalizeCallId(root.__animabotCurrentCallId);
                     if (!ownerState) {
                         var cancelledActivation = callActivationSequence;
                         try {
-                            root.__operitCurrentCallId = ownerCallId;
-                            root.__operitNativeActivateCall(ownerCallId, true);
-                            delete root.__operit_call_runtime_ref;
+                            root.__animabotCurrentCallId = ownerCallId;
+                            root.__animabotNativeActivateCall(ownerCallId, true);
+                            delete root.__animabot_call_runtime_ref;
                             return handler(value);
                         } finally {
-                            if (normalizeCallId(root.__operitCurrentCallId) === ownerCallId &&
+                            if (normalizeCallId(root.__animabotCurrentCallId) === ownerCallId &&
                                 callActivationSequence === cancelledActivation) {
                                 restoreCallContext(previousCallId);
                             }
@@ -316,12 +316,12 @@
                     }
                     ownerState.activatedAt = nextCallActivation();
                     var continuationActivation = ownerState.activatedAt;
-                    root.__operitCurrentCallId = ownerCallId;
-                    root.__operit_call_runtime_ref = ownerState.callRuntime;
+                    root.__animabotCurrentCallId = ownerCallId;
+                    root.__animabot_call_runtime_ref = ownerState.callRuntime;
                     try { return handler(value); }
                     finally {
                         // Preserve explicit host-completion handoffs and never restore a retired call.
-                        if (normalizeCallId(root.__operitCurrentCallId) === ownerCallId &&
+                        if (normalizeCallId(root.__animabotCurrentCallId) === ownerCallId &&
                             ownerState.activatedAt === continuationActivation) {
                             restoreCallContext(restoreLiveCallId(previousCallId, ownerCallId));
                         }
@@ -369,10 +369,10 @@
         var registry = ensureCallRegistry();
         var callState = registry[resolvedCallId];
         if (!callState) return;
-        var previousCallId = normalizeCallId(root.__operitCurrentCallId);
+        var previousCallId = normalizeCallId(root.__animabotCurrentCallId);
         var restoreCallId = previousCallId === resolvedCallId ? callState.previousCallId : previousCallId;
-        root.__operitCurrentCallId = resolvedCallId;
-        root.__operit_call_runtime_ref = callState.callRuntime;
+        root.__animabotCurrentCallId = resolvedCallId;
+        root.__animabot_call_runtime_ref = callState.callRuntime;
         try {
             callState.cleanupCallbacks.forEach(/** Releases subscriptions owned by this exact call. */ function(cleanup) { cleanup(); });
             callState.cleanupCallbacks.clear();
@@ -381,7 +381,7 @@
                 clearCallTimers(callState);
             } finally {
                 delete registry[resolvedCallId];
-                if (normalizeCallId(root.__operitCurrentCallId) === resolvedCallId) {
+                if (normalizeCallId(root.__animabotCurrentCallId) === resolvedCallId) {
                     restoreCallContext(restoreLiveCallId(restoreCallId, resolvedCallId));
                 }
             }
@@ -424,28 +424,28 @@
         return parts.join(', ');
     }
 
-    expose('__operitGetCallState', getCallState);
-    expose('__operitRegisterCallSession', registerCallSession);
-    expose('__operitRegisterCallTimer', registerCallTimer);
-    expose('__operitUnregisterCallTimer', unregisterCallTimer);
-    expose('__operitRetainCallReference', retainCallReference);
-    expose('__operitReleaseCallReference', releaseCallReference);
-    expose('__operitGetDetachedCallIds', detachedCallIds);
-    expose('__operitReadRegistrationCapture', readRegistrationCapture);
-    expose('__operitActivateCall', activateCall);
-    expose('__operitPrepareDetachedCall', prepareDetachedCall);
-    expose('__operitFinalizeDetachedCall', finalizeDetachedCall);
+    expose('__animabotGetCallState', getCallState);
+    expose('__animabotRegisterCallSession', registerCallSession);
+    expose('__animabotRegisterCallTimer', registerCallTimer);
+    expose('__animabotUnregisterCallTimer', unregisterCallTimer);
+    expose('__animabotRetainCallReference', retainCallReference);
+    expose('__animabotReleaseCallReference', releaseCallReference);
+    expose('__animabotGetDetachedCallIds', detachedCallIds);
+    expose('__animabotReadRegistrationCapture', readRegistrationCapture);
+    expose('__animabotActivateCall', activateCall);
+    expose('__animabotPrepareDetachedCall', prepareDetachedCall);
+    expose('__animabotFinalizeDetachedCall', finalizeDetachedCall);
     /** Forwards the detached-call notification through its mandatory structured host binding. */
-    expose('__operitNotifyDetachedCall', function(callId) {
-        root.__operitNativeNotifyDetachedCall(normalizeCallId(callId));
+    expose('__animabotNotifyDetachedCall', function(callId) {
+        root.__animabotNativeNotifyDetachedCall(normalizeCallId(callId));
     });
-    expose('__operitCleanupCallSession', cleanupCallSession);
-    expose('__operitCancelCallSession', cancelCallSession);
-    expose('__operitRestoreLiveCallId', restoreLiveCallId);
-    expose('__operitRestoreCallContext', restoreCallContext);
-    expose('__operitBuildRuntimeContext', buildRuntimeContext);
+    expose('__animabotCleanupCallSession', cleanupCallSession);
+    expose('__animabotCancelCallSession', cancelCallSession);
+    expose('__animabotRestoreLiveCallId', restoreLiveCallId);
+    expose('__animabotRestoreCallContext', restoreCallContext);
+    expose('__animabotBuildRuntimeContext', buildRuntimeContext);
 
-    expose('__operitGetActiveModuleExports', function() {
-        return root.__operitActiveModule ? root.__operitActiveModule.exports : null;
+    expose('__animabotGetActiveModuleExports', function() {
+        return root.__animabotActiveModule ? root.__animabotActiveModule.exports : null;
     });
 })();

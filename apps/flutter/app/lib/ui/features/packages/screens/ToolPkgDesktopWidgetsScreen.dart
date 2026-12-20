@@ -5,7 +5,7 @@ import 'package:desktop_widgets/desktop_widgets.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'ToolPkgUiLauncherScreen.dart';
 
 /// Shows a package's registered widget render routes through the shared Flutter host.

@@ -61,7 +61,7 @@ async fn subscribe(
 /// Builds one producer event with a correlation that must not escape to downstream clients.
 fn event(request: &CoreWatchRequest, kind: CoreEventKind, value: CoreValue) -> CoreEvent {
     CoreEvent {
-        requestId: Some(operit_link::CoreRequestId::new("producer")),
+        requestId: Some(animabot_link::CoreRequestId::new("producer")),
         target: request.target.clone(),
         propertyName: request.propertyName.clone(),
         kind,
@@ -325,7 +325,7 @@ async fn slow_listener_does_not_block_or_skip_for_a_live_listener() {
     let mut fast = subscribe(
         &routers[2],
         CoreWatchRequest {
-            requestId: operit_link::CoreRequestId::new("fast"),
+            requestId: animabot_link::CoreRequestId::new("fast"),
             ..request.clone()
         },
         1,

@@ -1,12 +1,12 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, Weak};
 
-use operit_host_api::{HostError, RuntimeSqliteConnection, RuntimeSqliteTransaction};
+use animabot_host_api::{HostError, RuntimeSqliteConnection, RuntimeSqliteTransaction};
 use thiserror::Error;
 
 use crate::RuntimeStorageHost::runtimeStoragePath;
 
-pub use operit_host_api::{SqliteRow, SqliteValue};
+pub use animabot_host_api::{SqliteRow, SqliteValue};
 
 #[derive(Debug, Error)]
 /// Error type for the runtime SQLite storage adapter.
@@ -54,8 +54,8 @@ impl ChatMaintenance {
 pub struct SqliteStore {
     pub(crate) path: PathBuf,
     storagePath: String,
-    pub(crate) storage: Option<Arc<dyn operit_host_api::RuntimeStorageHost>>,
-    sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    pub(crate) storage: Option<Arc<dyn animabot_host_api::RuntimeStorageHost>>,
+    sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     connection: Arc<SharedConnection>,
     observers: Arc<Mutex<Vec<Arc<dyn Fn(&SqliteStore) -> Result<(), SqliteStoreError> + Send + Sync>>>>,
     pub(crate) executionLeases: Arc<Mutex<crate::ChatExecutionLease::ChatExecutionLeaseState>>,
@@ -97,7 +97,7 @@ impl SqliteStore {
 
 
     /// Opens an explicitly validated host path without platform-specific filesystem access.
-    pub fn openWithHost(host: Arc<dyn operit_host_api::RuntimeSqliteHost>, storagePath: &str) -> Result<Self, SqliteStoreError> {
+    pub fn openWithHost(host: Arc<dyn animabot_host_api::RuntimeSqliteHost>, storagePath: &str) -> Result<Self, SqliteStoreError> {
         let mut connection = host.openSqliteDatabase(storagePath)?;
         connection.execute("PRAGMA foreign_keys = ON", Vec::new())?;
         connection.execute("PRAGMA recursive_triggers = ON", Vec::new())?;
@@ -156,7 +156,7 @@ impl SqliteStore {
         Ok(self.lockedConnection()?.execute(sql, params)?)
     }
 
-    pub(crate) fn visitRows(&self, sql: &str, params: Vec<SqliteValue>, visitor: &mut dyn FnMut(SqliteRow) -> operit_host_api::HostResult<()>) -> Result<(), SqliteStoreError> {
+    pub(crate) fn visitRows(&self, sql: &str, params: Vec<SqliteValue>, visitor: &mut dyn FnMut(SqliteRow) -> animabot_host_api::HostResult<()>) -> Result<(), SqliteStoreError> {
         Ok(self.lockedConnection()?.visitRows(sql, params, visitor)?)
     }
 
@@ -281,7 +281,7 @@ impl SqliteTransaction<'_> {
         Ok(self.inner.execute(sql, params)?)
     }
 
-    pub(crate) fn visitRows(&mut self, sql: &str, params: Vec<SqliteValue>, visitor: &mut dyn FnMut(SqliteRow) -> operit_host_api::HostResult<()>) -> Result<(), SqliteStoreError> {
+    pub(crate) fn visitRows(&mut self, sql: &str, params: Vec<SqliteValue>, visitor: &mut dyn FnMut(SqliteRow) -> animabot_host_api::HostResult<()>) -> Result<(), SqliteStoreError> {
         self.inner.visitRows(sql, params, visitor)?;
         Ok(())
     }
@@ -480,7 +480,7 @@ pub fn toSqliteValue<T: ToSqliteValue + ?Sized>(value: &T) -> SqliteValue {
 #[macro_export]
 macro_rules! sqliteParams {
     () => {
-        Vec::<operit_host_api::SqliteValue>::new()
+        Vec::<animabot_host_api::SqliteValue>::new()
     };
     ($($value:expr),+ $(,)?) => {
         vec![$($crate::SqliteStore::toSqliteValue(&$value)),+]
@@ -490,7 +490,7 @@ macro_rules! sqliteParams {
 #[cfg(test)]
 mod transaction_lifecycle_tests {
     use super::*;
-    use operit_host_api::HostResult;
+    use animabot_host_api::HostResult;
 
     /// Records host lifecycle calls without implementing destructor rollback.
     #[derive(Default)]
@@ -510,7 +510,7 @@ mod transaction_lifecycle_tests {
         state: Arc<Mutex<LifecycleState>>,
     }
 
-    impl operit_host_api::RuntimeSqliteHost for LifecycleHost {
+    impl animabot_host_api::RuntimeSqliteHost for LifecycleHost {
         /// Opens another connection that records the same lifecycle calls.
         fn openSqliteDatabase(&self, _: &str) -> HostResult<Box<dyn RuntimeSqliteConnection>> {
             Ok(Box::new(LifecycleConnection { state: self.state.clone() }))
@@ -610,10 +610,10 @@ mod transaction_lifecycle_tests {
     #[test]
     fn chat_observers_release_database_connection() {
         let root = std::env::temp_dir().join(format!(
-            "operit-observer-lifecycle-{}",
+            "animabot-observer-lifecycle-{}",
             uuid::Uuid::new_v4()
         ));
-        let host = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let host = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             root.join("runtime"),
             root.join("workspaces"),
         ));

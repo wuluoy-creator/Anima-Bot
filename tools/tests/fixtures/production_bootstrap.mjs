@@ -18,8 +18,8 @@ export function prepareTestJavaScript(source) {
 
 /** Installs the common compilation contract without duplicating constructors in each transport fixture. */
 export function installTestJavaScriptCompiler(context) {
-  context.__operitNativePrepareJavaScript = prepareTestJavaScript;
-  vm.runInContext("globalThis.__operitNativeCompileModuleFactory = body => new Function('module','exports','require','__operit_call_runtime',body);", context);
+  context.__animabotNativePrepareJavaScript = prepareTestJavaScript;
+  vm.runInContext("globalThis.__animabotNativeCompileModuleFactory = body => new Function('module','exports','require','__animabot_call_runtime',body);", context);
 }
 
 /** Builds lazy descriptors from the production Rust registry. */
@@ -28,7 +28,7 @@ export function lazyBootstrapLibraries() {
   const descriptors = [...text.matchAll(/JsLazyLibrary\s*\{\s*file_name:\s*"([^"]+)",\s*globals:\s*&\[([^\]]+)\]/g)]
     .map(([, name, exports]) => [name, [...exports.matchAll(/"([^"]+)"/g)].map(([, key]) => key)]);
   assert.equal(descriptors.length, 6, 'Expected all trusted lazy libraries');
-  return source(bridge + 'JsLazyLibraries.script.js') + '\n__operitInstallBootstrapLibraries(' + JSON.stringify(descriptors) + ');';
+  return source(bridge + 'JsLazyLibraries.script.js') + '\n__animabotInstallBootstrapLibraries(' + JSON.stringify(descriptors) + ');';
 }
 
 /** Returns the exact trusted source used by a production library host binding. */
@@ -53,13 +53,13 @@ export function productionBootstrap() {
     composeManifest.context.map(composeSource).join('\n'),
     embedded(sdk + 'toolpkg/ToolPkgApiRuntimeScript.rs'),
     source(bridge + 'JsToolPkgIpc.script.js'),
-    embedded(sdk + 'toolpkg/ToolPkgRegistrationBridge.rs').replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'false'),
+    embedded(sdk + 'toolpkg/ToolPkgRegistrationBridge.rs').replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'false'),
     generatedToolsSource(), '', // Keep generated Tools in the complete bootstrap; omit utility libraries.
     source(bridge + 'PluginConfig.script.js'),
     source(bridge + 'RuntimeContext.script.js'),
     lazyBootstrapLibraries(),
     source(sdk + 'js_sdk/toolpkg_route_runtime.js') + '\n' +
-      source(sdk + 'JsExecutionRuntimeBridge.script.js') + '\n__operitInstallV1Runtime(globalThis);\n__operitInstallComposeWebViewCompatibility(globalThis);',
+      source(sdk + 'JsExecutionRuntimeBridge.script.js') + '\n__animabotInstallV1Runtime(globalThis);\n__animabotInstallComposeWebViewCompatibility(globalThis);',
   ];
   let position = 0;
   const result = text.slice(start, end).replace(/\{\{|\}\}|\{\}/g, token => {

@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserPageDownloads.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserPageDownloads.dart';
 import 'package:webview_all/webview_all.dart';
 
 /// Exercises generated-file transfer ordering, acknowledgement, and teardown.

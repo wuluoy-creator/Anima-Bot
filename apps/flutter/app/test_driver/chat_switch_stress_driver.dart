@@ -7,7 +7,7 @@ Future<void> main() => integrationDriver(
   writeResponseOnFailure: true,
   responseDataCallback: (data) => writeResponseData(
     data,
-    destinationDirectory: Platform.environment['OPERIT_CHAT_STRESS_OUTPUT'],
+    destinationDirectory: Platform.environment['ANIMABOT_CHAT_STRESS_OUTPUT'],
     testOutputFilename: 'chat_switch_stress',
   ),
 );

@@ -1,5 +1,5 @@
-use operit_runtime::services::ChatServiceCore::{ChatInputMenuSettings, ChatInputMenuSummary};
-use operit_tools::tools::ToolPermissionSystem::AiPermissionMode;
+use animabot_runtime::services::ChatServiceCore::{ChatInputMenuSettings, ChatInputMenuSummary};
+use animabot_tools::tools::ToolPermissionSystem::AiPermissionMode;
 
 /// A remote execution Core that records the full request, including its binding key.
 struct MenuEndpoint {
@@ -16,7 +16,7 @@ impl TestRouteTarget for MenuEndpoint {
         assert_eq!(request.routeKind, RoutedCoreRequestKind::SpaceRoute);
         let payload = request.payload;
         let value = match payload.methodName.as_str() {
-            "chatInputMenuSettings" => operit_link::toCoreValue(ChatInputMenuSettings {
+            "chatInputMenuSettings" => animabot_link::toCoreValue(ChatInputMenuSettings {
                 permissionMode: AiPermissionMode::Full,
                 disableStreamOutput: true,
                 disableUserPreferenceDescription: true,
@@ -24,7 +24,7 @@ impl TestRouteTarget for MenuEndpoint {
                 pluginToggles: vec![],
             })
             .unwrap(),
-            "chatInputMenuSummary" => operit_link::toCoreValue(ChatInputMenuSummary {
+            "chatInputMenuSummary" => animabot_link::toCoreValue(ChatInputMenuSummary {
                 currentWindowSize: 123,
                 inputTokenCount: 456,
                 outputTokenCount: 789,
@@ -35,7 +35,7 @@ impl TestRouteTarget for MenuEndpoint {
                 summaryThresholdRatio: None,
             })
             .unwrap(),
-            "triggerChatInputMenuToggle" => operit_link::toCoreValue(true).unwrap(),
+            "triggerChatInputMenuToggle" => animabot_link::toCoreValue(true).unwrap(),
             _ => CoreValue::Null,
         };
         let requestId = payload.requestId.clone();

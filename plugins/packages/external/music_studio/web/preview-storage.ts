@@ -1,12 +1,12 @@
 import type { StudioStore } from '../src/service';
 
-const LEGACY_KEY = 'operit.music.studio.preview.v1';
+const LEGACY_KEY = 'animabot.music.studio.preview.v1';
 /** Large multi-track demos exceed WebKit localStorage; IndexedDB commits the catalog atomically. */
 export function createPreviewStorage() {
   let database: Promise<IDBDatabase> | undefined;
   const open = (): Promise<IDBDatabase> => {
     if (!database) database = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('operit.music.studio.preview', 1);
+      const request = indexedDB.open('animabot.music.studio.preview', 1);
       request.onupgradeneeded = () => request.result.createObjectStore('state');
       request.onerror = () => { database = undefined; reject(request.error ?? new Error('无法打开浏览器工程存储')); };
       request.onsuccess = () => {

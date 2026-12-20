@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/browser/BrowserSessions.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/core/web_visit/RuntimeWebVisitRegistry.dart';
-import 'package:operit2/core/web_visit/WebVisitModels.dart';
+import 'package:animabot/core/browser/BrowserSessions.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/web_visit/RuntimeWebVisitRegistry.dart';
+import 'package:animabot/core/web_visit/WebVisitModels.dart';
 
 WebVisitRequest request([String id = 'visit']) => WebVisitRequest(
   requestId: id,

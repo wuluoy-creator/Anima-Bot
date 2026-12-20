@@ -1,9 +1,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_TOOL_PERMISSION;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::{ToolPkgContainerRuntime, ToolPkgFunctionHookRuntime};
-use operit_util::AppLogger::AppLogger;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_TOOL_PERMISSION;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::{ToolPkgContainerRuntime, ToolPkgFunctionHookRuntime};
+use animabot_util::AppLogger::AppLogger;
 
 use super::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
 use crate::services::RuntimeHostInteractionService::pendingToolPermissions;
@@ -43,7 +43,7 @@ impl ToolPkgToolPermissionBridge {
             let owner = presenter.clone();
             let scope = scope.to_string();
             presenter.runtime.host_manager().hostRuntimeTaskSchedulerHost.ok_or("Permission presenter requires a scheduler")?
-                .scheduleHostRuntimeAsyncTask("operit-tool-permissions", Box::new(move || Box::pin(async move {
+                .scheduleHostRuntimeAsyncTask("animabot-tool-permissions", Box::new(move || Box::pin(async move {
                     while receiver.recv().await.is_some() {
                         let hooks = owner.hooks.lock().expect("Permission hooks poisoned").clone();
                         let manager = owner.runtime.package_manager();

@@ -1,22 +1,22 @@
 use crate::commands::util::{parse_bool_arg, read_content_arg};
 use crate::output::CoreCommandOutput;
-use operit_host_api::HostManager::HostManager;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::data::preferences::ApiPreferences::ApiPreferences;
-use operit_tools::tools::mcp::MCPManager::MCPManager;
-use operit_tools::tools::mcp_runtime::plugins::MCPBridge::MCPBridge;
-use operit_tools::tools::mcp_runtime::plugins::MCPStarter::{MCPStarter, StartStatus};
-use operit_tools::tools::mcp_runtime::MCPLocalServer::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::data::preferences::ApiPreferences::ApiPreferences;
+use animabot_tools::tools::mcp::MCPManager::MCPManager;
+use animabot_tools::tools::mcp_runtime::plugins::MCPBridge::MCPBridge;
+use animabot_tools::tools::mcp_runtime::plugins::MCPStarter::{MCPStarter, StartStatus};
+use animabot_tools::tools::mcp_runtime::MCPLocalServer::{
     MCPLocalServer, PluginMetadata, ServerStatus,
 };
-use operit_tools::tools::mcp_runtime::MCPRepository::MCPRepository;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::mcp_runtime::MCPRepository::MCPRepository;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
 /// Runs MCP server management commands.
 pub async fn run_mcp_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -27,7 +27,7 @@ pub async fn run_mcp_command(
         Some("list") => list_mcp_servers(context, output),
         Some("show") => show_mcp_server(
             context,
-            required_arg(args, 1, "operit2 mcp show <id>")?,
+            required_arg(args, 1, "animabot mcp show <id>")?,
             output,
         ),
         Some("import") => import_mcp_config(context, args, output),
@@ -171,7 +171,7 @@ fn import_mcp_config(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let configArg = required_arg(args, 1, "operit2 mcp import <json-or-@file>")?;
+    let configArg = required_arg(args, 1, "animabot mcp import <json-or-@file>")?;
     let configJson = read_content_arg(&context, configArg)?;
     let count = mcp_local_server(&context).mergeConfigFromJson(&configJson)?;
     output.push_stdout_line(format!("MCP servers imported: {count}"));
@@ -195,7 +195,7 @@ fn remove_mcp_server(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let id = required_arg(args, 1, "operit2 mcp remove <id>")?;
+    let id = required_arg(args, 1, "animabot mcp remove <id>")?;
     mcp_local_server(&context).removeMCPServer(id)?;
     output.push_stdout_line(format!("MCP server removed: {id}"));
     output.setJsonStdout(serde_json::json!({"id": id, "removed": true}));
@@ -210,9 +210,9 @@ fn set_mcp_enabled(
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let usage = if enabled {
-        "operit2 mcp enable <id>"
+        "animabot mcp enable <id>"
     } else {
-        "operit2 mcp disable <id>"
+        "animabot mcp disable <id>"
     };
     let id = required_arg(args, 1, usage)?;
     mcp_local_server(&context).setServerEnabled(id, enabled)?;
@@ -223,12 +223,12 @@ fn set_mcp_enabled(
 
 /// Starts one MCP server and prints startup progress.
 async fn start_mcp_server(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let context = application.hostManager.clone();
-    let id = required_arg(args, 1, "operit2 mcp start <id>")?;
+    let id = required_arg(args, 1, "animabot mcp start <id>")?;
     require_mcp_server(&context, id)?;
     let storage = context
         .runtimeStorageHost
@@ -275,12 +275,12 @@ async fn start_mcp_server(
 
 /// Stops one MCP server and unregisters its tools.
 fn kill_mcp_server(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let context = application.hostManager.clone();
-    let id = required_arg(args, 1, "operit2 mcp kill <id>")?;
+    let id = required_arg(args, 1, "animabot mcp kill <id>")?;
     require_mcp_server(&context, id)?;
 
     let bridgeResult = MCPBridge::getInstance(&context).unregisterMcpService(id);
@@ -309,7 +309,7 @@ fn print_mcp_tools(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let id = required_arg(args, 1, "operit2 mcp tools <id>")?;
+    let id = required_arg(args, 1, "animabot mcp tools <id>")?;
     let status = mcp_local_server(&context).getServerStatus(id)
         .ok_or_else(|| format!("MCP server not found: {id}"))?;
     let tools = status.cachedTools
@@ -338,7 +338,7 @@ fn print_mcp_config(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let id = required_arg(args, 1, "operit2 mcp config <id>")?;
+    let id = required_arg(args, 1, "animabot mcp config <id>")?;
     require_mcp_server(&context, id)?;
     let config = mcp_local_server(&context).getPluginConfig(id);
     output.push_stdout_line(config.clone());
@@ -355,8 +355,8 @@ fn save_mcp_config(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let id = required_arg(args, 1, "operit2 mcp config-set <id> <json-or-@file>")?;
-    let configArg = required_arg(args, 2, "operit2 mcp config-set <id> <json-or-@file>")?;
+    let id = required_arg(args, 1, "animabot mcp config-set <id> <json-or-@file>")?;
+    let configArg = required_arg(args, 2, "animabot mcp config-set <id> <json-or-@file>")?;
     let configJson = read_content_arg(&context, configArg)?;
     let saved = mcp_local_server(&context).savePluginConfig(id, &configJson)?;
     if !saved {
@@ -373,7 +373,7 @@ fn save_local_mcp_server(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let usage = "operit2 mcp local-set <id> [--disabled true|false] [--env KEY=VALUE] [--approve TOOL] -- <command> [args...]";
+    let usage = "animabot mcp local-set <id> [--disabled true|false] [--env KEY=VALUE] [--approve TOOL] -- <command> [args...]";
     let id = required_arg(args, 1, usage)?;
     let parsed = parse_local_set_args(&args[2..], usage)?;
     let command = parsed.command.clone();
@@ -405,12 +405,12 @@ fn save_local_mcp_server(
 
 /// Installs an MCP server from a GitHub repository.
 async fn install_mcp_from_github(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let context = application.hostManager.clone();
-    let usage = "operit2 mcp install-github <id> <repo-url> <name> <description-or-@file> <author> <version> [config-or-@file]";
+    let usage = "animabot mcp install-github <id> <repo-url> <name> <description-or-@file> <author> <version> [config-or-@file]";
     let id = required_arg(args, 1, usage)?.to_string();
     let repoUrl = required_arg(args, 2, usage)?.to_string();
     let metadata = metadata_from_install_args(&context, args, usage)?;
@@ -423,7 +423,7 @@ async fn install_mcp_from_github(
             mcpConfig,
             |_| {},
         ).await {
-        operit_tools::tools::mcp_runtime::MCPRepository::InstallResult::Success { pluginPath } => {
+        animabot_tools::tools::mcp_runtime::MCPRepository::InstallResult::Success { pluginPath } => {
             output.push_stdout_line(format!("MCP server installed: {id}"));
             output.push_stdout_line(format!("Path: {pluginPath}"));
             output.setJsonStdout(serde_json::json!({
@@ -435,7 +435,7 @@ async fn install_mcp_from_github(
             }));
             Ok(())
         }
-        operit_tools::tools::mcp_runtime::MCPRepository::InstallResult::Error { message } => {
+        animabot_tools::tools::mcp_runtime::MCPRepository::InstallResult::Error { message } => {
             Err(message)
         }
     }
@@ -443,12 +443,12 @@ async fn install_mcp_from_github(
 
 /// Installs an MCP server from a zip archive.
 fn install_mcp_from_zip(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let context = application.hostManager.clone();
-    let usage = "operit2 mcp install-zip <id> <zip-path> <name> <description-or-@file> <author> <version> [config-or-@file]";
+    let usage = "animabot mcp install-zip <id> <zip-path> <name> <description-or-@file> <author> <version> [config-or-@file]";
     let id = required_arg(args, 1, usage)?.to_string();
     let zipPath = required_arg(args, 2, usage)?.to_string();
     let metadata = metadata_from_install_args(&context, args, usage)?;
@@ -461,7 +461,7 @@ fn install_mcp_from_zip(
             mcpConfig,
             |_| {},
         ) {
-        operit_tools::tools::mcp_runtime::MCPRepository::InstallResult::Success { pluginPath } => {
+        animabot_tools::tools::mcp_runtime::MCPRepository::InstallResult::Success { pluginPath } => {
             output.push_stdout_line(format!("MCP server installed: {id}"));
             output.push_stdout_line(format!("Path: {pluginPath}"));
             output.setJsonStdout(serde_json::json!({
@@ -473,7 +473,7 @@ fn install_mcp_from_zip(
             }));
             Ok(())
         }
-        operit_tools::tools::mcp_runtime::MCPRepository::InstallResult::Error { message } => {
+        animabot_tools::tools::mcp_runtime::MCPRepository::InstallResult::Error { message } => {
             Err(message)
         }
     }
@@ -485,7 +485,7 @@ fn print_mcp_metadata(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let id = required_arg(args, 1, "operit2 mcp meta <id>")?;
+    let id = required_arg(args, 1, "animabot mcp meta <id>")?;
     let metadata = mcp_local_server(&context)
         .getPluginMetadata(id)
         .ok_or_else(|| format!("MCP metadata not found: {id}"))?;
@@ -504,7 +504,7 @@ fn save_mcp_metadata(
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
-    let usage = "operit2 mcp meta-set <id> <name> <description-or-@file> <author> <version>";
+    let usage = "animabot mcp meta-set <id> <name> <description-or-@file> <author> <version>";
     let id = required_arg(args, 1, usage)?;
     require_mcp_server(&context, id)?;
     let name = required_arg(args, 2, usage)?.to_string();
@@ -526,12 +526,12 @@ fn save_mcp_metadata(
 
 /// Generates and saves an MCP description.
 async fn generate_mcp_description(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let context = application.hostManager.clone();
-    let id = required_arg(args, 1, "operit2 mcp describe <id>")?;
+    let id = required_arg(args, 1, "animabot mcp describe <id>")?;
     let metadata = mcp_local_server(&context)
         .getPluginMetadata(id)
         .ok_or_else(|| format!("MCP metadata not found: {id}"))?;
@@ -764,25 +764,25 @@ fn mcp_local_server(context: &HostManager) -> MCPLocalServer {
 /// Prints MCP command usage.
 fn print_mcp_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 mcp dir",
-        "operit2 mcp list",
-        "operit2 mcp show <id>",
-        "operit2 mcp import <json-or-@file>",
-        "operit2 mcp export",
-        "operit2 mcp remove <id>",
-        "operit2 mcp enable <id>",
-        "operit2 mcp disable <id>",
-        "operit2 mcp start <id>",
-        "operit2 mcp kill <id>",
-        "operit2 mcp tools <id>",
-        "operit2 mcp config <id>",
-        "operit2 mcp config-set <id> <json-or-@file>",
-        "operit2 mcp local-set <id> [--disabled true|false] [--env KEY=VALUE] [--approve TOOL] -- <command> [args...]",
-        "operit2 mcp install-github <id> <repo-url> <name> <description-or-@file> <author> <version> [config-or-@file]",
-        "operit2 mcp install-zip <id> <zip-path> <name> <description-or-@file> <author> <version> [config-or-@file]",
-        "operit2 mcp meta <id>",
-        "operit2 mcp meta-set <id> <name> <description-or-@file> <author> <version>",
-        "operit2 mcp describe <id>",
+        "animabot mcp dir",
+        "animabot mcp list",
+        "animabot mcp show <id>",
+        "animabot mcp import <json-or-@file>",
+        "animabot mcp export",
+        "animabot mcp remove <id>",
+        "animabot mcp enable <id>",
+        "animabot mcp disable <id>",
+        "animabot mcp start <id>",
+        "animabot mcp kill <id>",
+        "animabot mcp tools <id>",
+        "animabot mcp config <id>",
+        "animabot mcp config-set <id> <json-or-@file>",
+        "animabot mcp local-set <id> [--disabled true|false] [--env KEY=VALUE] [--approve TOOL] -- <command> [args...]",
+        "animabot mcp install-github <id> <repo-url> <name> <description-or-@file> <author> <version> [config-or-@file]",
+        "animabot mcp install-zip <id> <zip-path> <name> <description-or-@file> <author> <version> [config-or-@file]",
+        "animabot mcp meta <id>",
+        "animabot mcp meta-set <id> <name> <description-or-@file> <author> <version>",
+        "animabot mcp describe <id>",
     ];
     for line in &lines {
         output.push_stdout_line(line);

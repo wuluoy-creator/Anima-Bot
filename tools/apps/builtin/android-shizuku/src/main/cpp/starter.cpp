@@ -16,7 +16,7 @@
 
 /** Rejects a failed launch with a visible diagnostic and a nonzero exit status. */
 static void fail(const char *operation) {
-    __android_log_print(ANDROID_LOG_ERROR, "OperitShell", "%s: errno=%d", operation, errno);
+    __android_log_print(ANDROID_LOG_ERROR, "AnimaBotShell", "%s: errno=%d", operation, errno);
     dprintf(STDERR_FILENO, "%s: %s\n", operation, strerror(errno));
     _exit(126);
 }
@@ -111,9 +111,9 @@ int main(int argc, char **argv) {
             close(lock);
             setenv("CLASSPATH", apk, 1);
             char manager_property[256];
-            snprintf(manager_property, sizeof(manager_property), "-Doperit.shizuku.manager=%s", manager);
+            snprintf(manager_property, sizeof(manager_property), "-Danimabot.shizuku.manager=%s", manager);
             execl("/system/bin/app_process", "app_process", manager_property,
-                "/system/bin", "--nice-name=operit_shell", "rikka.shizuku.server.ShizukuService", nullptr);
+                "/system/bin", "--nice-name=animabot_shell", "rikka.shizuku.server.ShizukuService", nullptr);
             fail("exec service");
         }
         int status = 0;

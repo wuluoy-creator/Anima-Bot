@@ -11,13 +11,13 @@ combinations = [",".join(selected) for count in range(len(features) + 1)
                 for selected in itertools.combinations(features, count)]
 for feature in combinations:
     command = ["cargo", "tree", "--locked", "--manifest-path", str(manifest),
-               "-p", "operit-edge-sdk", "-e", "normal,build", "--prefix", "none"]
+               "-p", "animabot-edge-sdk", "-e", "normal,build", "--prefix", "none"]
     if feature:
         command.extend(["--features", feature])
     lines = subprocess.check_output(command, text=True, cwd=root).splitlines()
     packages = {line.split(" (", 1)[0] for line in lines}
-    forbidden = {"operit-runtime", "operit-core-application", "operit-tools",
-                 "operit-local-models", "v8", "rusqlite", "sqlparser", "reqwest"}
+    forbidden = {"animabot-runtime", "animabot-core-application", "animabot-tools",
+                 "animabot-local-models", "v8", "rusqlite", "sqlparser", "reqwest"}
     found = sorted(package for package in packages if package.split()[0] in forbidden)
     if found:
         raise SystemExit(f"{feature or 'default'} pulls forbidden packages: {found}")

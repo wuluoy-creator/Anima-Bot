@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use operit_host_api::PluginSdkIpcEndpoint;
-use operit_host_native_plugin_sdk_ipc::MemoryPluginSdkIpcHost;
-use operit_link::{
+use animabot_host_api::PluginSdkIpcEndpoint;
+use animabot_host_native_plugin_sdk_ipc::MemoryPluginSdkIpcHost;
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkError,
     CoreLinkPushSession, CoreLinkSharedClient, CorePushRequest, CoreValue, CoreWatchRequest,
 };
-use operit_plugin_sdk_ipc::{PluginSdkClient, PluginSdkIpcServer};
+use animabot_plugin_sdk_ipc::{PluginSdkClient, PluginSdkIpcServer};
 
 /// Provides deterministic shared Link behavior without mutable ownership or client cloning.
 struct TestCoreLinkTarget;
@@ -100,11 +100,11 @@ fn pair() -> (
     let endpoint = PluginSdkIpcEndpoint::standard();
     let server = PluginSdkIpcServer::new(
         host.clone(),
-        Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()),
+        Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()),
         endpoint.clone(),
         Arc::new(TestCoreLinkTarget),
         {
-            let mut surface = operit_plugin_sdk_ipc::PluginSdkSurface::new();
+            let mut surface = animabot_plugin_sdk_ipc::PluginSdkSurface::new();
             surface.expose("core/test", "echo");
             surface.expose("core/test", "state");
             surface.expose("core/test", "input");

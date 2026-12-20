@@ -9,9 +9,9 @@ import '../../core/host/RuntimeWindowCamera.dart';
 import '../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import '../theme/OperitTheme.dart' show operitColorScheme;
+import '../theme/AnimaBotTheme.dart' show animabotColorScheme;
 import 'FloatingWindowFrame.dart';
 import 'FloatingWindowScope.dart';
 
@@ -136,7 +136,7 @@ class _FloatingWindowAppState extends State<FloatingWindowApp>
     /// Matches the main app's colors for either system brightness.
     ThemeData transparentTheme(Brightness brightness) => ThemeData(
       useMaterial3: true,
-      colorScheme: operitColorScheme(brightness, appearance),
+      colorScheme: animabotColorScheme(brightness, appearance),
       scaffoldBackgroundColor: Colors.transparent,
       canvasColor: Colors.transparent,
     );

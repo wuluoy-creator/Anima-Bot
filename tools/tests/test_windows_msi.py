@@ -13,8 +13,19 @@ NS = {"w": installer.WIX_NAMESPACE}
 
 
 class WindowsMsiTests(unittest.TestCase):
+    def test_installer_and_updater_agree_on_product_identity(self):
+        package = ET.parse(installer.INSTALLER_DIR / "Package.wxs").find("w:Package", NS)
+        self.assertEqual(package.get("Name"), "Anima-Bot")
+        self.assertEqual(package.get("Manufacturer"), "Anima-Bot")
+        upgrade_code = package.attrib["UpgradeCode"]
+        updater = (installer.REPO_ROOT / "hosts/windows/src/tools/system/application_update.ps1").read_text(encoding="utf-8")
+        self.assertIn(f"$AnimaBotUpgradeCode = '{{{upgrade_code}}}'", updater)
+        registry = package.find("w:Property[@Id='ANIMABOT_PREVIOUS_INSTALLFOLDER']/w:RegistrySearch", NS)
+        self.assertEqual(registry.get("Key"), r"Software\Anima-Bot\Installer")
+        self.assertIn(f"OpenSubKey('{registry.get('Key')}')", updater)
+
     def test_installer_ui_resource_is_available_in_a_native_checkout(self):
-        project = installer.INSTALLER_DIR / "ui/OperitInstaller.csproj"
+        project = installer.INSTALLER_DIR / "ui/AnimaBotInstaller.csproj"
         logo, = [entry for entry in ET.parse(project).iter("Resource") if entry.get("Link") == "Assets/Logo.png"]
         self.assertTrue((project.parent / logo.attrib["Include"]).is_file())
 

@@ -4,7 +4,7 @@ plugins {
 }
 repositories { google(); mavenCentral() }
 android {
-    namespace = "operit.plugin.sdk"
+    namespace = "animabot.plugin.sdk"
     compileSdk = 36
     defaultConfig { minSdk = 24; consumerProguardFiles("../consumer-rules.pro") }
     sourceSets["main"].java.srcDirs("../src/main/kotlin", "../src/android/kotlin")

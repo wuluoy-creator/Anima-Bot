@@ -1,6 +1,6 @@
 //! Drops the privileged mount bootstrap to the original app identity before guest execution.
 
-use operit_host_api::{HostError, HostResult};
+use animabot_host_api::{HostError, HostResult};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize)]
@@ -83,9 +83,9 @@ pub(crate) fn launch(
         documentBridge: crate::document_filesystem::terminalBridgeEndpoint()?.map(|endpoint| {
             use crate::runtime_common::requiredAndroidRuntimePath;
             Ok::<_, HostError>(ChrootDocumentBridge {
-                proot: requiredAndroidRuntimePath("OPERIT_ANDROID_PROOT")?.to_string_lossy().into_owned(),
-                loader: requiredAndroidRuntimePath("OPERIT_ANDROID_LOADER")?.to_string_lossy().into_owned(),
-                temporary: requiredAndroidRuntimePath("OPERIT_ANDROID_RUNTIME_TMP")?.to_string_lossy().into_owned(),
+                proot: requiredAndroidRuntimePath("ANIMABOT_ANDROID_PROOT")?.to_string_lossy().into_owned(),
+                loader: requiredAndroidRuntimePath("ANIMABOT_ANDROID_LOADER")?.to_string_lossy().into_owned(),
+                temporary: requiredAndroidRuntimePath("ANIMABOT_ANDROID_RUNTIME_TMP")?.to_string_lossy().into_owned(),
                 endpoint,
             })
         }).transpose()?,
@@ -145,7 +145,7 @@ pub fn enter(rootfs: &str, request: &str) -> HostResult<()> {
         "--norc".into(),
         "-c".into(),
         "cd -- \"$1\" || exit; shift; exec /bin/bash --noprofile --norc \"$@\"".into(),
-        "operit-chroot".into(),
+        "animabot-chroot".into(),
         launch.directory,
     ];
     match launch.script {
@@ -155,7 +155,7 @@ pub fn enter(rootfs: &str, request: &str) -> HostResult<()> {
     let mut bridgeEnvironment = Vec::new();
     if let Some(bridge) = launch.documentBridge {
         bridgeEnvironment.extend([format!("PROOT_LOADER={}", bridge.loader), format!("PROOT_TMP_DIR={}", bridge.temporary)]);
-        let mut bridged = vec![bridge.proot, format!("--operit-document-fs={}", bridge.endpoint), "-r".into(), "/".into()];
+        let mut bridged = vec![bridge.proot, format!("--animabot-document-fs={}", bridge.endpoint), "-r".into(), "/".into()];
         bridged.extend(arguments);
         arguments = bridged;
     }
@@ -168,7 +168,7 @@ pub fn enter(rootfs: &str, request: &str) -> HostResult<()> {
         "TERM=xterm-256color".into(),
         "LANG=C.UTF-8".into(),
         "PS1=$PWD $ ".into(),
-        "PATH=/run/operit/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".into(),
+        "PATH=/run/animabot/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".into(),
         format!("PROMPT_COMMAND={}", launch.prompt),
     ]
     .into_iter().chain(bridgeEnvironment)
@@ -252,7 +252,7 @@ mod tests {
             uid: 10347,
             gid: 10347,
             groups: vec![3003, 50347],
-            home: "/data/user/0/app.operit/files/home".into(),
+            home: "/data/user/0/com.animabot/files/home".into(),
             directory: "/workspace".into(),
             prompt: String::new(),
             script: None,

@@ -1,19 +1,19 @@
 function dispatchComposeDslAction(actionRequest) {
   var root = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this;
-  var bundle = root.__operit_compose_bundle;
-  var entry = root.__operit_compose_entry;
+  var bundle = root.__animabot_compose_bundle;
+  var entry = root.__animabot_compose_entry;
   if (!bundle || typeof entry !== 'function') {
     throw new Error('compose_dsl runtime is not initialized, render first');
   }
   if (typeof bundle.invokeAction !== 'function') {
     throw new Error('compose_dsl runtime action bridge is not available');
   }
-  var activeCallRuntime = typeof root.__operit_call_runtime_ref === 'object' && root.__operit_call_runtime_ref ? root.__operit_call_runtime_ref : null;
+  var activeCallRuntime = typeof root.__animabot_call_runtime_ref === 'object' && root.__animabot_call_runtime_ref ? root.__animabot_call_runtime_ref : null;
   var request = actionRequest && typeof actionRequest === 'object' ? actionRequest : {};
   var responseSink = requireComposeResponseSink(activeCallRuntime);
   var runtimeOptions = Object.assign({}, request);
   if (activeCallRuntime) {
-    runtimeOptions.__operit_call_runtime = activeCallRuntime;
+    runtimeOptions.__animabot_call_runtime = activeCallRuntime;
   }
   bundle.updateRuntimeOptions(runtimeOptions);
   if (activeCallRuntime) {
@@ -31,7 +31,7 @@ function runComposeAction(bundle, entry, request, responseSink) {
   var payload = Object.prototype.hasOwnProperty.call(request, '__action_payload') ? request.__action_payload : request.payload;
   var viewportOnly = bundle.actions.isViewport(actionId);
   // Even no-render and asynchronous business actions can change plain JS refs.
-  if (!viewportOnly) OperitComposeReactive.invalidateContent(bundle.ctx);
+  if (!viewportOnly) AnimaBotComposeReactive.invalidateContent(bundle.ctx);
   var noRender = payload && typeof payload === 'object' && (payload.__no_render === true || payload.__noRender === true || payload.__local === true);
   bundle.activeCommands += 1;
   var actionSettled = false;
@@ -43,7 +43,7 @@ function runComposeAction(bundle, entry, request, responseSink) {
   var intermediateOpaqueRefreshQueued = false;
   var intermediateRenderInFlight = false;
   var unsubscribeStateChange = null;
-  var composeActionCallId = String(typeof __operitCurrentCallId === 'string' ? __operitCurrentCallId : '');
+  var composeActionCallId = String(typeof __animabotCurrentCallId === 'string' ? __animabotCurrentCallId : '');
   function finalizeDetachedStateListener() {
     if (typeof unsubscribeStateChange === 'function') {
       unsubscribeStateChange();
@@ -57,14 +57,14 @@ function runComposeAction(bundle, entry, request, responseSink) {
       return !actionFinalizing;
     }
     var callId = composeActionCallId;
-    var callState = typeof __operitGetCallState === 'function' ? __operitGetCallState(callId) : null;
+    var callState = typeof __animabotGetCallState === 'function' ? __animabotGetCallState(callId) : null;
     return !!(callState && callState.detached);
   }
   function finalizeAction() {
     bundle.activeCommands -= 1;
     actionSettled = true;
-    var callId = String(typeof __operitCurrentCallId === 'string' ? __operitCurrentCallId : '');
-    var callState = typeof __operitGetCallState === 'function' ? __operitGetCallState(callId) : null;
+    var callId = String(typeof __animabotCurrentCallId === 'string' ? __animabotCurrentCallId : '');
+    var callState = typeof __animabotGetCallState === 'function' ? __animabotGetCallState(callId) : null;
     if (callState && Number(callState.pendingReferences || 0) > 0) {
       callState.detachedCleanup = finalizeDetachedStateListener;
     } else {

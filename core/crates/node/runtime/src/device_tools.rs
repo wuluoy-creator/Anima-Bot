@@ -1,6 +1,6 @@
 //! Authenticated device tool entrypoint, shared by direct and relayed watches.
 use super::*;
-use operit_tools::tools::DeviceTools::{DeviceToolService, DEVICE_TOOL_TARGET};
+use animabot_tools::tools::DeviceTools::{DeviceToolService, DEVICE_TOOL_TARGET};
 
 impl CoreNodeRouter {
     pub fn bindDeviceToolService(&self, service: Arc<dyn DeviceToolService>) -> Result<(), String> {

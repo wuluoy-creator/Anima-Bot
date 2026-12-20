@@ -92,6 +92,799 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4b46cbb362ab8752921c97e041f5e366ee6297bd428a31275b9fcf1e380f7299"
 
 [[package]]
+name = "animabot-command-core"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-host-native-http",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
+ "animabot-local-models",
+ "animabot-model",
+ "animabot-node-runtime",
+ "animabot-plugin-sdk",
+ "animabot-providers",
+ "animabot-runtime",
+ "animabot-store",
+ "animabot-tools",
+ "animabot-util",
+ "animabot-vfs",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "animabot-core-application"
+version = "0.1.0"
+dependencies = [
+ "animabot-command-core",
+ "animabot-edge-sdk",
+ "animabot-host-api",
+ "animabot-host-native-common",
+ "animabot-link",
+ "animabot-model",
+ "animabot-node-edge",
+ "animabot-node-runtime",
+ "animabot-plugin-sdk",
+ "animabot-plugin-sdk-ipc",
+ "animabot-plugin-sdk-ipc-bridge",
+ "animabot-proxy-local",
+ "animabot-runtime",
+ "animabot-store",
+ "animabot-tools",
+ "animabot-util",
+ "async-trait",
+ "serde_json",
+ "tokio",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "animabot-data-rescue"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "base64 0.22.1",
+ "serde",
+ "serde_json",
+ "sha2",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "animabot-edge-contract"
+version = "0.1.0"
+dependencies = [
+ "animabot-link",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "animabot-edge-sdk"
+version = "0.1.0"
+dependencies = [
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-node-edge",
+ "animabot-node-runtime",
+ "animabot-proxy-edge",
+ "animabot-store",
+]
+
+[[package]]
+name = "animabot-host-api"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-contract",
+ "animabot-vfs",
+]
+
+[[package]]
+name = "animabot-host-contract"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "futures-channel",
+ "http",
+ "http-body-util",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "animabot-host-native-common"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-host-native-http",
+ "animabot-host-native-ice",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
+ "async-trait",
+ "bytes",
+ "flume",
+ "if-addrs",
+ "mdns-sd",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "animabot-host-native-filesystem"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-contract",
+ "globset",
+ "grep-regex",
+ "grep-searcher",
+ "ignore",
+ "zip",
+]
+
+[[package]]
+name = "animabot-host-native-http"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
+ "async-trait",
+ "axum",
+ "futures-util",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "reqwest",
+ "tokio",
+ "tokio-tungstenite",
+ "tower",
+]
+
+[[package]]
+name = "animabot-host-native-ice"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "async-trait",
+ "bytes",
+ "tokio",
+ "webrtc",
+]
+
+[[package]]
+name = "animabot-host-native-plugin-sdk-ipc"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
+]
+
+[[package]]
+name = "animabot-host-native-scheduler"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "bytes",
+ "libc",
+ "serde_json",
+ "tokio",
+ "v8",
+]
+
+[[package]]
+name = "animabot-host-native-storage"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-contract",
+ "fs2",
+ "rusqlite",
+ "uuid",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "animabot-host-native-terminal"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
+ "base64 0.22.1",
+ "libc",
+ "portable-pty",
+ "uuid",
+]
+
+[[package]]
+name = "animabot-js-bridge"
+version = "2.0.0-preview.17"
+dependencies = [
+ "aes",
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
+ "animabot-link",
+ "animabot-plugin-sdk",
+ "animabot-store",
+ "animabot-util",
+ "animabot-vfs",
+ "base64 0.22.1",
+ "flate2",
+ "getrandom 0.2.17",
+ "image",
+ "md-5",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_parser",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_transformer",
+ "serde",
+ "serde_json",
+ "tokio",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "animabot-link"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "async-trait",
+ "base64 0.22.1",
+ "bytes",
+ "ciborium",
+ "criterion",
+ "rmp",
+ "rmp-serde",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "animabot-local-models"
+version = "2.0.0-preview.17"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-util",
+ "animabot-vfs",
+ "bzip2",
+ "bzip2-rs",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "sha2",
+ "tar",
+ "thiserror 1.0.69",
+ "tokio",
+]
+
+[[package]]
+name = "animabot-model"
+version = "2.0.0-preview.17"
+dependencies = [
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-util",
+ "base64 0.22.1",
+ "chrono",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "animabot-node-edge"
+version = "0.1.0"
+dependencies = [
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-node-runtime",
+ "async-trait",
+ "serde",
+ "serde_json",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "animabot-node-runtime"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-common",
+ "animabot-host-native-storage",
+ "animabot-link",
+ "animabot-model",
+ "animabot-peer-link",
+ "animabot-relay",
+ "animabot-rslink-runtime",
+ "animabot-runtime",
+ "animabot-store",
+ "animabot-tools",
+ "animabot-util",
+ "animabot-vfs",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "flate2",
+ "futures-util",
+ "http",
+ "http-body-util",
+ "quote",
+ "rand_core 0.6.4",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2",
+ "spake2",
+ "syn 2.0.117",
+ "tokio",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "animabot-peer-link"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-common",
+ "animabot-host-native-http",
+ "animabot-link",
+ "animabot-relay",
+ "animabot-relay-protocol",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "futures-util",
+ "http",
+ "http-body",
+ "http-body-util",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "animabot-plugin-sdk"
+version = "2.0.0-preview.17"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
+ "animabot-model",
+ "animabot-plugin-sdk-codegen",
+ "animabot-plugin-sdk-macros",
+ "animabot-plugin-theme",
+ "animabot-util",
+ "animabot-vfs",
+ "chacha20poly1305",
+ "chrono",
+ "image",
+ "json5",
+ "regex",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "sha2",
+ "uuid",
+ "wasmi",
+ "zeroize",
+ "zip",
+]
+
+[[package]]
+name = "animabot-plugin-sdk-codegen"
+version = "2.0.0-preview.17"
+dependencies = [
+ "animabot-proxy-scan",
+ "animabot-rslink-codegen",
+ "quote",
+ "syn 2.0.117",
+ "tree-sitter",
+ "tree-sitter-javascript",
+]
+
+[[package]]
+name = "animabot-plugin-sdk-ipc"
+version = "2.0.0-preview.17"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-plugin-sdk-ipc",
+ "animabot-host-native-scheduler",
+ "animabot-link",
+ "async-trait",
+ "futures-util",
+ "serde",
+ "tokio",
+]
+
+[[package]]
+name = "animabot-plugin-sdk-ipc-bridge"
+version = "2.0.0-preview.17"
+dependencies = [
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-plugin-sdk-ipc",
+]
+
+[[package]]
+name = "animabot-plugin-sdk-macros"
+version = "2.0.0-preview.17"
+dependencies = [
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "animabot-plugin-theme"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "image",
+ "regex",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "sha2",
+ "ttf-parser",
+ "zip",
+]
+
+[[package]]
+name = "animabot-providers"
+version = "2.0.0-preview.17"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-link",
+ "animabot-model",
+ "animabot-plugin-sdk",
+ "animabot-store",
+ "animabot-tools",
+ "animabot-util",
+ "animabot-vfs",
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "futures-util",
+ "getrandom 0.2.17",
+ "http",
+ "json5",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 1.0.69",
+ "tokio",
+ "url",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "animabot-proxy-bridge"
+version = "0.1.0"
+dependencies = [
+ "animabot-link",
+ "async-trait",
+ "tokio",
+]
+
+[[package]]
+name = "animabot-proxy-dart-codegen"
+version = "0.1.0"
+dependencies = [
+ "animabot-rslink-codegen",
+]
+
+[[package]]
+name = "animabot-proxy-edge"
+version = "0.1.0"
+dependencies = [
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-link",
+ "async-trait",
+ "serde",
+]
+
+[[package]]
+name = "animabot-proxy-local"
+version = "0.1.0"
+dependencies = [
+ "animabot-command-core",
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-host-native-common",
+ "animabot-link",
+ "animabot-local-models",
+ "animabot-model",
+ "animabot-node-runtime",
+ "animabot-peer-link",
+ "animabot-plugin-sdk",
+ "animabot-plugin-sdk-codegen",
+ "animabot-plugin-sdk-ipc",
+ "animabot-plugin-theme",
+ "animabot-providers",
+ "animabot-proxy-bridge",
+ "animabot-proxy-dart-codegen",
+ "animabot-proxy-rust-codegen",
+ "animabot-proxy-scan",
+ "animabot-rslink-runtime",
+ "animabot-runtime",
+ "animabot-store",
+ "animabot-tools",
+ "animabot-util",
+ "animabot-vfs",
+ "async-trait",
+ "base64 0.22.1",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "zip",
+]
+
+[[package]]
+name = "animabot-proxy-rust-codegen"
+version = "0.1.0"
+dependencies = [
+ "animabot-rslink-codegen",
+]
+
+[[package]]
+name = "animabot-proxy-scan"
+version = "0.1.0"
+dependencies = [
+ "animabot-rslink-codegen",
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "animabot-relay"
+version = "0.3.0"
+dependencies = [
+ "animabot-relay-protocol",
+ "axum",
+ "serde",
+ "serde_json",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "animabot-relay-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "url",
+]
+
+[[package]]
+name = "animabot-route-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "animabot-rslink-codegen"
+version = "0.1.0"
+dependencies = [
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "animabot-rslink-runtime"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-link",
+ "animabot-store",
+ "animabot-util",
+ "async-trait",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "animabot-runtime"
+version = "2.0.0-preview.54"
+dependencies = [
+ "aes",
+ "animabot-data-rescue",
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
+ "animabot-js-bridge",
+ "animabot-link",
+ "animabot-local-models",
+ "animabot-model",
+ "animabot-plugin-sdk",
+ "animabot-plugin-theme",
+ "animabot-providers",
+ "animabot-route-macros",
+ "animabot-rslink-runtime",
+ "animabot-store",
+ "animabot-tools",
+ "animabot-util",
+ "animabot-vfs",
+ "arc-swap",
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "futures-util",
+ "heic-rs",
+ "image",
+ "json5",
+ "md-5",
+ "regex",
+ "regex-automata",
+ "regex-syntax",
+ "reqwest",
+ "rmp-serde",
+ "roxmltree",
+ "rusqlite",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "sha2",
+ "thiserror 1.0.69",
+ "tokio",
+ "url",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "animabot-store"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
+ "animabot-model",
+ "animabot-util",
+ "animabot-vfs",
+ "base64 0.22.1",
+ "chacha20poly1305",
+ "chrono",
+ "getrandom 0.2.17",
+ "ignore",
+ "image",
+ "jieba-rs",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "sha2",
+ "thiserror 1.0.69",
+ "turso_parser",
+ "uuid",
+]
+
+[[package]]
+name = "animabot-tools"
+version = "2.0.0-preview.17"
+dependencies = [
+ "aes",
+ "animabot-edge-contract",
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
+ "animabot-host-native-terminal",
+ "animabot-js-bridge",
+ "animabot-link",
+ "animabot-model",
+ "animabot-plugin-sdk",
+ "animabot-plugin-sdk-codegen",
+ "animabot-route-macros",
+ "animabot-rslink-runtime",
+ "animabot-store",
+ "animabot-util",
+ "animabot-vfs",
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "futures-util",
+ "image",
+ "json5",
+ "md-5",
+ "regex",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "sha2",
+ "similar",
+ "syn 2.0.117",
+ "thiserror 1.0.69",
+ "tokio",
+ "unicode-normalization",
+ "url",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "animabot-util"
+version = "2.0.0-preview.17"
+dependencies = [
+ "animabot-host-api",
+ "animabot-host-native-filesystem",
+ "animabot-host-native-http",
+ "animabot-host-native-scheduler",
+ "animabot-host-native-storage",
+ "animabot-vfs",
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "futures-util",
+ "heic-rs",
+ "image",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+ "uuid",
+ "windows-sys 0.59.0",
+ "zip",
+]
+
+[[package]]
+name = "animabot-vfs"
+version = "0.1.0"
+dependencies = [
+ "animabot-host-contract",
+ "animabot-host-native-filesystem",
+ "animabot-host-native-storage",
+ "animabot-host-native-terminal",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
 name = "anstyle"
 version = "1.0.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2506,799 +3299,6 @@ name = "opaque-debug"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
-
-[[package]]
-name = "operit-command-core"
-version = "0.1.0"
-dependencies = [
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-host-native-http",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
- "operit-local-models",
- "operit-model",
- "operit-node-runtime",
- "operit-plugin-sdk",
- "operit-providers",
- "operit-runtime",
- "operit-store",
- "operit-tools",
- "operit-util",
- "operit-vfs",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "uuid",
- "zip",
-]
-
-[[package]]
-name = "operit-core-application"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "operit-command-core",
- "operit-edge-sdk",
- "operit-host-api",
- "operit-host-native-common",
- "operit-link",
- "operit-model",
- "operit-node-edge",
- "operit-node-runtime",
- "operit-plugin-sdk",
- "operit-plugin-sdk-ipc",
- "operit-plugin-sdk-ipc-bridge",
- "operit-proxy-local",
- "operit-runtime",
- "operit-store",
- "operit-tools",
- "operit-util",
- "serde_json",
- "tokio",
- "uuid",
- "zip",
-]
-
-[[package]]
-name = "operit-data-rescue"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "operit-host-api",
- "serde",
- "serde_json",
- "sha2",
- "uuid",
- "zip",
-]
-
-[[package]]
-name = "operit-edge-contract"
-version = "0.1.0"
-dependencies = [
- "operit-link",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "operit-edge-sdk"
-version = "0.1.0"
-dependencies = [
- "operit-edge-contract",
- "operit-host-api",
- "operit-link",
- "operit-node-edge",
- "operit-node-runtime",
- "operit-proxy-edge",
- "operit-store",
-]
-
-[[package]]
-name = "operit-host-api"
-version = "0.1.0"
-dependencies = [
- "operit-host-contract",
- "operit-vfs",
-]
-
-[[package]]
-name = "operit-host-contract"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "bytes",
- "chrono",
- "futures-channel",
- "http",
- "http-body-util",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "operit-host-native-common"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "bytes",
- "flume",
- "if-addrs",
- "mdns-sd",
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-host-native-http",
- "operit-host-native-ice",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "operit-host-native-filesystem"
-version = "0.1.0"
-dependencies = [
- "globset",
- "grep-regex",
- "grep-searcher",
- "ignore",
- "operit-host-contract",
- "zip",
-]
-
-[[package]]
-name = "operit-host-native-http"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "futures-util",
- "http-body-util",
- "hyper",
- "hyper-util",
- "operit-host-api",
- "operit-host-native-scheduler",
- "reqwest",
- "tokio",
- "tokio-tungstenite",
- "tower",
-]
-
-[[package]]
-name = "operit-host-native-ice"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "bytes",
- "operit-host-api",
- "tokio",
- "webrtc",
-]
-
-[[package]]
-name = "operit-host-native-plugin-sdk-ipc"
-version = "0.1.0"
-dependencies = [
- "operit-host-api",
- "operit-host-native-scheduler",
-]
-
-[[package]]
-name = "operit-host-native-scheduler"
-version = "0.1.0"
-dependencies = [
- "bytes",
- "libc",
- "operit-host-api",
- "serde_json",
- "tokio",
- "v8",
-]
-
-[[package]]
-name = "operit-host-native-storage"
-version = "0.1.0"
-dependencies = [
- "fs2",
- "operit-host-contract",
- "rusqlite",
- "uuid",
- "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "operit-host-native-terminal"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "libc",
- "operit-host-api",
- "operit-host-native-scheduler",
- "portable-pty",
- "uuid",
-]
-
-[[package]]
-name = "operit-js-bridge"
-version = "2.0.0-preview.17"
-dependencies = [
- "aes",
- "base64 0.22.1",
- "flate2",
- "getrandom 0.2.17",
- "image",
- "md-5",
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
- "operit-link",
- "operit-plugin-sdk",
- "operit-store",
- "operit-util",
- "operit-vfs",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_codegen",
- "oxc_parser",
- "oxc_semantic",
- "oxc_span",
- "oxc_transformer",
- "serde",
- "serde_json",
- "tokio",
- "uuid",
- "zip",
-]
-
-[[package]]
-name = "operit-link"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "bytes",
- "ciborium",
- "criterion",
- "operit-host-api",
- "rmp",
- "rmp-serde",
- "serde",
- "serde_bytes",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "operit-local-models"
-version = "2.0.0-preview.17"
-dependencies = [
- "bzip2",
- "bzip2-rs",
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-util",
- "operit-vfs",
- "serde",
- "serde_bytes",
- "serde_json",
- "sha2",
- "tar",
- "thiserror 1.0.69",
- "tokio",
-]
-
-[[package]]
-name = "operit-model"
-version = "2.0.0-preview.17"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "operit-host-api",
- "operit-link",
- "operit-util",
- "serde",
- "serde_json",
- "uuid",
-]
-
-[[package]]
-name = "operit-node-edge"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "operit-edge-contract",
- "operit-host-api",
- "operit-link",
- "operit-node-runtime",
- "serde",
- "serde_json",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "operit-node-runtime"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "base64 0.22.1",
- "bytes",
- "flate2",
- "futures-util",
- "http",
- "http-body-util",
- "operit-host-api",
- "operit-host-native-common",
- "operit-host-native-storage",
- "operit-link",
- "operit-model",
- "operit-peer-link",
- "operit-relay",
- "operit-rslink-runtime",
- "operit-runtime",
- "operit-store",
- "operit-tools",
- "operit-util",
- "operit-vfs",
- "quote",
- "rand_core 0.6.4",
- "ring",
- "serde",
- "serde_json",
- "sha2",
- "spake2",
- "syn 2.0.117",
- "tokio",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "operit-peer-link"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "base64 0.22.1",
- "bytes",
- "futures-util",
- "http",
- "http-body",
- "http-body-util",
- "operit-host-api",
- "operit-host-native-common",
- "operit-host-native-http",
- "operit-link",
- "operit-relay",
- "operit-relay-protocol",
- "serde",
- "serde_json",
- "tokio",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "operit-plugin-sdk"
-version = "2.0.0-preview.17"
-dependencies = [
- "chacha20poly1305",
- "chrono",
- "image",
- "json5",
- "operit-host-api",
- "operit-host-native-scheduler",
- "operit-model",
- "operit-plugin-sdk-codegen",
- "operit-plugin-sdk-macros",
- "operit-plugin-theme",
- "operit-util",
- "operit-vfs",
- "regex",
- "serde",
- "serde_bytes",
- "serde_json",
- "sha2",
- "uuid",
- "wasmi",
- "zeroize",
- "zip",
-]
-
-[[package]]
-name = "operit-plugin-sdk-codegen"
-version = "2.0.0-preview.17"
-dependencies = [
- "operit-proxy-scan",
- "operit-rslink-codegen",
- "quote",
- "syn 2.0.117",
- "tree-sitter",
- "tree-sitter-javascript",
-]
-
-[[package]]
-name = "operit-plugin-sdk-ipc"
-version = "2.0.0-preview.17"
-dependencies = [
- "async-trait",
- "futures-util",
- "operit-host-api",
- "operit-host-native-plugin-sdk-ipc",
- "operit-host-native-scheduler",
- "operit-link",
- "serde",
- "tokio",
-]
-
-[[package]]
-name = "operit-plugin-sdk-ipc-bridge"
-version = "2.0.0-preview.17"
-dependencies = [
- "operit-host-api",
- "operit-link",
- "operit-plugin-sdk-ipc",
-]
-
-[[package]]
-name = "operit-plugin-sdk-macros"
-version = "2.0.0-preview.17"
-dependencies = [
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "operit-plugin-theme"
-version = "0.1.0"
-dependencies = [
- "crc32fast",
- "image",
- "regex",
- "roxmltree",
- "serde",
- "serde_json",
- "sha2",
- "ttf-parser",
- "zip",
-]
-
-[[package]]
-name = "operit-providers"
-version = "2.0.0-preview.17"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "chrono",
- "futures-util",
- "getrandom 0.2.17",
- "http",
- "json5",
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-link",
- "operit-model",
- "operit-plugin-sdk",
- "operit-store",
- "operit-tools",
- "operit-util",
- "operit-vfs",
- "regex",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 1.0.69",
- "tokio",
- "url",
- "uuid",
- "zip",
-]
-
-[[package]]
-name = "operit-proxy-bridge"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "operit-link",
- "tokio",
-]
-
-[[package]]
-name = "operit-proxy-dart-codegen"
-version = "0.1.0"
-dependencies = [
- "operit-rslink-codegen",
-]
-
-[[package]]
-name = "operit-proxy-edge"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "operit-edge-contract",
- "operit-host-api",
- "operit-link",
- "serde",
-]
-
-[[package]]
-name = "operit-proxy-local"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "operit-command-core",
- "operit-edge-contract",
- "operit-host-api",
- "operit-host-native-common",
- "operit-link",
- "operit-local-models",
- "operit-model",
- "operit-node-runtime",
- "operit-peer-link",
- "operit-plugin-sdk",
- "operit-plugin-sdk-codegen",
- "operit-plugin-sdk-ipc",
- "operit-plugin-theme",
- "operit-providers",
- "operit-proxy-bridge",
- "operit-proxy-dart-codegen",
- "operit-proxy-rust-codegen",
- "operit-proxy-scan",
- "operit-rslink-runtime",
- "operit-runtime",
- "operit-store",
- "operit-tools",
- "operit-util",
- "operit-vfs",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "zip",
-]
-
-[[package]]
-name = "operit-proxy-rust-codegen"
-version = "0.1.0"
-dependencies = [
- "operit-rslink-codegen",
-]
-
-[[package]]
-name = "operit-proxy-scan"
-version = "0.1.0"
-dependencies = [
- "operit-rslink-codegen",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "operit-relay"
-version = "0.3.0"
-dependencies = [
- "axum",
- "operit-relay-protocol",
- "serde",
- "serde_json",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "operit-relay-protocol"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "sha2",
- "url",
-]
-
-[[package]]
-name = "operit-route-macros"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "operit-rslink-codegen"
-version = "0.1.0"
-dependencies = [
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "operit-rslink-runtime"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "operit-host-api",
- "operit-link",
- "operit-store",
- "operit-util",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "operit-runtime"
-version = "2.0.0-preview.54"
-dependencies = [
- "aes",
- "arc-swap",
- "async-trait",
- "base64 0.22.1",
- "chrono",
- "flate2",
- "futures-util",
- "heic-rs",
- "image",
- "json5",
- "md-5",
- "operit-data-rescue",
- "operit-edge-contract",
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
- "operit-js-bridge",
- "operit-link",
- "operit-local-models",
- "operit-model",
- "operit-plugin-sdk",
- "operit-plugin-theme",
- "operit-providers",
- "operit-route-macros",
- "operit-rslink-runtime",
- "operit-store",
- "operit-tools",
- "operit-util",
- "operit-vfs",
- "regex",
- "regex-automata",
- "regex-syntax",
- "reqwest",
- "rmp-serde",
- "roxmltree",
- "rusqlite",
- "serde",
- "serde_bytes",
- "serde_json",
- "sha2",
- "thiserror 1.0.69",
- "tokio",
- "url",
- "uuid",
- "zip",
-]
-
-[[package]]
-name = "operit-store"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "chacha20poly1305",
- "chrono",
- "getrandom 0.2.17",
- "ignore",
- "image",
- "jieba-rs",
- "operit-host-api",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
- "operit-model",
- "operit-util",
- "operit-vfs",
- "regex",
- "rusqlite",
- "serde",
- "serde_bytes",
- "serde_json",
- "sha2",
- "thiserror 1.0.69",
- "turso_parser",
- "uuid",
-]
-
-[[package]]
-name = "operit-tools"
-version = "2.0.0-preview.17"
-dependencies = [
- "aes",
- "async-trait",
- "base64 0.22.1",
- "chrono",
- "flate2",
- "futures-util",
- "image",
- "json5",
- "md-5",
- "operit-edge-contract",
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
- "operit-host-native-terminal",
- "operit-js-bridge",
- "operit-link",
- "operit-model",
- "operit-plugin-sdk",
- "operit-plugin-sdk-codegen",
- "operit-route-macros",
- "operit-rslink-runtime",
- "operit-store",
- "operit-util",
- "operit-vfs",
- "regex",
- "serde",
- "serde_bytes",
- "serde_json",
- "sha2",
- "similar",
- "syn 2.0.117",
- "thiserror 1.0.69",
- "tokio",
- "unicode-normalization",
- "url",
- "uuid",
- "zip",
-]
-
-[[package]]
-name = "operit-util"
-version = "2.0.0-preview.17"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "flate2",
- "futures-util",
- "heic-rs",
- "image",
- "operit-host-api",
- "operit-host-native-filesystem",
- "operit-host-native-http",
- "operit-host-native-scheduler",
- "operit-host-native-storage",
- "operit-vfs",
- "regex",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "tokio",
- "uuid",
- "windows-sys 0.59.0",
- "zip",
-]
-
-[[package]]
-name = "operit-vfs"
-version = "0.1.0"
-dependencies = [
- "operit-host-contract",
- "operit-host-native-filesystem",
- "operit-host-native-storage",
- "operit-host-native-terminal",
- "serde",
- "serde_json",
- "uuid",
-]
 
 [[package]]
 name = "owo-colors"

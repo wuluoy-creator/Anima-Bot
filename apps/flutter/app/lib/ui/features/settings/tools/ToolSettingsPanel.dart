@@ -3,16 +3,16 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 import 'package:flutter/services.dart';
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/common/host_permission_copy.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/common/host_permission_copy.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
-import '../../../common/components/OperitDialog.dart';
+import '../../../common/components/AnimaBotDialog.dart';
 import '../components/SettingsSatinControls.dart';
 
 class ToolSettingsPanel extends StatefulWidget {
@@ -409,7 +409,7 @@ class _ModeHeaderTag extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 11.5,
-            fontWeight: OperitFontWeight.medium,
+            fontWeight: AnimaBotFontWeight.medium,
             color: accent,
           ),
         ),
@@ -750,7 +750,7 @@ class _HostAuthorizationTile extends StatelessWidget {
                         copy.title,
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: OperitFontWeight.medium,
+                          fontWeight: AnimaBotFontWeight.medium,
                           color: colorScheme.onSurface,
                         ),
                       ),
@@ -771,7 +771,7 @@ class _HostAuthorizationTile extends StatelessWidget {
                               l10n.onboardingOptional,
                               style: TextStyle(
                                 fontSize: 10.5,
-                                fontWeight: OperitFontWeight.medium,
+                                fontWeight: AnimaBotFontWeight.medium,
                                 color: colorScheme.onSurfaceVariant,
                               ),
                             ),
@@ -794,7 +794,7 @@ class _HostAuthorizationTile extends StatelessWidget {
                               _statusLabel(requirement.status, l10n),
                               style: TextStyle(
                                 fontSize: 10.5,
-                                fontWeight: OperitFontWeight.medium,
+                                fontWeight: AnimaBotFontWeight.medium,
                                 color: statusColor,
                               ),
                             ),
@@ -849,7 +849,7 @@ class _HostAuthorizationTile extends StatelessWidget {
                         : colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
                     textStyle: const TextStyle(
                       fontSize: 12,
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                     ),
                   ),
                   onPressed: requirement.canRequest && !requesting
@@ -960,7 +960,7 @@ class _TimeoutSettingTileState extends State<_TimeoutSettingTile> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 13,
-                              fontWeight: OperitFontWeight.medium,
+                              fontWeight: AnimaBotFontWeight.medium,
                               color: scheme.onSurface,
                             ),
                           ),
@@ -1010,7 +1010,7 @@ class _TimeoutSettingTileState extends State<_TimeoutSettingTile> {
                               '${widget.seconds}s',
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: OperitFontWeight.medium,
+                                fontWeight: AnimaBotFontWeight.medium,
                                 fontFeatures: const <ui.FontFeature>[
                                   ui.FontFeature.tabularFigures(),
                                 ],
@@ -1219,7 +1219,7 @@ class _ChainStep extends StatelessWidget {
                   index,
                   style: TextStyle(
                     fontSize: 10.5,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                     fontFeatures: const <ui.FontFeature>[
                       ui.FontFeature.tabularFigures(),
                     ],
@@ -1250,7 +1250,7 @@ class _ChainStep extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                     color: scheme.onSurface,
                   ),
                 ),
@@ -1403,7 +1403,7 @@ class _CapabilityPill extends StatelessWidget {
               '$label · $statusText',
               style: TextStyle(
                 fontSize: 11.5,
-                fontWeight: OperitFontWeight.medium,
+                fontWeight: AnimaBotFontWeight.medium,
                 color: scheme.onSurface.withValues(alpha: 0.88),
               ),
             ),
@@ -1441,7 +1441,7 @@ class _InfoRow extends StatelessWidget {
             value,
             style: TextStyle(
               fontSize: 12,
-              fontWeight: OperitFontWeight.medium,
+              fontWeight: AnimaBotFontWeight.medium,
               color: colorScheme.onSurface.withValues(alpha: 0.90),
             ),
           ),
@@ -1452,7 +1452,7 @@ class _InfoRow extends StatelessWidget {
 }
 
 class _HostAuthorizationBridge {
-  static const MethodChannel _channel = MethodChannel('operit/runtime');
+  static const MethodChannel _channel = MethodChannel('animabot/runtime');
 
   static Future<List<_HostRequirement>> requirements(
     core_proxy.RuntimeHostDescriptor host,
@@ -1607,7 +1607,7 @@ class _NumberInputDialogState extends State<_NumberInputDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: widget.title,
       icon: const Icon(Icons.timer_outlined),
       maxWidth: 400,

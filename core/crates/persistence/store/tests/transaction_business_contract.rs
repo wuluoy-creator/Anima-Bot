@@ -1,7 +1,7 @@
 //! Acceptance scenarios run through real preference files, owner rules and the production journal.
-use operit_host_api::{PluginStorage::StoragePreferencesMergeDescriptor, RuntimeStorageHost};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::{PluginStorage::StoragePreferencesMergeDescriptor, RuntimeStorageHost};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     PreferenceLayout::PreferenceLayout,
     PreferenceMerge::{self, PreferenceMergeSchema, PreferenceMergeStore},
     PreferencesDataStore::{
@@ -29,10 +29,10 @@ impl Fixture {
     }
     /// Creates an owner with the exact store contract required by the scenario.
     fn with_store(open: fn(Arc<dyn RuntimeStorageHost>, &str) -> PreferencesDataStore) -> Self {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
         let root =
-            std::env::temp_dir().join(format!("operit-business-contract-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-business-contract-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(
             root.join("runtime"),
             root.join("workspaces"),
@@ -668,7 +668,7 @@ fn invalid_migration_skips_owner_until_initialization_and_other_owners_continue(
     assert!(target.journal().pendingOperations().unwrap().is_empty());
     let skipped = target.journal().skippedOperations().unwrap();
     assert_eq!(skipped.len(), invalid.len() + later.len());
-    let exported = target.journal().operationsSince(&operit_store::SyncOperationStore::SyncReceipt::default(), &[], usize::MAX).unwrap();
+    let exported = target.journal().operationsSince(&animabot_store::SyncOperationStore::SyncReceipt::default(), &[], usize::MAX).unwrap();
     assert!(skipped.iter().all(|operation|exported.contains(operation)), "skip still relays original identity and order");
     let registry = PreferenceMerge::registry(target.host.clone(), &declarations, &[], |_,_|true).unwrap();
     let capture = registry.snapshot(&before.data.owner).unwrap();
@@ -848,7 +848,7 @@ fn unregistered_preference_is_ignored_without_opening_or_syncing_its_file() {
     PreferencesDataStore::newWithStorage(source.host.clone(),path)
         .edit(|state|state.set(&stringPreferencesKey("x"), "authority")).unwrap();
     let operations = source.journal().operationsSince(
-        &operit_store::SyncOperationStore::SyncReceipt::default(), &[], usize::MAX).unwrap();
+        &animabot_store::SyncOperationStore::SyncReceipt::default(), &[], usize::MAX).unwrap();
     target.host.writeBytesAtomically(path,b"user file; not preference JSON").unwrap();
     let declarations = PreferenceMergeSchema::default();
     let registry = PreferenceMerge::registry(target.host.clone(), &declarations, &[], |_,_|true).unwrap();
@@ -856,7 +856,7 @@ fn unregistered_preference_is_ignored_without_opening_or_syncing_its_file() {
     assert!(report.errors.is_empty() && report.pending.is_empty());
     assert!(target.journal().skippedOperations().unwrap().is_empty());
     assert!(registry.manifests().unwrap().0.is_empty());
-    assert!(target.journal().operationsSince(&operit_store::SyncOperationStore::SyncReceipt::default(), &[], usize::MAX).unwrap().is_empty());
+    assert!(target.journal().operationsSince(&animabot_store::SyncOperationStore::SyncReceipt::default(), &[], usize::MAX).unwrap().is_empty());
     assert_eq!(target.host.readBytes(path).unwrap(),b"user file; not preference JSON");
 }
 
@@ -1034,7 +1034,7 @@ fn interrupted_occupied_layout_deduplicates_shared_increments_and_retains_newer_
     assert!(layout.prepare().is_err());
     assert_eq!(target.value("counter"), Some(json!(15)));
     assert!(!target.host.exists(LAYOUT).unwrap());
-    assert!(!operit_store::PreferenceLayout::routes(target.host.clone())
+    assert!(!animabot_store::PreferenceLayout::routes(target.host.clone())
         .unwrap()
         .contains_key(OLD));
     target
@@ -1136,8 +1136,8 @@ fn occupied_layout_and_routed_object_fields_agree_after_destination_deletion() {
 
 #[test]
 fn dynamic_space_owners_recover_pending_history_without_schema_registration() {
-    use operit_store::SyncOperationStore::SyncOperationSemantics;
-    use operit_util::RuntimeStorageLayout::*;
+    use animabot_store::SyncOperationStore::SyncOperationSemantics;
+    use animabot_util::RuntimeStorageLayout::*;
     let fixture = Fixture::new();
     let originals = [
         RUNTIME_SPACE_MEMBERS_DIR_PATH,
@@ -1196,7 +1196,7 @@ fn dynamic_space_owners_recover_pending_history_without_schema_registration() {
 
 #[test]
 fn dynamic_space_owners_only_accept_declared_record_paths() {
-    use operit_util::RuntimeStorageLayout::*;
+    use animabot_util::RuntimeStorageLayout::*;
     let schema = PreferenceMergeSchema::default();
     for path in [
         format!("{RUNTIME_SPACE_MEMBERS_DIR_PATH}/.hidden.preferences.json"),
@@ -1223,7 +1223,7 @@ fn file_correction_seals_both_histories_and_future_edits_start_from_the_copied_f
     source.apply(&new);
     // The materialized file is authoritative even when it cannot be reconstructed from history.
     let bytes =
-        b"{\n  \"x\": \"repaired file\",\n  \"__operit_preferences_schema_version\": 2\n}\n";
+        b"{\n  \"x\": \"repaired file\",\n  \"__animabot_preferences_schema_version\": 2\n}\n";
     source.host.writeBytesAtomically(CURRENT, bytes).unwrap();
     let a = source.store().syncSnapshot().unwrap();
     let b = target.store().syncSnapshot().unwrap();
@@ -1503,8 +1503,8 @@ fn unfinished_legacy_import_conflict_is_sealed_without_relaxing_identity_checks(
     target.journal().appendOperations(std::slice::from_ref(&original)).unwrap();
     let mut conflicting = original.clone();
     conflicting.payload["value"] = json!("recovered");
-    let intent = json!({"x":"recovered", "__operit_preferences_schema_version":snapshot.data.owner.format,
-        "__operit_transaction_commit":{"id":"interrupted-import", "originals":[conflicting.clone()],
+    let intent = json!({"x":"recovered", "__animabot_preferences_schema_version":snapshot.data.owner.format,
+        "__animabot_transaction_commit":{"id":"interrupted-import", "originals":[conflicting.clone()],
             "completed":[], "covered":snapshot.covered, "aliases":{}, "deleted":[],
             "revision":snapshot.data.revision, "versions":snapshot.data.versions, "generation":0}});
     target.host.writeBytesAtomically(CURRENT, &serde_json::to_vec(&intent).unwrap()).unwrap();

@@ -1,5 +1,5 @@
 /// Schedules state reads, derived bindings and UI expressions in one dependency graph.
-var OperitComposeReactive = function () {
+var AnimaBotComposeReactive = function () {
   var graphs = new WeakMap();
 
   /// Attaches dependency ownership to the existing page context.
@@ -233,7 +233,7 @@ var OperitComposeReactive = function () {
     /// Runs JavaScript business expressions without expanding internal layout instructions.
     function () {
       graph.metrics.expressionRuns += 1;
-      return OperitComposeComposition.evaluate(frame.ctx, site, program, valuesFactory());
+      return AnimaBotComposeComposition.evaluate(frame.ctx, site, program, valuesFactory());
     }, 'expression');
     var dependency = 'unit:' + task.key;
     if (!owner.dependencies.has(dependency)) subscribe(graph, owner, Array.from(owner.dependencies).concat(dependency));

@@ -5,11 +5,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserExternalNavigation.dart';
-import 'package:operit2/core/browser/BrowserSessions.dart';
-import 'package:operit2/core/host/RuntimeHostInteractionSubscriber.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserExternalNavigation.dart';
+import 'package:animabot/core/browser/BrowserSessions.dart';
+import 'package:animabot/core/host/RuntimeHostInteractionSubscriber.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 import 'WorkspaceBrowserStores.dart';
 import 'WorkspaceBrowserUrlUtils.dart';
@@ -370,7 +370,7 @@ class WorkspaceBrowserViewStore extends ChangeNotifier {
   Future<List<WorkspaceUserscriptMenuCommand>> loadMenuCommands() async {
     final result = await _sessions.evaluate(
       _requireCurrentTab().id,
-      r'''JSON.stringify((window.__operitUserscriptMenuCommands || []).map(function(item, index) { return { index: index, scriptName: String(item.scriptName || ''), caption: String(item.caption || '') }; }))''',
+      r'''JSON.stringify((window.__animabotUserscriptMenuCommands || []).map(function(item, index) { return { index: index, scriptName: String(item.scriptName || ''), caption: String(item.caption || '') }; }))''',
     );
     final encoded = jsonDecode(result.resultJson);
     if (encoded is! String) {
@@ -390,7 +390,7 @@ class WorkspaceBrowserViewStore extends ChangeNotifier {
   Future<void> runMenuCommand(int index) async {
     await _sessions.evaluate(
       _requireCurrentTab().id,
-      '(function(){const commands=window.__operitUserscriptMenuCommands||[];const command=commands[$index];if(command&&typeof command.command==="function")command.command();})();',
+      '(function(){const commands=window.__animabotUserscriptMenuCommands||[];const command=commands[$index];if(command&&typeof command.command==="function")command.command();})();',
     );
   }
 

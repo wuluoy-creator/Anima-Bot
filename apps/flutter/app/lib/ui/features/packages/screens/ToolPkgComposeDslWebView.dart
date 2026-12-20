@@ -7,12 +7,12 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart'
+import 'package:animabot_ui/animabot_ui.dart'
     show
-        operitDesignBridgeEnabled,
-        OperitDesignSurface,
-        operitDesignDomCaptureScript,
-        operitDesignDomRuntimeRequestScript;
+        animabotDesignBridgeEnabled,
+        AnimaBotDesignSurface,
+        animabotDesignDomCaptureScript,
+        animabotDesignDomRuntimeRequestScript;
 import 'package:mime/mime.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_all/webview_all.dart';
@@ -665,11 +665,11 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
       gestureRecognizers: _pageGestureRecognizers,
       onBeforeDispose: _disposeWebViewResources,
     );
-    _webViewWidget = operitDesignBridgeEnabled
-        ? OperitDesignSurface(
+    _webViewWidget = animabotDesignBridgeEnabled
+        ? AnimaBotDesignSurface(
             onRuntimeRequest: (request) async {
               Object? result = await _controller.runJavaScriptReturningResult(
-                operitDesignDomRuntimeRequestScript(request),
+                animabotDesignDomRuntimeRequestScript(request),
               );
               for (var depth = 0; result is String && depth < 3; depth++) {
                 result = jsonDecode(result);
@@ -678,7 +678,7 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
             },
             readScene: () async {
               Object? result = await _controller.runJavaScriptReturningResult(
-                operitDesignDomCaptureScript,
+                animabotDesignDomCaptureScript,
               );
               for (var depth = 0; result is String && depth < 3; depth++) {
                 result = jsonDecode(result);
@@ -1599,8 +1599,8 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
     }
     final payload = jsonEncode(<String, Object?>{'id': requestId, ...response});
     await _controller.runJavaScript('''
-      if (typeof window.__operitComposeDslWebViewHostReceive === 'function') {
-        window.__operitComposeDslWebViewHostReceive($payload);
+      if (typeof window.__animabotComposeDslWebViewHostReceive === 'function') {
+        window.__animabotComposeDslWebViewHostReceive($payload);
       }
     ''');
   }
@@ -1846,8 +1846,8 @@ Future<void> _refreshComposeDslJavascriptInterfaces(
   ).replaceAll('<', r'\u003c');
   return controller.runJavaScript('''
     (function() {
-      if (typeof window.__operitInstallComposeDslJavascriptInterfaces === 'function') {
-        window.__operitInstallComposeDslJavascriptInterfaces($descriptorsJson);
+      if (typeof window.__animabotInstallComposeDslJavascriptInterfaces === 'function') {
+        window.__animabotInstallComposeDslJavascriptInterfaces($descriptorsJson);
       }
     })();
   ''');

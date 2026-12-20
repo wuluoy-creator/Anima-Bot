@@ -24,7 +24,7 @@ export async function readUiImport(ctx: ComposeDslContext, format?: CharacterFor
   if (result.cancelled) return null;
   if (result.files.length !== 1) throw new Error("请选择一个文件 / Select one file");
   const source = { kind: "file" as const, path: result.files[0].path };
-  return format === undefined ? { format: "operit", content: await readImportSource(source) } : readCharacterImport(source, format);
+  return format === undefined ? { format: "animabot", content: await readImportSource(source) } : readCharacterImport(source, format);
 }
 
 /** Validates numeric drafts only on submission so incomplete input remains editable. */

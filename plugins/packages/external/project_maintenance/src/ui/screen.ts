@@ -1,7 +1,7 @@
 import type { ComposeDslContext, ComposeNode } from "../../../../../types/v201/compose-dsl.js";
 import { call } from "../client.js";
 import type { Request } from "../model.js";
-const ORIGIN = "https://maintenance.operit.local/";
+const ORIGIN = "https://maintenance.animabot.local/";
 const ACTIONS = new Set(["dashboard", "prepare_channel_chat", "available_chats", "bind_chat", "create_from_binding", "get", "inspect", "start", "add_note"]);
 /** The React bundle is offline; only this exact document receives host capabilities. */
 export default function screen(ctx: ComposeDslContext): ComposeNode {

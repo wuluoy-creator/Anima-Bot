@@ -48,7 +48,7 @@ export const WORLDBOOK_I18N_EN_US: WorldBookI18n = {
   buttonBack: "Back",
   buttonPickImportFile: "Choose File",
   sectionImport: "Import World Book",
-  sectionImportDesc: "Supports Operit, standalone SillyTavern lorebooks, and embedded character_book payloads from character cards.",
+  sectionImportDesc: "Supports Anima-Bot, standalone SillyTavern lorebooks, and embedded character_book payloads from character cards.",
   fieldImportPath: "Import File Path",
   fieldImportPathPlaceholder: "/storage/emulated/0/Download/xxx.json or content://...",
   importFormatsTitle: "Supported Mapping",

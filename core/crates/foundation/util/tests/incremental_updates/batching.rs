@@ -1,5 +1,5 @@
 use super::*;
-use operit_host_api::{FileInfo, HostResult, RuntimeStorageWriteHost, RuntimeStorageWriteSession};
+use animabot_host_api::{FileInfo, HostResult, RuntimeStorageWriteHost, RuntimeStorageWriteSession};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -89,7 +89,7 @@ impl RuntimeStorageWriteSession for CountedWriter {
 /// Encodes independently authored instructions with fully authenticated package headers.
 fn stage(fixture: &mut Fixture, base: &[u8], target: Vec<u8>, instructions: &[u8]) {
     let mut gzip = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
-    gzip.write_all(b"O2PATCH2\0").unwrap();
+    gzip.write_all(b"ABPATCH2\0").unwrap();
     gzip.write_all(&(base.len() as u64).to_le_bytes()).unwrap();
     gzip.write_all(&(target.len() as u64).to_le_bytes())
         .unwrap();

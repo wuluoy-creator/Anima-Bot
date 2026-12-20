@@ -116,7 +116,7 @@ class ChatBackupService extends ChangeNotifier {
     try {
       final now = _now().toLocal();
       final identity = RuntimeBootstrapManager.instance.activeIdentity.id;
-      final prefix = 'operit-chats-$identity-';
+      final prefix = 'animabot-chats-$identity-';
       final day =
           '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
       final backups = <({String name, String day, int timestamp})>[];
@@ -212,7 +212,7 @@ class ChatBackupService extends ChangeNotifier {
   ) async {
     await _active;
     final snapshots = <ChatBackupSnapshot>[];
-    final pattern = RegExp(r'^operit-chats-.+-(\d+)\.sqlite$');
+    final pattern = RegExp(r'^animabot-chats-.+-(\d+)\.sqlite$');
     for (final name in await _storage.list(source)) {
       final match = pattern.firstMatch(name);
       if (match == null) continue;

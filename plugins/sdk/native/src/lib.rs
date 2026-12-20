@@ -1,4 +1,4 @@
-use operit_host_api::{
+use animabot_host_api::{
     PluginSdkIpcEndpoint, PluginSdkIpcHost, PluginSdkIpcSessionCallbacks, PluginSdkIpcSessionId,
 };
 use std::cell::RefCell;
@@ -41,14 +41,14 @@ fn session(handle: u64) -> Result<Arc<Session>, String> {
 
 /// Returns the last ABI error, valid until this thread's next failed SDK operation.
 #[no_mangle]
-pub extern "C" fn operit_sdk_error() -> *const c_char {
+pub extern "C" fn animabot_sdk_error() -> *const c_char {
     LAST_ERROR.with(|slot| slot.borrow().as_ptr())
 }
 
-/// Activates Operit and creates a platform-owned SDK session; zero reports failure.
+/// Activates Anima-Bot and creates a platform-owned SDK session; zero reports failure.
 #[no_mangle]
-pub extern "C" fn operit_sdk_connect() -> u64 {
-    let host = operit_plugin_sdk_host::createPluginSdkHost();
+pub extern "C" fn animabot_sdk_connect() -> u64 {
+    let host = animabot_plugin_sdk_host::createPluginSdkHost();
     let (sender, receiver) = mpsc::channel();
     let closed = sender.clone();
     let callbacks = PluginSdkIpcSessionCallbacks::new(
@@ -85,7 +85,7 @@ pub extern "C" fn operit_sdk_connect() -> u64 {
 
 /// Sends one unframed MessagePack envelope through the selected host.
 #[no_mangle]
-pub unsafe extern "C" fn operit_sdk_send(handle: u64, bytes: *const u8, length: usize) -> i32 {
+pub unsafe extern "C" fn animabot_sdk_send(handle: u64, bytes: *const u8, length: usize) -> i32 {
     if bytes.is_null() || length > 32 * 1024 * 1024 {
         error("Invalid SDK message buffer");
         return -1;
@@ -106,7 +106,7 @@ pub unsafe extern "C" fn operit_sdk_send(handle: u64, bytes: *const u8, length: 
 
 /// Receives an envelope: one means a message, zero means timeout, minus one means closed/error.
 #[no_mangle]
-pub unsafe extern "C" fn operit_sdk_next(
+pub unsafe extern "C" fn animabot_sdk_next(
     handle: u64,
     timeout_ms: u32,
     output: *mut *mut u8,
@@ -141,9 +141,9 @@ pub unsafe extern "C" fn operit_sdk_next(
     }
 }
 
-/// Releases an envelope allocated by operit_sdk_next.
+/// Releases an envelope allocated by animabot_sdk_next.
 #[no_mangle]
-pub unsafe extern "C" fn operit_sdk_free(bytes: *mut u8, length: usize) {
+pub unsafe extern "C" fn animabot_sdk_free(bytes: *mut u8, length: usize) {
     if !bytes.is_null() {
         drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(
             bytes, length,
@@ -153,7 +153,7 @@ pub unsafe extern "C" fn operit_sdk_free(bytes: *mut u8, length: usize) {
 
 /// Closes a foreign-language SDK session and removes it from the registry.
 #[no_mangle]
-pub extern "C" fn operit_sdk_close(handle: u64) -> i32 {
+pub extern "C" fn animabot_sdk_close(handle: u64) -> i32 {
     let session = sessions()
         .lock()
         .expect("SDK session registry poisoned")
@@ -178,7 +178,7 @@ mod jni_bridge;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_native_plugin_sdk_ipc::MemoryPluginSdkIpcHost;
+    use animabot_host_native_plugin_sdk_ipc::MemoryPluginSdkIpcHost;
 
     /// Verifies foreign buffer ownership, envelope round trips, timeout and closed handles.
     #[test]
@@ -224,14 +224,14 @@ mod tests {
         let mut output = std::ptr::null_mut();
         let mut length = 0;
         unsafe {
-            assert_eq!(operit_sdk_next(handle, 0, &mut output, &mut length), 0);
+            assert_eq!(animabot_sdk_next(handle, 0, &mut output, &mut length), 0);
             let message = [0x81, 0xa1, b'a', 1];
-            assert_eq!(operit_sdk_send(handle, message.as_ptr(), message.len()), 0);
-            assert_eq!(operit_sdk_next(handle, 100, &mut output, &mut length), 1);
+            assert_eq!(animabot_sdk_send(handle, message.as_ptr(), message.len()), 0);
+            assert_eq!(animabot_sdk_next(handle, 100, &mut output, &mut length), 1);
             assert_eq!(std::slice::from_raw_parts(output, length), message);
-            operit_sdk_free(output, length);
-            assert_eq!(operit_sdk_close(handle), 0);
-            assert_eq!(operit_sdk_next(handle, 0, &mut output, &mut length), -1);
+            animabot_sdk_free(output, length);
+            assert_eq!(animabot_sdk_close(handle), 0);
+            assert_eq!(animabot_sdk_next(handle, 0, &mut output, &mut length), -1);
             assert!(output.is_null());
             assert_eq!(length, 0);
         }

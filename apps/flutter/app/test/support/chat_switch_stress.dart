@@ -11,21 +11,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/FfiCoreProxy.dart';
-import 'package:operit2/core/bridge/FfiCoreTransport.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/features/chat/components/ChatArea.dart';
-import 'package:operit2/ui/features/chat/components/ChatMessageExtent.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
-import 'package:operit2/ui/features/chat/components/workspace/ChatContextStatsTopBarButton.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/FfiCoreProxy.dart';
+import 'package:animabot/core/bridge/FfiCoreTransport.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/features/chat/components/ChatArea.dart';
+import 'package:animabot/ui/features/chat/components/ChatMessageExtent.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
+import 'package:animabot/ui/features/chat/components/workspace/ChatContextStatsTopBarButton.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 import 'chat_voice_input_session.dart';
 
 const _paragraph =
@@ -141,7 +141,7 @@ class _NativeRuntime {
         .lookupFunction<
           Pointer<Void> Function(Pointer<Utf8>, Pointer<Utf8>),
           Pointer<Void> Function(Pointer<Utf8>, Pointer<Utf8>)
-        >('operit_flutter_bridge_create_with_storage_roots');
+        >('animabot_flutter_bridge_create_with_storage_roots');
     final runtime = '${run.path}/runtime'.toNativeUtf8();
     final workspace = '${run.path}/workspace'.toNativeUtf8();
     late final Pointer<Void> handle;
@@ -155,11 +155,11 @@ class _NativeRuntime {
         .lookupFunction<
           Void Function(Pointer<Utf8>),
           void Function(Pointer<Utf8>)
-        >('operit_flutter_bridge_free_string');
+        >('animabot_flutter_bridge_free_string');
     if (handle == nullptr) {
       final error = library
           .lookupFunction<Pointer<Utf8> Function(), Pointer<Utf8> Function()>(
-            'operit_flutter_bridge_create_error',
+            'animabot_flutter_bridge_create_error',
           )();
       final message = error.toDartString();
       free(error);
@@ -169,9 +169,9 @@ class _NativeRuntime {
         .lookupFunction<
           Pointer<Utf8> Function(Pointer<Void>),
           Pointer<Utf8> Function(Pointer<Void>)
-        >('operit_flutter_bridge_ffi_connect');
+        >('animabot_flutter_bridge_ffi_connect');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('operit/runtime'), (
+        .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), (
           call,
         ) async {
           if (call.method == 'connectCoreFfi') {
@@ -213,7 +213,7 @@ class _NativeRuntime {
       );
     });
     final archive = jsonEncode({
-      'archiveType': 'operit_chat_archive',
+      'archiveType': 'animabot_chat_archive',
       'formatVersion': 5,
       'exportedAt': 1700000000000,
       'workspaces': <Object?>[],
@@ -256,9 +256,9 @@ class _NativeRuntime {
     library.lookupFunction<
       Void Function(Pointer<Void>),
       void Function(Pointer<Void>)
-    >('operit_flutter_bridge_destroy')(handle);
+    >('animabot_flutter_bridge_destroy')(handle);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('operit/runtime'), null);
+        .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), null);
   }
 }
 
@@ -302,7 +302,7 @@ Future<Map<String, Object?>> runChatSwitchStress(
   final inputController = TextEditingController();
   final inputFocus = FocusNode();
   final voiceInput = createIdleVoiceInputSession();
-  if (const bool.fromEnvironment('OPERIT_CHAT_STRESS_CODING')) {
+  if (const bool.fromEnvironment('ANIMABOT_CHAT_STRESS_CODING')) {
     await tester.runAsync(() async {
       final manager = clients.application.packageManager();
       // Discovery waits for the production registry before applying this fixture's activation.
@@ -311,7 +311,7 @@ Future<Map<String, Object?>> runChatSwitchStress(
       );
       final enabled = await manager.getEnabledPackageNames();
       await manager.setEnabledPackageNames(
-        packageNames: [...enabled, 'com.operit.coding_suite'],
+        packageNames: [...enabled, 'com.animabot.coding_suite'],
       );
       expect(
         await manager.getToolPkgPublicApiOwners(
@@ -324,7 +324,7 @@ Future<Map<String, Object?>> runChatSwitchStress(
     });
   }
   Uri? serviceUri;
-  if (const bool.fromEnvironment('OPERIT_CHAT_STRESS_CPU_PROFILE')) {
+  if (const bool.fromEnvironment('ANIMABOT_CHAT_STRESS_CPU_PROFILE')) {
     serviceUri = (await tester.runAsync(
       () => developer.Service.controlWebServer(enable: true),
     ))!.serverUri;
@@ -358,7 +358,7 @@ Future<Map<String, Object?>> runChatSwitchStress(
 
   try {
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -448,7 +448,7 @@ Future<Map<String, Object?>> runChatSwitchStress(
       ),
     );
     for (final (id, count, chars, tailChars) in cases) {
-      const filter = String.fromEnvironment('OPERIT_CHAT_STRESS_CASE');
+      const filter = String.fromEnvironment('ANIMABOT_CHAT_STRESS_CASE');
       if (filter.isNotEmpty && filter != id) continue;
       final fixture = (await tester.runAsync(
         () => native.seed(id, count, chars, tailChars),

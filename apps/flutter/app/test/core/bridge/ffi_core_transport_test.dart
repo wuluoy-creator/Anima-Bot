@@ -9,13 +9,13 @@ import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/FfiCoreProxy.dart';
-import 'package:operit2/core/bridge/BackgroundCoreProxy.dart';
-import 'package:operit2/core/bridge/FfiCoreTransport.dart';
-import 'package:operit2/core/bridge/CoreByteTransport.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
+import 'package:animabot/core/bridge/FfiCoreProxy.dart';
+import 'package:animabot/core/bridge/BackgroundCoreProxy.dart';
+import 'package:animabot/core/bridge/FfiCoreTransport.dart';
+import 'package:animabot/core/bridge/CoreByteTransport.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
 
 typedef _FixtureSendNative =
     Bool Function(
@@ -72,7 +72,7 @@ Future<void> _loadPortFixture() async {
   final output = await Directory('build/native_tests').create(recursive: true);
   final manifest = Directory.current.uri
       .resolve(
-        '../../../hosts/common/operit-host-native-common/tests/port-fixture/Cargo.toml',
+        '../../../hosts/common/animabot-host-native-common/tests/port-fixture/Cargo.toml',
       )
       .toFilePath();
   final result = await Process.run(
@@ -97,7 +97,7 @@ Future<void> _loadPortFixture() async {
       .where(
         (message) =>
             message['reason'] == 'compiler-artifact' &&
-            message['target']['name'] == 'operit_dart_port_fixture',
+            message['target']['name'] == 'animabot_dart_port_fixture',
       );
   final library = (artifacts.single['filenames'] as List).first as String;
   final native = DynamicLibrary.open(library);
@@ -506,7 +506,7 @@ void main() {
     transport = FfiCoreTransport();
     proxy = FfiCoreProxy(transport: transport);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('operit/runtime'), (
+        .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), (
           call,
         ) async {
           platformMethods.add(call.method);
@@ -521,7 +521,7 @@ void main() {
     await transport.close();
     expect(_allocatedBuffers, _freedBuffers);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('operit/runtime'), null);
+        .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), null);
   });
 
   test('VM collection releases delivered shared ownership receipts', () async {
@@ -634,7 +634,7 @@ void main() {
           >.listener(_submit);
       const background = BackgroundCoreProxy();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(const MethodChannel('operit/runtime'), (
+          .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), (
             call,
           ) async {
             host = _HostConnection(background: true);
@@ -830,7 +830,7 @@ void main() {
       const background = BackgroundCoreProxy();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-            const MethodChannel('operit/runtime'),
+            const MethodChannel('animabot/runtime'),
             (_) async => '{"version":0}',
           );
       final messages = <String?>[];
@@ -854,7 +854,7 @@ void main() {
     const background = BackgroundCoreProxy();
     var attempts = 0;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('operit/runtime'), (
+        .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), (
           _,
         ) async {
           attempts++;
@@ -882,13 +882,13 @@ void main() {
   test('retries connection after storage becomes configured', () async {
     var attempts = 0;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('operit/runtime'), (
+        .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), (
           call,
         ) async {
           attempts++;
           if (attempts == 1) {
             throw PlatformException(
-              code: 'OPERIT_RUNTIME_ERROR',
+              code: 'ANIMABOT_RUNTIME_ERROR',
               message: 'Runtime and workspace roots are not configured',
             );
           }

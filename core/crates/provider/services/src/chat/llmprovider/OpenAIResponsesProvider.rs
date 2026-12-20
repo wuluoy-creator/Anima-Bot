@@ -1,6 +1,6 @@
-use operit_model::MessagePartData::{MessageProviderData, MessageSearchResult, ResponseReasoning};
+use animabot_model::MessagePartData::{MessageProviderData, MessageSearchResult, ResponseReasoning};
 use super::ProviderResponse::{decode_metadata, provider_data};
-use operit_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
+use animabot_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
 use super::ApiKeyProvider::KeyGetter;
 use super::ProviderHttp::KeyAuthentication;
 use async_trait::async_trait;
@@ -18,12 +18,12 @@ use crate::chat::llmprovider::AIService::{
     SendMessageRequest, TokenCounts, parse_extended_usage_counts,
 };
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_model::ModelConfigData::{BuiltinToolRequestFormat, ModelBuiltinTool};
-use operit_model::PromptTurn::PromptTurn;
-use operit_model::ToolPrompt::ToolPrompt;
-use operit_util::stream::RevisableTextStream::TerminalFailureState;
-use operit_util::stream::Stream::FnStream;
-use operit_util::ChatUtils::ChatUtils;
+use animabot_model::ModelConfigData::{BuiltinToolRequestFormat, ModelBuiltinTool};
+use animabot_model::PromptTurn::PromptTurn;
+use animabot_model::ToolPrompt::ToolPrompt;
+use animabot_util::stream::RevisableTextStream::TerminalFailureState;
+use animabot_util::stream::Stream::FnStream;
+use animabot_util::ChatUtils::ChatUtils;
 
 pub(crate) const RESPONSES_REASONING_META_PROVIDER: &str = "responsesReasoning";
 pub(crate) const RESPONSES_OUTPUT_ITEM_META_PROVIDER: &str = "responsesOutputItems";
@@ -48,7 +48,7 @@ pub struct OpenAIResponsesProvider {
 
 #[derive(Default)]
 struct OpenAIResponsesProviderState {
-    reportedUsage: Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
+    reportedUsage: Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
     inputTokenCount: i64,
     cachedInputTokenCount: i64,
     cacheWriteInputTokenCount: i64,
@@ -336,7 +336,7 @@ impl OpenAIResponsesProvider {
             .and_then(|message| message.get("content"));
 
         let mut digestInput = String::new();
-        digestInput.push_str("operit:responses_prompt_cache:v2");
+        digestInput.push_str("animabot:responses_prompt_cache:v2");
         digestInput.push_str("|model=");
         digestInput.push_str(&self.modelName);
         digestInput.push_str("|toolCall=");
@@ -357,7 +357,7 @@ impl OpenAIResponsesProvider {
             .iter()
             .map(|byte| format!("{byte:02x}"))
             .collect::<String>();
-        Some(format!("operit_resp_{}", &hex[..48]))
+        Some(format!("animabot_resp_{}", &hex[..48]))
     }
 
     fn headers(&self) -> Result<HeaderMap, AiServiceError> {
@@ -400,11 +400,11 @@ pub(crate) fn apply_codex_headers(
     );
     headers.insert(
         HeaderName::from_static("originator"),
-        HeaderValue::from_static("operit"),
+        HeaderValue::from_static("animabot"),
     );
     headers.insert(
         HeaderName::from_static("user-agent"),
-        HeaderValue::from_static("operit"),
+        HeaderValue::from_static("animabot"),
     );
     Ok(())
 }
@@ -956,7 +956,7 @@ fn responses_content_is_not_empty(content: &Value) -> bool {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for OpenAIResponsesProvider {
     /// Reads the active transport's report and retains it after transport settlement.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         let state = self.state.lock().expect("OpenAIResponsesProvider state mutex poisoned");
         match &state.activeParent {
             Some(parent) => parent.reported_token_usage(),
@@ -1089,7 +1089,7 @@ impl AIService for OpenAIResponsesProvider {
                     });
                 })
             });
-            return Ok(Box::new(operit_model::AiResponseStream::ColdAiResponseStream::new(cold_stream, terminalFailure)));
+            return Ok(Box::new(animabot_model::AiResponseStream::ColdAiResponseStream::new(cold_stream, terminalFailure)));
         }
 
         let response = super::ProviderHttp::post(&self.responsesApiEndpoint)
@@ -1158,7 +1158,7 @@ pub fn build_responses_web_search_chunks(items: &[Value], response: &Value) -> R
         }
     }
     collect_response_citations(response, &mut sources);
-    let mut part = operit_model::MessagePart::MessagePart::status(
+    let mut part = animabot_model::MessagePart::MessagePart::status(
         format!("search-{}", uuid::Uuid::new_v4().simple()), 0,
         sources.iter().filter_map(|source| {
             let url = source.get("url")?.as_str()?;
@@ -1172,7 +1172,7 @@ pub fn build_responses_web_search_chunks(items: &[Value], response: &Value) -> R
 
 /// Reads serialized typed continuation records at the final provider request boundary.
 pub(crate) fn provider_metadata(message: &Map<String, Value>, field: &str) -> Vec<Value> {
-    message.get("operit_provider_data").and_then(Value::as_array).into_iter().flatten()
+    message.get("animabot_provider_data").and_then(Value::as_array).into_iter().flatten()
         .filter_map(|data| data.get(field).and_then(Value::as_array)).flatten().cloned().collect()
 }
 

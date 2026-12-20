@@ -13,7 +13,7 @@ function source(relative) {
 /** Evaluates the exact generated JavaScript helper with an explicitly simulated native transport. */
 function extensionRuntime(native) {
   const context = vm.createContext({}), registry = installScopedHostRuntime(context);
-  context.__operitNativeCallToolStructured = registry.binding(
+  context.__animabotNativeCallToolStructured = registry.binding(
     /** Supplies only host data completion; production code owns snapshots and Promise state. */
     (id, type, name, parameters) => {
       assert.equal(type, 'default');
@@ -155,7 +155,7 @@ test("metadata adapters require the captured runtime store and return committed 
   assert.match(dataDir, /self\.tool_handler\.getContext\(\)/);
   assert.match(dataDir, /storage\s*\.runtimeRootDir\(\)/);
   assert.doesNotMatch(dataDir, /ApiPreferences|defaultRuntime/);
-  assert.match(support, /fn writeChatExtension\([\s\S]*?Result<operit_plugin_sdk::js_sdk::core::JsonObject, String>/);
+  assert.match(support, /fn writeChatExtension\([\s\S]*?Result<animabot_plugin_sdk::js_sdk::core::JsonObject, String>/);
 });
 
 /** Checks normal and draft resolution remain distinct and only the real selected API owner supplies runtime identity. */

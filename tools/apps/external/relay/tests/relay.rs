@@ -1,7 +1,7 @@
 //! Real sockets verify that the relay forwards opaque data and owns no device-space state.
 use futures_util::{SinkExt, StreamExt};
-use operit_relay::Relay;
-use operit_relay_protocol::{self as wire, Request, Response};
+use animabot_relay::Relay;
+use animabot_relay_protocol::{self as wire, Request, Response};
 use std::time::Duration;
 use tokio::{io::{AsyncReadExt, AsyncWriteExt}, net::TcpStream};
 use tokio_tungstenite::{connect_async, tungstenite::Message, MaybeTlsStream, WebSocketStream};
@@ -131,7 +131,7 @@ async fn private_telemetry_tracks_live_and_closed_pipes() {
 /// One workspace grant cannot cross discovery groups, and revocation closes the live relay pipe.
 #[tokio::test]
 async fn managed_grant_scopes_discovery_and_interrupts_existing_connections() {
-    let directory = std::env::temp_dir().join(format!("operit-relay-test-{}", uuid::Uuid::new_v4()));
+    let directory = std::env::temp_dir().join(format!("animabot-relay-test-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir(&directory).unwrap();
     let group = wire::digest("discovery-group", "家");
     let grant = directory.join(&group);

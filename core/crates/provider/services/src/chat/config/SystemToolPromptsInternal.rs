@@ -1,4 +1,4 @@
-use operit_host_api::HostEnvironmentDescriptor;
+use animabot_host_api::HostEnvironmentDescriptor;
 
 use crate::chat::config::SystemToolPrompts::{
     SystemToolPromptCategory, SystemToolPrompts, ToolParameterSchema, ToolPrompt,
@@ -1151,7 +1151,7 @@ fn internalToolCategoriesEnSource() -> Vec<SystemToolPromptCategory> {
                 ),
                 tool(
                     "execute_cli_command",
-                    "Execute an Operit CLI command by argument array and return stdout/stderr output.",
+                    "Execute an Anima-Bot CLI command by argument array and return stdout/stderr output.",
                     "",
                     vec![
                         param("args", "string", "JSON string array of CLI arguments, matching Tools.SoftwareSettings.exec(args)", true, None)
@@ -2420,7 +2420,7 @@ fn internalToolCategoriesCnSource() -> Vec<SystemToolPromptCategory> {
                 ),
                 tool(
                     "execute_cli_command",
-                    "按参数数组执行 Operit CLI 命令，并返回 stdout/stderr 输出。",
+                    "按参数数组执行 Anima-Bot CLI 命令，并返回 stdout/stderr 输出。",
                     "",
                     vec![
                         param("args", "string", "CLI 参数 JSON 字符串数组，对应 Tools.SoftwareSettings.exec(args)", true, None)

@@ -9,7 +9,7 @@ import 'CoreProxy.dart';
 class MethodChannelRuntimeHost implements PlatformRuntimeHost {
   /// Creates the platform lifecycle and storage adapter.
   const MethodChannelRuntimeHost({
-    MethodChannel channel = const MethodChannel('operit/runtime'),
+    MethodChannel channel = const MethodChannel('animabot/runtime'),
   }) : _channel = channel;
 
   final MethodChannel _channel;

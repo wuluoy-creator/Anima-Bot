@@ -1,6 +1,6 @@
-# operit-store
+# animabot-store
 
-`operit-store` owns the shared storage primitives used by the Operit2 runtime.
+`animabot-store` owns the shared storage primitives used by the Anima-Bot runtime.
 It centralizes host-backed storage access, preference state flows, SQLite
 helpers, ObjectBox-style repositories, DAO code, repository code, encryption
 helpers, and sync operation logs.
@@ -55,7 +55,7 @@ reserved sequence floor before allocating any new transaction IDs.
 
 ## Storage Layout
 
-`operit-util::RuntimeStorageLayout` is the source of truth for paths under
+`animabot-util::RuntimeStorageLayout` is the source of truth for paths under
 `runtime/`, including configuration preferences, memory data, package and skill
 extensions, MCP configuration, caches, logs, exports, and the SQLite database
 path. Workspace directories are rooted at `workspaces/` beside `runtime/`.
@@ -66,7 +66,7 @@ path. Workspace directories are rooted at `workspaces/` beside `runtime/`.
 models once in `registerObjectBoxEntities!`; the declaration generates the sealed
 `ObjectBoxEntity` implementation, its stable `ENTITY_TYPE` wire name, and the
 incoming operation handler. Repositories open `ObjectBox::<T>::new(path)` without
-supplying a second, independently maintained type name. `OperitApplication` only
+supplying a second, independently maintained type name. `AnimaBotApplication` only
 routes the `objectbox` domain to `applyObjectBoxSyncOperation`.
 
 The registered types are `Memory`, `MemoryLink`, `MemoryAutoSaveCandidate`, and

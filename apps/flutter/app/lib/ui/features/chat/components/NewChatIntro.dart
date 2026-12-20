@@ -4,9 +4,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Whether the new-chat intro currently owns the empty-chat stage.
 ///
@@ -81,7 +81,7 @@ class _NewChatIntroOverlayState extends State<NewChatIntroOverlay>
 
   /// Rasterizes the wordmark offscreen and samples opaque pixels on a grid.
   Future<void> _precomputeMarkTargets() async {
-    const word = 'Operit';
+    const word = 'Anima-Bot';
     const markFontSize = 60.0;
     const sampleStep = 2;
     final builder =
@@ -90,7 +90,7 @@ class _NewChatIntroOverlayState extends State<NewChatIntroOverlay>
             ui.TextStyle(
               color: const Color(0xFFFFFFFF),
               fontSize: markFontSize,
-              fontWeight: OperitFontWeight.bold,
+              fontWeight: AnimaBotFontWeight.bold,
               letterSpacing: 2,
             ),
           )
@@ -290,7 +290,7 @@ class _NewChatIntroOverlayState extends State<NewChatIntroOverlay>
 
   double _dissolveProgress(int elapsedMs) {
     // Hold the assembled wordmark crisp briefly before dissolving, so the
-    // "Operit" glyph is legible instead of blurring straight into the fade.
+    // "Anima-Bot" glyph is legible instead of blurring straight into the fade.
     final started = elapsedMs - (_assembleMs + _holdMs);
     if (started <= 0) {
       return 0;

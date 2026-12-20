@@ -1,7 +1,7 @@
 //! Capability declarations are operation-specific and never probe sockets or permissions.
 use async_trait::async_trait;
-use operit_host_api::{HostManager::HostManager, HttpServer::*, ServiceDiscovery::*, *};
-use operit_peer_link::*;
+use animabot_host_api::{HostManager::HostManager, HttpServer::*, ServiceDiscovery::*, *};
+use animabot_peer_link::*;
 use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
 
 struct HttpFixture { upgrades: bool, binds: AtomicUsize }
@@ -41,7 +41,7 @@ impl ServiceDiscoveryHost for DiscoveryFixture {
     fn subscribe(&self, _: &str, _: DiscoveryCallback) -> HostResult<Box<dyn DiscoverySubscription>> { panic!("Unexpected subscribe") }
 }
 struct BluetoothFixture(bool);
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl BluetoothHost for BluetoothFixture {
     /// Returns classic listening capability independently of BLE support.
     fn supportsClassicListening(&self) -> bool { self.0 }

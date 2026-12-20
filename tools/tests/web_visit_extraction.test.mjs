@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
 
-const script = readFileSync(new URL('../../apps/flutter/thirdparty/webview_flutter_android/android/src/main/assets/operit_web_visit.js', import.meta.url), 'utf8');
+const script = readFileSync(new URL('../../apps/flutter/thirdparty/webview_flutter_android/android/src/main/assets/animabot_web_visit.js', import.meta.url), 'utf8');
 
 /** Models only DOM access; any accidental dependency on painted text fails the test. */
 function element(tagName, attrs = {}, ...children) {

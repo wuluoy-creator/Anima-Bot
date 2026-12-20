@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 void main() {
   testWidgets('capture current bubble sizing demo', (tester) async {
@@ -43,7 +43,7 @@ void main() {
     }))!;
     await tester.runAsync(() async {
       final output = File(
-        r'C:\Users\12809\Documents\ChatGPT\operit2\artifacts\bubble-current-logic-demo.png',
+        r'C:\Users\12809\Documents\ChatGPT\animabot\artifacts\bubble-current-logic-demo.png',
       );
       await output.parent.create(recursive: true);
       await output.writeAsBytes(bytes, flush: true);

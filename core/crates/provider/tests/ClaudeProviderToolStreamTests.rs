@@ -1,7 +1,7 @@
 //! Streaming regressions for concurrent Anthropic `tool_use` content blocks.
 
 use super::{ClaudeProvider, ClaudeToolBlocks};
-use operit_util::ChatMarkupRegex::ChatMarkupRegex;
+use animabot_util::ChatMarkupRegex::ChatMarkupRegex;
 use serde_json::{json, Map, Value};
 
 fn provider() -> ClaudeProvider {
@@ -38,7 +38,7 @@ fn replay(events: &[Value]) -> String {
             tool_blocks.finish(&mut chunks).unwrap();
         }
     }
-    operit_model::MessagePartCodec::MessagePartCodec::assistantMarkup(&crate::chat::llmprovider::ProviderResponse::response_parts(chunks))
+    animabot_model::MessagePartCodec::MessagePartCodec::assistantMarkup(&crate::chat::llmprovider::ProviderResponse::response_parts(chunks))
 }
 
 fn tool_start(index: i64, name: &str) -> Value {
@@ -196,12 +196,12 @@ fn truncated_arguments_are_preserved_but_not_executable() {
     for event in std::iter::once(tool_start(0, "read_file")).chain(raw.chars().map(|ch| tool_delta(0, &ch.to_string()))) {
         provider.process_streaming_event(&event.to_string(), &mut chunks, &mut usage, &mut blocks, &mut thinking, &mut completed).unwrap();
     }
-    let mut state = operit_model::AiResponseStream::AiResponseState::default();
+    let mut state = animabot_model::AiResponseStream::AiResponseState::default();
     for event in chunks { state.apply(&event).unwrap(); }
     assert_eq!(state.parts().last().unwrap().content, raw);
     assert!(state.parts().last().unwrap().incomplete);
     assert!(blocks.finish(&mut Vec::new()).is_err());
-    assert!(state.apply(&operit_model::AiResponseStream::AiResponseEvent::RoundCommitted).is_err());
+    assert!(state.apply(&animabot_model::AiResponseStream::AiResponseEvent::RoundCommitted).is_err());
 }
 
 /// Duplicate starts cannot overwrite active arguments or replay emitted calls.

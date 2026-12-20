@@ -1,15 +1,15 @@
 #![allow(non_snake_case)]
 
 use super::FileSelectionService::{selectionPath, selectionStoragePath};
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{RuntimeSqliteHost, RuntimeStorageHost};
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
-use operit_store::sync::SqlChatSyncStore::SqlChatSyncStore;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_store::SqliteStore::SqliteStoreError;
-use operit_vfs::MountRegistry::MountRegistry;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{RuntimeSqliteHost, RuntimeStorageHost};
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_store::sync::SqlChatSyncStore::SqlChatSyncStore;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_store::SqliteStore::SqliteStoreError;
+use animabot_vfs::MountRegistry::MountRegistry;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
@@ -60,7 +60,7 @@ impl ChatBackupDirectoryService {
     pub fn checkDirectory(&self, directory: String) -> Result<(), String> {
         let root = self.directory(&directory)?;
         self.files.listFiles(&root)?;
-        let name = format!(".operit-backup-probe-{}", uuid::Uuid::new_v4().simple());
+        let name = format!(".animabot-backup-probe-{}", uuid::Uuid::new_v4().simple());
         let path = format!("{root}/{name}");
         let checked = (|| {
             self.files.writeFile(&path, &name, false)?;
@@ -131,7 +131,7 @@ impl ChatBackupDirectoryService {
         let key = selectionStoragePath(path)?;
         let file = self.files.fileExists(path)?;
         if !file.exists || file.isDirectory || file.size == 0 || !path.to_ascii_lowercase().ends_with(".sqlite") {
-            return Err("Select a non-empty Operit database backup (.sqlite)".into());
+            return Err("Select a non-empty Anima-Bot database backup (.sqlite)".into());
         }
         let database = AppDatabase::openBackup(self.sqlite.clone(), &key).map_err(|e| e.to_string())?;
         Ok((database, file.size))
@@ -193,7 +193,7 @@ impl ChatBackupDirectoryService {
             if file.exists { self.files.deleteFile(path, false)?; }
             Ok(())
         }) {
-            operit_host_api::logHostError("ChatBackup", &error);
+            animabot_host_api::logHostError("ChatBackup", &error);
         }
     }
 
@@ -225,7 +225,7 @@ impl ChatBackupDirectoryService {
             .find(|mount| mount.vfsPath() == directory)
             .ok_or("Select an external folder and mount it as the backup directory")?;
         let root = mount.vfsPath();
-        for live in ["/operitapp/data", "/operitapp/workspaces"] {
+        for live in ["/animabot/data", "/animabot/workspaces"] {
             if self.files.isWithin(live, &root)? {
                 return Err(
                     "Choose a backup directory outside application data and workspaces".into(),
@@ -245,7 +245,7 @@ impl ChatBackupDirectoryService {
 
 /// Restricts file operations to direct backup filenames.
 fn validateName(name: &str) -> Result<(), String> {
-    if !name.starts_with("operit-chats-")
+    if !name.starts_with("animabot-chats-")
         || !name.ends_with(".sqlite")
         || name.chars().any(|value| matches!(value, '/' | '\\' | '\0'))
     {

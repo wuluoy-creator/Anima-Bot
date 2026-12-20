@@ -13,7 +13,7 @@ import {
 export function themeDocument(
   theme: Theme,
   assets: DesignAsset[],
-  name = "Operit UI",
+  name = "Anima-Bot UI",
 ): DesignDocument {
   validateTheme(theme);
   const scenes: DesignNode[] = [];
@@ -103,7 +103,7 @@ export function themeDocument(
         );
         nav.source = { component: "ThemeDesktopSidebarSurface" };
         nav.children!.push(
-          text("品牌", "Operit", 24, 30, 220, 26),
+          text("品牌", "Anima-Bot", 24, 30, 220, 26),
           text("新建会话", "＋ 新建会话", 24, 92, 220, 16, "primary"),
         );
         ["今天", "设计协作", "工具与插件", "工作区"].forEach((label, i) =>
@@ -282,7 +282,7 @@ export function themeDocument(
     }
   }
   return validateDocument({
-    format: "operit-design",
+    format: "animabot-design",
     version: 1,
     name,
     origin: "theme-studio",

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.connector_hub",
+  "toolpkg_id": "com.animabot.connector_hub",
   "version": "1.2.0",
   "api_version": "2.0.0",
   "main": "dist/main.js",
@@ -12,8 +12,8 @@
   "installation_scope": "device",
   "public_api": "src/api.ts",
   "optional_requires": [
-    { "id": "com.operit.qqbot_bundle", "min_version": "1.5.0" },
-    { "id": "com.operit.wechat_bot", "min_version": "1.2.0" },
-    { "id": "com.operit.feishu_bot", "min_version": "1.0.0" }
+    { "id": "com.animabot.qqbot_bundle", "min_version": "1.5.0" },
+    { "id": "com.animabot.wechat_bot", "min_version": "1.2.0" },
+    { "id": "com.animabot.feishu_bot", "min_version": "1.0.0" }
   ]
 }

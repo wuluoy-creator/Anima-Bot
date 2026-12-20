@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.permission_overlay",
+  "toolpkg_id": "com.animabot.permission_overlay",
   "version": "1.0.0",
   "api_version": "2.0.0",
   "main": "dist/main.js",

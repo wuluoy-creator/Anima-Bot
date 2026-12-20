@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/foundation.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
 
 /// Keeps one local copy across renderer changes and tab remounts.
 class WorkspaceFileAccess extends ChangeNotifier {

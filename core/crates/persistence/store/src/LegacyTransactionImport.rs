@@ -2,7 +2,7 @@
 //! Every reader uses bounded Host ranges; payloads are opened only by their owner.
 use std::io::{self, BufRead, BufReader, Read};
 
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 use serde::de::{DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::value::RawValue;
@@ -14,7 +14,7 @@ use crate::SyncOperationStore::{
 };
 
 pub(crate) const JOURNAL_READ_BYTES: usize = 64 * 1024;
-const ENCRYPTED_FORMAT: &str = "operit.sync.encrypted_payload";
+const ENCRYPTED_FORMAT: &str = "animabot.sync.encrypted_payload";
 
 /// Adapts the portable Host range capability to a bounded sequential reader.
 pub(crate) struct JournalReader<'a> {

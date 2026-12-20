@@ -3,7 +3,7 @@
 use super::results::*;
 
 /// Maps every built-in tool name to its concrete public result type.
-#[operit_plugin_sdk_macros::tool_display]
+#[animabot_plugin_sdk_macros::tool_display]
 pub struct ToolResultMap {
     pub list_windows: JsonResultData,
     pub capture_ui_frame: JsonResultData,

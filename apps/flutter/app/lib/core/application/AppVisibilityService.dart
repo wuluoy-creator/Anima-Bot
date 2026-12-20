@@ -13,7 +13,7 @@ class AppVisibilityService extends ValueNotifier<AppVisibility>
     with WidgetsBindingObserver {
   AppVisibilityService() : super(AppVisibility.unknown);
   static final instance = AppVisibilityService();
-  static const channel = MethodChannel('operit/app_visibility');
+  static const channel = MethodChannel('animabot/app_visibility');
   bool _initialized = false;
   bool _disposed = false;
   int _revision = 0;

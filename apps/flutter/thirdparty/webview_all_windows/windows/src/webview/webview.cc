@@ -250,7 +250,7 @@ bool Webview::SetLocalResourceHandler(LocalResourceCallback callback) {
   local_resource_callback_ = std::move(callback);
   if (local_resources_registered_) return true;
   if (FAILED(webview_->AddWebResourceRequestedFilter(
-      L"https://*.operit.invalid/*", COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL))) return false;
+      L"https://*.animabot.invalid/*", COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL))) return false;
   const auto environment = host_->resource_environment();
   const HRESULT hr = webview_->add_WebResourceRequested(
       Callback<ICoreWebView2WebResourceRequestedEventHandler>(
@@ -1004,7 +1004,7 @@ void Webview::RegisterEventHandlers() {
                     "Cannot create browser download staging directory"});
                 return S_OK;
               }
-              const auto directory = temporary / (std::wstring(L"operit-browser-") + identifier);
+              const auto directory = temporary / (std::wstring(L"animabot-browser-") + identifier);
               std::filesystem::create_directory(directory, error);
               if (error) {
                 args->put_Cancel(TRUE);

@@ -3,15 +3,15 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
-import 'package:operit_ui/operit_ui.dart'
-    show operitDesignBridgeEnabled, OperitDesignSource;
+import 'package:animabot/ui/common/markdown/MarkdownCodeTypeface.dart';
+import 'package:animabot_ui/animabot_ui.dart'
+    show animabotDesignBridgeEnabled, AnimaBotDesignSource;
 import 'package:flutter/services.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/core/proxy/ToolArguments.dart';
+import 'package:animabot/core/proxy/ToolArguments.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../common/interactions/ChainedScrollController.dart';
 import '../../../../common/markdown/StreamMarkdownRenderer.dart';
 import 'ChatActivityDisclosure.dart';
@@ -106,8 +106,8 @@ class CodeContentWithLineNumbers extends StatelessWidget {
                       color: Theme.of(
                         context,
                       ).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                      fontFamily: operitCodeFontFamilyOf(context),
-                      fontFamilyFallback: operitCodeFontFamilyFallbackOf(
+                      fontFamily: animabotCodeFontFamilyOf(context),
+                      fontFamilyFallback: animabotCodeFontFamilyFallbackOf(
                         context,
                       ),
                     ),
@@ -120,8 +120,8 @@ class CodeContentWithLineNumbers extends StatelessWidget {
                   softWrap: true,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: textColor.withValues(alpha: 0.8),
-                    fontFamily: operitCodeFontFamilyOf(context),
-                    fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
+                    fontFamily: animabotCodeFontFamilyOf(context),
+                    fontFamilyFallback: animabotCodeFontFamilyFallbackOf(context),
                   ),
                 ),
               ),
@@ -646,8 +646,8 @@ class _ToolCallRowState extends State<ToolCallRow>
         ),
       ],
     );
-    return operitDesignBridgeEnabled
-        ? OperitDesignSource(
+    return animabotDesignBridgeEnabled
+        ? AnimaBotDesignSource(
             source: {
               'kind': 'tool-result',
               'tool': presentation.toolName,

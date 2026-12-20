@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Operit2 CLA check bot.
+"""Anima-Bot CLA check bot.
 
 Verifies that every commit author of a PR has signed per CLA.md section 7:
-a standalone comment by the author containing the declaration
-("我已阅读并同意 Operit2 贡献者许可协议（CLA）"), the CLA text commit SHA,
-the signing scope and the signer name, with the SHA equal to the latest
+a standalone comment by the author containing the declaration from CLA.md,
+the CLA text commit SHA, the signing scope and the signer name,
+with the SHA equal to the latest
 commit touching CLA.md on main.
 
 Actions:
-- upserts a sticky status comment on the PR (marked with <!-- operit-cla-check -->);
+- upserts a sticky status comment on the PR (marked with <!-- animabot-cla-check -->);
 - sets a commit status on the PR head (context: CLA). A failure state is
   advisory only; making it merge-blocking requires branch protection on main.
 """
 
 import json
 import os
+from pathlib import Path
 import re
 import sys
 import urllib.error
@@ -22,14 +23,14 @@ import urllib.parse
 import urllib.request
 
 API = "https://api.github.com"
-REPO = os.environ.get("REPO", "AAswordman/Operit2")
+REPO = os.environ.get("REPO", "wuluoy-creator/Anima-Bot")
 TOKEN = os.environ.get("GH_TOKEN", "")
 EVENT_NAME = os.environ.get("EVENT_NAME", "")
 PR_NUMBER = int(os.environ.get("PR_NUMBER", "0") or 0)
 COMMENT_ID = os.environ.get("COMMENT_ID", "")
 DRY_RUN = os.environ.get("DRY_RUN", "0") == "1"
 
-MARKER = "<!-- operit-cla-check -->"
+MARKER = "<!-- animabot-cla-check -->"
 SIGN_PHRASE = "我已阅读并同意"
 OWNER = REPO.split("/")[0]
 SHA_RE = re.compile(r"CLA 文本提交[:：]\s*([0-9a-f]{40})")
@@ -244,7 +245,8 @@ def main():
         lines.append(f"按 [CLA.md](https://github.com/{REPO}/blob/main/CLA.md) 第 7 条，在本 PR 发表一条独立评论：")
         lines.append("")
         lines.append("```text")
-        lines.append("我已阅读并同意 Operit2 贡献者许可协议（CLA）1.0，确认有权作出其中的授权，并同意其适用于下列贡献及我此后向项目提交的贡献。")
+        cla_text = (Path(__file__).resolve().parents[2] / "CLA.md").read_text(encoding="utf-8")
+        lines.append(next(line for line in cla_text.splitlines() if line.startswith(SIGN_PHRASE)))
         lines.append(f"CLA 文本提交：{cla_sha or '填写包含所阅读 CLA.md 的完整 Git 提交 SHA'}")
         lines.append("签署范围：填写当前 PR 链接；如包含历史贡献，请逐项列出 PR 链接或提交 SHA")
         lines.append("签署人：填写姓名；代表组织签署时，同时填写组织全称及代表身份")

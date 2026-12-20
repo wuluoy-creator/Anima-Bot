@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit_ui/operit_ui.dart' as shared_theme;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot_ui/animabot_ui.dart' as shared_theme;
 
 /// Verifies that a theme snapshot remains identical after window transport.
 void main() {

@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../../../data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../theme/OperitTheme.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import '../../chat/components/style/ThemedChatMessage.dart';
 import '../../chat/components/style/input/agent/AgentChatInputSection.dart';
 import '../../chat/components/style/input/classic/ClassicChatInputSection.dart';
@@ -76,9 +76,9 @@ class _ChatAppearancePreviewState extends State<ChatAppearancePreview> {
   /// Renders ordinary appearance samples without loading any current actor or binding.
   @override
   Widget build(BuildContext context) {
-    final controller = OperitTheme.of(context);
+    final controller = AnimaBotTheme.of(context);
     final snapshot = controller.themePreferenceSnapshot;
-    const roleName = 'Operit';
+    const roleName = 'Anima-Bot';
     final l10n = context.l10n;
     final splitter =
         widget.viewModel?.splitMarkdownContent ?? _splitPreviewContent;
@@ -151,7 +151,7 @@ class _ChatAppearancePreviewState extends State<ChatAppearancePreview> {
           );
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.fillHeight ? 0 : 14),
-      child: OperitThemeBackground(
+      child: AnimaBotThemeBackground(
         themePreferenceSnapshot: snapshot,
         fit: widget.fillHeight ? StackFit.expand : StackFit.loose,
         muteVideo: true,

@@ -1,8 +1,8 @@
 use base64::Engine;
-use operit_host_api::RuntimeStorageHost;
-use operit_host_api::{FileSource, HostManager::HostManager, HttpDownloadControl};
-use operit_util::GithubReleaseUtil::ReleaseInfo;
-use operit_util::IncrementalUpdate::*;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_api::{FileSource, HostManager::HostManager, HttpDownloadControl};
+use animabot_util::GithubReleaseUtil::ReleaseInfo;
+use animabot_util::IncrementalUpdate::*;
 use std::sync::Arc;
 
 #[path = "incremental_updates/chains.rs"]
@@ -18,7 +18,7 @@ mod update_apk;
 mod update_base;
 #[path = "../../../../../hosts/android/src/system_operation.rs"]
 mod android_system_operation;
-#[path = "../../../../../apps/flutter/native/operit-flutter-bridge/src/FlutterSystemOperationBridge.rs"]
+#[path = "../../../../../apps/flutter/native/animabot-flutter-bridge/src/FlutterSystemOperationBridge.rs"]
 mod flutter_system_operation;
 #[path = "incremental_updates/apk.rs"]
 mod apk;
@@ -51,7 +51,7 @@ fn removeRetainedBase(fixture: &Fixture, release: &ReleaseInfo, current: &str) {
 
 #[test]
 fn update_targets_accept_only_native_release_platforms() {
-    use operit_util::GithubReleaseUtil::FullUpdateTarget;
+    use animabot_util::GithubReleaseUtil::FullUpdateTarget;
     for (platform, arch) in [
         ("linux", "x86_64"), ("macos", "aarch64"), ("ios", "arm64"),
         ("ohos", "arm64"), ("web", "wasm32"), ("esp32", "2432s028"),
@@ -60,12 +60,12 @@ fn update_targets_accept_only_native_release_platforms() {
         assert!(FullUpdateTarget::new("cli", platform, arch).is_err());
     }
     assert_eq!(FullUpdateTarget::windowsMsi("x86_64").unwrap().assetNameForVersion("2.0.0").unwrap(),
-               "operit2-app-windows-x86_64-2.0.0.msi");
+               "animabot-app-windows-x86_64-2.0.0.msi");
 }
 
 #[tokio::test]
 async fn discovery_selects_full_and_optional_incremental_assets_from_one_release() {
-    use operit_util::GithubReleaseUtil::{FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil};
+    use animabot_util::GithubReleaseUtil::{FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil};
 
     let listing = "https://api.github.com/repos/wuluoy-creator/Anima-Bot/releases?page=1&per_page=30";
     let mut fixture = Fixture::new();
@@ -99,7 +99,7 @@ async fn discovery_selects_full_and_optional_incremental_assets_from_one_release
         statuses: std::sync::Mutex::new(Default::default()),
     });
     fixture.context = fixture.context.clone().withHttpHost(http.clone());
-    operit_host_api::HostManager::setDefaultHttpHost(http.clone());
+    animabot_host_api::HostManager::setDefaultHttpHost(http.clone());
     let current_version = &fixture.manifest.patches[0].baseVersion;
     let FullUpdateStatus::Available(cli) =
         GithubReleaseUtil::checkForFullUpdate(current_version, cli_target)
@@ -300,7 +300,7 @@ async fn patch_only_release_ignores_persisted_full_only_policy() {
         .clone()
         .withHttpHost(http.clone())
         .withHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
     let mut plan = planUpdate(
         release,
@@ -456,8 +456,8 @@ struct Fixture {
     root: std::path::PathBuf,
     context: HostManager,
     manifest: UpdateManifest,
-    base: operit_vfs::FileReference::FileReference,
-    patch: operit_vfs::FileReference::FileReference,
+    base: animabot_vfs::FileReference::FileReference,
+    patch: animabot_vfs::FileReference::FileReference,
     target: Vec<u8>,
 }
 
@@ -467,13 +467,13 @@ impl Fixture {
         let data: serde_json::Value =
             serde_json::from_str(include_str!("fixtures/package_delta.json")).unwrap();
         let manifest: UpdateManifest = serde_json::from_value(data["manifest"].clone()).unwrap();
-        let root = std::env::temp_dir().join(format!("operit-delta-{}", uuid::Uuid::new_v4()));
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let root = std::env::temp_dir().join(format!("animabot-delta-{}", uuid::Uuid::new_v4()));
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             root.clone(),
             root.join("workspaces"),
         ));
         let context = HostManager::withFileSystemHost(Arc::new(
-            operit_host_native_filesystem::PosixFileSystemHost::new(),
+            animabot_host_native_filesystem::PosixFileSystemHost::new(),
         ))
         .withRuntimeStorageHost(storage.clone())
         .withRuntimeStorageWriteHost(storage.clone());
@@ -495,10 +495,10 @@ impl Fixture {
             .unwrap();
         let vfs = context.vfs().unwrap();
         let base = vfs
-            .file("/operitapp/data/temp/application_updates/test/base.apk")
+            .file("/animabot/data/temp/application_updates/test/base.apk")
             .unwrap();
         let patch = vfs
-            .file("/operitapp/data/temp/application_updates/test/delta.patch.gz")
+            .file("/animabot/data/temp/application_updates/test/delta.patch.gz")
             .unwrap();
         Self {
             root,
@@ -638,14 +638,14 @@ fn manifest_cannot_substitute_a_different_platform_or_digest() {
         updateManifest: None,
     };
     validateManifest(&fixture.manifest, &release).unwrap();
-    release.assetName = "operit2-app-windows-x86_64-2.0.0-preview.2.msi".into();
+    release.assetName = "animabot-app-windows-x86_64-2.0.0-preview.2.msi".into();
     assert!(validateManifest(&fixture.manifest, &release).is_err());
 }
 
 /// Release versions retain stable selection and all existing prereleases use preview selection.
 #[test]
 fn release_and_preview_channels_preserve_semver_order() {
-    use operit_util::GithubReleaseUtil::{FullUpdateChannel, GithubReleaseUtil};
+    use animabot_util::GithubReleaseUtil::{FullUpdateChannel, GithubReleaseUtil};
     assert_eq!(
         GithubReleaseUtil::fullUpdateChannelForVersion("2.0.0-preview.35").unwrap(),
         FullUpdateChannel::Preview
@@ -664,27 +664,27 @@ struct HttpFixture {
     failedUrl: std::sync::Mutex<Option<String>>,
     statuses: std::sync::Mutex<std::collections::BTreeMap<String, i32>>,
 }
-impl operit_host_api::HttpStreamHost for HttpFixture {
+impl animabot_host_api::HttpStreamHost for HttpFixture {
     /// Rejects requests that omit the response metadata needed for authenticated downloads.
     fn openHttpByteStream(
         &self,
         _: String,
-        _: operit_host_api::HttpRequestData,
-        _: operit_host_api::HttpStreamOpenedCallback,
-        _: operit_host_api::HttpStreamChunkCallback,
-        _: operit_host_api::HttpStreamClosedCallback,
-    ) -> operit_host_api::HostResult<()> {
+        _: animabot_host_api::HttpRequestData,
+        _: animabot_host_api::HttpStreamOpenedCallback,
+        _: animabot_host_api::HttpStreamChunkCallback,
+        _: animabot_host_api::HttpStreamClosedCallback,
+    ) -> animabot_host_api::HostResult<()> {
         panic!("response headers required")
     }
     /// Delivers only the explicitly staged response so unexpected full downloads fail the test.
     fn openHttpResponseStream(
         &self,
         _: String,
-        request: operit_host_api::HttpRequestData,
-        head: operit_host_api::HttpStreamResponseCallback,
-        bytes: operit_host_api::HttpStreamChunkCallback,
-        closed: operit_host_api::HttpStreamClosedCallback,
-    ) -> operit_host_api::HostResult<()> {
+        request: animabot_host_api::HttpRequestData,
+        head: animabot_host_api::HttpStreamResponseCallback,
+        bytes: animabot_host_api::HttpStreamChunkCallback,
+        closed: animabot_host_api::HttpStreamClosedCallback,
+    ) -> animabot_host_api::HostResult<()> {
         // Probe samples are separate from actual artifact transfers asserted below.
         if !request
             .headers
@@ -694,15 +694,15 @@ impl operit_host_api::HttpStreamHost for HttpFixture {
             self.requests.lock().unwrap().push(request.url.clone());
         }
         if self.failedUrl.lock().unwrap().as_ref() == Some(&request.url) {
-            return Err(operit_host_api::HostError::new(
+            return Err(animabot_host_api::HostError::new(
                 "Simulated network interruption",
             ));
         }
         let body = self
             .bodies
             .get(&request.url)
-            .ok_or_else(|| operit_host_api::HostError::new("Unexpected update transfer"))?;
-        head(operit_host_api::HttpResponseHead {
+            .ok_or_else(|| animabot_host_api::HostError::new("Unexpected update transfer"))?;
+        head(animabot_host_api::HttpResponseHead {
             statusCode: self
                 .statuses
                 .lock()
@@ -721,30 +721,30 @@ impl operit_host_api::HttpStreamHost for HttpFixture {
         Ok(())
     }
     /// Releases the deterministic response without opening sockets.
-    fn closeHttpByteStream(&self, _: &str) -> operit_host_api::HostResult<()> {
+    fn closeHttpByteStream(&self, _: &str) -> animabot_host_api::HostResult<()> {
         Ok(())
     }
 }
-#[operit_host_api::async_trait]
-impl operit_host_api::HttpHost for HttpFixture {
+#[animabot_host_api::async_trait]
+impl animabot_host_api::HttpHost for HttpFixture {
     /// Keeps fixture responses in memory.
-    fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery {
-        operit_host_api::HttpImageDelivery::Bytes
+    fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery {
+        animabot_host_api::HttpImageDelivery::Bytes
     }
     /// Detects accidental synchronous HTTP in the common updater.
     async fn executeHttpRequest(
         &self,
-        _: operit_host_api::HttpRequestData,
-    ) -> operit_host_api::HostResult<operit_host_api::HttpResponseData> {
+        _: animabot_host_api::HttpRequestData,
+    ) -> animabot_host_api::HostResult<animabot_host_api::HttpResponseData> {
         panic!("async only")
     }
     /// Detects downloads that bypass the VFS streaming writer.
     fn downloadFiles(
         &self,
-        _: operit_host_api::HttpDownloadRequest,
+        _: animabot_host_api::HttpDownloadRequest,
         _: HttpDownloadControl,
-        _: operit_host_api::HttpDownloadProgressCallback,
-    ) -> operit_host_api::HostResult<operit_host_api::HttpDownloadResult> {
+        _: animabot_host_api::HttpDownloadProgressCallback,
+    ) -> animabot_host_api::HostResult<animabot_host_api::HttpDownloadResult> {
         panic!("VFS streaming only")
     }
 }
@@ -808,7 +808,7 @@ impl Fixture {
             .clone()
             .withHttpHost(http.clone())
             .withHostRuntimeTaskSchedulerHost(Arc::new(
-                operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+                animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
             ));
         let release = ReleaseInfo {
             version: self.manifest.version.clone(),
@@ -819,7 +819,7 @@ impl Fixture {
             packageSha256: Some(format!("sha256:{}", self.manifest.sha256)),
             fullPackageAvailable: true,
             patchAssetNames: vec![self.manifest.patches[0].assetName.clone()],
-            updateManifest: Some(operit_util::GithubReleaseUtil::ReleaseManifestAsset {
+            updateManifest: Some(animabot_util::GithubReleaseUtil::ReleaseManifestAsset {
                 name: format!("{asset}.update.json"),
                 url: manifestUrl,
                 digest: format!("sha256:{manifestHash}"),
@@ -830,12 +830,12 @@ impl Fixture {
 
     /// Recreates Host storage and process state while preserving only the on-disk runtime tree.
     fn restart(&mut self) {
-        let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             self.root.clone(),
             self.root.join("workspaces"),
         ));
         self.context = HostManager::withFileSystemHost(Arc::new(
-            operit_host_native_filesystem::PosixFileSystemHost::new(),
+            animabot_host_native_filesystem::PosixFileSystemHost::new(),
         ))
         .withRuntimeStorageHost(storage.clone())
         .withRuntimeStorageWriteHost(storage);
@@ -868,7 +868,7 @@ impl Fixture {
             .unwrap()
             .writeBytes(&path, bytes)
             .unwrap();
-        operit_vfs::VisualFileSystem::VisualFileSystem::runtimePath(&path).unwrap()
+        animabot_vfs::VisualFileSystem::VisualFileSystem::runtimePath(&path).unwrap()
     }
 }
 
@@ -965,7 +965,7 @@ async fn missing_full_package_is_not_an_optional_resource() {
 async fn imported_current_original_enables_delta_without_a_previous_full_download() {
     let mut fixture = Fixture::new();
     let target =
-        operit_util::GithubReleaseUtil::FullUpdateTarget::app("android", "arm64-v8a").unwrap();
+        animabot_util::GithubReleaseUtil::FullUpdateTarget::app("android", "arm64-v8a").unwrap();
     let current = fixture.manifest.patches[0].baseVersion.clone();
     let asset = target.assetNameForVersion(&current).unwrap();
     let selected = fixture.selected(&asset, &fixture.base.readBytes().unwrap());
@@ -1009,7 +1009,7 @@ async fn imported_current_original_enables_delta_without_a_previous_full_downloa
 fn local_newer_package_prepares_an_offline_update() {
     let fixture = Fixture::new();
     let target =
-        operit_util::GithubReleaseUtil::FullUpdateTarget::app("windows", "x86_64").unwrap();
+        animabot_util::GithubReleaseUtil::FullUpdateTarget::app("windows", "x86_64").unwrap();
     let name = target.assetNameForVersion("2.0.0-preview.2").unwrap();
     let source = fixture.selected(&name, &fixture.target);
     let imported = importLocalPackage(
@@ -1034,7 +1034,7 @@ fn local_newer_package_prepares_an_offline_update() {
     assert_eq!(
         storage
             .readBytes(&format!(
-                "runtime/application_update_bases/operit2-app-windows-x86_64.zip/{name}"
+                "runtime/application_update_bases/animabot-app-windows-x86_64.zip/{name}"
             ))
             .unwrap(),
         fixture.target
@@ -1044,8 +1044,8 @@ fn local_newer_package_prepares_an_offline_update() {
 /// Android APK and Windows installers retain their exact package identities.
 #[test]
 fn local_import_supports_native_package_families() {
-    use operit_host_api::{AppInstallTiming, ApplicationUpdatePackage, ApplicationUpdateTarget};
-    use operit_util::GithubReleaseUtil::FullUpdateTarget;
+    use animabot_host_api::{AppInstallTiming, ApplicationUpdatePackage, ApplicationUpdateTarget};
+    use animabot_util::GithubReleaseUtil::FullUpdateTarget;
     for (package, arch, header) in [
         (
             ApplicationUpdatePackage::WindowsMsi,
@@ -1103,7 +1103,7 @@ async fn importing_a_baseline_preserves_a_previous_full_transfer_decision() {
     assert!(fixture.download(release, current.clone()).await.is_err());
     let source = fixture.selected(&current, &fixture.base.readBytes().unwrap());
     let target =
-        operit_util::GithubReleaseUtil::FullUpdateTarget::app("android", "arm64-v8a").unwrap();
+        animabot_util::GithubReleaseUtil::FullUpdateTarget::app("android", "arm64-v8a").unwrap();
     importLocalPackage(
         &source,
         &fixture.manifest.patches[0].baseVersion,
@@ -1126,12 +1126,12 @@ async fn importing_a_baseline_preserves_a_previous_full_transfer_decision() {
 fn rejects_invalid_manual_packages_before_retaining_anything() {
     let fixture = Fixture::new();
     let target =
-        operit_util::GithubReleaseUtil::FullUpdateTarget::app("windows", "x86_64").unwrap();
+        animabot_util::GithubReleaseUtil::FullUpdateTarget::app("windows", "x86_64").unwrap();
     for name in [
-        "operit2-app-windows-x86_64-1.0.0.zip",
-        "operit2-app-windows-aarch64-2.0.0.zip",
-        "operit2-app-windows-x86_64-2.0.0.msi",
-        "operit2-app-linux-x86_64-2.0.0.zip",
+        "animabot-app-windows-x86_64-1.0.0.zip",
+        "animabot-app-windows-aarch64-2.0.0.zip",
+        "animabot-app-windows-x86_64-2.0.0.msi",
+        "animabot-app-linux-x86_64-2.0.0.zip",
         "renamed.zip",
     ] {
         let source = fixture.selected(name, &fixture.target);
@@ -1145,7 +1145,7 @@ fn rejects_invalid_manual_packages_before_retaining_anything() {
         .is_err());
     }
     let source = fixture.selected(
-        "operit2-app-windows-x86_64-2.0.0.zip",
+        "animabot-app-windows-x86_64-2.0.0.zip",
         b"<html>broken download</html>",
     );
     assert!(importLocalPackage(
@@ -1236,12 +1236,12 @@ async fn full_transfer_seeds_a_node_local_base() {
 fn startup_cleans_only_obsolete_update_files() {
     let fixture = Fixture::new();
     let storage = fixture.context.runtimeStorageHost.as_ref().unwrap();
-    let root = "runtime/application_update_bases/operit2-app-android-arm64-v8a.apk";
-    let current = "operit2-app-android-arm64-v8a-2.0.0-preview.2.apk";
-    let old = format!("{root}/operit2-app-android-arm64-v8a-2.0.0-preview.1.apk");
-    let future = format!("{root}/operit2-app-android-arm64-v8a-2.0.0-preview.3.apk");
+    let root = "runtime/application_update_bases/animabot-app-android-arm64-v8a.apk";
+    let current = "animabot-app-android-arm64-v8a-2.0.0-preview.2.apk";
+    let old = format!("{root}/animabot-app-android-arm64-v8a-2.0.0-preview.1.apk");
+    let future = format!("{root}/animabot-app-android-arm64-v8a-2.0.0-preview.3.apk");
     let abandoned = format!("runtime/temp/application_updates/{}", uuid::Uuid::new_v4());
-    let policy = "runtime/application_update_state/operit2-app-android-arm64-v8a.apk.json";
+    let policy = "runtime/application_update_state/animabot-app-android-arm64-v8a.apk.json";
     for path in [
         &old,
         &future,
@@ -1392,8 +1392,8 @@ async fn failed_delta_forces_full_for_the_same_version_after_restart() {
         .collect::<Vec<_>>();
     assert_eq!(state.len(), 1);
     assert_eq!(
-        operit_host_api::RuntimeStorageLayout::runtimeStorageOwnership(&state[0].path).unwrap(),
-        operit_host_api::RuntimeStorageLayout::RuntimeStorageOwnership::CoreNode
+        animabot_host_api::RuntimeStorageLayout::runtimeStorageOwnership(&state[0].path).unwrap(),
+        animabot_host_api::RuntimeStorageLayout::RuntimeStorageOwnership::CoreNode
     );
     fixture.restart();
     for attempt in 0..2 {
@@ -1570,14 +1570,14 @@ async fn network_failure_does_not_disable_delta_retry() {
 /// Cancelling local reconstruction leaves no durable full-download decision for the next attempt.
 #[tokio::test]
 async fn cancellation_does_not_disable_delta_retry() {
-    use operit_util::GithubReleaseUtil::FullUpdateProgressEvent;
+    use animabot_util::GithubReleaseUtil::FullUpdateProgressEvent;
     let mut fixture = Fixture::new();
     let (release, _, current) = fixture.network(true, false);
     let control = HttpDownloadControl::new();
     let cancel = control.clone();
     let error = prepareUpdate(release, current, &fixture.context, control, move |event| {
         if let FullUpdateProgressEvent::StageChanged {
-            stage: operit_util::GithubReleaseUtil::FullUpdateStage::ReconstructingPackage, ..
+            stage: animabot_util::GithubReleaseUtil::FullUpdateStage::ReconstructingPackage, ..
         } = event {
             cancel.cancel();
         }
@@ -1604,7 +1604,7 @@ async fn failed_delta_policy_is_scoped_to_one_target_and_package_family() {
         assert!(fixture.download(release, current).await.is_err());
         if differentFamily {
             fixture.manifest.assetName = format!(
-                "operit2-app-android-x86_64-{}.apk",
+                "animabot-app-android-x86_64-{}.apk",
                 fixture.manifest.version
             );
         } else {

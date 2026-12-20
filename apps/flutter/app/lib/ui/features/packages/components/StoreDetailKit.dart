@@ -1,11 +1,11 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/ui/common/markdown/MarkdownCodeTypeface.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import '../../../theme/OperitGlassSurface.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
 import '../../settings/components/SettingsControlStyles.dart';
 import 'ExtensionMotion.dart';
 import 'StoreVisuals.dart';
@@ -91,7 +91,7 @@ class StoreDetailHeader extends StatelessWidget {
         Text(
           title,
           style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
           ),
         ),
         if (subtitle.trim().isNotEmpty) ...<Widget>[
@@ -301,7 +301,7 @@ class _StatCell extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             ),
@@ -445,9 +445,9 @@ class StoreGroupedList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: storeCardColor(colorScheme),
-      layer: OperitGlassSurfaceLayer.card,
+      layer: AnimaBotGlassSurfaceLayer.card,
       borderRadius: storeCardRadius,
       border: Border.all(color: storeCardBorderColor(colorScheme)),
       material: true,
@@ -537,12 +537,12 @@ class StoreListRow extends StatelessWidget {
                   Text(
                     title,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                       fontFamily: monospaceTitle
-                          ? operitCodeFontFamilyOf(context)
+                          ? animabotCodeFontFamilyOf(context)
                           : null,
                       fontFamilyFallback: monospaceTitle
-                          ? operitCodeFontFamilyFallbackOf(context)
+                          ? animabotCodeFontFamilyFallbackOf(context)
                           : null,
                     ),
                   ),
@@ -824,7 +824,7 @@ class StoreNoticeCard extends StatelessWidget {
                     title,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: foreground,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   if (message != null && message.trim().isNotEmpty) ...<Widget>[

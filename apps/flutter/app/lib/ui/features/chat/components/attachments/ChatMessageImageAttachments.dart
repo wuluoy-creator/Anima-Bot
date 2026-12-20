@@ -2,12 +2,12 @@
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../../util/ChatMarkupRegex.dart';
-import '../../../../common/components/OperitDialog.dart';
+import '../../../../common/components/AnimaBotDialog.dart';
 
 import '../style/input/common/ChatAttachmentImagePreview.dart';
 import 'AttachmentViewerDialog.dart';
@@ -307,7 +307,7 @@ class _ChatMessageAttachmentsState extends State<ChatMessageAttachments> {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 10,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ],
@@ -411,7 +411,7 @@ class _ChatMessageAttachmentsState extends State<ChatMessageAttachments> {
                     l10n.attachmentCollapseCount(count),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                     ),
                   ),
                 ],
@@ -489,7 +489,7 @@ class _AttachmentThumbnailCard extends StatelessWidget {
               style: theme.textTheme.labelSmall?.copyWith(
                 fontSize: 9.5,
                 height: 1.15,
-                fontWeight: OperitFontWeight.medium,
+                fontWeight: AnimaBotFontWeight.medium,
                 color: colorScheme.onSurface,
               ),
             ),
@@ -630,7 +630,7 @@ class ChatMessageContextMetadata extends StatelessWidget {
             style: theme.textTheme.labelSmall?.copyWith(
               fontSize: 10,
               height: 1.2,
-              fontWeight: OperitFontWeight.regular,
+              fontWeight: AnimaBotFontWeight.regular,
               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),
           ),
@@ -648,7 +648,7 @@ class ChatMessageContextMetadata extends StatelessWidget {
               .join('\n\n');
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => OperitDialogScaffold(
+      builder: (dialogContext) => AnimaBotDialogScaffold(
         title: l10n.attachmentContext,
         maxWidth: 520,
         maxHeight: 360,

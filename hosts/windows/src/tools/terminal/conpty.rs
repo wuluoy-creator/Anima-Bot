@@ -1,6 +1,6 @@
 //! Windows ConPTY processes with IOCP-owned output instead of per-session reader threads.
 
-use operit_host_api::{HostError, HostResult};
+use animabot_host_api::{HostError, HostResult};
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::fs::File;
@@ -97,7 +97,7 @@ impl Process {
         check(unsafe { CreatePipe(&mut input, &mut writer, std::ptr::null(), 0) })?;
         let input = unsafe { OwnedHandle::from_raw_handle(input) };
         let writer = unsafe { File::from_raw_handle(writer) };
-        let name = wide(OsStr::new(&format!(r"\\.\pipe\operit-pty-{}", uuid::Uuid::new_v4())));
+        let name = wide(OsStr::new(&format!(r"\\.\pipe\animabot-pty-{}", uuid::Uuid::new_v4())));
         let output = owned(unsafe { CreateNamedPipeW(name.as_ptr(),
             PIPE_ACCESS_INBOUND | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
             PIPE_REJECT_REMOTE_CLIENTS, 1, 0, 64 * 1024, 0, std::ptr::null()) })?;
@@ -228,7 +228,7 @@ fn quote(argument: &OsStr, output: &mut Vec<u16>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::HostRuntimeTaskSchedulerHost;
+    use animabot_host_api::HostRuntimeTaskSchedulerHost;
 
     /// Closing a silent session wakes and releases its pending IOCP read without a polling timer.
     #[test]
@@ -242,7 +242,7 @@ mod tests {
         let (process, writer, reader) = Process::spawn(command, 24, 80).unwrap();
         let (started, ready) = std::sync::mpsc::sync_channel(1);
         let (finished, complete) = std::sync::mpsc::sync_channel(1);
-        operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
+        animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
             .scheduleHostRuntimeCooperativeAsyncTask("test-iocp-eof", Box::new(move || Box::pin(async move {
                 let mut reader = unsafe { tokio::net::windows::named_pipe::NamedPipeServer::from_raw_handle(reader.into_raw_handle()) }.unwrap();
                 reader.connect().await.unwrap();

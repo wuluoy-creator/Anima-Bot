@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     AppListData as HostAppListData, AppOperationData as HostAppOperationData,
     AppUsageTimeResultData as HostAppUsageTimeResultData, DeviceInfoData as HostDeviceInfoData,
     ClipboardHost, FileTarget, LocationData as HostLocationData, NotificationData as HostNotificationData,
@@ -8,16 +8,16 @@ use operit_host_api::{
     SystemSettingData as HostSystemSettingData, ToastHost,
 };
 
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, AppListData, AppOperationData, AppUsageTimeEntry, AppUsageTimeResultData,
     DeviceInfoResultData, LocationData, Notification, NotificationData, SystemSettingData,
     ToolResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_vfs::VfsPath;
-use operit_tools::files::FileToolRouting::{FileToolRouting, PreparedFileToolCall};
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VfsPath;
+use animabot_tools::files::FileToolRouting::{FileToolRouting, PreparedFileToolCall};
+use animabot_tools::ToolExecutionManager::{
     AITool, AsyncToolExecutor, ToolAccessSpec, ToolBoundary, ToolEffect,
     ToolInvocationContext, ToolInvocationFuture, ToolValidationResult,
 };
@@ -28,7 +28,7 @@ pub struct StandardSystemOperationTools {
     pub systemOperationHost: Option<Arc<dyn SystemOperationHost>>,
     pub toastHost: Option<Arc<dyn ToastHost>>,
     pub clipboardHost: Option<Arc<dyn ClipboardHost>>,
-    pub uiAutomationHost: Option<Arc<dyn operit_host_api::UiAutomation::UiAutomationHost>>,
+    pub uiAutomationHost: Option<Arc<dyn animabot_host_api::UiAutomation::UiAutomationHost>>,
     vfs: VisualFileSystem,
     fileRouting: FileToolRouting,
 }
@@ -70,7 +70,7 @@ impl StandardSystemOperationTools {
         systemOperationHost: Option<Arc<dyn SystemOperationHost>>,
         toastHost: Option<Arc<dyn ToastHost>>,
         clipboardHost: Option<Arc<dyn ClipboardHost>>,
-        uiAutomationHost: Option<Arc<dyn operit_host_api::UiAutomation::UiAutomationHost>>,
+        uiAutomationHost: Option<Arc<dyn animabot_host_api::UiAutomation::UiAutomationHost>>,
         vfs: VisualFileSystem,
         fileRouting: FileToolRouting,
     ) -> Self {
@@ -222,7 +222,7 @@ impl StandardSystemOperationTools {
         let result = async {
             let source = self.vfs.file(&parameterValue(tool, "path"))?;
             self.host().map_err(|error| error.message)?
-                .installApp(&source, operit_host_api::AppInstallTiming::Immediate).await
+                .installApp(&source, animabot_host_api::AppInstallTiming::Immediate).await
                 .map_err(|error| error.message)
         }.await;
         match result {
@@ -401,11 +401,11 @@ impl StandardSystemOperationTools {
     #[allow(non_snake_case)]
     /// Captures a screenshot through the host bridge.
     pub async fn captureScreenshot(&self, tool: &AITool) -> ToolResult {
-        let capture: operit_host_api::HostResult<String> = async {
-            let parent = "/operitapp/data/temp/clean_on_exit/screenshots";
-            self.vfs.makeDirectory(parent, true).map_err(operit_host_api::HostError::new)?;
+        let capture: animabot_host_api::HostResult<String> = async {
+            let parent = "/animabot/data/temp/clean_on_exit/screenshots";
+            self.vfs.makeDirectory(parent, true).map_err(animabot_host_api::HostError::new)?;
             let path = format!("{parent}/{}.png", uuid::Uuid::new_v4());
-            let target = self.vfs.file(&path).map_err(operit_host_api::HostError::new)?;
+            let target = self.vfs.file(&path).map_err(animabot_host_api::HostError::new)?;
             match self.uiAutomationHost.as_deref() {
                 Some(host) => target.writeBytes(&host.capture_screenshot().await?)?,
                 None => self.host()?.captureScreenshotTo(&target).await?,
@@ -421,25 +421,25 @@ impl StandardSystemOperationTools {
         }
     }
 
-    fn host(&self) -> Result<&dyn SystemOperationHost, operit_host_api::HostError> {
+    fn host(&self) -> Result<&dyn SystemOperationHost, animabot_host_api::HostError> {
         self.systemOperationHost.as_deref().ok_or_else(|| {
-            operit_host_api::HostError::new(
+            animabot_host_api::HostError::new(
                 "SystemOperationHost is not registered for this runtime.",
             )
         })
     }
 
     /// Returns the frontend toast host registered for this runtime.
-    fn toastHost(&self) -> Result<&dyn ToastHost, operit_host_api::HostError> {
+    fn toastHost(&self) -> Result<&dyn ToastHost, animabot_host_api::HostError> {
         self.toastHost.as_deref().ok_or_else(|| {
-            operit_host_api::HostError::new("ToastHost is not registered for this runtime.")
+            animabot_host_api::HostError::new("ToastHost is not registered for this runtime.")
         })
     }
 
     /// Returns the clipboard host registered for this runtime.
-    fn clipboardHost(&self) -> Result<&dyn ClipboardHost, operit_host_api::HostError> {
+    fn clipboardHost(&self) -> Result<&dyn ClipboardHost, animabot_host_api::HostError> {
         self.clipboardHost.as_deref().ok_or_else(|| {
-            operit_host_api::HostError::new("ClipboardHost is not registered for this runtime.")
+            animabot_host_api::HostError::new("ClipboardHost is not registered for this runtime.")
         })
     }
 }
@@ -476,7 +476,7 @@ impl AsyncToolExecutor for InstallAppToolExecutor {
         let request = tool.clone();
         let context = context.clone();
         let (sender, receiver) = tokio::sync::oneshot::channel();
-        let scheduled = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        let scheduled = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeBlockingAsyncTask(
                 "install-app-tool-invocation",
                 Box::new(move || {

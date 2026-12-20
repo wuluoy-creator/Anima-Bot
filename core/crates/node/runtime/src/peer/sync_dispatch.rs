@@ -45,7 +45,7 @@ impl CoreNodeRouter {
     ) -> CoreCallResponse {
         if method == PeerSyncMethod::Protocol {
             return CoreCallResponse { requestId: request.requestId,
-                result: operit_link::toCoreValue(crate::PeerProtocol::PeerProtocol::current())
+                result: animabot_link::toCoreValue(crate::PeerProtocol::PeerProtocol::current())
                     .map_err(|error| CoreLinkError::internal(error.to_string())) };
         }
         if method == PeerSyncMethod::DeviceSpace {
@@ -55,7 +55,7 @@ impl CoreNodeRouter {
                 .deviceSpace()
                 .map_err(CoreLinkError::internal)
                 .and_then(|space| {
-                    operit_link::toCoreValue(space)
+                    animabot_link::toCoreValue(space)
                         .map_err(|error| CoreLinkError::internal(error.to_string()))
                 });
             return CoreCallResponse {

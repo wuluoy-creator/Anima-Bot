@@ -3,8 +3,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../common/components/OperitDialog.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../common/components/AnimaBotDialog.dart';
 
 enum ConversationAction {
   searchMessages,
@@ -154,7 +154,7 @@ class ConversationActionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.chatHistory,
       maxWidth: 420,
       // A finite height puts the action list in a loose [Flexible]. The list

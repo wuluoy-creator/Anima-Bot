@@ -7,9 +7,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart';
-import '../../core/application/OperitBuildIdentity.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import '../../core/application/AnimaBotBuildIdentity.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Desktop windows share one navigation surface around their content panel.
 bool get usesDesktopWindowChrome =>
@@ -36,7 +36,7 @@ class DesktopWindowChrome extends StatefulWidget {
 
 class _DesktopWindowChromeState extends State<DesktopWindowChrome>
     with WidgetsBindingObserver {
-  static const _channel = MethodChannel('operit/window_chrome');
+  static const _channel = MethodChannel('animabot/window_chrome');
   double _topInset = 0;
 
   @override
@@ -403,7 +403,7 @@ class _DesktopWindowCaption extends StatelessWidget {
   /// Creates the caption hosted in the inset reported by the native window.
   const _DesktopWindowCaption();
 
-  static const _channel = MethodChannel('operit/window_chrome');
+  static const _channel = MethodChannel('animabot/window_chrome');
 
   /// Dispatches a window operation to the native owner of this Flutter engine.
   Future<void> _act(String action) => _channel.invokeMethod<void>(action);
@@ -427,7 +427,7 @@ class _DesktopWindowCaption extends StatelessWidget {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    operitAppDisplayName,
+                    animabotAppDisplayName,
                     style: TextStyle(fontSize: 12, color: foreground),
                   ),
                 ),

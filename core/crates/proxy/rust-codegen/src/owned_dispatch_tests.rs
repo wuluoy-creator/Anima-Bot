@@ -12,15 +12,15 @@ fn fixture_object() -> SourceObject {
                 error_type: "String".into(),
             },
         ),
-        ("nativeUnit", true, CallProtocol::ResultUnit { error_type: "operit_link::CoreLinkError".into() }),
-        ("nativeSyncUnit", false, CallProtocol::ResultUnit { error_type: "operit_link::CoreLinkError".into() }),
-        ("nativeValue", true, CallProtocol::ResultValue { value_type: "operit_link::CoreValue".into(), error_type: "operit_link::CoreLinkError".into() }),
-        ("nativeSyncValue", false, CallProtocol::ResultValue { value_type: "operit_link::CoreValue".into(), error_type: "operit_link::CoreLinkError".into() }),
+        ("nativeUnit", true, CallProtocol::ResultUnit { error_type: "animabot_link::CoreLinkError".into() }),
+        ("nativeSyncUnit", false, CallProtocol::ResultUnit { error_type: "animabot_link::CoreLinkError".into() }),
+        ("nativeValue", true, CallProtocol::ResultValue { value_type: "animabot_link::CoreValue".into(), error_type: "animabot_link::CoreLinkError".into() }),
+        ("nativeSyncValue", false, CallProtocol::ResultValue { value_type: "animabot_link::CoreValue".into(), error_type: "animabot_link::CoreLinkError".into() }),
         ("touch", false, CallProtocol::Unit),
-        ("linkFail", true, CallProtocol::ResultUnit { error_type: "operit_link::CoreLinkError".into() }),
-        ("linkFailSync", false, CallProtocol::ResultUnit { error_type: "operit_link::protocol::CoreLinkError".into() }),
-        ("linkValueFail", true, CallProtocol::ResultValue { value_type: "String".into(), error_type: "operit_link::CoreLinkError".into() }),
-        ("linkValueFailSync", false, CallProtocol::ResultValue { value_type: "String".into(), error_type: "operit_link::CoreLinkError".into() }),
+        ("linkFail", true, CallProtocol::ResultUnit { error_type: "animabot_link::CoreLinkError".into() }),
+        ("linkFailSync", false, CallProtocol::ResultUnit { error_type: "animabot_link::protocol::CoreLinkError".into() }),
+        ("linkValueFail", true, CallProtocol::ResultValue { value_type: "String".into(), error_type: "animabot_link::CoreLinkError".into() }),
+        ("linkValueFailSync", false, CallProtocol::ResultValue { value_type: "String".into(), error_type: "animabot_link::CoreLinkError".into() }),
     ]
     .into_iter()
     .map(|(name, owned, protocol)| SourceMethod {
@@ -67,13 +67,13 @@ fn borrowed_async_method_on_locked_object_is_rejected() {
 fn generated_capture_releases_lock_and_owns_operation_lifetime() {
     let object = fixture_object();
     let errors = HashMap::new();
-    let source = format!("{}\n{}\n{}\nasync fn invoke(object: std::sync::Arc<std::sync::Mutex<Subject>>, request: operit_link::CoreCallRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {{\n{}\n}}\n",
+    let source = format!("{}\n{}\n{}\nasync fn invoke(object: std::sync::Arc<std::sync::Mutex<Subject>>, request: animabot_link::CoreCallRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {{\n{}\n}}\n",
         include_str!("owned_dispatch_fixture.rs.txt"),
         render_owned_call_dispatch(&object, &errors),
         render_object_sync_call_dispatch(&object, &errors),
         render_constructed_dispatch(&object, DispatchMode::Call));
     let temp = std::env::temp_dir().canonicalize().unwrap();
-    let directory = temp.join(format!("operit-owned-dispatch-{}", std::process::id()));
+    let directory = temp.join(format!("animabot-owned-dispatch-{}", std::process::id()));
     std::fs::create_dir(&directory).unwrap();
     let fixture = directory.join("fixture.rs");
     let executable = directory.join(format!("fixture{}", std::env::consts::EXE_SUFFIX));

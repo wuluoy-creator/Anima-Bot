@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{PeerConnection, PeerEndpoint, PeerListener, PeerTransport};
 use async_trait::async_trait;
-use operit_host_api::{
+use animabot_host_api::{
     HostManager::HostManager, HostRuntimeTaskSchedulerHost, HttpServer::*, WebSocketHost,
     WebSocketRequestData,
 };
@@ -122,9 +122,9 @@ impl ByteConnection for Server {
 }
 /// Cancels backpressured writes when the connection closes or the Host deadline expires.
 async fn sendFrame(
-    send: impl std::future::Future<Output = operit_host_api::HostResult<()>>,
+    send: impl std::future::Future<Output = animabot_host_api::HostResult<()>>,
     stopped: &mut tokio::sync::watch::Receiver<bool>,
-    deadline: operit_host_api::HostRuntimeTurnFuture,
+    deadline: animabot_host_api::HostRuntimeTurnFuture,
 ) -> Result<(), String> {
     tokio::select! {
         biased;

@@ -7,11 +7,11 @@
 #include <charconv>
 #include <stdexcept>
 
-#include "operit_runtime_channel.h"
+#include "animabot_runtime_channel.h"
 
 namespace {
 
-constexpr char kRestartArgument[] = "--operit-admin-restart";
+constexpr char kRestartArgument[] = "--animabot-admin-restart";
 constexpr DWORD kReadyTimeoutMillis = 15000;
 constexpr DWORD kShutdownTimeoutMillis = 60000;
 
@@ -66,7 +66,7 @@ std::wstring QuoteArgument(const wchar_t* argument) {
 
 /// Copies the original launch arguments after the private restart handshake.
 std::wstring RestartParameters(const wchar_t* identity) {
-  std::wstring parameters = L"--operit-admin-restart " +
+  std::wstring parameters = L"--animabot-admin-restart " +
       std::to_wstring(::GetCurrentProcessId()) + L" " + identity;
   int count = 0;
   wchar_t** arguments = ::CommandLineToArgvW(::GetCommandLineW(), &count);
@@ -109,14 +109,14 @@ void ValidateRestartParent(HANDLE parent) {
   const auto current_user = ProcessUser(::GetCurrentProcess());
   if (!::EqualSid(reinterpret_cast<const TOKEN_USER*>(parent_user.data())->User.Sid,
                   reinterpret_cast<const TOKEN_USER*>(current_user.data())->User.Sid)) {
-    throw std::runtime_error("Restart Operit as administrator using the same Windows account");
+    throw std::runtime_error("Restart Anima-Bot as administrator using the same Windows account");
   }
 }
 
 }  // namespace
 
 /// Reports elevation from the current process token, never from launch success.
-bool IsOperitProcessElevated() {
+bool IsAnimaBotProcessElevated() {
   HANDLE raw_token = nullptr;
   Require(::OpenProcessToken(::GetCurrentProcess(), TOKEN_QUERY, &raw_token) != 0,
           "Cannot open current process token");
@@ -130,8 +130,8 @@ bool IsOperitProcessElevated() {
 }
 
 /// Performs a UAC restart handshake before requesting normal runtime teardown.
-void RequestOperitAdministratorRestart(HWND window, DWORD platform_thread_id) {
-  if (IsOperitProcessElevated()) return;
+void RequestAnimaBotAdministratorRestart(HWND window, DWORD platform_thread_id) {
+  if (IsAnimaBotProcessElevated()) return;
   GUID identity{};
   if (FAILED(::CoCreateGuid(&identity))) {
     throw std::runtime_error("Cannot create administrator restart identity");
@@ -140,7 +140,7 @@ void RequestOperitAdministratorRestart(HWND window, DWORD platform_thread_id) {
   Require(::StringFromGUID2(identity, identity_text.data(),
                             static_cast<int>(identity_text.size())) != 0,
           "Cannot format administrator restart identity");
-  const std::wstring event_name = std::wstring(L"Local\\Operit2.AdminRestart.") +
+  const std::wstring event_name = std::wstring(L"Local\\Anima-Bot.AdminRestart.") +
                                  identity_text.data();
   ScopedHandle ready(::CreateEventW(nullptr, TRUE, FALSE, (event_name + L".Ready").c_str()));
   Require(ready.get() != nullptr, "Cannot create administrator readiness event");
@@ -169,7 +169,7 @@ void RequestOperitAdministratorRestart(HWND window, DWORD platform_thread_id) {
     ::SetEvent(cancel.get());
     throw std::runtime_error("Administrator replacement did not become ready");
   }
-  if (!RequestOperitApplicationExit(platform_thread_id)) {
+  if (!RequestAnimaBotApplicationExit(platform_thread_id)) {
     const DWORD error = ::GetLastError();
     ::SetEvent(cancel.get());
     throw std::runtime_error("Cannot exit for administrator restart (Windows error " +
@@ -178,9 +178,9 @@ void RequestOperitAdministratorRestart(HWND window, DWORD platform_thread_id) {
 }
 
 /// Waits before COM registration, the singleton guard, Flutter, or Core startup.
-bool CompleteOperitAdministratorRestart(std::vector<std::string>* arguments) try {
+bool CompleteAnimaBotAdministratorRestart(std::vector<std::string>* arguments) try {
   if (arguments->empty() || arguments->front() != kRestartArgument) return true;
-  if (arguments->size() < 3 || !IsOperitProcessElevated()) return false;
+  if (arguments->size() < 3 || !IsAnimaBotProcessElevated()) return false;
   DWORD parent_id = 0;
   const auto& parent_argument = (*arguments)[1];
   const auto parsed = std::from_chars(parent_argument.data(),
@@ -196,7 +196,7 @@ bool CompleteOperitAdministratorRestart(std::vector<std::string>* arguments) try
                                     FALSE, parent_id));
   Require(parent.get() != nullptr, "Cannot open administrator restart parent");
   ValidateRestartParent(parent.get());
-  const std::wstring event_name = L"Local\\Operit2.AdminRestart." + wide_identity;
+  const std::wstring event_name = L"Local\\Anima-Bot.AdminRestart." + wide_identity;
   ScopedHandle ready(::OpenEventW(EVENT_MODIFY_STATE, FALSE, (event_name + L".Ready").c_str()));
   Require(ready.get() != nullptr, "Cannot open administrator readiness event");
   ScopedHandle cancel(::OpenEventW(SYNCHRONIZE, FALSE, (event_name + L".Cancel").c_str()));

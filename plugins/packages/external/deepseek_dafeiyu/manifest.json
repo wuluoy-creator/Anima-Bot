@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.deepseek_dafeiyu",
+  "toolpkg_id": "com.animabot.deepseek_dafeiyu",
   "version": "0.2.0",
   "api_version": "2.0.0",
   "main": "dist/main.js",

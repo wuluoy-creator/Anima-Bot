@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 class ParamItem {
   const ParamItem({required this.name, required this.value});
@@ -60,7 +60,7 @@ class _ParamItemView extends StatelessWidget {
                 child: Text(
                   param.name,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                     color: theme.colorScheme.primary,
                   ),
                 ),

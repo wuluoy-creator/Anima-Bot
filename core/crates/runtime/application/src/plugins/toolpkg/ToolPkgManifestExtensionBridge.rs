@@ -1,13 +1,13 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgManifestExtensionRegistration;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::{
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgManifestExtensionRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::{
     ToolPkgContainerRuntime, ToolPkgManifestRequirement,
 };
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::GithubReleaseUtil::GithubReleaseUtil;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::GithubReleaseUtil::GithubReleaseUtil;
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 use serde_json::{Map, Value};
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
@@ -99,7 +99,7 @@ fn dispatchManifestExtension(
     let handler = handler.to_owned();
     let target = target.to_owned();
     super::ToolPkgHookBridgeSupport::scheduleToolPkgNotification(
-        "operit-toolpkg-notification",
+        "animabot-toolpkg-notification",
         move || {
             Box::pin(async move {
                 let runtime = &runtime;
@@ -162,7 +162,7 @@ fn dispatchManifestExtension(
                         ("extension", handler.extensionKey.clone()),
                         ("source", target.packageName.clone()),
                     ],
-                    operit_util::AppLogger::VERBOSE_LEVEL_3,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_3,
                 );
                 match manager
                     .runToolPkgMainHook(
@@ -193,7 +193,7 @@ fn dispatchManifestExtension(
                                 ("extension", handler.extensionKey.clone()),
                                 ("source", target.packageName.clone()),
                             ],
-                            operit_util::AppLogger::VERBOSE_LEVEL_3,
+                            animabot_util::AppLogger::VERBOSE_LEVEL_3,
                         );
                     }
                     Err(error) => ChainLogger::error(

@@ -47,7 +47,7 @@ class WindowsPowerShellTests(unittest.TestCase):
                     (target / "additional-runtime.dll").unlink()
                     ps.prepare_windows_powershell(root / "app 中文", arch)
                     self.assertTrue((target / "additional-runtime.dll").is_file())
-                    self.assertIn(digest, (target / "operit-bundle.json").read_text())
+                    self.assertIn(digest, (target / "animabot-bundle.json").read_text())
 
     def test_corrupt_archive_is_rejected_before_deployment(self):
         """Reject altered downloads before replacing an application's runtime."""

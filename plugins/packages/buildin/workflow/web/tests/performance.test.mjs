@@ -46,8 +46,8 @@ test("dragging measures page and card renders without host traffic", async () =>
     ],
   });
   const browser = await chromium.launch({
-    ...(process.env.OPERIT_TEST_BROWSER_CHANNEL
-      ? { channel: process.env.OPERIT_TEST_BROWSER_CHANNEL } : {}),
+    ...(process.env.ANIMABOT_TEST_BROWSER_CHANNEL
+      ? { channel: process.env.ANIMABOT_TEST_BROWSER_CHANNEL } : {}),
     headless: true,
   });
   try {

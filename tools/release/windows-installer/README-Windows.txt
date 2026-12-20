@@ -1,4 +1,4 @@
-Operit2 — Windows 安装排错、卸载与用户数据
+Anima-Bot — Windows 安装排错、卸载与用户数据
 
 安装失败时先看这里
   失败页直接显示出了什么问题、错误码，以及接下来该做什么。
@@ -10,14 +10,14 @@ Operit2 — Windows 安装排错、卸载与用户数据
 
 自动退出已运行的应用
   点击开始安装、更新、修复或卸载后，安装器会在检查和替换文件前，
-  通过 Windows Restart Manager 自动退出此安装位置的 Operit2，包括隐藏窗口。
+  通过 Windows Restart Manager 自动退出此安装位置的 Anima-Bot，包括隐藏窗口。
   不按进程名关闭其他目录的副本。开始前请保存进行中的工作。
   无人值守安装也会执行此步骤。无法关闭时停止操作，并提示从托盘退出或用任务管理器结束。
-  永久删除共用用户数据时，其他目录的 Operit2 副本仍需退出后才能通过安全检查。
+  永久删除共用用户数据时，其他目录的 Anima-Bot 副本仍需退出后才能通过安全检查。
 
 日志在哪里
-  Operit2 安装诊断：%LOCALAPPDATA%\Operit\InstallerLogs\Operit2-setup-日期时间-唯一编号.log
-  按 Win+R，粘贴 %LOCALAPPDATA%\Operit\InstallerLogs，按回车即可打开。
+  Anima-Bot 安装诊断：%LOCALAPPDATA%\Anima-Bot\InstallerLogs\Anima-Bot-setup-日期时间-唯一编号.log
+  按 Win+R，粘贴 %LOCALAPPDATA%\Anima-Bot\InstallerLogs，按回车即可打开。
   每次操作生成独立文件，记录版本、安装包、安装目录、安装步骤和原始错误。
   Windows Installer 详细日志：系统提供的 MsiLogFileLocation 路径，安装器直接展示。
   MSI 默认启用详细日志；使用 /L*V 明确指定时，以指定文件为准。
@@ -27,8 +27,8 @@ Operit2 — Windows 安装排错、卸载与用户数据
 安装窗口出现前就报错，或需要手动采集完整日志
   1. 按 Win+R，输入 cmd，按回车。
   2. 输入以下命令，将安装包路径改为实际下载的 MSI 完整路径，保留两侧引号：
-     msiexec.exe /i "D:\Downloads\Operit2.msi" /L*V "%USERPROFILE%\Desktop\Operit2-install.log"
-  3. 完成一次安装尝试后，在桌面找到 Operit2-install.log。
+     msiexec.exe /i "D:\Downloads\Anima-Bot.msi" /L*V "%USERPROFILE%\Desktop\Anima-Bot-install.log"
+  3. 完成一次安装尝试后，在桌面找到 Anima-Bot-install.log。
      桌面已重定向时，请将日志路径改为有写入权限的完整路径。
   4. 反馈时附上：安装包文件名、Windows 版本、复制的错误详情和两个日志文件。
      无人值守安装没有自定义窗口，也请使用 /L*V 明确指定日志路径。
@@ -44,7 +44,7 @@ Operit2 — Windows 安装排错、卸载与用户数据
   4. 查看 Windows 安全中心保护历史记录或单位安全软件的拦截记录。
      日志明确指出拒绝访问时，请管理员检查对应路径的权限。
      不要删除 Windows\Installer，不要给系统目录添加 Everyone 完全控制权限。
-  5. Operit2 默认仅为当前用户安装。需要管理员协助时先提供日志，
+  5. Anima-Bot 默认仅为当前用户安装。需要管理员协助时先提供日志，
      由管理员确认处理方式，避免换账户后安装到另一个用户目录。
 
 其他常见错误
@@ -57,30 +57,30 @@ Operit2 — Windows 安装排错、卸载与用户数据
   1601 / 1719：Windows Installer 服务不可用，重启后仍失败请管理员检查服务和策略。
   1625：系统策略阻止安装，请联系电脑管理员并提供日志。
   1633：确认系统为 Windows 10 1809 或更新版本的 64 位 Windows。
-  文件被占用：退出 Operit2 的窗口、托盘和后台进程，再重新运行 MSI。
+  文件被占用：退出 Anima-Bot 的窗口、托盘和后台进程，再重新运行 MSI。
 
 MSI 安装版
-  在 Windows 设置 → 应用 → 已安装的应用中卸载 Operit2。
-  也可以通过开始菜单的 Operit2 Uninstall，或再次打开 MSI → 卸载应用。
+  在 Windows 设置 → 应用 → 已安装的应用中卸载 Anima-Bot。
+  也可以通过开始菜单的 Anima-Bot Uninstall，或再次打开 MSI → 卸载应用。
   卸载默认保留用户数据。完整卸载界面可勾选“同时永久删除本机用户数据”，
   查看实际数据目录并确认后，才会执行数据清理。
   只显示系统简化界面的卸载入口会保留数据；需要清理数据时，请使用完整卸载界面，
-  或先运行本目录的 Operit2DataCleanup.exe，再卸载应用。
+  或先运行本目录的 AnimaBotDataCleanup.exe，再卸载应用。
 
 压缩包版
-  请先退出所有 Operit2 窗口、后台进程和命令行。
-  运行 Operit2DataCleanup.exe，查看实际目录，确认后可永久清理本机用户数据。
+  请先退出所有 Anima-Bot 窗口、后台进程和命令行。
+  运行 AnimaBotDataCleanup.exe，查看实际目录，确认后可永久清理本机用户数据。
   清理结束后可以删除解压的程序目录。
-  需要先删除程序、稍后清理时，可先将 Operit2DataCleanup.exe 单独保存到其他目录。
+  需要先删除程序、稍后清理时，可先将 AnimaBotDataCleanup.exe 单独保存到其他目录。
   该工具不依赖 Flutter、Rust DLL 或 MSI，但需要 Windows 自带的 .NET Framework 4.7.2 或更新版本。
 
 清理范围
-  %APPDATA%\Operit2（包括固定启动配置、默认数据和工作区）
+  %APPDATA%\Anima-Bot（包括固定启动配置、默认数据和工作区）
   启动配置中记录的自定义 runtimeRoot、workspaceRoot 目录及其全部内容
-  %LOCALAPPDATA%\app.operit\Operit2（托管运行环境）
-  %LOCALAPPDATA%\Operit2（崩溃报告）
-  %LOCALAPPDATA%\webview_all_windows\operit2（浏览器缓存、Cookie 等）
-  Windows 凭据管理器中以 Operit2: 开头的应用凭据
+  %LOCALAPPDATA%\com.animabot\Anima-Bot（托管运行环境）
+  %LOCALAPPDATA%\Anima-Bot（崩溃报告）
+  %LOCALAPPDATA%\webview_all_windows\animabot（浏览器缓存、Cookie 等）
+  Windows 凭据管理器中以 Anima-Bot: 开头的应用凭据
   清理会覆盖本机所有身份；安装版、压缩包版和命令行可能共用这些数据。
   请先导出需要保留的聊天、插件数据和工作区文件。
   清理不会向其他设备或云端发送删除指令。
@@ -88,12 +88,12 @@ MSI 安装版
   文件删除无法回滚；中途失败会说明未全部完成，请按提示处理后重新打开工具。
 
 程序入口
-  MSI 普通卸载会清除属于当前安装副本的桌面、开始菜单和 operit2:// 协议入口。
+  MSI 普通卸载会清除属于当前安装副本的桌面、开始菜单和 animabot:// 协议入口。
   独立清理工具只负责数据，不卸载 MSI，不删除其他副本的程序或快捷方式。
   删除程序目录不会自动删除存放在 AppData 或自定义位置的用户数据。
 
 无人值守 MSI
   默认保留数据：msiexec /x {ProductCode} /qn
-  明确要求清理：msiexec /x {ProductCode} /qn OPERIT_DELETE_USER_DATA=1
-  请使用当前用户身份执行，关闭所有 Operit2 进程，并在运行前备份自定义目录。
+  明确要求清理：msiexec /x {ProductCode} /qn ANIMABOT_DELETE_USER_DATA=1
+  请使用当前用户身份执行，关闭所有 Anima-Bot 进程，并在运行前备份自定义目录。
   自动升级、同版本覆盖安装、修复均不会清理用户数据。

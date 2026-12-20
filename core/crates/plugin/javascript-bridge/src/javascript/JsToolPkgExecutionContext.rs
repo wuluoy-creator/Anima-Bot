@@ -114,7 +114,7 @@ impl JsToolPkgExecutionContext {
 }
 
 fn resolvePluginTag(functionName: &str, params: &BTreeMap<String, Value>) -> String {
-    for key in ["__operit_plugin_id", "pluginId", "hookId"] {
+    for key in ["__animabot_plugin_id", "pluginId", "hookId"] {
         if let Some(value) = firstNonBlank(params.get(key)) {
             return value;
         }
@@ -122,8 +122,8 @@ fn resolvePluginTag(functionName: &str, params: &BTreeMap<String, Value>) -> Str
 
     let packageName = [
         "toolPkgId",
-        "__operit_ui_package_name",
-        "__operit_ui_toolpkg_id",
+        "__animabot_ui_package_name",
+        "__animabot_ui_toolpkg_id",
         "packageName",
     ]
     .iter()

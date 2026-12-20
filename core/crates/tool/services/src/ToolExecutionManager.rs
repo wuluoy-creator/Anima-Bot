@@ -5,10 +5,10 @@ use std::future::Future;
 use futures_util::future::join_all;
 use serde::{Deserialize, Serialize};
 
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::ToolResultDataClasses::stringResultData;
-use operit_tools::ConversationMarkupManager::{ConversationMarkupManager, ToolResult};
-use operit_util::AppLogger::AppLogger;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::ToolResultDataClasses::stringResultData;
+use animabot_tools::ConversationMarkupManager::{ConversationMarkupManager, ToolResult};
+use animabot_util::AppLogger::AppLogger;
 
 const TAG: &str = "ToolExecutionManager";
 const PACKAGE_PROXY_TOOL_NAME: &str = "package_proxy";
@@ -37,12 +37,12 @@ pub struct ToolRuntimeContext {
 
 impl ToolRuntimeContext {
     /// A real workspace takes precedence over the chat's persistent output area.
-    pub fn fileDirectory(&self, storage: Arc<dyn operit_host_api::RuntimeStorageHost>) -> Result<Option<String>, String> {
+    pub fn fileDirectory(&self, storage: Arc<dyn animabot_host_api::RuntimeStorageHost>) -> Result<Option<String>, String> {
         if let Some(path) = self.workspacePath.as_ref().filter(|path| !path.trim().is_empty()) {
             return Ok(Some(path.clone()));
         }
         match self.callerChatId.as_deref() {
-            Some(id) => operit_store::ChatOutputStore::ChatOutputStore::new(storage).prepare(id),
+            Some(id) => animabot_store::ChatOutputStore::ChatOutputStore::new(storage).prepare(id),
             None => Ok(None),
         }
     }
@@ -248,7 +248,7 @@ pub struct RouteChangeIntent {
 /// Owns finalized results and separate display and provider projections.
 pub struct ToolExecutionBatch {
     pub results: Vec<ToolResult>,
-    pub parts: Vec<operit_model::MessagePart::MessagePart>,
+    pub parts: Vec<animabot_model::MessagePart::MessagePart>,
     pub routeChangeIntent: Option<RouteChangeIntent>,
 }
 
@@ -284,9 +284,9 @@ impl ToolExecutionManager {
     }
 
     /// Selects validated calls from canonical message parts without inspecting their text payloads.
-    pub fn invocationsFromParts(parts: &[operit_model::MessagePart::MessagePart]) -> Result<Vec<ToolInvocation>, String> {
+    pub fn invocationsFromParts(parts: &[animabot_model::MessagePart::MessagePart]) -> Result<Vec<ToolInvocation>, String> {
         let mut seen = std::collections::HashSet::new();
-        parts.iter().filter(|part| part.kind == operit_model::MessagePart::MessagePartKind::ToolCall).map(|part| {
+        parts.iter().filter(|part| part.kind == animabot_model::MessagePart::MessagePartKind::ToolCall).map(|part| {
             if part.incomplete { return Err("Cannot execute an incomplete tool call".into()); }
             let callId = part.toolCallId.clone().ok_or("Tool call has no identity")?;
             let name = part.toolName.clone().filter(|name| !name.trim().is_empty()).ok_or("Tool call has no executable name")?;
@@ -342,7 +342,7 @@ impl ToolExecutionManager {
                 callerChatId.is_some(),
                 callerParticipantId.is_some(),
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         toolHandler.registerDefaultTools();
         let handler = &toolHandler;
@@ -373,7 +373,7 @@ impl ToolExecutionManager {
                     collected.len(),
                     finalResult.result.toString().len()
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
             displays.push(toolHandler.toolDisplayDeclaration(&displayToolName));
             results.push(finalResult);
@@ -393,7 +393,7 @@ impl ToolExecutionManager {
                 batch.results.len(),
                 batch.parts.iter().map(|part| part.content.len()).sum::<usize>()
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         Ok(batch)
         }).await
@@ -620,7 +620,7 @@ mod tests {
     /// Keeps every step and error when an invocation mixes mutations with ordinary results.
     #[test]
     fn multi_step_mutation_keeps_separate_model_and_display_projections() {
-        use operit_plugin_sdk::js_sdk::results::{FileApplyResultData, FileOperationData, ToolResultData};
+        use animabot_plugin_sdk::js_sdk::results::{FileApplyResultData, FileOperationData, ToolResultData};
         let mutation = ToolResult {
             toolName: "write_file".into(), success: true, error: None,
             result: ToolResultData::FileApplyResultData(FileApplyResultData {

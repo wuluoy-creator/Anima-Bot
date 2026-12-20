@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cache_dir="$HOME/.cache/operit-android-runtime"
+cache_dir="$HOME/.cache/animabot-android-runtime"
 ndk_dir="$cache_dir/android-ndk-r29-beta4"
 
 mkdir -p "$cache_dir"

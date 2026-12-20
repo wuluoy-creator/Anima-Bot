@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
-const bridge = 'apps/flutter/native/operit-flutter-bridge/src/';
+const bridge = 'apps/flutter/native/animabot-flutter-bridge/src/';
 
 /** Reads one production file for host boundary contract checks. */
 function source(path) { return readFileSync(new URL(path, root), 'utf8'); }
@@ -33,7 +33,7 @@ test('all platform constructors enter one Core lifecycle', () => {
   assert.equal((runtime.match(/CoreApplication::startWithSharedLocalClient/g) ?? []).length, 1);
   assert.doesNotMatch(factory + runtime, /tokio::runtime::Builder|defaultHostRuntimeTaskSchedulerHost/);
   assert.match(factory, /platform::start_core\(/);
-  assert.match(source(bridge + 'platform_runtime/mod.rs'), /OperitFlutterBridge::start\(/);
+  assert.match(source(bridge + 'platform_runtime/mod.rs'), /AnimaBotFlutterBridge::start\(/);
   assert.match(runtime, /hostRuntimeTaskSchedulerHost[\s\S]*?ok_or_else/);
   assert.match(runtime, /coreApplication: Mutex::new\(Some\(coreApplication\)\)/);
 });
@@ -96,14 +96,14 @@ test('connection streams use bounded Host pool tasks', () => {
 test('native Core transport exclusively exposes ABI v6', () => {
   const exports = source(bridge + 'BridgeExports.rs');
   for (const name of ['create', 'create_with_storage_roots', 'destroy', 'emit_runtime_event', 'free_string']) {
-    assert.match(exports, new RegExp(`fn operit_flutter_bridge_${name}\\(`));
+    assert.match(exports, new RegExp(`fn animabot_flutter_bridge_${name}\\(`));
   }
-  assert.doesNotMatch(exports, /fn operit_flutter_bridge_(?:native_call|push_open|push_item|push_close|watch_snapshot|watch_stream|close_watch_stream|next_watch_channel_event|close_watch_channel|free_bytes)\(/);
-  assert.doesNotMatch(exports, /OperitByteBuffer|bytes_to_buffer|native_core_panic_result/);
+  assert.doesNotMatch(exports, /fn animabot_flutter_bridge_(?:native_call|push_open|push_item|push_close|watch_snapshot|watch_stream|close_watch_stream|next_watch_channel_event|close_watch_channel|free_bytes)\(/);
+  assert.doesNotMatch(exports, /AnimaBotByteBuffer|bytes_to_buffer|native_core_panic_result/);
   assert.doesNotMatch(exports, /fn bridge_(?:native_call|push_open|push_item|watch_snapshot|watch_stream)\(/);
 
   const ffi = source(bridge + 'FfiTransport.rs');
-  assert.match(ffi, /fn operit_flutter_bridge_ffi_connect\(/);
+  assert.match(ffi, /fn animabot_flutter_bridge_ffi_connect\(/);
   assert.match(ffi, /"version": 6/);
   for (const name of ['bufferAllocate', 'bufferData', 'bufferSeal', 'bufferRetain', 'bufferRelease', 'reportFailure']) {
     assert.match(ffi, new RegExp(`"${name}":`));
@@ -134,5 +134,5 @@ test('native owner events use the shared ingress and the owning Host scheduler',
   assert.match(execution, /fn runHostRuntimeAsyncTask</);
   assert.match(execution, /fn emitRuntimeEvent\([\s\S]*?runtimeEventRequest\(encoded\)[\s\S]*?self\.runHostRuntimeAsyncTask\(/);
   const exports = source(bridge + 'BridgeExports.rs');
-  assert.match(exports, /fn operit_flutter_bridge_emit_runtime_event\([\s\S]*?\.emitRuntimeEvent\(eventJson\)/);
+  assert.match(exports, /fn animabot_flutter_bridge_emit_runtime_event\([\s\S]*?\.emitRuntimeEvent\(eventJson\)/);
 });

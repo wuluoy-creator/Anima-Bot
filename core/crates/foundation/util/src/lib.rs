@@ -33,10 +33,10 @@ pub mod MediaPoolManager;
 pub mod MediaRegistration;
 pub mod NetworkUtils;
 pub mod OCRUtils;
-pub mod OperitPaths;
+pub mod AnimaBotPaths;
 pub mod PortProcessKiller;
 pub mod PluginStoragePaths;
-pub use operit_host_api::RuntimeStorageLayout;
+pub use animabot_host_api::RuntimeStorageLayout;
 #[path = "RuntimeStoreRoot.rs"]
 pub mod RuntimeStoreRoot;
 pub mod SerializationSetup;

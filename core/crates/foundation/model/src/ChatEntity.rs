@@ -106,5 +106,5 @@ impl ChatEntity {
 
 /// Returns the current epoch timestamp used by generated chat metadata.
 fn currentTimeMillis() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }

@@ -1,6 +1,6 @@
 use crate::AppLogger::AppLogger;
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{FileSource, OCRLanguage, OCRQuality};
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{FileSource, OCRLanguage, OCRQuality};
 
 const TAG: &str = "OCRUtils";
 

@@ -1,12 +1,12 @@
-# ToolPkg v1 compatibility in Operit2
+# ToolPkg v1 compatibility in Anima-Bot
 
 ## Supported versions and platform scope
 
-Operit2 supports ToolPkg API **2.0.0** and **2.0.1**. Its loading compatibility
+Anima-Bot supports ToolPkg API **2.0.0** and **2.0.1**. Its loading compatibility
 for **1.0.0** and **1.0.1** is incomplete; accepting those version identifiers
 does not imply complete implementation of their contracts.
 
-Operit1 fully supports **1.0.0** and **1.0.1**. These are the older API forms
+legacy v1 fully supports **1.0.0** and **1.0.1**. These are the older API forms
 primarily designed for Android, not a promise of cross-platform behavior.
 
 API **2.0.0** is designed for multiple platforms. Nearly all public interfaces
@@ -17,7 +17,7 @@ interfaces, document their scope, and verify installation, UI, and core behavior
 on the other intended platforms. Migrating a legacy package requires checking
 API, path, and platform semantics, not merely changing its version declaration.
 
-New Operit2 ToolPkg manifests should explicitly declare `"api_version": "2.0.1"`
+New Anima-Bot ToolPkg manifests should explicitly declare `"api_version": "2.0.1"`
 and use the current bundled declarations. Manifest `schema_version`, ToolPkg
 `api_version`, and the plugin's release `version` identify different things.
 
@@ -27,7 +27,7 @@ and use the current bundled declarations. Manifest `schema_version`, ToolPkg
 - **v2:** `plugins/types/v200` contains the 2.0.0 snapshot. The code generator builds `plugins/types/v201` from `core/crates/plugin/sdk/src/js_sdk/*.rs`.
 - **Adapters:** `core/crates/plugin/sdk/src/compat/v1/*.js`. JSDoc imports check the input/output contract against v1 and calls against v2 using `tsc --checkJs --noEmit`.
 
-Each Operit2 contract has its own declaration directory. Both directories export
+Each Anima-Bot contract has its own declaration directory. Both directories export
 `ComposeDslContext` with the corresponding WebView signatures.
 The `2.0.0` controller submits mutations with a `void` return and reads the local
 state snapshot synchronously. The `2.0.1` controller exposes those commands as promises.
@@ -49,7 +49,7 @@ Unknown releases remain rejected until admitted explicitly.
 
 Omitted `api_version` selects the original ToolPkg contract (`1.0.0`), including
 its compatibility adapters and effective runtime prerequisites. Explicit `1.0.0`,
-`1.0.1`, `2.0.0`, and `2.0.1` declarations retain their exact versions. New Operit2 packages
+`1.0.1`, `2.0.0`, and `2.0.1` declarations retain their exact versions. New Anima-Bot packages
 use `2.0.1` with the current SDK declarations.
 Standalone scripts executed outside a ToolPkg context use the current SDK contract.
 
@@ -91,7 +91,7 @@ it must not append the runtime source a second time.
 The shared engine bootstrap exposes `global` as the same object as `globalThis`
 and `window` for both v1 and v2 plugins. Modules and timer callbacks can share
 state through any of these names. The v1 declaration records this explicit
-Operit2 runtime extension. It does not install Node.js modules or APIs.
+Anima-Bot runtime extension. It does not install Node.js modules or APIs.
 
 ### SoftwareSettings environment variables and V2 domain resources
 
@@ -118,13 +118,13 @@ All functions in the copied v1 `Files` namespace have signature adapters:
 - `env` metadata on returned file results and nested apply/create/edit operations.
 - Root and child paths returned by find/grep, including nullable grep context conversion.
 
-Environment interpretation follows the old API, not the OS running Operit2:
+Environment interpretation follows the old API, not the OS running Anima-Bot:
 
 - Omitted environment means the documented v1 `android` environment.
 - Linux absolute paths map to `/virtual/linux`.
 - Android `/sdcard` and `/data` use the existing VFS roots.
 - `/storage/emulated/0` maps to `/sdcard`.
-- `/operitapp` and `/virtual` paths returned by current resource/config APIs remain VFS paths.
+- `/animabot` and `/virtual` paths returned by current resource/config APIs remain VFS paths.
 - Unmapped Android roots and unsupported environment names are explicit errors.
 
 The SDK-internal v1 compatibility layer executes the supported Linux file operations
@@ -150,7 +150,7 @@ existing registration implementations remain unchanged.
 
 ### Workflow
 
-`Tools.Workflow` now calls the public API of `com.operit.workflow` through the
+`Tools.Workflow` now calls the public API of `com.animabot.workflow` through the
 existing dependency transport. It covers list/create/get/update/patch/enable/disable/
 delete/trigger. Every v1 package receives the workflow prerequisite (`>= 0.2.0`)
 in its effective runtime `requires` during archive loading; old manifests need
@@ -173,7 +173,7 @@ target chat, but it does not acquire an execution participant. The platform only
 transports neutral identity; character-provider interpretation stays in v1.
 
 For API 1.0.0 and 1.0.1, `getCallerCardId()` projects the execution participant
-only when the authenticated owner is `com.operit.character_cards`. A call without
+only when the authenticated owner is `com.animabot.character_cards`. A call without
 an execution participant returns the documented `undefined`; another provider's
 participant is rejected. The legacy getter is absent from the 2.0.0 surface, and
 a retained legacy function still checks the version of the active call.
@@ -183,7 +183,7 @@ extension or restoring any character-card fields to the core model.
 ### Chat and memory after the role-provider migration
 
 Every v1 archive now declares the effective character-provider prerequisite
-`com.operit.character_cards >= 0.1.0` alongside its workflow prerequisite.
+`com.animabot.character_cards >= 0.1.0` alongside its workflow prerequisite.
 Explicit stricter bounds remain in effect; incompatible upper bounds are errors.
 
 - `Chat.listCharacterCards` reads the provider's real role directory, including
@@ -237,11 +237,11 @@ dispatch there:
 - `ffmpeg:ffmpeg_info`
 
 The existing v1 runtime adapter also translates the executing container's old
-`/data/user/0/com.ai.assistance.operit/files/toolpkg_cache/<package>-*` namespace
+`/data/user/0/com.animabot/files/toolpkg_cache/<package>-*` namespace
 (and the `/data/data` spelling). Concrete hexadecimal cache suffixes are accepted.
-It reads the already extracted `/operitapp/data/cache/toolpkg` tree through canonical
+It reads the already extracted `/animabot/data/cache/toolpkg` tree through canonical
 Files APIs and imports it through the internal compatibility file adapter into the terminal's existing
-`/tmp/operit-v1/toolpkg` directory. File calls using these legacy addresses and
+`/tmp/animabot-v1/toolpkg` directory. File calls using these legacy addresses and
 terminal commands then access that same copy. No host bindings or mounts are added.
 
 Translation replaces only that container's cache prefix with a shell-safe concrete
@@ -357,7 +357,7 @@ host fixtures, without modifying the archives:
 - BetterFileTools created a directory and file, then moved the actual file bytes
   into its recycle bin and wrote the matching record through the production v1
   Files adapter backed by temporary local files.
-- Chat History Converter read a sample ChatGPT export and wrote an Operit archive
+- Chat History Converter read a sample ChatGPT export and wrote an Anima-Bot archive
   containing one conversation and two messages through that same Files adapter.
 - Minesweeper's original serialized start-button callback created a 9x9 board
   with ten mines. Its registered game handlers also passed flag/unflag/reveal

@@ -1,11 +1,11 @@
 // ignore_for_file: file_names
 
 import '../../../main/navigation/AppNavigationModels.dart';
-import '../../../main/screens/OperitScreens.dart';
+import '../../../main/screens/AnimaBotScreens.dart';
 import '../../../main/screens/ScreenRouteRegistry.dart';
 
 /// Opens a shell route, keeping the sidebar and the shared back stack.
-void openExtensionScreen(OperitScreen screen) {
+void openExtensionScreen(AnimaBotScreen screen) {
   final entry = ScreenRouteRegistry.toEntry(screen: screen);
   AppRouterGateway.navigate(
     routeId: entry.routeId,

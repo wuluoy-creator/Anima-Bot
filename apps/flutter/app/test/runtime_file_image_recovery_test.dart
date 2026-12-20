@@ -5,13 +5,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/common/markdown/MarkdownFileScope.dart';
-import 'package:operit2/ui/common/markdown/MarkdownRemoteImage.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatAttachmentImagePreview.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/common/markdown/MarkdownFileScope.dart';
+import 'package:animabot/ui/common/markdown/MarkdownRemoteImage.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatAttachmentImagePreview.dart';
 
 final _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAANSURBVBhXY2Bg+P8fAAMCAf/Jsq3uAAAAAElFTkSuQmCC',
@@ -19,14 +19,14 @@ final _png = base64Decode(
 
 Widget _view(GeneratedCoreProxyClients clients, String kind) => switch (kind) {
   'attachment' => ChatAttachmentImagePreview(
-    attachmentPath: '/operitapp/outputs/family/photo.png',
+    attachmentPath: '/animabot/outputs/family/photo.png',
     fileName: 'photo.png',
     sourceNodeId: 'origin',
     allowRemote: false,
     clients: clients,
   ),
   _ => MarkdownFileScope(
-    basePath: '/operitapp/outputs/family',
+    basePath: '/animabot/outputs/family',
     nodeId: 'origin',
     clients: clients,
     child: MarkdownRemoteImage(url: 'photo.$kind', enablePreview: false),
@@ -155,7 +155,7 @@ void main() {
   );
 }
 
-class _FileBridge extends OperitRuntimeBridge {
+class _FileBridge extends AnimaBotRuntimeBridge {
   final materialized = StreamController<int>.broadcast();
   bool available = false;
   int reads = 0;

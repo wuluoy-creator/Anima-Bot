@@ -1,4 +1,4 @@
-use operit_store::ExtensionStore::{ExtensionStore, PackageEnvironment};
+use animabot_store::ExtensionStore::{ExtensionStore, PackageEnvironment};
 use std::collections::BTreeMap;
 
 #[derive(Clone)]
@@ -9,7 +9,7 @@ pub struct EnvPreferences {
 impl EnvPreferences {
     /// Opens package environments through an explicit runtime storage host.
     pub fn withStorage(
-        storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             store: ExtensionStore::new(storageHost),

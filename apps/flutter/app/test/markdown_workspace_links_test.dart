@@ -1,22 +1,22 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/MarkdownFileScope.dart';
-import 'package:operit2/ui/common/markdown/MarkdownInlineSpannable.dart';
-import 'package:operit2/ui/common/markdown/MarkdownLink.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceSession.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileAccess.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceOpenOnlyPreview.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/MarkdownFileScope.dart';
+import 'package:animabot/ui/common/markdown/MarkdownInlineSpannable.dart';
+import 'package:animabot/ui/common/markdown/MarkdownLink.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceSession.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileAccess.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceOpenOnlyPreview.dart';
 
 void main() {
   test('file destinations support relative paths and virtual file URIs', () {
@@ -26,14 +26,14 @@ void main() {
       ('./中文%20文件.txt', '中文 文件.txt'),
       ('file:///mnt/project/中文%20文件.txt', '/mnt/project/中文 文件.txt'),
       ('vfs:///mnt/project/report.pdf', '/mnt/project/report.pdf'),
-      ('operit-vfs://mnt/project/archive.zip', '/mnt/project/archive.zip'),
+      ('animabot-vfs://mnt/project/archive.zip', '/mnt/project/archive.zip'),
       (
-        'origin:/operitapp/outputs/report.txt',
-        'origin:/operitapp/outputs/report.txt',
+        'origin:/animabot/outputs/report.txt',
+        'origin:/animabot/outputs/report.txt',
       ),
       (
-        '12345678-abcd:/operitapp/outputs/archive.zip',
-        '12345678-abcd:/operitapp/outputs/archive.zip',
+        '12345678-abcd:/animabot/outputs/archive.zip',
+        '12345678-abcd:/animabot/outputs/archive.zip',
       ),
     ]) {
       expect(markdownFileLinkPath(source), expected, reason: source);
@@ -57,27 +57,27 @@ void main() {
   for (final (source, expected, kind) in [
     (
       'xxx.txt',
-      '/operitapp/outputs/old/xxx.txt',
+      '/animabot/outputs/old/xxx.txt',
       WorkspaceFilePreviewKind.text,
     ),
     (
       '../src/main.dart',
-      '/operitapp/outputs/src/main.dart',
+      '/animabot/outputs/src/main.dart',
       WorkspaceFilePreviewKind.text,
     ),
     (
       './中文%20文件.txt',
-      '/operitapp/outputs/old/中文 文件.txt',
+      '/animabot/outputs/old/中文 文件.txt',
       WorkspaceFilePreviewKind.text,
     ),
     (
       './literal%2520%23%3F.txt',
-      '/operitapp/outputs/old/literal%20#?.txt',
+      '/animabot/outputs/old/literal%20#?.txt',
       WorkspaceFilePreviewKind.text,
     ),
     (
       '%23notes.txt',
-      '/operitapp/outputs/old/#notes.txt',
+      '/animabot/outputs/old/#notes.txt',
       WorkspaceFilePreviewKind.text,
     ),
     (
@@ -96,13 +96,13 @@ void main() {
       WorkspaceFilePreviewKind.binary,
     ),
     (
-      'other-node:/operitapp/outputs/archive.zip',
-      'other-node://operitapp/outputs/archive.zip',
+      'other-node:/animabot/outputs/archive.zip',
+      'other-node://animabot/outputs/archive.zip',
       WorkspaceFilePreviewKind.binary,
     ),
     (
-      '12345678-abcd://operitapp/outputs/archive.zip',
-      '12345678-abcd://operitapp/outputs/archive.zip',
+      '12345678-abcd://animabot/outputs/archive.zip',
+      '12345678-abcd://animabot/outputs/archive.zip',
       WorkspaceFilePreviewKind.binary,
     ),
   ]) {
@@ -130,7 +130,7 @@ void main() {
                 );
               },
               child: MarkdownFileScope(
-                basePath: '/operitapp/outputs/old',
+                basePath: '/animabot/outputs/old',
                 nodeId: 'origin',
                 clients: GeneratedCoreProxyClients(_AddressBridge(expected)),
                 child: Builder(
@@ -223,16 +223,16 @@ void main() {
         '../archive.zip',
         GeneratedCoreProxyClients(
           _AddressBridge(
-            'folder-owner://operitapp/workspaces/project/archive.zip',
+            'folder-owner://animabot/workspaces/project/archive.zip',
           ),
         ),
-        basePath: 'folder-owner://operitapp/workspaces/project/reports',
+        basePath: 'folder-owner://animabot/workspaces/project/reports',
         nodeId: 'message-writer',
         onOpenFile: (path) async => opened.add(path),
       );
       await Future<void>.delayed(Duration.zero);
       expect(opened, [
-        'folder-owner://operitapp/workspaces/project/archive.zip',
+        'folder-owner://animabot/workspaces/project/archive.zip',
       ]);
     },
   );
@@ -242,13 +242,13 @@ void main() {
     openMarkdownFileLink(
       'archive.zip',
       GeneratedCoreProxyClients(
-        _AddressBridge('/operitapp/outputs/old/archive.zip'),
+        _AddressBridge('/animabot/outputs/old/archive.zip'),
       ),
-      basePath: '/operitapp/outputs/old',
+      basePath: '/animabot/outputs/old',
       onOpenFile: (path) async => opened.add(path),
     );
     await Future<void>.delayed(Duration.zero);
-    expect(opened, ['/operitapp/outputs/old/archive.zip']);
+    expect(opened, ['/animabot/outputs/old/archive.zip']);
   });
 
   test(
@@ -300,7 +300,7 @@ void main() {
 }
 
 /// Workspace preview only asks Core to resolve the saved directory; it does not open an external app.
-class _AddressBridge extends OperitRuntimeBridge {
+class _AddressBridge extends AnimaBotRuntimeBridge {
   _AddressBridge(this.address);
   final String address;
   @override

@@ -77,7 +77,7 @@ T _decodeCoreLinkEventBytes<T>(
   T Function(Object bytes) decode, {
   String stage = 'dart-messagepack',
 }) {
-  const profile = bool.fromEnvironment('OPERIT_PROFILE_COMPOSE_STAGES');
+  const profile = bool.fromEnvironment('ANIMABOT_PROFILE_COMPOSE_STAGES');
   final watch = profile ? (Stopwatch()..start()) : null;
   final result = decode(bytes);
   if (watch != null && bytes is Uint8List) {
@@ -93,7 +93,7 @@ class CoreLinkEventValueDecoder {
 
   /// Decodes one watch event after applying protocol-level incremental payloads.
   T decode<T>(CoreEvent event, {required T Function(Object bytes) decode}) {
-    const profile = bool.fromEnvironment('OPERIT_PROFILE_COMPOSE_STAGES');
+    const profile = bool.fromEnvironment('ANIMABOT_PROFILE_COMPOSE_STAGES');
     final bytes = completeValueBytes(event, profileStages: profile);
     return _decodeCoreLinkEventBytes(bytes, decode);
   }

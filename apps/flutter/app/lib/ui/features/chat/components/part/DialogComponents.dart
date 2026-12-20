@@ -1,9 +1,9 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import '../../../../common/components/OperitDialog.dart';
+import '../../../../common/components/AnimaBotDialog.dart';
 import 'ParamVisualizer.dart';
 import 'ToolDisplayComponents.dart';
 
@@ -34,7 +34,7 @@ class _ContentDetailDialogState extends State<ContentDetailDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isXmlContent = widget.content.trim().startsWith('<');
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: widget.title,
       icon: Icon(widget.icon, size: 20),
       maxWidth: _splitView ? 960 : 720,
@@ -99,7 +99,7 @@ class DiffContentWidget extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontFamily: 'monospace',
                   fontSize: 11,
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                   color: row.foreground(context),
                 ),
               ),
@@ -142,7 +142,7 @@ class DiffContentWidget extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 12,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         color: row.foreground(context),
                       ),
                     ),

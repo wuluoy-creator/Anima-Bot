@@ -1,4 +1,4 @@
-package app.operit.windowsmoke;
+package com.animabot.windowsmoke;
 
 import android.app.Activity;
 import android.app.Instrumentation;
@@ -26,11 +26,11 @@ public final class OwnerProbe extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
-            android.util.Log.i("OperitOwnerProbe", "Starting actual MainActivity");
+            android.util.Log.i("AnimaBotOwnerProbe", "Starting actual MainActivity");
             Context context = getTargetContext();
-            context.startActivity(new Intent().setClassName(context.getPackageName(), "app.operit.MainActivity")
+            context.startActivity(new Intent().setClassName(context.getPackageName(), "com.animabot.MainActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            Class<?> main = context.getClassLoader().loadClass("app.operit.MainActivity");
+            Class<?> main = context.getClassLoader().loadClass("com.animabot.MainActivity");
             Object companion = main.getField("Companion").get(null);
             Activity activity = null;
             long startDeadline = SystemClock.uptimeMillis() + 30000;
@@ -39,7 +39,7 @@ public final class OwnerProbe extends Instrumentation {
                 if (activity == null) SystemClock.sleep(50);
             }
             if (activity == null) throw new IllegalStateException("MainActivity did not start");
-            android.util.Log.i("OperitOwnerProbe", "Actual MainActivity is ready");
+            android.util.Log.i("AnimaBotOwnerProbe", "Actual MainActivity is ready");
             Object owner = field(activity, "ownerSystem");
             File request = new File(context.getFilesDir(), "window-probe-request.json");
             File response = new File(context.getFilesDir(), "window-probe-response.json");
@@ -56,7 +56,7 @@ public final class OwnerProbe extends Instrumentation {
                     if (operation.equals("stop")) { write(response, output.put("success", true)); break; }
                     Object value;
                     if (operation.equals("activate")) {
-                        Class<?> type = Class.forName("app.operit.shizuku.EmbeddedShizuku");
+                        Class<?> type = Class.forName("com.animabot.shizuku.EmbeddedShizuku");
                         Object embedded = type.getField("INSTANCE").get(null);
                         type.getMethod("selectComputerActivation", Context.class).invoke(embedded, context);
                         value = type.getMethod("command", Context.class).invoke(embedded, context);

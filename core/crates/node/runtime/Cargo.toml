@@ -1,5 +1,5 @@
 [package]
-name = "operit-node-runtime"
+name = "animabot-node-runtime"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -14,8 +14,8 @@ route-catalog = []
 peer-runtime = ["route-catalog", "peer-state", "dep:ring", "dep:uuid", "dep:futures-util", "dep:base64", "dep:serde_json", "dep:spake2", "dep:url", "dep:rand_core", "tokio/time", "dep:flate2"]
 # HTTP discovery directories are optional; constrained LAN endpoints use mDNS.
 peer-directory = ["peer-runtime", "dep:bytes", "dep:http", "dep:http-body-util"]
-peer-state = ["dep:url", "dep:ring", "dep:operit-store", "dep:operit-util", "dep:serde_json", "dep:base64"]
-full = ["operit-util/full", "route-catalog", "peer-runtime", "peer-directory", "dep:operit-runtime", "dep:operit-store", "operit-store/full", "dep:operit-tools", "dep:operit-util", "dep:operit-rslink-runtime", "tokio/time"]
+peer-state = ["dep:url", "dep:ring", "dep:animabot-store", "dep:animabot-util", "dep:serde_json", "dep:base64"]
+full = ["animabot-util/full", "route-catalog", "peer-runtime", "peer-directory", "dep:animabot-runtime", "dep:animabot-store", "animabot-store/full", "dep:animabot-tools", "dep:animabot-util", "dep:animabot-rslink-runtime", "tokio/time"]
 test-support = []
 
 [dependencies]
@@ -31,17 +31,17 @@ spake2 = { version = "0.4", default-features = false, optional = true }
 rand_core = { version = "0.6", default-features = false, optional = true }
 uuid = { workspace = true, optional = true }
 
-operit-peer-link = { path = "../peer-link" }
+animabot-peer-link = { path = "../peer-link" }
 async-trait.workspace = true
 futures-util = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
-operit-host-api = { path = "../../foundation/host-api" }
-operit-link = { path = "../../foundation/link" }
-operit-rslink-runtime = { path = "../../rslink/runtime", optional = true }
-operit-runtime = { path = "../../runtime/application", default-features = false, features = ["javascript"], optional = true }
-operit-store = { path = "../../persistence/store", default-features = false, features = ["node-state"], optional = true }
-operit-tools = { path = "../../tool/services", default-features = false, optional = true }
-operit-util = { path = "../../foundation/util", default-features = false, optional = true }
+animabot-host-api = { path = "../../foundation/host-api" }
+animabot-link = { path = "../../foundation/link" }
+animabot-rslink-runtime = { path = "../../rslink/runtime", optional = true }
+animabot-runtime = { path = "../../runtime/application", default-features = false, features = ["javascript"], optional = true }
+animabot-store = { path = "../../persistence/store", default-features = false, features = ["node-state"], optional = true }
+animabot-tools = { path = "../../tool/services", default-features = false, optional = true }
+animabot-util = { path = "../../foundation/util", default-features = false, optional = true }
 serde.workspace = true
 serde_json = { workspace = true, optional = true }
 tokio = { workspace = true, features = ["macros", "sync", "rt"] }
@@ -53,18 +53,18 @@ quote = "1"
 syn = { version = "2", features = ["full"] }
 
 [dev-dependencies]
-operit-relay = { path = "../../../../tools/apps/external/relay" }
+animabot-relay = { path = "../../../../tools/apps/external/relay" }
 axum = { version = "0.7", features = ["ws"] }
-operit-vfs = { path = "../../foundation/vfs" }
+animabot-vfs = { path = "../../foundation/vfs" }
 quote = "1"
 syn = { version = "2", features = ["full"] }
 sha2 = "0.10"
-operit-host-native-storage = { path = "../../../../hosts/common/operit-host-native-storage" }
+animabot-host-native-storage = { path = "../../../../hosts/common/animabot-host-native-storage" }
 tokio = { workspace = true, features = ["rt-multi-thread", "time"] }
-operit-model = { path = "../../foundation/model" }
-operit-rslink-runtime = { path = "../../rslink/runtime" }
+animabot-model = { path = "../../foundation/model" }
+animabot-rslink-runtime = { path = "../../rslink/runtime" }
 
-operit-host-native-common = { path = "../../../../hosts/common/operit-host-native-common", features = ["tcp", "http", "scheduler"] }
+animabot-host-native-common = { path = "../../../../hosts/common/animabot-host-native-common", features = ["tcp", "http", "scheduler"] }
 
 [dependencies.url]
 version = "2.5"

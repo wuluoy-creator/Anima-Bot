@@ -2,11 +2,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use operit_util::stream::HotStream::{mutable_shared_stream, MutableSharedStreamImpl, SharedStreamTail};
-pub use operit_util::stream::RevisableTextStream::{
+use animabot_util::stream::HotStream::{mutable_shared_stream, MutableSharedStreamImpl, SharedStreamTail};
+pub use animabot_util::stream::RevisableTextStream::{
     TerminalFailureState, TextStreamEvent, TextStreamEventType,
 };
-use operit_util::stream::Stream::{CollectFuture, Stream};
+use animabot_util::stream::Stream::{CollectFuture, Stream};
 use serde::{Deserialize, Serialize};
 
 use crate::MessagePart::{MessagePart, MessagePartKind};
@@ -312,7 +312,7 @@ impl SharedAiResponseStream {
         } else { None };
         let accepted = self.events.try_emit(event);
         if let Some(partId) = startedPart {
-            let timing = AiResponseEvent::Timing { partId, atMs: operit_host_api::TimeUtils::currentTimeMillis(), completed: false };
+            let timing = AiResponseEvent::Timing { partId, atMs: animabot_host_api::TimeUtils::currentTimeMillis(), completed: false };
             state.apply(&timing).expect("timing preserves semantic state");
             self.events.try_emit(timing);
         }
@@ -362,7 +362,7 @@ impl SharedAiResponseStream {
         let mut state = self.state.lock().expect("response state mutex poisoned");
         if self.closed.swap(true, Ordering::AcqRel) { return; }
         if self.timed {
-            let timing = AiResponseEvent::Timing { partId: state.parts.last().unwrap().partId.clone(), atMs: operit_host_api::TimeUtils::currentTimeMillis(), completed: true };
+            let timing = AiResponseEvent::Timing { partId: state.parts.last().unwrap().partId.clone(), atMs: animabot_host_api::TimeUtils::currentTimeMillis(), completed: true };
             state.apply(&timing).expect("timing preserves semantic state");
             self.events.try_emit(timing);
         }

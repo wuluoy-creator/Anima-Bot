@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 /**
  * Enumerates the Material icon identifiers accepted by Compose UI components.

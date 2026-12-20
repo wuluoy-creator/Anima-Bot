@@ -4,17 +4,17 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/browser/BrowserSessions.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/chrome/WorkspaceBrowserMenuSheet.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptSheet.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptStore.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/browser/BrowserSessions.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/chrome/WorkspaceBrowserMenuSheet.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptSheet.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/userscripts/WorkspaceUserscriptStore.dart';
 
 const _hostError =
     'Browser session does not expose page JavaScript to the runtime host';
@@ -241,7 +241,7 @@ Future<void> _pumpUserscriptSheet(
 }
 
 /// Provides a typed Core command result for browser client regression tests.
-class _BrowserCommandBridge extends OperitRuntimeBridge {
+class _BrowserCommandBridge extends AnimaBotRuntimeBridge {
   /// Creates a bridge returning the supplied browser command result.
   _BrowserCommandBridge(this.result);
 

@@ -26,26 +26,26 @@ be restarted. It does not require rebuilding PRoot or reinstalling the rootfs.
 PRoot edits live in:
 
 ```text
-tools/runtime/android/sources/termux-proot-operit
+tools/runtime/android/sources/termux-proot-animabot
 ```
 
-Normal builds apply `patches/termux-proot-operit-android.patch` to a fresh
+Normal builds apply `patches/termux-proot-animabot-android.patch` to a fresh
 copy of upstream PRoot. Use the explicit sync command in [BUILDING.md](BUILDING.md)
 to export local edits before building. Gradle and the APK release check reject
-PRoot binaries missing the Host's `--operit-document-fs` option.
+PRoot binaries missing the Host's `--animabot-document-fs` option.
 
 Intermediate build files are written under Fedora WSL:
 
 ```text
-~/.cache/operit-android-runtime/build/assistance2
+~/.cache/animabot-android-runtime/build/assistance2
 ```
 
 Compiled binaries are copied to:
 
 ```text
-apps/flutter/app/android/app/src/main/jniLibs/<abi>/liboperit_busybox.so
-apps/flutter/app/android/app/src/main/jniLibs/<abi>/liboperit_proot.so
-apps/flutter/app/android/app/src/main/jniLibs/<abi>/liboperit_loader.so
+apps/flutter/app/android/app/src/main/jniLibs/<abi>/libanimabot_busybox.so
+apps/flutter/app/android/app/src/main/jniLibs/<abi>/libanimabot_proot.so
+apps/flutter/app/android/app/src/main/jniLibs/<abi>/libanimabot_loader.so
 apps/flutter/app/android/app/src/main/assets/android-runtime/<abi>/rootfs.tar.gz.bin
 apps/flutter/app/android/app/src/main/assets/android-runtime/<abi>/rootfs.tar.gz.bin.sha256
 ```

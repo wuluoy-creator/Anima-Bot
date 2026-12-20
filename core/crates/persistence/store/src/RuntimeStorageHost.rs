@@ -1,8 +1,8 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::{HostSecretStore, RuntimeSqliteHost, RuntimeStorageHost};
-use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_PATH_PREFIX, WORKSPACE_ROOT_PATH_PREFIX};
+use animabot_host_api::{HostSecretStore, RuntimeSqliteHost, RuntimeStorageHost};
+use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_PATH_PREFIX, WORKSPACE_ROOT_PATH_PREFIX};
 
 use crate::RuntimeStorePaths::RuntimeStorePaths;
 
@@ -40,7 +40,7 @@ pub fn setDefaultHostSecretStore(host: Arc<dyn HostSecretStore>) {
 ///
 /// Returns `false` when an earlier application already registered a host: that application
 /// keeps the process-default slot and this caller must rely on its own explicit hosts.
-/// Later `OperitApplication` instances assembling in one process call this instead of
+/// Later `AnimaBotApplication` instances assembling in one process call this instead of
 /// [`setDefaultRuntimeStorageHost`] so a second identity never hijacks the first.
 #[allow(non_snake_case)]
 pub fn installDefaultRuntimeStorageHostIfAbsent(host: Arc<dyn RuntimeStorageHost>) -> bool {

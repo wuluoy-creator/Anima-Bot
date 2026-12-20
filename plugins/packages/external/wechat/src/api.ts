@@ -118,7 +118,7 @@ export class WeChatApi {
     });
   }
 
-  /** Sends an authenticated JSON operation with Operit attribution metadata. */
+  /** Sends an authenticated JSON operation with Anima-Bot attribution metadata. */
   post(
     path: string,
     body: JsonObject = {},
@@ -132,7 +132,7 @@ export class WeChatApi {
       read_timeout: timeoutSeconds,
       body: {
         ...body,
-        base_info: { channel_version: VERSION, bot_agent: `Operit/${VERSION}` },
+        base_info: { channel_version: VERSION, bot_agent: `Anima-Bot/${VERSION}` },
       },
     });
   }
@@ -158,7 +158,7 @@ export class WeChatApi {
       msg: {
         from_user_id: "",
         to_user_id: nonblank(userId, "user_id"),
-        client_id: `operit-${CryptoJS.binary.randomHex(16)}`,
+        client_id: `animabot-${CryptoJS.binary.randomHex(16)}`,
         message_type: 2,
         message_state: 2,
         context_token: nonblank(contextToken, "context_token"),

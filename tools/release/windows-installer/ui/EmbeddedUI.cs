@@ -7,7 +7,7 @@ using System.Web.Script.Serialization;
 using Microsoft.Win32;
 using WixToolset.Dtf.WindowsInstaller;
 
-namespace Operit.Installer
+namespace AnimaBot.Installer
 {
     public sealed class EmbeddedUI : IEmbeddedUI
     {
@@ -31,10 +31,10 @@ namespace Operit.Installer
         public bool Initialize(Session session, string resourcePath, ref InstallUIOptions internalUILevel)
         {
             if (((int)internalUILevel & 7) != (int)InstallUIOptions.Full) return false;
-            string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Operit", "InstallerLogs");
+            string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Anima-Bot", "InstallerLogs");
             try
             {
-                diagnostics = new SetupDiagnostics(logDirectory, session["OPERIT_RELEASE_VERSION"],
+                diagnostics = new SetupDiagnostics(logDirectory, session["ANIMABOT_RELEASE_VERSION"],
                     session["OriginalDatabase"], session["MsiLogFileLocation"]);
                 return InitializeInteractive(session, ref internalUILevel);
             }
@@ -51,10 +51,10 @@ namespace Operit.Installer
                 else details = "无法创建安装诊断日志，安装尚未开始。\r\n日志目录：" + logDirectory
                     + "\r\n原始错误：" + error.Message + "\r\n请检查该目录的写入权限和磁盘空间。\r\n"
                     + "也可以在命令提示符中运行下列命令，记录 Windows Installer 的具体错误：\r\n"
-                    + "msiexec.exe /i \"" + session["OriginalDatabase"] + "\" /L*V \"%USERPROFILE%\\Desktop\\Operit2-install.log\"";
+                    + "msiexec.exe /i \"" + session["OriginalDatabase"] + "\" /L*V \"%USERPROFILE%\\Desktop\\Anima-Bot-install.log\"";
                 MessageBox.Show("安装界面无法启动。\r\n\r\n" + details
-                    + "\r\n\r\n在此提示框按 Ctrl+C 可复制完整内容。", "Operit2 安装失败", MessageBoxButton.OK, MessageBoxImage.Error);
-                throw new InstallerException("Operit2 安装初始化失败：" + error.Message, error);
+                    + "\r\n\r\n在此提示框按 Ctrl+C 可复制完整内容。", "Anima-Bot 安装失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw new InstallerException("Anima-Bot 安装初始化失败：" + error.Message, error);
             }
         }
 
@@ -62,7 +62,7 @@ namespace Operit.Installer
         private bool InitializeInteractive(Session session, ref InstallUIOptions internalUILevel)
         {
             string folder = ResolveInstallationFolder(session["INSTALLFOLDER"]);
-            string version = session["OPERIT_RELEASE_VERSION"];
+            string version = session["ANIMABOT_RELEASE_VERSION"];
             bool installed = session.EvaluateCondition("Installed");
             bool removing = string.Equals(session["REMOVE"], "ALL", StringComparison.OrdinalIgnoreCase);
             var operation = SetupOperationSelection.Resolve(removing,
@@ -77,7 +77,7 @@ namespace Operit.Installer
                 thread.Join();
                 start.Dispose();
                 exit.Dispose();
-                if (startupError != null) throw new InstallerException("Operit2 安装界面无法启动。", startupError);
+                if (startupError != null) throw new InstallerException("Anima-Bot 安装界面无法启动。", startupError);
                 throw new InstallCanceledException();
             }
             session["INSTALLFOLDER"] = window.InstallFolder;
@@ -87,9 +87,9 @@ namespace Operit.Installer
                 session["REINSTALL"] = "ALL";
             }
             if (window.Operation == SetupOperation.Remove) session["REMOVE"] = "ALL";
-            session["OPERIT_DELETE_USER_DATA"] = window.DeleteData ? "1" : "";
-            session["OPERIT_CLEANUP_INTERACTIVE"] = window.DeleteData ? "1" : "";
-            if (window.DeleteData) session["OPERIT_CLEANUP_PLAN"] = new JavaScriptSerializer().Serialize(window.DataCleanupPlan);
+            session["ANIMABOT_DELETE_USER_DATA"] = window.DeleteData ? "1" : "";
+            session["ANIMABOT_CLEANUP_INTERACTIVE"] = window.DeleteData ? "1" : "";
+            if (window.DeleteData) session["ANIMABOT_CLEANUP_PLAN"] = new JavaScriptSerializer().Serialize(window.DataCleanupPlan);
             internalUILevel = InstallUIOptions.Silent;
             return true;
         }
@@ -98,13 +98,13 @@ namespace Operit.Installer
         private static string ResolveInstallationFolder(string requestedFolder)
         {
             if (!string.IsNullOrEmpty(requestedFolder)) return requestedFolder;
-            using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Operit\Operit2\Installer"))
+            using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Anima-Bot\Installer"))
             {
                 if (key == null)
-                    return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Operit2");
+                    return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Anima-Bot");
                 string installedFolder = key.GetValue("InstallLocation") as string;
                 if (string.IsNullOrEmpty(installedFolder))
-                    throw new InstallerException("现有 Operit2 安装信息不完整：缺少安装目录。");
+                    throw new InstallerException("现有 Anima-Bot 安装信息不完整：缺少安装目录。");
                 return installedFolder;
             }
         }
@@ -132,15 +132,15 @@ namespace Operit.Installer
                 actionData = false;
                 string action = record.GetString(1);
                 diagnostics.StartAction(action, record.FieldCount >= 2 ? record.GetString(2) : "");
-                if (action == "OperitFinishRemoval" || action == "OperitRegisterShellEntries")
+                if (action == "AnimaBotFinishRemoval" || action == "AnimaBotRegisterShellEntries")
                 {
                     finalizing = true;
                     window.Dispatcher.Invoke(new Action(window.BeginFinalization));
                 }
-                if (action == "OperitInstallCompleted") committed = true;
+                if (action == "AnimaBotInstallCompleted") committed = true;
                 string label = null;
-                if (action == "OperitCloseApplications") label = "正在关闭已运行的 Operit2…";
-                if (action == "OperitFinishRemoval") label = "正在清理应用入口及所选用户数据…";
+                if (action == "AnimaBotCloseApplications") label = "正在关闭已运行的 Anima-Bot…";
+                if (action == "AnimaBotFinishRemoval") label = "正在清理应用入口及所选用户数据…";
                 if (action == "InstallFiles") label = "正在安装应用文件…";
                 if (action == "CreateShortcuts") label = "正在创建快捷方式…";
                 if (action == "RemoveFiles") label = "正在移除应用文件…";
@@ -182,7 +182,7 @@ namespace Operit.Installer
             if (messageType == InstallMessage.FilesInUse || messageType == InstallMessage.RMFilesInUse)
             {
                 committed = false;
-                diagnostics.AddFailure(0, "Operit2 或相关文件正在使用中。请退出 Operit2 的所有窗口、托盘和后台进程后重新运行安装程序。\r\n"
+                diagnostics.AddFailure(0, "Anima-Bot 或相关文件正在使用中。请退出 Anima-Bot 的所有窗口、托盘和后台进程后重新运行安装程序。\r\n"
                     + (record == null ? "Windows Installer 未提供占用进程详情。" : record.ToString()), filesInUse: true);
                 window.Dispatcher.Invoke(new Action(window.ShowFailure));
                 return MessageResult.Cancel;

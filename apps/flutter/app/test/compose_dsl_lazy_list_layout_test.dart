@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Builds a Compose DSL tree using the production Flutter renderer.
 Widget _render(Map<String, Object?> node) => buildComposeDslLayoutForTest(
   node: node,
   onTextInput: (id, text) async => null,
   hostContext: ComposeDslWebViewHostContext(
-    packageName: 'com.operit.worldbook',
+    packageName: 'com.animabot.worldbook',
     routeInstanceId: 'worldbook-layout-test',
     executionContextKey: 'worldbook-layout-test',
     dispatchAction: (id, [payload]) async => null,

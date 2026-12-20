@@ -7,7 +7,7 @@
     "en": "music_project"
   },
   "description": {
-    "zh": "Operit音乐工作台：工程管理。先 music_project.get/catalog 获取当前模型与限制。修改必须带 projectId 和 revision，默认仅作用于当前工程；播放命令不在后台创建音频设备。",
+    "zh": "Anima-Bot音乐工作台：工程管理。先 music_project.get/catalog 获取当前模型与限制。修改必须带 projectId 和 revision，默认仅作用于当前工程；播放命令不在后台创建音频设备。",
     "en": "AI-first synthesis studio. Query project and catalog before editing. Writes require projectId and revision."
   },
   "tools": [
@@ -95,7 +95,7 @@
     },
     {
       "name": "import_project",
-      "description": "导入 operit-music v1 JSON，生成新工程 ID，完整校验，拒绝未知格式。",
+      "description": "导入 animabot-music v1 JSON，生成新工程 ID，完整校验，拒绝未知格式。",
       "parameters": [
         {
           "name": "projectId",
@@ -119,7 +119,7 @@
     },
     {
       "name": "export_project",
-      "description": "返回可保存的完整 .operitmusic.json，含文件名与 JSON。不需要打开 UI。",
+      "description": "返回可保存的完整 .animabotmusic.json，含文件名与 JSON。不需要打开 UI。",
       "parameters": []
     },
     {
@@ -202,10 +202,10 @@ export async function open(p: { projectId: string; revision: number; id: string 
 /** 复制当前工程并切换至副本。 */
 export async function duplicate(p: { projectId: string; revision: number }): Promise<unknown> { return call({action:"duplicate",...p}); }
 
-/** 导入 operit-music v1 JSON，生成新工程 ID，完整校验，拒绝未知格式。 */
+/** 导入 animabot-music v1 JSON，生成新工程 ID，完整校验，拒绝未知格式。 */
 export async function import_project(p: { projectId: string; revision: number; json: string }): Promise<unknown> { return call({action:"import",...p}); }
 
-/** 返回可保存的完整 .operitmusic.json，含文件名与 JSON。不需要打开 UI。 */
+/** 返回可保存的完整 .animabotmusic.json，含文件名与 JSON。不需要打开 UI。 */
 export async function export_project(): Promise<unknown> { return call({action:"export"}); }
 
 /** 撤销最近修改（当前运行时最多20步），保存为新 revision。 */

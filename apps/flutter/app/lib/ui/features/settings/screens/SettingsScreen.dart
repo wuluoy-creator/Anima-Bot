@@ -1,17 +1,17 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../main/MainLayoutController.dart';
 import '../../../main/TopBarController.dart';
 import '../../../main/components/TopBarTitleText.dart';
 import '../../../main/navigation/AppNavigationModels.dart';
-import '../../../main/screens/OperitScreens.dart';
+import '../../../main/screens/AnimaBotScreens.dart';
 import '../../../main/screens/ScreenRouteRegistry.dart';
-import '../../../theme/OperitGlassSurface.dart';
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import '../components/SettingsCategoryList.dart';
 import '../components/SettingsDetailView.dart';
 import '../components/SettingsLayoutMetrics.dart';
@@ -101,7 +101,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final topPadding = MediaQuery.paddingOf(context).top;
     final shellScope = TopBarShellScope.maybeOf(context);
-    final themeSnapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final themeSnapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final backgroundVisible =
         themeSnapshot.useBackgroundImage &&
         themeSnapshot.backgroundImageUri != null &&
@@ -124,9 +124,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: <Widget>[
         SizedBox(
           width: 260,
-          child: OperitGlassSurface(
+          child: AnimaBotGlassSurface(
             color: sidebarColor,
-            layer: OperitGlassSurfaceLayer.panel,
+            layer: AnimaBotGlassSurfaceLayer.panel,
             transparentAlpha: 0.035,
             borderRadius: BorderRadius.zero,
             border: Border(
@@ -297,7 +297,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
           ),
         ),
       ),
@@ -349,7 +349,7 @@ class _SettingsSidebarHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: foregroundColor,
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             ),

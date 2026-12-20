@@ -17,14 +17,14 @@ $script:Updated = $false
 $script:ExitCode = 0
 $script:OtherInstance = $false
 $script:InvalidPackage = $false
-$script:Executable = Join-Path $env:OPERIT_UPDATE_TEST_ROOT "installed app\operit2.exe"
-$script:Package = Join-Path $env:OPERIT_UPDATE_TEST_ROOT "operit2-app-windows-x86_64-2.0.0-preview.32.msi"
-$script:Ready = Join-Path $env:OPERIT_UPDATE_TEST_ROOT 'helper.ready'
-$script:Log = Join-Path $env:OPERIT_UPDATE_TEST_ROOT 'helper.log'
-$script:Trace = Join-Path $env:OPERIT_UPDATE_TEST_ROOT 'trace.jsonl'
+$script:Executable = Join-Path $env:ANIMABOT_UPDATE_TEST_ROOT "installed app\animabot.exe"
+$script:Package = Join-Path $env:ANIMABOT_UPDATE_TEST_ROOT "animabot-app-windows-x86_64-2.0.0-preview.32.msi"
+$script:Ready = Join-Path $env:ANIMABOT_UPDATE_TEST_ROOT 'helper.ready'
+$script:Log = Join-Path $env:ANIMABOT_UPDATE_TEST_ROOT 'helper.log'
+$script:Trace = Join-Path $env:ANIMABOT_UPDATE_TEST_ROOT 'trace.jsonl'
 
 # Models installed product identity before and after the installer transaction.
-function Get-OperitInstallation($Executable) {
+function Get-AnimaBotInstallation($Executable) {
     $version = '2.0.231'
     $code = '{00000000-0000-0000-0000-000000000031}'
     if ($script:Updated) { $version = '2.0.232'; $code = '{00000000-0000-0000-0000-000000000032}' }
@@ -32,11 +32,11 @@ function Get-OperitInstallation($Executable) {
 }
 
 # Supplies a package database identity without opening or installing a real MSI.
-function Get-OperitMsiMetadata($Package) {
-    $name = 'Operit2'
+function Get-AnimaBotMsiMetadata($Package) {
+    $name = 'Anima-Bot'
     if ($script:InvalidPackage) { $name = 'Unrelated product' }
     return [pscustomobject]@{
-        productName = $name; manufacturer = 'Operit'; upgradeCode = $OperitUpgradeCode
+        productName = $name; manufacturer = 'Anima-Bot'; upgradeCode = $AnimaBotUpgradeCode
         architecture = 'x64'; allUsers = ''; release = '2.0.0-preview.32'; version = '2.0.232'
         productCode = '{00000000-0000-0000-0000-000000000032}'
     }
@@ -68,8 +68,8 @@ function Start-Process($FilePath, $ArgumentList, $WindowStyle, [switch]$Wait, [s
 }
 
 # Captures exceptional feedback without opening a native dialog during tests.
-function Show-OperitUpdateMessage($Message, $Title) {
-    [IO.File]::WriteAllText((Join-Path $env:OPERIT_UPDATE_TEST_ROOT 'message.txt'), $Message)
+function Show-AnimaBotUpdateMessage($Message, $Title) {
+    [IO.File]::WriteAllText((Join-Path $env:ANIMABOT_UPDATE_TEST_ROOT 'message.txt'), $Message)
 }
 '''
 
@@ -78,7 +78,7 @@ function Show-OperitUpdateMessage($Message, $Title) {
 class WindowsApplicationUpdateTests(unittest.TestCase):
     # Keep every helper artifact in an isolated directory, including Unicode and spaces.
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="operit update 中文 '")
+        self.temporary = tempfile.TemporaryDirectory(prefix="animabot update 中文 '")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
 
@@ -86,10 +86,10 @@ class WindowsApplicationUpdateTests(unittest.TestCase):
     def run_script(self, body, expected_code=0):
         harness = self.root / "test.ps1"
         harness.write_text(
-            "$ErrorActionPreference = 'Stop'\n. ([scriptblock]::Create([IO.File]::ReadAllText($env:OPERIT_UPDATE_SOURCE)))\n" + body,
+            "$ErrorActionPreference = 'Stop'\n. ([scriptblock]::Create([IO.File]::ReadAllText($env:ANIMABOT_UPDATE_SOURCE)))\n" + body,
             encoding="utf-8-sig",
         )
-        environment = dict(os.environ, OPERIT_UPDATE_SOURCE=str(SOURCE), OPERIT_UPDATE_TEST_ROOT=str(self.root))
+        environment = dict(os.environ, ANIMABOT_UPDATE_SOURCE=str(SOURCE), ANIMABOT_UPDATE_TEST_ROOT=str(self.root))
         process = subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(harness)],
             env=environment, capture_output=True, encoding="utf-8", errors="replace", timeout=30,
@@ -101,43 +101,43 @@ class WindowsApplicationUpdateTests(unittest.TestCase):
     # Check both installation formats against the current copy, not another installed copy.
     def test_installed_directory_ownership_and_stale_registration(self):
         self.run_script(r'''
-function Get-OperitRegisteredFolder { return $null }
-function Get-OperitInstalledMsiProducts { throw 'Unregistered portable copies must not query MSI products.' }
-if ((Get-OperitInstallation 'D:\Portable\operit2.exe').msi) { throw 'Unregistered portable copy was classified as MSI.' }
-function Get-OperitRegisteredFolder { return 'C:\Users\Example\Operit2' }
-function Get-OperitInstalledMsiProducts { throw 'Portable copies must not query unrelated MSI products.' }
-if ((Get-OperitInstallation 'D:\Portable\operit2.exe').msi) { throw 'Portable copy was classified as MSI.' }
-function Get-OperitInstalledMsiProducts { return [pscustomobject]@{ productCode = 'fixture'; version = '2.0.231' } }
-if (-not (Get-OperitInstallation '\\?\C:\Users\Example\Operit2\operit2.exe').msi) { throw 'Extended paths lost MSI ownership.' }
-function Get-OperitInstalledMsiProducts { }
+function Get-AnimaBotRegisteredFolder { return $null }
+function Get-AnimaBotInstalledMsiProducts { throw 'Unregistered portable copies must not query MSI products.' }
+if ((Get-AnimaBotInstallation 'D:\Portable\animabot.exe').msi) { throw 'Unregistered portable copy was classified as MSI.' }
+function Get-AnimaBotRegisteredFolder { return 'C:\Users\Example\Anima-Bot' }
+function Get-AnimaBotInstalledMsiProducts { throw 'Portable copies must not query unrelated MSI products.' }
+if ((Get-AnimaBotInstallation 'D:\Portable\animabot.exe').msi) { throw 'Portable copy was classified as MSI.' }
+function Get-AnimaBotInstalledMsiProducts { return [pscustomobject]@{ productCode = 'fixture'; version = '2.0.231' } }
+if (-not (Get-AnimaBotInstallation '\\?\C:\Users\Example\Anima-Bot\animabot.exe').msi) { throw 'Extended paths lost MSI ownership.' }
+function Get-AnimaBotInstalledMsiProducts { }
 $rejected = $false
-try { Get-OperitInstallation 'C:\Users\Example\Operit2\operit2.exe' } catch { $rejected = $true }
+try { Get-AnimaBotInstallation 'C:\Users\Example\Anima-Bot\animabot.exe' } catch { $rejected = $true }
 if (-not $rejected) { throw 'Stale registration was accepted.' }
 ''')
 
     # Reject unrelated, downgraded, machine-wide, and misnamed packages before shutdown.
     def test_package_identity_validation(self):
         self.run_script(WORKER_FIXTURE + r'''
-$installed = Get-OperitInstallation $script:Executable
-$valid = Get-OperitMsiMetadata $script:Package
-Assert-OperitMsiUpdate $installed $valid $script:Package
+$installed = Get-AnimaBotInstallation $script:Executable
+$valid = Get-AnimaBotMsiMetadata $script:Package
+Assert-AnimaBotMsiUpdate $installed $valid $script:Package
 foreach ($change in @(
     @{ upgradeCode = '{00000000-0000-0000-0000-000000000000}' },
     @{ productName = 'Other' }, @{ manufacturer = 'Other' }, @{ architecture = 'Arm64' },
     @{ allUsers = '1' }, @{ release = '2.0.0-preview.33' }, @{ version = '2.0.230' },
     @{ productCode = $installed.productCode }, @{ productCode = 'not-a-product-code' }
 )) {
-    $metadata = Get-OperitMsiMetadata $script:Package
+    $metadata = Get-AnimaBotMsiMetadata $script:Package
     foreach ($name in $change.Keys) { $metadata.$name = $change[$name] }
     $rejected = $false
-    try { Assert-OperitMsiUpdate $installed $metadata $script:Package } catch { $rejected = $true }
+    try { Assert-AnimaBotMsiUpdate $installed $metadata $script:Package } catch { $rejected = $true }
     if (-not $rejected) { throw ('Invalid MSI metadata accepted: ' + ($change | ConvertTo-Json -Compress)) }
 }
 ''')
 
     # Inspect persistent worker output after the owning application would have exited.
     def run_worker(self, settings="", expected_code=0):
-        self.run_script(WORKER_FIXTURE + settings + "\nInvoke-OperitMsiUpdate 42 $script:Package $script:Executable $script:Ready $script:Log\n", expected_code)
+        self.run_script(WORKER_FIXTURE + settings + "\nInvoke-AnimaBotMsiUpdate 42 $script:Package $script:Executable $script:Ready $script:Log\n", expected_code)
         result = json.loads((self.root / "helper.log.result.json").read_text(encoding="utf-8-sig"))
         trace_path = self.root / "trace.jsonl"
         trace = [json.loads(line) for line in trace_path.read_text(encoding="utf-8-sig").splitlines()] if trace_path.exists() else []
@@ -152,7 +152,7 @@ foreach ($change in @(
         self.assertIn('INSTALLFOLDER="' + str(self.root / "installed app") + '"', trace[1]["arguments"])
         self.assertEqual(trace[1]["window"], "Hidden")
         self.assertTrue(trace[1]["wait"])
-        self.assertEqual(trace[2]["executable"], str(self.root / "installed app/operit2.exe"))
+        self.assertEqual(trace[2]["executable"], str(self.root / "installed com/animabot2.exe"))
 
     # Normalize VFS-style separators before handing paths to Windows Installer.
     def test_forward_slash_paths_are_normalized_before_installation(self):
@@ -163,10 +163,10 @@ $script:Ready = $script:Ready.Replace('\', '/')
 $script:Log = $script:Log.Replace('\', '/')
 ''')
         self.assertEqual(result["state"], "installed")
-        self.assertIn('/i "' + str(self.root / "operit2-app-windows-x86_64-2.0.0-preview.32.msi") + '"', trace[1]["arguments"])
+        self.assertIn('/i "' + str(self.root / "animabot-app-windows-x86_64-2.0.0-preview.32.msi") + '"', trace[1]["arguments"])
         self.assertIn('/l*v "' + str(self.root / "helper.log.msi.log") + '"', trace[1]["arguments"])
         self.assertIn('INSTALLFOLDER="' + str(self.root / "installed app") + '"', trace[1]["arguments"])
-        self.assertEqual(trace[2]["executable"], str(self.root / "installed app/operit2.exe"))
+        self.assertEqual(trace[2]["executable"], str(self.root / "installed com/animabot2.exe"))
 
     # A preparation failure must not publish readiness or request application exit.
     def test_invalid_package_never_becomes_ready(self):

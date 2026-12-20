@@ -1,5 +1,5 @@
-name: operit_plugin_sdk
-description: Plugin SDK client surface for third-party Operit integrations.
+name: animabot_plugin_sdk
+description: Plugin SDK client surface for third-party AnimaBot integrations.
 version: 0.1.0
 
 environment:
@@ -19,5 +19,5 @@ flutter:
   plugin:
     platforms:
       android:
-        package: operit.plugin.sdk.flutter
-        pluginClass: OperitPluginSdkFlutterPlugin
+        package: animabot.plugin.sdk.flutter
+        pluginClass: AnimaBotPluginSdkFlutterPlugin

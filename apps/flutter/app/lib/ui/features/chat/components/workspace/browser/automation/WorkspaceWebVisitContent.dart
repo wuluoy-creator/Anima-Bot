@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit2/core/web_visit/RuntimeWebVisitRegistry.dart';
-import 'package:operit2/core/web_visit/RuntimeWebVisitTask.dart';
-import 'package:operit2/core/web_visit/WebVisitModels.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserSurfaceRegistry.dart';
+import 'package:animabot/core/web_visit/RuntimeWebVisitRegistry.dart';
+import 'package:animabot/core/web_visit/RuntimeWebVisitTask.dart';
+import 'package:animabot/core/web_visit/WebVisitModels.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserSurfaceRegistry.dart';
 import '../WorkspaceBrowserViewStore.dart';
 import '../surface/WorkspaceBrowserSurface.dart';
 

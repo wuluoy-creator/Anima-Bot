@@ -3,7 +3,7 @@
 #include <windows.h>
 
 /// Gives clipboard-history Ctrl+V injection distinct physical keys before Flutter handles it.
-inline LPARAM NormalizeOperitKeyboardMessage(UINT message, WPARAM key,
+inline LPARAM NormalizeAnimaBotKeyboardMessage(UINT message, WPARAM key,
                                              LPARAM data) {
   if (message != WM_KEYDOWN && message != WM_KEYUP &&
       message != WM_SYSKEYDOWN && message != WM_SYSKEYUP) {

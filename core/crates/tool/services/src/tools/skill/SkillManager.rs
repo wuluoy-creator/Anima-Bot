@@ -1,12 +1,12 @@
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_store::ExtensionStore::{ExtensionStore, SKILL_IMPORT_TEMP_PREFIX};
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_store::ExtensionStore::{ExtensionStore, SKILL_IMPORT_TEMP_PREFIX};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use operit_host_api::{TimeUtils::currentLocalDateTime};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_host_api::{TimeUtils::currentLocalDateTime};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 use serde::{Deserialize, Serialize};
 
 use crate::runtime_support::ToolRuntimeSupport;
@@ -18,7 +18,7 @@ const QUICK_PLUGIN_CREATOR_SKILL_NAME: &str = "PackageBuilder";
 pub struct SkillManager {
     paths: RuntimeStorePaths,
     filesystem: Arc<VisualFileSystem>,
-    storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,7 +37,7 @@ impl SkillManager {
     #[allow(non_snake_case)]
     pub fn fromDefaultPaths(
         filesystem: Arc<VisualFileSystem>,
-        storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self::new(RuntimeStorePaths::default(), filesystem, storageHost)
     }
@@ -46,7 +46,7 @@ impl SkillManager {
     pub fn new(
         paths: RuntimeStorePaths,
         filesystem: Arc<VisualFileSystem>,
-        storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             paths,
@@ -76,7 +76,7 @@ impl SkillManager {
                 .iter()
                 .map(|record| (record.id.as_str(), record))
                 .collect::<BTreeMap<_, _>>();
-            for scope in operit_store::ExtensionStore::EXTENSION_LOAD_SCOPES {
+            for scope in animabot_store::ExtensionStore::EXTENSION_LOAD_SCOPES {
                 let directory = self.paths.runtime_storage_path(&ExtensionStore::root("skill", scope)?);
                 let path = hostPath(&directory);
                 self.filesystem.makeDirectory(&path, true)?;
@@ -394,7 +394,7 @@ impl SkillManager {
                 }
                 return Err(error);
             }
-            operit_store::ExtensionStore::notifyCatalogChanged();
+            animabot_store::ExtensionStore::notifyCatalogChanged();
             Ok(SkillPackage {
                 name,
                 description,
@@ -406,9 +406,9 @@ impl SkillManager {
             .as_ref()
             .is_some_and(|record| record.scope == "space")
         {
-            operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(
+            animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(
                 self.storageHost.clone(),
-                operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
+                animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
             )
             .trackChanges(&[self.paths.runtime_storage_key(&skillRoot)?], install)
         } else {
@@ -484,7 +484,7 @@ impl SkillManager {
 
     /// Deletes one installed skill directory.
     #[allow(non_snake_case)]
-    pub fn deleteSkill(&self, skillName: &str, sqlite: Arc<dyn operit_host_api::RuntimeSqliteHost>) -> bool {
+    pub fn deleteSkill(&self, skillName: &str, sqlite: Arc<dyn animabot_host_api::RuntimeSqliteHost>) -> bool {
         let skills = self.getAvailableSkills();
         let Some(skill) = skills.get(skillName) else {
             return false;
@@ -688,7 +688,7 @@ impl SkillManager {
             return Err(format!("Failed to import skill: {error}"));
         }
 
-        operit_store::ExtensionStore::notifyCatalogChanged();
+        animabot_store::ExtensionStore::notifyCatalogChanged();
         Ok(if metaDesc.trim().is_empty() {
             format!("Imported skill: {}", finalDirName)
         } else {

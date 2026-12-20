@@ -82,7 +82,7 @@ class FfiCoreTransport implements CoreByteTransport {
   /// Reads the host function table without selecting a platform or library path.
   Future<_FfiConnection> _connect() async {
     final encoded = await const MethodChannel(
-      'operit/runtime',
+      'animabot/runtime',
     ).invokeMethod<String>('connectCoreFfi');
     if (encoded == null) throw StateError('Host returned no FFI descriptor');
     final connection = _FfiConnection(
@@ -206,7 +206,7 @@ class _FfiConnection implements Finalizable {
     return decodeCoreFfiAddress(value);
   }
 
-  final ReceivePort _port = ReceivePort('operit-core-ffi');
+  final ReceivePort _port = ReceivePort('animabot-core-ffi');
   final void Function() _onClosed;
   late final Pointer<Void> _session;
   late final _Submit _submit;

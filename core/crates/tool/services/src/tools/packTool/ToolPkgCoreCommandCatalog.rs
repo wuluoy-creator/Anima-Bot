@@ -2,7 +2,7 @@
 
 use super::ToolPkgCommandArgInfo;
 use super::ToolPkgCoreCommandInfo;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::{
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::{
     ToolPkgContainerRuntime, ToolPkgCoreCommandRuntime,
 };
 use std::collections::BTreeSet;
@@ -159,7 +159,7 @@ impl ToolPkgCoreCommandCatalog {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_plugin_sdk::package::LocalizedText;
+    use animabot_plugin_sdk::package::LocalizedText;
 
     /// Creates an explicit registration fixture with the real runtime handler record.
     fn registration(name: &str, owner: &str, enabled: bool) -> Registration {

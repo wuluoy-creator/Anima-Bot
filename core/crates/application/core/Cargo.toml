@@ -1,32 +1,32 @@
 [package]
-name = "operit-core-application"
+name = "animabot-core-application"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-operit-command-core = { path = "../../command/core" }
-operit-util = { path = "../../foundation/util" }
-operit-host-api = { path = "../../foundation/host-api" }
-operit-link = { path = "../../foundation/link" }
-operit-node-runtime = { path = "../../node/runtime" }
-operit-proxy-local = { path = "../../proxy/local" }
-operit-plugin-sdk-ipc = { path = "../../plugin/sdk-ipc" }
-operit-plugin-sdk-ipc-bridge = { path = "../../plugin/sdk-ipc-bridge" }
-operit-runtime = { path = "../../runtime/application", default-features = false, features = ["javascript"] }
-operit-tools = { path = "../../tool/services" }
-operit-plugin-sdk = { path = "../../plugin/sdk" }
+animabot-command-core = { path = "../../command/core" }
+animabot-util = { path = "../../foundation/util" }
+animabot-host-api = { path = "../../foundation/host-api" }
+animabot-link = { path = "../../foundation/link" }
+animabot-node-runtime = { path = "../../node/runtime" }
+animabot-proxy-local = { path = "../../proxy/local" }
+animabot-plugin-sdk-ipc = { path = "../../plugin/sdk-ipc" }
+animabot-plugin-sdk-ipc-bridge = { path = "../../plugin/sdk-ipc-bridge" }
+animabot-runtime = { path = "../../runtime/application", default-features = false, features = ["javascript"] }
+animabot-tools = { path = "../../tool/services" }
+animabot-plugin-sdk = { path = "../../plugin/sdk" }
 tokio = { workspace = true, features = ["sync", "time", "macros"] }
 serde_json.workspace = true
 
 [dev-dependencies]
-operit-edge-sdk = { path = "../../../../edge/sdk", features = ["space"] }
+animabot-edge-sdk = { path = "../../../../edge/sdk", features = ["space"] }
 async-trait.workspace = true
-operit-host-native-common = { path = "../../../../hosts/common/operit-host-native-common", default-features = false, features = ["fs", "http", "scheduler", "storage", "tcp"] }
+animabot-host-native-common = { path = "../../../../hosts/common/animabot-host-native-common", default-features = false, features = ["fs", "http", "scheduler", "storage", "tcp"] }
 
-operit-node-edge = { path = "../../../../edge/sdk/node" }
-operit-model = { path = "../../foundation/model" }
+animabot-node-edge = { path = "../../../../edge/sdk/node" }
+animabot-model = { path = "../../foundation/model" }
 uuid.workspace = true
-operit-store = { path = "../../persistence/store" }
+animabot-store = { path = "../../persistence/store" }
 zip.workspace = true

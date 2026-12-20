@@ -897,5 +897,5 @@ ${this.toTreeString()}`;
     }
 }
 
-__operitExpose('UINode', UINode);
+__animabotExpose('UINode', UINode);
 

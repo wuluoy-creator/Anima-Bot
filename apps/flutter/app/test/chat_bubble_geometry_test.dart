@@ -4,25 +4,25 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/EnhancedCodeBlock.dart';
-import 'package:operit2/ui/common/markdown/MarkdownImageRenderer.dart';
-import 'package:operit2/ui/features/chat/components/ChatArea.dart';
-import 'package:operit2/ui/features/chat/components/attachments/ChatMessageImageAttachments.dart';
-import 'package:operit2/ui/features/chat/components/part/CustomXmlRenderer.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolDisplayComponents.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleSurface.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/EnhancedCodeBlock.dart';
+import 'package:animabot/ui/common/markdown/MarkdownImageRenderer.dart';
+import 'package:animabot/ui/features/chat/components/ChatArea.dart';
+import 'package:animabot/ui/features/chat/components/attachments/ChatMessageImageAttachments.dart';
+import 'package:animabot/ui/features/chat/components/part/CustomXmlRenderer.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolDisplayComponents.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleSurface.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/markdown_event_fixture.dart';
 import 'support/semantic_markdown_fixture.dart';
@@ -661,7 +661,7 @@ Future<void> _mount(
   if (autoScroll == null) addTearDown(follow.dispose);
   final clients = GeneratedCoreProxyClients(_GeometryBridge());
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot: snapshot,
       initialThemeIsReady: false,
       unconfiguredChildEnabled: true,
@@ -729,7 +729,7 @@ Finder _richText(String text) => find.byWidgetPredicate(
 );
 
 void _previewInsets(WidgetTester tester, Map<String, Object?> updates) {
-  final controller = OperitTheme.of(
+  final controller = AnimaBotTheme.of(
     tester.element(find.byType(BubbleSurface)));
   controller.setInitialThemePreferenceSnapshot(
     ThemePreferenceSnapshot.fromJson({
@@ -786,7 +786,7 @@ void _expectInsets(
 }
 
 /// Provides only the unrelated catalog/revision boundaries needed by ChatArea.
-class _GeometryBridge extends OperitRuntimeBridge {
+class _GeometryBridge extends AnimaBotRuntimeBridge {
   @override
   Future<Uint8List> callBytes(CoreCallRequest request) async {
     switch (request.methodName) {

@@ -1,6 +1,6 @@
-use operit_host_api::HostManager::defaultHttpHost;
-use operit_host_api::HttpRequestData;
-use operit_model::ModelConfigData::{
+use animabot_host_api::HostManager::defaultHttpHost;
+use animabot_host_api::HttpRequestData;
+use animabot_model::ModelConfigData::{
     AvailableProviderModel, ProviderCatalogEntry, ProviderOperationSpec, ProviderProfile,
 };
 use serde_json::Value;

@@ -40,7 +40,7 @@ const samples = [
   { name: 'scaled', diff: basicDiff, scale: 1.5 },
   { name: 'empty', empty: true },
   { name: 'tree', diff: basicDiff, pane: 'tree' },
-  { name: 'preview', diff: basicDiff, pane: 'tree', preview: { path: '/operitapp/workspaces/test/readme.txt', content: 'tree file body' } },
+  { name: 'preview', diff: basicDiff, pane: 'tree', preview: { path: '/animabot/workspaces/test/readme.txt', content: 'tree file body' } },
 ];
 workspaceFixtures.samples = samples;
 for (const brightness of ['light', 'dark']) {
@@ -48,7 +48,7 @@ for (const brightness of ['light', 'dark']) {
   const page = await screen('../src/ui/workspace.ui.ts', {
     locale: sample.locale ?? 'zh', size: { width: sample.width ?? 800, height: 600 }, split: sample.split ?? false, wrap: sample.wrap ?? false,
     pane: sample.pane ?? 'changes', ...(sample.preview ? { preview: sample.preview } : {}),
-    ...(sample.pane || sample.full || sample.fullOff ? { workspacePath: '/operitapp/workspaces/test' } : {}), input: { files: sample.empty ? [] : [
+    ...(sample.pane || sample.full || sample.fullOff ? { workspacePath: '/animabot/workspaces/test' } : {}), input: { files: sample.empty ? [] : [
       { path: sample.path ?? 'src/a.ts', diffContent: sample.diff, additions: sample.diff === longDiff ? 2 : sample.diff === gapDiff ? 2 : 1, deletions: sample.diff === gapDiff ? 2 : 1 },
     ] },
   }, { theme: { brightness, colors: {} }, tools: { Files: { list: async () => ({ entries: [
@@ -81,8 +81,8 @@ for (const brightness of ['light', 'dark']) {
   async function drag(key, deltaX) {
     const node = page.nodes().find(node => node.props.key === key);
     const gesture = node.props.modifier.__modifierOps.find(part => part.name === 'dragGestures').args[0];
-    await page.context.__operit_dispatch_compose_dsl_action({ actionId: gesture.onDragStart.__actionId, payload: { x: 6, y: 100 } });
-    await page.context.__operit_dispatch_compose_dsl_action({ actionId: gesture.onDrag.__actionId, payload: { deltaX, deltaY: 0, x: 6 + deltaX, y: 100 } });
+    await page.context.__animabot_dispatch_compose_dsl_action({ actionId: gesture.onDragStart.__actionId, payload: { x: 6, y: 100 } });
+    await page.context.__animabot_dispatch_compose_dsl_action({ actionId: gesture.onDrag.__actionId, payload: { deltaX, deltaY: 0, x: 6 + deltaX, y: 100 } });
     await page.settle();
   }
   await drag('sidebar-splitter', -70);

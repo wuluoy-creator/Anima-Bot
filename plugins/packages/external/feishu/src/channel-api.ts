@@ -86,7 +86,7 @@ export interface ChannelResponses {
 export type ChannelResponse<R extends ChannelRequest> = ChannelResponses[R["action"]];
 /** The request discriminant determines the response; consumers cannot invent its type. */
 export function request<R extends ChannelRequest>(payload: R): Promise<ChannelResponse<R>> {
-  return ToolPkg.callDependency<R, ChannelResponse<R>>("com.operit.feishu_bot", "channel.v1", payload);
+  return ToolPkg.callDependency<R, ChannelResponse<R>>("com.animabot.feishu_bot", "channel.v1", payload);
 }
 /** Reads the durable channel inbox, optionally scoped to one conversation. */
 export function peek(limit = 20, conversationId?: string): Promise<{ messages: ChannelMessage[] }> {

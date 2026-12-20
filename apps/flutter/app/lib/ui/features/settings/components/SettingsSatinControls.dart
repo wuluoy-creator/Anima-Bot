@@ -4,9 +4,9 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import '../../../theme/OperitGlassSurface.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
 import 'SettingsControlStyles.dart';
 
 /// Shared color and surface tokens for the satin settings control system.
@@ -102,7 +102,7 @@ class SatinSectionCard extends StatelessWidget {
                 ]
               : const <BoxShadow>[],
         ),
-        child: OperitGlassSurface(
+        child: AnimaBotGlassSurface(
           color: colorScheme.surfaceContainerHigh.withValues(
             alpha: isDark ? 0.26 : 0.56,
           ),
@@ -346,8 +346,8 @@ class _SatinSegmentItem extends StatelessWidget {
                       theme.textTheme.labelSmall?.copyWith(
                         fontSize: compact ? 11.2 : 12,
                         fontWeight: selected
-                            ? OperitFontWeight.bold
-                            : OperitFontWeight.medium,
+                            ? AnimaBotFontWeight.bold
+                            : AnimaBotFontWeight.medium,
                         color: labelColor,
                       ) ??
                       TextStyle(color: labelColor),
@@ -502,7 +502,7 @@ class _SatinSwitchTileState extends State<SatinSwitchTile> {
                     color: widget.value
                         ? satin.primaryLabelColor
                         : scheme.onSurface,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                     fontSize: 12.2,
                   ),
                 ),
@@ -801,8 +801,8 @@ class _SatinScrubCapsuleState extends State<SatinScrubCapsule> {
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 11.5,
                             fontWeight: _dragging
-                                ? OperitFontWeight.bold
-                                : OperitFontWeight.medium,
+                                ? AnimaBotFontWeight.bold
+                                : AnimaBotFontWeight.medium,
                             color: _dragging
                                 ? scheme.onSurface
                                 : scheme.onSurface.withValues(alpha: 0.88),
@@ -840,7 +840,7 @@ class _SatinScrubCapsuleState extends State<SatinScrubCapsule> {
                             widget.valueText,
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontSize: 10.5,
-                              fontWeight: OperitFontWeight.medium,
+                              fontWeight: AnimaBotFontWeight.medium,
                               color: _dragging
                                   ? satin.primaryLabelColor
                                   : widget.isActiveValue
@@ -968,7 +968,7 @@ class _SatinCollapsibleSectionCardState
     return Padding(
       key: widget.cardKey,
       padding: widget.margin,
-      child: OperitGlassSurface(
+      child: AnimaBotGlassSurface(
         color: colorScheme.surfaceContainerHigh.withValues(
           alpha: isDark ? 0.26 : 0.56,
         ),
@@ -1593,8 +1593,8 @@ class SatinModalShell extends StatelessWidget {
         ? Colors.white.withValues(alpha: 0.11)
         : scheme.outlineVariant.withValues(alpha: 0.50);
 
-    final Widget surfaceChild = OperitGlassSurface(
-      layer: OperitGlassSurfaceLayer.panel,
+    final Widget surfaceChild = AnimaBotGlassSurface(
+      layer: AnimaBotGlassSurfaceLayer.panel,
       color: surfaceBase.withValues(alpha: isDark ? 0.92 : 0.96),
       borderRadius: radius,
       border: Border.all(color: borderColor, width: 1.0),

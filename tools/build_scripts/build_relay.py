@@ -37,7 +37,7 @@ def main() -> int:
     env = cargo_build_environment(command, cwd=REPO_ROOT)
     print('+ ' + ' '.join(command), flush=True)
     subprocess.run(command, cwd=REPO_ROOT, env=env, check=True)
-    binary_name = 'operit-relay.exe'
+    binary_name = 'animabot-relay.exe'
     binary = target_dir / target / 'release' / binary_name
     package = REPO_ROOT / 'tools/release/work' / f'relay-{platform}-{arch}-{version}'
     package.mkdir(parents=True, exist_ok=False)
@@ -45,9 +45,9 @@ def main() -> int:
     shutil.copy2(REPO_ROOT / 'LICENSE', package / 'LICENSE')
     shutil.copy2(relay_root / 'README.md', package / 'README.md')
     shutil.copy2(relay_root / 'start.ps1', package / 'start.ps1')
-    quickstart = '.\\start.ps1 -Binary .\\operit-relay.exe'
+    quickstart = '.\\start.ps1 -Binary .\\animabot-relay.exe'
     (package / 'START-HERE.txt').write_text(
-        f'Operit2 standalone relay {version}\nTarget: {target}\nProtocol: v3\n\n'
+        f'Anima-Bot standalone relay {version}\nTarget: {target}\nProtocol: v3\n\n'
         f'Extract this archive, then run from the extracted directory:\n{quickstart}\n\n'
         'Allow inbound TCP and UDP port 37197. The launcher/installer generates a private\n'
         'server access token on first use. Configure both devices with the same relay\n'

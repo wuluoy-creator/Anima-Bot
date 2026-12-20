@@ -8,9 +8,9 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:fvp/fvp.dart' show FvpCreateCancelledException;
-import 'package:operit_ui/operit_ui.dart'
+import 'package:animabot_ui/animabot_ui.dart'
     show
-        OperitFontWeight,
+        AnimaBotFontWeight,
         ThemeAssetFailure,
         ThemeAssetFailureKind,
         ThemeAssetPurpose,
@@ -31,13 +31,13 @@ import '../../../../core/host/AppToastController.dart';
 import '../../../../core/logging/ClientLogger.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../chat/components/style/bubble/BubbleSurface.dart';
-import '../../../common/components/OperitDialog.dart';
+import '../../../common/components/AnimaBotDialog.dart';
 import '../../../common/layout/ApplicationZoom.dart';
-import '../../../theme/OperitTheme.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import '../../../theme/ThemeColorPresets.dart';
-import '../../../theme/OperitThemeAssets.dart';
+import '../../../theme/AnimaBotThemeAssets.dart';
 import '../../../theme/ThemeVideoAssetLoader.dart';
 import '../components/SettingsControlStyles.dart' show SettingsInfoBadge;
 import '../components/SettingsSatinControls.dart';
@@ -84,7 +84,7 @@ class AppearanceSettingsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return ThemeConfigurationControl(
       clients: clients,
-      onAppearanceChanged: OperitTheme.of(context).reloadTheme,
+      onAppearanceChanged: AnimaBotTheme.of(context).reloadTheme,
       onEdit: (name) {
         final assets = ThemeAssetStore(
           runtimeStorage: clients.repositoryRuntimeStorageRepository,
@@ -154,7 +154,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
   }
 
   Future<void> _applySurfacePreset(
-    OperitThemeController themeController,
+    AnimaBotThemeController themeController,
     _SurfacePreset preset,
   ) async {
     switch (preset) {
@@ -248,13 +248,13 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
 
   Future<void> _confirmAndReset(
     BuildContext context,
-    OperitThemeController themeController,
+    AnimaBotThemeController themeController,
   ) async {
     final l10n = context.l10n;
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => OperitDialogScaffold(
+      builder: (dialogContext) => AnimaBotDialogScaffold(
         title: l10n.settingsAppearanceResetTheme,
         icon: const Icon(Icons.restart_alt),
         maxWidth: 400,
@@ -286,7 +286,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final themeController = OperitTheme.of(context);
+    final themeController = AnimaBotTheme.of(context);
     final snapshot = themeController.themePreferenceSnapshot;
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -316,7 +316,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                               key: ValueKey(_appearanceSettingsTabs[i]),
                               builder: (context) {
                                 final tab = _appearanceSettingsTabs[i];
-                                final controller = OperitTheme.of(context);
+                                final controller = AnimaBotTheme.of(context);
                                 final currentSnapshot =
                                     controller.themePreferenceSnapshot;
                                 return _AppearanceInspectorList(
@@ -503,7 +503,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                   child: Text(
                     l10n.settingsAppearanceLivePreviewTitle,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                     ),
                   ),
                 ),
@@ -543,7 +543,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
   List<Widget> _buildThemeTab(
     BuildContext context,
     AppLocalizations l10n,
-    OperitThemeController themeController,
+    AnimaBotThemeController themeController,
     ThemePreferenceSnapshot snapshot,
   ) {
     final selectedColorId =
@@ -651,7 +651,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
   List<Widget> _buildBackgroundTab(
     BuildContext context,
     AppLocalizations l10n,
-    OperitThemeController themeController,
+    AnimaBotThemeController themeController,
     ThemePreferenceSnapshot snapshot,
   ) {
     final hasBackgroundMedia =
@@ -781,7 +781,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
   List<Widget> _buildTypographyTab(
     BuildContext context,
     AppLocalizations l10n,
-    OperitThemeController themeController,
+    AnimaBotThemeController themeController,
     ThemePreferenceSnapshot snapshot,
   ) {
     final applicationZoom = ApplicationZoomScope.of(context);
@@ -911,7 +911,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
   List<Widget> _buildInteractionTab(
     BuildContext context,
     AppLocalizations l10n,
-    OperitThemeController themeController,
+    AnimaBotThemeController themeController,
     ThemePreferenceSnapshot snapshot,
   ) {
     final userImageActive =
@@ -1021,7 +1021,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     fontSize: 11.5,
-                                    fontWeight: OperitFontWeight.medium,
+                                    fontWeight: AnimaBotFontWeight.medium,
                                     color: scheme.onSurface.withValues(
                                       alpha: 0.88,
                                     ),
@@ -1166,7 +1166,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                             l10n.settingsAppearanceAvatarSection,
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontSize: 11.5,
-                              fontWeight: OperitFontWeight.medium,
+                              fontWeight: AnimaBotFontWeight.medium,
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
@@ -1598,7 +1598,7 @@ class _AppearanceHeaderBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final topPadding = MediaQuery.paddingOf(context).top;
-    final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final surfaceStyle = snapshot.surfaceStyleFor(ThemeSurfaceRegion.topBar);
     final hairline = scheme.outlineVariant.withValues(
       alpha: isDark ? 0.24 : 0.36,
@@ -1633,7 +1633,7 @@ class _AppearanceHeaderBar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: scheme.onSurface,
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                   ),
@@ -1868,8 +1868,8 @@ class _AppearanceCategorySegmentState
                   theme.textTheme.labelMedium?.copyWith(
                     color: color,
                     fontWeight: widget.selected
-                        ? OperitFontWeight.bold
-                        : OperitFontWeight.medium,
+                        ? AnimaBotFontWeight.bold
+                        : AnimaBotFontWeight.medium,
                     fontSize: 12.2,
                     letterSpacing: widget.selected ? 0.1 : 0.0,
                   ) ??
@@ -1937,7 +1937,7 @@ class _EditorHeaderActionButton extends StatelessWidget {
                       label!,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.onSurface,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         fontSize: 12,
                       ),
                     ),
@@ -2001,7 +2001,7 @@ class _ChatAppearanceLivePreviewStage extends StatelessWidget {
                 Text(
                   l10n.settingsAppearanceLivePreviewTitle,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 if (showHint) ...<Widget>[
@@ -2151,7 +2151,7 @@ class _MobileLivePreviewPanel extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
               ),
@@ -2173,7 +2173,7 @@ class _MobileLivePreviewPanel extends StatelessWidget {
                     child: Text(
                       context.l10n.uiAppearanceSettingsPanelChild5,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         color: showSidebarDrawer
                             ? scheme.onPrimaryContainer
                             : scheme.onSurfaceVariant,
@@ -2296,7 +2296,7 @@ String _appearanceSettingsTabLabel(
 Widget _buildSidebarBackgroundSection(
   BuildContext context,
   AppLocalizations l10n,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
   ThemePreferenceSnapshot snapshot, {
   Key? cardKey,
   bool highlighted = false,
@@ -2420,7 +2420,7 @@ Widget _buildSidebarBackgroundSection(
 /// Imports a portrait crop into the sidebar's own image preference.
 Future<void> _pickSidebarBackgroundImage(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
 ) async {
   final requestStackTrace = StackTrace.current;
   try {
@@ -2454,7 +2454,7 @@ Future<void> _pickSidebarBackgroundImage(
 /// Re-opens the crop editor for the current sidebar background image.
 Future<void> _recropSidebarBackgroundImage(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
   String storagePath,
 ) async {
   final requestStackTrace = StackTrace.current;
@@ -2490,7 +2490,7 @@ Future<void> _recropSidebarBackgroundImage(
 /// Crops, imports, and saves a selected image as the active background asset.
 Future<void> _pickBackgroundImage(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
 ) async {
   final screenSize = MediaQuery.sizeOf(context);
   final requestStackTrace = StackTrace.current;
@@ -2526,7 +2526,7 @@ Future<void> _pickBackgroundImage(
 /// Re-opens the crop editor for the currently imported background image.
 Future<void> _recropBackgroundImage(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
   String storagePath,
 ) async {
   final screenSize = MediaQuery.sizeOf(context);
@@ -2609,7 +2609,7 @@ Future<ThemeAssetImport?> _recropThemeImageAsset(
 /// Streams selected video into storage and verifies its file-backed decoder before activation.
 Future<void> _pickBackgroundVideo(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
 ) async {
   const videoGroup = XTypeGroup(
     label: 'video',
@@ -2908,7 +2908,7 @@ class _ThemeImageCropDialogState extends State<_ThemeImageCropDialog> {
     final maxPreviewHeight = (maxDialogHeight - 175).clamp(160.0, 430.0);
     final hasAdjusted = _zoom != 1 || _offsetX != 0 || _offsetY != 0;
 
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.settingsAppearanceBubbleImageCrop,
       maxWidth: 500,
       maxHeight: maxDialogHeight,
@@ -3053,7 +3053,7 @@ class _ThemeImageCropDialogState extends State<_ThemeImageCropDialog> {
                         fontFeatures: const <FontFeature>[
                           FontFeature.tabularFigures(),
                         ],
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                       ),
                     ),
                   ),
@@ -3280,7 +3280,7 @@ Rect _themeImageCropRect(
 /// Copies a selected device face into the existing synchronized theme resource owner.
 Future<void> _pickDeviceFont(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
   String? selectedName,
 ) async {
   try {
@@ -3308,7 +3308,7 @@ Future<void> _pickDeviceFont(
 /// Imports and saves a selected font as the active custom font asset.
 Future<void> _pickCustomFont(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
 ) async {
   try {
     final imported = await _selectThemeFont();
@@ -3343,7 +3343,7 @@ void _showFontImportError(BuildContext context, Object error) {
 /// Picks a device font and stores it as the code font asset.
 Future<void> _pickCodeDeviceFont(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
 ) async {
   try {
     final selected = await showDeviceFontPicker(
@@ -3369,7 +3369,7 @@ Future<void> _pickCodeDeviceFont(
 /// Imports a font file and stores it as the code font asset.
 Future<void> _pickCodeCustomFont(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
 ) async {
   try {
     final imported = await _selectThemeFont();
@@ -3394,7 +3394,7 @@ String _codeFontLabel(AppLocalizations l10n, String? fontPath) {
 /// Imports and saves a selected image as a bubble surface asset.
 Future<void> _pickBubbleImage(
   BuildContext context,
-  OperitThemeController themeController, {
+  AnimaBotThemeController themeController, {
   required bool isUser,
 }) async {
   final l10n = context.l10n;
@@ -3728,7 +3728,7 @@ bool _isNinePatchMarker(ByteData bytes, int width, int x, int y) {
 /// Opens a source-first image editor and saves only the accepted draft.
 Future<void> _showBubbleImageAdjustDialog(
   BuildContext context,
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
   ThemePreferenceSnapshot snapshot, {
   required bool isUser,
 }) async {
@@ -3916,7 +3916,7 @@ class _FontSlotSection extends StatefulWidget {
   const _FontSlotSection({required this.snapshot, required this.controller});
 
   final ThemePreferenceSnapshot snapshot;
-  final OperitThemeController controller;
+  final AnimaBotThemeController controller;
 
   @override
   State<_FontSlotSection> createState() => _FontSlotSectionState();
@@ -4617,7 +4617,7 @@ class _FontSpecimenCardState extends State<_FontSpecimenCard> {
       style: TextStyle(
         fontFamily: widget.fontFamily,
         fontSize: widget.bubbleFrame ? 14 : 18,
-        fontWeight: OperitFontWeight.bold,
+        fontWeight: AnimaBotFontWeight.bold,
         height: 1.0,
         letterSpacing: widget.specimenText == '</>' ? -0.6 : 0.0,
         color: specimenColor,
@@ -4690,8 +4690,8 @@ class _FontSpecimenCardState extends State<_FontSpecimenCard> {
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontSize: 11.5,
                     fontWeight: widget.selected
-                        ? OperitFontWeight.bold
-                        : OperitFontWeight.medium,
+                        ? AnimaBotFontWeight.bold
+                        : AnimaBotFontWeight.medium,
                     color: widget.selected
                         ? satin.primaryLabelColor
                         : scheme.onSurface,
@@ -4825,7 +4825,7 @@ class _SatinFontAssetTileState extends State<_SatinFontAssetTile> {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 11.5,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         color: scheme.onSurface,
                       ),
                     ),
@@ -4962,7 +4962,7 @@ class _ThemeColorPresetSelector extends StatelessWidget {
 
 /// Resolves swatches through the same palette path as the application.
 ColorScheme _themePresetScheme(BuildContext context, ThemeColorPreset preset) =>
-    operitColorScheme(
+    animabotColorScheme(
       Theme.of(context).brightness,
       ThemePreferenceSnapshot.fromJson({
         ...ThemePreferenceDefaults.snapshot.toJson(),
@@ -5073,8 +5073,8 @@ class _ColorPresetTileState extends State<_ColorPresetTile> {
                         ? satin.primaryLabelColor
                         : colorScheme.onSurfaceVariant,
                     fontWeight: widget.selected
-                        ? OperitFontWeight.bold
-                        : OperitFontWeight.medium,
+                        ? AnimaBotFontWeight.bold
+                        : AnimaBotFontWeight.medium,
                   ),
                   child: widget.label,
                 ),
@@ -5691,8 +5691,8 @@ class _MessageColorPresetPillState extends State<_MessageColorPresetPill> {
                         fontSize: 10.5,
                         height: 1.15,
                         fontWeight: widget.selected
-                            ? OperitFontWeight.bold
-                            : OperitFontWeight.medium,
+                            ? AnimaBotFontWeight.bold
+                            : AnimaBotFontWeight.medium,
                         color: widget.selected
                             ? satin.primaryLabelColor
                             : scheme.onSurfaceVariant,
@@ -5734,7 +5734,7 @@ Color _messagePresetSecondaryColor(
 }
 
 Future<void> _applyMessageColorPreset(
-  OperitThemeController themeController,
+  AnimaBotThemeController themeController,
   _MessageColorPreset preset,
 ) async {
   if (preset == _MessageColorPreset.theme) {
@@ -5757,7 +5757,7 @@ class _InlineThemeColorDrawer extends StatelessWidget {
   });
 
   final ({Color primary, Color secondary}) colors;
-  final OperitThemeController themeController;
+  final AnimaBotThemeController themeController;
 
   Future<void> _pickPrimary(
     BuildContext context,
@@ -5916,7 +5916,7 @@ class _CompactColorChipCardState extends State<_CompactColorChipCard> {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 11.5,
-                          fontWeight: OperitFontWeight.medium,
+                          fontWeight: AnimaBotFontWeight.medium,
                           color: scheme.onSurface,
                         ),
                       ),
@@ -5959,7 +5959,7 @@ class _InlineMessageColorDrawer extends StatelessWidget {
   });
 
   final ThemePreferenceSnapshot snapshot;
-  final OperitThemeController themeController;
+  final AnimaBotThemeController themeController;
 
   @override
   Widget build(BuildContext context) {
@@ -6132,7 +6132,7 @@ class _BubbleColorChipTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 11.5,
-                          fontWeight: OperitFontWeight.medium,
+                          fontWeight: AnimaBotFontWeight.medium,
                           color: scheme.onSurface,
                         ),
                       ),
@@ -6357,7 +6357,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
               autocorrect: false,
               enableSuggestions: false,
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: OperitFontWeight.medium,
+                fontWeight: AnimaBotFontWeight.medium,
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
               decoration: InputDecoration(
@@ -6452,7 +6452,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                           decimal: isHsv,
                         ),
                         style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: OperitFontWeight.medium,
+                          fontWeight: AnimaBotFontWeight.medium,
                           color: scheme.onSurface,
                           fontFeatures: const <FontFeature>[
                             FontFeature.tabularFigures(),
@@ -6514,7 +6514,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
       }
     }
 
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: widget.title,
       maxWidth: 408,
       contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
@@ -6595,7 +6595,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                                   hexText,
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     fontSize: 13.5,
-                                    fontWeight: OperitFontWeight.bold,
+                                    fontWeight: AnimaBotFontWeight.bold,
                                     letterSpacing: 0.4,
                                     color: onPreviewColor,
                                     fontFeatures: const <FontFeature>[
@@ -6642,7 +6642,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                                         .uiAppearanceSettingsPanelChild7,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 fontSize: 10,
-                                fontWeight: OperitFontWeight.medium,
+                                fontWeight: AnimaBotFontWeight.medium,
                                 color: onPreviewColor.withValues(alpha: 0.9),
                               ),
                             ),
@@ -6706,7 +6706,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
               Text(
                 l10n.settingsAppearancePresets,
                 style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -6794,8 +6794,8 @@ class _PickerModeTab extends StatelessWidget {
           style: theme.textTheme.labelSmall?.copyWith(
             fontSize: 11,
             fontWeight: selected
-                ? OperitFontWeight.bold
-                : OperitFontWeight.medium,
+                ? AnimaBotFontWeight.bold
+                : AnimaBotFontWeight.medium,
             color: selected ? satin.primaryLabelColor : scheme.onSurfaceVariant,
           ),
         ),
@@ -7150,7 +7150,7 @@ class _ColorChannelScrubBarState extends State<_ColorChannelScrubBar> {
                           widget.label,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 11,
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                             color: Colors.white.withValues(alpha: 0.94),
                             shadows: const <Shadow>[
                               Shadow(color: Color(0x99000000), blurRadius: 3),
@@ -7391,7 +7391,7 @@ class _InlineSurfaceRegionMatrix extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                   ),
                 ),
               ),
@@ -7611,7 +7611,7 @@ class _CompactSelectorBlock extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.labelSmall?.copyWith(
             fontSize: 11.5,
-            fontWeight: OperitFontWeight.medium,
+            fontWeight: AnimaBotFontWeight.medium,
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
@@ -7705,8 +7705,8 @@ class _SatinToggleChipState extends State<_SatinToggleChip> {
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 11.8,
                         fontWeight: widget.value
-                            ? OperitFontWeight.medium
-                            : OperitFontWeight.medium,
+                            ? AnimaBotFontWeight.medium
+                            : AnimaBotFontWeight.medium,
                         color: widget.value
                             ? satin.primaryLabelColor
                             : scheme.onSurface.withValues(alpha: 0.86),
@@ -7722,8 +7722,8 @@ class _SatinToggleChipState extends State<_SatinToggleChip> {
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 11.8,
                         fontWeight: widget.value
-                            ? OperitFontWeight.medium
-                            : OperitFontWeight.medium,
+                            ? AnimaBotFontWeight.medium
+                            : AnimaBotFontWeight.medium,
                         color: widget.value
                             ? satin.primaryLabelColor
                             : scheme.onSurface.withValues(alpha: 0.86),
@@ -7950,7 +7950,7 @@ class _BubbleImageSatinCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelMedium?.copyWith(
                               fontSize: 12,
-                              fontWeight: OperitFontWeight.medium,
+                              fontWeight: AnimaBotFontWeight.medium,
                               color: scheme.onSurface,
                             ),
                           ),
@@ -7988,7 +7988,7 @@ class _BubbleImageSatinCard extends StatelessWidget {
                           chooseLabel,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 11,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                             color: scheme.onSurface,
                           ),
                         ),
@@ -8150,7 +8150,7 @@ class _AppearanceFieldBlock extends StatelessWidget {
         Text(
           label,
           style: textTheme.bodyMedium?.copyWith(
-            fontWeight: OperitFontWeight.medium,
+            fontWeight: AnimaBotFontWeight.medium,
             color: colorScheme.onSurface,
           ),
         ),
@@ -8272,7 +8272,7 @@ class _BackgroundMediaSelector extends StatelessWidget {
                           context.l10n.uiAppearanceSettingsPanelChildren4,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 11,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -8460,7 +8460,7 @@ class _BackgroundMediaSelector extends StatelessWidget {
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 11,
-                                  fontWeight: OperitFontWeight.medium,
+                                  fontWeight: AnimaBotFontWeight.medium,
                                   height: 1.2,
                                 ),
                               ),
@@ -8822,7 +8822,7 @@ class _BackgroundMediaPickTileState extends State<_BackgroundMediaPickTile> {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 12,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                             color: scheme.onSurface,
                           ),
                         ),
@@ -8897,7 +8897,7 @@ class _MediaDockChip extends StatelessWidget {
                 label,
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontSize: 11.5,
-                  fontWeight: OperitFontWeight.medium,
+                  fontWeight: AnimaBotFontWeight.medium,
                   color: emphasized
                       ? satin.primaryLabelColor
                       : scheme.onSurface,
@@ -8959,7 +8959,7 @@ class _MediaSwitchPill extends StatelessWidget {
                 label,
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontSize: 11,
-                  fontWeight: OperitFontWeight.medium,
+                  fontWeight: AnimaBotFontWeight.medium,
                   color: active
                       ? satin.primaryLabelColor
                       : scheme.onSurfaceVariant,
@@ -9177,7 +9177,7 @@ class _SidebarBackgroundEditor extends StatelessWidget {
                                                     ?.copyWith(
                                                       fontSize: 10.5,
                                                       fontWeight:
-                                                          OperitFontWeight
+                                                          AnimaBotFontWeight
                                                               .medium,
                                                       color: enabled
                                                           ? satin
@@ -9199,7 +9199,7 @@ class _SidebarBackgroundEditor extends StatelessWidget {
                                               ?.copyWith(
                                                 fontSize: 12.5,
                                                 fontWeight:
-                                                    OperitFontWeight.medium,
+                                                    AnimaBotFontWeight.medium,
                                                 color: scheme.onSurface,
                                               ),
                                         ),
@@ -9433,7 +9433,7 @@ class _SidebarColorPickTileState extends State<_SidebarColorPickTile> {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 12.5,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                             color: scheme.onSurface,
                           ),
                         ),
@@ -9663,7 +9663,7 @@ class _SidebarColorDockChip extends StatelessWidget {
                     '#$hex',
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 11,
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                       color: scheme.onSurface,
                       fontFeatures: const <FontFeature>[
                         FontFeature.tabularFigures(),
@@ -9707,7 +9707,7 @@ class _SubGroupLabel extends StatelessWidget {
       text,
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
         color: colorScheme.onSurfaceVariant,
-        fontWeight: OperitFontWeight.bold,
+        fontWeight: AnimaBotFontWeight.bold,
       ),
     );
   }

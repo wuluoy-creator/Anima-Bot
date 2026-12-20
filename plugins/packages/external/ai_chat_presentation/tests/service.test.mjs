@@ -99,7 +99,7 @@ function host(seed) {
       registerChatInputHook(value) { registrations.input = value; },
       registerInputMenuTogglePlugin(value) { registrations.menu = value; },
       async callDependency(id, method, payload) {
-        assert.equal(id, 'com.operit.waifu'); assert.equal(method, 'mode.status'); assert.ok(payload.chatId);
+        assert.equal(id, 'com.animabot.waifu'); assert.equal(method, 'mode.status'); assert.ok(payload.chatId);
         if (typeof waifu === 'string') throw Error(waifu);
         return { enabled: waifu };
       },
@@ -334,11 +334,11 @@ test('legacy switches can be disabled without creating an original child', async
 
 test('active or uncheckable Waifu blocks instead of silently exposing ordinary output', async () => {
   const h = host(); await h.enable();
-  for (const waifu of [true, 'Dependency version mismatch: com.operit.waifu', 'unavailable']) {
+  for (const waifu of [true, 'Dependency version mismatch: com.animabot.waifu', 'unavailable']) {
     h.waifu(waifu); assert.equal((await h.submit()).action, 'Block');
   }
   assert.equal(h.calls.filter(call => call[0] === 'generate').length, 0);
-  for (const waifu of [false, 'ToolPkg container not found: com.operit.waifu', 'ToolPkg package is disabled: com.operit.waifu']) {
+  for (const waifu of [false, 'ToolPkg container not found: com.animabot.waifu', 'ToolPkg package is disabled: com.animabot.waifu']) {
     h.waifu(waifu); assert.equal((await h.submit()).action, 'Consume'); await h.idle();
   }
   assert.equal(h.calls.filter(call => call[0] === 'generate').length, 3);
@@ -363,8 +363,8 @@ async function screenDriver(h) {
         return result === undefined ? undefined : structuredClone(result);
       },
     };
-    vm.runInContext('globalThis.__operitExpose = (name, value) => { globalThis[name] = value; }; globalThis.__operitCompileJavaScript = source => new Function(source);', context);
-    vm.runInContext(contextSource + '\nRuntimeContext.__operitEnsureContextRunnerRegistered();', context);
+    vm.runInContext('globalThis.__animabotExpose = (name, value) => { globalThis[name] = value; }; globalThis.__animabotCompileJavaScript = source => new Function(source);', context);
+    vm.runInContext(contextSource + '\nRuntimeContext.__animabotEnsureContextRunnerRegistered();', context);
   }
   // The fixture replaces RuntimeContext with its production implementation before registering handlers.
   bridge(main.context);
@@ -376,9 +376,9 @@ async function screenDriver(h) {
   bridge(context); vm.runInContext(composeContextScript() + wrapComposeScript(), context);
   context.module.exports = sourceLoader(context)(path.join(root, 'src/settings.ui.ts'));
   composeStreamFixture(context).adapt();
-  let frame = await context.__operit_render_compose_dsl({});
+  let frame = await context.__animabot_render_compose_dsl({});
   function descendants(node) { return [node, ...(node.children ?? []).flatMap(descendants), ...Object.values(node.slots ?? {}).flatMap(nodes => nodes.flatMap(descendants))]; }
-  async function invoke(action, payload) { assert.ok(action?.__actionId); frame = await context.__operit_dispatch_compose_dsl_action({ actionId: action.__actionId, payload }); return frame; }
+  async function invoke(action, payload) { assert.ok(action?.__actionId); frame = await context.__animabot_dispatch_compose_dsl_action({ actionId: action.__actionId, payload }); return frame; }
   // onLoad is a native action in the production Compose protocol.
   const find = predicate => descendants(frame.tree).find(predicate);
   await invoke(find(node => node.props?.onLoad)?.props.onLoad);
@@ -397,12 +397,12 @@ test('settings configure selected chats and expose their original transcript', a
 
 test('compiled display tool keeps its metadata and ships under the existing package ID', () => {
   const manifest = JSON.parse(readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.toolpkg_id, 'com.operit.ai_chat_presentation');
+  assert.equal(manifest.toolpkg_id, 'com.animabot.ai_chat_presentation');
   assert.deepEqual(manifest.subpackages, [{ id: 'ai_chat_presentation', entry: 'dist/tools.js' }]);
   assert.equal(manifest.requires, undefined);
   assert.equal(manifest.display_name.zh, 'AI 分段对话');
   assert.equal(manifest.display_name.en, 'AI Segmented Chat');
-  assert.deepEqual(manifest.optional_requires, [{ id: 'com.operit.waifu', min_version: '1.1.4' }]);
+  assert.deepEqual(manifest.optional_requires, [{ id: 'com.animabot.waifu', min_version: '1.1.4' }]);
   const compiled = ts.transpileModule(readFileSync(path.join(root, 'src/tools.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText;

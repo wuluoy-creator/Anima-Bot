@@ -5,7 +5,7 @@ pub fn buildJavaClassBridgeDefinition() -> String {
         (function() {
             /** Queries exact class metadata through the structured host binding. */
             function classExistsRaw(className) {
-                return __operitNativeJavaClassExists(String(className));
+                return __animabotNativeJavaClassExists(String(className));
             }
 
             /** Recognizes an explicit Java package or class property key. */
@@ -13,12 +13,12 @@ pub fn buildJavaClassBridgeDefinition() -> String {
                 return typeof value === 'string' && value.length > 0;
             }
 
-            var __operitJavaInstanceProxies = {};
+            var __animabotJavaInstanceProxies = {};
 
             /** Wraps an explicit host-owned Java descriptor without changing its structured arguments. */
             function createInstanceProxy(className, handle) {
-                if (__operitJavaInstanceProxies[handle]) {
-                    return __operitJavaInstanceProxies[handle];
+                if (__animabotJavaInstanceProxies[handle]) {
+                    return __animabotJavaInstanceProxies[handle];
                 }
                 var target = {
                     __javaClass: className,
@@ -67,7 +67,7 @@ pub fn buildJavaClassBridgeDefinition() -> String {
                         };
                     }
                 });
-                __operitJavaInstanceProxies[handle] = proxy;
+                __animabotJavaInstanceProxies[handle] = proxy;
                 return proxy;
             }
 
@@ -87,15 +87,15 @@ pub fn buildJavaClassBridgeDefinition() -> String {
             /** Dispatches a named Java operation with structured values and direct host errors. */
             function invokeBridge(methodName, args) {
                 var bindings = {
-                    javaClassExists: __operitNativeJavaClassExists,
-                    javaGetApplicationContext: __operitNativeJavaGetApplicationContext,
-                    javaGetCurrentActivity: __operitNativeJavaGetCurrentActivity,
-                    javaNewInstance: __operitNativeJavaNewInstance,
-                    javaCallStatic: __operitNativeJavaCallStatic,
-                    javaCallInstance: __operitNativeJavaCallInstance,
-                    javaCallStaticSuspend: __operitNativeJavaCallStaticSuspend,
-                    javaGetStaticField: __operitNativeJavaGetStaticField,
-                    javaSetStaticField: __operitNativeJavaSetStaticField
+                    javaClassExists: __animabotNativeJavaClassExists,
+                    javaGetApplicationContext: __animabotNativeJavaGetApplicationContext,
+                    javaGetCurrentActivity: __animabotNativeJavaGetCurrentActivity,
+                    javaNewInstance: __animabotNativeJavaNewInstance,
+                    javaCallStatic: __animabotNativeJavaCallStatic,
+                    javaCallInstance: __animabotNativeJavaCallInstance,
+                    javaCallStaticSuspend: __animabotNativeJavaCallStaticSuspend,
+                    javaGetStaticField: __animabotNativeJavaGetStaticField,
+                    javaSetStaticField: __animabotNativeJavaSetStaticField
                 };
                 if (!Object.prototype.hasOwnProperty.call(bindings, methodName)) {
                     throw new Error('Unknown Java host operation: ' + methodName);

@@ -1,6 +1,6 @@
 //! Shared request configuration and non-Gemini discovery authentication.
 
-use operit_model::ModelConfigData::{ProviderOperationSpec, ProviderProfile};
+use animabot_model::ModelConfigData::{ProviderOperationSpec, ProviderProfile};
 use serde_json::{Map, Value};
 
 use super::{endpoint, DiscoveryProtocol};

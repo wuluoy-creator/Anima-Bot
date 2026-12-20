@@ -4,6 +4,8 @@ Anima-Bot 的产品平台为 Android 和 Windows。以下白皮书是 Operit2 �
 
 [上游中文技术白皮书](Operit2技术白皮书.pdf) · [Upstream technical whitepaper](Operit2-Technical-Whitepaper.pdf) · [用户协议与隐私政策](privacy-policy-zh.md)
 
+[上游贡献者附图](assets/upstream-contributors)作为项目来源资料保存。
+
 ## 多设备协作
 
 - [执行归属](core-node-space-binding-architecture.md)：多台设备都持有对话时，谁有权继续下一轮？

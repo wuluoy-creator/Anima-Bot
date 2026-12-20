@@ -1,19 +1,19 @@
 use crate::output::CoreCommandOutput;
 use crate::progress::{current_command_progress, CoreCommandProgress, CoreCommandProgressSender};
-use operit_model::ChatHistory::ChatHistory;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatTurnOptions::ChatTurnOptions;
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
-use operit_runtime::services::ChatServiceCore::ChatServiceCore;
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
-use operit_tools::runtime_support::{RuntimeChatSendRequest, RuntimeChatSlot};
+use animabot_model::ChatHistory::ChatHistory;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatTurnOptions::ChatTurnOptions;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+use animabot_runtime::services::ChatServiceCore::ChatServiceCore;
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_tools::runtime_support::{RuntimeChatSendRequest, RuntimeChatSlot};
 use serde_json::json;
 
 /// Runs a synchronous action against the local main chat runtime core.
 fn with_main_chat_core<R>(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     action: impl FnOnce(&mut ChatServiceCore) -> R,
 ) -> Result<R, String> {
     let mut holder = application
@@ -25,7 +25,7 @@ fn with_main_chat_core<R>(
 
 /// Runs only host-owned chat history, messages, branches, neutral statistics and sends.
 pub async fn run_chat_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -56,11 +56,11 @@ pub async fn run_chat_command(
 }
 
 /// Uses the same local preview/consent boundary as the graphical chat screen.
-fn chat_files(application: &OperitApplication, args: &[String], output: &mut CoreCommandOutput) -> Result<(), String> {
+fn chat_files(application: &AnimaBotApplication, args: &[String], output: &mut CoreCommandOutput) -> Result<(), String> {
     let (chatId, download) = match args {
         [id] => (id, false),
         [id, flag] if flag == "--download" => (id, true),
-        _ => return Err("usage: operit2 chat files <chat-id> [--download]".into()),
+        _ => return Err("usage: animabot chat files <chat-id> [--download]".into()),
     };
     let service = application.workspaceService();
     let summary = service.chatDownloadSummary(chatId.clone())?;
@@ -74,7 +74,7 @@ fn chat_files(application: &OperitApplication, args: &[String], output: &mut Cor
 
 /// Lists chat metadata after any concurrent synchronization releases the runtime holder.
 async fn list_chats(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let chats = {
@@ -103,13 +103,13 @@ async fn list_chats(
 
 /// Shows one chat and its messages.
 async fn show_chat(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let chatId = args
         .get(0)
-        .ok_or_else(|| "usage: operit2 chat show <chat-id> [--runtime]".to_string())?
+        .ok_or_else(|| "usage: animabot chat show <chat-id> [--runtime]".to_string())?
         .clone();
     let (chat, messages) = async {
         let mut holder = application.chatRuntimeHolder.lock().await;
@@ -137,13 +137,13 @@ async fn show_chat(
 
 /// Deletes one chat.
 async fn delete_chat(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let chatId = args
         .get(0)
-        .ok_or_else(|| "usage: operit2 chat delete <chat-id>".to_string())?
+        .ok_or_else(|| "usage: animabot chat delete <chat-id>".to_string())?
         .clone();
     let deleted = async {
         let mut holder = application.chatRuntimeHolder.lock().await;
@@ -163,13 +163,13 @@ async fn delete_chat(
 
 /// Deletes one message from the current chat by timestamp.
 async fn delete_chat_message(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let messageTimestamp = args
         .get(0)
-        .ok_or_else(|| "usage: operit2 chat delete-message <message-timestamp>".to_string())?
+        .ok_or_else(|| "usage: animabot chat delete-message <message-timestamp>".to_string())?
         .parse::<i64>()
         .map_err(|error| error.to_string())?;
     let chatId = async {
@@ -195,7 +195,7 @@ async fn delete_chat_message(
 
 /// Clears the current chat.
 fn clear_current_chat(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     with_main_chat_core(application, |core| core.clearCurrentChat())?;
@@ -206,13 +206,13 @@ fn clear_current_chat(
 
 /// Rolls the current chat back to one user message timestamp.
 async fn rollback_chat(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let messageTimestamp = args
         .get(0)
-        .ok_or_else(|| "usage: operit2 chat rollback <message-timestamp>".to_string())?
+        .ok_or_else(|| "usage: animabot chat rollback <message-timestamp>".to_string())?
         .parse::<i64>()
         .map_err(|error| error.to_string())?;
     let (chatId, pending) = {
@@ -246,7 +246,7 @@ async fn rollback_chat(
 
 /// Creates a branch from the current chat.
 async fn create_chat_branch(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -272,7 +272,7 @@ async fn create_chat_branch(
 
 /// Lists branches for a parent chat.
 fn list_chat_branches(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -281,7 +281,7 @@ fn list_chat_branches(
             core.chatHistoryDelegate
                 .currentChatIdFlow()
                 .value()
-                .ok_or_else(|| "usage: operit2 chat branches [parent-chat-id]".to_string())
+                .ok_or_else(|| "usage: animabot chat branches [parent-chat-id]".to_string())
         })?;
         let branches = core.getBranches(parentChatId.clone());
         Ok::<_, String>((parentChatId, branches))
@@ -302,7 +302,7 @@ fn list_chat_branches(
 
 /// Updates the locked flag for one chat.
 fn update_chat_locked(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -321,7 +321,7 @@ fn update_chat_locked(
 
 /// Updates the pinned flag for one chat.
 fn update_chat_pinned(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -340,7 +340,7 @@ fn update_chat_pinned(
 
 /// Shows the current chat id.
 fn show_current_chat(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let chatId = with_main_chat_core(application, |core| {
@@ -353,13 +353,13 @@ fn show_current_chat(
 
 /// Switches the current chat.
 async fn switch_chat_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let chatId = args
         .get(0)
-        .ok_or_else(|| "usage: operit2 chat switch <chat-id>".to_string())?
+        .ok_or_else(|| "usage: animabot chat switch <chat-id>".to_string())?
         .clone();
     async {
         let mut holder = application.chatRuntimeHolder.lock().await;
@@ -379,7 +379,7 @@ async fn switch_chat_command(
 
 /// Shows only neutral aggregate statistics from canonical host records.
 fn show_chat_stats(
-    context: &operit_host_api::HostManager::HostManager,
+    context: &animabot_host_api::HostManager::HostManager,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let storageHost = context
@@ -393,7 +393,7 @@ fn show_chat_stats(
     let manager = ChatHistoryManager::getInstanceWithStorage(
         storageHost,
         sqliteHost,
-        operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+        animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(),
     )
     .map_err(|error| error.to_string())?;
     let totalChats = manager
@@ -420,7 +420,7 @@ struct ChatNewArgs {
 
 /// Creates a chat through the awaited canonical lifecycle and uses its returned identity.
 async fn create_chat(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -450,7 +450,7 @@ async fn create_chat(
 
 /// Parses only the generic source, opaque JSON input and current-selection switches.
 fn parse_chat_new_args(args: &[String]) -> Result<ChatNewArgs, String> {
-    let usage = "usage: operit2 chat new [--set-current <true|false>] [--source <chat-id>] [--workspace <workspace-id>] [--input <json-object>]";
+    let usage = "usage: animabot chat new [--set-current <true|false>] [--source <chat-id>] [--workspace <workspace-id>] [--input <json-object>]";
     let mut options = ChatNewArgs {
         setAsCurrentChat: true,
         sourceChatId: None,
@@ -509,7 +509,7 @@ fn parse_chat_new_args(args: &[String]) -> Result<ChatNewArgs, String> {
 
 /// Parses the explicit source cutoff for a branch without changing its identity.
 fn parse_branch_args(args: &[String]) -> Result<Option<i64>, String> {
-    let usage = "usage: operit2 chat branch [--up-to <message-timestamp>]";
+    let usage = "usage: animabot chat branch [--up-to <message-timestamp>]";
     let mut upToMessageTimestamp = None;
     let mut index = 0;
     while index < args.len() {
@@ -529,7 +529,7 @@ fn parse_branch_args(args: &[String]) -> Result<Option<i64>, String> {
 
 /// Parses the exact host metadata flag and its target conversation.
 fn parse_chat_bool_update_args(args: &[String], command: &str) -> Result<(String, bool), String> {
-    let usage = format!("usage: operit2 chat {command} <chat-id> <true|false>");
+    let usage = format!("usage: animabot chat {command} <chat-id> <true|false>");
     let chatId = args.get(0).ok_or_else(|| usage.clone())?.clone();
     let value = args.get(1).ok_or_else(|| usage.clone())?;
     let parsed = parse_bool_arg(value).map_err(|_| usage)?;
@@ -557,9 +557,9 @@ struct ChatSendArgs {
 /// Parses a neutral chat send with explicit attachments and reply identity.
 fn parse_chat_send_args(args: &[String]) -> Result<ChatSendArgs, String> {
     if args.is_empty() {
-        return Err("usage: operit2 chat send [--chat <chat-id>] [--attachment <path>] [--reply-to <timestamp>] <message>".to_string());
+        return Err("usage: animabot chat send [--chat <chat-id>] [--attachment <path>] [--reply-to <timestamp>] <message>".to_string());
     }
-    let usage = "usage: operit2 chat send [--chat <chat-id>] [--attachment <path>] [--reply-to <timestamp>] <message>";
+    let usage = "usage: animabot chat send [--chat <chat-id>] [--attachment <path>] [--reply-to <timestamp>] <message>";
     let mut chatId = None;
     let mut attachmentPaths = Vec::new();
     let mut replyToTimestamp = None;
@@ -604,7 +604,7 @@ fn parse_chat_send_args(args: &[String]) -> Result<ChatSendArgs, String> {
 
 /// Sends one user message and awaits its native originating-turn outcome.
 async fn send_chat_message_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -646,8 +646,8 @@ mod strict_send_tests {
     /// Attaches real snapshots to their originating chat and makes observation overflow explicit.
     #[test]
     fn command_observer_preserves_replacements_and_bounds_retained_output() {
-        use operit_model::ChatTurnOptions::ChatOutputObserver;
-        use operit_model::MessagePart::MessagePart;
+        use animabot_model::ChatTurnOptions::ChatOutputObserver;
+        use animabot_model::MessagePart::MessagePart;
         let (progress, receiver) = crate::progress::command_progress_channel();
         let observer = ChatCommandObserver { chatId: "origin-chat".into(), progress };
         observer.snapshot(42, &[MessagePart::markdown("part".into(), 0, "initial".into())]);
@@ -672,9 +672,9 @@ struct ChatCommandObserver {
     progress: CoreCommandProgressSender,
 }
 
-impl operit_model::ChatTurnOptions::ChatOutputObserver for ChatCommandObserver {
+impl animabot_model::ChatTurnOptions::ChatOutputObserver for ChatCommandObserver {
     /// Publishes complete replacements so retries and rollback never masquerade as appended text.
-    fn snapshot(&self, messageTimestamp: i64, parts: &[operit_model::MessagePart::MessagePart]) {
+    fn snapshot(&self, messageTimestamp: i64, parts: &[animabot_model::MessagePart::MessagePart]) {
         if self.progress.is_closed() { return; }
         let bytes = parts.iter().fold(0usize, |bytes, part| {
             bytes.saturating_add(part.partId.len()).saturating_add(part.content.len())
@@ -701,7 +701,7 @@ impl operit_model::ChatTurnOptions::ChatOutputObserver for ChatCommandObserver {
 
 /// Awaits the generic originating-turn receipt while exposing its real execution snapshots.
 async fn send_chat_message_with_application(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     sendArgs: ChatSendArgs,
 ) -> Result<serde_json::Value, String> {
     let service = EnhancedAIService::new(
@@ -725,7 +725,7 @@ async fn send_chat_message_with_application(
     let attachments = if sendArgs.attachmentPaths.is_empty() {
         Vec::new()
     } else {
-        let transfer = operit_runtime::services::AttachmentTransferManager::AttachmentTransferManager::getInstance(
+        let transfer = animabot_runtime::services::AttachmentTransferManager::AttachmentTransferManager::getInstance(
             &application.hostManager,
         )?;
         sendArgs
@@ -835,22 +835,22 @@ fn option_text(value: Option<&str>) -> &str {
 /// Prints chat command usage.
 fn print_chat_usage(output: &mut CoreCommandOutput) {
     let lines = [
-        "operit2 chat new [--set-current <true|false>] [--source <chat-id>] [--input <json-object>]",
-        "operit2 chat list",
-        "operit2 chat show <chat-id> [--runtime]",
-        "operit2 chat current",
-        "operit2 chat switch <chat-id>",
-        "operit2 chat delete <chat-id>",
-        "operit2 chat delete-message <message-timestamp>",
-        "operit2 chat clear",
-        "operit2 chat rollback <message-timestamp>",
-        "operit2 chat branch [--up-to <message-timestamp>]",
-        "operit2 chat branches [parent-chat-id]",
-        "operit2 chat lock <chat-id> <true|false>",
-        "operit2 chat pin <chat-id> <true|false>",
-        "operit2 chat stats",
-        "operit2 chat files <chat-id> [--download]",
-        "operit2 chat send [--strict] [--chat <chat-id>] <message>",
+        "animabot chat new [--set-current <true|false>] [--source <chat-id>] [--input <json-object>]",
+        "animabot chat list",
+        "animabot chat show <chat-id> [--runtime]",
+        "animabot chat current",
+        "animabot chat switch <chat-id>",
+        "animabot chat delete <chat-id>",
+        "animabot chat delete-message <message-timestamp>",
+        "animabot chat clear",
+        "animabot chat rollback <message-timestamp>",
+        "animabot chat branch [--up-to <message-timestamp>]",
+        "animabot chat branches [parent-chat-id]",
+        "animabot chat lock <chat-id> <true|false>",
+        "animabot chat pin <chat-id> <true|false>",
+        "animabot chat stats",
+        "animabot chat files <chat-id> [--download]",
+        "animabot chat send [--strict] [--chat <chat-id>] <message>",
     ];
     for line in lines {
         output.push_stdout_line(line);

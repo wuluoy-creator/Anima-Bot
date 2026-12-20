@@ -1,13 +1,12 @@
 # Anima-Bot Flutter app
 
-The app targets Android and Windows. FVM installs the Flutter fork pinned in
-`.fvmrc` at `.fvm/flutter_sdk`. Use that SDK for app commands and configure your
-IDE to use the same path.
+The app targets Android and Windows. Prepare the pinned Flutter SDK as described
+in the [build instructions](../../../BUILDING.md#local-build-tools), then point
+your IDE at `.fvm/flutter_sdk`.
 
-From `apps/flutter/app`:
+From `apps/flutter/app` on Windows:
 
 ```powershell
-fvm install --skip-pub-get
-fvm flutter pub get --enforce-lockfile
-fvm flutter analyze
+& ./.fvm/flutter_sdk/bin/flutter.bat pub get --enforce-lockfile
+& ./.fvm/flutter_sdk/bin/flutter.bat analyze
 ```

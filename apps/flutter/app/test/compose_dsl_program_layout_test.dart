@@ -1,12 +1,12 @@
-import 'package:operit2/core/compose/compose_program_buffer.dart'
+import 'package:animabot/core/compose/compose_program_buffer.dart'
     as compose_buffer;
 import 'support/compose_program_fixture.dart';
 import 'support/compose_buffer_writer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 compose_buffer.ToolPkgComposeDslInstance record(
   String id,

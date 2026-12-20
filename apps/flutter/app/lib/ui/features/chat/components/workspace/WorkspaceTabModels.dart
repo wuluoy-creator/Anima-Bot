@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit2/core/web_visit/WebVisitModels.dart';
+import 'package:animabot/core/web_visit/WebVisitModels.dart';
 import '../../../../common/contributions/PluginWorkspacePresentation.dart';
 import 'file_preview/WorkspaceTextDocument.dart';
 import 'WorkspaceArtifactOwner.dart';

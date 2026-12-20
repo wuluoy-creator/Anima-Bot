@@ -10,7 +10,7 @@ use std::process::Command;
 use std::sync::mpsc;
 use std::time::Duration;
 
-use operit_host_api::{
+use animabot_host_api::{
     AppListData, AppOperationData, AppUsageTimeResultData, DeviceInfoData,
     HostError, HostResult, LocationData, NotificationData, NotificationEntry, OCRLanguage,
     OCRQuality, SystemNotificationActivation, SystemNotificationRequest, SystemOperationHost,
@@ -50,15 +50,15 @@ impl WindowsSystemOperationHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl SystemOperationHost for WindowsSystemOperationHost {
     /// Reversibly exposes embedded CAB data to the shared package delta decoder.
     fn transformApplicationUpdate(
         &self,
-        source: &dyn operit_host_api::FileSource,
-        target: &dyn operit_host_api::FileTarget,
-        transform: operit_host_api::ApplicationUpdateTransform,
-        control: &operit_host_api::HttpDownloadControl,
+        source: &dyn animabot_host_api::FileSource,
+        target: &dyn animabot_host_api::FileTarget,
+        transform: animabot_host_api::ApplicationUpdateTransform,
+        control: &animabot_host_api::HttpDownloadControl,
         onProgress: &(dyn Fn(u64, u64) + Send + Sync),
     ) -> HostResult<()> {
         update_msi::transform(
@@ -68,7 +68,7 @@ impl SystemOperationHost for WindowsSystemOperationHost {
     /// Selects MSI or ZIP from the running copy's registered installation identity.
     fn applicationUpdateTarget(
         &self,
-    ) -> HostResult<Option<operit_host_api::ApplicationUpdateTarget>> {
+    ) -> HostResult<Option<animabot_host_api::ApplicationUpdateTarget>> {
         application_update::target()
     }
 
@@ -76,8 +76,8 @@ impl SystemOperationHost for WindowsSystemOperationHost {
         get_windows_system_language_code()
     }
 
-    fn sendNotification(&self, request: SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
-        Box::pin(operit_host_native_common::runNativeBlockingOperation("system-notification", move || {
+    fn sendNotification(&self, request: SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
+        Box::pin(animabot_host_native_common::runNativeBlockingOperation("system-notification", move || {
             show_windows_notification(&request)
         }))
     }
@@ -96,11 +96,11 @@ impl SystemOperationHost for WindowsSystemOperationHost {
     }
 
     /// Installs a VFS file reference using the requested platform execution timing.
-    async fn installApp(&self, source: &dyn operit_host_api::FileSource, timing: operit_host_api::AppInstallTiming) -> HostResult<AppOperationData> {
+    async fn installApp(&self, source: &dyn animabot_host_api::FileSource, timing: animabot_host_api::AppInstallTiming) -> HostResult<AppOperationData> {
         let path = source.nativePath()?;
         match timing {
-            operit_host_api::AppInstallTiming::Immediate => request_windows_install_app(&path),
-            operit_host_api::AppInstallTiming::AfterProcessExit => application_update::prepare(&path),
+            animabot_host_api::AppInstallTiming::Immediate => request_windows_install_app(&path),
+            animabot_host_api::AppInstallTiming::AfterProcessExit => application_update::prepare(&path),
         }
     }
 
@@ -148,11 +148,11 @@ impl SystemOperationHost for WindowsSystemOperationHost {
     }
 
     /// Writes image bytes through the selected VFS capability and removes native staging.
-    async fn captureScreenshotTo(&self, target: &dyn operit_host_api::FileTarget) -> HostResult<()> {
+    async fn captureScreenshotTo(&self, target: &dyn animabot_host_api::FileTarget) -> HostResult<()> {
         let path = self.captureScreenshot().await?;
-        let bytes = std::fs::read(&path).map_err(|error| operit_host_api::HostError::new(error.to_string()))?;
+        let bytes = std::fs::read(&path).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?;
         let written = target.writeBytes(&bytes);
-        std::fs::remove_file(&path).map_err(|error| operit_host_api::HostError::new(error.to_string()))?;
+        std::fs::remove_file(&path).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?;
         written
     }
 
@@ -162,7 +162,7 @@ impl SystemOperationHost for WindowsSystemOperationHost {
 
     async fn recognizeText(
         &self,
-        imagePath: &dyn operit_host_api::FileSource,
+        imagePath: &dyn animabot_host_api::FileSource,
         language: OCRLanguage,
         quality: OCRQuality,
     ) -> HostResult<String> {
@@ -173,9 +173,9 @@ impl SystemOperationHost for WindowsSystemOperationHost {
 /// Displays one native Windows toast notification through the WinRT notification manager.
 fn show_windows_notification(request: &SystemNotificationRequest) -> HostResult<()> {
     let (app_id, scheme) = if super::storage::is_debug_variant() {
-        ("app.operit.operit2.debug", "operit2-debug")
+        ("com.animabot.debug", "animabot-debug")
     } else {
-        ("app.operit.operit2", "operit2")
+        ("com.animabot", "animabot")
     };
     let launch_uri = windows_notification_launch_uri(scheme, &request.activation);
     let xml = format!(
@@ -450,7 +450,7 @@ fn windows_ocr_storage_path(path: &Path) -> String {
 }
 
 fn temp_capture_path(prefix: &str) -> HostResult<PathBuf> {
-    let tempDir = std::env::temp_dir().join("operit-runtime").join("temp");
+    let tempDir = std::env::temp_dir().join("animabot-runtime").join("temp");
     fs::create_dir_all(&tempDir).map_err(|error| {
         HostError::new(format!(
             "Failed to create temporary directory {}: {error}",
@@ -619,7 +619,7 @@ fn parse_windows_system_setting(value: Value) -> HostResult<SystemSettingData> {
 }
 
 fn request_windows_install_app(path: &str) -> HostResult<AppOperationData> {
-    if let Some(result) = operit_host_native_common::AppInstaller::installPortableApp(path)? {
+    if let Some(result) = animabot_host_native_common::AppInstaller::installPortableApp(path)? {
         return Ok(result);
     }
 
@@ -917,7 +917,7 @@ fn get_windows_device_location(
     })
 }
 
-/// Waits for a Windows Runtime async operation without leaving the Operit process.
+/// Waits for a Windows Runtime async operation without leaving the Anima-Bot process.
 fn wait_for_windows_async<T>(operation: IAsyncOperation<T>, timeout: Duration) -> HostResult<T>
 where
     T: windows::core::RuntimeType + Clone + Send + 'static,
@@ -1134,12 +1134,12 @@ fn json_optional_string(value: &Value, key: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::FileSystemHost;
+    use animabot_host_api::FileSystemHost;
 
     /// Parses a generated PowerShell script with the Windows PowerShell parser.
     fn assert_powershell_script_is_parseable(script: String) {
         let path =
-            std::env::temp_dir().join(format!("operit-system-script-{}.ps1", Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-system-script-{}.ps1", Uuid::new_v4()));
         fs::write(&path, script).expect("write PowerShell test script");
         let command = format!(
             r#"$tokens = $null; $errors = $null; [System.Management.Automation.Language.Parser]::ParseFile({}, [ref]$tokens, [ref]$errors) > $null; if ($errors.Count -gt 0) {{ $errors | ForEach-Object {{ $_.Message }}; exit 1 }}"#,
@@ -1170,7 +1170,7 @@ mod tests {
     #[test]
     fn screenshot_script_is_parseable() {
         assert_powershell_script_is_parseable(build_windows_screenshot_script(Path::new(
-            r"C:\Users\Public\operit-test.png",
+            r"C:\Users\Public\animabot-test.png",
         )));
     }
 

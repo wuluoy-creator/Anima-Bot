@@ -1,6 +1,6 @@
 use super::MediaLinkParser;
-use operit_util::ImagePoolManager::ImagePoolManager;
-use operit_util::MediaPoolManager::MediaPoolManager;
+use animabot_util::ImagePoolManager::ImagePoolManager;
+use animabot_util::MediaPoolManager::MediaPoolManager;
 
 /// Verifies image tags resolve through the image pool.
 #[test]

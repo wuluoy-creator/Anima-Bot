@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/ast.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/markdown/MarkdownLatexBlock.dart';
+import 'package:animabot/ui/common/markdown/MarkdownLatexBlock.dart';
 
 const _matchCard = r'''
 \begin{array}{l}

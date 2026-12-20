@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use operit_host_api::{HttpHost, HttpRequestData};
+use animabot_host_api::{HttpHost, HttpRequestData};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 

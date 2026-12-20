@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::Value;
 
-use operit_model::PromptTurn::PromptTurn;
+use animabot_model::PromptTurn::PromptTurn;
 
 #[derive(Clone)]
 /// Mutable prompt-building context passed through registered prompt hooks.
@@ -184,7 +184,7 @@ pub trait PromptEstimateFinalizeHook: Send + Sync {
 
 /// Registry for the prompt pipeline hooks of one application runtime.
 ///
-/// Every `OperitApplication` owns one registry (reached through `ProviderRuntimeContext`),
+/// Every `AnimaBotApplication` owns one registry (reached through `ProviderRuntimeContext`),
 /// so assembling a second runtime in the same process dispatches only its own bridges
 /// instead of letting the latest registration hijack the whole process.
 #[derive(Default)]

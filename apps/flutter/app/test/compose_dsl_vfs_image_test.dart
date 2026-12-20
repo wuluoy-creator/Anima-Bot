@@ -4,16 +4,16 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/common/markdown/MarkdownImageRenderer.dart';
-import 'package:operit2/ui/common/markdown/MarkdownRemoteImage.dart';
-import 'package:operit2/ui/features/packages/screens/ComposeDslImageSource.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/common/markdown/MarkdownImageRenderer.dart';
+import 'package:animabot/ui/common/markdown/MarkdownRemoteImage.dart';
+import 'package:animabot/ui/features/packages/screens/ComposeDslImageSource.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 final png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAANSURBVBhXY2Bg+P8fAAMCAf/Jsq3uAAAAAElFTkSuQmCC',
@@ -26,7 +26,7 @@ void main() {
   ) async {
     await ClientLogger.initialize();
     await ClientLogger.clear();
-    const path = '/operitapp/config/avatars/corrupt.image';
+    const path = '/animabot/config/avatars/corrupt.image';
     final provider = ComposeDslVfsImage(
       path: path,
       owner: Object(),
@@ -71,7 +71,7 @@ void main() {
   testWidgets(
     'Markdown shared images read Core VFS and reuse the decoded image',
     (tester) async {
-      const path = '/operitapp/workspaces/project/images/chart.png';
+      const path = '/animabot/workspaces/project/images/chart.png';
       final bridge = _VfsFileBridge({
         '__type': 'BinaryFileContentData',
         'path': path,
@@ -127,7 +127,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: MarkdownRemoteImage(
-          url: '/operitapp/outputs/2026-11-04_00-00-00-000/images/missing.png',
+          url: '/animabot/outputs/2026-11-04_00-00-00-000/images/missing.png',
           clients: GeneratedCoreProxyClients(bridge),
         ),
       ),
@@ -142,7 +142,7 @@ void main() {
     'VFS uses the generated Core binary file service without rewriting the path',
     () async {
       const path =
-          '/operitapp/data/cache/toolpkg_resource_exports/operit-avatar.png';
+          '/animabot/data/cache/toolpkg_resource_exports/animabot-avatar.png';
       final bridge = _VfsFileBridge({
         '__type': 'BinaryFileContentData',
         'path': path,
@@ -171,7 +171,7 @@ void main() {
       await expectLater(
         readComposeDslVfsBytes(
           GeneratedCoreProxyClients(rejected),
-          '/operitapp/denied.png',
+          '/animabot/denied.png',
         ),
         throwsA(
           isA<StateError>().having(
@@ -185,7 +185,7 @@ void main() {
       await expectLater(
         readComposeDslVfsBytes(
           GeneratedCoreProxyClients(wrongType),
-          '/operitapp/wrong.png',
+          '/animabot/wrong.png',
         ),
         throwsA(
           isA<StateError>().having(
@@ -201,15 +201,15 @@ void main() {
     'known virtual roots and explicit virtual URIs resolve before OS files',
     () async {
       final cases = <String, String>{
-        '/operitapp/data/cache/toolpkg_resource_exports/operit-avatar.png':
-            '/operitapp/data/cache/toolpkg_resource_exports/operit-avatar.png',
+        '/animabot/data/cache/toolpkg_resource_exports/animabot-avatar.png':
+            '/animabot/data/cache/toolpkg_resource_exports/animabot-avatar.png',
         '/virtual/macos/Users/test/avatar.png':
             '/virtual/macos/Users/test/avatar.png',
         'file:///app/data/avatar.png': '/app/data/avatar.png',
         'file:///app/data/avatar%20one.png': '/app/data/avatar one.png',
         'file://localhost/app/data/avatar.png': '/app/data/avatar.png',
         'vfs:///app/data/avatar.png': '/app/data/avatar.png',
-        'operit-vfs://app/data/avatar.png': '/app/data/avatar.png',
+        'animabot-vfs://app/data/avatar.png': '/app/data/avatar.png',
         'runtime/data/user_assets/avatar.png':
             'runtime/data/user_assets/avatar.png',
       };
@@ -336,20 +336,20 @@ void main() {
           onTextInput: (_, text) async => null,
         ),
       );
-      await tester.pumpWidget(render('/operitapp/data/cache/avatar.png'));
+      await tester.pumpWidget(render('/animabot/data/cache/avatar.png'));
       await tester.pumpAndSettle();
-      expect(reads, ['/operitapp/data/cache/avatar.png']);
+      expect(reads, ['/animabot/data/cache/avatar.png']);
       expect(tester.takeException(), isNull);
       final first = tester.widget<Image>(find.byType(Image)).image;
       expect(first, isA<ComposeDslVfsImage>());
-      await tester.pumpWidget(render('/operitapp/data/cache/avatar.png'));
+      await tester.pumpWidget(render('/animabot/data/cache/avatar.png'));
       await tester.pumpAndSettle();
       expect(reads, hasLength(1));
       expect(tester.widget<Image>(find.byType(Image)).image, same(first));
       await tester.pumpWidget(render('file:///mnt/macos/avatar.png'));
       await tester.pumpAndSettle();
       expect(reads, [
-        '/operitapp/data/cache/avatar.png',
+        '/animabot/data/cache/avatar.png',
         '/mnt/macos/avatar.png',
       ]);
       expect(
@@ -380,7 +380,7 @@ void main() {
           'type': 'Image',
           'props': {
             'key': 'pet',
-            'path': '/operitapp/data/pet/eat.webp',
+            'path': '/animabot/data/pet/eat.webp',
             'animationKey': animationKey,
             'width': width,
             'height': 44,
@@ -433,7 +433,7 @@ void main() {
       home: buildComposeDslLayoutForTest(
         node: {
           'type': 'Image',
-          'props': {'path': '/operitapp/avatar.image'},
+          'props': {'path': '/animabot/avatar.image'},
           'children': [],
           'slots': {},
         },
@@ -477,7 +477,7 @@ void main() {
         return pending.future;
       }
 
-      const path = '/operitapp/data/shared-avatar.png';
+      const path = '/animabot/data/shared-avatar.png';
       final providers = await Future.wait(
         List.generate(
           20,
@@ -548,7 +548,7 @@ void main() {
           home: buildComposeDslLayoutForTest(
             node: {
               'type': 'Image',
-              'props': {'path': '/operitapp/data/missing.png'},
+              'props': {'path': '/animabot/data/missing.png'},
               'children': [],
               'slots': {},
             },
@@ -566,7 +566,7 @@ void main() {
 }
 
 /// Uses the actual binary bridge ABI and generated client decoder.
-class _VfsFileBridge extends OperitRuntimeBridge {
+class _VfsFileBridge extends AnimaBotRuntimeBridge {
   _VfsFileBridge(this.result, {this.success = true, this.error});
   final Map<String, Object?> result;
   final bool success;

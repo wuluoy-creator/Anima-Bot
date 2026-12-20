@@ -2,7 +2,7 @@
 use super::*;
 #[cfg(feature = "peer-directory")]
 use crate::PeerStateStore::PeerDiscoveryConfig;
-use operit_host_api::ServiceDiscovery::{DiscoveredService, DiscoverySubscription};
+use animabot_host_api::ServiceDiscovery::{DiscoveredService, DiscoverySubscription};
 
 #[derive(Default)]
 pub(super) struct DiscoveryState {
@@ -75,8 +75,8 @@ impl HostRuntimePeerService {
         { relay }
     }
     /// Binds a snapshot to the exact server, token and receiving identity that produced it.
-    fn relayDiscoveryScope(config: &operit_peer_link::relay_protocol::RelayConfig) -> String {
-        operit_peer_link::relay_protocol::digest("discovery-scope", &format!("{}\0{}\0{}\0{}", config.server, config.accessToken, config.receiverKey, config.discoveryToken))
+    fn relayDiscoveryScope(config: &animabot_peer_link::relay_protocol::RelayConfig) -> String {
+        animabot_peer_link::relay_protocol::digest("discovery-scope", &format!("{}\0{}\0{}\0{}", config.server, config.accessToken, config.receiverKey, config.discoveryToken))
     }
 
     /// Returns unexpired route hints for paired and unpaired devices without trusting advertised identities.
@@ -97,11 +97,11 @@ impl HostRuntimePeerService {
             return Ok(false);
         };
         let result = self.timeout(std::time::Duration::from_millis(timeoutMs),
-            operit_peer_link::relay::discover(&self.state.host, &config)).await
+            animabot_peer_link::relay::discover(&self.state.host, &config)).await
             .map_err(|_| error("Relay discovery timed out"))?.map_err(error)?;
         let peers = result.into_iter().map(|device| Ok(DiscoveredPeer {
             nodeId: device.identity.nodeId, displayName: device.identity.displayName,
-            address: operit_peer_link::relay_protocol::endpoint(&config.server, &device.endpoint).map_err(error)?,
+            address: animabot_peer_link::relay_protocol::endpoint(&config.server, &device.endpoint).map_err(error)?,
         })).collect::<Result<Vec<_>, CoreLinkError>>()?;
         let expires = self.discoveryNow()?.saturating_add(RELAY_DISCOVERY_LEASE_MS);
         *self.state.discovery.relay.lock().unwrap_or_else(|p| p.into_inner()) = Some(RelayDiscovery {
@@ -179,14 +179,14 @@ impl HostRuntimePeerService {
     pub(super) fn subscribeDiscovery(&self) -> Option<Box<dyn DiscoverySubscription>> {
         let host = self.state.host.serviceDiscoveryHost.as_ref()?;
         let state = Arc::downgrade(&self.state);
-        match host.subscribe("_operit-link._tcp.local.", Arc::new(move |record| {
+        match host.subscribe("_animabot-link._tcp.local.", Arc::new(move |record| {
             if let Some(state) = state.upgrade() {
                 HostRuntimePeerService { state }.rememberDiscoveryRecords(&[record]);
             }
         })) {
             Ok(subscription) => Some(subscription),
             Err(error) => {
-                operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("Automatic LAN discovery unavailable: {error}"));
+                animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("Automatic LAN discovery unavailable: {error}"));
                 None
             }
         }
@@ -211,14 +211,14 @@ impl HostRuntimePeerService {
             scan: Err(failure),
         });
         if let Err(failure) = &refresh.scan {
-            operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("LAN discovery unavailable: {failure}"));
+            animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("LAN discovery unavailable: {failure}"));
         }
         #[cfg(feature = "peer-directory")]
         match directory {
             Ok(true) => refresh.scan = Ok(()),
             Ok(false) => {}
             Err(failure) => {
-                operit_util::AppLogger::AppLogger::w(
+                animabot_util::AppLogger::AppLogger::w(
                     "RuntimePeerService",
                     &format!("Directory discovery failed: {failure}"),
                 );
@@ -263,7 +263,7 @@ impl HostRuntimePeerService {
             if subscribed.is_closed() { return; }
             let subscription = if retrySubscription { service.subscribeDiscovery() } else { None };
             if subscribed.send(subscription).is_err() || sender.is_closed() { return; }
-            let _ = sender.send(host.discover("_operit-link._tcp.local.", timeoutMs));
+            let _ = sender.send(host.discover("_animabot-link._tcp.local.", timeoutMs));
         })).map_err(|failure| error(failure.to_string()))?;
         // The async worker owns a retried subscription while the blocking scan runs,
         // so stopping it releases the subscription without waiting for discovery.
@@ -271,7 +271,7 @@ impl HostRuntimePeerService {
         let records = receiver.await.map_err(|_| error("Background discovery cancelled"))?;
         let scan = records.map_err(|failure| error(failure.to_string())).map(|records| {
             self.rememberDiscoveryRecords(&records);
-            operit_util::AppLogger::AppLogger::trace_detail("RuntimePeerService", &format!(
+            animabot_util::AppLogger::AppLogger::trace_detail("RuntimePeerService", &format!(
                 "Background LAN discovery refreshed records={}", records.len()));
         });
         Ok(DiscoveryRefresh { subscription, scan })
@@ -331,7 +331,7 @@ impl HostRuntimePeerService {
         let endpoint = OperatorEndpoint { rendered: address.into(), transport: Some(transport) };
         self.updateOutboundEndpointLocked(node, &endpoint, None)?;
         drop(_guard);
-        operit_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
+        animabot_util::AppLogger::AppLogger::i("RuntimePeerService", &format!(
             "Authenticated pairing endpoint refreshed peer={node} endpoint={address}"));
         self.changed();
         Ok(())

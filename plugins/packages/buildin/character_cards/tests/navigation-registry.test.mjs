@@ -18,19 +18,19 @@ function embeddedScript(file, functionName) {
 
 const apiRuntime = embeddedScript("ToolPkgApiRuntimeScript.rs", "buildToolPkgApiRuntimeScript");
 const registration = embeddedScript("ToolPkgRegistrationBridge.rs", "buildToolPkgRegistrationBridgeScript")
-  .replace("__OPERIT_TOOLPKG_REGISTRATION_ONLY__", "true");
+  .replace("__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__", "true");
 
 /** Executes the actual API runtime and registration bridge with execution metadata only; no business host is supplied. */
 function registry(packageName) {
   const context = vm.createContext({
-    __operitCurrentCallId: "register:" + packageName,
+    __animabotCurrentCallId: "register:" + packageName,
     /** Supplies only the real API runtime's authenticated registration-version metadata boundary. */
-    __operitGetCallState(callId) {
+    __animabotGetCallState(callId) {
       assert.equal(callId, "register:" + packageName);
-      return { params: { toolPkgId: packageName, __operit_toolpkg_api_version: "2.0.0" } };
+      return { params: { toolPkgId: packageName, __animabot_toolpkg_api_version: "2.0.0" } };
     },
   });
-  vm.runInContext("globalThis.__operitExpose = function(name, value) { globalThis[name] = value; };", context);
+  vm.runInContext("globalThis.__animabotExpose = function(name, value) { globalThis[name] = value; };", context);
   vm.runInContext(apiRuntime, context); vm.runInContext(registration, context);
   return {
     /** Evaluates registration inputs inside the actual runtime realm to retain real JSON prototype semantics. */
@@ -44,7 +44,7 @@ function registry(packageName) {
       return route;
     },
     /** Retrieves serialized registrations captured by the actual bootstrap, not a fabricated catalog. */
-    entries() { return JSON.parse(vm.runInContext("JSON.stringify(__operitToolPkgRegistrationCapture.navigationEntries.map(JSON.parse))", context)); },
+    entries() { return JSON.parse(vm.runInContext("JSON.stringify(__animabotToolPkgRegistrationCapture.navigationEntries.map(JSON.parse))", context)); },
   };
 }
 
@@ -127,7 +127,7 @@ test("real attachment registration rejects actions but other navigation surfaces
     () => actual.evaluate("ToolPkg.registerNavigationEntry({id:'invalid',surface:'chat_attachments',route:'registered-route',action:function(){}});"),
     /registerNavigationEntry\.action is unsupported for chat_attachments/,
   );
-  actual.evaluate("function existingAction(){}; globalThis.__operitGetActiveModuleExports=function(){return {existingAction:existingAction};};");
+  actual.evaluate("function existingAction(){}; globalThis.__animabotGetActiveModuleExports=function(){return {existingAction:existingAction};};");
   for (const surface of ["toolbox", "main_sidebar_plugins", "app_bar"]) {
     actual.evaluate(`ToolPkg.registerNavigationEntry({id:${JSON.stringify(surface)},surface:${JSON.stringify(surface)},action:existingAction});`);
   }
@@ -152,7 +152,7 @@ test("real attachment registration requires a route before capture", () => {
 /** Checks actual generated metadata and typed Flutter fields; this is not a Flutter rendering or Rust execution test. */
 test("generated proxy metadata really contains typed navigation params in catalog and runtime models", () => {
   const schema = JSON.parse(source("core/generated/core_proxy_schema.json"));
-  for (const name of ["operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgNavigationEntry", "operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationEntryRuntime"]) {
+  for (const name of ["animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgNavigationEntry", "animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationEntryRuntime"]) {
     const model = schema.types[name]; assert.ok(model, "The actual generated schema must contain " + name);
     assert.deepEqual(model.fields.filter(
       /** Reads one exact generated field rather than inferring a property from toJson output. */

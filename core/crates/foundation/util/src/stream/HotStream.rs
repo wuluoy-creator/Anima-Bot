@@ -6,7 +6,7 @@ use crate::AppLogger::AppLogger;
 
 const STREAM_DISPATCH_LOG_TAG: &str = "StreamDispatch";
 
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
 
 use crate::stream::Stream::{CollectFuture, Stream};
 
@@ -523,7 +523,7 @@ fn scheduleSharedStreamCollection<S>(
     let retryShared = shared.clone();
     defaultHostRuntimeTaskSchedulerHost()
         .scheduleHostRuntimeAsyncTask(
-            "operit-shared-stream-collection",
+            "animabot-shared-stream-collection",
             Box::new(move || {
                 Box::pin(async move {
                     if matches!(started, StreamStart::Lazily)
@@ -577,7 +577,7 @@ fn scheduleSharedStreamCollectionAfterDelay<S>(
 {
     defaultHostRuntimeTaskSchedulerHost()
         .scheduleDelayedHostRuntimeTask(
-            "operit-shared-stream-lazy-collection",
+            "animabot-shared-stream-lazy-collection",
             10,
             Box::new(move || scheduleSharedStreamCollection(source, shared, started)),
         )
@@ -597,7 +597,7 @@ fn scheduleStateStreamCollection<S>(
     let retryStateStream = stateStream.clone();
     defaultHostRuntimeTaskSchedulerHost()
         .scheduleHostRuntimeAsyncTask(
-            "operit-state-stream-collection",
+            "animabot-state-stream-collection",
             Box::new(move || {
                 Box::pin(async move {
                     if matches!(started, StreamStart::Lazily)
@@ -636,7 +636,7 @@ fn scheduleStateStreamCollectionAfterDelay<S>(
 {
     defaultHostRuntimeTaskSchedulerHost()
         .scheduleDelayedHostRuntimeTask(
-            "operit-state-stream-lazy-collection",
+            "animabot-state-stream-lazy-collection",
             10,
             Box::new(move || scheduleStateStreamCollection(source, stateStream, started)),
         )

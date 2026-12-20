@@ -16,7 +16,7 @@ final class WebViewExternalNavigation {
 
   /** Registers the engine channel while resolving the current Activity on every request. */
   WebViewExternalNavigation(BinaryMessenger messenger, ProxyApiRegistrar registrar) {
-    channel = new MethodChannel(messenger, "operit/webview_external_navigation");
+    channel = new MethodChannel(messenger, "animabot/webview_external_navigation");
     channel.setMethodCallHandler((call, result) -> {
       if (!call.method.equals("open")) {
         result.notImplemented();

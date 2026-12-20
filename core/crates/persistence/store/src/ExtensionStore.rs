@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
 use base64::{engine::general_purpose::STANDARD, Engine};
-use operit_host_api::RuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -107,7 +107,7 @@ impl ExtensionStore {
             self.copyMissingTree(&old, &new)?;
         }
         self.copyMissingTree(
-            operit_util::RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH,
+            animabot_util::RuntimeStorageLayout::PACKAGE_MANAGER_PREFERENCES_PATH,
             "runtime/extensions/device/manager.preferences.json",
         )?;
         let mcp = "runtime/extensions/mcp/mcp_config.json";
@@ -165,7 +165,7 @@ impl ExtensionStore {
 
     /// Imports legacy visibility and package state through their declared storage schemas.
     fn initialSettings(&self, kind: &str, id: &str, mut settings: Value) -> Result<Value, String> {
-        use operit_util::RuntimeStorageLayout::{
+        use animabot_util::RuntimeStorageLayout::{
             PACKAGE_MANAGER_PREFERENCES_PATH, SKILL_VISIBILITY_PREFERENCES_PATH,
         };
         let path = match kind {
@@ -601,7 +601,7 @@ impl ExtensionStore {
     }
 
     /// Moves a complete extension and its configuration after validating target conflicts and deployment rules.
-    pub fn moveScope(&self, kind: &str, id: &str, scope: &str, sqlite: Arc<dyn operit_host_api::RuntimeSqliteHost>) -> Result<(), String> {
+    pub fn moveScope(&self, kind: &str, id: &str, scope: &str, sqlite: Arc<dyn animabot_host_api::RuntimeSqliteHost>) -> Result<(), String> {
         validateScope(scope)?;
         let journal = format!(
             "runtime/extensions/device/moves/{kind}-{:x}.json",
@@ -667,7 +667,7 @@ impl ExtensionStore {
     }
 
     /// Deletes one exact installation and publishes a shared tombstone for a space-owned record.
-    pub fn delete(&self, kind: &str, id: &str, sqlite: Arc<dyn operit_host_api::RuntimeSqliteHost>) -> Result<(), String> {
+    pub fn delete(&self, kind: &str, id: &str, sqlite: Arc<dyn animabot_host_api::RuntimeSqliteHost>) -> Result<(), String> {
         let journal = format!(
             "runtime/extensions/device/deletions/{kind}-{:x}.json",
             Sha256::digest(id.as_bytes())
@@ -696,7 +696,7 @@ impl ExtensionStore {
 
     /// Removes every persisted installation of a failed package, including conflicting owners.
     /// Each record keeps its own scope so shared removals still publish file tombstones.
-    pub fn deleteFailedPackageInstallations(&self, id: &str, sqlite: Arc<dyn operit_host_api::RuntimeSqliteHost>) -> Result<bool, String> {
+    pub fn deleteFailedPackageInstallations(&self, id: &str, sqlite: Arc<dyn animabot_host_api::RuntimeSqliteHost>) -> Result<bool, String> {
         let records = self
             .records("package")?
             .into_iter()
@@ -724,7 +724,7 @@ impl ExtensionStore {
     /// Resolves a known package scope before registration without requiring an installation record.
     pub fn configPathForScope(id: &str, scope: &str) -> Result<String, String> {
         Self::root("package", scope)?;
-        let name = operit_util::OperitPaths::pluginConfigDirName(id)?;
+        let name = animabot_util::AnimaBotPaths::pluginConfigDirName(id)?;
         Ok(format!("runtime/extensions/{scope}/plugins/configs/{name}"))
     }
 
@@ -837,7 +837,7 @@ impl ExtensionStore {
         if !declaredNames.is_empty() {
             let legacy = CoreNodeStateStore::newWithStorage(
                 self.storage.clone(),
-                operit_util::RuntimeStorageLayout::LEGACY_ENV_PREFERENCES_PATH,
+                animabot_util::RuntimeStorageLayout::LEGACY_ENV_PREFERENCES_PATH,
             )
             .data()
             .map_err(|error| error.to_string())?;
@@ -867,7 +867,7 @@ impl ExtensionStore {
     /// Resolves persistent plugin data from its explicit data scope rather than installation metadata.
     pub fn dataPathForScope(id: &str, scope: &str) -> Result<String, String> {
         validateScope(scope)?;
-        let name = operit_util::OperitPaths::pluginConfigDirName(id)?;
+        let name = animabot_util::AnimaBotPaths::pluginConfigDirName(id)?;
         Ok(format!("runtime/plugin_data/{scope}/{name}"))
     }
 
@@ -1039,7 +1039,7 @@ impl ExtensionStore {
     }
 
     /// Removes owned content and records only after the target move has been published.
-    fn remove(&self, record: &ExtensionRecord, sqlite: Arc<dyn operit_host_api::RuntimeSqliteHost>) -> Result<(), String> {
+    fn remove(&self, record: &ExtensionRecord, sqlite: Arc<dyn animabot_host_api::RuntimeSqliteHost>) -> Result<(), String> {
         self.deleteContent(record, sqlite)?;
         self.removeRecordMetadata(record)
     }
@@ -1057,7 +1057,7 @@ impl ExtensionStore {
     }
 
     /// Deletes only the installation's validated content and configuration roots.
-    fn deleteContent(&self, record: &ExtensionRecord, sqlite: Arc<dyn operit_host_api::RuntimeSqliteHost>) -> Result<(), String> {
+    fn deleteContent(&self, record: &ExtensionRecord, sqlite: Arc<dyn animabot_host_api::RuntimeSqliteHost>) -> Result<(), String> {
         self.validate(record)?;
         // Include the move journal's original files, even if a previous attempt deleted them.
         let mut paths = std::collections::BTreeSet::new();
@@ -1074,7 +1074,7 @@ impl ExtensionStore {
             }
         }
         for path in &databaseFiles {
-            if let Some(database) = path.strip_suffix(".operit-storage.json") {
+            if let Some(database) = path.strip_suffix(".animabot-storage.json") {
                 crate::PluginStorage::unregisterDatabase(sqlite.clone(), database).map_err(|e|e.to_string())?;
             }
         }
@@ -1298,7 +1298,7 @@ pub fn recordPath(kind: &str, id: &str, scope: &str) -> Result<String, String> {
 
 /// Resolves the retired settings namespace through the extension owner's storage scope.
 pub fn legacySettingsDirectory(scope: &str) -> Result<String, String> {
-    use operit_util::RuntimeStorageLayout::{EXTENSIONS_DEVICE, EXTENSIONS_SPACE};
+    use animabot_util::RuntimeStorageLayout::{EXTENSIONS_DEVICE, EXTENSIONS_SPACE};
     let root = match scope {
         "space" => EXTENSIONS_SPACE.path,
         "device" => EXTENSIONS_DEVICE.path,

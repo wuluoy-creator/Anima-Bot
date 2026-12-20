@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
-use operit_rslink_codegen::{
+use animabot_rslink_codegen::{
     core_stream_inner, generic_args, single_generic_arg, split_top_level_args, CallProtocol,
     FactoryProtocol, MethodProtocol, ObjectAccess, ReverseStreamProtocol, SerializableEnumVariant,
     SerializableField, SerializableType, SerializableTypeKind, SourceArg, SourceMethod,
@@ -192,7 +192,7 @@ fn render_dart_clients(
 ) -> String {
     let mut output = generated_header();
     output.push_str("import 'dart:async';\nimport 'dart:typed_data';\n\n");
-    output.push_str("import '../../bridge/OperitRuntimeBridge.dart';\n");
+    output.push_str("import '../../bridge/AnimaBotRuntimeBridge.dart';\n");
     output.push_str("import '../../link/CoreLinkCodec.dart';\n");
     output.push_str("import '../../link/CoreLinkProtocol.dart';\n");
     output.push_str("import '../../link/CoreLinkRequestId.dart';\n");
@@ -202,7 +202,7 @@ fn render_dart_clients(
     );
     output.push_str("class GeneratedCoreProxyClients {\n");
     output.push_str("  const GeneratedCoreProxyClients(this.bridge);\n\n");
-    output.push_str("  final OperitRuntimeBridge bridge;\n\n");
+    output.push_str("  final AnimaBotRuntimeBridge bridge;\n\n");
     let namespace_prefixes = dart_namespace_prefixes(objects);
     for object in objects
         .iter()
@@ -299,7 +299,7 @@ fn render_dart_namespace_class(
     let mut output = String::new();
     output.push_str(&format!("class {class_name} {{\n"));
     output.push_str(&format!("  const {class_name}._(this.bridge);\n\n"));
-    output.push_str("  final OperitRuntimeBridge bridge;\n\n");
+    output.push_str("  final AnimaBotRuntimeBridge bridge;\n\n");
     for child in children {
         let child_path = format!("{namespace}.{child}");
         if prefixes.contains(&child_path)
@@ -336,10 +336,10 @@ fn include_source_tree_model_types(
     reachable: &mut HashSet<String>,
     serializable_types: &HashMap<String, SerializableType>,
 ) {
-    collect_reachable_type("operit_model::AiResponseStream::AiResponseEvent", serializable_types, reachable);
+    collect_reachable_type("animabot_model::AiResponseStream::AiResponseEvent", serializable_types, reachable);
     for type_name in serializable_types.keys() {
         let crate_name = type_name.split("::").next().unwrap_or_default();
-        if !matches!(crate_name, "operit_node_runtime") {
+        if !matches!(crate_name, "animabot_node_runtime") {
             continue;
         }
         collect_reachable_type(type_name, serializable_types, reachable);
@@ -357,7 +357,7 @@ fn render_dart_client_class(
     output.push_str(&format!(
         "  const {class_name}._(this.bridge, this.objectId, {{this.objectArgs = const <String, Object?>{{}}}});\n\n"
     ));
-    output.push_str("  final OperitRuntimeBridge bridge;\n\n");
+    output.push_str("  final AnimaBotRuntimeBridge bridge;\n\n");
     output.push_str("  final String objectId;\n\n");
     output.push_str("  final Map<String, Object?> objectArgs;\n\n");
     for method in &object.methods {
@@ -1420,7 +1420,7 @@ fn collect_reachable_type(
 }
 
 fn dart_type(ty: &str, serializable_types: &HashMap<String, SerializableType>) -> String {
-    if matches!(ty, "Vec<u8>" | "CoreBuffer" | "operit_link::CoreBuffer") {
+    if matches!(ty, "Vec<u8>" | "CoreBuffer" | "animabot_link::CoreBuffer") {
         return "Uint8List".to_string();
     }
     if let Some(inner) = single_generic_arg(ty, "Option") {
@@ -1750,7 +1750,7 @@ fn dart_class_name(
     }
     let mut out = String::from("Core");
     for part in full_type
-        .strip_prefix("operit_runtime::")
+        .strip_prefix("animabot_runtime::")
         .unwrap_or(full_type)
         .split("::")
     {
@@ -2038,7 +2038,7 @@ mod tests {
             returns_owned_future: false,
             cfg_attrs: vec![],
             doc_lines: vec![],
-            protocol: MethodProtocol::Watch(operit_rslink_codegen::WatchProtocol {
+            protocol: MethodProtocol::Watch(animabot_rslink_codegen::WatchProtocol {
                 snapshot_type: None,
                 item_type: item_type.to_string(),
                 stream,
@@ -2060,7 +2060,7 @@ mod tests {
             dispatch_name: "test".into(),
             full_type: "Service".into(),
             access: ObjectAccess::DefaultConstruct,
-            path_match: operit_rslink_codegen::ObjectPathMatch::Exact,
+            path_match: animabot_rslink_codegen::ObjectPathMatch::Exact,
             methods: vec![method],
         };
         let types = HashMap::from([(
@@ -2086,7 +2086,7 @@ mod tests {
             ),
             (
                 WatchStreamProtocol::JsonStream,
-                "operit_link::CoreBuffer",
+                "animabot_link::CoreBuffer",
                 "Uint8List",
             ),
             (WatchStreamProtocol::StringStream, "String", "String"),

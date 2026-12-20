@@ -5,15 +5,15 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/common/markdown/MarkdownFileScope.dart';
-import 'package:operit2/ui/common/markdown/MarkdownImageRenderer.dart';
-import 'package:operit2/ui/common/markdown/MarkdownVideoRenderer.dart';
-import 'package:operit2/ui/features/chat/components/attachments/ChatMessageImageAttachments.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/common/markdown/MarkdownFileScope.dart';
+import 'package:animabot/ui/common/markdown/MarkdownImageRenderer.dart';
+import 'package:animabot/ui/common/markdown/MarkdownVideoRenderer.dart';
+import 'package:animabot/ui/features/chat/components/attachments/ChatMessageImageAttachments.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
 import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
@@ -54,7 +54,7 @@ void main() {
             body: SizedBox(
               width: width,
               child: MarkdownFileScope(
-                basePath: '/operitapp/outputs/session',
+                basePath: '/animabot/outputs/session',
                 nodeId: null,
                 clients: clients,
                 child: const MarkdownImageRenderer(
@@ -107,7 +107,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: MarkdownFileScope(
-              basePath: '/operitapp/outputs/session',
+              basePath: '/animabot/outputs/session',
               nodeId: null,
               clients: GeneratedCoreProxyClients(bridge),
               child: MarkdownImageRenderer(
@@ -166,7 +166,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: MarkdownFileScope(
-          basePath: '/operitapp/outputs',
+          basePath: '/animabot/outputs',
           nodeId: null,
           clients: GeneratedCoreProxyClients(bridge),
           child: const MarkdownImageRenderer(
@@ -186,7 +186,7 @@ void main() {
 }
 
 /// Serves VFS bytes and the PNG result returned by the runtime decoder.
-class _MediaBridge extends OperitRuntimeBridge {
+class _MediaBridge extends AnimaBotRuntimeBridge {
   final paths = <String>[];
   var decodes = 0;
   Completer<void>? pendingRead;
@@ -195,7 +195,7 @@ class _MediaBridge extends OperitRuntimeBridge {
   @override
   Future<Uint8List> callBytes(CoreCallRequest request) async {
     final args = request.args as Map;
-    expect(args['directory'], startsWith('/operitapp/outputs'));
+    expect(args['directory'], startsWith('/animabot/outputs'));
     expect(args['preferLocal'], isTrue);
     final path = args['path'] as String;
     paths.add(path);

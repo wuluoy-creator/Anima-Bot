@@ -12,9 +12,9 @@ async fn space_mesh_connects_unpaired_leaves_and_enforces_revocation_and_capacit
 async fn spaceMeshWithTransport(transport: PeerTransport) {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerStateStore::{PeerStateStore, PeerHostConfig, PeerHostPortMode};
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_native_common::{NativeTcpHost, NativeHttpHost, NativeHttpServerHost};
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_native_common::{NativeTcpHost, NativeHttpHost, NativeHttpServerHost};
+    use animabot_link::protocol::LinkDeviceInfo;
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let routers = ["mesh-leaf-a", "mesh-bridge", "mesh-leaf-c"].into_iter()
@@ -25,10 +25,10 @@ async fn spaceMeshWithTransport(transport: PeerTransport) {
         let network = Arc::new(NativeHttpHost::new());
         let host = Arc::new(HostManager {
             runtimeStorageHost: Some(router.localCore.runtimeStorageHost()),
-            tcpHost: (transport == PeerTransport::Tcp).then(|| Arc::new(NativeTcpHost) as Arc<dyn operit_host_api::TcpHost>),
-            httpHost: (transport == PeerTransport::Http).then(|| network.clone() as Arc<dyn operit_host_api::HttpHost>),
-            webSocketHost: (transport == PeerTransport::WebSocket).then(|| network as Arc<dyn operit_host_api::WebSocketHost>),
-            httpServerHost: (transport != PeerTransport::Tcp).then(|| Arc::new(NativeHttpServerHost) as Arc<dyn operit_host_api::HttpServer::HttpServerHost>),
+            tcpHost: (transport == PeerTransport::Tcp).then(|| Arc::new(NativeTcpHost) as Arc<dyn animabot_host_api::TcpHost>),
+            httpHost: (transport == PeerTransport::Http).then(|| network.clone() as Arc<dyn animabot_host_api::HttpHost>),
+            webSocketHost: (transport == PeerTransport::WebSocket).then(|| network as Arc<dyn animabot_host_api::WebSocketHost>),
+            httpServerHost: (transport != PeerTransport::Tcp).then(|| Arc::new(NativeHttpServerHost) as Arc<dyn animabot_host_api::HttpServer::HttpServerHost>),
             hostRuntimeTaskSchedulerHost: Some(defaultHostRuntimeTaskSchedulerHost()),
             ..HostManager::default()
         });
@@ -75,7 +75,7 @@ async fn spaceMeshWithTransport(transport: PeerTransport) {
             .request("automatic-sync".into(), CoreValue::Null)).await;
         assert!(response.result.is_ok(), "automatic connection must pass sync authorization: {:?}", response.result);
         let response = routers[0].callNode("mesh-leaf-c".into(), CoreCallRequest::new("automatic-projection",
-            NODE_SPACE_TARGET, "projectionProtocol", operit_link::toCoreValue(serde_json::json!({"version":1})).unwrap())).await;
+            NODE_SPACE_TARGET, "projectionProtocol", animabot_link::toCoreValue(serde_json::json!({"version":1})).unwrap())).await;
         assert!(response.result.is_ok(), "automatic channels must support bounded projection negotiation: {:?}", response.result);
         let response = routers[0].callNode("mesh-leaf-c".into(), CoreCallRequest::new("automatic-join-denied",
             NODE_SPACE_TARGET, "requestJoin", CoreValue::Null)).await;
@@ -132,9 +132,9 @@ async fn mixed_port_preserves_tcp_pairing_and_bidirectional_admission() {
 async fn tcpAdmissionSingleChannel(macBind: &str, mixed: bool) {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerStateStore::{PeerHostConfig, PeerHostPortMode, PeerStateStore};
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_native_common::NativeTcpHost;
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_native_common::NativeTcpHost;
+    use animabot_link::protocol::LinkDeviceInfo;
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let (macRouter, _) = approvalService("tcp-mac");
@@ -145,7 +145,7 @@ async fn tcpAdmissionSingleChannel(macBind: &str, mixed: bool) {
         Arc::new(HostManager {
             runtimeStorageHost: Some(router.localCore.runtimeStorageHost()),
             tcpHost: Some(Arc::new(NativeTcpHost)),
-            httpServerHost: mixed.then(|| Arc::new(operit_host_native_common::NativeHttpServerHost) as Arc<dyn operit_host_api::HttpServer::HttpServerHost>),
+            httpServerHost: mixed.then(|| Arc::new(animabot_host_native_common::NativeHttpServerHost) as Arc<dyn animabot_host_api::HttpServer::HttpServerHost>),
             hostRuntimeTaskSchedulerHost: Some(defaultHostRuntimeTaskSchedulerHost()),
             ..HostManager::default()
         })
@@ -477,9 +477,9 @@ async fn tcpAdmissionSingleChannel(macBind: &str, mixed: bool) {
 async fn real_tcp_space_remove_deletes_pairing_and_allows_repairing() {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerStateStore::{PeerHostConfig, PeerHostPortMode, PeerStateStore};
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_native_common::NativeTcpHost;
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_native_common::NativeTcpHost;
+    use animabot_link::protocol::LinkDeviceInfo;
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let (macRouter, mac) = approvalService("remove-mac");
@@ -573,7 +573,7 @@ async fn real_tcp_space_remove_deletes_pairing_and_allows_repairing() {
         let iosStore = PeerStateStore::new(iosRouter.localCore.runtimeStorageHost());
         assert!(iosStore
             .records::<crate::PeerStateStore::StoredInbound>(
-                operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH
+                animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH
             )
             .unwrap()
             .is_empty());
@@ -644,9 +644,9 @@ async fn real_tcp_space_remove_deletes_pairing_and_allows_repairing() {
 async fn real_tcp_listener_gate_reports_revocation_to_dialer() {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerStateStore::{PeerHostConfig, PeerHostPortMode, PeerStateStore};
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_native_common::NativeTcpHost;
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_native_common::NativeTcpHost;
+    use animabot_link::protocol::LinkDeviceInfo;
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let (macRouter, mac) = approvalService("gate-mac");
@@ -780,9 +780,9 @@ async fn mixed_port_preserves_http_and_websocket_pairing_for_client_only_hosts()
 async fn outboundOnlyPairing(mixed: bool) {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerStateStore::{PeerHostConfig, PeerHostPortMode, PeerStateStore};
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_native_common::{NativeHttpHost, NativeHttpServerHost};
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_native_common::{NativeHttpHost, NativeHttpServerHost};
+    use animabot_link::protocol::LinkDeviceInfo;
 
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
@@ -808,7 +808,7 @@ async fn outboundOnlyPairing(mixed: bool) {
         let serverHost = Arc::new(HostManager {
             runtimeStorageHost: Some(serverRouter.localCore.runtimeStorageHost()),
             httpServerHost: Some(Arc::new(NativeHttpServerHost)),
-            tcpHost: mixed.then(|| Arc::new(operit_host_native_common::NativeTcpHost) as Arc<dyn operit_host_api::TcpHost>),
+            tcpHost: mixed.then(|| Arc::new(animabot_host_native_common::NativeTcpHost) as Arc<dyn animabot_host_api::TcpHost>),
             hostRuntimeTaskSchedulerHost: Some(defaultHostRuntimeTaskSchedulerHost()),
             ..HostManager::default()
         });
@@ -893,20 +893,20 @@ async fn outboundOnlyPairing(mixed: bool) {
             assert_eq!(server.pairingPrompts().unwrap().len(), 1);
             let clientStore = PeerStateStore::new(clientRouter.localCore.runtimeStorageHost());
             let serverStore = PeerStateStore::new(serverRouter.localCore.runtimeStorageHost());
-            assert_eq!(clientStore.records::<crate::PeerStateStore::StoredOutbound>(operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_OUTBOUND_SESSIONS_PATH).unwrap().len(), 1);
-            assert_eq!(serverStore.records::<crate::PeerStateStore::StoredInbound>(operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH).unwrap().len(), 1);
+            assert_eq!(clientStore.records::<crate::PeerStateStore::StoredOutbound>(animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_OUTBOUND_SESSIONS_PATH).unwrap().len(), 1);
+            assert_eq!(serverStore.records::<crate::PeerStateStore::StoredInbound>(animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH).unwrap().len(), 1);
             // One-sided unpair and a new code replace the receiver's credential
             // over both HTTP and WebSocket, without deleting the remote record
             // until confirmation succeeds.
-            let old = serverStore.records::<crate::PeerStateStore::StoredInbound>(operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH).unwrap();
+            let old = serverStore.records::<crate::PeerStateStore::StoredInbound>(animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH).unwrap();
             clientPeer.removePairedPeer(&serverRouter.localNodeId()).await.unwrap();
             assert_eq!(serverPeer.pairedPeers().unwrap().len(), 1);
             let fresh = client.startPairing(serverRouter.localNodeId(), endpoint.clone(), Some(transport)).await.unwrap();
             let code = server.pairingPrompts().unwrap().into_iter()
                 .find(|prompt| prompt.pairingId == fresh.pairingId).unwrap().confirmationCode;
-            assert!(old.keys().all(|id| serverStore.records::<crate::PeerStateStore::StoredInbound>(operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH).unwrap().contains_key(id)));
+            assert!(old.keys().all(|id| serverStore.records::<crate::PeerStateStore::StoredInbound>(animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH).unwrap().contains_key(id)));
             client.finishPairing(fresh.pairingId.clone(), code).await.unwrap();
-            let updated = serverStore.records::<crate::PeerStateStore::StoredInbound>(operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH).unwrap();
+            let updated = serverStore.records::<crate::PeerStateStore::StoredInbound>(animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH).unwrap();
             assert_eq!(updated.len(), 1);
             assert!(updated.contains_key(&fresh.pairingId));
             assert!(old.keys().all(|id| !updated.contains_key(id)));
@@ -933,12 +933,12 @@ async fn outboundOnlyPairing(mixed: bool) {
 async fn listener_capabilities_validate_all_transports_before_binding() {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerStateStore::{PeerHostConfig, PeerHostPortMode, PeerStateStore};
-    use operit_host_api::{
+    use animabot_host_api::{
         HostManager::{defaultHostRuntimeTaskSchedulerHost, HostManager},
         HostResult, TcpConnection, TcpHost, TcpListener,
     };
-    use operit_host_native_common::Tcp::NativeTcpHost;
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_native_common::Tcp::NativeTcpHost;
+    use animabot_link::protocol::LinkDeviceInfo;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct CountingTcpHost(Arc<AtomicUsize>);
@@ -1036,13 +1036,13 @@ async fn core_discovery_returns_only_unpaired_devices_for_all_callers() {
         PeerStateStore, StoredInbound, StoredOutbound, PAIRING_SERVICE_VERSION,
     };
     use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_api::ServiceDiscovery::{
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_api::ServiceDiscovery::{
         DiscoveredService, DiscoveryCallback, DiscoverySubscription, ServiceDiscoveryHost,
     };
-    use operit_host_api::{HostError, HostResult};
-    use operit_link::protocol::LinkDeviceInfo;
-    use operit_util::RuntimeStorageLayout::{
+    use animabot_host_api::{HostError, HostResult};
+    use animabot_link::protocol::LinkDeviceInfo;
+    use animabot_util::RuntimeStorageLayout::{
         RUNTIME_LINK_ACCESS_INBOUND_SESSIONS_PATH, RUNTIME_LINK_ACCESS_OUTBOUND_SESSIONS_PATH,
     };
 
@@ -1054,7 +1054,7 @@ async fn core_discovery_returns_only_unpaired_devices_for_all_callers() {
         }
         /// Returns advertisements without granting authentication to any discovered device.
         fn discover(&self, serviceType: &str, _: u64) -> HostResult<Vec<DiscoveredService>> {
-            assert_eq!(serviceType, "_operit-link._tcp.local.");
+            assert_eq!(serviceType, "_animabot-link._tcp.local.");
             Ok(self.0.clone())
         }
         /// Rejects subscriptions outside this test's snapshot discovery contract.
@@ -1167,9 +1167,9 @@ async fn core_discovery_returns_only_unpaired_devices_for_all_callers() {
 async fn listener_port_policy_uses_host_allocation_and_preserves_explicit_fixed_ports() {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerStateStore::{PeerHostPortMode, PeerStateStore};
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_native_common::NativeTcpHost;
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_native_common::NativeTcpHost;
+    use animabot_link::protocol::LinkDeviceInfo;
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let (router, _) = approvalService("port-policy");
@@ -1243,14 +1243,14 @@ async fn listener_port_policy_uses_host_allocation_and_preserves_explicit_fixed_
 async fn automatic_default_listener_advertises_its_actual_shared_port() {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerStateStore::{PeerHostPortMode, PeerStateStore};
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_api::ServiceDiscovery::{
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_api::ServiceDiscovery::{
         DiscoveredService, DiscoveryAdvertisement, DiscoveryCallback, DiscoverySubscription,
         ServiceAdvertisement, ServiceDiscoveryHost,
     };
-    use operit_host_api::{HostError, HostResult};
-    use operit_host_native_common::NativeHttpServerHost;
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_api::{HostError, HostResult};
+    use animabot_host_native_common::NativeHttpServerHost;
+    use animabot_link::protocol::LinkDeviceInfo;
 
     #[derive(Default)]
     struct Discovery(std::sync::Mutex<Vec<ServiceAdvertisement>>);
@@ -1289,7 +1289,7 @@ async fn automatic_default_listener_advertises_its_actual_shared_port() {
     let host = Arc::new(HostManager {
         runtimeStorageHost: Some(router.localCore.runtimeStorageHost()),
         httpServerHost: Some(Arc::new(NativeHttpServerHost)),
-        tcpHost: Some(Arc::new(operit_host_native_common::NativeTcpHost)),
+        tcpHost: Some(Arc::new(animabot_host_native_common::NativeTcpHost)),
         serviceDiscoveryHost: Some(discovery.clone()),
         hostRuntimeTaskSchedulerHost: Some(defaultHostRuntimeTaskSchedulerHost()),
         ..HostManager::default()
@@ -1354,9 +1354,9 @@ async fn qr_pairing_authenticates_invitation_and_auto_approves_on_admin() {
     use crate::HostRuntimePeerService::HostRuntimePeerService;
     use crate::PeerConnectionCode;
     use crate::PeerStateStore::{PeerHostConfig, PeerHostPortMode, PeerStateStore};
-    use operit_host_api::{HostManager::HostManager, HostResult, TcpConnection, TcpHost, TcpListener};
-    use operit_host_native_common::NativeTcpHost;
-    use operit_link::protocol::LinkDeviceInfo;
+    use animabot_host_api::{HostManager::HostManager, HostResult, TcpConnection, TcpHost, TcpListener};
+    use animabot_host_native_common::NativeTcpHost;
+    use animabot_link::protocol::LinkDeviceInfo;
 
     struct QrTcpHost {
         destination: String,
@@ -1368,7 +1368,7 @@ async fn qr_pairing_authenticates_invitation_and_auto_approves_on_admin() {
             self.attempts.lock().unwrap().push(address.into());
             if address.starts_with("192.0.2.1:") { panic!("one QR endpoint panicked"); }
             if address.starts_with("192.0.2.2:") { return std::future::pending().await; }
-            if address.starts_with("192.0.2.3:") { return Err(operit_host_api::HostError::new("unreachable endpoint")); }
+            if address.starts_with("192.0.2.3:") { return Err(animabot_host_api::HostError::new("unreachable endpoint")); }
             NativeTcpHost.connect(&self.destination).await
         }
         async fn bind(&self, address: &str) -> HostResult<Arc<dyn TcpListener>> {
@@ -1422,7 +1422,7 @@ async fn qr_pairing_authenticates_invitation_and_auto_approves_on_admin() {
         timedOut.addresses = vec![connectionInfo.addresses[1].clone()];
         let failure = client.startPairingFromCode(codeFor(timedOut)).await.unwrap_err();
         assert_eq!(failure.code, "PAIRING_TIMEOUT");
-        let attempts: Vec<(String, CoreLinkError)> = operit_link::fromCoreValue(failure.details.unwrap()).unwrap();
+        let attempts: Vec<(String, CoreLinkError)> = animabot_link::fromCoreValue(failure.details.unwrap()).unwrap();
         assert_eq!(attempts.len(), 1);
         assert_eq!(attempts[0].0, connectionInfo.addresses[1]);
         assert_eq!(attempts[0].1.code, "PAIRING_TIMEOUT");

@@ -1,7 +1,7 @@
 import screen from "./ui/screen";
 import { receive } from "./host-service";
 import type { Request } from "./shared/model";
-export const ROUTE = "toolpkg:com.operit.music_studio:ui:studio";
+export const ROUTE = "toolpkg:com.animabot.music_studio:ui:studio";
 ToolPkg.ipc.on<Request, unknown>("music.service", receive);
 /** Same guarded, revision-checked service for dependent plugins. */
 export function request(event: ToolPkg.PublicApiEvent<Request>): Promise<unknown> { return receive(event.payload); }

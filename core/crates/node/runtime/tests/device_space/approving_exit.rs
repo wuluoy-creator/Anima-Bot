@@ -2,9 +2,9 @@ use super::*;
 use crate::NodeServices::NodeServices;
 use crate::NodeSpaceService::space_join as join;
 use crate::NodeSpaceService::{PeerSpaceSnapshot, SpaceJoinRequest, SpaceJoinStatus};
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_store::CoreSpaceStore::{CoreSpace, CoreSpaceDeviceProfile};
-use operit_store::NetworkControlStore::NetworkControlIdentityAssignment;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_store::CoreSpaceStore::{CoreSpace, CoreSpaceDeviceProfile};
+use animabot_store::NetworkControlStore::NetworkControlIdentityAssignment;
 
 /// Builds one gateway-side record whose reviewer already claimed an approval.
 fn reviewingRecord(reviewer: &str, targetSpaceId: &str, version: u64) -> join::Record {

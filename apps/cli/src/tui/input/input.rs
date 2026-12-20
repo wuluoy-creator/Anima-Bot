@@ -1,13 +1,13 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use image::codecs::png::PngEncoder;
 use image::{ColorType, ImageEncoder};
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_store::FileSyncPolicy::FileSyncPolicy;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_store::FileSyncPolicy::FileSyncPolicy;
+use animabot_util::stream::ReverseStream::ReverseStream;
 use std::path::PathBuf;
 
-use super::app::{OperitTui, QueuedAttachmentToken, QueuedAttachmentTokenKind};
+use super::app::{AnimaBotTui, QueuedAttachmentToken, QueuedAttachmentTokenKind};
 use super::commands::{
     complete_command_input, ghost_hint, matching_command_specs, value_suggestions,
     ValueContext, TuiCommandSuggestion,
@@ -89,7 +89,7 @@ impl InputHistory {
     }
 }
 
-impl OperitTui {
+impl AnimaBotTui {
     /// Handles one bracketed paste payload for the input area.
     pub(super) async fn handle_paste(&mut self, text: String) -> Result<(), String> {
         if self.attach_pasted_paths(&text)? {
@@ -533,7 +533,7 @@ impl OperitTui {
             .map_err(|error| error.to_string())?;
         let size = i64::try_from(png.len()).map_err(|_| "Clipboard image size overflow")?;
         if size as u64 > policy.maxTotalBytes {
-            return Err("Clipboard image exceeds the retention limit in .operit/sync.json".into());
+            return Err("Clipboard image exceeds the retention limit in .animabot/sync.json".into());
         }
         let large = size as u64 > policy.maxFileBytes;
         let id = transfer.beginAttachmentUpload(file_name.clone(), Some(size)).await

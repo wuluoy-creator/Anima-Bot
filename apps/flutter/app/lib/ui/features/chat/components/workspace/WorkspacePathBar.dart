@@ -3,8 +3,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../theme/OperitGlassSurface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../theme/AnimaBotGlassSurface.dart';
 
 class WorkspacePathBar extends StatelessWidget {
   const WorkspacePathBar.readOnly({
@@ -136,9 +136,9 @@ class _WorkspacePathStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.5),
-      layer: OperitGlassSurfaceLayer.control,
+      layer: AnimaBotGlassSurfaceLayer.control,
       border: Border(
         bottom: BorderSide(
           color: theme.colorScheme.outlineVariant.withValues(alpha: 0.36),

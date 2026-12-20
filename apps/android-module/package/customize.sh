@@ -12,7 +12,7 @@ for candidate in /data/adb/modules/*; do
     fi
 done
 [ -n "$MOUNT_PROVIDER" ] || abort "Install and enable a KernelSU mounting metamodule (for example meta-overlayfs), reboot, then install Anima-Bot."
-APK=$MODPATH/payload/operit-android.apk
+APK=$MODPATH/payload/animabot-android.apk
 [ -f "$APK" ] || abort "Missing shared Android Host APK."
 ui_print "Anima-Bot Android privileged Host deployment"
 ui_print "Mount provider: ${MOUNT_PROVIDER##*/}"

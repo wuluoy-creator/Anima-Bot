@@ -1,13 +1,13 @@
-# operit-core-application
+# animabot-core-application
 
-`operit-core-application` is the composition root for the Core tree.
+`animabot-core-application` is the composition root for the Core tree.
 
 It creates and owns the current runtime application, local proxy client, node router, route runtime installation, and access services. Host surfaces should receive handles from this crate instead of constructing runtime, proxy, node, and access pieces independently.
 
 ## Boundary
 
 - Owns `CoreApplication`, `CoreApplicationConfig`, and lifecycle-facing handles.
-- Creates `OperitApplication`, `LocalCoreProxy`, `CoreNodeLocalRuntime`, `CoreNodeRouter`, and `RuntimeRemoteLinkService`.
+- Creates `AnimaBotApplication`, `LocalCoreProxy`, `CoreNodeLocalRuntime`, `CoreNodeRouter`, and `RuntimeRemoteLinkService`.
 - Accepts a preconfigured local client through `startWithLocalClient()` or `startWithSharedLocalClient()` when a host factory must finish platform wiring first.
 - Exposes local Core calls through `localClient()`.
 - Exposes node routing through `nodeRouter()`.

@@ -7,15 +7,15 @@ import { readSdkScript } from '../../plugins/tools/compose_scripts.mjs';
 function setup(registration) {
   const calls = [];
   const context = vm.createContext({
-    __operitExpose(name, value) { context[name] = value; },
-    __operitCurrentCallId: 'call',
-    __operitGetCallState() { return {params: {__operit_toolpkg_api_version: '2.0.0'}}; },
-    __operitNativeFloatingWindowCommand(request) { calls.push(structuredClone(request)); return request.operation; },
-    __operitInvokeHostAsync(binding, args) { return Promise.resolve(binding(...args)); },
+    __animabotExpose(name, value) { context[name] = value; },
+    __animabotCurrentCallId: 'call',
+    __animabotGetCallState() { return {params: {__animabot_toolpkg_api_version: '2.0.0'}}; },
+    __animabotNativeFloatingWindowCommand(request) { calls.push(structuredClone(request)); return request.operation; },
+    __animabotInvokeHostAsync(binding, args) { return Promise.resolve(binding(...args)); },
   });
   vm.runInContext(readSdkScript('ToolPkgApiRuntimeScript.rs'), context);
   vm.runInContext(readSdkScript('ToolPkgRegistrationBridge.rs')
-    .replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', String(registration)), context);
+    .replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', String(registration)), context);
   return {context, calls};
 }
 
@@ -38,7 +38,7 @@ test('UI floatingWindows namespace sends structured commands without modifying r
     {id:'pet',operation:'hide'}, {id:'pet',operation:'show'}, {id:'pet',operation:'close'},
     {operation:'list'}, {operation:'capabilities'}, {operation:'requestPermission'},
   ]);
-  assert.equal(context.__operitToolPkgRegistrationCapture.desktopWidgets.length, 0);
+  assert.equal(context.__animabotToolPkgRegistrationCapture.desktopWidgets.length, 0);
 });
 
 test('managed windows send desired content with protected identity and explicit null closure', async () => {

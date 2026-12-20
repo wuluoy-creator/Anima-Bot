@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:webview_all/webview_all.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadSheet.dart';
-import 'package:operit2/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadStore.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadSheet.dart';
+import 'package:animabot/ui/features/chat/components/workspace/browser/downloads/WorkspaceBrowserDownloadStore.dart';
 
 /// Exercises real transfer, persistence, observer, and phone layout boundaries.
 void main() {
@@ -539,7 +539,7 @@ class _Client extends http.BaseClient {
       handler(request);
 }
 
-class _Storage extends OperitRuntimeBridge {
+class _Storage extends AnimaBotRuntimeBridge {
   String? text;
   final Map<String, String> files = {};
 

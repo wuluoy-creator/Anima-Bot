@@ -2,15 +2,15 @@
 
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{RuntimeStorageHost, RuntimeStorageWriteHost};
-use operit_vfs::MountRegistry::{MountRegistry, MountSource};
-use operit_util::stream::ReverseStream::ReverseStream;
-use operit_util::RuntimeStorageLayout::RUNTIME_CLEAN_ON_EXIT_DIR_PATH;
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{RuntimeStorageHost, RuntimeStorageWriteHost};
+use animabot_vfs::MountRegistry::{MountRegistry, MountSource};
+use animabot_util::stream::ReverseStream::ReverseStream;
+use animabot_util::RuntimeStorageLayout::RUNTIME_CLEAN_ON_EXIT_DIR_PATH;
 use uuid::Uuid;
 
 const MAX_CHUNK_BYTES: usize = 1024 * 1024;
-const VFS_SELECTION_ROOT: &str = "/operitapp/data/temp/clean_on_exit/file_picker/";
+const VFS_SELECTION_ROOT: &str = "/animabot/data/temp/clean_on_exit/file_picker/";
 
 /// Publishes host-selected files and directories through the runtime's VFS.
 #[derive(Clone)]
@@ -76,7 +76,7 @@ impl FileSelectionService {
             Ok(()) => writer.commit().map_err(|error| error.to_string()),
             Err(error) => {
                 if let Err(cleanup) = writer.discard() {
-                    operit_host_api::logHostError("FileSelection", &cleanup.to_string());
+                    animabot_host_api::logHostError("FileSelection", &cleanup.to_string());
                 }
                 Err(error)
             }
@@ -166,8 +166,8 @@ mod tests {
         }
         for path in [
             "/private/var/mobile/tmp/book.json",
-            "/operitapp/data/config/a.json",
-            "/operitapp/data/temp/clean_on_exit/file_picker/../a.json",
+            "/animabot/data/config/a.json",
+            "/animabot/data/temp/clean_on_exit/file_picker/../a.json",
         ] {
             assert!(selectionStoragePath(path).is_err());
         }

@@ -6,11 +6,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:operit2/ui/common/code_editor/CodeEditorSurface.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorZoomTransform.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorScrollController.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorSurface.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorZoomTransform.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorScrollController.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
 
 /// Edits one complete document while rendering only its viewport working set.
 class CodeEditorInput extends StatefulWidget {

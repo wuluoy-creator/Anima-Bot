@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_store::CoreNodeBindingStore::CoreNodeBindingStore;
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore, PreferencesDataStoreError};
-use operit_store::SyncOperationStore::SyncOperationStore;
-use operit_util::RuntimeStorageLayout::*;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_store::CoreNodeBindingStore::CoreNodeBindingStore;
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore, PreferencesDataStoreError};
+use animabot_store::SyncOperationStore::SyncOperationStore;
+use animabot_util::RuntimeStorageLayout::*;
 
 const REPLACEMENT_KEY: &str = "pendingNodeIdentityReplacement";
 
@@ -25,7 +25,7 @@ pub(super) fn prepare(storage: Arc<dyn RuntimeStorageHost>) -> Result<String, St
             return serde_json::from_value::<Replacement>(node.clone()).map(|replacement| replacement.nodeId)
                 .map_err(PreferencesDataStoreError::from);
         }
-        let node = format!("core-{}-{}", operit_host_api::TimeUtils::currentTimeMillis(), uuid::Uuid::new_v4().simple());
+        let node = format!("core-{}-{}", animabot_host_api::TimeUtils::currentTimeMillis(), uuid::Uuid::new_v4().simple());
         preferences.set(&key, serde_json::to_value(Replacement { previousNodeId, nodeId: node.clone() })?);
         Ok(node)
     }).map_err(|error| error.to_string())
@@ -34,12 +34,12 @@ pub(super) fn prepare(storage: Arc<dyn RuntimeStorageHost>) -> Result<String, St
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
 
     /// Keeps the live identity until startup and retries an interrupted cleanup with the same ID.
     #[test]
     fn replacement_is_deferred_retryable_and_preserves_business_data() {
-        let root = std::env::temp_dir().join(format!("operit-node-replacement-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-node-replacement-{}", uuid::Uuid::new_v4()));
         let storage = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         let identity = CoreNodeIdentityStore::new(storage.clone());
         let original = identity.initialize().unwrap();
@@ -88,7 +88,7 @@ mod tests {
         assert_eq!(identity.identity().unwrap().nodeId, replacement);
         assert_eq!(bindings.binding("local-chat").unwrap().generation, 2);
         assert!(root.parent().is_some_and(|parent| parent == std::env::temp_dir()));
-        assert!(root.file_name().unwrap().to_string_lossy().starts_with("operit-node-replacement-"));
+        assert!(root.file_name().unwrap().to_string_lossy().starts_with("animabot-node-replacement-"));
         drop(bindings);
         drop(journal);
         drop(identity);

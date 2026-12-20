@@ -93,7 +93,7 @@ pub fn browser_authorization() -> Result<CodexBrowserAuthorization, AiServiceErr
         .append_pair("prompt", "login")
         .append_pair("id_token_add_organizations", "true")
         .append_pair("codex_cli_simplified_flow", "true")
-        .append_pair("originator", "operit");
+        .append_pair("originator", "animabot");
     Ok(CodexBrowserAuthorization {
         authorizationUrl: url.to_string(),
         redirectUri: CODEX_BROWSER_REDIRECT_URI.to_string(),
@@ -389,7 +389,7 @@ fn random_bytes(length: usize) -> Result<Vec<u8>, AiServiceError> {
 }
 
 fn current_millis() -> Result<i64, AiServiceError> {
-    operit_host_api::TimeUtils::tryCurrentTimeMillis().map_err(AiServiceError::RequestFailed)
+    animabot_host_api::TimeUtils::tryCurrentTimeMillis().map_err(AiServiceError::RequestFailed)
 }
 
 #[cfg(test)]

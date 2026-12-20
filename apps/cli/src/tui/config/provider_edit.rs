@@ -6,7 +6,7 @@ use ratatui::widgets::{List, ListItem, ListState, Paragraph};
 use ratatui::Frame;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
-use operit_model::ModelConfigData::{
+use animabot_model::ModelConfigData::{
     ApiProviderType, ProviderAuthMethod, ProviderCatalogEntry, ProviderProfile,
 };
 

@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 import '../../../../../data/preferences/UserPreferencesManager.dart';
 import '../../../../common/ChatMessageIdentity.dart';

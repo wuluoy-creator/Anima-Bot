@@ -6,7 +6,7 @@ use chacha20poly1305::{
     aead::{AeadInPlace, KeyInit},
     ChaCha20Poly1305, Key, Nonce, Tag,
 };
-use operit_host_api::{HostJavaScriptRuntime, HostManager::defaultHostJavaScriptRuntimeHost};
+use animabot_host_api::{HostJavaScriptRuntime, HostManager::defaultHostJavaScriptRuntimeHost};
 use regex::Regex;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
@@ -14,11 +14,11 @@ use std::io::{Cursor, Read, Write};
 use zeroize::Zeroize;
 use zip::write::SimpleFileOptions;
 
-pub const PROTECTION_ID: &str = "operit-protected";
-pub const MARKET_ONLY_PROTECTION_ID: &str = "operit-market-only";
-pub const MARKET_INSTALL_SEAL_ENTRY_NAME: &str = ".operit/market-install.seal";
+pub const PROTECTION_ID: &str = "animabot-protected";
+pub const MARKET_ONLY_PROTECTION_ID: &str = "animabot-market-only";
+pub const MARKET_INSTALL_SEAL_ENTRY_NAME: &str = ".animabot/market-install.seal";
 pub const MARKET_ORIGIN_CAPTURE_METHOD: &str = "_m";
-pub const SCRIPT_MARKET_ORIGIN_METADATA_KEY: &str = "__operit_market_origin";
+pub const SCRIPT_MARKET_ORIGIN_METADATA_KEY: &str = "__animabot_market_origin";
 
 const MAGIC: &[u8; 8] = b"OPTPROTA";
 const MARKET_ONLY_MAGIC: &[u8; 8] = b"OPMKTPKG";
@@ -46,7 +46,7 @@ const MINIFIER_BOOTSTRAP: &str = r#"
         throw new Error("Terser minify_sync is not available");
     }
 
-    root.__operitToolPkgAstMinify = function(source, entryName) {
+    root.__animabotToolPkgAstMinify = function(source, entryName) {
         var normalizedEntryName = String(entryName);
         var result = root.Terser.minify_sync(String(source), {
             ecma: 2020,
@@ -76,7 +76,7 @@ const MINIFIER_BOOTSTRAP: &str = r#"
 })(typeof globalThis !== "undefined" ? globalThis : this);
 "#;
 
-#[cfg(operit_private_toolpkg_protection)]
+#[cfg(animabot_private_toolpkg_protection)]
 mod privateMaterial {
     include!(concat!(env!("OUT_DIR"), "/private_toolpkg_protection.rs"));
 }
@@ -118,7 +118,7 @@ static DECOY_MIXER: [u8; DECOY_PRIVATE_SIZE] = [
 ];
 
 #[allow(non_snake_case)]
-/// Returns whether bytes use the Operit 1 protected artifact envelope.
+/// Returns whether bytes use the legacy v1 protected artifact envelope.
 pub fn isProtected(bytes: &[u8]) -> bool {
     bytes.len() >= MAGIC.len() && &bytes[..MAGIC.len()] == MAGIC
 }
@@ -189,7 +189,7 @@ pub fn isSecretConfigured() -> bool {
     true
 }
 
-/// Encrypts one byte slice with the Operit 1 protected artifact envelope.
+/// Encrypts one byte slice with the legacy v1 protected artifact envelope.
 pub fn encrypt(bytes: &[u8]) -> Result<Vec<u8>, String> {
     if bytes.is_empty() {
         return Err("Cannot protect empty content".to_string());
@@ -261,7 +261,7 @@ pub fn unwrapMarketArchive(bytes: &[u8]) -> Result<Vec<u8>, String> {
         || !isMarketArchive(bytes)
         || bytes[MARKET_ARCHIVE_MAGIC.len()] != MARKET_ARCHIVE_FORMAT_VERSION
     {
-        return Err("Not an Operit market ToolPkg archive".to_string());
+        return Err("Not an Anima-Bot market ToolPkg archive".to_string());
     }
     let declaredSizeOffset = MARKET_ARCHIVE_MAGIC.len() + 1;
     let declaredSize = u64::from_le_bytes(
@@ -694,7 +694,7 @@ fn buildMarketOriginInvocation(
     author: &[String],
 ) -> Result<String, String> {
     let origin = ToolPkgMarketOrigin {
-        market: "Operit".to_string(),
+        market: "Anima-Bot".to_string(),
         toolpkgId: toolpkgId.to_string(),
         version: version.to_string(),
         author: author.to_vec(),
@@ -805,14 +805,14 @@ fn encodeMarketOriginBytes(origin: &ToolPkgMarketOrigin) -> Result<Vec<u8>, Stri
         .collect())
 }
 
-/// Accepts only complete Operit provenance records that match the installed package ID.
+/// Accepts only complete Anima-Bot provenance records that match the installed package ID.
 fn validateMarketOrigin(
     origin: ToolPkgMarketOrigin,
     packageId: &str,
 ) -> Option<ToolPkgMarketOrigin> {
     let toolpkgId = origin.toolpkgId.trim();
     let version = origin.version.trim();
-    if origin.market != "Operit" || toolpkgId != packageId.trim() || version.is_empty() {
+    if origin.market != "Anima-Bot" || toolpkgId != packageId.trim() || version.is_empty() {
         return None;
     }
     Some(ToolPkgMarketOrigin {
@@ -828,10 +828,10 @@ fn validateMarketOrigin(
     })
 }
 
-/// Decrypts one protected Operit 1 artifact payload.
+/// Decrypts one protected legacy v1 artifact payload.
 fn decrypt(bytes: &[u8]) -> Result<Vec<u8>, String> {
     if bytes.len() < HEADER_SIZE || &bytes[..MAGIC.len()] != MAGIC {
-        return Err("Not an Operit protected payload".to_string());
+        return Err("Not an Anima-Bot protected payload".to_string());
     }
     let mut key = deriveAeadKey();
     let mut nonce = [0u8; NONCE_SIZE];
@@ -849,7 +849,7 @@ fn decrypt(bytes: &[u8]) -> Result<Vec<u8>, String> {
 /// Decrypts one marketplace-only ToolPkg entry after authenticating its policy-bound header.
 fn decryptMarket(bytes: &[u8]) -> Result<Vec<u8>, String> {
     if bytes.len() < MARKET_ONLY_HEADER_SIZE || !isMarketOnlyProtected(bytes) {
-        return Err("Not an Operit market protected payload".to_string());
+        return Err("Not an Anima-Bot market protected payload".to_string());
     }
     let policyDigest: [u8; SHA256_SIZE] = bytes[MARKET_ONLY_MAGIC.len()..MARKET_ONLY_PREFIX_SIZE]
         .try_into()
@@ -879,7 +879,7 @@ fn minifyToolPkgArchive(
         ToolPkgArchiveParser::readToolPkgManifestPreview(&mut archive, &entryIndex)
             .ok_or_else(|| "manifest.hjson or manifest.json not found".to_string())?;
     let marketOrigin = ToolPkgMarketOrigin {
-        market: "Operit".to_string(),
+        market: "Anima-Bot".to_string(),
         toolpkgId: manifestPreview.manifest.toolpkgId.clone(),
         version: manifestPreview.manifest.version.clone(),
         author: manifestPreview.manifest.author.clone(),
@@ -1458,7 +1458,7 @@ impl ToolPkgJsAstMinifier {
         let result = self
             .runtime
             .callHostJavaScriptFunction(
-                "__operitToolPkgAstMinify",
+                "__animabotToolPkgAstMinify",
                 &[
                     serde_json::Value::String(source.to_owned()),
                     serde_json::Value::String(entryName.to_owned()),
@@ -1485,18 +1485,18 @@ impl ToolPkgJsAstMinifier {
 
 /// Reconstructs the release secret from generated private material or the public decoy material.
 fn protectionKey() -> Vec<u8> {
-    #[cfg(operit_private_toolpkg_protection)]
+    #[cfg(animabot_private_toolpkg_protection)]
     {
         return privateMaterial::loadPrivateProtectionSecret();
     }
-    #[cfg(not(operit_private_toolpkg_protection))]
+    #[cfg(not(animabot_private_toolpkg_protection))]
     {
         decoyProtectionKey()
     }
 }
 
 /// Reconstructs the public non-production key from shares behind optimization barriers.
-#[cfg(not(operit_private_toolpkg_protection))]
+#[cfg(not(animabot_private_toolpkg_protection))]
 #[inline(never)]
 fn decoyProtectionKey() -> Vec<u8> {
     let mut output = Vec::with_capacity(DECOY_PRIVATE_SIZE);
@@ -1520,18 +1520,18 @@ fn decoyProtectionKey() -> Vec<u8> {
 }
 
 /// Reads one public decoy share with bounds checks and best-effort optimization barriers.
-#[cfg(not(operit_private_toolpkg_protection))]
+#[cfg(not(animabot_private_toolpkg_protection))]
 #[inline(never)]
 fn readDecoyByte(values: &[u8; DECOY_PRIVATE_SIZE], index: usize) -> u8 {
     std::hint::black_box(values)[std::hint::black_box(index)]
 }
 
 #[allow(non_snake_case)]
-/// Derives the ChaCha20-Poly1305 key exactly like the Operit 1 native layer.
+/// Derives the ChaCha20-Poly1305 key exactly like the legacy v1 native layer.
 fn deriveAeadKey() -> [u8; SHA256_SIZE] {
     deriveKey(
-        b"operit-toolpkg-protection-aead-salt",
-        b"operit-toolpkg-chacha20-poly1305\x01",
+        b"animabot-toolpkg-protection-aead-salt",
+        b"animabot-toolpkg-chacha20-poly1305\x01",
     )
 }
 
@@ -1539,8 +1539,8 @@ fn deriveAeadKey() -> [u8; SHA256_SIZE] {
 /// Derives the HMAC key used by the signed marketplace archive envelope.
 fn deriveMarketArchiveMacKey() -> [u8; SHA256_SIZE] {
     deriveKey(
-        b"operit-toolpkg-market-archive-mac-salt",
-        b"operit-toolpkg-market-archive-hmac-sha256-v1\x01",
+        b"animabot-toolpkg-market-archive-mac-salt",
+        b"animabot-toolpkg-market-archive-hmac-sha256-v1\x01",
     )
 }
 
@@ -1599,7 +1599,7 @@ fn sha256(bytes: &[u8]) -> [u8; SHA256_SIZE] {
 }
 
 #[allow(non_snake_case)]
-/// Builds the authenticated data used by Operit 1 protected artifacts.
+/// Builds the authenticated data used by legacy v1 protected artifacts.
 fn buildAssociatedData(nonce: &[u8; NONCE_SIZE]) -> Vec<u8> {
     let mut associatedData = Vec::with_capacity(MAGIC.len() + nonce.len());
     associatedData.extend_from_slice(MAGIC);
@@ -1723,7 +1723,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(operit_private_toolpkg_protection))]
+    #[cfg(not(animabot_private_toolpkg_protection))]
     /// Preserves the existing public key derivation contract for protected artifacts and archives.
     fn public_decoy_key_derivation_matches_existing_format() {
         crate::javascript_test::install_host();
@@ -1844,7 +1844,7 @@ exports.generate = function generateUuid(value) {
 };
 "#;
         let origin = ToolPkgMarketOrigin {
-            market: "Operit".to_string(),
+            market: "Anima-Bot".to_string(),
             toolpkgId: "uuid_generator".to_string(),
             version: "1.0.2".to_string(),
             author: vec!["authenticated-publisher".to_string()],
@@ -1927,7 +1927,7 @@ exports.generate = function generateUuid(value) {
         archive.finish().expect("test archive should finish");
 
         let origin = ToolPkgMarketOrigin {
-            market: "Operit".to_string(),
+            market: "Anima-Bot".to_string(),
             toolpkgId: "tree-publish-test".to_string(),
             version: "1.0.2".to_string(),
             author: vec!["authenticated-publisher".to_string()],
@@ -2179,7 +2179,7 @@ exports.generate = function generateUuid(value) {
         assert_eq!(manifest_bytes, manifest);
         let main_text = String::from_utf8_lossy(&main_bytes);
         assert!(main_text.contains("ToolPkg._m("));
-        assert!(!main_text.contains("\"market\":\"Operit\""));
+        assert!(!main_text.contains("\"market\":\"Anima-Bot\""));
         assert_eq!(resource_bytes, b"window.asset = true;");
         assert_eq!(wasm_bytes, b"\0asm\x01\0\0\0");
     }
@@ -2281,7 +2281,7 @@ exports.generate = function generateUuid(value) {
                 function normalizeName(value) { return String(value).trim().replace(/\s+/g, "-"); }
                 function createGreeting(value) { return "Welcome back, " + normalizeName(value); }
                 function createSummary(value) { return { message: createGreeting(value), length: value.length, url: createUrl(value) }; }
-                function createUrl(value) { return "https://operit.test/items/" + normalizeName(value); }
+                function createUrl(value) { return "https://animabot.test/items/" + normalizeName(value); }
                 globalThis.createSummary = createSummary;
             "#,
         );

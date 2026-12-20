@@ -2,7 +2,7 @@
  * Reads legacy role identities through the character provider's published domain API.
  * @param {<K extends import('../../../../../../../plugins/packages/buildin/character_cards/src/api').DomainOperation>(method: K, payload: import('../../../../../../../plugins/packages/buildin/character_cards/src/api').DomainInput<K>) => Promise<import('../../../../../../../plugins/packages/buildin/character_cards/src/api').DomainOutput<K>>} invoke
  */
-function __operitCreateV1Characters(invoke) {
+function __animabotCreateV1Characters(invoke) {
     return {
         /** Lists authoritative role identities without interpreting SoftwareSettings binding fields. */
         async listCharacterCards() {

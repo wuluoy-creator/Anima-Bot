@@ -1,16 +1,16 @@
 use std::path::Path;
 
 use crate::output::CoreCommandOutput;
-use operit_model::SttCatalog::SttCatalog;
-use operit_model::SttConfig::{SttConfig, SttHttpHeader, SttProviderType};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_runtime::data::preferences::SttConfigManager::SttConfigManager;
-use operit_runtime::services::SttRecognitionService::SttRecognitionService;
+use animabot_model::SttCatalog::SttCatalog;
+use animabot_model::SttConfig::{SttConfig, SttHttpHeader, SttProviderType};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_runtime::data::preferences::SttConfigManager::SttConfigManager;
+use animabot_runtime::services::SttRecognitionService::SttRecognitionService;
 
 /// Runs speech-to-text provider configuration and transcription commands.
 pub async fn run_stt_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -45,7 +45,7 @@ pub async fn run_stt_command(
 
 /// Prints the built-in STT provider catalog.
 fn print_provider_catalog(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let providers = stt_config_manager(application).getProviderCatalogEntries()?;
@@ -65,7 +65,7 @@ fn print_provider_catalog(
 
 /// Prints models exposed by one STT provider type.
 fn print_available_stt_models(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     providerTypeId: &str,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -90,7 +90,7 @@ fn print_available_stt_models(
 
 /// Runs STT provider configuration commands.
 fn run_config_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -298,7 +298,7 @@ fn update_config_field(config: &mut SttConfig, field: &str, value: &str) -> Resu
 
 /// Transcribes one audio file with the current STT configuration.
 async fn transcribe_current(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     audioPath: &str,
     language: Option<String>,
     output: &mut CoreCommandOutput,
@@ -318,7 +318,7 @@ async fn transcribe_current(
 
 /// Transcribes one audio file with an explicit STT configuration id.
 async fn transcribe_config(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     configId: &str,
     audioPath: &str,
     language: Option<String>,
@@ -341,7 +341,7 @@ async fn transcribe_config(
 
 /// Reads one CLI audio file and returns its explicit multipart metadata.
 fn readAudioInput(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     audioPath: &str,
 ) -> Result<(Vec<u8>, String, String), String> {
     let filesystem = application.hostManager.vfs()?;
@@ -379,21 +379,21 @@ fn readAudioInput(
 /// Prints speech-to-text provider command usage.
 fn print_stt_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 stt provider-list",
-        "operit2 stt provider-model-list <provider-type-id>",
-        "operit2 stt config list",
-        "operit2 stt config show <id>",
-        "operit2 stt config current",
-        "operit2 stt config use <id>",
-        "operit2 stt config create-local <name> <model-id> <version>",
-        "operit2 stt config create-remote <name> <provider-type-id> <endpoint> <api-key> <model>",
-        "operit2 stt config update <id> <field> <value>",
-        "operit2 stt config delete <id>",
-        "operit2 stt config <create-json|save> <config-json|@vfs-file>",
-        "operit2 stt transcribe <audio-path>",
-        "operit2 stt transcribe <audio-path> --language <language>",
-        "operit2 stt transcribe-config <config-id> <audio-path>",
-        "operit2 stt transcribe-config <config-id> <audio-path> --language <language>",
+        "animabot stt provider-list",
+        "animabot stt provider-model-list <provider-type-id>",
+        "animabot stt config list",
+        "animabot stt config show <id>",
+        "animabot stt config current",
+        "animabot stt config use <id>",
+        "animabot stt config create-local <name> <model-id> <version>",
+        "animabot stt config create-remote <name> <provider-type-id> <endpoint> <api-key> <model>",
+        "animabot stt config update <id> <field> <value>",
+        "animabot stt config delete <id>",
+        "animabot stt config <create-json|save> <config-json|@vfs-file>",
+        "animabot stt transcribe <audio-path>",
+        "animabot stt transcribe <audio-path> --language <language>",
+        "animabot stt transcribe-config <config-id> <audio-path>",
+        "animabot stt transcribe-config <config-id> <audio-path> --language <language>",
     ];
     for line in &lines {
         output.push_stdout_line(line);
@@ -404,12 +404,12 @@ fn print_stt_usage(output: &mut CoreCommandOutput) {
 
 /// Opens STT configuration bound to the invoking application runtime's storage.
 fn stt_config_manager(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
 ) -> SttConfigManager {
     stt_config_manager_from(application)
 }
 
-fn stt_config_manager_from(application: &OperitApplication) -> SttConfigManager {
+fn stt_config_manager_from(application: &AnimaBotApplication) -> SttConfigManager {
     SttConfigManager::newWithStorage(
         RuntimeStorePaths::default(),
         application

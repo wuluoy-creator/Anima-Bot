@@ -32,8 +32,8 @@ def exercise(a, b, transport):
     (project / 'before-join.txt').write_bytes(b'existing desktop data')
     (wb / 'phone-project').mkdir(parents=True)
     (wb / 'phone-project/local.txt').write_bytes(b'existing phone data')
-    workspace_a = a.command('core', 'workspace', 'create', 'Portable', '--vfs', '/operitapp/workspaces/portable')['workspaceId']
-    workspace_b = b.command('core', 'workspace', 'create', 'Phone', '--vfs', '/operitapp/workspaces/phone-project')['workspaceId']
+    workspace_a = a.command('core', 'workspace', 'create', 'Portable', '--vfs', '/animabot/workspaces/portable')['workspaceId']
+    workspace_b = b.command('core', 'workspace', 'create', 'Phone', '--vfs', '/animabot/workspaces/phone-project')['workspaceId']
     chat_a = a.command('core', 'chat', 'new', '--workspace', workspace_a)['chatId']
     chat_b = b.command('core', 'chat', 'new', '--workspace', workspace_b)['chatId']
     code = a.command('qr')
@@ -67,7 +67,7 @@ def exercise(a, b, transport):
     handoff.mkdir()
     (handoff / 'ready.txt').write_bytes(b'available before ownership moves')
     handoff_workspace = a.command('core', 'workspace', 'create', 'Handoff', '--vfs',
-                                 '/operitapp/workspaces/handoff')['workspaceId']
+                                 '/animabot/workspaces/handoff')['workspaceId']
     handoff_chat = a.command('core', 'chat', 'new', '--workspace', handoff_workspace)['chatId']
     b.wait(lambda chats: any(chat['id'] == handoff_chat for chat in chats), 'core', 'chat', 'list')
     b.wait(lambda result: result['summary']['requiresActivation'],
@@ -80,7 +80,7 @@ def exercise(a, b, transport):
     # Verify actual workspace browsing on the new Core resolves its own replica.
     entries = b.command('call', 'application.workspaceService', 'listWorkspaceFiles',
                         json.dumps({'chatId': handoff_chat, 'relativePath': ''}))
-    assert entries[0]['path'] == '/operitapp/workspaces/handoff'
+    assert entries[0]['path'] == '/animabot/workspaces/handoff'
     selected = b.command('call', 'server.runtimeRemoteLinkService', 'changeChatExecutionDevice',
                          json.dumps({'chatId': handoff_chat, 'targetNodeId': a.node}))
     assert selected['ownerNodeId'] == a.node
@@ -133,9 +133,9 @@ def exercise(a, b, transport):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--transport', choices=['tcp', 'http', 'ws'], default='tcp')
-    parser.add_argument('--binary', type=Path, default=Path(__file__).resolve().parents[1] / 'target/debug/operit2.exe')
+    parser.add_argument('--binary', type=Path, default=Path(__file__).resolve().parents[1] / 'target/debug/animabot.exe')
     args = parser.parse_args()
-    root = Path(tempfile.mkdtemp(prefix=f'operit-workspace-{args.transport}-'))
+    root = Path(tempfile.mkdtemp(prefix=f'animabot-workspace-{args.transport}-'))
     print(f'Test artifacts: {root}', flush=True)
     terminals = []
     try:

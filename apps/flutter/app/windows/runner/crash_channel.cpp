@@ -14,7 +14,7 @@
 namespace {
 
 std::shared_ptr<flutter::MethodChannel<flutter::EncodableValue>>
-    g_operit_crash_channel;
+    g_animabot_crash_channel;
 
 /// Converts UTF-8 crash details into a Windows wide string.
 std::wstring Utf8ToWide(const std::string& value) {
@@ -42,28 +42,28 @@ const std::string* CrashDetails(
 }
 
 /// Unregisters one crash channel while its Flutter messenger is valid.
-void ShutdownOperitCrashChannelInstance(
+void ShutdownAnimaBotCrashChannelInstance(
     const std::shared_ptr<flutter::MethodChannel<flutter::EncodableValue>>&
         channel) {
   channel->SetMethodCallHandler(nullptr);
-  if (g_operit_crash_channel == channel) {
-    g_operit_crash_channel.reset();
+  if (g_animabot_crash_channel == channel) {
+    g_animabot_crash_channel.reset();
   }
 }
 
 }  // namespace
 
 /// Presents a native Windows crash dialog with the supplied details.
-void ShowOperitWindowsCrashScreen(const std::string& details) {
+void ShowAnimaBotWindowsCrashScreen(const std::string& details) {
   const std::wstring message = Utf8ToWide(details);
-  MessageBoxW(nullptr, message.c_str(), L"Operit2 has stopped",
+  MessageBoxW(nullptr, message.c_str(), L"Anima-Bot has stopped",
               MB_OK | MB_ICONERROR | MB_TASKMODAL | MB_SETFOREGROUND);
 }
 
 /// Registers the Flutter crash presentation channel for this engine.
-void RegisterOperitCrashChannel(flutter::FlutterEngine* engine) {
+void RegisterAnimaBotCrashChannel(flutter::FlutterEngine* engine) {
   auto channel = std::make_shared<flutter::MethodChannel<flutter::EncodableValue>>(
-      engine->messenger(), "operit/crash",
+      engine->messenger(), "animabot/crash",
       &flutter::StandardMethodCodec::GetInstance());
   channel->SetMethodCallHandler(
       [](const flutter::MethodCall<flutter::EncodableValue>& method_call,
@@ -77,17 +77,17 @@ void RegisterOperitCrashChannel(flutter::FlutterEngine* engine) {
           result->Error("INVALID_ARGS", "present requires crash details");
           return;
         }
-        ShowOperitWindowsCrashScreen(*details);
+        ShowAnimaBotWindowsCrashScreen(*details);
         result->Success();
       });
-  g_operit_crash_channel = channel;
-  RegisterOperitEngineChannelShutdown(
-      engine, [channel]() { ShutdownOperitCrashChannelInstance(channel); });
+  g_animabot_crash_channel = channel;
+  RegisterAnimaBotEngineChannelShutdown(
+      engine, [channel]() { ShutdownAnimaBotCrashChannelInstance(channel); });
 }
 
 /// Releases the crash channel while the Flutter engine messenger is valid.
-void ShutdownOperitCrashChannel() {
-  if (g_operit_crash_channel) {
-    ShutdownOperitCrashChannelInstance(g_operit_crash_channel);
+void ShutdownAnimaBotCrashChannel() {
+  if (g_animabot_crash_channel) {
+    ShutdownAnimaBotCrashChannelInstance(g_animabot_crash_channel);
   }
 }

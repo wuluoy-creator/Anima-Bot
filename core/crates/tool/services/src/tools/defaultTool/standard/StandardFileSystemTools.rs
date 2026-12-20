@@ -7,44 +7,44 @@ use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use similar::{Algorithm, ChangeTag, TextDiff};
 use unicode_normalization::UnicodeNormalization;
-use operit_host_api::{
+use animabot_host_api::{
     FileEntry, FindFilesRequest, GrepCodeRequest, GrepCodeResult, HttpHost,
     HttpRequestData, RuntimeStorageHost, SystemOperationHost,
 };
-use operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
-use operit_util::RuntimeStorageLayout::{RUNTIME_CLEAN_ON_EXIT_DIR_PATH, RUNTIME_SYNC_DIR_PATH};
+use animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
+use animabot_util::RuntimeStorageLayout::{RUNTIME_CLEAN_ON_EXIT_DIR_PATH, RUNTIME_SYNC_DIR_PATH};
 
 use crate::runtime_support::{RuntimeChatCallRequest, ToolRuntimeSupport};
-use operit_host_api::HostManager::HostManager;
-use operit_model::FunctionType::FunctionType;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_vfs::VfsPath;
-use operit_tools::files::RemoteFileGateway::toolRuntimeFileGateway;
-use operit_tools::files::FileToolRouting::{FileToolRouting, PreparedFileToolCall};
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_tools::tools::ToolExecutionLimits::ToolExecutionLimits;
-use operit_tools::tools::transfer::FileTransferTools::TransferEndpoint;
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_vfs::VfsPath;
+use animabot_tools::files::RemoteFileGateway::toolRuntimeFileGateway;
+use animabot_tools::files::FileToolRouting::{FileToolRouting, PreparedFileToolCall};
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_tools::tools::ToolExecutionLimits::ToolExecutionLimits;
+use animabot_tools::tools::transfer::FileTransferTools::TransferEndpoint;
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, BinaryFileContentData, DirectoryListingData, FileApplyResultData,
     FileContentData, FileEntry as ToolFileEntry, FileExistsData, FileInfoData, FileOperationData,
     FilePartContentData, FindFilesResultData, GrepFileMatch, GrepLineMatch, GrepResultData,
     ToolResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::ToolExecutionManager;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::ToolExecutionManager;
+use animabot_tools::ToolExecutionManager::{
     AITool, AsyncToolExecutor, ToolAccessSpec, ToolBoundary, ToolEffect, ToolInvocationContext,
     ToolInvocationFuture, ToolParameter, ToolValidationResult,
 };
-use operit_util::ChatUtils::ChatUtils;
-use operit_util::DocumentConversionUtil::DocumentConversionUtil;
-use operit_util::FileUtils::FileUtils;
-use operit_util::ImageBitmapLimiter::ImageBitmapLimiter;
-use operit_util::ImagePoolManager::ImagePoolManager;
-use operit_util::MediaLinkBuilder::MediaLinkBuilder;
-use operit_util::MediaPoolManager::MediaPoolManager;
-use operit_util::OCRUtils::{OCRUtils, Quality as OCRQuality};
-use operit_util::RuntimeStorageLayout::RUNTIME_ROOT_PATH_PREFIX;
+use animabot_util::ChatUtils::ChatUtils;
+use animabot_util::DocumentConversionUtil::DocumentConversionUtil;
+use animabot_util::FileUtils::FileUtils;
+use animabot_util::ImageBitmapLimiter::ImageBitmapLimiter;
+use animabot_util::ImagePoolManager::ImagePoolManager;
+use animabot_util::MediaLinkBuilder::MediaLinkBuilder;
+use animabot_util::MediaPoolManager::MediaPoolManager;
+use animabot_util::OCRUtils::{OCRUtils, Quality as OCRQuality};
+use animabot_util::RuntimeStorageLayout::RUNTIME_ROOT_PATH_PREFIX;
 
 use super::StandardWebVisitTool::StandardWebVisitTool;
 
@@ -65,7 +65,7 @@ macro_rules! route_file {
 
 /// Keeps the staged PNG available for both OCR passes and removes it on cancellation.
 struct TemporaryOcrImage<'a> {
-    _pending: operit_vfs::FileCache::PendingFile,
+    _pending: animabot_vfs::FileCache::PendingFile,
     vfs: &'a VisualFileSystem,
     path: String,
 }
@@ -145,7 +145,7 @@ impl StandardFileSystemTools {
     #[allow(non_snake_case)]
     pub(crate) fn transferRuntimeSupport(
         &self,
-    ) -> std::sync::Arc<dyn operit_tools::runtime_support::ToolRuntimeSupport> {
+    ) -> std::sync::Arc<dyn animabot_tools::runtime_support::ToolRuntimeSupport> {
         self.runtimeSupport.clone()
     }
 
@@ -170,9 +170,9 @@ impl StandardFileSystemTools {
         for path in paths {
             let canonical = VfsPath::canonicalizeVfsPath(path)?;
             for (vfsRoot, storageRoot) in [
-                ("/operitapp/workspaces", "workspaces"),
-                ("/operitapp/outputs", "runtime/data/chat_outputs"),
-                ("/operitapp/data", "runtime"),
+                ("/animabot/workspaces", "workspaces"),
+                ("/animabot/outputs", "runtime/data/chat_outputs"),
+                ("/animabot/data", "runtime"),
             ] {
                 if let Some(relative) = VfsPath::relativePath(vfsRoot, &canonical)? {
                     storagePaths.push(if relative.is_empty() { storageRoot.into() } else { format!("{storageRoot}/{relative}") });
@@ -492,7 +492,7 @@ impl StandardFileSystemTools {
     ) -> Option<String> {
         let imageId = ImagePoolManager::add_image_bytes(bytes, None, None);
         if imageId == "error" {
-            operit_util::AppLogger::AppLogger::w(
+            animabot_util::AppLogger::AppLogger::w(
                 "StandardFileSystemTools",
                 &format!("unable to register image for intent recognition: {path}"),
             );
@@ -523,7 +523,7 @@ impl StandardFileSystemTools {
                 if !output.trim().is_empty() {
                     Some(output)
                 } else {
-                    operit_util::AppLogger::AppLogger::w(
+                    animabot_util::AppLogger::AppLogger::w(
                         "StandardFileSystemTools",
                         &format!("image recognition returned an empty result: {path}"),
                     );
@@ -531,7 +531,7 @@ impl StandardFileSystemTools {
                 }
             }
             Err(error) => {
-                operit_util::AppLogger::AppLogger::w(
+                animabot_util::AppLogger::AppLogger::w(
                     "StandardFileSystemTools",
                     &format!("image recognition failed for {path}: {error}"),
                 );
@@ -1626,9 +1626,9 @@ impl AsyncToolExecutor for FileSystemToolExecutor {
         let request = tool.clone();
         let context = context.clone();
         let (sender, receiver) = tokio::sync::oneshot::channel();
-        let scheduler = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
+        let scheduler = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
         let grepDeadline = (operation == FileSystemToolOperation::GrepCode).then(|| {
-            operit_host_api::TimeUtils::currentTimeMillis() + GrepCodeRequest::TIMEOUT_MS as i64
+            animabot_host_api::TimeUtils::currentTimeMillis() + GrepCodeRequest::TIMEOUT_MS as i64
         });
         let scheduled = scheduler
             .scheduleHostRuntimeBlockingAsyncTask(
@@ -1688,7 +1688,7 @@ impl AsyncToolExecutor for FileSystemToolExecutor {
                 return failure(format!("File tool scheduling failed: {error}"));
             }
             let timeout = grepDeadline.map(|deadline| {
-                let remaining = (deadline - operit_host_api::TimeUtils::currentTimeMillis()).max(0) as u64;
+                let remaining = (deadline - animabot_host_api::TimeUtils::currentTimeMillis()).max(0) as u64;
                 scheduler.waitForHostRuntimeDelay(remaining)
             });
             await_file_results(receiver, timeout).await.unwrap_or_else(failure)
@@ -1699,7 +1699,7 @@ impl AsyncToolExecutor for FileSystemToolExecutor {
 /// Releases the caller at the grep deadline even if a host read is still inside the OS.
 async fn await_file_results(
     receiver: tokio::sync::oneshot::Receiver<Vec<ToolResult>>,
-    timeout: Option<operit_host_api::HostRuntimeTurnFuture>,
+    timeout: Option<animabot_host_api::HostRuntimeTurnFuture>,
 ) -> Result<Vec<ToolResult>, String> {
     let result = match timeout {
         Some(timer) => tokio::select! {

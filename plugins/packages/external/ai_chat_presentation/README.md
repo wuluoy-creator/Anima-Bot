@@ -52,9 +52,9 @@
 - 每段最多 12000 字，每次调用正文总长最多 48000 字；单次调用的等待总长最多 30 秒，较长批次可拆成多次调用。
 - 配置、对话关联和最近任务保存在设备本地 DataStore。修改配置不替换已经创建的子对话。
 - 应用或插件重启后保留对话关联，将未完成的任务标记为已停止。查看原始记录后可重新发送，插件不会自动重复模型执行。
-- 原名“AI 自主回复”，包 ID `com.operit.ai_chat_presentation` 和会话开关 ID 保持不变。旧版已开启的会话在下一次输入时自动创建原始子对话。
+- 原名“AI 自主回复”，包 ID `com.animabot.ai_chat_presentation` 和会话开关 ID 保持不变。旧版已开启的会话在下一次输入时自动创建原始子对话。
 - AI 直接在正式聊天中选择展示内容，不再额外调用模型从最终回复中摘选片段。
-- 本插件与负责定时消息的“AI 主动消息”（`com.operit.proactive_messages`）独立，不读取或修改其配置及预约。
+- 本插件与负责定时消息的“AI 主动消息”（`com.animabot.proactive_messages`）独立，不读取或修改其配置及预约。
 
 ## 构建与验证
 
@@ -70,7 +70,7 @@ node --test plugins/packages/external/ai_chat_presentation/tests/*.test.mjs
 实际宿主验证（隔离身份、loopback 模型，无外部模型请求）：
 
 ```powershell
-.venv/Scripts/python.exe tools/tests/ai_chat_presentation_cli_smoke.py --binary apps/cli/target/debug/operit2.exe --package .ci-artifacts/ai-chat-presentation-0.3.1/ai_chat_presentation-0.3.1.toolpkg
+.venv/Scripts/python.exe tools/tests/ai_chat_presentation_cli_smoke.py --binary apps/cli/target/debug/animabot.exe --package .ci-artifacts/ai-chat-presentation-0.3.1/ai_chat_presentation-0.3.1.toolpkg
 ```
 
 验证真实归档导入、菜单启用、持久化父子关系、内部静默回复不出现在展示对话、真实发布工具只投递选定两段、内部最终回复保留而不泄漏。

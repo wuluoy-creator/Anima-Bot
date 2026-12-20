@@ -19,7 +19,7 @@ import {
 export const GOAL_MODE_ACTIVE_VIEW_CHANNEL = "goal_mode.active_view";
 export const GOAL_MODE_TRACK_VIEW_CHANNEL = "goal_mode.track_view";
 export const GOAL_MODE_REMOVE_VIEW_CHANNEL = "goal_mode.remove_view";
-const GOAL_MODE_MAIN_CONTEXT_KEY = "toolpkg_main:com.operit.goal_mode_bundle";
+const GOAL_MODE_MAIN_CONTEXT_KEY = "toolpkg_main:com.animabot.goal_mode_bundle";
 
 /** Returns the main execution context used by Goal Mode state handlers. */
 function goalModeIpcOptions(): ToolPkg.IpcCallOptions {

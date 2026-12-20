@@ -4,7 +4,7 @@ import 'support/chat_switch_stress.dart';
 
 /// Runs an opt-in benchmark against an explicitly supplied production native library.
 void main() {
-  final path = Platform.environment['OPERIT_CHAT_STRESS_LIBRARY'];
+  final path = Platform.environment['ANIMABOT_CHAT_STRESS_LIBRARY'];
   testWidgets(
     'real Core chat switch and transcript stress',
     (tester) async {

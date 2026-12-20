@@ -1,10 +1,10 @@
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
-use operit_plugin_sdk::js_sdk::tool_types::BuiltinToolName;
-use operit_util::streamnative::NativeMarkdownSplitter::{
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_plugin_sdk::js_sdk::tool_types::BuiltinToolName;
+use animabot_util::streamnative::NativeMarkdownSplitter::{
     MarkdownNodeStable, MarkdownProcessorType, NativeMarkdownSplitter,
 };
-use operit_util::streamnative::NativeMarkdownStreamOperators::NativeMarkdownStreamOperators;
-use operit_util::ChatMarkupRegex::{attr_value, tag_body, ChatMarkupRegex};
+use animabot_util::streamnative::NativeMarkdownStreamOperators::NativeMarkdownStreamOperators;
+use animabot_util::ChatMarkupRegex::{attr_value, tag_body, ChatMarkupRegex};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use std::collections::{HashMap, HashSet};
@@ -2093,7 +2093,7 @@ mod tests {
     use super::render_tool_call_part;
     use super::*;
     use crate::tui::fold::TranscriptFoldState;
-    use operit_util::streamnative::NativeMarkdownStreamOperators::NativeMarkdownStreamOperators;
+    use animabot_util::streamnative::NativeMarkdownStreamOperators::NativeMarkdownStreamOperators;
 
     /// Package proxy scripts preserve quotes, backslashes, entities, and final newlines.
     #[test]

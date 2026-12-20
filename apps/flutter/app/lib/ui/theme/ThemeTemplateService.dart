@@ -3,11 +3,11 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../data/preferences/UserPreferencesManager.dart';
-import 'OperitThemeAssets.dart';
+import 'AnimaBotThemeAssets.dart';
 import '../features/packages/utils/PackageDisplayUtils.dart';
 
 /// Identifies one creation source contributed by a currently registered ToolPkg.

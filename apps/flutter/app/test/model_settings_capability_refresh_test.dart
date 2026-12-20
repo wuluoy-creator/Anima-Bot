@@ -1,29 +1,29 @@
-import 'package:operit2/ui/features/settings/components/SettingsSatinControls.dart';
+import 'package:animabot/ui/features/settings/components/SettingsSatinControls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/ApiErrorText.dart';
-import 'package:operit2/ui/common/components/M3LoadingIndicator.dart';
-import 'package:operit2/ui/common/contributions/ToolPkgChatUiCatalog.dart';
-import 'package:operit2/ui/features/settings/model/ModelSettingsPanel.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
-import 'package:operit2/ui/features/chat/components/style/input/agent/AgentModelSelectorPopup.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/features/settings/model/ProviderLogo.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/ApiErrorText.dart';
+import 'package:animabot/ui/common/components/M3LoadingIndicator.dart';
+import 'package:animabot/ui/common/contributions/ToolPkgChatUiCatalog.dart';
+import 'package:animabot/ui/features/settings/model/ModelSettingsPanel.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentChatInputSection.dart';
+import 'package:animabot/ui/features/chat/components/style/input/agent/AgentModelSelectorPopup.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/features/settings/model/ProviderLogo.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 import 'support/chat_voice_input_session.dart';
-import 'package:operit2/data/preferences/AppLanguage.dart';
+import 'package:animabot/data/preferences/AppLanguage.dart';
 
 /// Describes one authenticated model participant for the Core bridge fixture.
 Map<String, Object?> _participantModel({required bool followsGlobal}) => {
@@ -1152,7 +1152,7 @@ void main() {
       final bridge = _ModelSettingsBridge();
       final panelKey = GlobalKey<ModelSettingsPanelState>();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -1330,7 +1330,7 @@ void main() {
   );
 }
 
-Widget _themed(Widget child) => OperitTheme(
+Widget _themed(Widget child) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -1363,7 +1363,7 @@ Future<void> _pumpModelSettings(
   await tester.pumpAndSettle();
 }
 
-class _ModelSettingsBridge extends OperitRuntimeBridge {
+class _ModelSettingsBridge extends AnimaBotRuntimeBridge {
   /// Releases fixture streams after each test that creates this bridge.
   _ModelSettingsBridge() {
     addTearDown(close);

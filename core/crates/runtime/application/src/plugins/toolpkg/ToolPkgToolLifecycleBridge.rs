@@ -4,13 +4,13 @@ use serde_json::Value;
 
 use super::ToolPkgPreHookTimeout::ToolPkgPreHookTimeout;
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_TOOL_LIFECYCLE;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgToolLifecycleHookRegistration;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_tools::tools::AIToolHook::{AIToolHook, AIToolHookDecision};
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{AITool, ToolExecutionManager, ToolRuntimeContext};
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_TOOL_LIFECYCLE;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgToolLifecycleHookRegistration;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::AIToolHook::{AIToolHook, AIToolHookDecision};
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{AITool, ToolExecutionManager, ToolRuntimeContext};
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 
 pub struct ToolPkgToolLifecycleBridge;
 
@@ -219,7 +219,7 @@ fn deliver(runtime: &ToolPkgBridgeRuntime, eventName: &str, eventPayload: Value)
         .expect("Tool lifecycle notifications require the native invocation context");
     let executionContext = invocationContext.turnSnapshot().cloned();
     super::ToolPkgHookBridgeSupport::scheduleToolPkgNotification(
-        "operit-toolpkg-notification",
+        "animabot-toolpkg-notification",
         move || {
             Box::pin(invocationContext.scope(async move {
                 let runtime = &runtime;
@@ -261,7 +261,7 @@ fn deliver(runtime: &ToolPkgBridgeRuntime, eventName: &str, eventPayload: Value)
                             ("hookId", hook.hookId.clone()),
                             ("function", hook.functionName.clone()),
                         ],
-                        operit_util::AppLogger::VERBOSE_LEVEL_3,
+                        animabot_util::AppLogger::VERBOSE_LEVEL_3,
                     );
                     match manager
                         .runToolPkgMainHook(
@@ -286,7 +286,7 @@ fn deliver(runtime: &ToolPkgBridgeRuntime, eventName: &str, eventPayload: Value)
                                 ("package", hook.containerPackageName.clone()),
                                 ("hookId", hook.hookId.clone()),
                             ],
-                            operit_util::AppLogger::VERBOSE_LEVEL_3,
+                            animabot_util::AppLogger::VERBOSE_LEVEL_3,
                         ),
                         Err(error) => ChainLogger::error(
                             PLUGIN_CHAIN,

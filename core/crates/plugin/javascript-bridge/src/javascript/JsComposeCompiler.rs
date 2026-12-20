@@ -1,17 +1,17 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::HostManager::{
+use animabot_host_api::HostManager::{
     defaultHostJavaScriptRuntimeHost, defaultHostRuntimeTaskSchedulerHost,
 };
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostJavaScriptRuntime, HostJavaScriptRuntimeHost, HostJavaScriptRuntimeStateHandle,
     HostJavaScriptRuntimeStateOutput, HostResult,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::{
+use animabot_plugin_sdk::toolpkg::ToolPkgComposeDslBridge::{
     buildComposeDslCompilerDefinition, readComposeDslParserSource,
 };
-use operit_util::AppLogger::AppLogger;
+use animabot_util::AppLogger::AppLogger;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, CallExpression, Expression, IdentifierReference};
 use oxc_ast_visit::{walk, Visit};
@@ -319,16 +319,16 @@ impl ComposeCompiler {
         for _ in 0..COMPILER_COUNT {
             let owner = compiler.host.clone();
             compiler.states.push(compiler.host.createHostJavaScriptRuntimeState(
-                "ComposeCompiler", operit_host_api::HostJavaScriptRuntimeStateKind::Compilation,
+                "ComposeCompiler", animabot_host_api::HostJavaScriptRuntimeStateKind::Compilation,
                 Box::new(move || {
                     let mut runtime = owner.createHostJavaScriptRuntime()?;
-                    runtime.registerHostJavaScriptFunction("__operitReadComposeParserSource", Arc::new(|arguments| {
+                    runtime.registerHostJavaScriptFunction("__animabotReadComposeParserSource", Arc::new(|arguments| {
                         if !arguments.is_empty() { return Err(HostError::new("Parser source takes no arguments")); }
                         Ok(Value::String(readComposeDslParserSource().to_owned()))
                     }))?;
-                    runtime.evaluateHostJavaScriptVoid("operit.compose.compiler.js", &format!(
-                        "{}\n/** Lowers source without evaluating the module. */\nfunction __operitCompileModule(source, identity) {{ return OperitComposeCompiler.prepare(source, identity); }}",
-                        buildComposeDslCompilerDefinition("__operitReadComposeParserSource"),
+                    runtime.evaluateHostJavaScriptVoid("animabot.compose.compiler.js", &format!(
+                        "{}\n/** Lowers source without evaluating the module. */\nfunction __animabotCompileModule(source, identity) {{ return AnimaBotComposeCompiler.prepare(source, identity); }}",
+                        buildComposeDslCompilerDefinition("__animabotReadComposeParserSource"),
                     ))?;
                     Ok(Box::new(CompilerState { runtime }))
                 }),
@@ -370,7 +370,7 @@ impl ComposeCompiler {
         let taskLease = lease.clone();
         let scheduled = self.host.enqueueHostJavaScriptRuntimeStateTask(
             self.states[worker],
-            operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
+            animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
             Box::new(move |state, interrupt| {
                 Box::pin(async move {
                     let lease = taskLease;
@@ -383,7 +383,7 @@ impl ComposeCompiler {
                         let result = state
                             .runtime
                             .callHostJavaScriptFunction(
-                                "__operitCompileModule",
+                                "__animabotCompileModule",
                                 &[
                                     Value::String(lease.key.source.to_string()),
                                     Value::String(lease.key.identity.to_string()),
@@ -545,12 +545,12 @@ async fn prepareSources(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost;
+    use animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost;
 
     /// Creates a real Host compiler service with independent parser realms.
     fn compiler() -> Arc<ComposeCompiler> {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
         ComposeCompiler::new(Arc::new(NativeHostJavaScriptRuntimeHost::new())).unwrap()
     }
@@ -583,7 +583,7 @@ mod tests {
             .host
             .enqueueHostJavaScriptRuntimeStateTask(
                 compiler.states[0],
-                operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
+                animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
                 Box::new(move |_, _| {
                     Box::pin(async move {
                         let _ = entered.send(());
@@ -606,7 +606,7 @@ mod tests {
             .host
             .createHostJavaScriptRuntimeState(
                 "ComposeParallelProbe",
-                operit_host_api::HostJavaScriptRuntimeStateKind::Execution,
+                animabot_host_api::HostJavaScriptRuntimeStateKind::Execution,
                 Box::new(|| Ok(Box::new(()))),
             )
             .unwrap();
@@ -614,7 +614,7 @@ mod tests {
             .host
             .enqueueHostJavaScriptRuntimeStateTask(
                 state,
-                operit_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
+                animabot_host_api::HostJavaScriptExecutionInterrupt::unlimited(),
                 Box::new(move |_, _| {
                     Box::pin(async move {
                         let _ = executed.send(());
@@ -796,7 +796,7 @@ mod tests {
         let compiler = compiler();
         for source in [
             "function {",
-            "// @operit-compose-artifact 999\nexports.value=1;",
+            "// @animabot-compose-artifact 999\nexports.value=1;",
         ] {
             let first = compiler
                 .request(key("pkg:broken", source))
@@ -810,7 +810,7 @@ mod tests {
                 repeated.finish().await.unwrap_err().to_string()
             );
         }
-        let artifact = "// @operit-compose-artifact 4\nexports.value=1;";
+        let artifact = "// @animabot-compose-artifact 4\nexports.value=1;";
         assert_eq!(
             compiler
                 .request(key("pkg:valid", artifact))
@@ -827,7 +827,7 @@ mod tests {
     #[tokio::test(flavor = "current_thread")]
     async fn compilation_cache_is_bounded_and_keeps_recent_entries() {
         let compiler = compiler();
-        let artifact = "// @operit-compose-artifact 4\nexports.value=1;";
+        let artifact = "// @animabot-compose-artifact 4\nexports.value=1;";
         let retained = compiler
             .request(key("pkg:0", artifact))
             .finish()

@@ -1,7 +1,7 @@
 //! Typed plugin-owned databases exposed through the existing JavaScript Host.
 use super::JsFuture;
 use super::results::StorageRequestResultData;
-pub use operit_host_api::PluginStorage::*;
+pub use animabot_host_api::PluginStorage::*;
 
 /// Dispatches typed requests; database object facades retain only authenticated handles.
 pub trait StorageHost: Send + Sync {

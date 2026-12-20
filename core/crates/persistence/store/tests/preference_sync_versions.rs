@@ -1,22 +1,22 @@
 //! Real preference commits use the shared transaction model through migration, replay and repair.
 use std::{path::PathBuf, sync::Arc};
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{PreferenceMerge::{applyIndependentOperations, PreferenceMergeSchema, PreferenceMergeStore},
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{PreferenceMerge::{applyIndependentOperations, PreferenceMergeSchema, PreferenceMergeStore},
     PreferencesDataStore::{PreferencesDataStore, PreferencesSyncedEntry, stringPreferencesKey},
     SyncOperationStore::{SyncOperation, SyncOperationStore, SyncOperationKnowledge}, Transaction::{self, Rule}};
 use serde_json::{json, Value};
 
 const PATH: &str = "runtime/config/preferences/version-check.preferences.json";
 const OTHER: &str = "runtime/config/preferences/healthy.preferences.json";
-const VERSION: &str = "__operit_preferences_schema_version";
+const VERSION: &str = "__animabot_preferences_schema_version";
 struct Fixture { root: PathBuf, host: Arc<NativeRuntimeStorageHost> }
 impl Fixture {
     /// Creates isolated storage with the Host scheduler required by production replay.
     fn new() -> Self {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
-        let root = std::env::temp_dir().join(format!("operit-preference-contract-{}", uuid::Uuid::new_v4()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        let root = std::env::temp_dir().join(format!("animabot-preference-contract-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         Self { root, host }
@@ -30,7 +30,7 @@ impl Drop for Fixture { fn drop(&mut self) { std::fs::remove_dir_all(&self.root)
 
 fn store(host: Arc<dyn RuntimeStorageHost>, path: &str, version: u32) -> PreferencesDataStore {
     PreferencesDataStore::newWithStorage(host, path).withMigration(version, |from, model| {
-        if from == 1 { Rule::RenameKey { from: "name".into(), to: "displayName".into() }.apply(model).map_err(operit_store::PreferencesDataStore::PreferencesDataStoreError::Message)?; }
+        if from == 1 { Rule::RenameKey { from: "name".into(), to: "displayName".into() }.apply(model).map_err(animabot_store::PreferencesDataStore::PreferencesDataStoreError::Message)?; }
         Ok(())
     })
 }
@@ -42,10 +42,10 @@ fn schema(version: u32) -> PreferenceMergeSchema {
     };
     PreferenceMergeSchema { stores: [PATH, OTHER].into_iter().map(|path| PreferenceMergeStore {
         path: path.into(), encrypted: false, open,
-        merge: operit_host_api::PluginStorage::StoragePreferencesMergeDescriptor { version: 1, catalog: None, references: vec![], projection: None },
+        merge: animabot_host_api::PluginStorage::StoragePreferencesMergeDescriptor { version: 1, catalog: None, references: vec![], projection: None },
     }).collect() }
 }
-fn apply(target: &Fixture, incoming: &[SyncOperation], version: u32) -> Vec<operit_store::PreferenceMerge::PreferenceMergeOutcome> {
+fn apply(target: &Fixture, incoming: &[SyncOperation], version: u32) -> Vec<animabot_store::PreferenceMerge::PreferenceMergeOutcome> {
     applyIndependentOperations(target.host.clone(), &schema(version), &[], incoming, |_, _| true)
 }
 fn successful(target: &Fixture, incoming: &[SyncOperation]) {
@@ -135,7 +135,7 @@ fn an_undeclared_converter_retains_old_transactions_for_recovery() {
     let incoming = write(&source, 1, "name", json!("甲"), 10);
     let target = Fixture::new();
     let mut schema = schema(2);
-    schema.stores[0].open = |host, path| PreferencesDataStore::newWithStorage(host, path).withMigration(2, |from, _| Err(operit_store::PreferencesDataStore::PreferencesDataStoreError::MissingMigration { from, to: from+1 }));
+    schema.stores[0].open = |host, path| PreferencesDataStore::newWithStorage(host, path).withMigration(2, |from, _| Err(animabot_store::PreferencesDataStore::PreferencesDataStoreError::MissingMigration { from, to: from+1 }));
     let outcomes = applyIndependentOperations(target.host.clone(), &schema, &[], &incoming, |_, _| true);
     assert!(outcomes.iter().any(|o| o.result.as_ref().is_err_and(|e| e.contains("missing preferences migration"))));
     assert_eq!(target.value("displayName"), None);

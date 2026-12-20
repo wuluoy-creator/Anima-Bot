@@ -4,11 +4,11 @@ use std::io::{Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::sync::Arc;
 
-use operit_host_api::{HostError, HostResult};
+use animabot_host_api::{HostError, HostResult};
 use serde_json::Value;
 
 pub(crate) const HOME: &str = "/data/data/com.termux/files/home";
-pub type TermuxLauncher = Arc<dyn Fn(Value) -> operit_host_api::HostOperationFuture<'static, ()> + Send + Sync>;
+pub type TermuxLauncher = Arc<dyn Fn(Value) -> animabot_host_api::HostOperationFuture<'static, ()> + Send + Sync>;
 
 pub(crate) struct TermuxControl {
     socket: TcpStream,
@@ -61,7 +61,7 @@ pub(crate) fn start(
     use std::net::{Ipv4Addr, TcpListener};
     use std::os::fd::{AsRawFd, IntoRawFd};
     use std::os::unix::net::UnixStream;
-    use operit_host_api::HostRuntimeTaskSchedulerHost;
+    use animabot_host_api::HostRuntimeTaskSchedulerHost;
     use std::time::{Duration, Instant};
 
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
@@ -72,8 +72,8 @@ pub(crate) fn start(
         crate::document_filesystem::call(serde_json::json!({"operation": "authorizeTerminalPeer", "package": "com.termux"}))?;
         Ok::<_, HostError>(serde_json::json!({
             "endpoint": endpoint,
-            "proot": requiredAndroidRuntimePath("OPERIT_ANDROID_PROOT")?,
-            "loader": requiredAndroidRuntimePath("OPERIT_ANDROID_LOADER")?,
+            "proot": requiredAndroidRuntimePath("ANIMABOT_ANDROID_PROOT")?,
+            "loader": requiredAndroidRuntimePath("ANIMABOT_ANDROID_LOADER")?,
         }))
     }).transpose()?;
     let request = serde_json::json!({
@@ -85,7 +85,7 @@ pub(crate) fn start(
     let (receipt, reply) = UnixStream::pair()?;
     let launch = launch.clone();
     let (complete, launch_result) = std::sync::mpsc::channel();
-    operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
+    animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
         .scheduleHostRuntimeAsyncTask("termux-launch", Box::new(move || Box::pin(async move {
             let _ = complete.send(launch(request).await);
             drop(reply);

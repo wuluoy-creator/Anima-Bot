@@ -9,17 +9,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:operit2/core/bridge/FfiCoreProxy.dart';
-import 'package:operit2/core/bridge/FfiCoreTransport.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRendererState.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
+import 'package:animabot/core/bridge/FfiCoreProxy.dart';
+import 'package:animabot/core/bridge/FfiCoreTransport.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRendererState.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
 
 const _mixed =
     '# **标题**\n\n'
@@ -49,7 +49,7 @@ void main() {
   testWidgets(
     'production Markdown FFI and node pipeline',
     (tester) async {
-      const path = String.fromEnvironment('OPERIT_MARKDOWN_BENCH_LIBRARY');
+      const path = String.fromEnvironment('ANIMABOT_MARKDOWN_BENCH_LIBRARY');
       expect(
         path,
         isNotEmpty,
@@ -66,7 +66,7 @@ void main() {
             void Function(Pointer<Utf8>)
           >('markdown_bench_free_descriptor');
       binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('operit/runtime'),
+        const MethodChannel('animabot/runtime'),
         (call) async {
           expect(call.method, 'connectCoreFfi');
           final pointer = connect();
@@ -84,7 +84,7 @@ void main() {
       addTearDown(() async {
         await transport.close();
         binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          const MethodChannel('operit/runtime'),
+          const MethodChannel('animabot/runtime'),
           null,
         );
       });
@@ -200,7 +200,7 @@ void main() {
             bridge,
           ).chatRuntimeHolderMain.splitMarkdownContent(content: source);
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,

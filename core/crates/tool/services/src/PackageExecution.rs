@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_host_api::TimeUtils::currentLocalDateTime;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_api::TimeUtils::currentLocalDateTime;
 use serde_json::{json, Value};
 
 use crate::ConversationMarkupManager::ToolResult;
@@ -155,7 +155,7 @@ mod tests {
         use crate::ConversationMarkupManager::ConversationMarkupManager;
         let manager = PackageExecutionManager::default();
         let execution = execution(&manager, "presentation", "chat");
-        let presented = ToolResultData::fromPackageValue(json!({"$operitToolResult":{
+        let presented = ToolResultData::fromPackageValue(json!({"$animabotToolResult":{
             "display":{"diff":"+private source"}, "model":{"changed":1}
         }})).unwrap();
         execution.finish(Ok(vec![ToolResult {
@@ -209,7 +209,7 @@ mod tests {
     async fn wait_buffers_output_until_completion_and_supports_immediate_reads() {
         let manager = PackageExecutionManager::default();
         let execution = execution(&manager, "one", "chat");
-        let scheduler = operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new();
+        let scheduler = animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new();
         let first = payload(manager.wait(&[execution.clone()], &scheduler, 5, false).await.unwrap());
         assert_eq!(first, json!({"execution_id":"one", "tool_name":"fixture:slow", "status":"running"}));
         let selected = [execution.clone()];
@@ -225,11 +225,11 @@ mod tests {
         chrono::DateTime::parse_from_rfc3339(snapshot["current_time"].as_str().unwrap()).unwrap();
         emit("last".into());
         assert!(futures_util::poll!(&mut observing).is_pending());
-        let before_completion = operit_host_api::TimeUtils::currentTimeMillis();
+        let before_completion = animabot_host_api::TimeUtils::currentTimeMillis();
         execution.finish(result());
         let completed = payload(observing.await.unwrap());
         let observed = chrono::DateTime::parse_from_rfc3339(completed["current_time"].as_str().unwrap()).unwrap();
-        assert!((before_completion..=operit_host_api::TimeUtils::currentTimeMillis()).contains(&observed.timestamp_millis()));
+        assert!((before_completion..=animabot_host_api::TimeUtils::currentTimeMillis()).contains(&observed.timestamp_millis()));
         assert_eq!(completed["status"], "completed");
         assert_eq!(completed["result"], "done");
         assert_eq!(completed["output"], json!(["last"]));
@@ -282,7 +282,7 @@ mod tests {
         let selected = manager.selectOwned(&owner("chat"), None).unwrap();
         execution(&manager, "later", "chat");
         assert_eq!(selected.len(), 2);
-        let scheduler = operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new();
+        let scheduler = animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new();
         let output = payload(manager.wait(&selected, &scheduler, 20_000, true).await.unwrap());
         assert_eq!(output["execution_id"], "done");
         assert_eq!(output["pending_execution_count"], 1);
@@ -414,7 +414,7 @@ mod tests {
     #[tokio::test]
     async fn empty_wait_reports_idle() {
         let manager = PackageExecutionManager::default();
-        let scheduler = operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new();
+        let scheduler = animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new();
         let result = manager.wait(&[], &scheduler, 20_000, true).await.unwrap();
         assert_eq!(result.toolName, "package_wait");
         assert!(result.success);

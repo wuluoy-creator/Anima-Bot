@@ -4,7 +4,7 @@ import declarations from "./merge.json";
 import type { StoragePreferencesMergeDescriptor } from "../../../../../types/v201/storage.generated";
 const merge = declarations as Record<keyof typeof declarations, StoragePreferencesMergeDescriptor>;
 import { clone } from "./records";
-import { finishOperit1Import } from "./operit1-import-repair";
+import { finishLegacyV1Import } from "./legacy-v1-import-repair";
 import { CharacterMemoryDatabase } from "./memory";
 import { closeMemoryScheduleStore } from "./device-schedule";
 import { traceCharacterLoad } from "../diagnostics";
@@ -68,7 +68,7 @@ export class CharacterStorage {
     try {
       storage.metadata.withSchema(schema.version, schema.steps as Storage.MigrationRule[][]);
       await traceCharacterLoad(1, "storage.metadata.migrate", () => storage.metadata.data());
-      await traceCharacterLoad(1, "storage.import.complete", () => finishOperit1Import(storage));
+      await traceCharacterLoad(1, "storage.import.complete", () => finishLegacyV1Import(storage));
       return storage;
     } catch (error) {
       try { await traceCharacterLoad(1, "storage.close", () => storage.close()); }

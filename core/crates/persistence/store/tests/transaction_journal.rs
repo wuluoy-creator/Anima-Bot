@@ -1,15 +1,15 @@
 //! Production journal regressions: restart, atomic identity validation and legacy handover.
 use std::{path::PathBuf, sync::Arc};
-use operit_host_api::{RuntimeStorageHost, SqliteValue};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::SyncOperationStore::{SyncClock, SyncOperation, SyncOperationKnowledge, SyncOperationSemantics, SyncOperationStore};
+use animabot_host_api::{RuntimeStorageHost, SqliteValue};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::SyncOperationStore::{SyncClock, SyncOperation, SyncOperationKnowledge, SyncOperationSemantics, SyncOperationStore};
 use serde_json::json;
 
 const ROOT: &str = "runtime/sync";
 struct Fixture { root: PathBuf, host: Arc<NativeRuntimeStorageHost> }
 impl Fixture {
     fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("operit-production-journal-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-production-journal-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         Self { root, host }
     }
@@ -46,17 +46,17 @@ fn insertion_order_fingerprints_upgrade_from_retained_originals() {
         let sql = rusqlite::Connection::open(fixture.root.join("runtime/sync/transactions.sqlite")).unwrap();
         sql.execute("UPDATE originals SET original=?1,fingerprint=?2,pending=1", rusqlite::params![content,legacy]).unwrap();
         sql.execute("INSERT INTO legacy_fingerprints VALUES(?1,?2)",rusqlite::params![original.opId,legacy]).unwrap();
-        sql.execute("INSERT INTO _operit_compacted VALUES(?1,?2,?3,?4,?5,0)",
+        sql.execute("INSERT INTO _animabot_compacted VALUES(?1,?2,?3,?4,?5,0)",
             rusqlite::params![original.opId,original.originDeviceId,original.sequence,original.createdAt,legacy]).unwrap();
         original.payload.sort_all_objects();
         let journal = fixture.reopen();
         if completion { journal.completeOperations(std::slice::from_ref(&original)).unwrap(); }
         else { journal.appendUnobservedOperation(&original).unwrap(); }
         journal.appendUnobservedOperation(&original).unwrap();
-        for table in ["originals","legacy_fingerprints","_operit_compacted"] {
+        for table in ["originals","legacy_fingerprints","_animabot_compacted"] {
             let fingerprint: String = sql.query_row(&format!("SELECT fingerprint FROM {table} WHERE id=?1"),
                 [&original.opId], |row|row.get(0)).unwrap();
-            assert_eq!(fingerprint,operit_store::Transaction::digest(&original).unwrap());
+            assert_eq!(fingerprint,animabot_store::Transaction::digest(&original).unwrap());
         }
         let mut conflict = original.clone();
         conflict.payload["command"]["a"] = json!(999);
@@ -78,7 +78,7 @@ fn legacy_fingerprint_upgrade_rejects_corrupt_local_evidence() {
     sql.execute("UPDATE originals SET original=?1",[serde_json::to_string(&altered).unwrap()]).unwrap();
     assert!(fixture.reopen().appendUnobservedOperation(&altered).is_err());
     let fingerprint: String = sql.query_row("SELECT fingerprint FROM originals",[],|row|row.get(0)).unwrap();
-    assert_eq!(fingerprint,operit_store::Transaction::digest(&original).unwrap());
+    assert_eq!(fingerprint,animabot_store::Transaction::digest(&original).unwrap());
     drop(sql);
 }
 
@@ -116,7 +116,7 @@ fn legacy_nonportable_files_retire_once_and_reject_conflicting_redelivery() {
     original.entityId = "workspaces/project/old?.txt".into();
     let sql = rusqlite::Connection::open(fixture.root.join("runtime/sync/transactions.sqlite")).unwrap();
     sql.execute("UPDATE originals SET target=?1,original=?2,fingerprint=?3,header=json_set(header,'$.entity_id',?1)",
-        rusqlite::params![original.entityId, serde_json::to_string(&original).unwrap(), operit_store::Transaction::digest(&original).unwrap()]).unwrap();
+        rusqlite::params![original.entityId, serde_json::to_string(&original).unwrap(), animabot_store::Transaction::digest(&original).unwrap()]).unwrap();
     sql.execute("DELETE FROM journal_meta WHERE key='portable_file_admission'", []).unwrap();
     drop(sql);
     let reopened = fixture.reopen();
@@ -293,9 +293,9 @@ fn disk_maintenance_shrinks_retired_payloads_across_repeated_sync_batches() {
 /// Ordinary preference commits must not create a permanent row for each completed handoff.
 #[test]
 fn disk_counter_commits_do_not_accumulate_unused_handoff_ids() {
-    use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-        operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+    use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+        animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
     let fixture = Fixture::new();
     let store = PreferencesDataStore::newWithStorage(fixture.host.clone(), "runtime/config/preferences/api_settings.json");
     let key = stringPreferencesKey("token_input_test");

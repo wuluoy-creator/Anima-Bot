@@ -10,8 +10,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../core/proxy/generated/CoreProxyModels.g.dart' as generated;
 import '../../core/runtime/PeerQrImage.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'components/OperitDialog.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'components/AnimaBotDialog.dart';
 import 'PairingErrorText.dart';
 
 enum PeerQrMode { scan, show }
@@ -91,11 +91,11 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
 
   /// Recognizes the visual answer envelope before asking Core to validate it.
   bool _isAnswer(String code) =>
-      code.trim().startsWith('operit://ice/v1/answer/');
+      code.trim().startsWith('animabot://ice/v1/answer/');
 
   /// Recognizes the visual offer envelope before asking Core to validate it.
   bool _isOffer(String code) =>
-      code.trim().startsWith('operit://ice/v1/offer/');
+      code.trim().startsWith('animabot://ice/v1/offer/');
 
   /// Releases any pending exchange owned by this dialog.
   Future<void> _cancelIce(String code) async {
@@ -545,7 +545,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: l10n.peerQrTitle,
       maxWidth: 440,
       maxHeight: MediaQuery.sizeOf(context).height * .85,

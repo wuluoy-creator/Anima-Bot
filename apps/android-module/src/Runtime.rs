@@ -24,7 +24,7 @@ const CLIENT_DATA_DIRECTORY: &str = "/data/user/0/com.animabot.module";
 
 /// Enters the privileged platform lifecycle from the shared APK's app_process entry point.
 #[no_mangle]
-pub unsafe extern "system" fn Java_app_operit_ModuleMain_runRuntime(
+pub unsafe extern "system" fn Java_com_animabot_ModuleMain_runRuntime(
     mut env: jni::JNIEnv,
     _class: jni::objects::JClass,
     deployment: jni::objects::JString,
@@ -159,7 +159,7 @@ fn status(root: &Path, state: &str, detail: &str) -> Result<(), String> {
         &root.join("run/status.json"),
         &serde_json::to_vec(&serde_json::json!({
             "state": state, "detail": detail, "pid": std::process::id(),
-            "updatedAt": operit_host_api::TimeUtils::currentTimeMillis(),
+            "updatedAt": animabot_host_api::TimeUtils::currentTimeMillis(),
         }))
         .map_err(|e| e.to_string())?,
     )
@@ -209,7 +209,7 @@ fn prepare_environment(
         }
         let staging = host.join(format!("rootfs.install-{}", uuid::Uuid::new_v4()));
         private_dir(&staging)?;
-        let exit = Command::new(libraries.join("liboperit_busybox.so"))
+        let exit = Command::new(libraries.join("libanimabot_busybox.so"))
             .arg0("busybox")
             .args(["tar", "-xzf"])
             .arg(&archive)
@@ -225,10 +225,10 @@ fn prepare_environment(
         write_private(&marker, expected.as_bytes())?;
     }
     for (name, library) in [
-        ("busybox", "liboperit_busybox.so"),
+        ("busybox", "libanimabot_busybox.so"),
         ("bash", "libbash.so"),
-        ("proot", "liboperit_proot.so"),
-        ("loader", "liboperit_loader.so"),
+        ("proot", "libanimabot_proot.so"),
+        ("loader", "libanimabot_loader.so"),
     ] {
         let source = libraries.join(library);
         let target = runtime_dir.join(name);
@@ -258,17 +258,17 @@ fn prepare_environment(
     let temporary = runtime_dir.join("tmp");
     private_dir(&temporary)?;
     for (name, path) in [
-        ("OPERIT_ANDROID_RUNTIME_DIR", runtime_dir.clone()),
-        ("OPERIT_ANDROID_ROOTFS_DIR", rootfs.clone()),
-        ("OPERIT_ANDROID_NATIVE_LIBRARY_DIR", libraries),
-        ("OPERIT_ANDROID_INTERNAL_ROOT", host.clone()),
-        ("OPERIT_ANDROID_RUNTIME_TMP", temporary),
-        ("OPERIT_ANDROID_RUNTIME_ROOT", runtime.to_path_buf()),
-        ("OPERIT_ANDROID_WORKSPACE_ROOT", workspace.to_path_buf()),
-        ("OPERIT_ANDROID_BUSYBOX", runtime_dir.join("busybox")),
-        ("OPERIT_ANDROID_BASH", runtime_dir.join("bash")),
-        ("OPERIT_ANDROID_PROOT", runtime_dir.join("proot")),
-        ("OPERIT_ANDROID_LOADER", runtime_dir.join("loader")),
+        ("ANIMABOT_ANDROID_RUNTIME_DIR", runtime_dir.clone()),
+        ("ANIMABOT_ANDROID_ROOTFS_DIR", rootfs.clone()),
+        ("ANIMABOT_ANDROID_NATIVE_LIBRARY_DIR", libraries),
+        ("ANIMABOT_ANDROID_INTERNAL_ROOT", host.clone()),
+        ("ANIMABOT_ANDROID_RUNTIME_TMP", temporary),
+        ("ANIMABOT_ANDROID_RUNTIME_ROOT", runtime.to_path_buf()),
+        ("ANIMABOT_ANDROID_WORKSPACE_ROOT", workspace.to_path_buf()),
+        ("ANIMABOT_ANDROID_BUSYBOX", runtime_dir.join("busybox")),
+        ("ANIMABOT_ANDROID_BASH", runtime_dir.join("bash")),
+        ("ANIMABOT_ANDROID_PROOT", runtime_dir.join("proot")),
+        ("ANIMABOT_ANDROID_LOADER", runtime_dir.join("loader")),
     ] {
         std::env::set_var(name, path);
     }
@@ -343,7 +343,7 @@ fn run_core(
         )
         .map_err(|e| e.to_string())?
     } else {
-        let now = operit_host_api::TimeUtils::currentTimeMillis();
+        let now = animabot_host_api::TimeUtils::currentTimeMillis();
         let value = serde_json::json!({"confirmed":true, "runtimeRoot":base_runtime, "workspaceRoot":base_workspace,
             "identities":[{"id":"identity-module", "name":"Module", "createdAt":now}],
             "activeIdentityId":"identity-module", "updatedAt":now});

@@ -296,7 +296,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
               : l10n.speechEditSttProvider,
           style: Theme.of(
             context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: OperitFontWeight.bold),
+          ).textTheme.titleMedium?.copyWith(fontWeight: AnimaBotFontWeight.bold),
         ),
         actions: <Widget>[
           if (_modelLoadGeneration > 0)
@@ -612,7 +612,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
                     Text(
                       _sttProviderName(l10n, catalog),
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                       ),
                     ),
                   ],
@@ -714,7 +714,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
             l10n.model,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              fontWeight: OperitFontWeight.medium,
+              fontWeight: AnimaBotFontWeight.medium,
             ),
           ),
         ),
@@ -785,7 +785,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(fontWeight: OperitFontWeight.medium),
+                                ?.copyWith(fontWeight: AnimaBotFontWeight.medium),
                           ),
                         ),
                         if (languages.isNotEmpty) ...<Widget>[

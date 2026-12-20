@@ -70,11 +70,11 @@ export interface ConversationGroupRecord {
 
 export type GroupValues = Pick<Group, "id" | "name" | "description" | "avatarUri" | "members" | "themeConfigId">;
 
-/** Matches the complete serde record in operit_model::Memory::SharedMemoryStore. */
+/** Matches the complete serde record in animabot_model::Memory::SharedMemoryStore. */
 export interface Store { id: string; name: string; createdAt: number; updatedAt: number }
 export type StoreValues = Pick<Store, "id" | "name">;
 
-/** Matches the complete serde record in operit_model::PromptTag. */
+/** Matches the complete serde record in animabot_model::PromptTag. */
 export interface Tag {
   id: string;
   name: string;
@@ -92,7 +92,7 @@ export interface TagChanges {
   deleted: string[];
 }
 
-/** Matches the externally tagged serde enum in operit_model::ActivePrompt. */
+/** Matches the externally tagged serde enum in animabot_model::ActivePrompt. */
 export type ActivePrompt = { CharacterCard: { id: string } } | { CharacterGroup: { id: string } } | { Model: { id: "chat" } };
 
 /** Matches ProviderModelSummary without inventing the absent modelName field. */
@@ -115,7 +115,7 @@ export interface ModelPricing {
   currency: "CNY" | "USD";
 }
 
-/** Matches the complete serde record in operit_model::TtsConfig. */
+/** Matches the complete serde record in animabot_model::TtsConfig. */
 export interface TtsConfig {
   id: string;
   name: string;
@@ -144,7 +144,7 @@ export interface ToolCatalog {
   mcpServers: ToolCatalogEntry[];
 }
 
-/** Matches the complete serde record in operit_model::Memory::Memory. */
+/** Matches the complete serde record in animabot_model::Memory::Memory. */
 export interface Memory {
   id: string;
   uuid: string;
@@ -306,7 +306,7 @@ export type Request =
   | { action: "writeMemoryOwnerSettings"; ownerKey: string; settings: MemorySettings; config: MemorySearchConfig }
   | { action: "combinePrompts"; characterId: string; additionalTagIds: string[]; promptFunctionType: "CHAT" | "VOICE" }
   | ({ action: "importCharacter" } & import("./api").DomainInput<"character.import">)
-  | { action: "exportCharacter"; id: string; format: "operit" | "tavern" }
+  | { action: "exportCharacter"; id: string; format: "animabot" | "tavern" }
   | { action: "importGroup"; content: string }
   | { action: "exportGroup"; id: string }
   | { action: "listMemoryFolders"; ownerKey: string }
@@ -322,7 +322,7 @@ export type Request =
   | { action: "exportMemory"; ownerKey: string }
   | { action: "importMemory"; ownerKey: string; content: string; strategy: "SKIP" | "UPDATE" | "CREATE_NEW" };
 
-/** Matches every field of operit_model::MemoryAutoSaveStatus. */
+/** Matches every field of animabot_model::MemoryAutoSaveStatus. */
 export interface MemoryAutoSaveStatus {
   ownerKey: string;
   pendingCandidates: number;
@@ -383,7 +383,7 @@ export interface MemoryRebuild {
   toInclusive: number | null;
 }
 
-/** Matches every field of operit_model::MemoryRebuildProgress. */
+/** Matches every field of animabot_model::MemoryRebuildProgress. */
 export interface MemoryRebuildProgress {
   status: string;
   totalChats: number;

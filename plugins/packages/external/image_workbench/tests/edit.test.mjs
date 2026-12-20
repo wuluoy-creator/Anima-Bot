@@ -30,7 +30,7 @@ test('saved service and model apply to generation and direct edits without third
   const tools = await toolRuntime(io);
   const original = await tools.generate_image({ prompt: 'sea' });
   assert.deepEqual(io.requests[0].body, { model: 'studio', prompt: 'sea' });
-  const image = original.data.assets[0].uri, mask = '/operitapp/mask.png';
+  const image = original.data.assets[0].uri, mask = '/animabot/mask.png';
   const edited = await tools.edit_image({ image, mask, prompt: 'boat', size: '1024x1024' });
   assert.notEqual(edited.data.assets[0].uri, image);
   assert.equal(edited.data.source, image);

@@ -6,7 +6,7 @@ from pathlib import Path
 import tarfile
 
 from prepare_android_v8 import cache_valid
-from v8_prebuilt import ARTIFACTS, configuration_key
+from v8_prebuilt import ARTIFACTS, configuration_key, release_asset
 
 
 def package(directory, notices, destination):
@@ -23,7 +23,7 @@ def package(directory, notices, destination):
     if not licenses:
         raise RuntimeError("Third-party license notices are required")
     key = configuration_key(configuration)
-    name = f"rusty-v8-{configuration['version']}-{configuration['target']}-{key[:16]}.tar.gz"
+    tag, name = release_asset(configuration)
     destination.mkdir(parents=True, exist_ok=True)
     archive = destination / name
     with tarfile.open(archive, "w:gz", compresslevel=6) as bundle:
@@ -33,10 +33,8 @@ def package(directory, notices, destination):
             bundle.add(license_file, arcname="licenses/" + license_file.relative_to(notices).as_posix(), recursive=False)
     with archive.open("rb") as stream:
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
-    tag = f"rusty-v8-{configuration['version']}-android-r{configuration['recipe']}"
     entry = {
         "configuration": configuration,
-        "url": f"https://github.com/AAswordman/OperitNativePrebuilts/releases/download/{tag}/{name}",
         "sha256": checksum,
         "size": archive.stat().st_size,
     }

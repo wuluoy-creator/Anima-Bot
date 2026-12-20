@@ -22,10 +22,10 @@ impl DeviceToolService for RecordingDeviceToolService {
 }
 fn deviceToolWatch(id: &str) -> CoreWatchRequest {
     CoreWatchRequest {
-        requestId: operit_link::CoreRequestId(id.into()),
+        requestId: animabot_link::CoreRequestId(id.into()),
         target: DEVICE_TOOL_TARGET.into(),
         propertyName: "execute".into(),
-        args: operit_link::toCoreValue(serde_json::json!({
+        args: animabot_link::toCoreValue(serde_json::json!({
             "tool_type":"default", "tool_name":"read_file_full", "parameters":{"path":"/target.txt"}
         }))
         .unwrap(),
@@ -88,7 +88,7 @@ async fn device_tools_accept_non_executor_members_and_reject_binding_route_bypas
     router
         .networkControlStore
         .setIdentity(
-            operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+            animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                 nodeId: "tools-origin".into(),
                 roleId: "relay".into(),
             },
@@ -193,7 +193,7 @@ fn deviceToolsRelayRoute() -> (
         router
             .networkControlStore
             .setIdentity(
-                operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+                animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                     nodeId: "tools-a".into(),
                     roleId: "admin".into(),
                 },
@@ -202,7 +202,7 @@ fn deviceToolsRelayRoute() -> (
         router
             .networkControlStore
             .setIdentity(
-                operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+                animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                     nodeId: "tools-b".into(),
                     roleId: "relay".into(),
                 },
@@ -216,7 +216,7 @@ fn deviceToolsRelayRoute() -> (
     // Copy the synchronized B adjacency announcement into A's topology view.
     let path = format!(
         "{}/tools-b.preferences.json",
-        operit_util::RuntimeStorageLayout::RUNTIME_SPACE_TOPOLOGY_DIR_PATH
+        animabot_util::RuntimeStorageLayout::RUNTIME_SPACE_TOPOLOGY_DIR_PATH
     );
     let adjacency = relay
         .localCore
@@ -282,12 +282,12 @@ impl DeviceToolService for MultiHopDeviceTools {
                 .unwrap();
         } else {
             sender
-                .send(operit_link::CoreEvent {
+                .send(animabot_link::CoreEvent {
                     requestId: Some(request.requestId),
                     target: DEVICE_TOOL_TARGET.into(),
                     propertyName: request.propertyName,
                     kind: CoreEventKind::Completed,
-                    value: operit_link::toCoreValue(serde_json::json!({
+                    value: animabot_link::toCoreValue(serde_json::json!({
                         "success": true,
                         "data": {"kind": "value", "value": {"changed": "/target.txt"}},
                         "error": null,
@@ -313,7 +313,7 @@ async fn device_tools_multihop_preserves_origin_result_cancellation_and_permissi
         .unwrap();
     let event = stream.recv().await.unwrap();
     assert_eq!(event.kind, CoreEventKind::Completed);
-    let result: serde_json::Value = operit_link::fromCoreValue(event.value).unwrap();
+    let result: serde_json::Value = animabot_link::fromCoreValue(event.value).unwrap();
     assert_eq!(result["success"], true);
     assert_eq!(result["data"]["value"]["changed"], "/target.txt");
     assert_eq!(*service.origins.lock().unwrap(), vec!["tools-a"]);
@@ -335,7 +335,7 @@ async fn device_tools_multihop_preserves_origin_result_cancellation_and_permissi
     target
         .networkControlStore
         .setIdentity(
-            operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+            animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                 nodeId: "tools-a".into(),
                 roleId: "relay".into(),
             },
@@ -538,7 +538,7 @@ async fn route_status_and_forwarding_share_transit_and_revocation_policy() {
     source
         .networkControlStore
         .setIdentity(
-            operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+            animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                 nodeId: "tools-b".into(),
                 roleId: "edge".into(),
             },

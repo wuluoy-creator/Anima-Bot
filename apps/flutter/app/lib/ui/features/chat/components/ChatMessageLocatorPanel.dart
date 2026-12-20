@@ -3,9 +3,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../viewmodel/ChatViewModel.dart';
 import 'ChatMessageLocatorContent.dart';
 
@@ -148,7 +148,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                       child: Text(
                         l10n.messageLocatorTitle,
                         style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -397,7 +397,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.labelMedium?.copyWith(
-                                fontWeight: OperitFontWeight.bold,
+                                fontWeight: AnimaBotFontWeight.bold,
                                 color: entry.sender == 'user'
                                     ? colors.primary
                                     : colors.onSurface,
@@ -486,7 +486,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
             backgroundColor: Theme.of(
               context,
             ).colorScheme.primary.withValues(alpha: 0.1),
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
           ),
         ),
       );

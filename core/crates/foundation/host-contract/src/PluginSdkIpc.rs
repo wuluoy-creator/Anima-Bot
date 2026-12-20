@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use crate::{HostError, HostResult};
 
-/// Names the well-known Plugin SDK IPC endpoint owned by Operit on this device.
-pub const PLUGIN_SDK_IPC_ENDPOINT_NAME: &str = "operit.plugin.sdk";
+/// Names the well-known Plugin SDK IPC endpoint owned by Anima-Bot on this device.
+pub const PLUGIN_SDK_IPC_ENDPOINT_NAME: &str = "animabot.plugin.sdk";
 
 /// Identifies one Plugin SDK IPC listener endpoint.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -12,7 +12,7 @@ pub struct PluginSdkIpcEndpoint {
 }
 
 impl PluginSdkIpcEndpoint {
-    /// Returns the standard Plugin SDK IPC endpoint used by Operit and third-party clients.
+    /// Returns the standard Plugin SDK IPC endpoint used by Anima-Bot and third-party clients.
     pub fn standard() -> Self {
         Self {
             name: PLUGIN_SDK_IPC_ENDPOINT_NAME.to_string(),
@@ -54,9 +54,9 @@ impl PluginSdkIpcSessionCallbacks {
     }
 }
 
-/// Platform IPC carrier that admits third-party Plugin SDK clients into Operit.
+/// Platform IPC carrier that admits third-party Plugin SDK clients into Anima-Bot.
 pub trait PluginSdkIpcHost: Send + Sync {
-    /// Starts the Operit process that owns the Plugin SDK listener and waits until it is ready.
+    /// Starts the Anima-Bot process that owns the Plugin SDK listener and waits until it is ready.
     fn activate(&self, endpoint: PluginSdkIpcEndpoint) -> HostResult<()>;
 
     /// Starts listening for third-party Plugin SDK connections on the given endpoint.
@@ -66,7 +66,7 @@ pub trait PluginSdkIpcHost: Send + Sync {
         callbacks: PluginSdkIpcSessionCallbacks,
     ) -> HostResult<()>;
 
-    /// Connects this process to an Operit Plugin SDK listener as a third-party client.
+    /// Connects this process to an Anima-Bot Plugin SDK listener as a third-party client.
     fn connect(
         &self,
         endpoint: PluginSdkIpcEndpoint,

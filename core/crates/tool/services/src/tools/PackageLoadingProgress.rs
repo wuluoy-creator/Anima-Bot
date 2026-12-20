@@ -1,8 +1,8 @@
 use std::sync::{Mutex, OnceLock};
 
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
-use operit_util::AppLogger::AppLogger;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
+use animabot_util::AppLogger::AppLogger;
 use serde::{Deserialize, Serialize};
 
 pub const PLUGIN_LOAD_STATUS_WAITING: &str = "waiting";

@@ -12,7 +12,7 @@ function engine(options = {}) {
   let sequence = 0;
   const context = vm.createContext({
     console: { error: (...args) => logs.push(args) },
-    __operitCanonicalTools: { System: { terminal: {
+    __animabotCanonicalTools: { System: { terminal: {
       async create(name, type) {
         calls.push({ op: 'create', name, type });
         if (options.createError) throw new Error(options.createError);
@@ -34,7 +34,7 @@ function engine(options = {}) {
       hiddenExec() { throw new Error('hiddenExec selects proot'); },
     } } },
   });
-  context.__operitExpose = (name, value) => { context[name] = value; };
+  context.__animabotExpose = (name, value) => { context[name] = value; };
   vm.runInContext(script, context);
   return { calls, logs, run: code => vm.runInContext(code, context) };
 }

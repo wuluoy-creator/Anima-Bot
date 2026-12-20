@@ -128,7 +128,7 @@ impl ToolResultData {
 
     /// Decodes only an explicitly marked package presentation; legacy values remain ordinary JSON.
     pub fn fromPackageValue(value: serde_json::Value) -> Result<Self, serde_json::Error> {
-        if value.get("$operitToolResult").is_some() {
+        if value.get("$animabotToolResult").is_some() {
             let contract: super::core::ToolResultPresentation<serde_json::Value, serde_json::Value> =
                 serde_json::from_value(value)?;
             return Ok(Self::presented(
@@ -159,7 +159,7 @@ impl ToolResultData {
     pub fn presentationValue(&self) -> serde_json::Value {
         match self {
             Self::PresentedResultData(data) => serde_json::json!({
-                "$operitToolResult": {
+                "$animabotToolResult": {
                     "display": data.display.toBusinessValue(),
                     "model": data.model.toBusinessValue(),
                 }
@@ -1074,7 +1074,7 @@ pub enum StorageRequestResultData {
         entries: Vec<StorageKeyValueEntry>,
     },
     #[serde(rename = "changes")]
-    Changes { page: operit_host_api::PluginStorage::StorageChangePage },
+    Changes { page: animabot_host_api::PluginStorage::StorageChangePage },
     #[serde(rename = "commit")]
     Commit {
         version: String,

@@ -1,6 +1,6 @@
 //! Real-shell checks for process completion, literal input and persistent interaction.
 
-use operit_host_api::{HostRuntimeTaskSchedulerHost, TerminalHost, TerminalSessionRequest};
+use animabot_host_api::{HostRuntimeTaskSchedulerHost, TerminalHost, TerminalSessionRequest};
 use std::sync::{mpsc, Arc};
 use std::time::Duration;
 
@@ -19,14 +19,14 @@ fn open(host: &dyn TerminalHost, kind: &str, script: Option<&str>) -> String {
 }
 
 /// Observes actual process completion on the same cooperative scheduler used in production.
-fn observe(host: Arc<dyn TerminalHost>, id: String) -> mpsc::Receiver<(operit_host_api::HostResult<i32>, Vec<u8>)> {
-    let scheduler = Arc::new(operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new());
+fn observe(host: Arc<dyn TerminalHost>, id: String) -> mpsc::Receiver<(animabot_host_api::HostResult<i32>, Vec<u8>)> {
+    let scheduler = Arc::new(animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new());
     let clock = scheduler.clone();
     let (send, receive) = mpsc::channel();
     scheduler.scheduleHostRuntimeCooperativeAsyncTask("test-process-exit", Box::new(move || Box::pin(async move {
         let bytes = Arc::new(std::sync::Mutex::new(Vec::new()));
         let output = bytes.clone();
-        let result = operit_host_api::TerminalCommand::observeTerminalProcess(host, clock, id,
+        let result = animabot_host_api::TerminalCommand::observeTerminalProcess(host, clock, id,
             Box::new(move |chunk, _| { output.lock().unwrap().extend_from_slice(chunk); Ok(()) })).await;
         send.send((result, bytes.lock().unwrap().clone())).unwrap();
     }))).unwrap();
@@ -42,7 +42,7 @@ fn failed_managed_commands_retire_sessions() {
         let result = if asynchronous {
             let (send, receive) = mpsc::channel();
             host.clone().scheduleInSessionStreaming(
-                Arc::new(operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()),
+                Arc::new(animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()),
                 session.sessionId.clone(), "exit".into(), 3000,
                 Box::new(|_, _| Ok(())), Box::new(move |result| send.send(result).unwrap()),
             ).unwrap();
@@ -111,8 +111,8 @@ fn interactive_shell_keeps_context_until_explicit_close() {
     let id = open(&*host, "bash", None);
     let name = host.listSessions().unwrap().into_iter().find(|entry| entry.sessionId == id).unwrap().sessionName;
     assert!(host.closeSessionIfIdle(&id, &name).is_err());
-    host.inputInSession(&id, Some("export OPERIT_INTERACTIVE=kept"), Some("enter")).unwrap();
-    host.inputInSession(&id, Some("printf 'context:%s' \"$OPERIT_INTERACTIVE\"; exit"), Some("enter")).unwrap();
+    host.inputInSession(&id, Some("export ANIMABOT_INTERACTIVE=kept"), Some("enter")).unwrap();
+    host.inputInSession(&id, Some("printf 'context:%s' \"$ANIMABOT_INTERACTIVE\"; exit"), Some("enter")).unwrap();
     let (code, output) = observe(host.clone(), id.clone()).recv_timeout(Duration::from_secs(10)).unwrap();
     assert_eq!(code.unwrap(), 0);
     assert!(String::from_utf8_lossy(&output).contains("context:kept"));

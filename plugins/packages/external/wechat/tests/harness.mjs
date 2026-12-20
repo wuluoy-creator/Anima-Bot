@@ -52,11 +52,11 @@ export function load(name, globals = {}) {
     const bridge = readFileSync(new URL("../../../../../core/crates/plugin/sdk/src/toolpkg/ToolPkgWasmApi.js", import.meta.url), "utf8");
     vm.runInContext(bridge, context);
     vm.runInContext(`
-      globalThis.__operitNativeLoadToolPkgWasm = (_target, id) => {
+      globalThis.__animabotNativeLoadToolPkgWasm = (_target, id) => {
         const entry = __testWasmEntry(id);
         return { bytes: new Uint8Array(entry.bytes), metadata: entry.metadata };
       };
-      ToolPkg = { ...ToolPkg, wasm: __operitCreateToolPkgWasmApi(() => "com.operit.wechat_bot", false) };
+      ToolPkg = { ...ToolPkg, wasm: __animabotCreateToolPkgWasmApi(() => "com.animabot.wechat_bot", false) };
     `, context);
   }
   vm.runInContext(output.outputFiles[0].text, context, { filename: file });
@@ -66,10 +66,10 @@ export function load(name, globals = {}) {
 /** Exercises the production CryptoJS facade with real Node crypto as the native-operation port. */
 export function binaryCrypto() {
   const context = {
-    __operitExpose(name, value) {
+    __animabotExpose(name, value) {
       context[name] = value;
     },
-    __operitNativeCrypto(algorithm, operation, args) {
+    __animabotNativeCrypto(algorithm, operation, args) {
       if (algorithm !== "binary")
         throw new Error("Unexpected crypto algorithm");
       if (operation === "randomHex")
@@ -379,11 +379,11 @@ export async function fixture(options = {}) {
       wasm: options.wasm,
       ipc: { on() {} },
       async callDependency(owner, method, input) {
-        if (owner === "com.operit.character_cards")
+        if (owner === "com.animabot.character_cards")
           return [{ id: "alice", name: "Alice" }];
-        if (owner !== "com.operit.waifu")
+        if (owner !== "com.animabot.waifu")
           throw new Error("Unexpected dependency");
-        return waifu.call(method, input, "com.operit.wechat_bot");
+        return waifu.call(method, input, "com.animabot.wechat_bot");
       },
     },
   };

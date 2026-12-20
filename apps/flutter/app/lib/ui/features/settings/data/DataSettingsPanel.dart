@@ -8,7 +8,7 @@ import 'package:file_selector/file_selector.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/backup/ChatBackupService.dart';
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
@@ -21,9 +21,9 @@ import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart';
 import '../../../../core/runtime/RuntimeBootstrapManager.dart';
 import '../../../../core/snapshot/SnapshotImportUploader.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/StorageDirectorySelectionError.dart';
-import '../../../common/Operit1SnapshotImportFlow.dart';
+import '../../../common/LegacyV1SnapshotImportFlow.dart';
 import '../../../common/ChatBackupRestorePanel.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
 import '../components/SettingsControlStyles.dart';
@@ -31,7 +31,7 @@ import '../components/SettingsSatinControls.dart';
 import 'StorageUsagePage.dart';
 
 const XTypeGroup _rawSnapshotFileTypeGroup = XTypeGroup(
-  label: 'Operit snapshot',
+  label: 'Anima-Bot snapshot',
   extensions: <String>['opsnapshot', 'zip'],
 );
 
@@ -293,13 +293,13 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
   }
 
   /// Opens the shared migration page with selection, live progress and a persistent result.
-  Future<void> _importOperit1Snapshot() {
+  Future<void> _importLegacyV1Snapshot() {
     final l10n = context.l10n;
     return _runTransfer(
-      l10n.settingsDataImportOperit1Snapshot,
-      l10n.settingsDataOperit1SnapshotImportError,
+      l10n.settingsDataImportLegacyV1Snapshot,
+      l10n.settingsDataLegacyV1SnapshotImportError,
       () async {
-        final key = GlobalKey<Operit1SnapshotImportFlowState>();
+        final key = GlobalKey<LegacyV1SnapshotImportFlowState>();
         var busy = false;
         var ready = false;
         await showDialog<void>(
@@ -317,12 +317,12 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          l10n.settingsDataImportOperit1Snapshot,
+                          l10n.settingsDataImportLegacyV1Snapshot,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
                       Expanded(
-                        child: Operit1SnapshotImportFlow(
+                        child: LegacyV1SnapshotImportFlow(
                           key: key,
                           clients: widget.clients,
                           onStateChanged: (working, available) => update(() {
@@ -351,7 +351,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
                                   ? null
                                   : () => key.currentState?.importSnapshot(),
                               child: Text(
-                                l10n.settingsDataOperit1SnapshotImportAction,
+                                l10n.settingsDataLegacyV1SnapshotImportAction,
                               ),
                             ),
                           ],
@@ -385,7 +385,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
       }
       final savedPath = await FileSaveService.saveBytes(
         bytes: Uint8List.fromList(utf8.encode(exported.text)),
-        name: 'operit-diagnostics-${DateTime.now().millisecondsSinceEpoch}.log',
+        name: 'animabot-diagnostics-${DateTime.now().millisecondsSinceEpoch}.log',
         mimeType: 'text/plain',
         acceptedTypeGroups: const <XTypeGroup>[_diagnosticLogFileTypeGroup],
       );
@@ -533,7 +533,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
                       : l10n.settingsDataBackupUnavailable,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                     color: scheme.onSurface,
                   ),
                 ),
@@ -864,8 +864,8 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
             ],
             _action(
               icon: Icons.history_rounded,
-              title: l10n.settingsDataImportOperit1Snapshot,
-              onTap: _importOperit1Snapshot,
+              title: l10n.settingsDataImportLegacyV1Snapshot,
+              onTap: _importLegacyV1Snapshot,
             ),
             const SizedBox(height: 10),
             _buildRuntimeCard(l10n, runtime, margin: EdgeInsets.zero),
@@ -1040,7 +1040,7 @@ class _SatinDataActionTileState extends State<_SatinDataActionTile> {
                             widget.title,
                             style: TextStyle(
                               fontSize: 13,
-                              fontWeight: OperitFontWeight.bold,
+                              fontWeight: AnimaBotFontWeight.bold,
                               color: widget.enabled
                                   ? scheme.onSurface
                                   : scheme.onSurface.withValues(alpha: 0.50),
@@ -1226,7 +1226,7 @@ class _StorageLocationPanel extends StatelessWidget {
                         l10n.settingsDataStorageSection,
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                           color: scheme.onSurface,
                         ),
                       ),
@@ -1745,7 +1745,7 @@ class _RawSnapshotRestoreDialog extends StatelessWidget {
 
 String _rawSnapshotSuggestedName() {
   final now = DateTime.now();
-  return 'operit-snapshot-${now.year}${_twoDigits(now.month)}'
+  return 'animabot-snapshot-${now.year}${_twoDigits(now.month)}'
       '${_twoDigits(now.day)}-${_twoDigits(now.hour)}'
       '${_twoDigits(now.minute)}${_twoDigits(now.second)}.opsnapshot';
 }

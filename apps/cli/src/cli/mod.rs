@@ -8,29 +8,29 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use operit_link::CoreLinkError;
-use operit_model::ApiKeyInfo::ApiKeyInfo;
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatTurnOptions::ChatTurnOptions;
-use operit_model::FunctionType::FunctionType;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_model::ModelConfigData::ApiProviderType;
-use operit_model::ModelParameter::ModelParameter;
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_providers::chat::enhance::ConversationService::ConversationService;
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
-use operit_runtime::data::preferences::ApiPreferences::ApiPreferences;
-use operit_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
-use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
-use operit_runtime::services::core::MessageCoordinationDelegate::MessageCoordinationDelegate;
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
-use operit_tools::tools::ToolPermissionSystem::{AiPermissionMode, PermissionRequestResult};
-use operit_tools::ToolExecutionManager::{AITool, ToolParameter};
-use operit_tools::tools::packTool::RuntimePackageManager::ToolPkgCoreCommandInfo;
-use operit_util::stream::Stream::Stream;
-use operit_util::GithubReleaseUtil::{
+use animabot_link::CoreLinkError;
+use animabot_model::ApiKeyInfo::ApiKeyInfo;
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatTurnOptions::ChatTurnOptions;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_model::ModelConfigData::ApiProviderType;
+use animabot_model::ModelParameter::ModelParameter;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_providers::chat::enhance::ConversationService::ConversationService;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+use animabot_runtime::data::preferences::ApiPreferences::ApiPreferences;
+use animabot_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager;
+use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
+use animabot_runtime::services::core::MessageCoordinationDelegate::MessageCoordinationDelegate;
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_tools::tools::ToolPermissionSystem::{AiPermissionMode, PermissionRequestResult};
+use animabot_tools::ToolExecutionManager::{AITool, ToolParameter};
+use animabot_tools::tools::packTool::RuntimePackageManager::ToolPkgCoreCommandInfo;
+use animabot_util::stream::Stream::Stream;
+use animabot_util::GithubReleaseUtil::{
     FullUpdateProgressEvent, FullUpdateStatus, FullUpdateTarget, GithubReleaseUtil,
 };
 
@@ -52,7 +52,7 @@ pub(crate) use host_ops::install_downloaded_cli_update;
 use host_ops::{schedule_cli_uninstall, schedule_cli_update};
 #[cfg(test)]
 use host_ops::extract_cli_binary_from_zip;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use link::run_link_command;
 use transfer::{run_backup_command, run_export_command, run_import_command};
 
@@ -193,7 +193,7 @@ async fn run_cli_local_command(args: &[String]) -> Result<(), String> {
         command if pluginCommands.iter().any(|entry| entry.name == command) => {
             run_core_command_and_print(&mut core, &localArgs).await
         }
-        command => Err(format!("Unknown command: {command}; run 'operit2 cli help' to list commands.")),
+        command => Err(format!("Unknown command: {command}; run 'animabot cli help' to list commands.")),
     };
     result.map_err(rewrite_cli_usage_message)
 }
@@ -343,7 +343,7 @@ async fn run_update_cli_command(
 
 /// Builds the usage string for one update subcommand.
 fn cli_update_usage(command: &str) -> String {
-    format!("usage: operit2 cli update {command} <current-version>")
+    format!("usage: animabot cli update {command} <current-version>")
 }
 
 /// Prints the current update target in the selected output format.
@@ -371,7 +371,7 @@ enum UpdateApplyMode {
 
 /// Checks, downloads, and optionally installs a full CLI update.
 async fn run_update_with_progress(
-    context: &operit_host_api::HostManager::HostManager,
+    context: &animabot_host_api::HostManager::HostManager,
     current_version: &str,
     target: FullUpdateTarget,
     apply_mode: UpdateApplyMode,
@@ -385,11 +385,11 @@ async fn run_update_with_progress(
         FullUpdateStatus::Available(info) => {
             let last_line_len = Arc::new(Mutex::new(0usize));
             let progress_line_len = Arc::clone(&last_line_len);
-            let package_path = operit_util::IncrementalUpdate::prepareUpdate(
+            let package_path = animabot_util::IncrementalUpdate::prepareUpdate(
                 info.clone(),
                 current_asset,
                 context,
-                operit_host_api::HttpDownloadControl::new(),
+                animabot_host_api::HttpDownloadControl::new(),
                 move |event| match event {
                     FullUpdateProgressEvent::StageChanged { stage: _, message } => {
                         let mut last_line_len = progress_line_len
@@ -446,7 +446,7 @@ async fn run_update_with_progress(
             )
             .await?;
             let package_path =
-                operit_vfs::VisualFileSystem::VisualFileSystem::runtimePath(
+                animabot_vfs::VisualFileSystem::VisualFileSystem::runtimePath(
                     &package_path,
                 )?;
             let mut last_line_len = last_line_len
@@ -629,12 +629,11 @@ pub(crate) fn cli_is_installed() -> Result<bool, String> {
 }
 
 /// Public command names installed, updated, and removed together for the CLI.
-const CLI_COMMAND_NAMES: &[&str] = &["operit2", "operit"];
+const CLI_COMMAND_NAMES: &[&str] = &["animabot"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CliInstallProgress {
-    CopyOperit2,
-    CopyOperit,
+    CopyAnimaBot,
     UpdatePath,
     Complete,
 }
@@ -648,7 +647,7 @@ fn install_cli_from_source(
 ) -> Result<(), String> {
     if !source.is_file() {
         return Err(format!(
-            "Operit2 CLI binary not found: {}",
+            "Anima-Bot CLI binary not found: {}",
             source.display()
         ));
     }
@@ -680,13 +679,9 @@ fn install_cli_from_source(
             copy_cli_runtime_directory(&source.with_file_name(directory), &install_dir.join(directory))?;
         }
     }
-    on_progress(CliInstallProgress::CopyOperit2);
-    copy_cli_binary(source, &install_targets[0])?;
-    on_progress(CliInstallProgress::CopyOperit);
-    for target in &install_targets[1..] {
-        copy_cli_binary(source, target)?;
-    }
+    on_progress(CliInstallProgress::CopyAnimaBot);
     for target in &install_targets {
+        copy_cli_binary(source, target)?;
         let binding = target.with_extension("runtime");
         match desktop_root {
             Some(root) => fs::write(&binding, root.to_str().ok_or("Desktop App path must be UTF-8")?)
@@ -711,11 +706,11 @@ fn print_install_installed(install_dir: &Path, output: InstallOutput) {
         emit_cli_json(serde_json::json!({
             "installStatus": "installed",
             "installDir": install_dir,
-            "commands": ["operit2", "operit"],
+            "commands": CLI_COMMAND_NAMES,
         }));
     } else {
         println!("Installed to {}", install_dir.display());
-        println!("Commands: operit2, operit");
+        println!("Command: animabot");
     }
 }
 
@@ -888,7 +883,7 @@ fn cli_install_dir() -> Result<PathBuf, String> {
         env::var_os("LOCALAPPDATA").ok_or_else(|| "LOCALAPPDATA is required".to_string())?;
     Ok(PathBuf::from(local_app_data)
         .join("Programs")
-        .join("Operit2")
+        .join("Anima-Bot")
         .join("bin"))
 }
 
@@ -1082,8 +1077,8 @@ fn run_powershell_script(script: &str) -> Result<(), String> {
 }
 
 fn rewrite_cli_usage_message(message: String) -> String {
-    const ROOT_USAGE_PREFIX: &str = "usage: operit2 ";
-    const CLI_USAGE_PREFIX: &str = "usage: operit2 cli ";
+    const ROOT_USAGE_PREFIX: &str = "usage: animabot ";
+    const CLI_USAGE_PREFIX: &str = "usage: animabot cli ";
     if message.starts_with(CLI_USAGE_PREFIX) {
         return message;
     }
@@ -1096,7 +1091,7 @@ fn rewrite_cli_usage_message(message: String) -> String {
 /// Carries the caller's current directory across local and gateway command dispatch.
 fn cli_core_command_args(args: &[String]) -> Result<Vec<String>, String> {
     let directory = std::env::current_dir().map_err(|error| error.to_string())?;
-    let directory = operit_vfs::VfsPath::nativePathToVfs(&directory.to_string_lossy())?;
+    let directory = animabot_vfs::VfsPath::nativePathToVfs(&directory.to_string_lossy())?;
     let mut command = vec!["--cwd".into(), directory];
     command.extend_from_slice(args);
     Ok(command)
@@ -1140,7 +1135,7 @@ async fn run_codex_login_command(
     match args.first().map(String::as_str) {
         Some("browser") => run_codex_browser_login(core).await,
         Some("device") => run_codex_device_login(core).await,
-        _ => Err("usage: operit2 cli model codex-login <browser|device>".to_string()),
+        _ => Err("usage: animabot cli model codex-login <browser|device>".to_string()),
     }
 }
 
@@ -1260,7 +1255,7 @@ fn wait_for_codex_callback(
             .ok_or_else(|| "Codex callback request has no target".to_string())?;
         let url = reqwest::Url::parse(&format!("http://127.0.0.1:1455{target}"))
             .map_err(|error| error.to_string())?;
-        let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n<!doctype html><html><body>Codex login complete. You can return to Operit.</body></html>";
+        let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n<!doctype html><html><body>Codex login complete. You can return to Anima-Bot.</body></html>";
         stream.write_all(response.as_bytes()).ok();
         if url.path() != "/auth/callback" {
             continue;
@@ -1339,8 +1334,8 @@ pub(crate) fn rewrite_core_command_usage_message(message: String) -> String {
 }
 
 fn rewrite_core_command_usage_line(line: &str) -> String {
-    const ROOT_COMMAND_PREFIX: &str = "operit2 ";
-    const CLI_COMMAND_PREFIX: &str = "operit2 cli ";
+    const ROOT_COMMAND_PREFIX: &str = "animabot ";
+    const CLI_COMMAND_PREFIX: &str = "animabot cli ";
     if line.starts_with(CLI_COMMAND_PREFIX) {
         return line.to_string();
     }
@@ -1362,15 +1357,15 @@ fn print_local_version() {
     if cli_json_mode() {
         emit_cli_json(serde_json::json!({
             "cliVersion": env!("CARGO_PKG_VERSION"),
-            "coreVersion": operit_runtime::CORE_VERSION,
-            "linkVersion": operit_link::LINK_VERSION,
+            "coreVersion": animabot_runtime::CORE_VERSION,
+            "linkVersion": animabot_link::LINK_VERSION,
             "targetOs": std::env::consts::OS,
             "targetArch": std::env::consts::ARCH,
         }));
     } else {
         println!("CLI version: {}", env!("CARGO_PKG_VERSION"));
-        println!("Core version: {}", operit_runtime::CORE_VERSION);
-        println!("Link version: {}", operit_link::LINK_VERSION);
+        println!("Core version: {}", animabot_runtime::CORE_VERSION);
+        println!("Link version: {}", animabot_link::LINK_VERSION);
         println!(
             "Target: {} {}",
             std::env::consts::OS,
@@ -1382,23 +1377,23 @@ fn print_local_version() {
 pub(crate) fn print_root_usage() {
     if cli_json_mode() {
         emit_cli_json(
-            serde_json::json!({ "usage": "operit2 [tui|cli|gateway|install|uninstall]" }),
+            serde_json::json!({ "usage": "animabot [tui|cli|gateway|install|uninstall]" }),
         );
         return;
     }
-    println!("operit2                       Start the interactive TUI");
-    println!("operit2 tui [options]         Start the TUI ('operit2 tui --help' for options)");
-    println!("operit2 cli <command> [args]  Run a CLI command");
-    println!("operit2 gateway <command>     Run or control the headless Core gateway");
-    println!("operit2 acp                   Serve chats as an ACP agent over stdio");
-    println!("operit2 rescue <command>      Export, inspect, import, or resume data rescue");
-    println!("operit2 install [--source <path>]");
-    println!("operit2 uninstall");
+    println!("animabot                       Start the interactive TUI");
+    println!("animabot tui [options]         Start the TUI ('animabot tui --help' for options)");
+    println!("animabot cli <command> [args]  Run a CLI command");
+    println!("animabot gateway <command>     Run or control the headless Core gateway");
+    println!("animabot acp                   Serve chats as an ACP agent over stdio");
+    println!("animabot rescue <command>      Export, inspect, import, or resume data rescue");
+    println!("animabot install [--source <path>]");
+    println!("animabot uninstall");
     println!();
-    println!("Run 'operit2 cli help' to list CLI commands.");
+    println!("Run 'animabot cli help' to list CLI commands.");
 }
 
-/// One CLI command family with the short description shown by `operit2 cli help`.
+/// One CLI command family with the short description shown by `animabot cli help`.
 /// Inherent CLI families live here; plugin families come from the enabled Core catalog.
 const CLI_COMMANDS: &[(&str, &str)] = &[
     ("version", "Show CLI, core, and link versions"),
@@ -1426,7 +1421,7 @@ const CLI_COMMANDS: &[(&str, &str)] = &[
     ("log", "Show, package, or clear logs"),
     ("backup", "Create, restore, or inspect backups"),
     ("export", "Export memory, chat, or a snapshot"),
-    ("import", "Import memory, chat, snapshot, or operit1 config"),
+    ("import", "Import memory, chat, snapshot, or legacy_v1 config"),
     ("usage", "Show token usage summary and records"),
     ("update", "Check or run self-update"),
     ("link", "Pair peers and manage link sessions and spaces"),
@@ -1434,7 +1429,7 @@ const CLI_COMMANDS: &[(&str, &str)] = &[
     ("uninstall", "Uninstall CLI integration"),
 ];
 
-/// Prints the compact level-1 command list shown by `operit2 cli [help]`.
+/// Prints the compact level-1 command list shown by `animabot cli [help]`.
 async fn print_cli_usage() -> Result<(), String> {
     let mut core = local_cli_core().await?;
     let pluginCommands = read_cli_plugin_commands(&mut core).await?;
@@ -1470,7 +1465,7 @@ async fn read_cli_plugin_commands(
 /// Formats inherent CLI commands together with the actual enabled plugin descriptions.
 fn cli_usage_lines(pluginCommands: &[ToolPkgCoreCommandInfo]) -> Vec<String> {
     let mut lines = vec![
-        "operit2 cli <command> [arguments...]".to_string(),
+        "animabot cli <command> [arguments...]".to_string(),
         String::new(),
         "Global options:".to_string(),
         "  --json              Emit machine-readable JSON output".to_string(),
@@ -1485,7 +1480,7 @@ fn cli_usage_lines(pluginCommands: &[ToolPkgCoreCommandInfo]) -> Vec<String> {
         lines.push(format!("  {:<15}  {}", command.name, command.description));
     }
     lines.push(String::new());
-    lines.push("Run 'operit2 cli help <command>' for details on one command.".to_string());
+    lines.push("Run 'animabot cli help <command>' for details on one command.".to_string());
     lines
 }
 
@@ -1525,7 +1520,7 @@ async fn print_cli_help(command: Option<&str>) -> Result<(), String> {
             let mut core = local_cli_core().await?;
             let pluginCommands = read_cli_plugin_commands(&mut core).await?;
             if !pluginCommands.iter().any(|entry| entry.name == command) {
-                return Err(format!("Unknown command: {command}; run 'operit2 cli help' to list commands."));
+                return Err(format!("Unknown command: {command}; run 'animabot cli help' to list commands."));
             }
             run_core_command_and_print(&mut core, &[command.to_string()]).await
         }
@@ -1536,58 +1531,58 @@ async fn print_cli_help(command: Option<&str>) -> Result<(), String> {
 fn print_identity_usage() {
     if cli_json_mode() {
         emit_cli_json(
-            serde_json::json!({ "usage": "operit2 cli identity <list|current|create|use|rename>" }),
+            serde_json::json!({ "usage": "animabot cli identity <list|current|create|use|rename>" }),
         );
         return;
     }
-    println!("operit2 cli identity list");
-    println!("operit2 cli identity current");
-    println!("operit2 cli identity create <name>");
-    println!("operit2 cli identity use <id>");
-    println!("operit2 cli identity rename <id> <name>");
+    println!("animabot cli identity list");
+    println!("animabot cli identity current");
+    println!("animabot cli identity create <name>");
+    println!("animabot cli identity use <id>");
+    println!("animabot cli identity rename <id> <name>");
 }
 
 /// Prints update command usage in the selected output format.
 fn print_update_usage() {
     if cli_json_mode() {
         emit_cli_json(
-            serde_json::json!({ "usage": "operit2 cli update [check|target|run|download]" }),
+            serde_json::json!({ "usage": "animabot cli update [check|target|run|download]" }),
         );
         return;
     }
-    println!("operit2 cli update");
-    println!("operit2 cli update check");
-    println!("operit2 cli update target");
-    println!("operit2 cli update run <current-version>");
-    println!("operit2 cli update download <current-version>");
-    println!("operit2 cli update check <current-version>");
+    println!("animabot cli update");
+    println!("animabot cli update check");
+    println!("animabot cli update target");
+    println!("animabot cli update run <current-version>");
+    println!("animabot cli update download <current-version>");
+    println!("animabot cli update check <current-version>");
 }
 
 /// Prints install command usage in the selected output format.
 fn print_install_usage() {
     if cli_json_mode() {
         emit_cli_json(
-            serde_json::json!({ "usage": "operit2 cli install [--source <path>] | status" }),
+            serde_json::json!({ "usage": "animabot cli install [--source <path>] | status" }),
         );
         return;
     }
-    println!("operit2 install [--source <path>]");
-    println!("operit2 cli install [--source <path>]");
-    println!("operit2 cli install status");
+    println!("animabot install [--source <path>]");
+    println!("animabot cli install [--source <path>]");
+    println!("animabot cli install status");
 }
 
 /// Prints uninstall command usage in the selected output format.
 fn print_uninstall_usage() {
     if cli_json_mode() {
-        emit_cli_json(serde_json::json!({ "usage": "operit2 cli uninstall" }));
+        emit_cli_json(serde_json::json!({ "usage": "animabot cli uninstall" }));
         return;
     }
-    println!("operit2 uninstall");
-    println!("operit2 cli uninstall");
+    println!("animabot uninstall");
+    println!("animabot cli uninstall");
 }
 
 /// Prints one chat history header for a human reader.
-fn print_chat_history_header(chat: &operit_model::ChatHistory::ChatHistory) {
+fn print_chat_history_header(chat: &animabot_model::ChatHistory::ChatHistory) {
     println!("Chat {}", chat.id);
     println!("Title: {}", chat.title);
     println!("Created: {}", chat.createdAt);
@@ -1609,7 +1604,7 @@ fn print_chat_history_header(chat: &operit_model::ChatHistory::ChatHistory) {
 }
 
 /// Prints one chat message for a human reader.
-fn print_chat_message(message: &operit_model::ChatMessage::ChatMessage) {
+fn print_chat_message(message: &animabot_model::ChatMessage::ChatMessage) {
     println!("--- message ---");
     println!("Sender: {}", message.sender);
     println!("Timestamp: {}", message.timestamp);
@@ -1775,7 +1770,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let root = env::temp_dir().join(format!(
-            "operit-cli-package-{}-{unique}",
+            "animabot-cli-package-{}-{unique}",
             std::process::id()
         ));
         let extract_dir = root.join("extracted");
@@ -1806,9 +1801,9 @@ mod tests {
     /// Keeps Windows runtime files beside the extracted executable for installation.
     #[test]
     fn windows_cli_package_extracts_its_native_runtime() {
-        let (package, extract_dir) = windows_cli_package_fixture("operit2.exe", true);
+        let (package, extract_dir) = windows_cli_package_fixture("animabot.exe", true);
         let binary = extract_cli_binary_from_zip(&package, &extract_dir).unwrap();
-        assert_eq!(binary, extract_dir.join("operit2.exe"));
+        assert_eq!(binary, extract_dir.join("animabot.exe"));
         assert_eq!(fs::read(binary).unwrap(), b"cli executable");
         for name in host_ops::WINDOWS_CLI_RUNTIME_LIBRARIES {
             assert_eq!(
@@ -1826,9 +1821,9 @@ mod tests {
     /// Rejects Windows packages that cannot load the required native runtime.
     #[test]
     fn windows_cli_package_requires_its_native_runtime() {
-        let (package, extract_dir) = windows_cli_package_fixture("operit2.exe", false);
+        let (package, extract_dir) = windows_cli_package_fixture("animabot.exe", false);
         let error = extract_cli_binary_from_zip(&package, &extract_dir).unwrap_err();
-        assert!(error.starts_with("operit_local_llm.dll not found in "));
+        assert!(error.starts_with("animabot_local_llm.dll not found in "));
         fs::remove_dir_all(package.parent().unwrap()).unwrap();
     }
 
@@ -1836,7 +1831,7 @@ mod tests {
     #[test]
     fn windows_cli_package_requires_bundled_bash() {
         use std::io::Write;
-        let (package, extract_dir) = windows_cli_package_fixture("operit2.exe", false);
+        let (package, extract_dir) = windows_cli_package_fixture("animabot.exe", false);
         let file = fs::OpenOptions::new()
             .read(true)
             .write(true)
@@ -1860,7 +1855,7 @@ mod tests {
     #[test]
     fn windows_cli_package_rejects_runtime_parent_components() {
         use std::io::Write;
-        let (package, extract_dir) = windows_cli_package_fixture("operit2.exe", true);
+        let (package, extract_dir) = windows_cli_package_fixture("animabot.exe", true);
         let file = fs::OpenOptions::new()
             .read(true)
             .write(true)
@@ -1885,7 +1880,7 @@ mod tests {
     /// Copies every bundled runtime file and supports installing from the installed directory.
     #[test]
     fn cli_runtime_directory_copy_preserves_nested_files() {
-        let (package, extract_dir) = windows_cli_package_fixture("operit2.exe", true);
+        let (package, extract_dir) = windows_cli_package_fixture("animabot.exe", true);
         extract_cli_binary_from_zip(&package, &extract_dir).unwrap();
         let source = extract_dir.join("bash");
         let destination = package.parent().unwrap().join("installed/bash");
@@ -1923,22 +1918,22 @@ mod tests {
         let error = CoreLinkError::withDetails(
             "ROUTE_PERMISSION_DENIED",
             "Space route switch_core target cli-client lacks runtime.execute",
-            operit_link::CoreValue::Map(BTreeMap::from([
+            animabot_link::CoreValue::Map(BTreeMap::from([
                 (
                     "subject".to_string(),
-                    operit_link::CoreValue::String("caller".to_string()),
+                    animabot_link::CoreValue::String("caller".to_string()),
                 ),
                 (
                     "requiredCapability".to_string(),
-                    operit_link::CoreValue::String("runtime.execute".to_string()),
+                    animabot_link::CoreValue::String("runtime.execute".to_string()),
                 ),
                 (
                     "callerNodeId".to_string(),
-                    operit_link::CoreValue::String("cli-client".to_string()),
+                    animabot_link::CoreValue::String("cli-client".to_string()),
                 ),
                 (
                     "targetNodeId".to_string(),
-                    operit_link::CoreValue::String("windows-owner".to_string()),
+                    animabot_link::CoreValue::String("windows-owner".to_string()),
                 ),
             ])),
         );

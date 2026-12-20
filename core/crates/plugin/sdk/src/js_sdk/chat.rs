@@ -1,6 +1,6 @@
 //! Chat service controls and conversation-management types exposed to plugins.
 use super::core::JsonObject;
-use operit_model::MessagePartData::{MessageProviderData, ToolCallArguments};
+use animabot_model::MessagePartData::{MessageProviderData, ToolCallArguments};
 use super::results::*;
 use super::{JsAsyncIterable, JsDate, JsFuture, JsNullable, JsOptional};
 use serde::{Deserialize, Serialize};
@@ -314,17 +314,17 @@ pub struct ChatMessagePart {
     pub incomplete: bool,
 }
 
-impl From<&operit_model::MessagePart::MessagePart> for ChatMessagePart {
+impl From<&animabot_model::MessagePart::MessagePart> for ChatMessagePart {
     /// Projects the same semantic fields for live sends and committed revisions.
-    fn from(part: &operit_model::MessagePart::MessagePart) -> Self {
+    fn from(part: &animabot_model::MessagePart::MessagePart) -> Self {
         Self {
             partId: part.partId.clone(), sequence: part.sequence,
             kind: match &part.kind {
-                operit_model::MessagePart::MessagePartKind::Markdown => ChatMessagePartKind::Markdown,
-                operit_model::MessagePart::MessagePartKind::Thinking => ChatMessagePartKind::Thinking,
-                operit_model::MessagePart::MessagePartKind::ToolCall => ChatMessagePartKind::ToolCall,
-                operit_model::MessagePart::MessagePartKind::ToolResult => ChatMessagePartKind::ToolResult,
-                operit_model::MessagePart::MessagePartKind::Status => ChatMessagePartKind::Status,
+                animabot_model::MessagePart::MessagePartKind::Markdown => ChatMessagePartKind::Markdown,
+                animabot_model::MessagePart::MessagePartKind::Thinking => ChatMessagePartKind::Thinking,
+                animabot_model::MessagePart::MessagePartKind::ToolCall => ChatMessagePartKind::ToolCall,
+                animabot_model::MessagePart::MessagePartKind::ToolResult => ChatMessagePartKind::ToolResult,
+                animabot_model::MessagePart::MessagePartKind::Status => ChatMessagePartKind::Status,
             },
             content: part.content.clone(), toolCallId: JsNullable::from_option(part.toolCallId.clone()), toolName: JsNullable::from_option(part.toolName.clone()), attributes: part.attributes.clone(),
             arguments: part.arguments.clone(),

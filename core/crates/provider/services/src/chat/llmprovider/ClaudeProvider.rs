@@ -1,8 +1,8 @@
-use operit_model::ModelConfigData::AnthropicPromptCachePolicy;
-use operit_model::MessagePartData::MessageProviderData;
-use operit_model::MessagePart::MessagePartKind;
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
+use animabot_model::ModelConfigData::AnthropicPromptCachePolicy;
+use animabot_model::MessagePartData::MessageProviderData;
+use animabot_model::MessagePart::MessagePartKind;
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
 use super::ApiKeyProvider::KeyGetter;
 use super::FirstOutputDeadline::FirstOutputDeadline;
 use super::ProviderHttp::KeyAuthentication;
@@ -20,14 +20,14 @@ use crate::chat::llmprovider::AIService::{
     SendMessageRequest, SharedAiResponseStream, TokenCounts,
 };
 use crate::chat::llmprovider::MediaLinkParser::MediaLinkParser;
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::ToolPrompt;
-use operit_util::stream::RevisableTextStream::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::ToolPrompt;
+use animabot_util::stream::RevisableTextStream::{
     TextStreamEvent, TextStreamEventType,
 };
-use operit_util::TokenCacheManager::TokenCacheManager;
+use animabot_util::TokenCacheManager::TokenCacheManager;
 
 #[derive(Clone)]
 pub struct ClaudeProvider {
@@ -46,7 +46,7 @@ pub struct ClaudeProvider {
 
 #[derive(Debug, Default)]
 struct ClaudeProviderState {
-    reportedUsage: Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
+    reportedUsage: Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
     inputTokenCount: i64,
     cachedInputTokenCount: i64,
     cacheWriteInputTokenCount: i64,
@@ -125,7 +125,7 @@ impl ClaudeToolBlocks {
         };
         block.arguments.push_str(partial_json);
         if !partial_json.is_empty() {
-            chunks.push(AiResponseEvent::TextDelta { partId: block.partId.clone(), kind: operit_model::MessagePart::MessagePartKind::ToolCall, text: partial_json.into() });
+            chunks.push(AiResponseEvent::TextDelta { partId: block.partId.clone(), kind: animabot_model::MessagePart::MessagePartKind::ToolCall, text: partial_json.into() });
         }
         !partial_json.is_empty()
     }
@@ -546,7 +546,7 @@ impl ClaudeProvider {
     fn add_parameters(
         &self,
         json_object: &mut Map<String, Value>,
-        parameters: &[operit_model::ModelParameter::ModelParameter<Value>],
+        parameters: &[animabot_model::ModelParameter::ModelParameter<Value>],
     ) {
         for parameter in parameters {
             if !parameter.isEnabled {
@@ -679,7 +679,7 @@ impl ClaudeProvider {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for ClaudeProvider {
     /// Returns the accumulated server report, with missing fields left unknown.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         self.state.lock().expect("ClaudeProvider state mutex poisoned").reportedUsage.clone()
     }
 
@@ -1032,7 +1032,7 @@ impl ClaudeProvider {
                                 tool_blocks.start(block_index, content_block.get("id").and_then(Value::as_str).unwrap_or(""), tool_name, content_block.get("input"));
                             if has_output {
                                 let block = tool_blocks.pending.get(&block_index).expect("started tool block exists");
-                                let mut part = operit_model::MessagePart::MessagePart::nativeToolCall(block.partId.clone(), block.id.clone(), block.name.clone(), Default::default());
+                                let mut part = animabot_model::MessagePart::MessagePart::nativeToolCall(block.partId.clone(), block.id.clone(), block.name.clone(), Default::default());
                                 part.arguments = None;
                                 part.incomplete = true;
                                 chunks.push(AiResponseEvent::Part(part));
@@ -1148,7 +1148,7 @@ const DEFAULT_MAX_TOKENS: i64 = 4096;
 /// stay below it. The default grows to hold the budget; a `max_tokens` the user set does not.
 fn fit_max_tokens_to_thinking_budget(
     object: &mut Map<String, Value>,
-    parameters: &[operit_model::ModelParameter::ModelParameter<Value>],
+    parameters: &[animabot_model::ModelParameter::ModelParameter<Value>],
 ) -> Result<(), AiServiceError> {
     let Some(budget) = object
         .get("thinking")

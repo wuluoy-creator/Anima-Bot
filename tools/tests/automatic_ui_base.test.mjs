@@ -31,16 +31,16 @@ function runtime(tools = {}, call = async () => { throw new Error('Unexpected to
 
 /** Runs the production IPC dispatcher with an explicit native-owned call context. */
 function installIpc(context, kind = 'main', invoke) {
-  context.__operitCurrentCallId = 'automation-test';
-  context.__operitGetCallState = () => ({ toolPkgContext: {
+  context.__animabotCurrentCallId = 'automation-test';
+  context.__animabotGetCallState = () => ({ toolPkgContext: {
     packageTarget: manifest.toolpkg_id,
     contextKey: `toolpkg_main:${manifest.toolpkg_id}`,
     runtime: kind,
   } });
-  context.__operitNativeInvokeToolPkgIpc = invoke;
-  context.__operitInvokeHostAsync = async (binding, args, decode) => decode(await binding(...args));
+  context.__animabotNativeInvokeToolPkgIpc = invoke;
+  context.__animabotInvokeHostAsync = async (binding, args, decode) => decode(await binding(...args));
   vm.runInContext(readFileSync(new URL('../../core/crates/plugin/javascript-bridge/src/javascript/JsToolPkgIpc.script.js', import.meta.url), 'utf8'), context);
-  context.ToolPkg.ipc = context.__operitToolPkgIpc;
+  context.ToolPkg.ipc = context.__animabotToolPkgIpc;
 }
 
 /** Converts values crossing the VM boundary into ordinary test objects. */
@@ -49,7 +49,7 @@ function plain(value) {
 }
 
 test('the ToolPkg preserves the existing namespace, default disabled state and tool display metadata', () => {
-  assert.equal(manifest.toolpkg_id, 'com.operit.ui_automation');
+  assert.equal(manifest.toolpkg_id, 'com.animabot.ui_automation');
   assert.equal(manifest.api_version, '2.0.1');
   assert.equal(metadata.api_version, manifest.api_version);
   assert.equal(manifest.enabled_by_default, false);
@@ -107,7 +107,7 @@ test('swipe duration, input clearing and element criteria reach the v2 UI provid
 
 test('screenshots use the system capture tool and register its VFS image', async () => {
   const calls = [];
-  const path = '/operitapp/data/temp/clean_on_exit/screenshots/test.png';
+  const path = '/animabot/data/temp/clean_on_exit/screenshots/test.png';
   const { tools, results } = runtime({ Media: {
     async registerFromPath(params) { calls.push(plain(params)); return { link: 'image:test' }; },
   } }, async (name, params) => {
@@ -1391,9 +1391,9 @@ test('status chooses the effective UI model and explains serial operation withou
     vm.runInContext(wrapComposeScript(), context);
     const fixture = composeStreamFixture(context);
     fixture.adapt();
-    await context.__operit_render_compose_dsl({});
+    await context.__animabot_render_compose_dsl({});
     await settleFast();
-    await context.__operit_render_compose_dsl({ __operit_update_inputs: true });
+    await context.__animabot_render_compose_dsl({ __animabot_update_inputs: true });
     const tree = JSON.stringify(fixture.latest.tree);
     assert.match(tree, /回到主对话/);
     assert.doesNotMatch(tree, /TextField|打开控制窗|unused/);
@@ -1446,7 +1446,7 @@ test('sandbox tools reach cold main IPC before provider calls and complete close
     assert.equal(owner, manifest.toolpkg_id);
     assert.equal(kind, 'main');
     try {
-      const value = await plugin.context.__operitInvokeToolPkgIpcLocal(channel, payload, caller);
+      const value = await plugin.context.__animabotInvokeToolPkgIpcLocal(channel, payload, caller);
       return { success: true, value };
     } catch (error) { return { success: false, message: error.message }; }
   });
@@ -1665,19 +1665,19 @@ test('the indicator route renders only a host-animated pointer and accepts live 
   vm.runInContext(wrapComposeScript(), context);
   const fixture = composeStreamFixture(context);
   fixture.adapt();
-  await context.__operit_render_compose_dsl({ executionContextKey: 'automation-preview' });
+  await context.__animabot_render_compose_dsl({ executionContextKey: 'automation-preview' });
   assert.equal(fixture.latest.tree.type, 'AutomationCursor');
   assert.equal(fixture.latest.tree.props.sequence, 0);
-  await context.__operit_render_compose_dsl({executionContextKey: 'automation-preview',
-    __operit_update_inputs: true, __operit_input_state: {cursor: {sequence: 1, x: 120, y: 180}}});
+  await context.__animabot_render_compose_dsl({executionContextKey: 'automation-preview',
+    __animabot_update_inputs: true, __animabot_input_state: {cursor: {sequence: 1, x: 120, y: 180}}});
   const tree = fixture.latest.tree;
   assert.equal(tree.type, 'AutomationCursor');
   assert.equal(tree.props.fillMaxSize, true);
   assert.equal(tree.props.sequence, 1);
   assert.equal(tree.props.x, 120);
   assert.equal(tree.props.y, 180);
-  if (process.env.OPERIT_AUTOMATION_PREVIEW_TREE) {
-    writeFileSync(process.env.OPERIT_AUTOMATION_PREVIEW_TREE, JSON.stringify(tree));
+  if (process.env.ANIMABOT_AUTOMATION_PREVIEW_TREE) {
+    writeFileSync(process.env.ANIMABOT_AUTOMATION_PREVIEW_TREE, JSON.stringify(tree));
   }
 });
 

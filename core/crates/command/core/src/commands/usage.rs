@@ -1,10 +1,10 @@
 use crate::output::CoreCommandOutput;
-use operit_model::BillingMode::BillingMode;
-use operit_model::ModelConfigData::ProviderModelSummary;
-use operit_model::ProviderQuota::{pricing_currency_code, UsageResetScope};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
-use operit_store::repository::UsageStatisticsStore::{
+use animabot_model::BillingMode::BillingMode;
+use animabot_model::ModelConfigData::ProviderModelSummary;
+use animabot_model::ProviderQuota::{pricing_currency_code, UsageResetScope};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
+use animabot_store::repository::UsageStatisticsStore::{
     TokenStatsModel, TokenUsageRecord, UsageRequestRecord, UsageStatisticsStore,
 };
 use std::collections::BTreeMap;
@@ -57,7 +57,7 @@ struct UsageMeasurementCoverage {
 
 /// Runs token usage commands.
 pub fn run_usage_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -85,7 +85,7 @@ fn print_requests(store: &UsageStatisticsStore, args: &[String], output: &mut Co
     let mut limit = None;
     let mut index = 0;
     while index < args.len() {
-        let value = args.get(index + 1).ok_or("usage: operit2 usage requests [--chat <chat-id>] [--limit <positive-number>]")?;
+        let value = args.get(index + 1).ok_or("usage: animabot usage requests [--chat <chat-id>] [--limit <positive-number>]")?;
         match args[index].as_str() {
             "--chat" if chat_id.is_none() && !value.trim().is_empty() && !value.starts_with('-') => chat_id = Some(value.as_str()),
             "--limit" if limit.is_none() => {
@@ -93,7 +93,7 @@ fn print_requests(store: &UsageStatisticsStore, args: &[String], output: &mut Co
                 if parsed == 0 { return Err("limit must be a positive number".into()); }
                 limit = Some(parsed);
             }
-            _ => return Err("usage: operit2 usage requests [--chat <chat-id>] [--limit <positive-number>]".into()),
+            _ => return Err("usage: animabot usage requests [--chat <chat-id>] [--limit <positive-number>]".into()),
         }
         index += 2;
     }
@@ -122,7 +122,7 @@ fn parse_chat_filter(args: &[String]) -> Result<Option<&str>, String> {
         {
             Ok(Some(chat_id.as_str()))
         }
-        _ => Err("usage: operit2 usage <summary|records> [--chat <chat-id>]".to_string()),
+        _ => Err("usage: animabot usage <summary|records> [--chat <chat-id>]".to_string()),
     }
 }
 
@@ -294,7 +294,7 @@ fn print_records(store: &UsageStatisticsStore, chat_id: Option<&str>, output: &m
 /// Prints current resolved model pricing and separately identified imported ledger pricing.
 fn print_models(
     store: &UsageStatisticsStore,
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let mut models = ModelConfigManager::withStorage(
@@ -453,11 +453,11 @@ fn format_optional_string(value: Option<&String>) -> String {
 /// Prints token usage command usage.
 fn print_usage_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 usage summary [--chat <chat-id>]",
-        "operit2 usage records [--chat <chat-id>]",
-        "operit2 usage requests [--chat <chat-id>] [--limit <positive-number>]",
-        "operit2 usage models",
-        "operit2 usage clear",
+        "animabot usage summary [--chat <chat-id>]",
+        "animabot usage records [--chat <chat-id>]",
+        "animabot usage requests [--chat <chat-id>] [--limit <positive-number>]",
+        "animabot usage models",
+        "animabot usage clear",
     ];
     for line in &lines {
         output.push_stdout_line(line);
@@ -468,10 +468,10 @@ fn print_usage_usage(output: &mut CoreCommandOutput) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_model::ModelConfigData::{
+    use animabot_model::ModelConfigData::{
         ModelCapabilities, ModelContextSpec, ModelPricing, PricingCurrency,
     };
-    use operit_model::ModelThinking::ModelThinkingSpec;
+    use animabot_model::ModelThinking::ModelThinkingSpec;
 
     /// Builds two independent provider identities for testing resolved pricing projections.
     fn model_summary(provider_id: &str, pricing: Option<ModelPricing>) -> ProviderModelSummary {
@@ -594,7 +594,7 @@ mod tests {
         usage.attemptCount = Some(3);
         usage.unreportedAttemptCount = Some(1);
         let mut missing = request(0, 0, 0, "CHAT_RESPONSE", "FAILED");
-        missing.reportedUsage = Some(operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot {
+        missing.reportedUsage = Some(animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot {
             attemptCount: Some(2), unreportedAttemptCount: Some(2), ..Default::default()
         });
         let records = [partial, missing];

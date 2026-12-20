@@ -1,8 +1,8 @@
 //! Exercises actual relay sockets through Host networking and the existing pairing engine.
 use super::*;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeHttpHost, NativeTcpHost};
-use operit_peer_link::relay_protocol as wire;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeHttpHost, NativeTcpHost};
+use animabot_peer_link::relay_protocol as wire;
 use std::future::IntoFuture;
 
 struct EchoRouter(String);
@@ -81,7 +81,7 @@ async fn visual_ice_pairs_and_reconnects_without_a_relay() {
     let (mut caller, _caller_router) = device("caller");
     for peer in [&mut receiver, &mut caller] {
         let state = Arc::get_mut(&mut peer.state).unwrap();
-        Arc::get_mut(&mut state.host).unwrap().iceHost = Some(Arc::new(operit_host_native_common::NativeIceHost));
+        Arc::get_mut(&mut state.host).unwrap().iceHost = Some(Arc::new(animabot_host_native_common::NativeIceHost));
     }
     for _ in 0..2 {
         let offer = receiver.prepareIceQr(None, "test-space").await.unwrap();
@@ -120,7 +120,7 @@ async fn pairing_scenario(ice: bool) {
         let task = tokio::spawn(
             axum::serve(
                 listener,
-                operit_relay::Relay::new(token.clone()).unwrap().router(),
+                animabot_relay::Relay::new(token.clone()).unwrap().router(),
             )
             .into_future(),
         );
@@ -129,7 +129,7 @@ async fn pairing_scenario(ice: bool) {
         for peer in [&mut receiver, &mut caller] {
             if ice {
                 let state = Arc::get_mut(&mut peer.state).unwrap();
-                Arc::get_mut(&mut state.host).unwrap().iceHost = Some(Arc::new(operit_host_native_common::NativeIceHost));
+                Arc::get_mut(&mut state.host).unwrap().iceHost = Some(Arc::new(animabot_host_native_common::NativeIceHost));
             }
         }
         receiver.configureRelay(&server, &token, "家").await.unwrap();
@@ -260,7 +260,7 @@ async fn relay_discovery_uses_the_existing_manual_pairing_code_and_preserves_spa
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let server = format!("ws://{}", listener.local_addr().unwrap());
         let token = wire::digest("test-registration", "discovery-pairing");
-        let task = tokio::spawn(axum::serve(listener, operit_relay::Relay::new(token.clone()).unwrap().router()).into_future());
+        let task = tokio::spawn(axum::serve(listener, animabot_relay::Relay::new(token.clone()).unwrap().router()).into_future());
         let (receiver, _receiver_router) = device("receiver");
         let (caller, _caller_router) = device("caller");
         receiver.configureRelay(&server, &token, "家").await.unwrap();
@@ -327,7 +327,7 @@ async fn paired_lan_device_automatically_reconnects_through_relay_and_back_to_la
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let server = format!("ws://{}", listener.local_addr().unwrap());
         let token = wire::digest("test-registration", "automatic-route-correction");
-        let task = tokio::spawn(axum::serve(listener, operit_relay::Relay::new(token.clone()).unwrap().router()).into_future());
+        let task = tokio::spawn(axum::serve(listener, animabot_relay::Relay::new(token.clone()).unwrap().router()).into_future());
         let (receiver, _receiver_router) = device("receiver");
         let (caller, _caller_router) = device("caller");
         let local = pairLocally(&caller, &receiver).await;
@@ -359,8 +359,8 @@ async fn paired_lan_device_automatically_reconnects_through_relay_and_back_to_la
         receiver.configureRelay("", "", "家").await.unwrap();
         assert!(caller.relayDiscoveryPeers().is_empty());
         let socket: std::net::SocketAddr = newLocal.parse().unwrap();
-        caller.rememberDiscoveryRecords(&[operit_host_api::ServiceDiscovery::DiscoveredService {
-            fullName: "receiver._operit-link._tcp.local.".into(), hostname: "receiver.local.".into(),
+        caller.rememberDiscoveryRecords(&[animabot_host_api::ServiceDiscovery::DiscoveredService {
+            fullName: "receiver._animabot-link._tcp.local.".into(), hostname: "receiver.local.".into(),
             addresses: vec![socket.ip()], port: socket.port(),
             properties: [("nodeId".into(), "receiver".into()), ("displayName".into(), "Receiver".into()),
                 ("transports".into(), "tcp".into())].into(),
@@ -387,7 +387,7 @@ async fn discovered_relay_impostor_cannot_redirect_an_existing_lan_pairing() {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let server = format!("ws://{}", listener.local_addr().unwrap());
         let token = wire::digest("test-registration", "impostor-route-correction");
-        let task = tokio::spawn(axum::serve(listener, operit_relay::Relay::new(token.clone()).unwrap().router()).into_future());
+        let task = tokio::spawn(axum::serve(listener, animabot_relay::Relay::new(token.clone()).unwrap().router()).into_future());
         let (receiver, _receiver_router) = device("receiver");
         let (caller, _caller_router) = device("caller");
         pairLocally(&caller, &receiver).await;
@@ -425,7 +425,7 @@ async fn relay_route_hints_are_scoped_to_configuration_and_drop_departed_devices
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let server = format!("ws://{}", listener.local_addr().unwrap());
         let token = wire::digest("test-registration", "discovery-snapshot");
-        let task = tokio::spawn(axum::serve(listener, operit_relay::Relay::new(token.clone()).unwrap().router()).into_future());
+        let task = tokio::spawn(axum::serve(listener, animabot_relay::Relay::new(token.clone()).unwrap().router()).into_future());
         let (receiver, _receiver_router) = device("receiver");
         let (caller, _caller_router) = device("caller");
         receiver.configureRelay(&server, &token, "家").await.unwrap();
@@ -466,7 +466,7 @@ async fn relay_groups_isolate_runtime_discovery_and_pairing_without_extra_user_i
         let token = wire::digest("group", "family");
         let foreign = wire::digest("group", "another-family");
         let task = tokio::spawn(axum::serve(listener,
-            operit_relay::Relay::new(token.clone()).unwrap().router()).into_future());
+            animabot_relay::Relay::new(token.clone()).unwrap().router()).into_future());
         let (receiver, _receiver_router) = device("receiver");
         let (caller, _caller_router) = device("caller");
         let (outsider, _outsider_router) = device("outsider");

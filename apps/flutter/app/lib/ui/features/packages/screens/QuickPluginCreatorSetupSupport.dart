@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
@@ -29,10 +29,10 @@ Future<QuickPluginCreatorSetupResult> runQuickPluginCreatorSetup(
         .ensureQuickPluginCreatorSkillVisible();
     final packageResult = await clients.application
         .packageManager()
-        .enablePackage(packageName: 'operit_editor');
+        .enablePackage(packageName: 'animabot_editor');
     final editorEnabled = await clients.application
         .packageManager()
-        .isPackageEnabled(packageName: 'operit_editor');
+        .isPackageEnabled(packageName: 'animabot_editor');
     if (!editorEnabled) {
       throw StateError(
         AppLocalizationContext.current.uiQuickPluginCreatorSetupSupportMessage(

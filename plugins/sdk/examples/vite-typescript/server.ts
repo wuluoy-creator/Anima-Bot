@@ -1,9 +1,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createViteServer } from "vite";
 import {
-  OperitApplicationPackageManagerClient,
-  OperitPluginSdkClient,
-} from "@operit/plugin-sdk";
+  AnimaBotApplicationPackageManagerClient,
+  AnimaBotPluginSdkClient,
+} from "@animabot/plugin-sdk";
 
 const port = Number(process.env.PORT ?? 5173);
 
@@ -34,7 +34,7 @@ function writeJson(response: ServerResponse, status: number, value: unknown): vo
 async function handleApi(
   request: IncomingMessage,
   response: ServerResponse,
-  packageManager: OperitApplicationPackageManagerClient,
+  packageManager: AnimaBotApplicationPackageManagerClient,
 ): Promise<boolean> {
   if (request.method !== "GET" || request.url !== "/api/packages") {
     return false;
@@ -53,8 +53,8 @@ async function handleApi(
 
 /** Creates the Vite development server and native SDK API bridge. */
 async function start(): Promise<void> {
-  const sdk = await OperitPluginSdkClient.connect();
-  const packageManager = new OperitApplicationPackageManagerClient(sdk);
+  const sdk = await AnimaBotPluginSdkClient.connect();
+  const packageManager = new AnimaBotApplicationPackageManagerClient(sdk);
   const vite = await createViteServer({ server: { middlewareMode: true } });
   const server = createServer(async (request, response) => {
     try {

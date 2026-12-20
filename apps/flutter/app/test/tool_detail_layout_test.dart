@@ -3,8 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/part/ChatActivityDisclosure.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolDisplayComponents.dart';
+import 'package:animabot/ui/features/chat/components/part/ChatActivityDisclosure.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolDisplayComponents.dart';
 
 const _directoryDisplay = ToolDisplayDeclaration(
   labels: {'en': 'List'},
@@ -37,16 +37,16 @@ ToolCallRow _directory({
     isStreaming: false,
     presentation: ToolPresentation.fromCall(
       'arbitrary:directory',
-      '<param name="path">/operitapp/workspaces/11111</param>',
+      '<param name="path">/animabot/workspaces/11111</param>',
       result: result,
       isSuccess: true,
       display: _directoryDisplay,
       resultData: {
-        'path': '/operitapp/workspaces/11111',
+        'path': '/animabot/workspaces/11111',
         'entries': [
           for (var index = 0; index < count; index++)
             {
-              'name': index == 0 ? '.operit' : 'document_$index.txt',
+              'name': index == 0 ? '.animabot' : 'document_$index.txt',
               'isDirectory': index == 0,
               'size': index == 0 ? 0 : 42,
             },
@@ -62,7 +62,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host(_directory()));
-    final header = find.semantics.byLabel(RegExp(r'List\s+/operitapp/workspaces/11111'));
+    final header = find.semantics.byLabel(RegExp(r'List\s+/animabot/workspaces/11111'));
     expect(header, findsOne);
     expect(find.semantics.byLabel('List'), findsNothing);
     final closed = header.evaluate().single.getSemanticsData();
@@ -183,18 +183,18 @@ void main() {
     await tester.tap(find.text('List'));
     await tester.pumpAndSettle();
 
-    expect(find.text('/operitapp/workspaces/11111'), findsOneWidget);
-    expect(find.text('path: /operitapp/workspaces/11111'), findsNothing);
+    expect(find.text('/animabot/workspaces/11111'), findsOneWidget);
+    expect(find.text('path: /animabot/workspaces/11111'), findsNothing);
     expect(find.text('Raw directory output'), findsNothing);
     expect(find.byType(ListTile), findsNothing);
     expect(find.byType(ExpansionTile), findsNothing);
-    expect(find.text('.operit'), findsOneWidget);
+    expect(find.text('.animabot'), findsOneWidget);
     expect(find.text('0 B'), findsNothing);
     expect(tester.getSize(find.byType(ToolCallRow)).height, lessThan(200));
 
     await tester.tap(find.text('Parameters'));
     await tester.pumpAndSettle();
-    expect(find.text('path: /operitapp/workspaces/11111'), findsOneWidget);
+    expect(find.text('path: /animabot/workspaces/11111'), findsOneWidget);
     await tester.tap(find.text('Result'));
     await tester.pumpAndSettle();
     expect(find.text('Raw directory output'), findsOneWidget);
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('This folder is empty'), findsOneWidget);
-    expect(find.text('/operitapp/workspaces/11111'), findsOneWidget);
+    expect(find.text('/animabot/workspaces/11111'), findsOneWidget);
   });
 
   testWidgets('long directory listings scroll within a bounded result', (

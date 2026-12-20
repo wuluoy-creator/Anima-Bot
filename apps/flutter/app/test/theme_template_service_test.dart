@@ -4,13 +4,13 @@ import 'dart:typed_data' show BytesBuilder;
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/ui/theme/ThemeTemplateService.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/theme/ThemeTemplateService.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
 
 /// Verifies template creation copies complete appearance and resources through the ordinary owners.
 void main() {
@@ -56,7 +56,7 @@ void main() {
       final visual =
           jsonDecode(
                 await rootBundle.loadString(
-                  'packages/operit_ui/assets/fixtures/theme-v1.json',
+                  'packages/animabot_ui/assets/fixtures/theme-v1.json',
                 ),
               )
               as Map<String, dynamic>;
@@ -148,7 +148,7 @@ void main() {
 }
 
 /// Supplies only the existing registry, validated preview, and shared asset repository boundaries.
-class _TemplateBridge extends OperitRuntimeBridge {
+class _TemplateBridge extends AnimaBotRuntimeBridge {
   bool installed = true;
   core.ThemePreviewReceipt? payload;
   final calls = <CoreCallRequest>[];

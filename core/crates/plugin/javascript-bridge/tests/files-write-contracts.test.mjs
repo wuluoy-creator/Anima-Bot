@@ -12,7 +12,7 @@ const payload = {
 function runtime(version = "2.0.0", error = null) {
   const calls = [], context = vm.createContext({ console });
   const registry = installScopedHostRuntime(context);
-  context.__operitNativeCallToolStructured = registry.binding(
+  context.__animabotNativeCallToolStructured = registry.binding(
     /** Returns the executor's declared envelope through the production scoped transport. */
     (id, type, name, parameters) => {
       calls.push({ type, name, parameters: structuredClone(parameters) });

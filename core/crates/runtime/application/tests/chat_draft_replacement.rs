@@ -1,26 +1,26 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_scheduler::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_scheduler::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
 };
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 
 /// Exercises plain and source-based creation with real lifecycle hooks, persistence, and deletion facts.
 #[tokio::test]
 async fn new_chat_creation_replaces_empty_drafts_with_fresh_ids() {
-    use operit_runtime::services::core::ChatHistoryDelegate::{
+    use animabot_runtime::services::core::ChatHistoryDelegate::{
         ChatHistoryDelegate, ChatSelectionMode,
     };
-    use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
-    use operit_store::RuntimeStorageHost::{defaultRuntimeSqliteHost, defaultRuntimeStorageHost};
-    use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+    use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
+    use animabot_store::RuntimeStorageHost::{defaultRuntimeSqliteHost, defaultRuntimeStorageHost};
+    use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
-    let root = std::env::temp_dir().join(format!("operit-fresh-chat-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-fresh-chat-{}", uuid::Uuid::new_v4()));
     let storage = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
         root.join("workspaces"),
@@ -30,7 +30,7 @@ async fn new_chat_creation_replaces_empty_drafts_with_fresh_ids() {
         .withHostRuntimeTaskSchedulerHost(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()))
         .withHostJavaScriptRuntimeHost(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
     context.runtimeSqliteHost = Some(storage);
-    let application = OperitApplication::newWithContext(context);
+    let application = AnimaBotApplication::newWithContext(context);
     RuntimePackageManager::reloadRegistry(application.toolHandler.getOrCreatePackageManager())
         .await
         .unwrap();

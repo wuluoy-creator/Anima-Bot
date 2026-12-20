@@ -1,4 +1,4 @@
-export const ORIGIN = "https://openui.operit.local/";
+export const ORIGIN = "https://openui.animabot.local/";
 
 export interface ProgramInput {
   program: string;

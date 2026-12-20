@@ -3,16 +3,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatPendingMessageQueuePanel.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/PendingQueueMessageItem.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/theme/OperitGlassSurface.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatPendingMessageQueuePanel.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/PendingQueueMessageItem.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/theme/AnimaBotGlassSurface.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Checks plugin panels against the actual queue and global theme surfaces.
 void main() {
@@ -53,7 +53,7 @@ void main() {
                 /// Renders the real plugin and native queue under user theme preferences.
                 Future<void> mount(String fixtureKey) async {
                   await tester.pumpWidget(
-                    OperitTheme(
+                    AnimaBotTheme(
                       initialThemePreferenceSnapshot:
                           ThemePreferenceSnapshot.fromJson({
                             ...UserPreferencesManager
@@ -96,7 +96,7 @@ void main() {
                                           hostContext:
                                               ComposeDslWebViewHostContext(
                                                 packageName:
-                                                    'com.operit.$plugin',
+                                                    'com.animabot.$plugin',
                                                 routeInstanceId: 'alignment',
                                                 executionContextKey:
                                                     'alignment',
@@ -140,18 +140,18 @@ void main() {
                 final surface = find.byKey(
                   ValueKey<Object?>('$plugin.surface'),
                 );
-                final glass = tester.widget<OperitGlassSurface>(
+                final glass = tester.widget<AnimaBotGlassSurface>(
                   find
                       .descendant(
                         of: surface,
-                        matching: find.byType(OperitGlassSurface),
+                        matching: find.byType(AnimaBotGlassSurface),
                       )
                       .first,
                 );
                 final queueSurface = find.byKey(
                   const ValueKey('chat.pending-queue.surface'),
                 );
-                final queueGlass = tester.widget<OperitGlassSurface>(
+                final queueGlass = tester.widget<AnimaBotGlassSurface>(
                   queueSurface,
                 );
                 expect(glass.color, theme.colorScheme.surfaceContainer);
@@ -249,14 +249,14 @@ void main() {
                   expect(name.center.dy, closeTo(close.center.dy, 0.1));
                   expect(close.size, const Size(28, 28));
                   final taskGlass = tester
-                      .widgetList<OperitGlassSurface>(
+                      .widgetList<AnimaBotGlassSurface>(
                         find.descendant(
                           of: surface,
-                          matching: find.byType(OperitGlassSurface),
+                          matching: find.byType(AnimaBotGlassSurface),
                         ),
                       )
                       .last;
-                  expect(taskGlass.layer, OperitGlassSurfaceLayer.control);
+                  expect(taskGlass.layer, AnimaBotGlassSurfaceLayer.control);
                   expect(find.text('运行中 · 第 1 轮'), findsNothing);
                 } else {
                   expect(

@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/common/components/SwipeActions.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/common/components/SwipeActions.dart';
 
 Map<String, Object?> action(String id) => {'__actionId': id};
 Map<String, Object?> node(
@@ -156,7 +156,7 @@ void main() {
   testWidgets(
     'generic Image remembers its provider across unrelated recompositions',
     (tester) async {
-      final bytes = File('assets/images/operit_avatar.png').readAsBytesSync();
+      final bytes = File('assets/images/animabot_avatar.png').readAsBytesSync();
       final source = 'data:image/png;base64,${base64Encode(bytes)}';
       final events = <(String, Object?)>[];
       Map<String, Object?> tree(String title, String uri) =>

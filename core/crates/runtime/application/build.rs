@@ -89,7 +89,7 @@ fn push_plugin_asset(code: &mut String, asset: &PluginAssetFile, kind: &str) {
         format!("BundledAssetSource::Embedded(include_bytes!({:?}))", asset.path.to_string_lossy())
     } else {
         format!("BundledAssetSource::Packaged {{ key: {:?}, length: {} }}",
-            format!("assets/operit/plugins/{kind}/{}", asset.name), bytes.len())
+            format!("assets/animabot/plugins/{kind}/{}", asset.name), bytes.len())
     };
     code.push_str(&format!(
         "    PluginAsset {{ name: {:?}, source: {}, sha256: {:?} }},\n",
@@ -99,8 +99,8 @@ fn push_plugin_asset(code: &mut String, asset: &PluginAssetFile, kind: &str) {
 
 /// Imports the shared asset descriptor used by both package collections.
 fn push_plugin_asset_imports(code: &mut String) {
-    code.push_str("use operit_host_api::BundledAssetSource::BundledAssetSource;\n");
-    code.push_str("use operit_tools::runtime_support::RuntimePluginAsset as PluginAsset;\n\n");
+    code.push_str("use animabot_host_api::BundledAssetSource::BundledAssetSource;\n");
+    code.push_str("use animabot_tools::runtime_support::RuntimePluginAsset as PluginAsset;\n\n");
 }
 
 /// Collects only prepared package files; packaging source folders belongs to the sync tool.

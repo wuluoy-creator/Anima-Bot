@@ -15,13 +15,13 @@ class WindowsRecordLifetimeTests(unittest.TestCase):
     # Compile only the production plugin fixture, without building Flutter or Rust.
     def test_recorders_remain_scoped_to_their_live_engine(self):
         self.assertTrue((FLUTTER / "flutter_windows.dll.lib").is_file())
-        with tempfile.TemporaryDirectory(prefix="operit-record-lifetime-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="animabot-record-lifetime-") as temporary:
             build = Path(temporary)
             fixture = Path(__file__).parent / "fixtures/windows_record_lifetime"
             commands = [
                 ["cmake", "-S", str(fixture), "-B", str(build),
                  "-G", "Visual Studio 17 2022", "-A", "x64",
-                 f"-DOPERIT_REPO_ROOT={REPO_ROOT.as_posix()}"],
+                 f"-DANIMABOT_REPO_ROOT={REPO_ROOT.as_posix()}"],
                 ["cmake", "--build", str(build), "--config", "Release"],
                 [str(build / "Release/record_lifetime_test.exe")],
             ]

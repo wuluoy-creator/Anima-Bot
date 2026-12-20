@@ -3,7 +3,7 @@
  * @param {(name: string, params: Record<string, unknown>) => Promise<unknown>} invoke
  * @returns {typeof import('../../../../../../../plugins/types/v100/memory').Memory}
  */
-function __operitCreateV1Memory(invoke) {
+function __animabotCreateV1Memory(invoke) {
     /** @type {Record<string, string>} */
     var fields = { callerCardId: 'caller_card_id', folderPath: 'folder_path', startTime: 'start_time', endTime: 'end_time',
         snapshotId: 'snapshot_id', chunkIndex: 'chunk_index', chunkRange: 'chunk_range', contentType: 'content_type',

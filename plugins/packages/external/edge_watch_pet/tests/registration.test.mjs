@@ -16,7 +16,7 @@ test('watch studio registration retains a callable exported screen after module 
       registerToolPermissionHook() {},
       registerAppLifecycleHook() {},
       registerUiRoute(route) {
-        registry.screen = context.OperitToolPkgExports.reference(route.screen, 'ToolPkg.registerUiRoute screen');
+        registry.screen = context.AnimaBotToolPkgExports.reference(route.screen, 'ToolPkg.registerUiRoute screen');
         registry.route = route.route;
       },
       registerNavigationEntry(entry) { registry.navigation = entry; },
@@ -30,7 +30,7 @@ test('watch studio registration retains a callable exported screen after module 
     runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, {
       ...context, module, exports: module.exports, require: () => ({}),
     });
-    context.OperitToolPkgExports.tag('dist/main.js', module.exports);
+    context.AnimaBotToolPkgExports.tag('dist/main.js', module.exports);
     return module.exports;
   };
   assert.equal(load().registerToolPkg(), true);
@@ -38,7 +38,7 @@ test('watch studio registration retains a callable exported screen after module 
   assert.equal(registry.screen.name, 'studio');
   assert.equal(registry.navigation.route, registry.route);
   // A new realm must resolve the recorded screen instead of depending on the capture closure.
-  const screen = context.OperitToolPkgExports.require(load(), registry.screen.name);
+  const screen = context.AnimaBotToolPkgExports.require(load(), registry.screen.name);
   const node = screen({
     createWebViewController: () => ({}),
     useState: (_, initial) => [initial, () => {}],
@@ -70,7 +70,7 @@ test('offline studio resolves each original animation and blocks unrelated URLs'
   assert.deepEqual(resources, ['working', 'thinking', 'approval', 'completed', 'idle', 'error', 'watch_studio']);
   const web = module.exports.studio(ctx).child;
   for (const mood of resources.slice(0, 6)) {
-    const response = web.onInterceptRequest({ url: `https://watch-pet.operit.local/${mood}.webp` });
+    const response = web.onInterceptRequest({ url: `https://watch-pet.animabot.local/${mood}.webp` });
     assert.equal(response.action, 'respond'); assert.equal(response.response.mimeType, 'image/webp');
     assert.equal(response.response.filePath, `vfs:/watch/${mood}`);
   }

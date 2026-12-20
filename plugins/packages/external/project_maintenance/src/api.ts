@@ -87,5 +87,5 @@ export interface Responses {
 export type Response<R extends Request> = Responses[R["action"]];
 /** Calls the provider's explicit public method with an inferred response type. */
 export function request<R extends Request>(payload: R): Promise<Response<R>> {
-  return ToolPkg.callDependency<R, Response<R>>("com.operit.project_maintenance", "maintenance.request", payload);
+  return ToolPkg.callDependency<R, Response<R>>("com.animabot.project_maintenance", "maintenance.request", payload);
 }

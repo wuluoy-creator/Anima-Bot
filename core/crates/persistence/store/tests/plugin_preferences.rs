@@ -1,7 +1,7 @@
 //! Exercises plugin preference callbacks against real native JSON storage and the Space journal.
-use operit_host_api::{PluginStorage::StorageRequest, RuntimeStorageHost};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::{PluginStorage::StorageRequest, RuntimeStorageHost};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     PluginStorage::{self, PluginStorageSession},
     PreferenceMerge::{self, PreferenceMergeSchema},
     PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore},
@@ -22,9 +22,9 @@ struct Fixture {
 impl Fixture {
     /// Creates an isolated real host with an explicit plugin data ownership scope.
     fn new(scope: &str) -> Self {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
-        let root = std::env::temp_dir().join(format!("operit-plugin-preferences-{}",uuid::Uuid::new_v4()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        let root = std::env::temp_dir().join(format!("animabot-plugin-preferences-{}",uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         let directory = format!("runtime/plugin_data/{scope}/preferences_test");
@@ -93,9 +93,9 @@ fn aliasOperation(path: &str, source: &str, target: &str) -> SyncOperation {
         opId: format!("{origin}:1"), originDeviceId: origin, sequence: 1,
         domain: "preferences".into(), entityType: "entry".into(),
         entityId: serde_json::to_string(&(path, &key)).unwrap(), operation: "alias".into(),
-        semantics: operit_store::SyncOperationStore::SyncOperationSemantics::Transaction,
+        semantics: animabot_store::SyncOperationStore::SyncOperationSemantics::Transaction,
         payload: json!({"storagePath":path,"key":key,"value":format!("card_{target}"),"encrypted":false,"formatVersion":2,"schemaVersion":0}),
-        createdAt: operit_host_api::TimeUtils::tryCurrentTimeMillis().unwrap(), schemaVersion: 1,
+        createdAt: animabot_host_api::TimeUtils::tryCurrentTimeMillis().unwrap(), schemaVersion: 1,
     }
 }
 
@@ -117,9 +117,9 @@ fn preferences_are_native_json_without_object_tables_or_hidden_key_versions() {
         let bytes=fixture.host.readBytes(&fixture.path).unwrap();
         let disk:Value=serde_json::from_slice(&bytes).unwrap();
         assert_eq!(disk["card"],result["values"]["card"]);
-        assert_eq!(disk["__operit_preferences_schema_version"],2);
-        assert!(disk.get("__operit_storage_key_versions").is_none());
-        assert!(!fixture.host.exists(&format!("{}.operit-storage.json",fixture.path)).unwrap());
+        assert_eq!(disk["__animabot_preferences_schema_version"],2);
+        assert!(disk.get("__animabot_storage_key_versions").is_none());
+        assert!(!fixture.host.exists(&format!("{}.animabot-storage.json",fixture.path)).unwrap());
         assert!(!fixture.host.exists("runtime/extensions/device/storage/catalog.sqlite").unwrap());
         assert_eq!(fixture.history().is_empty(),scope=="device");
         assert!(fixture.history().iter().all(|operation|operation.domain=="preferences"));
@@ -242,7 +242,7 @@ fn declared_content_identity_coalesces_ids_and_rewrites_selection_without_changi
     assert!(snapshot["values"].get(format!("card_{small}")).is_some());
     assert!(snapshot["values"].get(format!("card_{large}")).is_none());
     assert_eq!(snapshot["values"]["selection"],json!([small]));
-    assert!(snapshot["values"].get("__operit_preferences_merge").is_none());
+    assert!(snapshot["values"].get("__animabot_preferences_merge").is_none());
     assert_eq!(first.history(),leftOriginal);assert_eq!(second.history(),rightOriginal);
     let mut changed=descriptor(&receiver.path);changed["catalog"]["nameField"]=json!("title");
     assert!(receiver.call(json!({"op":"open_preferences","path":receiver.path,"merge":changed})).is_err());
@@ -332,9 +332,9 @@ fn datastore_contract_rejects_database_apis_and_engine_metadata_mutations() {
     assert!(fixture.call(json!({"op":"open_preferences","path":format!("{}/roles.sqlite",fixture.directory)})).is_err());
     assert!(serde_json::from_value::<StorageRequest>(json!({"op":"open","kind":"data_store","path":fixture.path})).is_err());
     let handle=fixture.open();let token=fixture.begin(&handle);
-    assert!(fixture.finish(&handle,&token,json!([set("__operit_preferences_schema_version",json!(8))]),0).is_err());
+    assert!(fixture.finish(&handle,&token,json!([set("__animabot_preferences_schema_version",json!(8))]),0).is_err());
     let token=fixture.begin(&handle);
-    assert!(fixture.finish(&handle,&token,json!([set("__operit_preferences_merge",json!({}))]),0).is_err());
+    assert!(fixture.finish(&handle,&token,json!([set("__animabot_preferences_merge",json!({}))]),0).is_err());
     assert!(fixture.history().is_empty());
     assert!(!fixture.host.exists(&fixture.path).unwrap());
     fixture.dispose();
@@ -416,7 +416,7 @@ impl std::task::Wake for ChangeWake {
 #[test]
 fn complete_preference_observation_sees_native_changes_and_closes_cleanly() {
     use std::{future::Future,task::{Context,Poll,Waker}};
-    use operit_host_api::PluginStorage::StorageRecordWatchState;
+    use animabot_host_api::PluginStorage::StorageRecordWatchState;
     for scope in ["space","device"] {
         let fixture=Fixture::new(scope);let handle=fixture.open();
         let wake=Arc::new(ChangeWake::default());let waker=Waker::from(wake.clone());let mut context=Context::from_waker(&waker);
@@ -426,7 +426,7 @@ fn complete_preference_observation_sees_native_changes_and_closes_cleanly() {
         assert!(pending.as_mut().poll(&mut context).is_pending());
         match scope {
             "space" => PreferencesDataStore::newWithStorage(fixture.host.clone(),fixture.path.clone()).edit(|preferences|preferences.set(&stringPreferencesKey("native"),true)).unwrap(),
-            "device" => operit_store::PreferencesDataStore::CoreNodeStateStore::newWithStorage(fixture.host.clone(),fixture.path.clone()).edit(|preferences|preferences.set(&stringPreferencesKey("native"),true)).unwrap(),
+            "device" => animabot_store::PreferencesDataStore::CoreNodeStateStore::newWithStorage(fixture.host.clone(),fixture.path.clone()).edit(|preferences|preferences.set(&stringPreferencesKey("native"),true)).unwrap(),
             _ => unreachable!(),
         }
         assert!(wake.0.load(std::sync::atomic::Ordering::SeqCst)>0);
@@ -495,7 +495,7 @@ fn declared_variants_and_prefixed_references_use_native_aliases() {
 /// Keeps durable plugin references from republishing native aliases after an authoritative correction.
 #[test]
 fn rust_owner_and_plugin_declarations_share_catalog_aliases() {
-    use operit_store::PreferenceMerge::PreferenceMergeStore;
+    use animabot_store::PreferenceMerge::PreferenceMergeStore;
     let first = Fixture::new("space");
     let second = Fixture::new("space");
     let receiver = Fixture::new("space");
@@ -536,7 +536,7 @@ fn rust_owner_and_plugin_declarations_share_catalog_aliases() {
     assert!(store.repairSyncedSnapshot(&before.token().unwrap(), &restored).unwrap());
     let cached = PreferencesDataStore::newWithStorage(receiver.host.clone(), &receiver.path).syncSnapshot().unwrap();
     assert_eq!(cached.data.aliases.get(&format!("{native_path}\u{001f}{large}")), Some(&small.to_string()));
-    let legacy = operit_store::Transaction::compaction::Initialization::from_snapshot(cached).operation("preferences", false).unwrap();
+    let legacy = animabot_store::Transaction::compaction::Initialization::from_snapshot(cached).operation("preferences", false).unwrap();
     schema.stores.push(PreferenceMergeStore {
         path: receiver.path.clone(), encrypted: false,
         open: |storage, path| PreferencesDataStore::newWithStorage(storage, path).withSchema(0, |_, _| Ok(())),
@@ -557,7 +557,7 @@ fn rust_owner_and_plugin_declarations_share_catalog_aliases() {
 /// Rejects malformed shared paths for both Rust declarations and plugin metadata before any file writes.
 #[test]
 fn shared_declaration_validation_precedes_storage_publication() {
-    use operit_store::PreferenceMerge::PreferenceMergeStore;
+    use animabot_store::PreferenceMerge::PreferenceMergeStore;
     let fixture = Fixture::new("space");
     for path in [
         json!([{"kind":"variant","name":""}]),
@@ -585,7 +585,7 @@ fn file_correction_provisions_an_empty_preference_owner_with_an_initializer() {
     let store = PreferencesDataStore::newWithStorage(source.host.clone(), &source.path);
     store.prepareSync().unwrap();
     let snapshot = store.syncSnapshot().unwrap();
-    let file = operit_store::Transaction::preference::file_snapshot(&store,&snapshot.token().unwrap()).unwrap();
+    let file = animabot_store::Transaction::preference::file_snapshot(&store,&snapshot.token().unwrap()).unwrap();
     assert!(source.history().is_empty());
     let target = Fixture::new("space");
     let mut schema = PreferenceMergeSchema::default();
@@ -599,7 +599,7 @@ fn file_correction_provisions_an_empty_preference_owner_with_an_initializer() {
     assert_eq!(target.host.readBytes(&target.path).unwrap(),file.as_bytes());
     let history = target.history();
     assert_eq!(history.len(), 1);
-    let initialization = operit_store::Transaction::compaction::Initialization::decode(&history[0]).unwrap().unwrap();
+    let initialization = animabot_store::Transaction::compaction::Initialization::decode(&history[0]).unwrap().unwrap();
     assert_eq!(initialization.data, snapshot.data);
     drop(registry);
     let schema = PreferenceMergeSchema::default();
@@ -694,7 +694,7 @@ fn portable_contracts_resolve_changed_rules_and_remain_not_user_editable() {
         let fixture=Fixture::new(scope);let handle=fixture.open();
         fixture.schema(&handle,json!([[]])).unwrap();
         assert_eq!(fixture.data(&handle)["schemaVersion"],1);
-        assert!(fixture.data(&handle)["values"].get("__operit_preferences_schema").is_none());
+        assert!(fixture.data(&handle)["values"].get("__animabot_preferences_schema").is_none());
         fixture.edit(&handle,json!([set("x",json!("already migrated"))]));
         fixture.schema(&handle,json!([[{"op":"drop_key","key":"x"}]])).unwrap();
         assert_eq!(fixture.data(&handle)["values"]["x"],"already migrated");
@@ -702,7 +702,7 @@ fn portable_contracts_resolve_changed_rules_and_remain_not_user_editable() {
         fixture.call(json!({"op":"close","handle":handle})).unwrap();
         let reopened=fixture.open();assert_eq!(fixture.data(&reopened)["schemaVersion"],2);
         let token=fixture.begin(&reopened);
-        assert!(fixture.finish(&reopened,&token,json!([set("__operit_preferences_schema",json!({}))]),2).is_err());
+        assert!(fixture.finish(&reopened,&token,json!([set("__animabot_preferences_schema",json!({}))]),2).is_err());
         fixture.dispose();
     }
 }
@@ -772,7 +772,7 @@ fn conflicting_portable_contracts_sync_without_pending_or_skipped_owners() {
         fixture.schema(&handle, json!([[]])).unwrap();
         fixture.schema(&handle, original.clone()).unwrap();
         let snapshot = PreferencesDataStore::newWithStorage(fixture.host.clone(), &fixture.path).syncSnapshot().unwrap();
-        assert_eq!(snapshot.data.values["__operit_preferences_schema"]["steps"], original);
+        assert_eq!(snapshot.data.values["__animabot_preferences_schema"]["steps"], original);
         if let Some(expected) = &expected { assert_eq!(&snapshot.data, expected); }
         else { expected = Some(snapshot.data); }
         // All original identities and payloads survive resolution unchanged.
@@ -795,7 +795,7 @@ fn conflicting_portable_contracts_sync_without_pending_or_skipped_owners() {
         assert_eq!(fixture.data(&handle)["schemaVersion"], 2);
         assert_eq!(fixture.data(&handle)["values"]["state"]["upgraded"], true);
         let snapshot = PreferencesDataStore::newWithStorage(fixture.host.clone(), &fixture.path).syncSnapshot().unwrap();
-        assert_eq!(snapshot.data.values["__operit_preferences_schema"]["steps"], upgraded);
+        assert_eq!(snapshot.data.values["__animabot_preferences_schema"]["steps"], upgraded);
     }
     left.dispose(); right.dispose(); unopened.dispose(); reverse.dispose();
 }
@@ -805,7 +805,7 @@ fn conflicting_portable_contracts_sync_without_pending_or_skipped_owners() {
 fn unknown_portable_schema_is_isolated_to_its_owner() {
     let source=Fixture::new("space");let receiver=Fixture::new("space");
     PreferencesDataStore::newWithStorage(source.host.clone(),&source.path).edit(|preferences| {
-        preferences.set(&stringPreferencesKey("__operit_preferences_schema"),json!({"version":1,"steps":[[{"op":"future_rule"}]]}));
+        preferences.set(&stringPreferencesKey("__animabot_preferences_schema"),json!({"version":1,"steps":[[{"op":"future_rule"}]]}));
     }).unwrap();
     let healthy=format!("{}/healthy.preferences.json",source.directory);
     PreferencesDataStore::newWithStorage(source.host.clone(),&healthy).edit(|preferences| {
@@ -841,7 +841,7 @@ fn portable_format_and_layout_migrations_compose_for_unopened_owners() {
     let destination = format!("{}/moved.preferences.json", receiver.directory);
     let from = receiver.path.clone();
     let to = destination.clone();
-    operit_store::PreferenceLayout::PreferenceLayout::new(receiver.host.clone(), "runtime/sync/plugin-layout.preferences.json")
+    animabot_store::PreferenceLayout::PreferenceLayout::new(receiver.host.clone(), "runtime/sync/plugin-layout.preferences.json")
         .withSchema(1, move |_, migration| migration.moveFile(&from,
             &PreferencesDataStore::newWithStorage(migration.storage.clone(), &to)))
         .prepare().unwrap();
@@ -875,11 +875,11 @@ fn character_merge_extension_preserves_old_data_and_rejects_changed_rules() {
     open(&source, &current).unwrap();
     open(&source, &old).unwrap();
     assert_eq!(source.data(&handle)["values"]["state"]["retained"], true);
-    assert_eq!(serde_json::from_slice::<Value>(&source.host.readBytes(&source.path).unwrap()).unwrap()["__operit_preferences_merge"], current);
+    assert_eq!(serde_json::from_slice::<Value>(&source.host.readBytes(&source.path).unwrap()).unwrap()["__animabot_preferences_merge"], current);
     let history = source.history();
     let handle = open(&receiver, &old).unwrap()["handle"].as_str().unwrap().to_owned();
     PreferenceMerge::applyOperations(receiver.host.clone(), &PreferenceMergeSchema::default(), &[], &history, |_,_|true).unwrap();
-    assert_eq!(serde_json::from_slice::<Value>(&receiver.host.readBytes(&receiver.path).unwrap()).unwrap()["__operit_preferences_merge"], current);
+    assert_eq!(serde_json::from_slice::<Value>(&receiver.host.readBytes(&receiver.path).unwrap()).unwrap()["__animabot_preferences_merge"], current);
     assert_eq!(source.history(), history);
     // Old installs retained both a complete checkpoint and a newer schema-only checkpoint.
     receiver.schema(&handle, json!([[]])).unwrap();
@@ -889,7 +889,7 @@ fn character_merge_extension_preserves_old_data_and_rejects_changed_rules() {
     incomplete.data.versions.remove("[\"state\",[]]");
     incomplete.covered.clear();
     incomplete.data.revision.as_mut().unwrap().sequence += 1;
-    let checkpoints = [&complete, &incomplete].map(|snapshot| operit_store::Transaction::compaction::Initialization::from_snapshot(snapshot).operation("preferences", false).unwrap());
+    let checkpoints = [&complete, &incomplete].map(|snapshot| animabot_store::Transaction::compaction::Initialization::from_snapshot(snapshot).operation("preferences", false).unwrap());
     SyncOperationStore::new(receiver.host.clone(), "runtime/sync").appendOperations(&checkpoints).unwrap();
     let mut sql = rusqlite::Connection::open(receiver.root.join("runtime/sync/transactions.sqlite")).unwrap();
     let tx = sql.transaction().unwrap();
@@ -898,7 +898,7 @@ fn character_merge_extension_preserves_old_data_and_rejects_changed_rules() {
         json!({"current":incomplete,"format_progress":incomplete.data.owner.format,"layout_progress":incomplete.data.owner.layout}).to_string()]).unwrap();
     tx.commit().unwrap();
     drop(sql);
-    incomplete.data.values.insert("__operit_preferences_schema_version".into(), json!(1));
+    incomplete.data.values.insert("__animabot_preferences_schema_version".into(), json!(1));
     receiver.host.writeBytes(&receiver.path, &serde_json::to_vec(&incomplete.data.values).unwrap()).unwrap();
     receiver.host = Arc::new(NativeRuntimeStorageHost::new(receiver.root.join("runtime"), receiver.root.join("workspaces")));
     let handle = receiver.open();

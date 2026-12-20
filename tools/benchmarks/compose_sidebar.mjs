@@ -21,29 +21,29 @@ function sdk(name) { return archive ? readFileSync(resolve(archive,name),'utf8')
 const scripts = await buildUiScreenScripts();
 const raw = Buffer.from(scripts['dist/ui/chat-sidebar/index.ui.js']).toString('utf8');
 const compiler = vm.createContext({});
-const parser = sdk(manifest.parser).replace('__OPERIT_COMPOSE_PARSER_SOURCE__', () => 'function(){return '+JSON.stringify(readFileSync(new URL(composeManifest.parserSource,composeRoot),'utf8'))+';}');
+const parser = sdk(manifest.parser).replace('__ANIMABOT_COMPOSE_PARSER_SOURCE__', () => 'function(){return '+JSON.stringify(readFileSync(new URL(composeManifest.parserSource,composeRoot),'utf8'))+';}');
 vm.runInContext(parser+'\n'+sdk(manifest.artifact)+'\n'+sdk(manifest.compiler),compiler);
-const source = compiler.OperitComposeCompiler.artifact(raw,'com.operit.character_cards:dist/ui/chat-sidebar/index.ui.js');
+const source = compiler.AnimaBotComposeCompiler.artifact(raw,'com.animabot.character_cards:dist/ui/chat-sidebar/index.ui.js');
 const chats = Array.from({ length: count }, (_, index) => ({ id: 'chat-' + index, title: 'Conversation ' + index,
   updatedAt: '1792751500000', displayOrder: index, workspaceId: null, workspaceName: null,
   locked: false, pinned: true, group: null, parentChatId: null }));
 const input = { view: 'characters' };
-const catalog = { view: 'characters', sections: [{ id: 'card:operit', title: 'Operit', avatarUri: null, kind: 'card', selection: 'card:operit', chats, conversationGroups: [], ungroupedChats: chats }] };
+const catalog = { view: 'characters', sections: [{ id: 'card:animabot', title: 'Anima-Bot', avatarUri: null, kind: 'card', selection: 'card:animabot', chats, conversationGroups: [], ungroupedChats: chats }] };
 const runtime = packageRuntime({ 'dist/ui/chat-sidebar/index.ui.js': source });
 if (archive) vm.runInContext(manifest.context.map(sdk).join('\n')+'\n'+sdk(manifest.compiler),runtime.context);
 runtime.context.module = { exports: runtime.load('dist/ui/chat-sidebar/index.ui.js') };
 vm.runInContext(archive ? '(function(){'+manifest.execution.map(sdk).join('\n')+'\n})();' : composeExecutionScript(),runtime.context);
 const fixtureFactory = archive ? (await import(pathToFileURL(resolve(archive,'fixture.mjs')))).composeStreamFixture : composeStreamFixture;
 const stream = fixtureFactory(runtime.context,{projectTree:false,inspectStorage:false});
-const options = { packageName: 'com.operit.character_cards', executionContextKey: 'sidebar-perf' };
+const options = { packageName: 'com.animabot.character_cards', executionContextKey: 'sidebar-perf' };
 const state = { input, chatSidebar: { chats, currentChatId: 'chat-0', activeStreamingChatIds: [] }, chatSidebarPrepared: { context: JSON.stringify({ input, chats }), data: catalog, defaultAvatar: null } };
 let renderMs=0, commitMs=0;
-const render=runtime.context.OperitComposeReactive.render;
+const render=runtime.context.AnimaBotComposeReactive.render;
 /** Measures the exact production reactive execution boundary. */
-runtime.context.OperitComposeReactive.render=function(...args) {const start=performance.now();try{return render(...args);}finally{renderMs+=performance.now()-start;}};
-const create=runtime.context.OperitComposeDslRuntime.createContext;
+runtime.context.AnimaBotComposeReactive.render=function(...args) {const start=performance.now();try{return render(...args);}finally{renderMs+=performance.now()-start;}};
+const create=runtime.context.AnimaBotComposeDslRuntime.createContext;
 /** Measures the selected version's sole transaction boundary. */
-runtime.context.OperitComposeDslRuntime.createContext=function(...args) {
+runtime.context.AnimaBotComposeDslRuntime.createContext=function(...args) {
  const bundle=create(...args), name=archive?'commit':'finish',commit=bundle.composition[name];
  /** Preserves commit arguments and result while measuring writer cost. */
  bundle.composition[name]=function(...args){const start=performance.now();try{return commit(...args);}finally{commitMs+=performance.now()-start;}};
@@ -66,7 +66,7 @@ function canonical(nodes,id) {
 async function measure(name, operation) {
  renderMs=0;commitMs=0;
  const frames=[];
- runtime.context.__operit_call_runtime_ref={...runtime.context.__operit_call_runtime_ref,
+ runtime.context.__animabot_call_runtime_ref={...runtime.context.__animabot_call_runtime_ref,
   /** Captures production frames without charging assertion decoding to construction. */
   sendComposeResponse(phase,frame){frames.push({phase,frame});}
  };
@@ -79,17 +79,17 @@ async function measure(name, operation) {
  const root=archive?result.update.rootId:result.update.root.instanceId+'#'+result.update.root.node;
  const tree=canonical(nodes,root);
  const digest=createHash('sha256').update(JSON.stringify(tree)).digest('hex');
- const metrics=runtime.context.__operit_compose_bundle.composition.metrics();
+ const metrics=runtime.context.__animabot_compose_bundle.composition.metrics();
  const report={name,count,version:archive?'before':'program',ms,renderMs,commitMs,digest,nodes:nodes.size,
   transportEntries:(archive?result.update.upserts:result.update.instances).length,bytes:archive?Buffer.byteLength(JSON.stringify(result.update)):frames.reduce((total,{frame})=>total+frame.byteLength,0),metrics};
  console.log(JSON.stringify(report));
- if(process.env.OPERIT_COMPOSE_BENCH_OUTPUT&&name==='initial')writeFileSync(process.env.OPERIT_COMPOSE_BENCH_OUTPUT,archive?JSON.stringify(result.update):frames.find(({phase})=>phase==='final').frame);
+ if(process.env.ANIMABOT_COMPOSE_BENCH_OUTPUT&&name==='initial')writeFileSync(process.env.ANIMABOT_COMPOSE_BENCH_OUTPUT,archive?JSON.stringify(result.update):frames.find(({phase})=>phase==='final').frame);
 }
-await measure('initial',()=>runtime.context.__operit_render_compose_dsl({...options,state}));
-for(let i=0;i<4;i++)await measure('unchanged',()=>runtime.context.__operit_render_compose_dsl(options));
+await measure('initial',()=>runtime.context.__animabot_render_compose_dsl({...options,state}));
+for(let i=0;i<4;i++)await measure('unchanged',()=>runtime.context.__animabot_render_compose_dsl(options));
 for(let i=0;i<20;i++) {
  const nodes=stream.nodes;
- const group=[...nodes.values()].find(node=>node.props.key==='sidebar-group-drop-ungrouped:card:operit');
+ const group=[...nodes.values()].find(node=>node.props.key==='sidebar-group-drop-ungrouped:card:animabot');
  const header=nodes.get(nodes.get(group.children[0]).children[0]);
- await measure(i%2===0?'collapse':'expand',()=>runtime.context.__operit_dispatch_compose_dsl_action({...options,actionId:header.props.onClick.__actionId}));
+ await measure(i%2===0?'collapse':'expand',()=>runtime.context.__animabot_dispatch_compose_dsl_action({...options,actionId:header.props.onClick.__actionId}));
 }

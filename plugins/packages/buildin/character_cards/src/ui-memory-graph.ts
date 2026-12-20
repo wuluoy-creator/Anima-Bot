@@ -14,7 +14,7 @@ export function renderMemoryGraph(ctx: ComposeDslContext, key: string, display: 
   const ready = ctx.useRef(key + ":ready", false);
   const active = ctx.useRef(key + ":active", true);
   const selectLive = ctx.useRef(key + ":select", select); selectLive.current = select;
-  const origin = "https://memory-graph.operit.local/";
+  const origin = "https://memory-graph.animabot.local/";
   ctx.useEffect(key + ":lifetime", () => { active.current = true; return () => { active.current = false; ready.current = false; }; }, []);
   /** Registers the finite display-only bridge before loading the offline canvas. */
   async function initialize(): Promise<void> {

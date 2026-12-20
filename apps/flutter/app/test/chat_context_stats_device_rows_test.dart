@@ -1,4 +1,4 @@
-import 'package:operit2/core/logging/ClientLogger.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -8,18 +8,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/components/M3LoadingIndicator.dart';
-import 'package:operit2/ui/features/chat/components/workspace/ChatContextStatsTopBarButton.dart';
-import 'package:operit2/ui/features/chat/components/workspace/context_stats/TopBarDynamicCapsule.dart';
-import 'package:operit2/ui/features/chat/components/workspace/context_stats/SpaceSyncRouteDetails.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/components/M3LoadingIndicator.dart';
+import 'package:animabot/ui/features/chat/components/workspace/ChatContextStatsTopBarButton.dart';
+import 'package:animabot/ui/features/chat/components/workspace/context_stats/TopBarDynamicCapsule.dart';
+import 'package:animabot/ui/features/chat/components/workspace/context_stats/SpaceSyncRouteDetails.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 void main() {
   setUpAll(ClientLogger.initialize);
@@ -852,7 +852,7 @@ RuntimeDeviceSpaceDevice _device(
   currentIdentity: null,
 );
 
-class _DeviceStatsBridge extends OperitRuntimeBridge {
+class _DeviceStatsBridge extends AnimaBotRuntimeBridge {
   _DeviceStatsBridge(this.owner);
 
   String owner;
@@ -1047,7 +1047,7 @@ Widget _syncScreenshotApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: ThemeData(
-      colorScheme: operitColorScheme(
+      colorScheme: animabotColorScheme(
         Brightness.light,
         UserPreferencesManager.defaultThemePreferenceSnapshot,
       ),

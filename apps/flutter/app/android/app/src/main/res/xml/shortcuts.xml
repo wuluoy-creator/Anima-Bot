@@ -9,6 +9,6 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.animabot"
-            android:targetClass="app.operit.DataRescueActivity" />
+            android:targetClass="com.animabot.DataRescueActivity" />
     </shortcut>
 </shortcuts>

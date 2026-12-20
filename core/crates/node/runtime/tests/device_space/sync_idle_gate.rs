@@ -44,8 +44,8 @@ fn idleObserver(
 /// from the node's real Space stores so both legs of a business pass run
 /// against genuine state, while everything else stays unsupported.
 struct GateTestApplicationClient {
-    control: operit_store::NetworkControlStore::NetworkControlStore,
-    storage: Arc<dyn operit_host_api::RuntimeStorageHost>,
+    control: animabot_store::NetworkControlStore::NetworkControlStore,
+    storage: Arc<dyn animabot_host_api::RuntimeStorageHost>,
     pendingFailure: Arc<std::sync::atomic::AtomicBool>,
 }
 
@@ -64,13 +64,13 @@ impl GateTestApplicationClient {
 
     /// Uses the production boundary for both probe and final receipt acknowledgements.
     fn gateSummary(&self) -> Result<String,String> {
-        operit_store::SyncOperationStore::SyncOperationStore::new(self.storage.clone(),operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH)
-            .synchronizationSummary(Ok(operit_store::SyncOperationStore::SyncClock::empty())).map_err(|e|e.to_string())
+        animabot_store::SyncOperationStore::SyncOperationStore::new(self.storage.clone(),animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH)
+            .synchronizationSummary(Ok(animabot_store::SyncOperationStore::SyncClock::empty())).map_err(|e|e.to_string())
     }
 
     /// Returns exact receipt intervals for the gate fixture.
-    fn gateClock(&self) -> Result<operit_store::SyncOperationStore::SyncReceipt, String> {
-        let mut clock = operit_store::SyncOperationStore::SyncReceipt::default();
+    fn gateClock(&self) -> Result<animabot_store::SyncOperationStore::SyncReceipt, String> {
+        let mut clock = animabot_store::SyncOperationStore::SyncReceipt::default();
         for operation in self.control.currentSpaceOperations()? {
             clock.observe(&operation.originDeviceId, operation.sequence);
         }
@@ -79,29 +79,29 @@ impl GateTestApplicationClient {
 }
 
 #[async_trait(?Send)]
-impl operit_link::CoreLinkSharedClient for GateTestApplicationClient {
-    async fn call(&self, request: operit_link::CoreCallRequest) -> operit_link::CoreCallResponse {
-        let result = (|| -> Result<operit_link::CoreValue, String> {
+impl animabot_link::CoreLinkSharedClient for GateTestApplicationClient {
+    async fn call(&self, request: animabot_link::CoreCallRequest) -> animabot_link::CoreCallResponse {
+        let result = (|| -> Result<animabot_link::CoreValue, String> {
             match request.methodName.as_str() {
-                "coreVersion" => operit_link::toCoreValue(
+                "coreVersion" => animabot_link::toCoreValue(
                     serde_json::json!(env!("CARGO_PKG_VERSION")),
                 )
                 .map_err(|error| error.to_string()),
-                "syncClock" => operit_link::toCoreValue(
+                "syncClock" => animabot_link::toCoreValue(
                     serde_json::json!({"ranges":self.gateClock()?.ranges, "stateSummary":format!("digest:{}",self.gateSummary()?), "pending":0, "pendingBlobs":[], "errors":self.gateErrors()}),
                 )
                 .map_err(|error| error.to_string()),
-                "syncConsistency" => operit_link::toCoreValue(
-                    serde_json::json!({"manifests":[], "errors":self.gateErrors(), "pendingOwners":[], "boundary":operit_store::Transaction::digest(&self.gateClock()?)?}),
+                "syncConsistency" => animabot_link::toCoreValue(
+                    serde_json::json!({"manifests":[], "errors":self.gateErrors(), "pendingOwners":[], "boundary":animabot_store::Transaction::digest(&self.gateClock()?)?}),
                 ).map_err(|error| error.to_string()),
-                "syncClockDigest" => operit_link::toCoreValue(serde_json::json!({
+                "syncClockDigest" => animabot_link::toCoreValue(serde_json::json!({
                     "digest": self.gateSummary()?,
                 }))
                 .map_err(|error| error.to_string()),
                 "syncOperationsSince" => {
-                    let args: serde_json::Value = operit_link::fromCoreValue(request.args)
+                    let args: serde_json::Value = animabot_link::fromCoreValue(request.args)
                         .map_err(|error| error.to_string())?;
-                    let clock: operit_store::SyncOperationStore::SyncReceipt =
+                    let clock: animabot_store::SyncOperationStore::SyncReceipt =
                         serde_json::from_value(args.get("clock").cloned().unwrap_or_default())
                             .map_err(|error| error.to_string())?;
                     let limit = args
@@ -109,19 +109,19 @@ impl operit_link::CoreLinkSharedClient for GateTestApplicationClient {
                         .and_then(serde_json::Value::as_u64)
                         .unwrap_or(512) as usize;
                     let operations: Vec<
-                        operit_store::SyncOperationStore::SyncOperation,
+                        animabot_store::SyncOperationStore::SyncOperation,
                     > = self
                         .control
                         .currentSpaceOperations()?
                         .into_iter()
                         .filter(|operation| {
-                            !operit_store::SyncOperationStore::SyncOperationKnowledge::containsSequence(
+                            !animabot_store::SyncOperationStore::SyncOperationKnowledge::containsSequence(
                                 &clock, &operation.originDeviceId, operation.sequence,
                             )
                         })
                         .take(limit)
                         .collect();
-                    operit_link::toCoreValue(
+                    animabot_link::toCoreValue(
                         serde_json::json!({"operations":operations, "errors":self.gateErrors(), "failedDomains":if self.gateErrors().is_empty() { vec![] } else { vec!["plugin_storage"] }}),
                     )
                     .map_err(|error| error.to_string())
@@ -129,10 +129,10 @@ impl operit_link::CoreLinkSharedClient for GateTestApplicationClient {
                 "syncApplyOperations" => {
                     // The generated dispatch passes the named `operations`
                     // parameter, exactly like the real application receives it.
-                    let args: serde_json::Value = operit_link::fromCoreValue(request.args)
+                    let args: serde_json::Value = animabot_link::fromCoreValue(request.args)
                         .map_err(|error| error.to_string())?;
                     let operations: Vec<
-                        operit_store::SyncOperationStore::SyncOperation,
+                        animabot_store::SyncOperationStore::SyncOperation,
                     > = serde_json::from_value(args["operations"].clone()).map_err(|error| {
                         format!(
                             "operations shape {}: {error}",
@@ -144,7 +144,7 @@ impl operit_link::CoreLinkSharedClient for GateTestApplicationClient {
                         self.control.applySyncedOperation(operation)?;
                         applied += 1;
                     }
-                    operit_link::toCoreValue(
+                    animabot_link::toCoreValue(
                         serde_json::json!({ "applied": applied, "pending":0, "errors":self.gateErrors() }),
                     )
                     .map_err(|error| error.to_string())
@@ -155,28 +155,28 @@ impl operit_link::CoreLinkSharedClient for GateTestApplicationClient {
             }
         })();
         let servedMethod = request.methodName.clone();
-        operit_link::CoreCallResponse {
+        animabot_link::CoreCallResponse {
             requestId: request.requestId,
             result: result.map_err(|error| {
-                operit_link::CoreLinkError::internal(format!("{servedMethod}: {error}"))
+                animabot_link::CoreLinkError::internal(format!("{servedMethod}: {error}"))
             }),
         }
     }
 
     async fn watchSnapshot(
         &self,
-        _request: operit_link::CoreWatchRequest,
-    ) -> Result<operit_link::CoreEvent, operit_link::CoreLinkError> {
-        Err(operit_link::CoreLinkError::internal(
+        _request: animabot_link::CoreWatchRequest,
+    ) -> Result<animabot_link::CoreEvent, animabot_link::CoreLinkError> {
+        Err(animabot_link::CoreLinkError::internal(
             "gate test application has no watch",
         ))
     }
 
     async fn watch(
         &self,
-        _request: operit_link::CoreWatchRequest,
-    ) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {
-        Err(operit_link::CoreLinkError::internal(
+        _request: animabot_link::CoreWatchRequest,
+    ) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {
+        Err(animabot_link::CoreLinkError::internal(
             "gate test application has no watch",
         ))
     }
@@ -184,9 +184,9 @@ impl operit_link::CoreLinkSharedClient for GateTestApplicationClient {
     /// Rejects inputs because the synchronization gate fixture serves only calls.
     async fn openPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
-        Err(operit_link::CoreLinkError::methodNotFound(
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
+        Err(animabot_link::CoreLinkError::methodNotFound(
             &request.methodName,
         ))
     }
@@ -522,10 +522,10 @@ async fn preference_edits_reopen_a_settled_storage_provider_gate() {
 
     let space = routers[1].spaceStore.space().unwrap();
     let target = routers[0].localNodeId();
-    let source = operit_store::DevicePreferencesStore::DevicePreferencesStore::new(
+    let source = animabot_store::DevicePreferencesStore::DevicePreferencesStore::new(
         routers[1].localCore.runtimeStorageHost(),
     );
-    let destination = operit_store::DevicePreferencesStore::DevicePreferencesStore::new(
+    let destination = animabot_store::DevicePreferencesStore::DevicePreferencesStore::new(
         routers[0].localCore.runtimeStorageHost(),
     );
     let clocksBefore: Vec<_> = routers
@@ -545,7 +545,7 @@ async fn preference_edits_reopen_a_settled_storage_provider_gate() {
     let callbackSource = source.clone();
     let callbackSpace = space.spaceId.clone();
     let callbackTarget = target.clone();
-    let _subscription = operit_store::SyncOperationStore::subscribeSyncMutations(move || {
+    let _subscription = animabot_store::SyncOperationStore::subscribeSyncMutations(move || {
         // A subscriber may immediately read back the committed preferences.
         callbackSource
             .read(&callbackSpace, &callbackTarget)
@@ -622,7 +622,7 @@ async fn preference_edit_during_business_receipt_is_delivered_before_the_gate_se
         release.send(()).unwrap();
     });
     result.unwrap();
-    let destination = operit_store::DevicePreferencesStore::DevicePreferencesStore::new(
+    let destination = animabot_store::DevicePreferencesStore::DevicePreferencesStore::new(
         routers[0].localCore.runtimeStorageHost());
     assert_eq!(destination.read(&space, &local).unwrap().values()["during-pass"], serde_json::json!(42));
     assert_eq!(access[1].devicePreferences(target.clone()).unwrap()["during-pass"], serde_json::json!(7));
@@ -703,9 +703,9 @@ async fn applied_remote_progress_does_not_reopen_a_settled_gate() {
 
     // Model an applied peer operation: the clock gains a remote origin this
     // device never authored anything under.
-    let store = operit_store::SyncOperationStore::SyncOperationStore::new(
+    let store = animabot_store::SyncOperationStore::SyncOperationStore::new(
         routers[1].localCore.runtimeStorageHost(),
-        operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH.to_string(),
+        animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH.to_string(),
     );
     let mut clock = store.currentLocalClock().unwrap();
     clock.setSequence("core-remote-applied-peer", 9);
@@ -723,24 +723,24 @@ async fn applied_remote_progress_does_not_reopen_a_settled_gate() {
 /// Injects snapshot races at the application boundary while using real peer routing and sync gates.
 struct CorrectionRaceApplication {
     inner: GateTestApplicationClient,
-    snapshot: Arc<StdMutex<operit_store::Transaction::Snapshot>>,
+    snapshot: Arc<StdMutex<animabot_store::Transaction::Snapshot>>,
     fault: &'static str,
     reports: std::sync::atomic::AtomicUsize,
-    authority: Arc<StdMutex<operit_store::Transaction::Snapshot>>,
+    authority: Arc<StdMutex<animabot_store::Transaction::Snapshot>>,
     faultPending: std::sync::atomic::AtomicBool,
 }
 
 #[async_trait(?Send)]
-impl operit_link::CoreLinkSharedClient for CorrectionRaceApplication {
-    async fn call(&self, request: operit_link::CoreCallRequest) -> operit_link::CoreCallResponse {
+impl animabot_link::CoreLinkSharedClient for CorrectionRaceApplication {
+    async fn call(&self, request: animabot_link::CoreCallRequest) -> animabot_link::CoreCallResponse {
         let result = match request.methodName.as_str() {
             "syncClock" if self.fault == "metadata-relay" => {
-                operit_link::toCoreValue(serde_json::json!({
+                animabot_link::toCoreValue(serde_json::json!({
                     "ranges": self.inner.gateClock().unwrap().ranges,
                     "stateSummary": format!("digest:{}", self.inner.gateSummary().unwrap()),
                     "pending": 0, "errors": [],
                     "pendingBlobs": [{"contentHash": "a".repeat(64), "size": 1}],
-                })).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))
+                })).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))
             }
             "syncConsistency" => {
                 let mut snapshot = self.snapshot.lock().unwrap();
@@ -749,44 +749,44 @@ impl operit_link::CoreLinkSharedClient for CorrectionRaceApplication {
                 if self.fault == "new-write" && report == 0 && snapshot.node == "z" {
                     self.inner.control.updatePolicy("async-boundary".into(), "new".into()).unwrap();
                 }
-                let content = operit_store::sync::SqlChatSyncStore::SqlChatSyncStore::snapshotContentSummary(&snapshot).unwrap();
+                let content = animabot_store::sync::SqlChatSyncStore::SqlChatSyncStore::snapshotContentSummary(&snapshot).unwrap();
                 let manifest = snapshot.manifest_with_content(content).unwrap();
                 let pending = self.fault == "pending" && self.faultPending.load(std::sync::atomic::Ordering::SeqCst);
-                operit_link::toCoreValue(serde_json::json!({"manifests":[manifest],"pendingOwners":if pending {vec![snapshot.data.owner.path.clone()]} else {vec![]},"errors":[],"boundary":operit_store::Transaction::digest(&self.inner.gateClock().unwrap()).unwrap()}))
-                    .map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))
+                animabot_link::toCoreValue(serde_json::json!({"manifests":[manifest],"pendingOwners":if pending {vec![snapshot.data.owner.path.clone()]} else {vec![]},"errors":[],"boundary":animabot_store::Transaction::digest(&self.inner.gateClock().unwrap()).unwrap()}))
+                    .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))
             }
             "syncOperationsSince" if self.fault == "incremental" && self.faultPending.swap(false, std::sync::atomic::Ordering::SeqCst) => {
-                Err(operit_link::CoreLinkError::internal("invalid incremental payload"))
+                Err(animabot_link::CoreLinkError::internal("invalid incremental payload"))
             }
             "syncOperationsSince" if self.fault == "hydrate" && self.faultPending.load(std::sync::atomic::Ordering::SeqCst) => {
                 let path = self.snapshot.lock().unwrap().data.owner.path.clone();
-                operit_link::toCoreValue(serde_json::json!({"owners":{"broken:1":path},"errors":[],"operations":[{
+                animabot_link::toCoreValue(serde_json::json!({"owners":{"broken:1":path},"errors":[],"operations":[{
                     "opId":"broken:1","originDeviceId":"broken","sequence":1,"domain":"chat","entityType":"message","entityId":"chat",
                     "operation":"upsert","semantics":"transaction","payload":{},"createdAt":1,"schemaVersion":1}]}))
-                    .map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))
+                    .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))
             }
             "syncApplyOperations" if self.fault == "hydrate" && self.faultPending.load(std::sync::atomic::Ordering::SeqCst) => {
-                operit_link::toCoreValue(serde_json::json!({"failedOperationIds":["broken:1"],"errors":["transaction blob is missing"]}))
-                    .map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))
+                animabot_link::toCoreValue(serde_json::json!({"failedOperationIds":["broken:1"],"errors":["transaction blob is missing"]}))
+                    .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))
             }
             "syncReadSnapshot" | "syncReadCoverage" if request.methodName == self.fault && self.faultPending.swap(false, std::sync::atomic::Ordering::SeqCst) => {
-                Err(operit_link::CoreLinkError::internal("Snapshot changed; synchronize again"))
+                Err(animabot_link::CoreLinkError::internal("Snapshot changed; synchronize again"))
             }
             "syncReadSnapshot" if self.fault == "storage" => {
-                Err(operit_link::CoreLinkError::internal("database is corrupt"))
+                Err(animabot_link::CoreLinkError::internal("database is corrupt"))
             }
             "syncReadSnapshot" | "syncReadCoverage" => {
                 // Both peers already hold this blob; only correction control flow is exercised here.
-                operit_link::toCoreValue(serde_json::json!({"contentHash":"0".repeat(64),"size":0}))
-                    .map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))
+                animabot_link::toCoreValue(serde_json::json!({"contentHash":"0".repeat(64),"size":0}))
+                    .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))
             }
             "syncBlobExists" => {
-                let args: serde_json::Value = operit_link::fromCoreValue(request.args).unwrap();
-                operit_link::toCoreValue(vec![Ok::<_,String>(self.fault != "metadata-relay");args["references"].as_array().unwrap().len()])
+                let args: serde_json::Value = animabot_link::fromCoreValue(request.args).unwrap();
+                animabot_link::toCoreValue(vec![Ok::<_,String>(self.fault != "metadata-relay");args["references"].as_array().unwrap().len()])
             }
-                .map_err(|error| operit_link::CoreLinkError::internal(error.to_string())),
+                .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string())),
             "syncRepairSnapshot" => {
-                let args: serde_json::Value = operit_link::fromCoreValue(request.args).unwrap();
+                let args: serde_json::Value = animabot_link::fromCoreValue(request.args).unwrap();
                 let mut snapshot = self.snapshot.lock().unwrap();
                 let applied = args["expected"] == snapshot.token().unwrap()
                     && !(self.fault == "repeated-writes" && self.reports.load(std::sync::atomic::Ordering::SeqCst) <= 4)
@@ -796,10 +796,10 @@ impl operit_link::CoreLinkSharedClient for CorrectionRaceApplication {
                     if self.fault == "hydrate" { assert_eq!(args["reference"]["skipped"], serde_json::json!(["broken:1"])); }
                     if matches!(self.fault, "pending" | "hydrate") { self.faultPending.store(false, std::sync::atomic::Ordering::SeqCst); }
                 }
-                operit_link::toCoreValue(applied).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))
+                animabot_link::toCoreValue(applied).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))
             },
             "syncApplyOperations" if self.fault == "new-write" && self.reports.load(std::sync::atomic::Ordering::SeqCst) > 0 => {
-                let args: serde_json::Value = operit_link::fromCoreValue(request.args.clone()).unwrap();
+                let args: serde_json::Value = animabot_link::fromCoreValue(request.args.clone()).unwrap();
                 if !args["operations"].as_array().unwrap().is_empty() {
                     self.snapshot.lock().unwrap().data.values = self.authority.lock().unwrap().data.values.clone();
                 }
@@ -807,30 +807,30 @@ impl operit_link::CoreLinkSharedClient for CorrectionRaceApplication {
             },
             _ => return self.inner.call(request).await,
         };
-        operit_link::CoreCallResponse { requestId: request.requestId, result }
+        animabot_link::CoreCallResponse { requestId: request.requestId, result }
     }
 
-    async fn watchSnapshot(&self, request: operit_link::CoreWatchRequest) -> Result<operit_link::CoreEvent, operit_link::CoreLinkError> {
+    async fn watchSnapshot(&self, request: animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreEvent, animabot_link::CoreLinkError> {
         self.inner.watchSnapshot(request).await
     }
-    async fn watch(&self, request: operit_link::CoreWatchRequest) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {
+    async fn watch(&self, request: animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {
         self.inner.watch(request).await
     }
-    async fn openPush(&self, request: operit_link::CorePushRequest) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+    async fn openPush(&self, request: animabot_link::CorePushRequest) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         self.inner.openPush(request).await
     }
 }
 
 #[tokio::test]
 async fn snapshot_changes_finish_in_the_same_pass_and_storage_errors_do_not_retry() {
-    use operit_store::Transaction::{Backend, Data, Owner, Revision, Snapshot};
+    use animabot_store::Transaction::{Backend, Data, Owner, Revision, Snapshot};
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     for fault in ["syncReadSnapshot", "syncReadCoverage", "manifest", "syncRepairSnapshot", "repeated-writes", "incremental", "hydrate", "pending", "storage", "larger-older"] {
         let (mut routers, _access, peers, _) = gateMesh(&format!("sync-quiet-{fault}"));
         let snapshots = ["z", "a"].map(|node| {
             let mut data = Data::empty(Owner { backend: Backend::Sql,
-                path: operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: 1, layout: 1 });
+                path: animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: 1, layout: 1 });
             data.values.insert("record".into(), serde_json::json!({"columns":["value"],"rows":[[{"Text":if fault == "hydrate" {"same"} else {node}}]]}));
             if fault == "larger-older" {
                 if node == "a" { data.values.get_mut("record").unwrap()["rows"].as_array_mut().unwrap().push(serde_json::json!([{"Text":"phone-history"}])); }
@@ -876,7 +876,7 @@ async fn snapshot_changes_finish_in_the_same_pass_and_storage_errors_do_not_retr
 /// A metadata relay can settle its exchange while another Space member holds the requested body.
 #[tokio::test]
 async fn metadata_relays_do_not_claim_missing_bodies_or_repeat_business_exchange() {
-    use operit_store::Transaction::{Backend, Data, Owner, Snapshot};
+    use animabot_store::Transaction::{Backend, Data, Owner, Snapshot};
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let (mut routers, access, peers, _) = gateMesh("sync-body-relay");
@@ -911,14 +911,14 @@ async fn metadata_relays_do_not_claim_missing_bodies_or_repeat_business_exchange
 
 #[tokio::test]
 async fn metadata_differences_and_new_incremental_writes_never_start_a_full_transfer() {
-    use operit_store::Transaction::{Backend, Data, Owner, Revision, Snapshot};
+    use animabot_store::Transaction::{Backend, Data, Owner, Revision, Snapshot};
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     for scenario in ["metadata", "local-row-ids", "new-write"] {
         let (mut routers, _access, peers, _) = gateMesh(&format!("sync-no-full-{scenario}"));
         let snapshots = ["z", "a"].map(|node| {
             let mut data = Data::empty(Owner { backend: Backend::Sql,
-                path: operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: 1, layout: 1 });
+                path: animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: 1, layout: 1 });
             data.values.insert("record".into(), serde_json::json!({"columns":["value"],"rows":[[{"Text":if scenario == "new-write" {node} else {"same"}}]]}));
             if scenario == "local-row-ids" {
                 data.values.insert("messages".into(), serde_json::json!({
@@ -968,7 +968,7 @@ async fn concurrent_peer_wakeups_use_one_coordinator_and_verified_boundaries() {
     let _guard = routeTestGlobalLock().lock().await;
     installTestRuntimeScheduler();
     let (routers,access,peers,_) = gateMesh("sync-one-coordinator");
-    let promoted = routers[0].networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+    let promoted = routers[0].networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
         nodeId: routers[1].localNodeId(), roleId: "admin".into() }).unwrap();
     routers[1].networkControlStore.applySyncedOperation(&promoted).unwrap();
     let workers = routers.iter().map(idleObserver).collect::<Vec<_>>();

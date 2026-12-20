@@ -1,7 +1,7 @@
 import 'compose_buffer_writer.dart';
-import 'package:operit2/core/compose/compose_program_buffer.dart'
+import 'package:animabot/core/compose/compose_program_buffer.dart'
     as compose_buffer;
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
 
 /// Encodes a test source with the production dynamic-node parameter ABI.
 compose_buffer.ToolPkgComposeDslInstance composeTestInstance({

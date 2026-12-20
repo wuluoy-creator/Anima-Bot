@@ -3,8 +3,8 @@
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 
 import '../../data/preferences/UserPreferencesManager.dart';
-import 'OperitWindowArguments.dart';
-import 'OperitWindowPlatform.dart';
+import 'AnimaBotWindowArguments.dart';
+import 'AnimaBotWindowPlatform.dart';
 
 class DetachedChatWindowLauncher {
   const DetachedChatWindowLauncher._();
@@ -15,7 +15,7 @@ class DetachedChatWindowLauncher {
     required String title,
     required ThemePreferenceSnapshot themePreferenceSnapshot,
   }) async {
-    if (!operitSupportsDesktopMultiWindow) {
+    if (!animabotSupportsDesktopMultiWindow) {
       throw UnsupportedError(
         'Detached chat windows require desktop multi-window support',
       );

@@ -10,12 +10,12 @@
 //! capability discovery is cached per peer, so mixed fleets converge on v2
 //! after first contact without ever breaking v1.
 
-use operit_util::RuntimeStorageLayout::{RUNTIME_SPACE_RECONCILE_CAPS_PATH};
+use animabot_util::RuntimeStorageLayout::{RUNTIME_SPACE_RECONCILE_CAPS_PATH};
 use super::*;
 use crate::PeerStateStore::PeerStateStore;
-use operit_store::NetworkControlStore::NetworkControlCommandRecord;
-use operit_store::SyncOperationStore::{SyncClock, SyncOperation, SyncOperationStore};
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_store::NetworkControlStore::NetworkControlCommandRecord;
+use animabot_store::SyncOperationStore::{SyncClock, SyncOperation, SyncOperationStore};
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -180,7 +180,7 @@ fn peerProtocol(service: &dyn NodeSpaceContext, peer: &str) -> Option<u32> {
 fn rememberPeerProtocol(service: &dyn NodeSpaceContext, peer: &str, version: u32) {
     let store = PeerStateStore::new(service.storage());
     if store.putRecord(RECONCILE_CAPS_PATH, peer, &version).is_err() {
-        operit_util::AppLogger::AppLogger::w("SpaceReconcile", &format!(
+        animabot_util::AppLogger::AppLogger::w("SpaceReconcile", &format!(
             "failed to remember protocol version {version} for {peer}"
         ));
     }
@@ -238,7 +238,7 @@ pub(crate) fn receive(service: &dyn NodeSpaceContext, peer: &str, request: CoreC
     let merged = service.networkControlStore().currentSpaceOperations()?;
     let state = service.networkControlStore().currentState()?;
     service.spaceStore().alignRemoteMemberRecord(peer.to_string(), state.memberNodeIds.contains(peer))?;
-    operit_util::AppLogger::AppLogger::trace("SpaceReconcile", &format!(
+    animabot_util::AppLogger::AppLogger::trace("SpaceReconcile", &format!(
         "shared Space reconciliation with {peer}: merged {applied} operations, members {}",
         state.memberNodeIds.len()
     ));
@@ -335,7 +335,7 @@ pub(crate) async fn reconcile(service: &dyn NodeSpaceContext, peer: &str) -> Res
         mergePeerOperations(service, peer, &current.spaceId, &outcome.operations)?;
         service.spaceStore().importDeviceProfiles(outcome.deviceProfiles.clone())?;
         if let Some(gap) = outcome.historyGap.filter(|gap| !gap.is_empty()) {
-            operit_util::AppLogger::AppLogger::w("SpaceReconcile", &format!(
+            animabot_util::AppLogger::AppLogger::w("SpaceReconcile", &format!(
                 "peer {peer} cannot backfill origins below its export floors: {gap:?}"
             ));
         }
@@ -369,7 +369,7 @@ pub(crate) async fn reconcile(service: &dyn NodeSpaceContext, peer: &str) -> Res
     } else {
         space_join::leave(service)?;
     }
-    operit_util::AppLogger::AppLogger::trace("SpaceReconcile", &format!(
+    animabot_util::AppLogger::AppLogger::trace("SpaceReconcile", &format!(
         "shared Space reconciliation with {peer}: members {}, localIsMember={localIsMember}, converged={converged} in {rounds} round(s)",
         state.memberNodeIds.len()
     ));

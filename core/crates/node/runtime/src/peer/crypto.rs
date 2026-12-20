@@ -1,6 +1,6 @@
 //! Runtime 的密钥交换和 AEAD；PeerLink 始终只看到标准 Link Call。
-use operit_link::*;
-use operit_peer_link::{PeerConnection, PeerMessage};
+use animabot_link::*;
+use animabot_peer_link::{PeerConnection, PeerMessage};
 use rand_core::{CryptoRng, RngCore};
 use ring::{aead, agreement, digest, hkdf, hmac, rand::{SecureRandom, SystemRandom}};
 use serde::{Deserialize, Serialize};
@@ -126,9 +126,9 @@ impl CryptoRng for SeededRng {}
 /// Both identities include the transcript hash, so messages cannot be replayed
 /// into a different session or spliced between pairing attempts.
 pub(super) fn pairingIdentities(context: &[u8]) -> (Vec<u8>, Vec<u8>) {
-    let mut client = b"operit-pairing-client-v2".to_vec();
+    let mut client = b"animabot-pairing-client-v2".to_vec();
     client.extend_from_slice(context);
-    let mut server = b"operit-pairing-server-v2".to_vec();
+    let mut server = b"animabot-pairing-server-v2".to_vec();
     server.extend_from_slice(context);
     (client, server)
 }
@@ -183,7 +183,7 @@ pub(super) fn pairingSessionSecret(
     let mut salt = Vec::with_capacity(startRoot.len() + context.len());
     salt.extend_from_slice(startRoot);
     salt.extend_from_slice(context);
-    derive(spakeKey, &salt, b"operit-pairing-session-v2")
+    derive(spakeKey, &salt, b"animabot-pairing-session-v2")
 }
 
 #[cfg(test)]
@@ -307,8 +307,8 @@ fn sessionFrame(sequence: u64, bytes: Vec<u8>) -> PeerMessage {
 impl Channel {
     /// Creates one authenticated channel with a transcript-bound frame budget shared by both endpoints.
     pub fn new(raw: Arc<dyn PeerConnection>, key: &[u8], context: &[u8], client: bool, maxFrameBytes: usize) -> Result<Arc<Self>, CoreLinkError> {
-        let c2s = derive(key, context, b"operit-link-client-to-server-v1")?;
-        let s2c = derive(key, context, b"operit-link-server-to-client-v1")?;
+        let c2s = derive(key, context, b"animabot-link-client-to-server-v1")?;
+        let s2c = derive(key, context, b"animabot-link-server-to-client-v1")?;
         // Reserve the longest sequence ID, the binary length prefix's maximum growth,
         // the authenticated fragment header and the AEAD tag before choosing a payload.
         let overhead = encodeLink(sessionFrame(u64::MAX, Vec::new())).map_err(|e| error(e.to_string()))?.len()
@@ -443,11 +443,11 @@ impl Channel {
 pub(super) struct MultiplexedChannel {
     connectionPermit: StdMutex<Option<tokio::sync::OwnedSemaphorePermit>>,
     activity: Arc<super::dispatch::LinkActivity>,
-    lastBusinessAt: operit_host_api::AtomicCounter::AtomicU64,
-    rttMs: operit_host_api::AtomicCounter::AtomicU64,
+    lastBusinessAt: animabot_host_api::AtomicCounter::AtomicU64,
+    rttMs: animabot_host_api::AtomicCounter::AtomicU64,
     pub(super) outgoingPushes: std::sync::atomic::AtomicUsize,
     peerNodeId: String,
-    scheduler: Arc<dyn operit_host_api::HostRuntimeTaskSchedulerHost>,
+    scheduler: Arc<dyn animabot_host_api::HostRuntimeTaskSchedulerHost>,
     channel: Arc<Channel>,
     pending: StdMutex<
         BTreeMap<String, oneshot::Sender<Result<EncodedMessage<CoreLinkResponse>, CoreLinkError>>>,
@@ -474,7 +474,7 @@ impl MultiplexedChannel {
     /// Starts the common response reader and inbound dispatcher for both directions.
     pub(super) fn start(
         channel: Arc<Channel>,
-        scheduler: Arc<dyn operit_host_api::HostRuntimeTaskSchedulerHost>,
+        scheduler: Arc<dyn animabot_host_api::HostRuntimeTaskSchedulerHost>,
         inbound: super::dispatch::InboundSide,
         changed: impl Fn() + Send + Sync + 'static,
     ) -> Result<Arc<Self>, CoreLinkError> {
@@ -485,8 +485,8 @@ impl MultiplexedChannel {
         let multiplexed = Arc::new(Self {
             connectionPermit: StdMutex::new(None),
             activity: inbound.activity.clone(),
-            lastBusinessAt: operit_host_api::AtomicCounter::AtomicU64::new(now),
-            rttMs: operit_host_api::AtomicCounter::AtomicU64::new(u64::MAX),
+            lastBusinessAt: animabot_host_api::AtomicCounter::AtomicU64::new(now),
+            rttMs: animabot_host_api::AtomicCounter::AtomicU64::new(u64::MAX),
             outgoingPushes: std::sync::atomic::AtomicUsize::new(0),
             peerNodeId: inbound.peerNodeId().to_owned(),
             scheduler: scheduler.clone(),
@@ -534,7 +534,7 @@ impl MultiplexedChannel {
     }
 
     /// Reports the Host transport of this peer's sole carrier.
-    pub(super) fn transport(&self) -> operit_peer_link::PeerTransport {
+    pub(super) fn transport(&self) -> animabot_peer_link::PeerTransport {
         self.channel.raw.transport()
     }
 
@@ -680,7 +680,7 @@ impl MultiplexedChannel {
         }
         *LAST_ERROR.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(error.message.clone());
         self.connectionPermit.lock().unwrap_or_else(|p| p.into_inner()).take();
-        operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
+        animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!(
             "peer_channel.closed peer={} generation={} transport={:?} code={} error={}",
             self.peerNodeId, self.generation(), self.transport(), error.code, error.message));
         let drained = std::mem::take(&mut *self.pending.lock().unwrap_or_else(|poisoned| poisoned.into_inner()));
@@ -949,12 +949,12 @@ mod aead_interop_tests {
     #[test]
     fn sealed_frames_match_external_chacha20_poly1305_vectors() {
         let key = std::array::from_fn(|i| i as u8);
-        let mut cipher = Cipher::new(key, b"operit-link-context").unwrap();
+        let mut cipher = Cipher::new(key, b"animabot-link-context").unwrap();
         for expected in [
-            "77c82743c4928bbd7a0f374cce262f43d5c3969293c8282f8597921c13035707b7e778865f7946bd138c30",
-            "062c19ab587e9516441f1502d27176763d835a27bcd48f062c55dbdf63a7d22a45973c8f8f64178815fece",
+            "79d62b5ccc84c9a53e0d350fc46e2f4299d5de8784ca29399f8b957d44be64909853c6f63fa5cdbe106445fd26",
+            "083215b45068d70e001d1741d839767771951232abd68e103649dc4747f6dcb54f06f6d7baac59bc671a8ffe38",
         ] {
-            let mut bytes = b"operit-link-aead-regression".to_vec();
+            let mut bytes = b"animabot-link-aead-regression".to_vec();
             cipher.seal(&mut bytes).unwrap();
             let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
             assert_eq!(hex, expected);

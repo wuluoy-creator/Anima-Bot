@@ -24,9 +24,9 @@ test("extracts large metadata without spreading bytes onto the JS call stack", (
   assert.deepEqual(JSON.parse(codec.extractTavernJsonFromPng(cardPng([["chara", card]]))), card);
 });
 test("character files use signatures on extensionless VFS paths and preserve PNG avatar bytes", async () => {
-  for (const [bytes, format] of [[cardPng([["chara", v2]]), "tavern"], [Buffer.from("\uFEFF" + JSON.stringify(v2)), "operit"]]) {
+  for (const [bytes, format] of [[cardPng([["chara", v2]]), "tavern"], [Buffer.from("\uFEFF" + JSON.stringify(v2)), "animabot"]]) {
     const api = loadModule("src/import-source.ts", { Tools: { Files: { async readBinary(path) { assert.equal(path, "/picked/opaque"); return { size: bytes.length, contentBase64: bytes.toString("base64") }; } } } });
-    const input = plain(await api.readCharacterImport({ kind: "file", path: "/picked/opaque" }, "operit"));
+    const input = plain(await api.readCharacterImport({ kind: "file", path: "/picked/opaque" }, "animabot"));
     assert.equal(input.format, format); assert.deepEqual(JSON.parse(input.content), v2);
     assert.equal(input.avatarBase64, format === "tavern" ? bytes.toString("base64") : undefined);
   }

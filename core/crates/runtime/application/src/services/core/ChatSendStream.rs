@@ -3,11 +3,11 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use operit_model::ChatTurnOptions::ChatOutputObserver;
-use operit_model::MessagePart::MessagePart;
-use operit_plugin_sdk::js_sdk::chat::{ChatMessagePart, ChatSendEvent};
-use operit_plugin_sdk::js_sdk::results::MessageSendResultData;
-use operit_plugin_sdk::js_sdk::{JsAsyncIterable, JsAsyncIterator, JsFuture, JsHostError};
+use animabot_model::ChatTurnOptions::ChatOutputObserver;
+use animabot_model::MessagePart::MessagePart;
+use animabot_plugin_sdk::js_sdk::chat::{ChatMessagePart, ChatSendEvent};
+use animabot_plugin_sdk::js_sdk::results::MessageSendResultData;
+use animabot_plugin_sdk::js_sdk::{JsAsyncIterable, JsAsyncIterator, JsFuture, JsHostError};
 use tokio::sync::{watch, Mutex};
 
 /// Caps all retained semantic snapshots for this send; an overflow rejects observation explicitly.
@@ -139,8 +139,8 @@ impl Drop for ChatSendIterator {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_plugin_sdk::js_sdk::chat::ChatMessagePartKind;
-    use operit_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendStatus};
+    use animabot_plugin_sdk::js_sdk::chat::ChatMessagePartKind;
+    use animabot_plugin_sdk::js_sdk::results::{JsOptional, MessageSendOutcome, MessageSendStatus};
 
     /// Builds a terminal receipt solely for deterministic mailbox tests, not a live host execution.
     fn receipt() -> MessageSendResultData {

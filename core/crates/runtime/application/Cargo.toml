@@ -1,5 +1,5 @@
 [package]
-name = "operit-runtime"
+name = "animabot-runtime"
 version = "2.0.0-preview.54"
 edition.workspace = true
 license.workspace = true
@@ -8,12 +8,12 @@ publish.workspace = true
 [features]
 default = ["javascript"]
 embedded-plugin-assets = []
-javascript = ["dep:operit-js-bridge", "operit-tools/javascript"]
+javascript = ["dep:animabot-js-bridge", "animabot-tools/javascript"]
 
 [dependencies]
 arc-swap = "1.9.5"
-operit-vfs = { version = "0.1.0", path = "../../foundation/vfs" }
-operit-edge-contract = { path = "../../../../edge/sdk/contract" }
+animabot-vfs = { version = "0.1.0", path = "../../foundation/vfs" }
+animabot-edge-contract = { path = "../../../../edge/sdk/contract" }
 async-trait.workspace = true
 aes = "0.8"
 base64.workspace = true
@@ -24,20 +24,20 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 heic-rs = { version = "0.1.4", default-features = false }
 json5.workspace = true
 md-5 = "0.10"
-operit-host-api = { path = "../../foundation/host-api" }
-operit-route-macros = { path = "../../node/route-macros" }
-operit-rslink-runtime = { path = "../../rslink/runtime" }
-operit-link = { path = "../../foundation/link" }
-operit-js-bridge = { path = "../../plugin/javascript-bridge", optional = true }
-operit-local-models = { path = "../../provider/local-model" }
-operit-model = { path = "../../foundation/model" }
-operit-plugin-sdk = { path = "../../plugin/sdk" }
-operit-providers = { path = "../../provider/services" }
-operit-store = { path = "../../persistence/store" }
-operit-data-rescue = { path = "../../persistence/rescue" }
-operit-plugin-theme = { path = "../../plugin/theme" }
-operit-tools = { path = "../../tool/services", default-features = false }
-operit-util = { path = "../../foundation/util" }
+animabot-host-api = { path = "../../foundation/host-api" }
+animabot-route-macros = { path = "../../node/route-macros" }
+animabot-rslink-runtime = { path = "../../rslink/runtime" }
+animabot-link = { path = "../../foundation/link" }
+animabot-js-bridge = { path = "../../plugin/javascript-bridge", optional = true }
+animabot-local-models = { path = "../../provider/local-model" }
+animabot-model = { path = "../../foundation/model" }
+animabot-plugin-sdk = { path = "../../plugin/sdk" }
+animabot-providers = { path = "../../provider/services" }
+animabot-store = { path = "../../persistence/store" }
+animabot-data-rescue = { path = "../../persistence/rescue" }
+animabot-plugin-theme = { path = "../../plugin/theme" }
+animabot-tools = { path = "../../tool/services", default-features = false }
+animabot-util = { path = "../../foundation/util" }
 reqwest.workspace = true
 regex.workspace = true
 regex-automata.workspace = true
@@ -56,9 +56,9 @@ zip.workspace = true
 
 [dev-dependencies]
 rusqlite.workspace = true
-operit-host-native-storage = { path = "../../../../hosts/common/operit-host-native-storage" }
-operit-host-native-scheduler = { path = "../../../../hosts/common/operit-host-native-scheduler" }
-operit-host-native-filesystem = { path = "../../../../hosts/common/operit-host-native-filesystem" }
+animabot-host-native-storage = { path = "../../../../hosts/common/animabot-host-native-storage" }
+animabot-host-native-scheduler = { path = "../../../../hosts/common/animabot-host-native-scheduler" }
+animabot-host-native-filesystem = { path = "../../../../hosts/common/animabot-host-native-filesystem" }
 
 [build-dependencies]
 sha2.workspace = true

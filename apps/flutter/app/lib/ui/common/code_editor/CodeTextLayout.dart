@@ -7,9 +7,9 @@ import 'dart:ui' show Brightness;
 
 import 'package:flutter/rendering.dart';
 
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxHighlighter.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxHighlighter.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxPalette.dart';
 
 /// Stores source offsets independently from cached, viewport-sized paragraphs.
 class CodeTextLayout {

@@ -14,11 +14,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=Path(__file__).resolve().parents[2] / "apps/cli/target/debug/operit2.exe")
+    parser.add_argument("--binary", type=Path, default=Path(__file__).resolve().parents[2] / "apps/cli/target/debug/animabot.exe")
     parser.add_argument("--mock-ai", action="store_true", help="Verify the real send pipeline against a local HTTP protocol fixture, not a live provider")
     args = parser.parse_args()
     binary = args.binary.resolve()
-    root = Path(tempfile.mkdtemp(prefix="operit-character-cli-"))
+    root = Path(tempfile.mkdtemp(prefix="animabot-character-cli-"))
     print("Isolated profile:", root, flush=True)
     server = None
     passed = False
@@ -31,7 +31,7 @@ def main():
             "activeIdentityId": identity,
             "identities": [{"id": identity, "name": "Character CLI regression", "createdAt": 1}],
         }), encoding="utf-8")
-        environment = dict(os.environ, OPERIT_CLI_CONFIG_DIR=str(config))
+        environment = dict(os.environ, ANIMABOT_CLI_CONFIG_DIR=str(config))
 
         def run(*command):
             # A separate process for every invocation verifies real durable state, not module fixtures.
@@ -71,13 +71,13 @@ def main():
 
         chat = run("chat", "new")
         record = run("chat", "show", chat["chatId"])["chat"]
-        marker = record["pluginExtensions"]["com.operit.character_cards"]
+        marker = record["pluginExtensions"]["com.animabot.character_cards"]
         assert marker["selection"] == "card:" + identifier
-        explicit = json.dumps({"com.operit.character_cards": {"version": 1, "selection": "card:default"}})
+        explicit = json.dumps({"com.animabot.character_cards": {"version": 1, "selection": "card:default"}})
         other = run("chat", "new", "--input", explicit)
-        assert run("chat", "show", other["chatId"])["chat"]["pluginExtensions"]["com.operit.character_cards"]["selection"] == "card:default"
+        assert run("chat", "show", other["chatId"])["chat"]["pluginExtensions"]["com.animabot.character_cards"]["selection"] == "card:default"
         copied = run("chat", "new", "--source", chat["chatId"])
-        assert run("chat", "show", copied["chatId"])["chat"]["pluginExtensions"]["com.operit.character_cards"]["selection"] == "card:" + identifier
+        assert run("chat", "show", copied["chatId"])["chat"]["pluginExtensions"]["com.animabot.character_cards"]["selection"] == "card:" + identifier
         if args.mock_ai:
             requests = []
             reply = "本地协议夹具回复：角色提示已接收。"

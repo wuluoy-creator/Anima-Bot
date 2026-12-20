@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../features/announcement/RemoteAnnouncementHost.dart';
 import '../../common/ChatBackupDirectoryPanel.dart';
 
-import '../screens/OperitMainScreen.dart';
+import '../screens/AnimaBotMainScreen.dart';
 
 typedef StartupRouteCompleteCallback = void Function();
 typedef StartupRoutePageBuilder =
@@ -103,7 +103,7 @@ class _StartupRouteHostState extends State<StartupRouteHost> {
         }
         if (_startupRouteCompleted) {
           return const ChatBackupHost(
-            child: RemoteAnnouncementHost(child: OperitMainScreen()),
+            child: RemoteAnnouncementHost(child: AnimaBotMainScreen()),
           );
         }
         final decision = snapshot.data;
@@ -111,7 +111,7 @@ class _StartupRouteHostState extends State<StartupRouteHost> {
           return decision.builder(context, _completeStartupRoute);
         }
         return const ChatBackupHost(
-          child: RemoteAnnouncementHost(child: OperitMainScreen()),
+          child: RemoteAnnouncementHost(child: AnimaBotMainScreen()),
         );
       },
     );

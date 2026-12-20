@@ -1,4 +1,4 @@
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct Language {

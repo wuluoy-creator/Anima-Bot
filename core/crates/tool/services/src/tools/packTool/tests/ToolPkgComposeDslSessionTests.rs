@@ -1,8 +1,8 @@
 use super::*;
 use std::path::Path;
-use operit_host_api::HostManager::{setDefaultHostJavaScriptRuntimeHost, setDefaultHostRuntimeTaskSchedulerHost};
-use operit_host_native_scheduler::{NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost};
-use operit_js_bridge::javascript::JsEngine::JsEngine;
+use animabot_host_api::HostManager::{setDefaultHostJavaScriptRuntimeHost, setDefaultHostRuntimeTaskSchedulerHost};
+use animabot_host_native_scheduler::{NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost};
+use animabot_js_bridge::javascript::JsEngine::JsEngine;
 
 use super::super::ToolPkgComposeDslProgramStore::ToolPkgComposeDslProgramStore;
 use super::super::ToolPkgComposeDslProtocol::{ToolPkgComposeDslReference, ToolPkgComposeDslDecodedTransaction};
@@ -89,8 +89,8 @@ fn native_session() -> (ToolPkgComposeDslSession, JsEngine) {
 fn options() -> BTreeMap<String, Value> {
     BTreeMap::from([
         ("executionContextKey".into(), Value::String("native-session-order".into())),
-        ("toolPkgId".into(), Value::String("com.operit.character_cards".into())),
-        ("__operit_package_lang".into(), Value::String("en".into())),
+        ("toolPkgId".into(), Value::String("com.animabot.character_cards".into())),
+        ("__animabot_package_lang".into(), Value::String("en".into())),
         ("theme".into(), serde_json::json!({"brightness":"dark", "colors":{"primary":"#ff102030"}})),
     ])
 }
@@ -170,7 +170,7 @@ async fn native_character_editor_webview_actions_preserve_session_revision_order
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(4).unwrap();
     let source = std::fs::read_to_string(root.join("plugins/packages/buildin/character_cards/dist/ui/main/index.ui.js")).unwrap();
     let setup = r#"exports.install = function() {
-        __operitNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
+        __animabotNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
             globalThis.characterControllerCommand = command;
             return {success:true, data:null};
         };
@@ -278,7 +278,7 @@ async fn native_detached_timer_keeps_commit_order_and_request_owner_after_input_
     session.execute(command("timer-owner", None, Some(action), None)).await;
     events.extend(drain(&mut stream));
     let mut refresh = command("input-refresh", Some(source.into()), None, None);
-    refresh.runtimeOptions.insert("__operit_update_inputs".into(), Value::Bool(true));
+    refresh.runtimeOptions.insert("__animabot_update_inputs".into(), Value::Bool(true));
     session.execute(refresh).await;
     events.extend(drain(&mut stream));
     assert_eq!(events.iter().filter(|event| event.phase == "complete").count(), 3);
@@ -305,10 +305,10 @@ async fn native_detached_timer_keeps_commit_order_and_request_owner_after_input_
 async fn native_package_source_hash_performance_probe() {
     let (session, engine) = native_session();
     let install = r#"exports.install = function() {
-        const original = globalThis.__operitHashText;
+        const original = globalThis.__animabotHashText;
         globalThis.__probeHashMs = 0;
         globalThis.__probeHashBytes = 0;
-        globalThis.__operitHashText = function(value) {
+        globalThis.__animabotHashText = function(value) {
             const start = Date.now(); const result = original(value);
             globalThis.__probeHashMs += Date.now() - start;
             globalThis.__probeHashBytes += value.length;
@@ -346,7 +346,7 @@ async fn native_source_fingerprint_preserves_utf16_cache_identity_and_source_cha
             for (let i = 0; i < value.length; i++) {
                 expected = (((expected << 5) - expected) + value.charCodeAt(i)) | 0;
             }
-            return globalThis.__operitHashText(value) === (expected >>> 0).toString(16);
+            return globalThis.__animabotHashText(value) === (expected >>> 0).toString(16);
         });
     };"#;
     let result = engine.execute_script_function(source, "check", &options(), &BTreeMap::new(), None, false, None).await.unwrap().unwrap();
@@ -367,25 +367,25 @@ async fn native_source_fingerprint_preserves_utf16_cache_identity_and_source_cha
 async fn native_character_editor_load_stage_performance_probe() {
     // Source reads and instrumentation are deliberately outside the startup timer.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(4).unwrap();
-    let source_dir = std::env::var_os("OPERIT_DSL_PROBE_SOURCE_DIR").map(std::path::PathBuf::from)
+    let source_dir = std::env::var_os("ANIMABOT_DSL_PROBE_SOURCE_DIR").map(std::path::PathBuf::from)
         .unwrap_or_else(|| root.join("plugins/packages/buildin/character_cards/dist/ui"));
     let install = r#"exports.install = function() {
         globalThis.__editorProbe = {prepareMs:0, prepareCalls:0, renderMs:0, commitMs:0};
-        const prepare = __operitNativePrepareComposeModule;
+        const prepare = __animabotNativePrepareComposeModule;
         /** Measures the shared compiler boundary, including queueing and exact-source reuse. */
-        __operitNativePrepareComposeModule = function(source, identity) {
+        __animabotNativePrepareComposeModule = function(source, identity) {
             const start = Date.now(); const result = prepare(source, identity);
             globalThis.__editorProbe.prepareMs += Date.now() - start; globalThis.__editorProbe.prepareCalls++; return result;
         };
-        const render = OperitComposeReactive.render;
+        const render = AnimaBotComposeReactive.render;
         /** Measures synchronous execution of the actual editor root function. */
-        OperitComposeReactive.render = function(ctx, entry) {
+        AnimaBotComposeReactive.render = function(ctx, entry) {
             const start = Date.now(); const result = render(ctx, entry);
             globalThis.__editorProbe.renderMs += Date.now() - start; return result;
         };
-        const create = OperitComposeDslRuntime.createContext;
+        const create = AnimaBotComposeDslRuntime.createContext;
         /** Measures retained commits inside the actual session's context. */
-        OperitComposeDslRuntime.createContext = function(options) {
+        AnimaBotComposeDslRuntime.createContext = function(options) {
             const bundle = create(options); const commit = bundle.composition.finish;
             /** Preserves the exact commit and revision while observing elapsed time. */
             bundle.composition.finish = function(tree) {
@@ -400,7 +400,7 @@ async fn native_character_editor_load_stage_performance_probe() {
     let mut screens = Vec::new();
     for screen in ["main", "selection", "chat-sidebar"] {
         let source = std::fs::read_to_string(source_dir.join(format!("{screen}/index.ui.js"))).unwrap();
-        let precompiled = source.starts_with("// @operit-compose-artifact ");
+        let precompiled = source.starts_with("// @animabot-compose-artifact ");
         let state = if screen == "selection" {
             serde_json::json!({"presentation":{"requestId":"perf-selection", "input":{"mode":"select", "kind":"all", "selected":null,"chatId":null}}})
         } else if screen == "chat-sidebar" {
@@ -428,7 +428,7 @@ async fn native_character_editor_load_stage_performance_probe() {
             for refresh_sample in 0..10 {
                 let mut refresh = command(&format!("refresh-{refresh_sample}"), Some(source.clone()), None, None);
                 refresh.runtimeOptions.insert("state".into(), state.clone());
-                refresh.runtimeOptions.insert("__operit_update_inputs".into(), Value::Bool(true));
+                refresh.runtimeOptions.insert("__animabot_update_inputs".into(), Value::Bool(true));
                 let started = std::time::Instant::now();
                 session.execute(refresh).await;
                 warm.push(started.elapsed().as_secs_f64() * 1000.0);
@@ -503,8 +503,8 @@ async fn native_character_sidebar_reorder_keeps_every_retained_reference_mounted
             chat["locked"] = Value::Bool(sample % 3 == 0);
         }
         let mut refresh = command(&format!("sidebar-input-{sample}"), Some(source.clone()), None, None);
-        refresh.runtimeOptions.insert("__operit_update_inputs".into(), Value::Bool(true));
-        refresh.runtimeOptions.insert("__operit_input_state".into(), next);
+        refresh.runtimeOptions.insert("__animabot_update_inputs".into(), Value::Bool(true));
+        refresh.runtimeOptions.insert("__animabot_input_state".into(), next);
         session.execute(refresh).await;
         let updates = drain(&mut stream);
         for event in &updates { assert!(event.error.is_none(), "{event:?}"); if let Some(update) = &event.update { store.apply_decoded(update.transaction.clone()).unwrap(); } }
@@ -622,7 +622,7 @@ async fn native_character_avatar_picker_keeps_all_retained_revisions() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(4).unwrap();
     let source = std::fs::read_to_string(root.join("plugins/packages/buildin/character_cards/dist/ui/main/index.ui.js")).unwrap();
     let setup = r#"exports.install = function() {
-        __operitNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
+        __animabotNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
             if (command.command === 'addJavascriptInterface') globalThis.avatarControllerMethods = command.payload.object;
             return {success:true, data:null};
         };
@@ -640,17 +640,17 @@ async fn native_character_avatar_picker_keeps_all_retained_revisions() {
             if (request.action !== 'snapshot') throw new Error('Unexpected request: ' + request.action);
             return {cards:[card],groups:[],stores:[],tags:[],models:[],ttsConfigs:[],toolCatalog:{builtinTools:[],packages:[],skills:[],mcpServers:[]},active:{CharacterCard:{id:card.id}},memoryPreferences:{userDescriptionEnabled:true,autoUpdateEnabled:true}};
         });
-        __operitNativeReadToolPkgResource = async function() { await new Promise(resolve => setTimeout(resolve, 2)); return '/operitapp/default-avatar.png'; };
-        __operitNativeGetScopedPluginConfigDir = function() { return '/operitapp/character-config'; };
-        __operitNativeGetPluginSpaceDataDir = function() { return '/operitapp/data/plugin_data/space/com.operit.character_cards'; };
+        __animabotNativeReadToolPkgResource = async function() { await new Promise(resolve => setTimeout(resolve, 2)); return '/animabot/default-avatar.png'; };
+        __animabotNativeGetScopedPluginConfigDir = function() { return '/animabot/character-config'; };
+        __animabotNativeGetPluginSpaceDataDir = function() { return '/animabot/data/plugin_data/space/com.animabot.character_cards'; };
         globalThis.avatarWrites = [];
-        __operitNativeCallToolStructured = async function(owner, type, name, params) {
+        __animabotNativeCallToolStructured = async function(owner, type, name, params) {
             await new Promise(resolve => setTimeout(resolve, 1));
             if (name === 'write_file_binary') { globalThis.avatarWrites.push(params); return {success:true,data:{successful:true}}; }
             if (name === 'make_directory') return {success:true,data:{successful:true}};
             throw new Error('Unexpected avatar tool: ' + name);
         };
-        __operitNativeComposeFilePickerCommand = async function() {
+        __animabotNativeComposeFilePickerCommand = async function() {
             await new Promise(resolve => setTimeout(resolve, 2));
             return {cancelled:false,files:[{path:'/virtual/avatar.png',name:'avatar.png',size:24,contentBase64:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB'}]};
         };
@@ -690,7 +690,7 @@ async fn native_character_avatar_picker_keeps_all_retained_revisions() {
     let mut store = super::super::ToolPkgComposeDslProgramStore::ToolPkgComposeDslProgramStore::default();
     for event in events { if let Some(update) = event.update { store.apply_decoded(update.transaction).unwrap(); } }
     let snapshot = inspect_programs(&store);
-    assert!(snapshot.views.iter().any(|node| node.props.get("key").and_then(Value::as_str) == Some("entity-edit-avatar") && node.props.get("uri").and_then(Value::as_str).is_some_and(|uri| uri.starts_with("/operitapp/data/plugin_data/space/com.operit.character_cards/avatars/"))), "avatar selection must finish in shared data");
+    assert!(snapshot.views.iter().any(|node| node.props.get("key").and_then(Value::as_str) == Some("entity-edit-avatar") && node.props.get("uri").and_then(Value::as_str).is_some_and(|uri| uri.starts_with("/animabot/data/plugin_data/space/com.animabot.character_cards/avatars/"))), "avatar selection must finish in shared data");
     let writes = engine.execute_script_function(
         "exports.inspect = function() { return globalThis.avatarWrites; };",
         "inspect", &options(), &BTreeMap::new(), None, false, None,
@@ -700,7 +700,7 @@ async fn native_character_avatar_picker_keeps_all_retained_revisions() {
     assert_eq!(writes.len(), 3, "each picker result must be written");
     for write in writes {
         assert_eq!(write["base64Content"], "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB");
-        assert!(write["path"].as_str().unwrap().starts_with("/operitapp/data/plugin_data/space/com.operit.character_cards/avatars/"));
+        assert!(write["path"].as_str().unwrap().starts_with("/animabot/data/plugin_data/space/com.animabot.character_cards/avatars/"));
     }
     session.close(); engine.destroy();
 }

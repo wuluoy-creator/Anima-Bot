@@ -1,4 +1,6 @@
 import java.io.FileInputStream
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.Properties
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
@@ -20,22 +22,35 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Resolve patched Android embeddings and arm64 engines from our Maven repository.
+fun requiredBuildInput(name: String): String =
+    providers.environmentVariable(name).orNull?.trim()?.takeIf { it.isNotEmpty() }
+        ?: throw GradleException("Missing $name. Set the build input described in BUILDING.md.")
+
+val patchedEngineMavenUrl = requiredBuildInput("ANIMABOT_FLUTTER_ENGINE_MAVEN_URL")
+val patchedEngineMavenVersion = requiredBuildInput("ANIMABOT_FLUTTER_ENGINE_MAVEN_VERSION")
+val patchedEngineInputsHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(
+    "$patchedEngineMavenUrl\n$patchedEngineMavenVersion".toByteArray(Charsets.UTF_8),
+))
+if (patchedEngineInputsHash != "6e712784c79db7e2e806ce5f4f68ddec0e6ae8b3d7b16948531a464cf885f3f5") {
+    throw GradleException("ANIMABOT_FLUTTER_ENGINE_MAVEN_URL and ANIMABOT_FLUTTER_ENGINE_MAVEN_VERSION do not match the pinned Flutter engine. See BUILDING.md.")
+}
+val androidV8PrebuiltRepository = requiredBuildInput("ANIMABOT_ANDROID_V8_PREBUILT_REPOSITORY")
+
 repositories {
-    maven { url = uri("https://aaswordman.github.io/flutter-ohos-engine-maven") }
+    maven { url = uri(patchedEngineMavenUrl) }
 }
 configurations.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "io.flutter" &&
             (requested.name.startsWith("flutter_embedding_") ||
                 requested.name.startsWith("arm64_v8a_"))) {
-            useVersion("1.0.0-42d3d75a-operit.24-34d229f11")
+            useVersion(patchedEngineMavenVersion)
         }
     }
 }
 
 /** Stages ordinary assets and only the runtime ABIs selected for this build. */
-abstract class StageOperitAndroidAssets : DefaultTask() {
+abstract class StageAnimaBotAndroidAssets : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sourceDirectory: DirectoryProperty
@@ -70,20 +85,20 @@ abstract class StageOperitAndroidAssets : DefaultTask() {
             into(outputDirectory)
         }
         if (externalRuntime.get()) {
-            outputDirectory.file("operit-android-module.json").get().asFile
+            outputDirectory.file("animabot-android-module.json").get().asFile
                 .writeText("{\"runtime\":\"external\",\"protocol\":1,\"app\":\"android-module\",\"bootstrap\":\"app_process\",\"applicationId\":\"${applicationId.get()}\"}\n")
         }
     }
 }
 
 /** Publishes variant-isolated JNI libraries through Android's generated sources API. */
-abstract class StageOperitAndroidJniLibraries : Sync() {
+abstract class StageAnimaBotAndroidJniLibraries : Sync() {
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
 }
 
 /** Embeds Android APK payloads produced by the matching build variant. */
-abstract class StageOperitAndroidPayload : Sync() {
+abstract class StageAnimaBotAndroidPayload : Sync() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val apkDirectory: DirectoryProperty
@@ -101,7 +116,7 @@ val accessibilityProviderVersion = Properties().apply {
         .asFile.inputStream().use { load(it) }
 }
 
-data class OperitRustTarget(
+data class AnimaBotRustTarget(
     val flutterPlatform: String,
     val abi: String,
     val rustTarget: String,
@@ -120,7 +135,7 @@ fun requestedFlutterTargetPlatforms(): Set<String> {
 }
 
 // Selects only the Rust targets required by Flutter's Android build.
-fun selectedOperitRustTargets(targets: List<OperitRustTarget>): List<OperitRustTarget> {
+fun selectedAnimaBotRustTargets(targets: List<AnimaBotRustTarget>): List<AnimaBotRustTarget> {
     val requestedPlatforms = requestedFlutterTargetPlatforms()
     val selectedTargets = targets.filter { requestedPlatforms.contains(it.flutterPlatform) }
     val selectedPlatforms = selectedTargets.map { it.flutterPlatform }.toSet()
@@ -134,19 +149,19 @@ fun selectedOperitRustTargets(targets: List<OperitRustTarget>): List<OperitRustT
     return selectedTargets
 }
 
-val operitRustTargets = listOf(
-    OperitRustTarget("android-arm64", "arm64-v8a", "aarch64-linux-android", "AARCH64_LINUX_ANDROID", "aarch64"),
-    OperitRustTarget("android-x64", "x86_64", "x86_64-linux-android", "X86_64_LINUX_ANDROID", "x86_64"),
-    OperitRustTarget("android-arm", "armeabi-v7a", "armv7-linux-androideabi", "ARMV7_LINUX_ANDROIDEABI", "arm"),
+val animabotRustTargets = listOf(
+    AnimaBotRustTarget("android-arm64", "arm64-v8a", "aarch64-linux-android", "AARCH64_LINUX_ANDROID", "aarch64"),
+    AnimaBotRustTarget("android-x64", "x86_64", "x86_64-linux-android", "X86_64_LINUX_ANDROID", "x86_64"),
+    AnimaBotRustTarget("android-arm", "armeabi-v7a", "armv7-linux-androideabi", "ARMV7_LINUX_ANDROIDEABI", "arm"),
 )
-val selectedOperitRustTargets = selectedOperitRustTargets(operitRustTargets)
-val operitRuntime = providers.gradleProperty("operitRuntime").getOrElse("app")
-require(operitRuntime in setOf("app", "module")) { "Unsupported operitRuntime=$operitRuntime" }
-val operitExternalRuntime = operitRuntime == "module"
-val operitModuleAndroid = layout.projectDirectory.dir("../../../../android-module/android")
+val selectedAnimaBotRustTargets = selectedAnimaBotRustTargets(animabotRustTargets)
+val animabotRuntime = providers.gradleProperty("animabotRuntime").getOrElse("app")
+require(animabotRuntime in setOf("app", "module")) { "Unsupported animabotRuntime=$animabotRuntime" }
+val animabotExternalRuntime = animabotRuntime == "module"
+val animabotModuleAndroid = layout.projectDirectory.dir("../../../../android-module/android")
 
 android {
-    namespace = "app.operit"
+    namespace = "com.animabot"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
     buildFeatures { buildConfig = true; aidl = true }
@@ -173,14 +188,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = if (operitExternalRuntime) "com.animabot.module" else "com.animabot"
-        manifestPlaceholders["operitAppLabel"] = if (operitExternalRuntime) "Anima-Bot (Module)" else "Anima-Bot"
-        manifestPlaceholders["operitShortcuts"] = if (operitExternalRuntime) "@xml/module_shortcuts" else "@xml/shortcuts"
-        manifestPlaceholders["operitAccessibilityPackage"] = "com.animabot.accessibility"
-        buildConfigField("String", "OPERIT_ACCESSIBILITY_PACKAGE", "\"com.animabot.accessibility\"")
-        buildConfigField("boolean", "OPERIT_EXTERNAL_RUNTIME", operitExternalRuntime.toString())
-        buildConfigField("int", "OPERIT_ACCESSIBILITY_VERSION_CODE", accessibilityProviderVersion.getProperty("versionCode"))
-        manifestPlaceholders["operitAppCoreEnabled"] = (!operitExternalRuntime).toString()
+        applicationId = if (animabotExternalRuntime) "com.animabot.module" else "com.animabot"
+        manifestPlaceholders["animabotAppLabel"] = if (animabotExternalRuntime) "Anima-Bot (Module)" else "Anima-Bot"
+        manifestPlaceholders["animabotShortcuts"] = if (animabotExternalRuntime) "@xml/module_shortcuts" else "@xml/shortcuts"
+        manifestPlaceholders["animabotAccessibilityPackage"] = "com.animabot.accessibility"
+        buildConfigField("String", "ANIMABOT_ACCESSIBILITY_PACKAGE", "\"com.animabot.accessibility\"")
+        buildConfigField("boolean", "ANIMABOT_EXTERNAL_RUNTIME", animabotExternalRuntime.toString())
+        buildConfigField("int", "ANIMABOT_ACCESSIBILITY_VERSION_CODE", accessibilityProviderVersion.getProperty("versionCode"))
+        manifestPlaceholders["animabotAppCoreEnabled"] = (!animabotExternalRuntime).toString()
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -189,17 +204,17 @@ android {
         versionName = flutter.versionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Empty keeps Impeller's automatic backend selection (including its
-        // driver blacklist); set the operitImpellerBackend Gradle property to
+        // driver blacklist); set the animabotImpellerBackend Gradle property to
         // "vulkan" or "opengles" to force one.
-        manifestPlaceholders["operitImpellerBackend"] =
-            providers.gradleProperty("operitImpellerBackend").orNull ?: ""
+        manifestPlaceholders["animabotImpellerBackend"] =
+            providers.gradleProperty("animabotImpellerBackend").orNull ?: ""
     }
 
     sourceSets.getByName("main").assets.setSrcDirs(emptyList<String>())
     sourceSets.getByName("main").jniLibs.setSrcDirs(emptyList<String>())
-    if (operitExternalRuntime) {
-        sourceSets.getByName("main").java.srcDir(operitModuleAndroid.dir("src/main/kotlin"))
-        sourceSets.getByName("main").res.srcDir(operitModuleAndroid.dir("src/main/res"))
+    if (animabotExternalRuntime) {
+        sourceSets.getByName("main").java.srcDir(animabotModuleAndroid.dir("src/main/kotlin"))
+        sourceSets.getByName("main").res.srcDir(animabotModuleAndroid.dir("src/main/res"))
     }
 
     buildTypes {
@@ -207,27 +222,27 @@ android {
             // Flutter owns ABI splits; filter native libraries only for non-split builds.
             if (providers.gradleProperty("split-per-abi").orNull != "true") {
                 ndk.abiFilters.clear()
-                ndk.abiFilters.addAll(selectedOperitRustTargets.map { it.abi })
+                ndk.abiFilters.addAll(selectedAnimaBotRustTargets.map { it.abi })
             }
             if (name in setOf("debug", "profile")) {
-                manifestPlaceholders["operitAccessibilityPackage"] = "com.animabot.accessibility.debug"
-                buildConfigField("String", "OPERIT_ACCESSIBILITY_PACKAGE", "\"com.animabot.accessibility.debug\"")
+                manifestPlaceholders["animabotAccessibilityPackage"] = "com.animabot.accessibility.debug"
+                buildConfigField("String", "ANIMABOT_ACCESSIBILITY_PACKAGE", "\"com.animabot.accessibility.debug\"")
             }
         }
 
         debug {
-            if (!operitExternalRuntime) {
+            if (!animabotExternalRuntime) {
                 applicationIdSuffix = ".debug"
-                manifestPlaceholders["operitAppLabel"] = "Anima-Bot Debug"
-                manifestPlaceholders["operitShortcuts"] = "@xml/debug_shortcuts"
+                manifestPlaceholders["animabotAppLabel"] = "Anima-Bot Debug"
+                manifestPlaceholders["animabotShortcuts"] = "@xml/debug_shortcuts"
             }
         }
 
         release {
             signingConfig = signingConfigs.getByName("release")
             proguardFiles("proguard-rules.pro")
-            if (operitExternalRuntime) {
-                proguardFiles(operitModuleAndroid.file("proguard-rules.pro"))
+            if (animabotExternalRuntime) {
+                proguardFiles(animabotModuleAndroid.file("proguard-rules.pro"))
             }
         }
     }
@@ -246,12 +261,12 @@ android {
 
 androidComponents {
     onVariants(selector().all()) { variant ->
-        val stagedAssets = tasks.register<StageOperitAndroidAssets>(
-            "stageOperitAndroidAssets" + variant.name.replaceFirstChar { it.uppercase() },
+        val stagedAssets = tasks.register<StageAnimaBotAndroidAssets>(
+            "stageAnimaBotAndroidAssets" + variant.name.replaceFirstChar { it.uppercase() },
         ) {
             sourceDirectory.set(layout.projectDirectory.dir("src/main/assets"))
-            selectedAbis.set(selectedOperitRustTargets.map { it.abi })
-            externalRuntime.set(operitExternalRuntime)
+            selectedAbis.set(selectedAnimaBotRustTargets.map { it.abi })
+            externalRuntime.set(animabotExternalRuntime)
             applicationId.set(variant.applicationId)
         }
         val assets = variant.sources.assets
@@ -267,15 +282,15 @@ androidComponents {
             "path" to ":accessibilityCompanion",
             "configuration" to "${companionBuildType}Apk",
         )))
-        val stagedCompanion = tasks.register<StageOperitAndroidPayload>(
-            "stageOperitAccessibilityApk" + variant.name.replaceFirstChar { it.uppercase() },
+        val stagedCompanion = tasks.register<StageAnimaBotAndroidPayload>(
+            "stageAnimaBotAccessibilityApk" + variant.name.replaceFirstChar { it.uppercase() },
         ) {
             dependsOn(companionApk)
             apkDirectory.set(layout.dir(provider { companionApk.singleFile }))
             from(apkDirectory) {
                 include("*.apk")
                 into("companions")
-                rename { "operit-accessibility.apk" }
+                rename { "animabot-accessibility.apk" }
             }
             into(outputDirectory)
         }
@@ -288,15 +303,15 @@ androidComponents {
             "path" to ":windowServer",
             "configuration" to "${companionBuildType}Apk",
         )))
-        val stagedUiServer = tasks.register<StageOperitAndroidPayload>(
-            "stageOperitUiServer" + variant.name.replaceFirstChar { it.uppercase() },
+        val stagedUiServer = tasks.register<StageAnimaBotAndroidPayload>(
+            "stageAnimaBotUiServer" + variant.name.replaceFirstChar { it.uppercase() },
         ) {
             dependsOn(uiServerApk)
             apkDirectory.set(layout.dir(provider { uiServerApk.singleFile }))
             from(apkDirectory) {
                 include("*.apk")
                 into("companions")
-                rename { "operit-ui-server.jar" }
+                rename { "animabot-ui-server.jar" }
             }
             into(outputDirectory)
         }
@@ -329,46 +344,46 @@ dependencies {
 // Shizuku's AppCompat fork provides the same classes and its original theme integration.
 configurations.configureEach { exclude(group = "androidx.appcompat", module = "appcompat") }
 
-val operitBridgeCrate = project.layout.projectDirectory
-    .dir("../../../native/operit-flutter-bridge")
+val animabotBridgeCrate = project.layout.projectDirectory
+    .dir("../../../native/animabot-flutter-bridge")
     .asFile
-val operitRepoRoot = project.layout.projectDirectory
+val animabotRepoRoot = project.layout.projectDirectory
     .dir("../../../../..")
     .asFile
-val operitPluginSyncScript = operitRepoRoot
+val animabotPluginSyncScript = animabotRepoRoot
     .resolve("plugins/tools/sync_plugin_packages.py")
-val operitPluginSyncPython = if (System.getProperty("os.name").lowercase().contains("windows")) {
-    operitRepoRoot.resolve(".venv/Scripts/python.exe")
+val animabotPluginSyncPython = if (System.getProperty("os.name").lowercase().contains("windows")) {
+    animabotRepoRoot.resolve(".venv/Scripts/python.exe")
 } else {
-    operitRepoRoot.resolve(".venv/bin/python")
+    animabotRepoRoot.resolve(".venv/bin/python")
 }
-val operitBridgeJniLibs = project.layout.projectDirectory.dir("src/main/jniLibs").asFile
-val operitIsWindows = System.getProperty("os.name").lowercase().contains("windows")
+val animabotBridgeJniLibs = project.layout.projectDirectory.dir("src/main/jniLibs").asFile
+val animabotIsWindows = System.getProperty("os.name").lowercase().contains("windows")
 
-val operitCmakeBin = android.sdkDirectory.resolve("cmake/3.22.1/bin")
-val operitLibclangDir = when {
-    System.getenv("OPERIT_LIBCLANG_DIR") != null ->
-        file(System.getenv("OPERIT_LIBCLANG_DIR"))
-    operitIsWindows ->
-        operitRepoRoot
-            .resolve("target/operit-build-tools/libclang.runtime.win-x64.21.1.8/runtimes/win-x64/native")
+val animabotCmakeBin = android.sdkDirectory.resolve("cmake/3.22.1/bin")
+val animabotLibclangDir = when {
+    System.getenv("ANIMABOT_LIBCLANG_DIR") != null ->
+        file(System.getenv("ANIMABOT_LIBCLANG_DIR"))
+    animabotIsWindows ->
+        animabotRepoRoot
+            .resolve("target/animabot-build-tools/libclang.runtime.win-x64.21.1.8/runtimes/win-x64/native")
     else ->
         file("/usr/lib")
 }
 // Converts a file path into the clang-compatible slash format.
 fun File.clangPath(): String = absolutePath.replace('\\', '/')
 
-// Upstream has no Android rusty_v8 artifacts. Prepare Operit's pinned library,
+// Upstream has no Android rusty_v8 artifacts. Prepare the pinned library,
 // snapshot and matching bindings, and feed them to Cargo via RUSTY_V8_* values.
-val operitV8PrepareScript = operitRepoRoot
+val animabotV8PrepareScript = animabotRepoRoot
     .resolve("tools/build_scripts/prepare_android_v8.py")
-val operitV8BridgeLock = operitBridgeCrate.resolve("Cargo.lock")
+val animabotV8BridgeLock = animabotBridgeCrate.resolve("Cargo.lock")
 
-fun operitV8EnvFile(rustTarget: String): File =
-    operitBridgeCrate.resolve("target/operit-v8/$rustTarget.v8.env")
+fun animabotV8EnvFile(rustTarget: String): File =
+    animabotBridgeCrate.resolve("target/animabot-v8/$rustTarget.v8.env")
 
 // Parses the shell env file written by prepare_android_v8.py.
-fun parseOperitV8EnvFile(file: File): Map<String, String> = file.readLines()
+fun parseAnimaBotV8EnvFile(file: File): Map<String, String> = file.readLines()
     .filter { it.startsWith("export ") }
     .associate { line ->
         val entry = line.removePrefix("export ")
@@ -381,40 +396,42 @@ fun parseOperitV8EnvFile(file: File): Map<String, String> = file.readLines()
         entry.substring(0, separator) to value
     }
 
-val prepareOperitAndroidV8Tasks = selectedOperitRustTargets.associateWith { target ->
+val prepareAnimaBotAndroidV8Tasks = selectedAnimaBotRustTargets.associateWith { target ->
     val abiTaskSuffix = target.abi.replace("-", "").replace("_", "")
-    tasks.register<Exec>("prepareOperitAndroidV8$abiTaskSuffix") {
+    tasks.register<Exec>("prepareAnimaBotAndroidV8$abiTaskSuffix") {
         description = "Prepares the verified V8 prebuilt and bindings required by the Rust bridge"
-        group = "operit"
-        val envFile = operitV8EnvFile(target.rustTarget)
+        group = "animabot"
+        val envFile = animabotV8EnvFile(target.rustTarget)
         inputs.files(
-            operitV8PrepareScript, operitV8BridgeLock,
-            operitRepoRoot.resolve("tools/build_scripts/v8_prebuilt.py"),
-            operitRepoRoot.resolve("tools/build_scripts/v8_prebuilts.json"),
+            animabotV8PrepareScript, animabotV8BridgeLock,
+            animabotRepoRoot.resolve("tools/build_scripts/v8_prebuilt.py"),
+            animabotRepoRoot.resolve("tools/build_scripts/v8_prebuilts.json"),
         )
         inputs.property("androidNdkDirectory", android.ndkDirectory.absolutePath)
+        inputs.property("v8PrebuiltRepository", androidV8PrebuiltRepository)
         outputs.file(envFile)
-        workingDir = operitRepoRoot
+        workingDir = animabotRepoRoot
         commandLine(
-            operitPluginSyncPython.absolutePath,
-            operitV8PrepareScript.absolutePath,
+            animabotPluginSyncPython.absolutePath,
+            animabotV8PrepareScript.absolutePath,
             "--target",
             target.rustTarget,
             "--env-file",
             envFile.absolutePath,
         )
         // Share Gradle's selected NDK with V8 instead of rediscovering the SDK.
-        environment("OPERIT_ANDROID_V8_NDK", android.ndkDirectory.absolutePath)
+        environment("ANIMABOT_ANDROID_V8_NDK", android.ndkDirectory.absolutePath)
+        environment("ANIMABOT_ANDROID_V8_PREBUILT_REPOSITORY", androidV8PrebuiltRepository)
         // Windows source builds locate libclang for the bindings generation.
-        environment("OPERIT_LIBCLANG_DIR", operitLibclangDir.absolutePath)
+        environment("ANIMABOT_LIBCLANG_DIR", animabotLibclangDir.absolutePath)
     }
 }
 
-val syncOperitPlugins = tasks.register<Exec>("syncOperitPlugins") {
-    workingDir = operitRepoRoot
+val syncAnimaBotPlugins = tasks.register<Exec>("syncAnimaBotPlugins") {
+    workingDir = animabotRepoRoot
     commandLine(
-        operitPluginSyncPython.absolutePath,
-        operitPluginSyncScript.absolutePath,
+        animabotPluginSyncPython.absolutePath,
+        animabotPluginSyncScript.absolutePath,
         "--source",
         "runtime",
         "--no-hot-reload",
@@ -430,14 +447,14 @@ androidComponents {
             "profile", "release" -> "release"
             else -> throw GradleException("Unsupported Android Rust build type: ${variant.buildType}")
         }
-        val cargoBuildOperitFlutterBridgeTasks = selectedOperitRustTargets.map { target ->
+        val cargoBuildAnimaBotFlutterBridgeTasks = selectedAnimaBotRustTargets.map { target ->
             val abiTaskSuffix = target.abi.replace("-", "").replace("_", "")
-            val bridgeLibrary = operitBridgeCrate.resolve(
-                "target/${target.rustTarget}/$rustProfile/liboperit_flutter_bridge.so",
+            val bridgeLibrary = animabotBridgeCrate.resolve(
+                "target/${target.rustTarget}/$rustProfile/libanimabot_flutter_bridge.so",
             )
-            tasks.register<Exec>("cargoBuildOperitFlutterBridge$variantTaskSuffix$abiTaskSuffix") {
-                dependsOn(syncOperitPlugins)
-                dependsOn(prepareOperitAndroidV8Tasks.getValue(target))
+            tasks.register<Exec>("cargoBuildAnimaBotFlutterBridge$variantTaskSuffix$abiTaskSuffix") {
+                dependsOn(syncAnimaBotPlugins)
+                dependsOn(prepareAnimaBotAndroidV8Tasks.getValue(target))
                 val clangPrefix = target.rustTarget
                 val apiLevel = android.defaultConfig.minSdk
                     ?: throw GradleException("Android minSdk is required for the Rust toolchain")
@@ -445,15 +462,15 @@ androidComponents {
                     .resolve("toolchains")
                     .resolve("llvm")
                     .resolve("prebuilt")
-                    .resolve(if (operitIsWindows) "windows-x86_64" else "linux-x86_64")
+                    .resolve(if (animabotIsWindows) "windows-x86_64" else "linux-x86_64")
                     .resolve("bin")
                 val linkerPrefix = if (target.rustTarget == "armv7-linux-androideabi") {
                     "armv7a-linux-androideabi"
                 } else {
                     clangPrefix
                 }
-                val linker = ndkToolchain.resolve("${linkerPrefix}${apiLevel}-clang${if (operitIsWindows) ".cmd" else ""}")
-                val ar = ndkToolchain.resolve(if (operitIsWindows) "llvm-ar.exe" else "llvm-ar")
+                val linker = ndkToolchain.resolve("${linkerPrefix}${apiLevel}-clang${if (animabotIsWindows) ".cmd" else ""}")
+                val ar = ndkToolchain.resolve(if (animabotIsWindows) "llvm-ar.exe" else "llvm-ar")
                 val clangResourceDir = ndkToolchain
                     .parentFile
                     .resolve("lib")
@@ -471,16 +488,16 @@ androidComponents {
                     "--target=${target.rustTarget} --sysroot=${ndkToolchain.parentFile.resolve("sysroot").clangPath()} -resource-dir=${clangResourceDir.clangPath()}"
                 val ccEnvTarget = target.rustTarget.replace("-", "_")
                 // CMake's Ninja generator needs the SDK's build tools in the Cargo process.
-                environment("CMAKE", operitCmakeBin.resolve("cmake${if (operitIsWindows) ".exe" else ""}").absolutePath)
+                environment("CMAKE", animabotCmakeBin.resolve("cmake${if (animabotIsWindows) ".exe" else ""}").absolutePath)
                 environment("CMAKE_GENERATOR_$ccEnvTarget", "Ninja")
-                environment("PATH", "${operitCmakeBin.absolutePath}${File.pathSeparator}${System.getenv("PATH")}")
+                environment("PATH", "${animabotCmakeBin.absolutePath}${File.pathSeparator}${System.getenv("PATH")}")
                 environment("ANDROID_NDK_HOME", android.ndkDirectory.absolutePath)
                 // The NDK's CMake toolchain rewrites the compiler it is given to its generic clang with
                 // its own --target, and boring-sys (BoringSSL) configures once per library: the second
                 // configure saw the API-level wrapper again, reset its cache against the rewritten one
                 // and failed BoringSSL's C++ checks. So cargo gets the generic clang carrying the
                 // wrapper's target flag; the linker keeps the wrapper.
-                val clangSuffix = if (operitIsWindows) ".exe" else ""
+                val clangSuffix = if (animabotIsWindows) ".exe" else ""
                 val targetFlag = "--target=${linkerPrefix}${apiLevel}"
                 environment("CC_$ccEnvTarget", ndkToolchain.resolve("clang$clangSuffix").absolutePath)
                 environment("CXX_$ccEnvTarget", ndkToolchain.resolve("clang++$clangSuffix").absolutePath)
@@ -489,28 +506,28 @@ androidComponents {
                 environment("AR_$ccEnvTarget", ar.absolutePath)
                 environment("CARGO_TARGET_${target.envTarget}_LINKER", linker.absolutePath)
                 environment("CARGO_TARGET_${target.envTarget}_AR", ar.absolutePath)
-                environment("LIBCLANG_PATH", operitLibclangDir.absolutePath)
+                environment("LIBCLANG_PATH", animabotLibclangDir.absolutePath)
                 environment("BINDGEN_EXTRA_CLANG_ARGS_$ccEnvTarget", bindgenClangArgs)
                 environment("RUSTFLAGS", "-Awarnings")
                 // libsqlite3-sys forces memory-only temp databases on Android. VACUUM needs
                 // a file-backed copy of the live database, even when reclaiming a few pages.
                 environment("LIBSQLITE3_FLAGS", "-USQLITE_TEMP_STORE -DSQLITE_TEMP_STORE=1")
                 // Applies the verified V8 library and bindings prepared by
-                // prepareOperitAndroidV8; upstream publishes no Android artifacts.
+                // prepareAnimaBotAndroidV8; upstream publishes no Android artifacts.
                 doFirst {
-                    parseOperitV8EnvFile(operitV8EnvFile(target.rustTarget)).forEach { (name, value) ->
+                    parseAnimaBotV8EnvFile(animabotV8EnvFile(target.rustTarget)).forEach { (name, value) ->
                         environment(name, value)
                     }
                 }
                 val cargoArguments = mutableListOf(
-                    operitPluginSyncPython.absolutePath,
-                    operitRepoRoot.resolve("tools/build_scripts/cargo_build.py").absolutePath,
+                    animabotPluginSyncPython.absolutePath,
+                    animabotRepoRoot.resolve("tools/build_scripts/cargo_build.py").absolutePath,
                     "cargo",
                     "rustc",
                     "--locked",
                     "--lib",
                     "--manifest-path",
-                    operitBridgeCrate.resolve("Cargo.toml").absolutePath,
+                    animabotBridgeCrate.resolve("Cargo.toml").absolutePath,
                     "--target",
                     target.rustTarget,
                 )
@@ -519,7 +536,7 @@ androidComponents {
                     // Cargo profiles are workspace-wide; scope symbol stripping to Android tasks.
                     environment("CARGO_PROFILE_RELEASE_STRIP", "symbols")
                 }
-                if (operitExternalRuntime) {
+                if (animabotExternalRuntime) {
                     cargoArguments.addAll(listOf("--features", "android-module-app"))
                 }
                 // Rust disables default compiler libraries; V8 needs the NDK's cache flush builtin.
@@ -534,7 +551,7 @@ androidComponents {
                 doLast {
                     val nativeLibraries = listOf(
                         bridgeLibrary,
-                        bridgeLibrary.parentFile.resolve("liboperit_local_llm.so"),
+                        bridgeLibrary.parentFile.resolve("libanimabot_local_llm.so"),
                     )
                     nativeLibraries.forEach { library ->
                         if (!library.isFile) {
@@ -546,21 +563,21 @@ androidComponents {
         }
         // Rust's build script generates the Dart proxy contract consumed by Flutter.
         tasks.matching { it.name == "compileFlutterBuild$variantTaskSuffix" }.configureEach {
-            dependsOn(cargoBuildOperitFlutterBridgeTasks)
+            dependsOn(cargoBuildAnimaBotFlutterBridgeTasks)
         }
-        val stagedJniLibraries = tasks.register<StageOperitAndroidJniLibraries>(
-            "stageOperitAndroidJniLibraries$variantTaskSuffix",
+        val stagedJniLibraries = tasks.register<StageAnimaBotAndroidJniLibraries>(
+            "stageAnimaBotAndroidJniLibraries$variantTaskSuffix",
         ) {
-            dependsOn(cargoBuildOperitFlutterBridgeTasks)
-            selectedOperitRustTargets.forEach { target ->
+            dependsOn(cargoBuildAnimaBotFlutterBridgeTasks)
+            selectedAnimaBotRustTargets.forEach { target ->
                 into(target.abi) {
-                    from(operitBridgeJniLibs.resolve(target.abi)) {
-                        exclude("liboperit_flutter_bridge.so", "liboperit_local_llm.so")
+                    from(animabotBridgeJniLibs.resolve(target.abi)) {
+                        exclude("libanimabot_flutter_bridge.so", "libanimabot_local_llm.so")
                     }
-                    from(operitBridgeCrate.resolve(
+                    from(animabotBridgeCrate.resolve(
                         "target/${target.rustTarget}/$rustProfile",
                     )) {
-                        include("liboperit_flutter_bridge.so", "liboperit_local_llm.so")
+                        include("libanimabot_flutter_bridge.so", "libanimabot_local_llm.so")
                     }
                 }
             }
@@ -572,13 +589,13 @@ androidComponents {
 
         // Inspect every merged dependency, including prebuilt SDK and engine libraries.
         val mergeTaskName = "merge${variantTaskSuffix}NativeLibs"
-        val verifyNativePages = tasks.register<Exec>("verifyOperit${variantTaskSuffix}NativePages") {
+        val verifyNativePages = tasks.register<Exec>("verifyAnimaBot${variantTaskSuffix}NativePages") {
             dependsOn(mergeTaskName)
-            val verifier = operitRepoRoot.resolve("tools/build_scripts/android_native_pages.py")
+            val verifier = animabotRepoRoot.resolve("tools/build_scripts/android_native_pages.py")
             inputs.file(verifier)
             inputs.files(provider { tasks.named(mergeTaskName).get().outputs.files })
             doFirst {
-                commandLine(listOf(operitPluginSyncPython.absolutePath, verifier.absolutePath) +
+                commandLine(listOf(animabotPluginSyncPython.absolutePath, verifier.absolutePath) +
                     tasks.named(mergeTaskName).get().outputs.files.files.map { it.absolutePath })
             }
         }
@@ -588,27 +605,27 @@ androidComponents {
     }
 }
 
-val requiredOperitAndroidRuntimeLibraries = listOf(
+val requiredAnimaBotAndroidRuntimeLibraries = listOf(
     "libbash.so",
-    "liboperit_busybox.so",
-    "liboperit_loader.so",
-    "liboperit_proot.so",
+    "libanimabot_busybox.so",
+    "libanimabot_loader.so",
+    "libanimabot_proot.so",
 )
-val requiredOperitAndroidRuntimeAssets = listOf(
+val requiredAnimaBotAndroidRuntimeAssets = listOf(
     "rootfs.tar.gz.bin",
     "rootfs.tar.gz.bin.sha256",
 )
-val verifyOperitAndroidRuntimeArtifacts = tasks.register("verifyOperitAndroidRuntimeArtifacts") {
+val verifyAnimaBotAndroidRuntimeArtifacts = tasks.register("verifyAnimaBotAndroidRuntimeArtifacts") {
     doLast {
-        val missingArtifacts = selectedOperitRustTargets.flatMap { target ->
-            val libraryDirectory = operitBridgeJniLibs.resolve(target.abi)
+        val missingArtifacts = selectedAnimaBotRustTargets.flatMap { target ->
+            val libraryDirectory = animabotBridgeJniLibs.resolve(target.abi)
             val assetDirectory = project.layout.projectDirectory
                 .dir("src/main/assets/android-runtime/${target.abi}")
                 .asFile
-            requiredOperitAndroidRuntimeLibraries
+            requiredAnimaBotAndroidRuntimeLibraries
                 .map { libraryName -> libraryDirectory.resolve(libraryName) }
                 .plus(
-                    requiredOperitAndroidRuntimeAssets.map { assetName ->
+                    requiredAnimaBotAndroidRuntimeAssets.map { assetName ->
                         assetDirectory.resolve(assetName)
                     },
                 )
@@ -616,7 +633,7 @@ val verifyOperitAndroidRuntimeArtifacts = tasks.register("verifyOperitAndroidRun
         }
         if (missingArtifacts.isNotEmpty()) {
             throw GradleException(
-                "Missing required Operit Android runtime artifacts:\n" +
+                "Missing required Anima-Bot Android runtime artifacts:\n" +
                     missingArtifacts.joinToString(separator = "\n") { it.absolutePath },
             )
         }
@@ -624,6 +641,6 @@ val verifyOperitAndroidRuntimeArtifacts = tasks.register("verifyOperitAndroidRun
 }
 
 tasks.named("preBuild") {
-    dependsOn(syncOperitPlugins)
-    dependsOn(verifyOperitAndroidRuntimeArtifacts)
+    dependsOn(syncAnimaBotPlugins)
+    dependsOn(verifyAnimaBotAndroidRuntimeArtifacts)
 }

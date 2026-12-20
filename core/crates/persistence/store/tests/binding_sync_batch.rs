@@ -1,8 +1,8 @@
 //! Binding clock preparation must not acknowledge application or lose replayable originals.
 use std::{path::PathBuf, sync::{Arc, atomic::{AtomicBool, AtomicUsize, Ordering}}};
-use operit_host_api::{HostError, HostResult, RuntimeSqliteConnection, RuntimeStorageEntry, RuntimeStorageHost};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{CoreNodeBindingStore::CoreNodeBindingStore, SyncOperationStore::{SyncOperation, SyncOperationSemantics, SyncOperationStore}};
+use animabot_host_api::{HostError, HostResult, RuntimeSqliteConnection, RuntimeStorageEntry, RuntimeStorageHost};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{CoreNodeBindingStore::CoreNodeBindingStore, SyncOperationStore::{SyncOperation, SyncOperationSemantics, SyncOperationStore}};
 use serde_json::json;
 
 struct ObservedHost {
@@ -32,7 +32,7 @@ impl RuntimeStorageHost for ObservedHost {
 struct Fixture { root: PathBuf, host: Arc<ObservedHost> }
 impl Fixture {
     fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("operit-binding-batch-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-binding-batch-{}", uuid::Uuid::new_v4()));
         let host = Self::host(&root);
         Self { root, host }
     }
@@ -122,7 +122,7 @@ fn invalid_binding_does_not_prevent_preparing_and_applying_other_owners() {
 
 #[test]
 fn identical_redelivery_does_not_rewrite_pending_originals_and_still_rejects_conflicts() {
-    use operit_store::SqliteStore::SqliteRowGet;
+    use animabot_store::SqliteStore::SqliteRowGet;
     let f = Fixture::new();
     let journal = f.journal();
     let original = operation(1, "first");
@@ -141,7 +141,7 @@ fn identical_redelivery_does_not_rewrite_pending_originals_and_still_rejects_con
 
 #[test]
 fn file_clock_batch_survives_reopen_without_acknowledging_missing_blobs() {
-    use operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
+    use animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
     let f = Fixture::new();
     let files = RuntimeFileSyncStore::new(f.host.clone(), "runtime/sync");
     let journal = f.journal();
@@ -177,7 +177,7 @@ fn control_batch_publishes_one_independent_clock_and_keeps_pending_recoverable()
     let journal = f.journal();
     let operations = (1..=50).map(|sequence| {
         let mut command = operation(sequence, "control");
-        command.domain = operit_store::NetworkControlStore::NETWORK_CONTROL_SYNC_DOMAIN.into();
+        command.domain = animabot_store::NetworkControlStore::NETWORK_CONTROL_SYNC_DOMAIN.into();
         command
     }).collect::<Vec<_>>();
     journal.receiveOperations(&operations).unwrap();

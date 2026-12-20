@@ -1,6 +1,6 @@
 //! Discovered carriers may open successfully and then never answer pairing.
 use super::*;
-use operit_host_api::{HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost, HostRuntimeTurnFuture};
+use animabot_host_api::{HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost, HostRuntimeTurnFuture};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 struct ElapsedScheduler;
@@ -55,16 +55,16 @@ async fn all_pairing_carriers_bound_both_send_and_response_waits() {
 }
 struct SilentTcp { closed: Arc<AtomicBool>, blockConnect: bool }
 #[async_trait]
-impl operit_host_api::TcpHost for SilentTcp {
-    async fn connect(&self, _: &str) -> HostResult<Arc<dyn operit_host_api::TcpConnection>> {
+impl animabot_host_api::TcpHost for SilentTcp {
+    async fn connect(&self, _: &str) -> HostResult<Arc<dyn animabot_host_api::TcpConnection>> {
         if self.blockConnect { std::future::pending::<()>().await; }
         Ok(Arc::new(SilentSocket(self.closed.clone())))
     }
-    async fn bind(&self, _: &str) -> HostResult<Arc<dyn operit_host_api::TcpListener>> { unreachable!() }
+    async fn bind(&self, _: &str) -> HostResult<Arc<dyn animabot_host_api::TcpListener>> { unreachable!() }
 }
 struct SilentSocket(Arc<AtomicBool>);
 #[async_trait]
-impl operit_host_api::TcpConnection for SilentSocket {
+impl animabot_host_api::TcpConnection for SilentSocket {
     async fn write(&self, _: &[u8]) -> HostResult<()> { Ok(()) }
     async fn read(&self) -> HostResult<Option<Vec<u8>>> { std::future::pending().await }
     async fn close(&self) { self.0.store(true, Ordering::SeqCst); }

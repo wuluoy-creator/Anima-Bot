@@ -108,7 +108,7 @@ pub fn write_archive_with_skips<W: Write + Seek>(
         entries.extend(skipped.into_iter().filter(|entry| entry["path"].as_str().is_some_and(|path| paths.insert(path.to_owned()))));
     }
     let manifest = RescueManifest {
-        format: "operit.data-rescue".into(),
+        format: "animabot.data-rescue".into(),
         version: 1,
         layout: layout.into(),
         files: copied,
@@ -184,7 +184,7 @@ pub fn inspect_archive<R: Read + Seek>(
         }
         serde_json::from_slice(&bytes).map_err(text)?
     };
-    if manifest.format != "operit.data-rescue" || manifest.version != 1 {
+    if manifest.format != "animabot.data-rescue" || manifest.version != 1 {
         return Err("Unsupported data rescue format or version".into());
     }
     if manifest.layout != layout {

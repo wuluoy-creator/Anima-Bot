@@ -76,7 +76,7 @@ export class VmClient {
 export async function main(args = process.argv.slice(2)) {
   if (args.includes("--help") || !args.length) {
     console.log(
-      "用法：node tools/apps/external/figma/capture.mjs --vm-url <VM Service URL> [--scope <名称>] [--name <画板名称>] [--out <文件>] [--list]\n也可使用 --vm-service-file <Flutter --vmservice-out-file 生成的文件>\n应用需以 --dart-define=OPERIT_DESIGN_BRIDGE=true 启动 debug 构建。",
+      "用法：node tools/apps/external/figma/capture.mjs --vm-url <VM Service URL> [--scope <名称>] [--name <画板名称>] [--out <文件>] [--list]\n也可使用 --vm-service-file <Flutter --vmservice-out-file 生成的文件>\n应用需以 --dart-define=ANIMABOT_DESIGN_BRIDGE=true 启动 debug 构建。",
     );
     return;
   }
@@ -113,16 +113,16 @@ export async function main(args = process.argv.slice(2)) {
     let isolate;
     for (const item of vm.isolates ?? []) {
       const detail = await client.request("getIsolate", { isolateId: item.id });
-      if (detail.extensionRPCs?.includes("ext.operit.design.capture")) {
+      if (detail.extensionRPCs?.includes("ext.animabot.design.capture")) {
         isolate = item.id;
         break;
       }
     }
     if (!isolate)
       throw new Error(
-        "未找到设计采集扩展。请以 debug 和 OPERIT_DESIGN_BRIDGE=true 运行，并等待主窗口出现。",
+        "未找到设计采集扩展。请以 debug 和 ANIMABOT_DESIGN_BRIDGE=true 运行，并等待主窗口出现。",
       );
-    const result = await client.request("ext.operit.design.capture", {
+    const result = await client.request("ext.animabot.design.capture", {
       isolateId: isolate,
       ...(flags.has("--list") ? { list: "true" } : {}),
       ...(values["--scope"] ? { scope: values["--scope"] } : {}),
@@ -132,10 +132,10 @@ export async function main(args = process.argv.slice(2)) {
       console.log(JSON.stringify(result, null, 2));
       return;
     }
-    if (!result.document || result.document.format !== "operit-design")
+    if (!result.document || result.document.format !== "animabot-design")
       throw new Error("采集扩展未返回有效设计文件");
     const path = resolve(
-      values["--out"] ?? "operit-capture.operit-design.json",
+      values["--out"] ?? "animabot-capture.animabot-design.json",
     );
     await writeFile(path, JSON.stringify(result.document, null, 2), "utf8");
     console.log(

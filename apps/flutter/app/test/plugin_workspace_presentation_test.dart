@@ -2,21 +2,21 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/ui/common/contributions/EmbeddedPluginSurfaceCatalog.dart';
-import 'package:operit2/ui/common/contributions/PluginWorkspacePresentation.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceSession.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileAccess.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
-import 'package:operit2/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/common/contributions/EmbeddedPluginSurfaceCatalog.dart';
+import 'package:animabot/ui/common/contributions/PluginWorkspacePresentation.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceSession.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileAccess.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
+import 'package:animabot/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
 
 /// Supplies real Link-encoded registration responses with controlled revocation.
-class CatalogBridge extends OperitRuntimeBridge {
+class CatalogBridge extends AnimaBotRuntimeBridge {
   String owner = 'owner';
   String surface = 'workspace';
   String routeRuntime = 'compose_dsl';

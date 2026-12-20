@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Web.Script.Serialization;
-using Operit.Installer;
+using AnimaBot.Installer;
 using Microsoft.Win32;
 
 public static class CleanupTests
@@ -57,10 +57,10 @@ public static class CleanupTests
         return 0;
     }
 
-    /// <summary>Verifies shutdown through the Windows API without targeting any installed Operit instance.</summary>
+    /// <summary>Verifies shutdown through the Windows API without targeting any installed Anima-Bot instance.</summary>
     private static void CloseSelectedInstallation()
     {
-        string root = Path.Combine(Path.GetTempPath(), "Operit-ShutdownTests-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), "Anima-Bot-ShutdownTests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         var processes = new System.Collections.Generic.List<Process>();
         try
@@ -69,7 +69,7 @@ public static class CleanupTests
             {
                 string folder = Path.Combine(root, name);
                 Directory.CreateDirectory(folder);
-                string executable = Path.Combine(folder, "operit2.exe");
+                string executable = Path.Combine(folder, "animabot.exe");
                 string ready = Path.Combine(folder, "ready");
                 File.Copy(typeof(CleanupTests).Assembly.Location, executable);
                 var process = Process.Start(new ProcessStartInfo(executable, "--installer-process \"" + ready + "\"")
@@ -91,12 +91,12 @@ public static class CleanupTests
             while (!File.Exists(moduleReady) && helperClock.ElapsedMilliseconds < 10000 && !helper.HasExited)
                 System.Threading.Thread.Sleep(50);
             Require(File.Exists(moduleReady) && !helper.HasExited);
-            InstallerApplications.Close(new[] { Path.Combine(root, "selected", "operit2.exe"), library }, Console.WriteLine);
+            InstallerApplications.Close(new[] { Path.Combine(root, "selected", "animabot.exe"), library }, Console.WriteLine);
             Require(processes[0].WaitForExit(10000));
             Require(helper.WaitForExit(10000));
             Require(!processes[1].HasExited);
             // An installation without an executable must not close another installed copy.
-            InstallerApplications.Close(new[] { Path.Combine(root, "not-installed", "operit2.exe") }, Console.WriteLine);
+            InstallerApplications.Close(new[] { Path.Combine(root, "not-installed", "animabot.exe") }, Console.WriteLine);
             Require(!processes[1].HasExited);
         }
         finally
@@ -121,11 +121,11 @@ public static class CleanupTests
     /// <summary>Exercises chained MSI failures, unknown codes, missing system log paths, and log write errors.</summary>
     private static void InstallerDiagnostics()
     {
-        string root = Path.Combine(Path.GetTempPath(), "Operit-InstallerTests-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), "Anima-Bot-InstallerTests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
-            var diagnostics = new SetupDiagnostics(root, "2.0.0-preview.32", @"C:\安装包\Operit2.msi", @"C:\日志\MSI123.log");
+            var diagnostics = new SetupDiagnostics(root, "2.0.0-preview.32", @"C:\安装包\Anima-Bot.msi", @"C:\日志\MSI123.log");
             diagnostics.StartAction("InstallFiles", "正在复制文件");
             diagnostics.AddFailure(2502, "original failure");
             diagnostics.StartAction("InstallFinalize", "正在回滚");
@@ -139,7 +139,7 @@ public static class CleanupTests
             Require(diagnostics.Problem().Title == "Windows 安装服务出错");
             Require(diagnostics.Problem().Reason.Contains("2502") && !diagnostics.Problem().Reason.Contains("1603"));
             Require(report.Contains("当前错误尚无专门的处理说明") && report.Contains(@"C:\日志\MSI123.log"));
-            Require(report.Contains("msiexec.exe /i \"C:\\安装包\\Operit2.msi\" /L*V"));
+            Require(report.Contains("msiexec.exe /i \"C:\\安装包\\Anima-Bot.msi\" /L*V"));
             Require(File.ReadAllText(diagnostics.LogPath).Contains("original failure"));
             var another = new SetupDiagnostics(root, "test", "test.msi", "");
             Require(another.LogPath != diagnostics.LogPath);
@@ -153,7 +153,7 @@ public static class CleanupTests
             Require(another.Describe().Contains("file in use by process 123"));
             var blocked = new SetupDiagnostics(root, "test", "test.msi", "");
             blocked.AddFailure(0, "file locked", filesInUse: true);
-            Require(blocked.Problem().Title == "Operit2 还在运行");
+            Require(blocked.Problem().Title == "Anima-Bot 还在运行");
         }
         finally { Directory.Delete(root, true); }
     }
@@ -194,7 +194,7 @@ public static class CleanupTests
     {
         using (var f = new Fixture())
         {
-            var registryPath = @"Software\Operit\CleanupTests\" + Guid.NewGuid().ToString("N");
+            var registryPath = @"Software\Anima-Bot\CleanupTests\" + Guid.NewGuid().ToString("N");
             var programs = Path.Combine(f.Root, "menus");
             var desktop = Path.Combine(f.Root, "desktop");
             Directory.CreateDirectory(desktop);
@@ -204,18 +204,18 @@ public static class CleanupTests
             {
                 UserDataCleanup.RegisterShellEntries(f.Install, productCode, programs, desktop);
                 using (var key = Registry.CurrentUser.CreateSubKey(registryPath + @"\shell\open\command"))
-                    key.SetValue(null, "\"" + Path.Combine(f.Install, "operit2.exe") + "\" \"%1\"");
+                    key.SetValue(null, "\"" + Path.Combine(f.Install, "animabot.exe") + "\" \"%1\"");
                 UserDataCleanup.RemoveShellEntries(f.Install, productCode, registryPath, programs, desktop);
-                Require(!Directory.Exists(Path.Combine(programs, "Operit2")));
-                Require(!File.Exists(Path.Combine(desktop, "Operit2.lnk")));
+                Require(!Directory.Exists(Path.Combine(programs, "Anima-Bot")));
+                Require(!File.Exists(Path.Combine(desktop, "Anima-Bot.lnk")));
                 using (var key = Registry.CurrentUser.OpenSubKey(registryPath)) Require(key == null);
 
                 UserDataCleanup.RegisterShellEntries(foreign, Guid.NewGuid().ToString("B"), programs, desktop);
                 using (var key = Registry.CurrentUser.CreateSubKey(registryPath + @"\shell\open\command"))
-                    key.SetValue(null, "\"" + Path.Combine(foreign, "operit2.exe") + "\" \"%1\"");
+                    key.SetValue(null, "\"" + Path.Combine(foreign, "animabot.exe") + "\" \"%1\"");
                 UserDataCleanup.RemoveShellEntries(f.Install, productCode, registryPath, programs, desktop);
-                Require(Directory.GetFiles(Path.Combine(programs, "Operit2")).Length == 4);
-                Require(File.Exists(Path.Combine(desktop, "Operit2.lnk")));
+                Require(Directory.GetFiles(Path.Combine(programs, "Anima-Bot")).Length == 4);
+                Require(File.Exists(Path.Combine(desktop, "Anima-Bot.lnk")));
                 using (var key = Registry.CurrentUser.OpenSubKey(registryPath)) Require(key != null);
             }
             finally { Registry.CurrentUser.DeleteSubKeyTree(registryPath, false); }
@@ -311,7 +311,7 @@ public static class CleanupTests
     {
         using (var f = new Fixture())
         {
-            var app = Path.Combine(f.Roaming, "Operit2");
+            var app = Path.Combine(f.Roaming, "Anima-Bot");
             f.Configure(Path.Combine(app, "runtime"), Path.Combine(app, "workspaces"));
             var plan = f.Cleanup().CreatePlan();
             Require(plan.Directories.Count(path => UserDataCleanup.IsWithin(path, app)) == 1);
@@ -399,13 +399,13 @@ public static class CleanupTests
 
     private sealed class Fixture : IDisposable
     {
-        public readonly string Root = Path.Combine(Path.GetTempPath(), "operit-cleanup-tests-" + Guid.NewGuid().ToString("N"));
+        public readonly string Root = Path.Combine(Path.GetTempPath(), "animabot-cleanup-tests-" + Guid.NewGuid().ToString("N"));
         public string Roaming => Path.Combine(Root, "roaming");
         public string Local => Path.Combine(Root, "local");
         public string Install => Path.Combine(Root, "program");
         public string Runtime => Path.Combine(Root, "custom-runtime");
         public string Workspaces => Path.Combine(Root, "custom-workspaces");
-        public string Bootstrap => Path.Combine(Roaming, "Operit2", "client", "link", "local_runtime_storage.json");
+        public string Bootstrap => Path.Combine(Roaming, "Anima-Bot", "client", "link", "local_runtime_storage.json");
         public int CredentialsCleared;
 
         /// <summary>Creates only disposable storage owned by this test fixture.</summary>

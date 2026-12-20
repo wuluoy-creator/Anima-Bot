@@ -5,21 +5,21 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/ChatAvatarImage.dart';
-import 'package:operit2/ui/common/contributions/EmbeddedContributionDialog.dart';
-import 'package:operit2/ui/common/contributions/ToolPkgChatUiCatalog.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceHomeContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceOverviewContributionCatalog.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceOverviewModels.dart';
-import 'package:operit2/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/ChatAvatarImage.dart';
+import 'package:animabot/ui/common/contributions/EmbeddedContributionDialog.dart';
+import 'package:animabot/ui/common/contributions/ToolPkgChatUiCatalog.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceHomeContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceOverviewContributionCatalog.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceOverviewModels.dart';
+import 'package:animabot/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Covers generic workspace projection, the real catalog, request races, and UI states.
 void main() {
@@ -700,7 +700,7 @@ void main() {
         expect(image.image, isA<AssetImage>());
         expect(
           (image.image as AssetImage).assetName,
-          'assets/images/operit_avatar.png',
+          'assets/images/animabot_avatar.png',
         );
       }
     },
@@ -886,7 +886,7 @@ Future<void> _mountHome(
   addTearDown(terminals.dispose);
   addTearDown(browsers.dispose);
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -948,7 +948,7 @@ class _SectionsRequest {
 }
 
 /// Implements only the canonical public catalog methods used by this slice.
-class _WorkspaceCatalogBridge extends OperitRuntimeBridge {
+class _WorkspaceCatalogBridge extends AnimaBotRuntimeBridge {
   /// Configures exact registered owners, routes, and ordered API results.
   _WorkspaceCatalogBridge({
     required this.owners,

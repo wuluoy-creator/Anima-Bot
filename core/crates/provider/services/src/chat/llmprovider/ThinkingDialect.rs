@@ -7,8 +7,8 @@
 
 use serde_json::{json, Map, Value};
 
-use operit_model::ModelConfigData::ApiProviderType;
-use operit_model::ModelThinking::{ModelThinkingSpec, ThinkingLevel, ThinkingLevelOption};
+use animabot_model::ModelConfigData::ApiProviderType;
+use animabot_model::ModelThinking::{ModelThinkingSpec, ThinkingLevel, ThinkingLevelOption};
 
 use crate::chat::llmprovider::AIService::AiServiceError;
 use crate::chat::llmprovider::DeepseekProvider::deepseek_uses_responses_protocol;
@@ -76,7 +76,7 @@ pub enum ThinkingDialect {
 
 /// Which of a model's controls its levels come from.
 enum LevelSource {
-    Budget(operit_model::ModelThinking::ThinkingBudgetRange),
+    Budget(animabot_model::ModelThinking::ThinkingBudgetRange),
     Effort(Vec<ThinkingLevel>),
     Switch,
 }
@@ -457,9 +457,9 @@ fn put_json_path(root: &mut Value, path: &str, value: Value) -> Result<(), AiSer
 #[cfg(test)]
 mod tests {
     use super::{RequestThinking, ThinkingDialect};
-    use operit_model::ModelThinking::{ModelThinkingSpec, ThinkingBudgetRange, ThinkingLevel};
+    use animabot_model::ModelThinking::{ModelThinkingSpec, ThinkingBudgetRange, ThinkingLevel};
     use serde_json::{json, Value};
-    use operit_model::ModelThinking::ThinkingLevel::*;
+    use animabot_model::ModelThinking::ThinkingLevel::*;
 
     fn spec(toggle: bool, efforts: &[ThinkingLevel], budget: Option<(Option<i64>, Option<i64>)>) -> ModelThinkingSpec {
         ModelThinkingSpec {

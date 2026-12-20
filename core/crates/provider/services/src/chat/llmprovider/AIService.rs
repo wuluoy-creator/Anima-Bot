@@ -1,14 +1,14 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use operit_model::ModelParameter::ModelParameter;
-use operit_model::OpenAIModels::ModelOption;
-use operit_model::PromptTurn::PromptTurn;
-use operit_model::ToolPrompt::ToolPrompt;
-pub use operit_model::AiResponseStream::{AiResponseEvent, AiResponseStream, SharedAiResponseStream};
-use operit_model::AiResponseStream::{AiResponseState, ColdAiResponseStream, TerminalFailureState};
-use operit_model::MessagePart::MessagePartKind;
-use operit_util::stream::Stream::{Stream, VecStream};
+use animabot_model::ModelParameter::ModelParameter;
+use animabot_model::OpenAIModels::ModelOption;
+use animabot_model::PromptTurn::PromptTurn;
+use animabot_model::ToolPrompt::ToolPrompt;
+pub use animabot_model::AiResponseStream::{AiResponseEvent, AiResponseStream, SharedAiResponseStream};
+use animabot_model::AiResponseStream::{AiResponseState, ColdAiResponseStream, TerminalFailureState};
+use animabot_model::MessagePart::MessagePartKind;
+use animabot_util::stream::Stream::{Stream, VecStream};
 
 use super::ThinkingDialect::RequestThinking;
 
@@ -215,7 +215,7 @@ pub fn retry_message(error_text: &str, retry_number: i32) -> String {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 pub trait AIService: Send + Sync {
     /// Returns only provider-reported usage for this request, independently of live estimates.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         None
     }
 

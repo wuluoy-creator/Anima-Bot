@@ -6,7 +6,7 @@ pub(crate) fn render_generated_proxy(objects: &[SourceObject]) -> String {
     output.push_str("pub struct GeneratedCoreProxy<C> {\n");
     output.push_str("    client: C,\n");
     output.push_str("}\n\n");
-    output.push_str("impl<C: operit_link::CoreLinkClient> GeneratedCoreProxy<C> {\n");
+    output.push_str("impl<C: animabot_link::CoreLinkClient> GeneratedCoreProxy<C> {\n");
     output.push_str("    pub fn new(client: C) -> Self {\n");
     output.push_str("        Self { client }\n");
     output.push_str("    }\n\n");
@@ -17,22 +17,22 @@ pub(crate) fn render_generated_proxy(objects: &[SourceObject]) -> String {
     output.push_str("        &mut self.client\n");
     output.push_str("    }\n\n");
     output.push_str("    #[cfg(not(target_arch = \"wasm32\"))]\n");
-    output.push_str("    pub async fn runCoreCommand(&mut self, args: &[String]) -> Result<operit_command_core::CoreCommandOutput, operit_link::CoreLinkError> {\n");
-    output.push_str("        let args = operit_rslink_runtime::to_core_arg_value(std::collections::BTreeMap::from([(\"args\", args)]))?;\n");
+    output.push_str("    pub async fn runCoreCommand(&mut self, args: &[String]) -> Result<animabot_command_core::CoreCommandOutput, animabot_link::CoreLinkError> {\n");
+    output.push_str("        let args = animabot_rslink_runtime::to_core_arg_value(std::collections::BTreeMap::from([(\"args\", args)]))?;\n");
     let application_id = objects
         .iter()
         .find(|object| object.schema_key == "application")
         .expect("application object must be generated")
         .object_id.clone();
-    output.push_str(&format!("        let response = self.client.call(operit_link::CoreCallRequest::new(operit_rslink_runtime::generated_proxy_request_id(), {application_id:?}, \"runCoreCommand\", args)).await;\n"));
+    output.push_str(&format!("        let response = self.client.call(animabot_link::CoreCallRequest::new(animabot_rslink_runtime::generated_proxy_request_id(), {application_id:?}, \"runCoreCommand\", args)).await;\n"));
     output.push_str("        let value = response.result?;\n");
-    output.push_str("        operit_rslink_runtime::from_core_response_value(value)\n");
+    output.push_str("        animabot_rslink_runtime::from_core_response_value(value)\n");
     output.push_str("    }\n\n");
     output.push_str("    /// Opens generic command progress followed by exactly one terminal result.\n");
     output.push_str("    #[cfg(not(target_arch = \"wasm32\"))]\n");
-    output.push_str("    pub async fn runCoreCommandStream(&mut self, args: &[String]) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {\n");
-    output.push_str("        let args = operit_rslink_runtime::to_core_arg_value(std::collections::BTreeMap::from([(\"args\", args)]))?;\n");
-    output.push_str(&format!("        self.client.watch(operit_link::CoreWatchRequest::new(operit_rslink_runtime::generated_proxy_request_id(), {application_id:?}, \"runCoreCommandStream\", args)).await\n"));
+    output.push_str("    pub async fn runCoreCommandStream(&mut self, args: &[String]) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {\n");
+    output.push_str("        let args = animabot_rslink_runtime::to_core_arg_value(std::collections::BTreeMap::from([(\"args\", args)]))?;\n");
+    output.push_str(&format!("        self.client.watch(animabot_link::CoreWatchRequest::new(animabot_rslink_runtime::generated_proxy_request_id(), {application_id:?}, \"runCoreCommandStream\", args)).await\n"));
     output.push_str("    }\n\n");
     for object in objects
         .iter()
@@ -44,7 +44,7 @@ pub(crate) fn render_generated_proxy(objects: &[SourceObject]) -> String {
                 "    pub fn {}(&mut self, instanceId: &str) -> {}<'_, C> {{\n",
                 object.dispatch_name, proxy_type
             ));
-            output.push_str("        let object_args = std::collections::BTreeMap::from([(\"__core_instance_id\".to_string(), operit_link::CoreValue::String(instanceId.to_string()))]);\n");
+            output.push_str("        let object_args = std::collections::BTreeMap::from([(\"__core_instance_id\".to_string(), animabot_link::CoreValue::String(instanceId.to_string()))]);\n");
             output.push_str(&format!(
                 "        {}::new(&mut self.client, {}, object_args)\n",
                 proxy_type, format!("{:?}", object.object_id)
@@ -69,15 +69,15 @@ pub(crate) fn render_generated_proxy(objects: &[SourceObject]) -> String {
         output.push_str("    client: &'a mut C,\n");
         output.push_str("    target_route: &'static str,\n");
         output.push_str(
-            "    object_args: std::collections::BTreeMap<String, operit_link::CoreValue>,\n",
+            "    object_args: std::collections::BTreeMap<String, animabot_link::CoreValue>,\n",
         );
         output.push_str("}\n\n");
         output.push_str(&format!(
-            "impl<'a, C: operit_link::CoreLinkClient> {}<'a, C> {{\n",
+            "impl<'a, C: animabot_link::CoreLinkClient> {}<'a, C> {{\n",
             proxy_type
         ));
         output.push_str(
-            "    fn new(client: &'a mut C, target_route: &'static str, object_args: std::collections::BTreeMap<String, operit_link::CoreValue>) -> Self {\n",
+            "    fn new(client: &'a mut C, target_route: &'static str, object_args: std::collections::BTreeMap<String, animabot_link::CoreValue>) -> Self {\n",
         );
         output.push_str("        Self { client, target_route, object_args }\n");
         output.push_str("    }\n\n");
@@ -88,29 +88,29 @@ pub(crate) fn render_generated_proxy(objects: &[SourceObject]) -> String {
         output.push_str("        self.client\n");
         output.push_str("    }\n\n");
         output.push_str("    /// Merges constructor-bound object arguments into one generated request payload.\n");
-        output.push_str("    fn generatedArgs(&self, args: operit_link::CoreValue) -> operit_link::CoreValue {\n");
-        output.push_str("        let mut values = match args { operit_link::CoreValue::Map(values) => values, value => return value };\n");
+        output.push_str("    fn generatedArgs(&self, args: animabot_link::CoreValue) -> animabot_link::CoreValue {\n");
+        output.push_str("        let mut values = match args { animabot_link::CoreValue::Map(values) => values, value => return value };\n");
         output.push_str("        for (key, value) in &self.object_args { values.entry(key.clone()).or_insert_with(|| value.clone()); }\n");
-        output.push_str("        operit_link::CoreValue::Map(values)\n");
+        output.push_str("        animabot_link::CoreValue::Map(values)\n");
         output.push_str("    }\n\n");
         if object.has_proxy_value_call_methods() {
-            output.push_str("    async fn callGenerated<T: serde::de::DeserializeOwned>(&mut self, methodName: &str, args: operit_link::CoreValue) -> Result<T, operit_link::CoreLinkError> {\n");
-            output.push_str("        let response = self.client.call(operit_link::CoreCallRequest::new(operit_rslink_runtime::generated_proxy_request_id(), self.target_route, methodName, self.generatedArgs(args))).await;\n");
+            output.push_str("    async fn callGenerated<T: serde::de::DeserializeOwned>(&mut self, methodName: &str, args: animabot_link::CoreValue) -> Result<T, animabot_link::CoreLinkError> {\n");
+            output.push_str("        let response = self.client.call(animabot_link::CoreCallRequest::new(animabot_rslink_runtime::generated_proxy_request_id(), self.target_route, methodName, self.generatedArgs(args))).await;\n");
             output.push_str("        let value = response.result?;\n");
-            output.push_str("        operit_rslink_runtime::from_core_response_value(value)\n");
+            output.push_str("        animabot_rslink_runtime::from_core_response_value(value)\n");
             output.push_str("    }\n\n");
         }
         if object.has_proxy_unit_call_methods() {
-            output.push_str("    async fn callGeneratedUnit(&mut self, methodName: &str, args: operit_link::CoreValue) -> Result<(), operit_link::CoreLinkError> {\n");
-            output.push_str("        let response = self.client.call(operit_link::CoreCallRequest::new(operit_rslink_runtime::generated_proxy_request_id(), self.target_route, methodName, self.generatedArgs(args))).await;\n");
+            output.push_str("    async fn callGeneratedUnit(&mut self, methodName: &str, args: animabot_link::CoreValue) -> Result<(), animabot_link::CoreLinkError> {\n");
+            output.push_str("        let response = self.client.call(animabot_link::CoreCallRequest::new(animabot_rslink_runtime::generated_proxy_request_id(), self.target_route, methodName, self.generatedArgs(args))).await;\n");
             output.push_str("        response.result.map(|_| ())\n");
             output.push_str("    }\n\n");
         }
         if object.has_proxy_snapshot_watch_methods() {
-            output.push_str("    async fn watchGenerated<T: serde::de::DeserializeOwned>(&mut self, propertyName: &str, args: operit_link::CoreValue) -> Result<T, operit_link::CoreLinkError> {\n");
-            output.push_str("        let event = self.client.watchSnapshot(operit_link::CoreWatchRequest::new(operit_rslink_runtime::generated_proxy_request_id(), self.target_route, propertyName, self.generatedArgs(args))).await?;\n");
+            output.push_str("    async fn watchGenerated<T: serde::de::DeserializeOwned>(&mut self, propertyName: &str, args: animabot_link::CoreValue) -> Result<T, animabot_link::CoreLinkError> {\n");
+            output.push_str("        let event = self.client.watchSnapshot(animabot_link::CoreWatchRequest::new(animabot_rslink_runtime::generated_proxy_request_id(), self.target_route, propertyName, self.generatedArgs(args))).await?;\n");
             output
-                .push_str("        operit_rslink_runtime::from_core_response_value(event.value)\n");
+                .push_str("        animabot_rslink_runtime::from_core_response_value(event.value)\n");
             output.push_str("    }\n\n");
         }
         for method in object
@@ -183,17 +183,17 @@ fn render_proxy_reverse_stream_method(method: &SourceMethod) -> String {
         .collect::<Vec<_>>()
         .join(" ");
     let args = format!(
-        "{{ let mut __core_args = std::collections::BTreeMap::new(); {entries} operit_link::CoreValue::Map(__core_args) }}"
+        "{{ let mut __core_args = std::collections::BTreeMap::new(); {entries} animabot_link::CoreValue::Map(__core_args) }}"
     );
     let input = &protocol.argument_name;
     let mut output = render_cfg_attrs(method);
     output.push_str(&render_doc_comments(method));
     output.push_str(&format!(
-        "    pub async fn {}(&mut self{}) -> Result<(), operit_link::CoreLinkError> {{\n",
+        "    pub async fn {}(&mut self{}) -> Result<(), animabot_link::CoreLinkError> {{\n",
         method.name, params
     ));
     output.push_str(&format!(
-        "        let request = operit_link::CorePushRequest::new(operit_rslink_runtime::generated_proxy_request_id(), self.target_route, {:?}).withArgs(self.generatedArgs({}));\n",
+        "        let request = animabot_link::CorePushRequest::new(animabot_rslink_runtime::generated_proxy_request_id(), self.target_route, {:?}).withArgs(self.generatedArgs({}));\n",
         method.name, args
     ));
     output.push_str("        let mut sink = self.client.openPush(request).await?;\n");
@@ -201,7 +201,7 @@ fn render_proxy_reverse_stream_method(method: &SourceMethod) -> String {
         "        while let Some(item) = {}.recv().await {{\n",
         input
     ));
-    output.push_str("            let value = operit_rslink_runtime::to_core_arg_value(item)?;\n");
+    output.push_str("            let value = animabot_rslink_runtime::to_core_arg_value(item)?;\n");
     output.push_str("            sink.send(value).await?;\n");
     output.push_str("        }\n");
     output.push_str("        sink.close().await\n");
@@ -244,7 +244,7 @@ fn render_proxy_factory_method(objects: &[SourceObject], method: &SourceMethod) 
     output.push_str("        let mut object_args = std::collections::BTreeMap::new();\n");
     for (index, arg) in method.args.iter().enumerate() {
         output.push_str(&format!(
-            "        object_args.insert(\"__core_factory_arg_{index}\".to_string(), operit_link::CoreValue::String({}.to_string()));\n",
+            "        object_args.insert(\"__core_factory_arg_{index}\".to_string(), animabot_link::CoreValue::String({}.to_string()));\n",
             arg.name
         ));
     }
@@ -261,15 +261,15 @@ fn render_proxy_call_method(method: &SourceMethod) -> String {
     let args_json = render_proxy_args_json(method);
     let method_code = match method.call_protocol() {
         Some(CallProtocol::Unit | CallProtocol::ResultUnit { .. }) => format!(
-            "    pub async fn {}(&mut self{}) -> Result<(), operit_link::CoreLinkError> {{\n        self.callGeneratedUnit({:?}, {}).await\n    }}\n\n",
+            "    pub async fn {}(&mut self{}) -> Result<(), animabot_link::CoreLinkError> {{\n        self.callGeneratedUnit({:?}, {}).await\n    }}\n\n",
             method.name, params, method.name, args_json
         ),
         Some(CallProtocol::Value(value)) => format!(
-            "    pub async fn {}(&mut self{}) -> Result<{}, operit_link::CoreLinkError> {{\n        self.callGenerated({:?}, {}).await\n    }}\n\n",
+            "    pub async fn {}(&mut self{}) -> Result<{}, animabot_link::CoreLinkError> {{\n        self.callGenerated({:?}, {}).await\n    }}\n\n",
             method.name, params, value, method.name, args_json
         ),
         Some(CallProtocol::ResultValue { value_type, .. }) => format!(
-            "    pub async fn {}(&mut self{}) -> Result<{}, operit_link::CoreLinkError> {{\n        self.callGenerated({:?}, {}).await\n    }}\n\n",
+            "    pub async fn {}(&mut self{}) -> Result<{}, animabot_link::CoreLinkError> {{\n        self.callGenerated({:?}, {}).await\n    }}\n\n",
             method.name, params, value_type, method.name, args_json
         ),
         None => String::new(),
@@ -286,7 +286,7 @@ fn render_proxy_watch_method(object: &SourceObject, method: &SourceMethod) -> St
             let params = render_proxy_params(method);
             let args_json = render_proxy_args_json(method);
             let method_code = format!(
-                "    pub async fn {}(&mut self{}) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {{\n        self.client.watch(operit_link::CoreWatchRequest::new(operit_rslink_runtime::generated_proxy_request_id(), self.target_route, {:?}, self.generatedArgs({}))).await\n    }}\n\n",
+                "    pub async fn {}(&mut self{}) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {{\n        self.client.watch(animabot_link::CoreWatchRequest::new(animabot_rslink_runtime::generated_proxy_request_id(), self.target_route, {:?}, self.generatedArgs({}))).await\n    }}\n\n",
                 method.name, params, method.name, args_json
             );
             render_cfg_attrs(method) + &render_doc_comments(method) + &method_code
@@ -300,7 +300,7 @@ fn render_proxy_watch_method(object: &SourceObject, method: &SourceMethod) -> St
             let mut output = render_cfg_attrs(method);
             output.push_str(&render_doc_comments(method));
             output.push_str(&format!(
-                "    pub async fn {}Snapshot(&mut self{}) -> Result<{}, operit_link::CoreLinkError> {{\n        self.watchGenerated({:?}, {}).await\n    }}\n\n",
+                "    pub async fn {}Snapshot(&mut self{}) -> Result<{}, animabot_link::CoreLinkError> {{\n        self.watchGenerated({:?}, {}).await\n    }}\n\n",
                 method.name, params, value, method.name, args_json
             ));
             let Some(alias) = method.name.strip_suffix("Flow") else {
@@ -312,7 +312,7 @@ fn render_proxy_watch_method(object: &SourceObject, method: &SourceMethod) -> St
             output.push_str(&render_cfg_attrs(method));
             output.push_str(&render_alias_doc_comments(method, alias));
             output.push_str(&format!(
-                "    pub async fn {}(&mut self{}) -> Result<{}, operit_link::CoreLinkError> {{\n        self.watchGenerated({:?}, {}).await\n    }}\n\n",
+                "    pub async fn {}(&mut self{}) -> Result<{}, animabot_link::CoreLinkError> {{\n        self.watchGenerated({:?}, {}).await\n    }}\n\n",
                 alias, params, value, method.name, args_json
             ));
             output
@@ -340,10 +340,10 @@ fn render_proxy_watch_all_method(object: &SourceObject) -> String {
         })
         .collect::<Vec<_>>();
     if watchable.is_empty() {
-        return "    /// Watches every generated state-flow property on this proxy object.\n    pub async fn watchAllGeneratedStateFlows(&mut self, _sender: tokio::sync::mpsc::UnboundedSender<operit_link::CoreEvent>) -> Result<(), operit_link::CoreLinkError> {\n        Ok(())\n    }\n\n".to_string();
+        return "    /// Watches every generated state-flow property on this proxy object.\n    pub async fn watchAllGeneratedStateFlows(&mut self, _sender: tokio::sync::mpsc::UnboundedSender<animabot_link::CoreEvent>) -> Result<(), animabot_link::CoreLinkError> {\n        Ok(())\n    }\n\n".to_string();
     }
     format!(
-        "    /// Watches every generated state-flow property on this proxy object.\n    pub async fn watchAllGeneratedStateFlows(&mut self, sender: tokio::sync::mpsc::UnboundedSender<operit_link::CoreEvent>) -> Result<(), operit_link::CoreLinkError> {{\n        let mut propertyNames: Vec<&'static str> = Vec::new();\n{}        for propertyName in propertyNames {{\n            let request = operit_link::CoreWatchRequest::new(operit_rslink_runtime::generated_proxy_request_id(), self.target_route, propertyName, self.generatedArgs(operit_link::CoreValue::emptyMap()));\n            let stream = self.client.watch(request).await?;\n            operit_rslink_runtime::forward_core_event_stream(stream, sender.clone(), \"core-proxy-state-flow\")?;\n        }}\n        Ok(())\n    }}\n\n",
+        "    /// Watches every generated state-flow property on this proxy object.\n    pub async fn watchAllGeneratedStateFlows(&mut self, sender: tokio::sync::mpsc::UnboundedSender<animabot_link::CoreEvent>) -> Result<(), animabot_link::CoreLinkError> {{\n        let mut propertyNames: Vec<&'static str> = Vec::new();\n{}        for propertyName in propertyNames {{\n            let request = animabot_link::CoreWatchRequest::new(animabot_rslink_runtime::generated_proxy_request_id(), self.target_route, propertyName, self.generatedArgs(animabot_link::CoreValue::emptyMap()));\n            let stream = self.client.watch(request).await?;\n            animabot_rslink_runtime::forward_core_event_stream(stream, sender.clone(), \"core-proxy-state-flow\")?;\n        }}\n        Ok(())\n    }}\n\n",
         watchable.join("")
     )
 }
@@ -363,7 +363,7 @@ fn render_proxy_params(method: &SourceMethod) -> String {
 
 fn render_proxy_args_json(method: &SourceMethod) -> String {
     if method.args.is_empty() {
-        return "operit_link::CoreValue::emptyMap()".to_string();
+        return "animabot_link::CoreValue::emptyMap()".to_string();
     }
     let entries = method
         .args
@@ -377,17 +377,17 @@ fn render_proxy_args_json(method: &SourceMethod) -> String {
         })
         .collect::<Vec<_>>()
         .join(" ");
-    format!("{{ let mut __core_args = std::collections::BTreeMap::new(); {entries} operit_link::CoreValue::Map(__core_args) }}")
+    format!("{{ let mut __core_args = std::collections::BTreeMap::new(); {entries} animabot_link::CoreValue::Map(__core_args) }}")
 }
 
 fn render_proxy_arg_core_value_expr(arg: &SourceArg) -> String {
     if arg.ty == "Vec<u8>" {
-        format!("operit_link::CoreValue::Bytes({}.into())", arg.name)
+        format!("animabot_link::CoreValue::Bytes({}.into())", arg.name)
     } else if arg.ty == "&std::path::Path" {
-        format!("operit_rslink_runtime::to_named_core_arg_value({:?}, {}.to_string_lossy().to_string())?", arg.name, arg.name)
+        format!("animabot_rslink_runtime::to_named_core_arg_value({:?}, {}.to_string_lossy().to_string())?", arg.name, arg.name)
     } else {
         format!(
-            "operit_rslink_runtime::to_named_core_arg_value({:?}, {})?",
+            "animabot_rslink_runtime::to_named_core_arg_value({:?}, {})?",
             arg.name, arg.name
         )
     }

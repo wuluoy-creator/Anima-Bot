@@ -29,7 +29,7 @@ impl Relay {
         };
         if !wire::valid_id(token) || token == access {
             return Err(
-                "OPERIT_RELAY_ADMIN_TOKEN must be 64 lowercase hex digits distinct from the server token"
+                "ANIMABOT_RELAY_ADMIN_TOKEN must be 64 lowercase hex digits distinct from the server token"
                     .into(),
             );
         }

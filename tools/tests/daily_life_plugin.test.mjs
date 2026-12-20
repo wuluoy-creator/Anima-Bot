@@ -10,7 +10,7 @@ const root = new URL('../../', import.meta.url);
 const require = createRequire(new URL('plugins/packages/buildin/workflow/package.json', root));
 const ts = require('typescript');
 const packagePath = 'plugins/packages/buildin/daily_life/';
-const dataDirectory = '/operitapp/data/plugin_data/space/com.operit.daily_life';
+const dataDirectory = '/animabot/data/plugin_data/space/com.animabot.daily_life';
 const storePath = `${dataDirectory}/reminders.preferences.json`;
 const reminderKeyPrefix = 'reminder_';
 const startTime = Date.parse('2030-01-01T00:00:00Z');
@@ -149,11 +149,11 @@ function fixture({ visitResults = [], notify, storeState = null, failReminderEdi
   const context = vm.createContext({
     Date: Clock, setTimeout, clearTimeout,
     console: { log() {}, error() {} },
-    __operitExpose() {},
+    __animabotExpose() {},
     toolCall: async (name, params) => {
       assert.equal(name, 'capture_screenshot');
       assert.deepEqual(plain(params), {});
-      return '/operitapp/data/temp/screenshot.png';
+      return '/animabot/data/temp/screenshot.png';
     },
     Tools: {
       Storage: {
@@ -273,7 +273,7 @@ test('basic tools continue using their existing Date and system Host capabilitie
   const f = fixture();
   assert.equal((await f.tools.get_current_date()).timestamp, startTime);
   assert.deepEqual(plain(await f.tools.device_status()), { device: 'fixture-device' });
-  assert.equal(await f.tools.take_screenshot(), '/operitapp/data/temp/screenshot.png');
+  assert.equal(await f.tools.take_screenshot(), '/animabot/data/temp/screenshot.png');
 });
 
 /** Checks weather preserves the web-visit Host response and the original search route. */
@@ -281,7 +281,7 @@ test('weather makes one web-visit Host call and returns its result unchanged', a
   const hostResult = {
     url: 'https://www.baidu.com/s?wd=Shanghai%20weather', title: 'Shanghai weather',
     content: 'Weather page extracted by the Host', metadata: {}, links: [], imageLinks: [],
-    visitKey: 'host-visit-key', contentSavedTo: '/operitapp/data/temp/visit_web/weather.txt',
+    visitKey: 'host-visit-key', contentSavedTo: '/animabot/data/temp/visit_web/weather.txt',
   };
   const f = fixture({ visitResults: [hostResult] });
   const result = await f.tools.search_weather({ location: 'Shanghai' });
@@ -327,17 +327,17 @@ test('reminders register existing minute, startup and resume Host hooks', () => 
 /** Checks actual production registration captures exported callback names durably. */
 test('production ToolPkg registration resolves the reminder hooks to main-module exports', () => {
   const f = fixture();
-  f.context.__operitGetCallState = () => ({ params: {
-    __operit_registration_mode: true, __operit_toolpkg_api_version: '2.0.0',
-    toolPkgId: 'com.operit.daily_life',
+  f.context.__animabotGetCallState = () => ({ params: {
+    __animabot_registration_mode: true, __animabot_toolpkg_api_version: '2.0.0',
+    toolPkgId: 'com.animabot.daily_life',
   } });
-  f.context.__operitExpose = (name, value) => { f.context[name] = value; };
-  f.context.__operitGetActiveModuleExports = () => f.main;
+  f.context.__animabotExpose = (name, value) => { f.context[name] = value; };
+  f.context.__animabotGetActiveModuleExports = () => f.main;
   vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgApiRuntimeScript.rs'), f.context);
   vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgRegistrationBridge.rs')
-    .replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'true'), f.context);
+    .replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'true'), f.context);
   assert.equal(f.main.registerToolPkg(), true);
-  const capture = f.context.__operitToolPkgRegistrationCapture;
+  const capture = f.context.__animabotToolPkgRegistrationCapture;
   const interval = JSON.parse(capture.hostEventHooks[0]);
   const resume = JSON.parse(capture.hostEventHooks[1]);
   const startup = JSON.parse(capture.appLifecycleHooks[0]);

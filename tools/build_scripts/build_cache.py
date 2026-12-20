@@ -83,7 +83,7 @@ def incremental_roots(repo_root: Path) -> list[Path]:
     """Find profile caches only inside the project's explicit Cargo output roots."""
     roots = [repo_root / name for name in (
         "core/target", "apps/cli/target",
-        "apps/flutter/native/operit-flutter-bridge/target", "target",
+        "apps/flutter/native/animabot-flutter-bridge/target", "target",
     )]
     found = []
     for root in roots:
@@ -143,7 +143,7 @@ def maintain_build_cache(repo_root: Path = REPO_ROOT, *, apply: bool = True,
                          max_age_days: float = 14) -> tuple[int, int]:
     """Run bounded maintenance at most hourly across Flutter and script invocations."""
     if limit_bytes is None:
-        limit_bytes = int(float(os.environ.get("OPERIT_BUILD_CACHE_GIB", "4")) * GIB)
+        limit_bytes = int(float(os.environ.get("ANIMABOT_BUILD_CACHE_GIB", "4")) * GIB)
     if limit_bytes < 0 or max_age_days < 0:
         raise ValueError("Cache size and age must be nonnegative")
     state = repo_root / ".ci-tools/build-cache"

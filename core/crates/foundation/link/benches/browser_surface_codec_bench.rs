@@ -149,12 +149,12 @@ fn decode_cbor(bytes: &[u8]) -> BinaryBrowserSurfaceFrame {
 
 /// Encodes one surface frame as MessagePack with a native bin value.
 fn encode_message_pack(frame: &BinaryBrowserSurfaceFrame) -> Vec<u8> {
-    operit_link::encodeLink(frame).expect("MessagePack browser frame must encode")
+    animabot_link::encodeLink(frame).expect("MessagePack browser frame must encode")
 }
 
 /// Decodes one native-bin MessagePack surface frame.
 fn decode_message_pack(bytes: &[u8]) -> BinaryBrowserSurfaceFrame {
-    operit_link::decodeLink(bytes).expect("MessagePack browser frame must decode")
+    animabot_link::decodeLink(bytes).expect("MessagePack browser frame must decode")
 }
 
 /// Registers browser surface codec throughput and wire-size comparisons.

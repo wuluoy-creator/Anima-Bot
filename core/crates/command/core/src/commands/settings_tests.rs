@@ -1,16 +1,16 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_scheduler::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_scheduler::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
 };
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::data::preferences::ApiPreferences::ApiPreferences;
-use operit_runtime::data::preferences::PreferenceStorageManager::PreferenceStorageManager;
-use operit_runtime::data::preferences::ThemeConfigManager::ThemeConfigManager;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::data::preferences::ApiPreferences::ApiPreferences;
+use animabot_runtime::data::preferences::PreferenceStorageManager::PreferenceStorageManager;
+use animabot_runtime::data::preferences::ThemeConfigManager::ThemeConfigManager;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use serde_json::{json, Value};
 
 /// Gives the complete application and command futures a dedicated test stack.
@@ -34,7 +34,7 @@ async fn settings_commands_share_gui_stores_and_reject_invalid_edits() {
 /// Exercises settings through the public router, JSON finalizer, VFS and real preference owners.
 async fn exercise_settings() {
     let root = std::env::temp_dir().join(format!(
-        "operit-cli-settings-{}-{}",
+        "animabot-cli-settings-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -54,9 +54,9 @@ async fn exercise_settings() {
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
     // Process-default registration is first-writer-wins, so this fixture claims the slot
     // explicitly before asserting through the ambient preference entries.
-    operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
-    operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
-    let mut app = OperitApplication::newWithContext(hosts);
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
+    let mut app = AnimaBotApplication::newWithContext(hosts);
     RuntimePackageManager::reloadRegistry(app.packageManager())
         .await
         .unwrap();
@@ -73,14 +73,14 @@ async fn exercise_settings() {
         assert!(execute(&mut app, &args).await.unwrap()["usage"].is_array());
     }
     execute(&mut app, &["prefs", "tools", "off"]).await.unwrap();
-    assert!(!ApiPreferences::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+    assert!(!ApiPreferences::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
         .enableToolsFlow()
         .first()
         .unwrap());
     execute(&mut app, &["prefs", "input", "long-paste", "off", "5000"])
         .await
         .unwrap();
-    let store = PreferenceStorageManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let store = PreferenceStorageManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let file = "user_preferences.preferences.json";
     assert_eq!(
         store
@@ -134,7 +134,7 @@ async fn exercise_settings() {
             "theme",
             "create",
             "CLI theme",
-            "@/operitapp/workspaces/demo/theme.json",
+            "@/animabot/workspaces/demo/theme.json",
         ],
     )
     .await
@@ -241,18 +241,18 @@ async fn exercise_settings() {
 }
 
 /// Exercises local usage reset, rollback, scope isolation, and subsequent recording through the CLI.
-async fn exercise_usage_clear(app: &mut OperitApplication) {
-    use operit_model::FunctionType::FunctionType;
-    use operit_store::db::AppDatabase::AppDatabase;
-    use operit_store::repository::UsageStatisticsStore::{
+async fn exercise_usage_clear(app: &mut AnimaBotApplication) {
+    use animabot_model::FunctionType::FunctionType;
+    use animabot_store::db::AppDatabase::AppDatabase;
+    use animabot_store::repository::UsageStatisticsStore::{
         UsageRequestSource, UsageStatisticsStore,
     };
-    use operit_store::sqliteParams;
-    use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+    use animabot_store::sqliteParams;
+    use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
 
-    let local_node = CoreNodeIdentityStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost()).initialize().unwrap().nodeId;
-    let db = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
-    let store = UsageStatisticsStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
+    let local_node = CoreNodeIdentityStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost()).initialize().unwrap().nodeId;
+    let db = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
+    let store = UsageStatisticsStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
     for (id, origin) in [
         ("clear-local", local_node.as_str()),
         ("clear-legacy", ""),
@@ -371,7 +371,7 @@ async fn exercise_usage_clear(app: &mut OperitApplication) {
 }
 
 /// Checks single-option edits, inheritance, VFS input and rejected writes through the public router.
-async fn exercise_model_options(app: &mut OperitApplication, root: &std::path::Path) {
+async fn exercise_model_options(app: &mut AnimaBotApplication, root: &std::path::Path) {
     let created = execute(
         app,
         &[
@@ -620,7 +620,7 @@ async fn exercise_model_options(app: &mut OperitApplication, root: &std::path::P
             model,
             "temperature",
             "true",
-            "@/operitapp/workspaces/demo/parameter.json",
+            "@/animabot/workspaces/demo/parameter.json",
         ],
     )
     .await
@@ -672,7 +672,7 @@ async fn exercise_model_options(app: &mut OperitApplication, root: &std::path::P
             provider,
             model,
             "local-runtime",
-            "@/operitapp/workspaces/demo/runtime.json",
+            "@/animabot/workspaces/demo/runtime.json",
         ],
     )
     .await
@@ -750,12 +750,12 @@ async fn exercise_model_options(app: &mut OperitApplication, root: &std::path::P
         .unwrap();
     assert_eq!(configured["inputPricePerMillion"], 7.0);
     let resolved =
-        operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+        animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
             .getResolvedModelConfig(provider, model)
             .unwrap();
     let rate = resolved.pricing.as_ref().unwrap();
-    let cost = operit_model::ProviderQuota::calculate_model_cost(rate, 1_000_000, 0, 0, 1_000_000);
-    operit_store::repository::UsageStatisticsStore::UsageStatisticsStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost())
+    let cost = animabot_model::ProviderQuota::calculate_model_cost(rate, 1_000_000, 0, 0, 1_000_000);
+    animabot_store::repository::UsageStatisticsStore::UsageStatisticsStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost())
         .recordProviderModelRequestDetailed(
             serde_json::from_value(json!({
                 "providerModel": resolved.providerModelLabel(), "providerId": provider,
@@ -766,7 +766,7 @@ async fn exercise_model_options(app: &mut OperitApplication, root: &std::path::P
                     "totalInputTokens": 1_000_000, "outputTokens": 1_000_000,
                     "reasoningIncludedInOutput": true,
                 },
-                "estimatedCost": cost, "currency": operit_model::ProviderQuota::pricing_currency_code(&rate.currency),
+                "estimatedCost": cost, "currency": animabot_model::ProviderQuota::pricing_currency_code(&rate.currency),
             }))
             .unwrap(),
         )
@@ -853,7 +853,7 @@ async fn exercise_model_options(app: &mut OperitApplication, root: &std::path::P
 }
 
 /// Checks global selection changes, explicit targets, argument validation and missing bound models.
-async fn exercise_model_query_targets(app: &mut OperitApplication, provider: &str, model: &str) {
+async fn exercise_model_query_targets(app: &mut AnimaBotApplication, provider: &str, model: &str) {
     let other = "cli-query-other-model";
     execute(app, &["model", "provider-model-add", provider, other])
         .await
@@ -915,7 +915,7 @@ async fn exercise_model_query_targets(app: &mut OperitApplication, provider: &st
             ] {
                 assert_eq!(
                     execute(app, &invalid).await.unwrap_err(),
-                    format!("usage: operit2 model {query} [<provider-id> <model-id>]")
+                    format!("usage: animabot model {query} [<provider-id> <model-id>]")
                 );
             }
             assert_eq!(
@@ -945,7 +945,7 @@ async fn exercise_model_query_targets(app: &mut OperitApplication, provider: &st
 }
 
 /// Invokes the shared command router and requires an explicit machine-readable result.
-async fn execute(app: &mut OperitApplication, args: &[&str]) -> Result<Value, String> {
+async fn execute(app: &mut AnimaBotApplication, args: &[&str]) -> Result<Value, String> {
     let args = std::iter::once("--json")
         .chain(args.iter().copied())
         .map(str::to_string)

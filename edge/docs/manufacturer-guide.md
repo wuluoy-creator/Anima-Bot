@@ -1,6 +1,6 @@
 # 创建不同形态的厂商产品
 
-一个产品拥有自己的固件入口、设备能力、配置、存储策略和开发工具。只需在 `edge/boards/<product>` 下创建独立项目，通过 `operit-edge-sdk` 使用共享协议。
+一个产品拥有自己的固件入口、设备能力、配置、存储策略和开发工具。只需在 `edge/boards/<product>` 下创建独立项目，通过 `animabot-edge-sdk` 使用共享协议。
 
 ## 选择能力
 
@@ -8,7 +8,7 @@
 
 需要 HTTP 模型时启用 `http-agent`，创建 `HttpBackend`，传入已有的 `HttpHost` 和 `HttpAgentConfig`。配置的是完整 chat completions URL，模型和密钥由产品管理。模型响应只允许每一步调用一个已注册工具，工具返回值会回传模型；`Limits` 和 HTTP 字节预算分别约束保留的上下文与网络缓冲。厂商仍需在工具中校验硬件参数。
 
-需要加入 Operit 空间时启用 `space`。屏幕产品可以额外启用 `scene`；无屏设备无需选择显示尺寸、表情或触摸组件。
+需要加入 Anima-Bot 空间时启用 `space`。屏幕产品可以额外启用 `scene`；无屏设备无需选择显示尺寸、表情或触摸组件。
 
 ## 接到设备空间
 

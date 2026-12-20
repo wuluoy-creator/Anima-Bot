@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/style/MessageHeaderMetadata.dart';
-import 'package:operit2/ui/features/chat/components/style/ThemedChatMessage.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/common/ChatAvatarImage.dart';
-import 'package:operit2/ui/common/ChatMessageIdentity.dart';
-import 'package:operit2/ui/features/settings/model/ProviderLogo.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/style/MessageHeaderMetadata.dart';
+import 'package:animabot/ui/features/chat/components/style/ThemedChatMessage.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/common/ChatAvatarImage.dart';
+import 'package:animabot/ui/common/ChatMessageIdentity.dart';
+import 'package:animabot/ui/features/settings/model/ProviderLogo.dart';
 
 /// Exercises model/provider switches in production message renderers, not samples.
 void main() {
@@ -53,7 +53,7 @@ void main() {
     ) async {
       await _pumpMessage(tester, _message(), _snapshot(style, false, false));
       await tester.pumpAndSettle();
-      final controller = OperitTheme.of(
+      final controller = AnimaBotTheme.of(
         tester.element(find.byType(Scaffold).last),
       );
       for (final switches in [
@@ -88,7 +88,7 @@ void main() {
         final message = _message(
           role: 'Author display name',
           extensions: const {
-            'com.operit.character_cards': {'participantId': 'author-id'},
+            'com.animabot.character_cards': {'participantId': 'author-id'},
             'host.chat.identity': {
               'title': 'Author display name',
               'avatarUri': null,
@@ -109,7 +109,7 @@ void main() {
         final message = _message(
           role: 'Legacy author',
           extensions: const {
-            'com.operit.character_cards': {'participantId': 'author-id'},
+            'com.animabot.character_cards': {'participantId': 'author-id'},
           },
         );
         expect(readChatMessageIdentity(message), isNull);
@@ -126,7 +126,7 @@ void main() {
       sender: 'user',
       extensions: const {
         'host.chat.identity': {
-          'title': 'Operit',
+          'title': 'Anima-Bot',
           'avatarUri': 'provider-logo:openai',
         },
       },
@@ -251,7 +251,7 @@ ChatMessage _message({
   String sender = 'ai',
   String model = 'org/model:latest',
   String provider = '我的代理: OpenAI',
-  String role = 'Operit',
+  String role = 'Anima-Bot',
   Map<String, Object?> extensions = const {},
 }) => ChatMessage(
   pluginExtensions: extensions,
@@ -281,7 +281,7 @@ Future<void> _pumpMessage(
   ChatMessage message,
   ThemePreferenceSnapshot snapshot,
 ) => tester.pumpWidget(
-  OperitTheme(
+  AnimaBotTheme(
     initialThemePreferenceSnapshot: snapshot,
     initialThemeIsReady: false,
     unconfiguredChildEnabled: true,
@@ -296,7 +296,7 @@ Future<void> _pumpMessage(
             width: 280,
             child: Builder(
               builder: (context) => buildThemedChatMessage(
-                snapshot: OperitTheme.of(context).themePreferenceSnapshot,
+                snapshot: AnimaBotTheme.of(context).themePreferenceSnapshot,
                 colorScheme: Theme.of(context).colorScheme,
                 message: message,
                 enableDialogs: false,

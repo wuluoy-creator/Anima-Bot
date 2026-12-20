@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "app.operit.uiserver"
+    namespace = "com.animabot.uiserver"
     compileSdk = 35
     defaultConfig {
-        applicationId = "app.operit.uiserver"
+        applicationId = "com.animabot.uiserver"
         minSdk = 30
         targetSdk = 35
         versionCode = 1

@@ -4,7 +4,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use operit_plugin_sdk::js_sdk::toolpkg::{
+use animabot_plugin_sdk::js_sdk::toolpkg::{
     ToolPkgBroadcastAdapterData, ToolPkgBroadcastAirplaneModeData, ToolPkgBroadcastBatteryData,
     ToolPkgBroadcastBluetoothDeviceData, ToolPkgBroadcastBootData, ToolPkgBroadcastHeadsetData,
     ToolPkgBroadcastLifecycleData, ToolPkgBroadcastNetworkChangedData,

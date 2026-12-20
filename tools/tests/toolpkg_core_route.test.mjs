@@ -11,30 +11,30 @@ const implementedServices = readFileSync(new URL("./fixtures/compiled/toolpkg_ro
 
 /** Executes genuine TypeScript decorator output using the production Promise and cancellation runtimes. */
 function fixture() {
-  const sandbox = vm.createContext({ ToolPkg: {}, exports: {}, /** Receives the active native execution owner. */ __operitNativeActivateCall() {} });
+  const sandbox = vm.createContext({ ToolPkg: {}, exports: {}, /** Receives the active native execution owner. */ __animabotNativeActivateCall() {} });
   vm.runInContext(initSource, sandbox);
   const registry = installScopedHostRuntime(sandbox);
   const calls = [], watches = [], reads = [], closed = [], pushes = [], sent = [], pushClosed = [];
   sandbox.remote = false;
-  sandbox.__operitNativeShouldRouteToolPkg = () => sandbox.remote;
+  sandbox.__animabotNativeShouldRouteToolPkg = () => sandbox.remote;
   /** Models the compiler kind binding for this unlowered Node fixture. */
-  sandbox.__operitNativeAsyncMethodKind = source => {
+  sandbox.__animabotNativeAsyncMethodKind = source => {
     const method = Object.values(vm.runInNewContext("({" + source + "})"))[0];
     if (!types.isAsyncFunction(method)) throw new TypeError("Routes require an async method or async generator");
     return types.isGeneratorFunction(method) ? "generator" : "function";
   };
-  sandbox.__operitNativeCallCoreRoute = registry.binding((id, ...args) => calls.push({ id, args }));
-  sandbox.__operitNativeOpenCoreRouteWatch = registry.binding((id, ...args) => watches.push({ id, args }));
-  sandbox.__operitNativeNextCoreRouteWatch = registry.binding((id, subscription) => reads.push({ id, subscription }));
-  sandbox.__operitNativeCloseCoreRouteWatch = subscription => {
+  sandbox.__animabotNativeCallCoreRoute = registry.binding((id, ...args) => calls.push({ id, args }));
+  sandbox.__animabotNativeOpenCoreRouteWatch = registry.binding((id, ...args) => watches.push({ id, args }));
+  sandbox.__animabotNativeNextCoreRouteWatch = registry.binding((id, subscription) => reads.push({ id, subscription }));
+  sandbox.__animabotNativeCloseCoreRouteWatch = subscription => {
     closed.push(subscription);
     const index = reads.findIndex(entry => entry.subscription === subscription);
     if (index >= 0) registry.settle(reads.splice(index, 1)[0].id, null, false);
   };
-  sandbox.__operitNativeOpenToolPkgRoutePush = registry.binding((id, ...args) => pushes.push({ id, args }));
-  sandbox.__operitNativeSendToolPkgRoutePush = registry.binding((id, ...args) => sent.push({ id, args }));
-  sandbox.__operitNativeCloseToolPkgRoutePush = registry.binding((id, ...args) => pushClosed.push({ id, args }));
-  vm.runInContext(routeSource + "\n__operitInstallToolPkgRouteApi();\n" + implementedServices, sandbox);
+  sandbox.__animabotNativeOpenToolPkgRoutePush = registry.binding((id, ...args) => pushes.push({ id, args }));
+  sandbox.__animabotNativeSendToolPkgRoutePush = registry.binding((id, ...args) => sent.push({ id, args }));
+  sandbox.__animabotNativeCloseToolPkgRoutePush = registry.binding((id, ...args) => pushClosed.push({ id, args }));
+  vm.runInContext(routeSource + "\n__animabotInstallToolPkgRouteApi();\n" + implementedServices, sandbox);
   return { sandbox, registry, calls, watches, reads, closed, pushes, sent, pushClosed,
     /** Executes a normal consumer expression in the service runtime. */
     run(code) { return vm.runInContext(code, sandbox); },
@@ -73,10 +73,10 @@ test("ordinary external calls automatically use the selected remote implementati
 test("authorized destination dispatch preserves local implementations and validates Binding", async () => {
   const f = fixture();
   f.sandbox.remote = true;
-  assert.equal((await f.run("__operitInvokeToolPkgRouteLocal({ op:'call', bindingKey:'chat', methodName:'ExampleService.read', arguments:['chat', 4] })")).count, 4);
-  assert.equal(await f.run("__operitInvokeToolPkgRouteLocal({ op:'call', bindingKey:'chat', methodName:'InstanceService.read', arguments:['chat'] })"), "instance:chat");
-  await assert.rejects(f.run("__operitInvokeToolPkgRouteLocal({ op:'call', bindingKey:'forged', methodName:'ExampleService.read', arguments:['chat', 4] })"), /Binding/);
-  await assert.rejects(f.run("__operitInvokeToolPkgRouteLocal({ op:'call', bindingKey:'chat', methodName:'ExampleService.hidden', arguments:['chat'] })"), /not decorated/);
+  assert.equal((await f.run("__animabotInvokeToolPkgRouteLocal({ op:'call', bindingKey:'chat', methodName:'ExampleService.read', arguments:['chat', 4] })")).count, 4);
+  assert.equal(await f.run("__animabotInvokeToolPkgRouteLocal({ op:'call', bindingKey:'chat', methodName:'InstanceService.read', arguments:['chat'] })"), "instance:chat");
+  await assert.rejects(f.run("__animabotInvokeToolPkgRouteLocal({ op:'call', bindingKey:'forged', methodName:'ExampleService.read', arguments:['chat', 4] })"), /Binding/);
+  await assert.rejects(f.run("__animabotInvokeToolPkgRouteLocal({ op:'call', bindingKey:'chat', methodName:'ExampleService.hidden', arguments:['chat'] })"), /not decorated/);
   assert.equal(f.calls.length, 0);
 });
 
@@ -154,14 +154,14 @@ test("async input automatically selects Push and retains producer backpressure",
 /** Opens an actual implemented input consumer and preserves its rejection for the producer. */
 test("destination Push executes the local for-await implementation and propagates errors", async () => {
   const f = fixture();
-  const id = await f.run("__operitInvokeToolPkgRouteLocal({op:'pushOpen', bindingKey:'chat', methodName:'ExampleService.consume', arguments:['chat',null], inputIndex:1})");
+  const id = await f.run("__animabotInvokeToolPkgRouteLocal({op:'pushOpen', bindingKey:'chat', methodName:'ExampleService.consume', arguments:['chat',null], inputIndex:1})");
   f.sandbox.id = id;
-  await f.run("__operitInvokeToolPkgRouteLocal({op:'pushItem',id,value:3})");
-  await f.run("__operitInvokeToolPkgRouteLocal({op:'pushClose',id})");
+  await f.run("__animabotInvokeToolPkgRouteLocal({op:'pushItem',id,value:3})");
+  await f.run("__animabotInvokeToolPkgRouteLocal({op:'pushClose',id})");
   assert.equal(f.run("ExampleService.count"), 3);
-  f.sandbox.id = await f.run("__operitInvokeToolPkgRouteLocal({op:'pushOpen', bindingKey:'chat', methodName:'ExampleService.consume', arguments:['chat',null], inputIndex:1})");
-  await f.run("__operitInvokeToolPkgRouteLocal({op:'pushItem',id,value:-1})");
+  f.sandbox.id = await f.run("__animabotInvokeToolPkgRouteLocal({op:'pushOpen', bindingKey:'chat', methodName:'ExampleService.consume', arguments:['chat',null], inputIndex:1})");
+  await f.run("__animabotInvokeToolPkgRouteLocal({op:'pushItem',id,value:-1})");
   await tick();
-  await assert.rejects(f.run("__operitInvokeToolPkgRouteLocal({op:'pushClose',id})"), /negative/);
-  assert.equal(f.run("__operitToolPkgRoutes.streams.size"), 0);
+  await assert.rejects(f.run("__animabotInvokeToolPkgRouteLocal({op:'pushClose',id})"), /negative/);
+  assert.equal(f.run("__animabotToolPkgRoutes.streams.size"), 0);
 });

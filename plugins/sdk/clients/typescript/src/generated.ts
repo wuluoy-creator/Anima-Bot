@@ -1,11 +1,11 @@
-// GENERATED FILE. Source: operit-proxy-scan.
+// GENERATED FILE. Source: animabot-proxy-scan.
 
-import { OperitPluginSdkClient, OperitPluginSdkEvent, OperitPluginSdkPushSink } from './client.js';
+import { AnimaBotPluginSdkClient, AnimaBotPluginSdkEvent, AnimaBotPluginSdkPushSink } from './client.js';
 import * as models from './models.js';
 
 /** Generated client for Core object `application`. */
-export class OperitApplicationClient {
-  public constructor(private readonly client: OperitPluginSdkClient) {}
+export class AnimaBotApplicationClient {
+  public constructor(private readonly client: AnimaBotPluginSdkClient) {}
   /** Watches `pluginLoadingProgressFlow` through the Core Link route. */
   public pluginLoadingProgressFlow(): AsyncIterable<models.PluginLoadingProgress> { return this.client.watchTyped<models.PluginLoadingProgress>("core/application", 'pluginLoadingProgressFlow', {}, (value) => models.decodePluginLoadingProgress(value)); }
   /** Calls `getExtensionCatalogSnapshot` through the Core Link route. */
@@ -13,8 +13,8 @@ export class OperitApplicationClient {
 }
 
 /** Generated client for Core object `application.packageManager`. */
-export class OperitApplicationPackageManagerClient {
-  public constructor(private readonly client: OperitPluginSdkClient) {}
+export class AnimaBotApplicationPackageManagerClient {
+  public constructor(private readonly client: AnimaBotPluginSdkClient) {}
   /** Calls `activatePackage` through the Core Link route. */
   public activatePackage(packageName: string): Promise<boolean> { return this.client.callTyped<boolean>("core/application.packageManager", 'activatePackage', {'packageName': packageName}, (value) => value as boolean); }
   /** Calls `isPackageActivated` through the Core Link route. */

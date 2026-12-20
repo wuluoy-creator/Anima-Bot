@@ -1,6 +1,6 @@
 # 子代理插件 / Subagents
 
-插件 ID：`com.operit.subagents`，ToolPkg API：`2.0.0`。
+插件 ID：`com.animabot.subagents`，ToolPkg API：`2.0.0`。
 
 安装并启用 `dist/subagents.toolpkg` 后，Classic 和 Agent 聊天输入框上方会在存在运行中子代理时显示面板；Classic 模式将面板放在输入气泡外的上方。没有运行中任务时整块区域收起，不占输入区高度。面板默认只显示状态栏，点击标题或箭头可展开、收起任务列表；任务执行、等待期间仍可收起，状态更新不会自动展开。也可通过项目原有的 external 插件打包流程分发。本插件作为可选插件提供，默认不启用。
 
@@ -72,8 +72,8 @@ node plugins/packages/external/subagents/scripts/pack.mjs
 仓库根目录使用已有 CLI 和项目 venv 运行：
 
 ```powershell
-.venv/Scripts/python.exe tools/tests/subagents_goal_cli_smoke.py --binary apps/cli/target/debug/operit2.exe --scenario wait
-.venv/Scripts/python.exe tools/tests/subagents_goal_cli_smoke.py --binary apps/cli/target/debug/operit2.exe --scenario lifecycle
+.venv/Scripts/python.exe tools/tests/subagents_goal_cli_smoke.py --binary apps/cli/target/debug/animabot.exe --scenario wait
+.venv/Scripts/python.exe tools/tests/subagents_goal_cli_smoke.py --binary apps/cli/target/debug/animabot.exe --scenario lifecycle
 ```
 
 脚本创建独立身份、配置、运行目录和工作区，启动真正的 CLI `link session`，通过实际插件导入和模型工具调用执行测试。模型请求只发送到测试进程的 loopback HTTP/SSE 服务；插件、工具、持久化、子聊天和原生完成回执都由真实 Core 执行。脚本不调用 Rust 或 Flutter 构建；验证宿主改动时需要先更新被测 CLI。模型使用 loopback 协议夹具，不访问真实外部模型服务。
@@ -101,9 +101,9 @@ node plugins/packages/external/subagents/scripts/pack.mjs
 在 `apps/flutter/app` 运行对齐回归，测试使用工作区现有的 Node 与 TypeScript 依赖导出插件节点：
 
 ```powershell
-fvm flutter test --no-pub test/subagents_composer_alignment_test.dart test/chat_input_popup_geometry_test.dart
+& ./.fvm/flutter_sdk/bin/flutter.bat test --no-pub test/subagents_composer_alignment_test.dart test/chat_input_popup_geometry_test.dart
 ```
 
 2026-10-23 保留聊天修复：已关闭任务的 `closed` 状态不再永久阻止其保留聊天创建新任务；关闭中及控制操作期间仍拒绝并发创建，旧任务仍禁止继续发送。新增同运行时和重启后的回归，28 项插件行为测试及包含它们的 141 项 Node 回归通过。真实 CLI 的 Goal 联动 `lifecycle` 场景通过，并补充在已关闭子会话中直接发送用户消息后创建、等待、关闭新代理的 4 个模型步骤，总计 16 个原主模型步骤、4 个保留聊天步骤和 6 次子模型请求；模型使用 loopback 服务。
 
-2026-10-23 输入辅助面板统一：Classic 与 Agent 的待发送队列共用原生组件，均位于输入气泡上方；队列、子代理和目标卡片使用相同的输入框外边距，插件不再叠加横向留白。标题统一使用跟随全局字号的 `labelMedium`，正文使用 `bodySmall`，标题内边距为横向 12px、纵向 4px，标题按钮为 32px、图标 20px，任务行操作为 28px、图标 16px。DSL Card 的 `themeSurface` 由 SDK 源定义生成，直接接入宿主 `OperitGlassSurface`；外层使用 `card` 质感，条目使用 `control` 质感，透明与磨砂设置跟随全局主题。保留默认单行、按需展开和空状态零高度。36 项 Node 测试、46 项 Flutter 测试及修改文件的 Dart 静态检查通过，覆盖真实队列与插件的实际边缘、间距、字号、按钮尺寸、明暗主题、透明开关、320/700 宽度、字体放大，以及两种输入模式的普通与悬浮布局。
+2026-10-23 输入辅助面板统一：Classic 与 Agent 的待发送队列共用原生组件，均位于输入气泡上方；队列、子代理和目标卡片使用相同的输入框外边距，插件不再叠加横向留白。标题统一使用跟随全局字号的 `labelMedium`，正文使用 `bodySmall`，标题内边距为横向 12px、纵向 4px，标题按钮为 32px、图标 20px，任务行操作为 28px、图标 16px。DSL Card 的 `themeSurface` 由 SDK 源定义生成，直接接入宿主 `AnimaBotGlassSurface`；外层使用 `card` 质感，条目使用 `control` 质感，透明与磨砂设置跟随全局主题。保留默认单行、按需展开和空状态零高度。36 项 Node 测试、46 项 Flutter 测试及修改文件的 Dart 静态检查通过，覆盖真实队列与插件的实际边缘、间距、字号、按钮尺寸、明暗主题、透明开关、320/700 宽度、字体放大，以及两种输入模式的普通与悬浮布局。

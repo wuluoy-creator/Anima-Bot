@@ -3,9 +3,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart'
+import 'package:animabot_ui/animabot_ui.dart'
     show
-        OperitFontWeight,
+        AnimaBotFontWeight,
         resolveThemeBubbleMaxWidth,
         themeBubbleAvatarGap,
         themeBubbleAvatarSize;
@@ -14,8 +14,8 @@ import '../../../../../../core/runtime/RuntimeBootstrapManager.dart';
 import '../../../../../../data/preferences/UserPreferencesManager.dart';
 import '../../../../../../util/ChatMarkupRegex.dart';
 import '../../../../../common/ChatAvatarImage.dart';
-import '../../../../../theme/OperitTheme.dart';
-import '../../../../../theme/OperitThemeAssets.dart';
+import '../../../../../theme/AnimaBotTheme.dart';
+import '../../../../../theme/AnimaBotThemeAssets.dart';
 import '../../attachments/ChatMessageImageAttachments.dart';
 import '../../../viewmodel/ChatViewModel.dart';
 import 'BubbleSurface.dart';
@@ -80,7 +80,7 @@ class _BubbleUserMessageComposableState
         ),
       );
     }
-    final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final parseResult = parseMessageContent(widget.message.displayText);
     final isProxySender =
         parseResult.proxySenderName != null &&
@@ -94,8 +94,8 @@ class _BubbleUserMessageComposableState
     final shouldShowResolvedName =
         (isProxySender || snapshot.showUserName) &&
         resolvedDisplayName.isNotEmpty;
-    final messageFontFamily = operitMessageFontFamily(snapshot, isUser: true);
-    final messageFontFamilyFallback = operitMessageFontFamilyFallback(
+    final messageFontFamily = animabotMessageFontFamily(snapshot, isUser: true);
+    final messageFontFamilyFallback = animabotMessageFontFamilyFallback(
       snapshot,
       isUser: true,
     );
@@ -403,7 +403,7 @@ class _WideUserBubbleLayout extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                         color: isProxySender
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.onSurface,

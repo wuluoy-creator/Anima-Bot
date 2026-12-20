@@ -1,4 +1,4 @@
-use operit_host_api::TimeUtils::currentTimeMillis;
+use animabot_host_api::TimeUtils::currentTimeMillis;
 use regex::Regex;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
@@ -22,21 +22,21 @@ use crate::ToolExecutionManager::{
     ToolBoundary, ToolCall, ToolEffect, ToolExecutionManager, ToolInvocationContext,
     ToolInvocationFuture, ToolValidationResult,
 };
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_model::ChatHistory::ChatHistory;
-use operit_plugin_sdk::js_sdk::chat::{ChatExtensionEntry, ChatExtensionQuery, ChatMessagePart};
-use operit_store::PreferencesDataStore::StateFlow;
-use operit_model::ChatTurnOptions::{ChatTurnContinuation, ChatTurnOptions};
-use operit_model::FunctionType::FunctionType;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_model::ChatHistory::ChatHistory;
+use animabot_plugin_sdk::js_sdk::chat::{ChatExtensionEntry, ChatExtensionQuery, ChatMessagePart};
+use animabot_store::PreferencesDataStore::StateFlow;
+use animabot_model::ChatTurnOptions::{ChatTurnContinuation, ChatTurnOptions};
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
 use serde_json::{json, Value};
 
 use super::ToolArguments::{decodeArguments, requireExactIdentifier, RequestArguments};
-use operit_plugin_sdk::js_sdk::chat::{
+use animabot_plugin_sdk::js_sdk::chat::{
     ChatCallOptions, ChatExtensionTarget, ChatSendAttachment, ChatSendEvent, ChatSendRequest,
 };
-use operit_plugin_sdk::js_sdk::core::JsonObject;
+use animabot_plugin_sdk::js_sdk::core::JsonObject;
 
 #[derive(Clone)]
 /// Defines built-in chat management tool names and runtime holder state.
@@ -808,7 +808,7 @@ impl AsyncToolExecutor for ChatManagerToolExecutor {
         // Chat operations read the conversation database synchronously, so they
         // must never occupy the coordination workers that drive JS deadlines and
         // promise pumps.
-        let scheduled = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        let scheduled = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeBlockingAsyncTask("chat-tool-invocation", Box::new(move || {
                 Box::pin(async move {
                     let invocation = async move {
@@ -1067,7 +1067,7 @@ struct ChatCallToolMatch {
 
 /// Collects paired and self-closing tool calls in the order used by the Kotlin parser.
 fn collectChatCallToolMatches(content: &str) -> Vec<ChatCallToolMatch> {
-    let mut matches = operit_util::ChatMarkupRegex::ChatMarkupRegex::tool_call_matches(content)
+    let mut matches = animabot_util::ChatMarkupRegex::ChatMarkupRegex::tool_call_matches(content)
         .into_iter()
         .map(|matched| ChatCallToolMatch {
             start: matched.start,
@@ -1079,13 +1079,13 @@ fn collectChatCallToolMatches(content: &str) -> Vec<ChatCallToolMatch> {
     let mut cursor = 0;
     while let Some(relativeStart) = content[cursor..].find('<') {
         let start = cursor + relativeStart;
-        let Some(tagName) = operit_util::ChatMarkupRegex::ChatMarkupRegex::extract_opening_tag_name(
+        let Some(tagName) = animabot_util::ChatMarkupRegex::ChatMarkupRegex::extract_opening_tag_name(
             &content[start..],
         ) else {
             cursor = start + 1;
             continue;
         };
-        if !operit_util::ChatMarkupRegex::ChatMarkupRegex::is_tool_tag_name(Some(&tagName)) {
+        if !animabot_util::ChatMarkupRegex::ChatMarkupRegex::is_tool_tag_name(Some(&tagName)) {
             cursor = start + 1;
             continue;
         }
@@ -1099,7 +1099,7 @@ fn collectChatCallToolMatches(content: &str) -> Vec<ChatCallToolMatch> {
                 start,
                 end,
                 content: raw.trim().to_string(),
-                toolName: operit_util::ChatMarkupRegex::attr_value(raw, "name")
+                toolName: animabot_util::ChatMarkupRegex::attr_value(raw, "name")
                     .map(|value| value.trim().to_string())
                     .filter(|value| !value.is_empty()),
             });
@@ -1116,13 +1116,13 @@ fn collectToolMarkupRanges(content: &str) -> Vec<(usize, usize)> {
     let mut cursor = 0;
     while let Some(relativeStart) = content[cursor..].find('<') {
         let start = cursor + relativeStart;
-        let Some(tagName) = operit_util::ChatMarkupRegex::ChatMarkupRegex::extract_opening_tag_name(
+        let Some(tagName) = animabot_util::ChatMarkupRegex::ChatMarkupRegex::extract_opening_tag_name(
             &content[start..],
         ) else {
             cursor = start + 1;
             continue;
         };
-        if !operit_util::ChatMarkupRegex::ChatMarkupRegex::is_tool_tag_name(Some(&tagName)) {
+        if !animabot_util::ChatMarkupRegex::ChatMarkupRegex::is_tool_tag_name(Some(&tagName)) {
             cursor = start + 1;
             continue;
         }
@@ -1166,10 +1166,10 @@ fn removeRanges(content: &str, ranges: &[(usize, usize)]) -> String {
 /// Converts one raw model response into the legacy ChatCallResultData protocol.
 fn parseChatCallOutput(rawContent: &str) -> ChatCallResultData {
     let mut metadata = BTreeMap::new();
-    for (start, end) in operit_util::ChatMarkupRegex::tag_ranges(rawContent, "meta") {
+    for (start, end) in animabot_util::ChatMarkupRegex::tag_ranges(rawContent, "meta") {
         let tag = &rawContent[start..end];
-        if let Some(provider) = operit_util::ChatMarkupRegex::attr_value(tag, "provider") {
-            if let Some(body) = operit_util::ChatMarkupRegex::tag_body(tag, "meta") {
+        if let Some(provider) = animabot_util::ChatMarkupRegex::attr_value(tag, "provider") {
+            if let Some(body) = animabot_util::ChatMarkupRegex::tag_body(tag, "meta") {
                 let entry = json!({ "provider": provider, "payload": body.trim() });
                 let values = metadata
                     .entry("protocolMeta".to_string())
@@ -1216,8 +1216,8 @@ fn parseChatCallOutput(rawContent: &str) -> ChatCallResultData {
 
 /// Removes thinking and all metadata blocks before interpreting assistant or tool-call segments.
 fn removeChatCallHiddenMarkup(rawContent: &str) -> String {
-    let mut ranges = operit_util::ChatMarkupRegex::ChatMarkupRegex::think_ranges(rawContent);
-    ranges.extend(operit_util::ChatMarkupRegex::tag_ranges(rawContent, "meta"));
+    let mut ranges = animabot_util::ChatMarkupRegex::ChatMarkupRegex::think_ranges(rawContent);
+    ranges.extend(animabot_util::ChatMarkupRegex::tag_ranges(rawContent, "meta"));
     ranges.sort_unstable();
     removeRanges(rawContent, &ranges).trim().to_string()
 }
@@ -1587,15 +1587,15 @@ impl SharedToolExecutor for PluginChatToolExecutor {
                 }))
             }
             PluginChatToolOperation::DeliverPrepared => {
-                let args: RequestArguments<operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest> = decodeArguments(request)?;
+                let args: RequestArguments<animabot_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest> = decodeArguments(request)?;
                 context.requirePluginOwner()?;
-                operit_plugin_sdk::js_sdk::chat::validatePreparedMessageRequest(&args.request, currentTimeMillis())?;
+                animabot_plugin_sdk::js_sdk::chat::validatePreparedMessageRequest(&args.request, currentTimeMillis())?;
                 Ok(prepareInvocation(request, checkAccess, ToolEffect::WRITE, async move {
                     Ok(ToolResultData::ChatPreparedDeliveryResultData(context.host().runtimeSupport().deliverPreparedChatMessage(args.request).await?))
                 }))
             }
             PluginChatToolOperation::ScheduleMessage => {
-                let args: RequestArguments<operit_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest> = decodeArguments(request)?;
+                let args: RequestArguments<animabot_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest> = decodeArguments(request)?;
                 let owner = context.requirePluginOwner()?;
                 Ok(prepareInvocation(request, checkAccess, ToolEffect::WRITE, async move {
                     Ok(ToolResultData::ChatScheduleMessageResultData(context.host().runtimeSupport().scheduleChatMessage(&owner, args.request).await?))
@@ -1604,7 +1604,7 @@ impl SharedToolExecutor for PluginChatToolExecutor {
             PluginChatToolOperation::CancelScheduledMessage => {
                 let args: PreparedNotificationIdArguments = decodeArguments(request)?;
                 let owner = context.requirePluginOwner()?;
-                operit_plugin_sdk::js_sdk::chat::validatePreparedNotificationId(&args.id)?;
+                animabot_plugin_sdk::js_sdk::chat::validatePreparedNotificationId(&args.id)?;
                 Ok(prepareInvocation(request, checkAccess, ToolEffect::WRITE, async move {
                     Ok(ToolResultData::ChatCancelScheduledMessageResultData(context.host().runtimeSupport().cancelScheduledChatMessage(&owner, args.id).await?))
                 }))
@@ -1822,7 +1822,7 @@ impl ExtensionWatch {
 #[derive(Clone)]
 pub(crate) enum ChatObservation {
     Extensions(Arc<ExtensionWatch>),
-    Send(operit_plugin_sdk::js_sdk::JsAsyncIterable<ChatSendEvent>),
+    Send(animabot_plugin_sdk::js_sdk::JsAsyncIterable<ChatSendEvent>),
     Call {
         updates: Arc<tokio::sync::Mutex<tokio::sync::watch::Receiver<Result<String, String>>>>,
         cancel: tokio::sync::watch::Sender<()>,
@@ -1842,7 +1842,7 @@ impl ChatObservation {
             snapshots: Some(snapshots.clone()),
         };
         let context = ToolExecutionManager::currentToolRuntimeContext();
-        operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+        animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask("functional-model-stream", Box::new(move || Box::pin(async move {
                 let call = async {
                     let future = runtime.callChatModel(request);

@@ -4,8 +4,8 @@ pub mod ActivityLifecycleManager;
 #[path = "ForegroundServiceCompat.rs"]
 pub mod ForegroundServiceCompat;
 
-#[path = "OperitApplication.rs"]
-pub mod OperitApplication;
+#[path = "AnimaBotApplication.rs"]
+pub mod AnimaBotApplication;
 pub mod StorageUsage;
 
 mod NodeIdentityReplacement;

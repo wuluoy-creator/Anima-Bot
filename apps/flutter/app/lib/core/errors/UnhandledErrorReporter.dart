@@ -161,7 +161,7 @@ class UnhandledErrorDialog extends StatelessWidget {
         Icons.error_outline,
         color: Theme.of(context).colorScheme.error,
       ),
-      title: const Text('Operit2 encountered an error'),
+      title: const Text('Anima-Bot encountered an error'),
       content: SizedBox(
         width: 760,
         child: Column(
@@ -205,7 +205,7 @@ class StartupErrorApplication extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Operit2',
+      title: 'Anima-Bot',
       home: Scaffold(
         body: SafeArea(
           child: ValueListenableBuilder<UnhandledErrorReport?>(
@@ -220,7 +220,7 @@ class StartupErrorApplication extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Operit2 could not start',
+                      'Anima-Bot could not start',
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 8),
@@ -269,7 +269,7 @@ class _ErrorDetails extends StatelessWidget {
         child: SelectableText(
           report.details,
           style: theme.textTheme.bodySmall?.copyWith(
-            fontFamily: 'OperitTerminalMono',
+            fontFamily: 'AnimaBotTerminalMono',
           ),
         ),
       ),

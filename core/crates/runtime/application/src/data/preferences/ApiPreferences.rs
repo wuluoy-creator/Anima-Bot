@@ -2,12 +2,12 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_model::ModelConfigData::ApiProviderType;
-use operit_store::PreferencesDataStore::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_model::ModelConfigData::ApiProviderType;
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, Flow, Preferences, PreferencesDataStore, PreferencesDataStoreError,
 };
-use operit_util::OperitPaths;
+use animabot_util::AnimaBotPaths;
 
 /// Stores API, token accounting, tool visibility, and runtime preference values.
 pub struct ApiPreferences {
@@ -31,7 +31,7 @@ impl ApiPreferences {
 
     /// Returns the root directory used for API preference storage.
     pub fn data_dir() -> PathBuf {
-        PathBuf::from("/operitapp/data")
+        PathBuf::from("/animabot/data")
     }
 
     /// Creates preferences backed by an explicit runtime storage host.
@@ -43,7 +43,7 @@ impl ApiPreferences {
 
     /// Opens this module's single preference owner using an explicit runtime storage host.
     pub(crate) fn store(storage: std::sync::Arc<dyn RuntimeStorageHost>) -> PreferencesDataStore {
-        PreferencesDataStore::newWithStorage(storage, OperitPaths::API_PREFERENCES_PATH)
+        PreferencesDataStore::newWithStorage(storage, AnimaBotPaths::API_PREFERENCES_PATH)
             .withMigration(3, Self::migration)
     }
 
@@ -55,13 +55,13 @@ impl ApiPreferences {
     /// Drops the keys a version retires, then converts the remaining values.
     fn migration(
         from: u32,
-        context: &mut operit_store::Transaction::migration::Context,
+        context: &mut animabot_store::Transaction::migration::Context,
     ) -> Result<(), PreferencesDataStoreError> {
         if from == 2 {
             // Thinking moved to a level set per model in the model configuration; the global
             // switch and quality level are dropped. A synced store removes keys only by rule.
             for key in ["enable_thinking_mode", "thinking_quality_level"] {
-                operit_store::Transaction::Rule::DropKey { key: key.into() }
+                animabot_store::Transaction::Rule::DropKey { key: key.into() }
                     .apply(context)
                     .map_err(PreferencesDataStoreError::Message)?;
             }
@@ -699,11 +699,11 @@ impl ApiPreferences {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
 
     fn isolatedPreferences() -> ApiPreferences {
         let root = std::env::temp_dir()
-            .join(format!("operit-api-preferences-tests-{}", uuid::Uuid::new_v4()));
+            .join(format!("animabot-api-preferences-tests-{}", uuid::Uuid::new_v4()));
         ApiPreferences {
             apiDataStore: ApiPreferences::store(std::sync::Arc::new(
                 NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")),

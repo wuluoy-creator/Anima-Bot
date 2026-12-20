@@ -1,15 +1,15 @@
 //! Device desktop/window artifacts use the existing target route and native UI Host.
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{
     HostRuntimeTaskSchedulerHost,
     UiAutomation::{UiAutomationHost, UiSurfaceInput, UiVideoConfig, UiVideoFeedback},
 };
-use operit_util::AppLogger::AppLogger;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::stream::ReverseStream::ReverseStream;
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex, OnceLock, Weak, atomic::{AtomicBool, Ordering}};
 use std::collections::{HashMap, VecDeque};
-use operit_util::stream::Stream::{CollectFuture, Stream};
+use animabot_util::stream::Stream::{CollectFuture, Stream};
 #[path = "DeviceVideoRate.rs"]
 mod video_rate;
 use video_rate::VideoRate;
@@ -401,14 +401,14 @@ impl RuntimeDeviceSurfaceService {
     }
 
     /// Creates a cold owner-routed subscription; native capture belongs to its collection lifetime.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute", stream)]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute", stream)]
     pub fn watchDeviceVideo(&self, windowId: Option<String>, maxWidth: u32, fps: u32, bitrateKbps: u32, targetNodeId: Option<String>) -> RuntimeDeviceVideoStream {
         let _ = targetNodeId;
         RuntimeDeviceVideoStream { service: self.clone(), window_id: windowId, config: UiVideoConfig { max_width: maxWidth, fps, bitrate_kbps: bitrateKbps } }
     }
 
     /// Binds one authenticated feedback writer to this viewer's subscription and native encoder.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn submitDeviceVideoFeedback(&self, sessionId: String, feedbackToken: String, mut feedback: ReverseStream<crate::services::RuntimeDeviceSurfaceService::RuntimeDeviceVideoFeedback>, targetNodeId: Option<String>) -> impl std::future::Future<Output = Result<(), String>> + 'static {
         let _ = targetNodeId;
         let service = self.clone();
@@ -456,7 +456,7 @@ impl RuntimeDeviceSurfaceService {
         }
     }
     /// Reads native capabilities through the same target route as frames and input.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn deviceSurfaceCapabilities(
         &self,
         targetNodeId: Option<String>,
@@ -514,7 +514,7 @@ impl RuntimeDeviceSurfaceService {
     }
 
     /// Discovers native targets without focusing windows or altering automation selection.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn listDeviceSurfaces(
         &self,
         targetNodeId: Option<String>,
@@ -550,7 +550,7 @@ impl RuntimeDeviceSurfaceService {
     }
 
     /// Captures exactly one compressed frame; callers request another after decoding it.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn captureDeviceFrame(
         &self,
         windowId: Option<String>,
@@ -582,7 +582,7 @@ impl RuntimeDeviceSurfaceService {
     }
 
     /// Consumes a caller-owned input stream and releases held input when it disconnects.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn submitDeviceInputs(
         &self,
         windowId: Option<String>,
@@ -736,10 +736,10 @@ fn validate_inputs(inputs: &[UiSurfaceInput]) -> Result<(), String> {
                 return Err("Device text exceeds 16 KiB".into())
             }
             UiSurfaceInput::Action {
-                action: operit_host_api::UiAutomation::UiAction::FocusWindow { .. },
+                action: animabot_host_api::UiAutomation::UiAction::FocusWindow { .. },
             } => return Err("A device input stream cannot change its target".into()),
             UiSurfaceInput::Action { action } => {
-                use operit_host_api::UiAutomation::UiAction;
+                use animabot_host_api::UiAutomation::UiAction;
                 match action {
                     UiAction::Tap { x, y } | UiAction::LongPress { x, y } => {
                         if [x, y]
@@ -785,11 +785,11 @@ fn validate_inputs(inputs: &[UiSurfaceInput]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::{
+    use animabot_host_api::{
         HostError, HostResult,
         UiAutomation::{UiAction, UiPage, UiWindow},
     };
-    use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+    use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
     use std::sync::{
         atomic::{AtomicBool, Ordering},
         Mutex,
@@ -801,7 +801,7 @@ mod tests {
         began: tokio::sync::Notify,
         ended: tokio::sync::Notify,
         targets: Mutex<Vec<Option<String>>>,
-        video_sink: Mutex<Option<operit_host_api::UiAutomation::UiVideoSink>>,
+        video_sink: Mutex<Option<animabot_host_api::UiAutomation::UiVideoSink>>,
         video_opened: AtomicBool,
         video_controls: Mutex<Vec<UiVideoFeedback>>,
         video_closed: tokio::sync::Notify,
@@ -810,18 +810,18 @@ mod tests {
         open_release: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl UiAutomationHost for TestUiHost {
         /// Opens a synthetic encoder so subscription ownership can be tested without capture hardware.
-        async fn open_surface_video(&self, _: Option<&str>, _: &UiVideoConfig) -> HostResult<operit_host_api::UiAutomation::UiVideoSession> {
+        async fn open_surface_video(&self, _: Option<&str>, _: &UiVideoConfig) -> HostResult<animabot_host_api::UiAutomation::UiVideoSession> {
             self.video_opened.store(true, Ordering::SeqCst);
             self.video_open_started.notify_one();
             if let Some(release) = self.open_release.lock().unwrap().take() { release.recv().unwrap(); }
-            Ok(operit_host_api::UiAutomation::UiVideoSession { session_id: uuid::Uuid::new_v4().to_string(),
+            Ok(animabot_host_api::UiAutomation::UiVideoSession { session_id: uuid::Uuid::new_v4().to_string(),
                 codec: "h264".into(), encoder: "test".into(), cursor_mode: "embedded".into(), width: 640, height: 480, source_width: 640, source_height: 480 })
         }
         /// Retains the native notification endpoint independently of receiver feedback.
-        async fn start_surface_video(&self, _: &str, sink: operit_host_api::UiAutomation::UiVideoSink) -> HostResult<()> {
+        async fn start_surface_video(&self, _: &str, sink: animabot_host_api::UiAutomation::UiVideoSink) -> HostResult<()> {
             *self.video_sink.lock().unwrap() = Some(sink);
             self.video_started.notify_one();
             Ok(())
@@ -967,7 +967,7 @@ mod tests {
     #[tokio::test]
     async fn video_subscription_ready_credits_and_cancellation() {
         tokio::task::LocalSet::new().run_until(async {
-            use operit_host_api::UiAutomation::{UiVideoBatch, UiVideoPacket};
+            use animabot_host_api::UiAutomation::{UiVideoBatch, UiVideoPacket};
             use std::sync::atomic::AtomicUsize;
             let host = Arc::new(TestUiHost::default());
             let scheduler = Arc::new(NativeHostRuntimeTaskSchedulerHost::new());

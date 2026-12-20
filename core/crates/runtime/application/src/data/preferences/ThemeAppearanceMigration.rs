@@ -2,8 +2,8 @@
 //! This is a business transaction so the catalog, selection and migration version sync atomically.
 use std::sync::Arc;
 
-use operit_host_api::RuntimeStorageHost;
-use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
+use animabot_host_api::RuntimeStorageHost;
+use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStoreError};
 
 const VERSION_KEY: &str = "theme_appearance_migration_version";
 const VERSION: u32 = 1;

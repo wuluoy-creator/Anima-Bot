@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/chat/components/ChatFileDownloadDialog.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/chat/components/ChatFileDownloadDialog.dart';
 
 /// Captures the actual production widget, including the application's theme.
 /// Set WORKSPACE_SYNC_SCREENSHOTS to an output directory to export PNGs.
@@ -56,7 +56,7 @@ void main() {
             seedColor: const Color(0xFF3B82F6),
             brightness: brightness,
           );
-          final theme = buildOperitThemeData(
+          final theme = buildAnimaBotThemeData(
             scheme,
             ThemePreferenceDefaults.snapshot,
             fontFamily: output == null ? 'Ahem' : 'PreviewSans',

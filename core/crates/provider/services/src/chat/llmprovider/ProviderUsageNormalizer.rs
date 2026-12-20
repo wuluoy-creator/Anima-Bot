@@ -1,4 +1,4 @@
-use operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot;
+use animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot;
 use serde_json::Value;
 
 /// Reads a nonnegative reported counter without inventing a value for missing fields.

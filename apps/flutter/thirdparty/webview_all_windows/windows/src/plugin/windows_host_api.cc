@@ -62,7 +62,7 @@ WindowsHostApi::WindowsHostApi(FlutterDesktopViewRef view,
                                flutter::BinaryMessenger *messenger)
     : view_(view), messenger_(messenger) {
   theme_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-      messenger, "operit/webview_theme", &flutter::StandardMethodCodec::GetInstance());
+      messenger, "animabot/webview_theme", &flutter::StandardMethodCodec::GetInstance());
   // Applies the application preference to live views and retains it for new views.
   theme_channel_->SetMethodCallHandler([this](const auto &call, auto result) {
     if (call.method_name() != "setPreferredColorScheme") {
@@ -85,7 +85,7 @@ WindowsHostApi::WindowsHostApi(FlutterDesktopViewRef view,
     result->Success();
   });
   resource_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-      messenger, "operit/webview_resources", &flutter::StandardMethodCodec::GetInstance());
+      messenger, "animabot/webview_resources", &flutter::StandardMethodCodec::GetInstance());
   resource_channel_->SetMethodCallHandler([this](const auto& call, auto result) {
     using V = flutter::EncodableValue;
     using M = flutter::EncodableMap;

@@ -1,4 +1,4 @@
-# Operit Music Studio / 音乐工作台
+# Anima-Bot Music Studio / 音乐工作台
 
 AI 优先的外部插件。TypeScript + 自包含 HTML/WebView；音频由固定内存 C/WebAssembly DSP 合成，Web Audio AudioWorklet 负责实时输出，不包含录音采样、SoundFont、在线生成服务或运行时 CDN。
 

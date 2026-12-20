@@ -2,14 +2,14 @@
 
 import 'package:flutter/material.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../features/settings/models/SettingsModels.dart';
 import '../navigation/AppNavigationModels.dart';
-import 'OperitScreens.dart';
+import 'AnimaBotScreens.dart';
 
 const String _internalNativeScreenKey = '__native_screen';
 
-typedef _ScreenFactory = OperitScreen Function(Map<String, Object?> args);
+typedef _ScreenFactory = AnimaBotScreen Function(Map<String, Object?> args);
 
 class _HostScreenDefinition {
   const _HostScreenDefinition({required this.screen, this.factory})
@@ -18,12 +18,12 @@ class _HostScreenDefinition {
   /// A route that only exists for concrete arguments; [prototype] supplies
   /// its route id and title but is never shown.
   const _HostScreenDefinition.parameterized({
-    required OperitScreen prototype,
+    required AnimaBotScreen prototype,
     required _ScreenFactory this.factory,
   }) : screen = prototype,
        requiresArgs = true;
 
-  final OperitScreen screen;
+  final AnimaBotScreen screen;
   final _ScreenFactory? factory;
   final bool requiresArgs;
 }
@@ -31,9 +31,9 @@ class _HostScreenDefinition {
 class ScreenRouteRegistry {
   const ScreenRouteRegistry._();
 
-  static const OperitScreen aiChat = AiChatScreenRoute();
-  static const OperitScreen packageManager = PackageManagerScreenRoute();
-  static const OperitScreen settings = SettingsScreenRoute();
+  static const AnimaBotScreen aiChat = AiChatScreenRoute();
+  static const AnimaBotScreen packageManager = PackageManagerScreenRoute();
+  static const AnimaBotScreen settings = SettingsScreenRoute();
   static final List<_HostScreenDefinition> _hostEntryDefinitions =
       <_HostScreenDefinition>[
         const _HostScreenDefinition(screen: aiChat),
@@ -91,12 +91,12 @@ class ScreenRouteRegistry {
     return toEntry(screen: aiChat);
   }
 
-  static String routeIdOf(OperitScreen screen) {
+  static String routeIdOf(AnimaBotScreen screen) {
     return _nativeRouteIdForTypeName(screen.routeTypeName);
   }
 
   static RouteEntry toEntry({
-    required OperitScreen screen,
+    required AnimaBotScreen screen,
     RouteEntrySource source = RouteEntrySource.defaultSource,
   }) {
     return RouteEntry(
@@ -109,9 +109,9 @@ class ScreenRouteRegistry {
     );
   }
 
-  static OperitScreen screenFromEntry(RouteEntry entry) {
+  static AnimaBotScreen screenFromEntry(RouteEntry entry) {
     final directScreen = entry.args[_internalNativeScreenKey];
-    if (directScreen is OperitScreen) {
+    if (directScreen is AnimaBotScreen) {
       return directScreen;
     }
     final definition = _definitionsByRouteId[entry.routeId];
@@ -136,11 +136,11 @@ class ScreenRouteRegistry {
     return _definitionsByRouteId[routeId]?.requiresArgs ?? false;
   }
 
-  static RouteSpec _hostSpec(OperitScreen screen, AppLocalizations l10n) {
+  static RouteSpec _hostSpec(AnimaBotScreen screen, AppLocalizations l10n) {
     return RouteSpec(
       routeId: routeIdOf(screen),
       runtime: RouteRuntime.native,
-      title: screen is AiChatScreenRoute ? 'Operit' : screen.title,
+      title: screen is AiChatScreenRoute ? 'Anima-Bot' : screen.title,
       keepAlive: screen.keepAlive,
     );
   }
@@ -149,7 +149,7 @@ class ScreenRouteRegistry {
     return 'native.${_camelToSnakeCase(typeName)}';
   }
 
-  static OperitScreen _buildExtensionDetailScreen(Map<String, Object?> args) {
+  static AnimaBotScreen _buildExtensionDetailScreen(Map<String, Object?> args) {
     return ExtensionDetailScreenRoute(
       kind: _requiredString(args, 'kind'),
       id: _requiredString(args, 'id'),
@@ -164,7 +164,7 @@ class ScreenRouteRegistry {
     return value;
   }
 
-  static OperitScreen _buildSettingsScreen(Map<String, Object?> args) {
+  static AnimaBotScreen _buildSettingsScreen(Map<String, Object?> args) {
     final category = args['category'];
     if (category == null) {
       return const SettingsScreenRoute();

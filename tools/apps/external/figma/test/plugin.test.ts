@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fixture from "../../../../../apps/flutter/packages/operit_ui/assets/fixtures/theme-v1.json" with { type: "json" };
+import fixture from "../../../../../apps/flutter/packages/animabot_ui/assets/fixtures/theme-v1.json" with { type: "json" };
 import { clone, type DesignDocument, type Theme } from "../src/bridge.ts";
 import { themeDocument } from "../src/theme_scene.ts";
 import { createFigmaMock } from "./figma_mock.ts";
@@ -32,7 +32,7 @@ test("plugin imports editable components, persists source, exports no false edit
 });
 test("variables and direct component colors round trip to schema paths", async () => {
   const root = await load();
-  const pairs = JSON.parse(root.getPluginData("operit.variables"));
+  const pairs = JSON.parse(root.getPluginData("animabot.variables"));
   const primary = host.variables.get(
     pairs.find(([p]: string[]) => p === "palette.dark.primary")[1],
   );
@@ -52,7 +52,7 @@ test("conflicting global theme edits fail instead of arbitrarily choosing a view
 });
 test("deep tool/plugin text edits, additions and removals retain owners in exported handoff", async () => {
   const doc: DesignDocument = {
-    format: "operit-design",
+    format: "animabot-design",
     version: 1,
     name: "Deep UI",
     origin: "flutter-runtime",
@@ -158,7 +158,7 @@ test("duplicating a native Figma layer creates a new handoff identity without co
   const copied = host.api.createText();
   copied.name = original.name + " copy";
   copied.characters = "Duplicated design";
-  copied.setPluginData("operit.id", original.getPluginData("operit.id"));
+  copied.setPluginData("animabot.id", original.getPluginData("animabot.id"));
   root.children[0].appendChild(copied);
   const out = await output();
   assert.ok(
@@ -172,7 +172,7 @@ test("duplicating a native Figma layer creates a new handoff identity without co
 });
 test("editing an inherited palette variable keeps nullable component colors inherited", async () => {
   const root = await load(),
-    pairs = JSON.parse(root.getPluginData("operit.variables"));
+    pairs = JSON.parse(root.getPluginData("animabot.variables"));
   const variable = host.variables.get(
     pairs.find(([p]: string[]) => p === "palette.light.primaryContainer")[1],
   );
@@ -186,7 +186,7 @@ test("editing an inherited palette variable keeps nullable component colors inhe
 
 test("runtime text keeps its captured box when the host auto-sizes newly created text", async () => {
   const doc: DesignDocument = {
-    format: "operit-design",
+    format: "animabot-design",
     version: 1,
     name: "Fixed text box",
     origin: "flutter-runtime",

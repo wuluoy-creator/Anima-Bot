@@ -5,13 +5,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show ThemeDesktopSidebarSurface;
+import 'package:animabot_ui/animabot_ui.dart' show ThemeDesktopSidebarSurface;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../../core/bridge/OperitRuntimeBridge.dart';
+import '../../../core/bridge/AnimaBotRuntimeBridge.dart';
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 import '../components/DrawerConversationState.dart';
 import '../components/DrawerContent.dart';
@@ -20,7 +20,7 @@ import '../navigation/AppNavigationModels.dart';
 import '../MainLayoutController.dart';
 import 'DrawerMotionScope.dart';
 import 'SidebarDockController.dart';
-import '../../theme/OperitTheme.dart';
+import '../../theme/AnimaBotTheme.dart';
 import '../../common/interactions/DrawerGestureExclusion.dart';
 import '../../common/components/RetainedPage.dart';
 
@@ -43,7 +43,7 @@ class PhoneLayout extends StatefulWidget {
     required this.onConversationActivated,
   });
 
-  final OperitRuntimeBridge bridge;
+  final AnimaBotRuntimeBridge bridge;
   final Widget content;
   final List<NavigationEntrySpec> navigationEntries;
   final List<NavigationEntrySpec> pluginSidebarEntries;
@@ -480,7 +480,7 @@ class _PhoneLayoutState extends State<PhoneLayout>
                           ),
                           child: ThemeDesktopSidebarSurface(
                             color: appearance.containerColor,
-                            snapshot: OperitTheme.of(
+                            snapshot: AnimaBotTheme.of(
                               context,
                             ).themePreferenceSnapshot,
                             borderRadius: drawerBorderRadius,

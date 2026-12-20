@@ -1,21 +1,21 @@
 //! Aligning an authoritative SQL baseline must not rewrite unchanged business rows.
 use std::sync::Arc;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{SqliteRowGet, SqliteStore::{SqliteStore, SqliteValue}, Transaction::{Backend, Owner, SqlDataset}};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{SqliteRowGet, SqliteStore::{SqliteStore, SqliteValue}, Transaction::{Backend, Owner, SqlDataset}};
 
 #[test]
 fn staged_rows_keep_wire_order_and_multiplicity_but_project_distinct_contents() {
-    use operit_store::{sync::SqlChatSyncStore::SqlChatSyncStore, Transaction::Snapshot};
+    use animabot_store::{sync::SqlChatSyncStore::SqlChatSyncStore, Transaction::Snapshot};
     use serde_json::json;
 
-    let root = std::env::temp_dir().join(format!("operit-snapshot-order-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-snapshot-order-{}", uuid::Uuid::new_v4()));
     {
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         let store = SqliteStore::openWithHost(host, "runtime/order.sqlite").unwrap();
         store.executeBatch("CREATE TABLE messages(messageId INTEGER,body TEXT);
             INSERT INTO messages VALUES(2,'same'),(10,'same'),(2,'same'),(2,'other');").unwrap();
         let dataset = SqlDataset { store: &store, owner: Owner { backend: Backend::Sql,
-            path: operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: 1, layout: 1 },
+            path: animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: 1, layout: 1 },
             node: "authority".into(), tables: &["messages"],
             revisions: "SELECT 'unused',0,'peer',1 WHERE 0", cleanup: "", migrations: &[], restore_schema: None };
         let staged = dataset.snapshot().unwrap();
@@ -41,7 +41,7 @@ fn staged_rows_keep_wire_order_and_multiplicity_but_project_distinct_contents() 
 
 #[test]
 fn unchanged_sql_correction_updates_only_the_checkpoint_and_still_enforces_cas() {
-    let root = std::env::temp_dir().join(format!("operit-correction-cost-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-correction-cost-{}", uuid::Uuid::new_v4()));
     {
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         let store = SqliteStore::openWithHost(host.clone(), "runtime/correction.sqlite").unwrap();
@@ -63,8 +63,8 @@ fn unchanged_sql_correction_updates_only_the_checkpoint_and_still_enforces_cas()
         source.covered.insert("other-history:1".into());
         assert!(dataset.repair(&original.token().unwrap(), &source).unwrap());
         let operation = dataset.initialization().unwrap().unwrap();
-        let files = operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(host, "runtime/sync");
-        let initialization = if operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::requiredBlob(&operation).unwrap().is_some() { files.readSqlInitialization(&operation).unwrap() } else { operit_store::Transaction::compaction::Initialization::decode(&operation).unwrap().unwrap() };
+        let files = animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(host, "runtime/sync");
+        let initialization = if animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::requiredBlob(&operation).unwrap().is_some() { files.readSqlInitialization(&operation).unwrap() } else { animabot_store::Transaction::compaction::Initialization::decode(&operation).unwrap().unwrap() };
         assert_eq!(initialization.data, source.data);
         assert_eq!(initialization.covered, source.covered);
         assert_eq!(store.queryOne("SELECT count(*) FROM audit", vec![]).unwrap().unwrap().get::<_, i64>(0).unwrap(), 0);
@@ -83,9 +83,9 @@ fn unchanged_sql_correction_updates_only_the_checkpoint_and_still_enforces_cas()
 /// Initializer installation, coverage and uncovered local replay commit or roll back together.
 #[test]
 fn initialization_replays_current_local_edits_atomically() {
-    use operit_store::{SqliteStore::SqliteStoreError, Transaction::compaction::Initialization};
+    use animabot_store::{SqliteStore::SqliteStoreError, Transaction::compaction::Initialization};
 
-    let root = std::env::temp_dir().join(format!("operit-initialization-atomic-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-initialization-atomic-{}", uuid::Uuid::new_v4()));
     {
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         let store = SqliteStore::openWithHost(host, "runtime/atomic.sqlite").unwrap();

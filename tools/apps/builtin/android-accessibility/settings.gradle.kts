@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-rootProject.name = "OperitAccessibility"
+rootProject.name = "AnimaBotAccessibility"

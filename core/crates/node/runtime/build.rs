@@ -128,7 +128,7 @@ fn collect_routes(
                 Some(quote::quote!(#ty).to_string())
             }).unwrap_or_default();
             let event_stream = function.attrs.iter().any(|attribute| attribute.path().segments.last()
-                .is_some_and(|segment| segment.ident == "operit_core_route") && attribute.parse_args_with(
+                .is_some_and(|segment| segment.ident == "animabot_core_route") && attribute.parse_args_with(
                     syn::punctuated::Punctuated::<Meta, syn::Token![,]>::parse_terminated)
                     .is_ok_and(|args| args.iter().any(|arg| matches!(arg, Meta::Path(path) if path.is_ident("stream")))));
             let routeKind = if !reverseItem.is_empty() { "push".to_string() }
@@ -188,7 +188,7 @@ fn generated_target_type(runtime_root: &Path, source_path: &Path, self_ty: &syn:
     let relative = source_path
         .strip_prefix(runtime_root)
         .expect("route source must be inside runtime root");
-    let mut modules = vec!["operit_runtime".to_string()];
+    let mut modules = vec!["animabot_runtime".to_string()];
     if relative != Path::new("lib.rs") {
         modules.extend(
             relative
@@ -214,7 +214,7 @@ fn generated_target_type(runtime_root: &Path, source_path: &Path, self_ty: &syn:
 /// Extracts the capability required when a route creates its binding.
 fn route_creation(attributes: &[syn::Attribute]) -> String {
     for attribute in attributes {
-        if !attribute.path().segments.last().is_some_and(|part| part.ident == "operit_core_route") { continue; }
+        if !attribute.path().segments.last().is_some_and(|part| part.ident == "animabot_core_route") { continue; }
         let Ok(arguments) = attribute.parse_args_with(syn::punctuated::Punctuated::<Meta, syn::Token![,]>::parse_terminated) else { continue; };
         for argument in arguments {
             if let Meta::NameValue(value) = argument {
@@ -231,7 +231,7 @@ fn route_creation(attributes: &[syn::Attribute]) -> String {
 
 /// Identifies explicitly node-addressed business routes without allocating bindings.
 fn route_is_node(attributes: &[syn::Attribute]) -> bool {
-    attributes.iter().filter(|a| a.path().segments.last().is_some_and(|s| s.ident == "operit_core_route"))
+    attributes.iter().filter(|a| a.path().segments.last().is_some_and(|s| s.ident == "animabot_core_route"))
         .any(|a| a.parse_args_with(syn::punctuated::Punctuated::<Meta, syn::Token![,]>::parse_terminated)
             .is_ok_and(|args| args.iter().any(|arg| matches!(arg, Meta::NameValue(v) if v.path.is_ident("target")))))
 }
@@ -243,7 +243,7 @@ fn route_binding(attributes: &[syn::Attribute]) -> Option<String> {
             .path()
             .segments
             .last()
-            .is_some_and(|segment| segment.ident == "operit_core_route")
+            .is_some_and(|segment| segment.ident == "animabot_core_route")
     })?;
     let Meta::List(meta_list) = &attribute.meta else {
         return None;
@@ -277,7 +277,7 @@ fn route_permission(attributes: &[syn::Attribute]) -> Option<(String, String)> {
             .path()
             .segments
             .last()
-            .is_some_and(|segment| segment.ident == "operit_core_route")
+            .is_some_and(|segment| segment.ident == "animabot_core_route")
     })?;
     let Meta::List(meta_list) = &attribute.meta else {
         return None;
@@ -405,11 +405,11 @@ fn render_route_catalog(
     output.push_str(
         "/// Resolves one annotation-generated Space route from a standard Link call request.\n",
     );
-    output.push_str("pub fn generated_space_call_route(request: &operit_link::CoreCallRequest) -> Option<GeneratedSpaceRoute> { if request.target == operit_link::CORE_INTERNAL_TARGET { generated_space_route_for_method(&request.methodName) } else { generated_space_route_for_id(&request.target, &request.methodName) } }\n\n");
+    output.push_str("pub fn generated_space_call_route(request: &animabot_link::CoreCallRequest) -> Option<GeneratedSpaceRoute> { if request.target == animabot_link::CORE_INTERNAL_TARGET { generated_space_route_for_method(&request.methodName) } else { generated_space_route_for_id(&request.target, &request.methodName) } }\n\n");
     output.push_str(
         "/// Resolves one annotation-generated Space route from a standard Link watch request.\n",
     );
-    output.push_str("pub fn generated_space_watch_route(request: &operit_link::CoreWatchRequest) -> Option<GeneratedSpaceRoute> { if request.target == operit_link::CORE_INTERNAL_TARGET { generated_space_route_for_method(&request.propertyName) } else { generated_space_route_for_id(&request.target, &request.propertyName) } }\n\n");
+    output.push_str("pub fn generated_space_watch_route(request: &animabot_link::CoreWatchRequest) -> Option<GeneratedSpaceRoute> { if request.target == animabot_link::CORE_INTERNAL_TARGET { generated_space_route_for_method(&request.propertyName) } else { generated_space_route_for_id(&request.target, &request.propertyName) } }\n\n");
     output.push_str("/// Identifies watches whose full value replaces all prior updates.\npub fn generated_space_state_watch(method: &str) -> bool {\n    match method {\n");
     for (method, _, _, kind, ..) in declarations {
         if kind == "watch" { output.push_str(&format!("        {method:?} => true,\n")); }
@@ -418,14 +418,14 @@ fn render_route_catalog(
     output.push_str(
         "/// Resolves one annotation-generated Space route from a standard Link push request.\n",
     );
-    output.push_str("pub fn generated_space_push_route(request: &operit_link::CorePushRequest) -> Option<GeneratedSpaceRoute> { let route = if request.target == operit_link::CORE_INTERNAL_TARGET { generated_space_route_for_method(&request.methodName) } else { generated_space_route_for_id(&request.target, &request.methodName) }?; match route.methodName {\n");
+    output.push_str("pub fn generated_space_push_route(request: &animabot_link::CorePushRequest) -> Option<GeneratedSpaceRoute> { let route = if request.target == animabot_link::CORE_INTERNAL_TARGET { generated_space_route_for_method(&request.methodName) } else { generated_space_route_for_id(&request.target, &request.methodName) }?; match route.methodName {\n");
     for (method, _, _, kind, _, _, _, _, _, _owned, _node, _factory) in declarations {
         if kind == "push" { output.push_str(&format!("{method:?} => Some(route),\n")); }
     }
     output.push_str("_ => None, } }\n\n");
     output
         .push_str("/// Resolves one request using route declarations from runtime annotations.\n");
-    output.push_str("fn generated_route_for_request(methodName: &str, args: &operit_link::CoreValue) -> Result<GeneratedCoreRoute, operit_link::CoreLinkError> {\n");
+    output.push_str("fn generated_route_for_request(methodName: &str, args: &animabot_link::CoreValue) -> Result<GeneratedCoreRoute, animabot_link::CoreLinkError> {\n");
     output.push_str("    match methodName {\n");
     for (method, argument, _, _, _, _, _, _, _, _, node, _factory) in declarations {
         output.push_str(&format!("        {method:?} => resolveRouteArgument(args, {argument:?}, {node}),\n"));
@@ -434,15 +434,15 @@ fn render_route_catalog(
     output.push_str(
         "/// Resolves one call request using route declarations from runtime annotations.\n",
     );
-    output.push_str("pub fn generated_core_call_route(request: &operit_link::CoreCallRequest) -> Result<GeneratedCoreRoute, operit_link::CoreLinkError> { generated_route_for_request(&request.methodName, &request.args) }\n\n");
+    output.push_str("pub fn generated_core_call_route(request: &animabot_link::CoreCallRequest) -> Result<GeneratedCoreRoute, animabot_link::CoreLinkError> { generated_route_for_request(&request.methodName, &request.args) }\n\n");
     output.push_str(
         "/// Resolves one watch request using route declarations from runtime annotations.\n",
     );
-    output.push_str("pub fn generated_core_watch_route(request: &operit_link::CoreWatchRequest) -> Result<GeneratedCoreRoute, operit_link::CoreLinkError> { generated_route_for_request(&request.propertyName, &request.args) }\n\n");
+    output.push_str("pub fn generated_core_watch_route(request: &animabot_link::CoreWatchRequest) -> Result<GeneratedCoreRoute, animabot_link::CoreLinkError> { generated_route_for_request(&request.propertyName, &request.args) }\n\n");
     output.push_str(
         "/// Resolves one push request using route declarations from runtime annotations.\n",
     );
-    output.push_str("pub fn generated_core_push_route(request: &operit_link::CorePushRequest) -> Result<GeneratedCoreRoute, operit_link::CoreLinkError> { generated_route_for_request(&request.methodName, &request.args) }\n");
+    output.push_str("pub fn generated_core_push_route(request: &animabot_link::CorePushRequest) -> Result<GeneratedCoreRoute, animabot_link::CoreLinkError> { generated_route_for_request(&request.methodName, &request.args) }\n");
     output
 }
 
@@ -459,18 +459,18 @@ fn render_space_dispatch(
     }
     output.push_str("_ => false } }\n");
     output.push_str("/// Captures an operation without retaining the shared chat runtime.\n");
-    output.push_str("pub fn generated_space_capture_call(core: &mut operit_runtime::services::ChatServiceCore::ChatServiceCore, request: operit_link::CoreCallRequest) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<operit_link::CoreValue, operit_link::CoreLinkError>> + 'static>> { match request.methodName.as_str() {\n");
+    output.push_str("pub fn generated_space_capture_call(core: &mut animabot_runtime::services::ChatServiceCore::ChatServiceCore, request: animabot_link::CoreCallRequest) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<animabot_link::CoreValue, animabot_link::CoreLinkError>> + 'static>> { match request.methodName.as_str() {\n");
     for (method, _, target, kind, _, _, _, _, _, owned, node, _factory) in declarations {
         if kind == "call" && *owned {
             let receiver = if *node { _factory.clone() } else { "core".into() };
-            output.push_str(&format!("{method:?} => Box::pin({receiver}.__operit_core_route_call_{method}(request)),\n"));
+            output.push_str(&format!("{method:?} => Box::pin({receiver}.__animabot_core_route_call_{method}(request)),\n"));
         }
     }
-    output.push_str("_ => Box::pin(async move { Err(operit_link::CoreLinkError::methodNotFound(&request.methodName)) }) } }\n");
+    output.push_str("_ => Box::pin(async move { Err(animabot_link::CoreLinkError::methodNotFound(&request.methodName)) }) } }\n");
     output.push_str(
         "/// Dispatches one generated Space call on the runtime's main ChatServiceCore.\n",
     );
-    output.push_str("pub async fn generated_space_call_on_chat_core(core: &mut operit_runtime::services::ChatServiceCore::ChatServiceCore, request: operit_link::CoreCallRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {\n");
+    output.push_str("pub async fn generated_space_call_on_chat_core(core: &mut animabot_runtime::services::ChatServiceCore::ChatServiceCore, request: animabot_link::CoreCallRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {\n");
     output.push_str("    match request.methodName.as_str() {\n");
     for (method, _binding, _targetType, routeKind, _lifecycle, _permissionScope, _permissionCapability, _, _reverseItem, _owned, _node, _factory) in declarations {
         if routeKind == "call" && !*_owned {
@@ -479,36 +479,36 @@ fn render_space_dispatch(
             ));
         }
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::methodNotFound(&request.registryKey())),\n    }\n}\n\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::methodNotFound(&request.registryKey())),\n    }\n}\n\n");
     for (method, _binding, _targetType, routeKind, _lifecycle, _permissionScope, _permissionCapability, _, _reverseItem, _owned, _node, _factory) in declarations {
         if routeKind == "call" && !*_owned {
             let receiver = if *_node { _factory.as_str() } else { "core" };
             output.push_str(&format!(
-                "/// Dispatches one generated Space call method on the runtime's main ChatServiceCore.\nasync fn generated_space_call_on_chat_core_{method}(core: &mut operit_runtime::services::ChatServiceCore::ChatServiceCore, request: operit_link::CoreCallRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {{\n    {receiver}.__operit_core_route_call_{method}(request).await\n}}\n\n"
+                "/// Dispatches one generated Space call method on the runtime's main ChatServiceCore.\nasync fn generated_space_call_on_chat_core_{method}(core: &mut animabot_runtime::services::ChatServiceCore::ChatServiceCore, request: animabot_link::CoreCallRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {{\n    {receiver}.__animabot_core_route_call_{method}(request).await\n}}\n\n"
             ));
         }
     }
     output.push_str(
         "/// Reads one generated Space watch snapshot on the runtime's main ChatServiceCore.\n",
     );
-    output.push_str("pub async fn generated_space_watch_snapshot_on_chat_core(core: &mut operit_runtime::services::ChatServiceCore::ChatServiceCore, request: &operit_link::CoreWatchRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {\n");
+    output.push_str("pub async fn generated_space_watch_snapshot_on_chat_core(core: &mut animabot_runtime::services::ChatServiceCore::ChatServiceCore, request: &animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {\n");
     output.push_str("    match request.propertyName.as_str() {\n");
     for (method, _binding, _targetType, routeKind, _lifecycle, _permissionScope, _permissionCapability, _, _reverseItem, _owned, _node, _factory) in declarations {
         if matches!(routeKind.as_str(), "watch" | "event") {
             output.push_str(&format!("        {method:?} => Box::pin(generated_space_watch_snapshot_on_chat_core_{method}(core, request)).await,\n"));
         }
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::watchNotFound(&request.registryKey())),\n    }\n}\n\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::watchNotFound(&request.registryKey())),\n    }\n}\n\n");
     for (method, _binding, _targetType, routeKind, _lifecycle, _permissionScope, _permissionCapability, _, _reverseItem, _owned, _node, _factory) in declarations {
         if matches!(routeKind.as_str(), "watch" | "event") {
             let receiver = if *_node { _factory.as_str() } else { "core" };
             output.push_str(&format!(
-                "/// Reads one generated Space watch snapshot method on the runtime's main ChatServiceCore.\nasync fn generated_space_watch_snapshot_on_chat_core_{method}(core: &mut operit_runtime::services::ChatServiceCore::ChatServiceCore, request: &operit_link::CoreWatchRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {{\n    {receiver}.__operit_core_route_watch_snapshot_{method}(request).await\n}}\n\n"
+                "/// Reads one generated Space watch snapshot method on the runtime's main ChatServiceCore.\nasync fn generated_space_watch_snapshot_on_chat_core_{method}(core: &mut animabot_runtime::services::ChatServiceCore::ChatServiceCore, request: &animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {{\n    {receiver}.__animabot_core_route_watch_snapshot_{method}(request).await\n}}\n\n"
             ));
         }
     }
     output.push_str("/// Opens one generated Space watch on the runtime's main ChatServiceCore.\n");
-    output.push_str("pub async fn generated_space_watch_on_chat_core(core: &mut operit_runtime::services::ChatServiceCore::ChatServiceCore, request: operit_link::CoreWatchRequest, attachmentAdopter: std::sync::Arc<dyn Fn(Vec<operit_link::CoreStreamAttachment>) + Send + Sync>) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {\n");
+    output.push_str("pub async fn generated_space_watch_on_chat_core(core: &mut animabot_runtime::services::ChatServiceCore::ChatServiceCore, request: animabot_link::CoreWatchRequest, attachmentAdopter: std::sync::Arc<dyn Fn(Vec<animabot_link::CoreStreamAttachment>) + Send + Sync>) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {\n");
     output.push_str("    match request.propertyName.as_str() {\n");
     for (method, _binding, _targetType, routeKind, _lifecycle, _permissionScope, _permissionCapability, _, _reverseItem, _owned, _node, _factory) in declarations {
         if matches!(routeKind.as_str(), "watch" | "event") {
@@ -517,29 +517,29 @@ fn render_space_dispatch(
             ));
         }
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::watchNotFound(&request.registryKey())),\n    }\n}\n\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::watchNotFound(&request.registryKey())),\n    }\n}\n\n");
     for (method, _binding, _targetType, routeKind, _lifecycle, _permissionScope, _permissionCapability, _, _reverseItem, _owned, _node, _factory) in declarations {
         if matches!(routeKind.as_str(), "watch" | "event") {
             let receiver = if *_node { _factory.as_str() } else { "core" };
             output.push_str(&format!(
-                "/// Opens one generated Space watch method on the runtime's main ChatServiceCore.\nasync fn generated_space_watch_on_chat_core_{method}(core: &mut operit_runtime::services::ChatServiceCore::ChatServiceCore, request: operit_link::CoreWatchRequest, attachmentAdopter: std::sync::Arc<dyn Fn(Vec<operit_link::CoreStreamAttachment>) + Send + Sync>) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {{\n    {receiver}.__operit_core_route_watch_{method}(request, attachmentAdopter).await\n}}\n\n"
+                "/// Opens one generated Space watch method on the runtime's main ChatServiceCore.\nasync fn generated_space_watch_on_chat_core_{method}(core: &mut animabot_runtime::services::ChatServiceCore::ChatServiceCore, request: animabot_link::CoreWatchRequest, attachmentAdopter: std::sync::Arc<dyn Fn(Vec<animabot_link::CoreStreamAttachment>) + Send + Sync>) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {{\n    {receiver}.__animabot_core_route_watch_{method}(request, attachmentAdopter).await\n}}\n\n"
             ));
         }
     }
     output.push_str("/// Opens an annotated, authorized Space input on the existing main chat runtime.\n");
-    output.push_str("pub fn generated_space_push_on_chat_core(holder: std::sync::Arc<tokio::sync::Mutex<operit_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder>>, request: operit_link::CorePushRequest) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {\n    match request.methodName.as_str() {\n");
+    output.push_str("pub fn generated_space_push_on_chat_core(holder: std::sync::Arc<tokio::sync::Mutex<animabot_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder>>, request: animabot_link::CorePushRequest) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {\n    match request.methodName.as_str() {\n");
     for (method, _, _, routeKind, _, _, _, _, item, owned, _node, _factory) in declarations {
-        let receiver = if *_node { _factory.replace("core.toolPkgRouteHost()", "holder.getCore(operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot::MAIN).toolPkgRouteHost()") }
-            else { "holder.getCore(operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot::MAIN)".to_string() };
-        let consume = if *owned { format!("let pending = {{ let mut holder = holder.lock().await; {receiver}.__operit_core_route_push_{method}(request, input) }}; pending.await") } else { format!("let mut holder = holder.lock().await; {receiver}.__operit_core_route_push_{method}(request, input).await") };
+        let receiver = if *_node { _factory.replace("core.toolPkgRouteHost()", "holder.getCore(animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot::MAIN).toolPkgRouteHost()") }
+            else { "holder.getCore(animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot::MAIN)".to_string() };
+        let consume = if *owned { format!("let pending = {{ let mut holder = holder.lock().await; {receiver}.__animabot_core_route_push_{method}(request, input) }}; pending.await") } else { format!("let mut holder = holder.lock().await; {receiver}.__animabot_core_route_push_{method}(request, input).await") };
         if routeKind != "push" { continue; }
-        let item = item.replace("crate ::", "operit_runtime ::");
+        let item = item.replace("crate ::", "animabot_runtime ::");
         output.push_str(&format!(r#"        {method:?} => {{
-            let (sender, input) = operit_rslink_runtime::core_reverse_stream_channel::<{item}>();
+            let (sender, input) = animabot_rslink_runtime::core_reverse_stream_channel::<{item}>();
             let (mut completion, result) = tokio::sync::oneshot::channel();
-            operit_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(
-                operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(),
-                "operit-space-reverse-stream", Box::new(move || Box::pin(async move {{
+            animabot_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(
+                animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(),
+                "animabot-space-reverse-stream", Box::new(move || Box::pin(async move {{
                     let outcome = tokio::select! {{
                         biased;
                         _ = completion.closed() => return,
@@ -549,12 +549,12 @@ fn render_space_dispatch(
                     }};
                     let _ = completion.send(outcome);
                 }})),
-            ).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;
-            Ok(Box::new(operit_rslink_runtime::CoreReverseStreamSession::new(sender, result)))
+            ).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;
+            Ok(Box::new(animabot_rslink_runtime::CoreReverseStreamSession::new(sender, result)))
         }}
 "#));
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::methodNotFound(&request.methodName)),\n    }\n}\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::methodNotFound(&request.methodName)),\n    }\n}\n");
     output
 }
 
@@ -564,7 +564,7 @@ mod tests {
 
     const ROUTE: &str = r#"
         impl Service {
-            #[operit_core_route(binding = key, permission = "target:runtime.execute")]
+            #[animabot_core_route(binding = key, permission = "target:runtime.execute")]
             pub async fn execute(&mut self, key: String, value: u32) -> Result<String, String> {
                 old_implementation();
             }
@@ -678,11 +678,11 @@ mod tests {
         let source = r#"
             impl Service {
                 pub fn getInstance(context: &HostManager) -> Self { todo!() }
-                #[operit_core_route(target = node, permission = "target:runtime.execute")]
+                #[animabot_core_route(target = node, permission = "target:runtime.execute")]
                 pub fn list(&self, node: Option<String>) -> Result<Vec<String>, String> { todo!() }
-                #[operit_core_route(target = node, permission = "target:runtime.execute", stream)]
+                #[animabot_core_route(target = node, permission = "target:runtime.execute", stream)]
                 pub fn events(&self, node: Option<String>) -> EventStream { todo!() }
-                #[operit_core_route(target = node, permission = "target:runtime.execute")]
+                #[animabot_core_route(target = node, permission = "target:runtime.execute")]
                 pub fn input(&self, values: ReverseStream<crate::Command>, node: Option<String>)
                     -> impl Future<Output = Result<(), String>> + 'static { async move { Ok(()) } }
             }
@@ -695,10 +695,10 @@ mod tests {
         syn::parse_file(&dispatch).expect("generated dispatch must be valid Rust");
         assert!(declarations.iter().all(|route| route.10));
         assert_eq!(declarations.iter().find(|route| route.0 == "events").unwrap().3, "event");
-        assert!(dispatch.contains("Service::getInstance(&core.toolPkgRouteHost().getContext()).__operit_core_route_call_list"));
-        assert!(dispatch.contains("Service::getInstance(&core.toolPkgRouteHost().getContext()).__operit_core_route_watch_events"));
-        assert!(dispatch.contains("core_reverse_stream_channel::<operit_runtime :: Command>"));
-        assert!(dispatch.contains(".__operit_core_route_push_input(request, input) }"));
+        assert!(dispatch.contains("Service::getInstance(&core.toolPkgRouteHost().getContext()).__animabot_core_route_call_list"));
+        assert!(dispatch.contains("Service::getInstance(&core.toolPkgRouteHost().getContext()).__animabot_core_route_watch_events"));
+        assert!(dispatch.contains("core_reverse_stream_channel::<animabot_runtime :: Command>"));
+        assert!(dispatch.contains(".__animabot_core_route_push_input(request, input) }"));
         assert_eq!(digest(source), digest(&source.replace("getInstance(context: &HostManager)", "getInstance()")),
             "factory mechanics must not affect the route wire contract");
     }

@@ -1,6 +1,6 @@
 use regex::Regex;
 
-const DEFAULT_EXCLUDES: [&str; 3] = ["backup", ".backup", ".operit"];
+const DEFAULT_EXCLUDES: [&str; 3] = ["backup", ".backup", ".animabot"];
 
 pub struct GitIgnoreFilter;
 

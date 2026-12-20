@@ -13,7 +13,7 @@ try {
     $env:RUSTFLAGS = "$oldFlags -Awarnings".Trim()
     for ($iteration = 1; $iteration -le $Repeat; $iteration++) {
         Write-Host "Device-space behavior run $iteration / $Repeat"
-        & cargo test --manifest-path (Join-Path $repo 'core/Cargo.toml') -p operit-node-runtime --lib device_space -- --test-threads=1
+        & cargo test --manifest-path (Join-Path $repo 'core/Cargo.toml') -p animabot-node-runtime --lib device_space -- --test-threads=1
         if ($LASTEXITCODE -ne 0) { throw "Device-space behavior run $iteration failed." }
     }
 } finally {

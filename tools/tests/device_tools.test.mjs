@@ -8,11 +8,11 @@ import vm from 'node:vm';
 import { installHostSnapshot } from './fixtures/native_host_bindings.mjs';
 
 const repo = resolve(import.meta.dirname, '../..');
-const scratch = mkdtempSync(join(tmpdir(), 'operit-device-tools-'));
-const generatedPath = process.env.OPERIT_JS_TOOLS_PATH || join(scratch, 'tools.js');
-if (!process.env.OPERIT_JS_TOOLS_PATH) {
+const scratch = mkdtempSync(join(tmpdir(), 'animabot-device-tools-'));
+const generatedPath = process.env.ANIMABOT_JS_TOOLS_PATH || join(scratch, 'tools.js');
+if (!process.env.ANIMABOT_JS_TOOLS_PATH) {
   execFileSync('cargo', ['run', '--quiet', '--manifest-path', join(repo, 'core/Cargo.toml'),
-    '-p', 'operit-plugin-sdk-codegen', '--', 'generate-runtime',
+    '-p', 'animabot-plugin-sdk-codegen', '--', 'generate-runtime',
     join(repo, 'core/crates/plugin/sdk/src'), generatedPath], {stdio: 'pipe'});
 }
 const generated = readFileSync(generatedPath, 'utf8');
@@ -25,13 +25,13 @@ function runtime(native) {
   const requests = [];
   const refs = new Map();
   const context = vm.createContext({AbortController,
-    __operitCurrentCallId: 'device-tests',
-    __operitGetCallState() { return {params: {__operit_toolpkg_api_version: context.version || '2.0.0'}}; },
-    __operitExpose(name, value) { context[name] = value; },
-    __operitRetainCallReference(id) { refs.set(id, (refs.get(id) || 0) + 1); },
-    __operitReleaseCallReference(id) { refs.set(id, refs.get(id) - 1); },
-    __operitActivateCall(id) { context.__operitCurrentCallId = id; },
-    __operitNativeCallToolStructured(...args) {
+    __animabotCurrentCallId: 'device-tests',
+    __animabotGetCallState() { return {params: {__animabot_toolpkg_api_version: context.version || '2.0.0'}}; },
+    __animabotExpose(name, value) { context[name] = value; },
+    __animabotRetainCallReference(id) { refs.set(id, (refs.get(id) || 0) + 1); },
+    __animabotReleaseCallReference(id) { refs.set(id, refs.get(id) - 1); },
+    __animabotActivateCall(id) { context.__animabotCurrentCallId = id; },
+    __animabotNativeCallToolStructured(...args) {
       // The native bridge consumes the owning call ID before device metadata.
       args.splice(4, 1);
       requests.push(args);

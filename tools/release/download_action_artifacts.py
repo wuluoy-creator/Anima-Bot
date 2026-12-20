@@ -54,10 +54,10 @@ def download_run(run_id: str, work_dir: Path, source_revision: str) -> Path:
         shutil.rmtree(download_dir)
     download_dir.mkdir(parents=True)
     gh("run", "download", run_id, "--repo", SOURCE_REPO, "--dir", str(download_dir.resolve()),
-       "--pattern", f"operit2-android-{source_revision}",
-       "--pattern", f"operit2-android-module-{source_revision}",
-       "--pattern", f"operit2-windows-app-{source_revision}",
-       "--pattern", f"operit2-windows-cli-*-{source_revision}")
+       "--pattern", f"animabot-app-android-{source_revision}",
+       "--pattern", f"animabot-module-android-{source_revision}",
+       "--pattern", f"animabot-app-windows-{source_revision}",
+       "--pattern", f"animabot-cli-windows-*-{source_revision}")
     return download_dir
 
 

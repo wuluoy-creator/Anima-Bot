@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 import type { SimplifiedUINode, UIActionResultData, UIPageResultData } from "./results";
 

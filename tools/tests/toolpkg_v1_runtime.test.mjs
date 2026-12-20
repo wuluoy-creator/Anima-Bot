@@ -21,9 +21,9 @@ function provider(state, execute) {
   const calls = [];
   const sessions = new Map();
   const context = vm.createContext({
-    exports: {}, console, __operitCurrentCallId: 'provider-call',
+    exports: {}, console, __animabotCurrentCallId: 'provider-call',
     /** Supplies the actual native call context without exposing module-local prelude functions. */
-    __operitGetCallState() { return {params: {__operit_package_state: state, __operit_package_caller_name: 'legacy.package', __operit_package_chat_id: 'chat-a'}}; },
+    __animabotGetCallState() { return {params: {__animabot_package_state: state, __animabot_package_caller_name: 'legacy.package', __animabot_package_chat_id: 'chat-a'}}; },
     Tools: { System: { terminal: {
       /** Creates and reuses one host session for each explicit name and interpreter. */
       async create(name, type) {
@@ -43,35 +43,35 @@ function provider(state, execute) {
       },
     } } },
   });
-  vm.runInContext('var __operitV1CanonicalTools = Tools;', context);
+  vm.runInContext('var __animabotV1CanonicalTools = Tools;', context);
   vm.runInContext(source(sdk + 'compat/v1/internal_runtime.js'), context);
-  return { context, calls, tools: context.__operitV1InternalRuntime };
+  return { context, calls, tools: context.__animabotV1InternalRuntime };
 }
 
 /** Loads the real dispatcher, public host bridge, Files adapter, and final runtime installer together. */
 function adapter(version = '1.0.0', respond) {
   const calls = [];
   const canonicalCalls = [];
-  const context = vm.createContext({ version, state: 'windows', __operitCurrentCallId: 'test-call', __calls: calls, __respond: respond,
+  const context = vm.createContext({ version, state: 'windows', __animabotCurrentCallId: 'test-call', __calls: calls, __respond: respond,
     /** Provides the active ToolPkg contract on every invocation. */
-    __operitGetCallState() { return { params: { __operit_toolpkg_api_version: context.version, containerPackageName: context.owner,
-      __operit_package_state: context.state, __operit_package_caller_name: 'legacy.package', __operit_package_chat_id: 'chat-a' } }; },
+    __animabotGetCallState() { return { params: { __animabot_toolpkg_api_version: context.version, containerPackageName: context.owner,
+      __animabot_package_state: context.state, __animabot_package_caller_name: 'legacy.package', __animabot_package_chat_id: 'chat-a' } }; },
     /** Publishes bootstrap globals just as the execution runtime does. */
-    __operitExpose(name, value) { context[name] = value; },
+    __animabotExpose(name, value) { context[name] = value; },
     /** Tracks host requests through the production structured transport. */
-    async __operitNativeCallToolStructured(owner, type, name, params) {
+    async __animabotNativeCallToolStructured(owner, type, name, params) {
       calls.push({ owner, type, name, params: JSON.parse(JSON.stringify(params)) });
       const data = respond === undefined ? JSON.stringify({ sessionId: 'managed-session', output: 'managed-output', path: params.args?.path, operation: params.operation, successful: true, contentBase64: 'AP8=' }) : await respond(name, params);
       return { success: true, data };
     },
     /** Retains the invoking execution while host work is pending. */
-    __operitRetainCallReference() {},
+    __animabotRetainCallReference() {},
     /** Releases the retained invoking execution after its continuation. */
-    __operitReleaseCallReference() {},
+    __animabotReleaseCallReference() {},
     /** Restores the owning execution before the host continuation. */
-    __operitActivateCall() {},
+    __animabotActivateCall() {},
     /** Snapshots the plain public request through the host-owned transport contract. */
-    __operitHostSnapshotJsonObject(value) { return context.__operitSnapshotJsonObject(value); },
+    __animabotHostSnapshotJsonObject(value) { return context.__animabotSnapshotJsonObject(value); },
     canonicalCalls,
   });
   vm.runInContext(readSdkScript('ToolPkgApiRuntimeScript.rs'), context);
@@ -82,7 +82,7 @@ function adapter(version = '1.0.0', respond) {
       /** Preserves the canonical execution API for current plugins. */
       async exec(...args) { canonicalCalls.push(['exec', ...args]); const command = String(args[1]); const operation = command.match(/"operation":"([^"]+)"/)?.[1]; const path = command.match(/"path":"([^"]+)"/)?.[1]; const fileArgs = { path }; if (operation === 'write') { fileArgs.content = command.match(/"content":"([^"]*)"/)?.[1]; fileArgs.append = command.includes('"append":true'); } if (operation === 'writeBinary') fileArgs.contentBase64 = command.match(/"contentBase64":"([^"]*)"/)?.[1]; if (operation === 'mkdir') fileArgs.createParents = command.includes('"createParents":true'); const recordParams = operation ? { operation, args: fileArgs } : { sessionId: args[0], command: args[1], timeoutMs: args[2] }; globalThis.__calls.push({ name: operation ? 'file' : 'exec', params: recordParams }); if (globalThis.version !== '2.0.0' && typeof globalThis.__respond === 'function') return await globalThis.__respond('exec', { sessionId: args[0], command: args[1], timeoutMs: args[2] }); const output = operation ? JSON.stringify({ path, operation, successful: true, content: '{}', contentBase64: 'AP8=', size: 2 }) : 'managed-output'; return { sessionId: args[0], command: args[1], output, exitCode: 0, timedOut: false }; },
       /** Uses the shared canonical callback facade, including for v2 dispatch. */
-      execStreaming(...args) { canonicalCalls.push(['execStreaming', ...args]); return __operitExecTerminalStreaming(...args); }
+      execStreaming(...args) { canonicalCalls.push(['execStreaming', ...args]); return __animabotExecTerminalStreaming(...args); }
     } }, Files: {} };
     for (var name of ['list','read','readPart','readBinary','write','writeBinary','exists','mkdir','deleteFile','move','copy','find','grep','grepContext','info','apply','create','edit','zip','unzip','open','share','download']) {
       /** Installs observable canonical Files methods. */
@@ -95,8 +95,8 @@ function adapter(version = '1.0.0', respond) {
         };
       })(name);
     }
-    var __operitCanonicalTools = { System: { terminal: {...Tools.System.terminal} }, Files: {...Tools.Files} };
-    var __operitV1CanonicalTools = __operitCanonicalTools;
+    var __animabotCanonicalTools = { System: { terminal: {...Tools.System.terminal} }, Files: {...Tools.Files} };
+    var __animabotV1CanonicalTools = __animabotCanonicalTools;
   `, context);
   vm.runInContext(source(sdk + 'compat/v1/files.js'), context);
   vm.runInContext(source(sdk + 'JsExecutionRuntimeBridge.script.js'), context);
@@ -104,7 +104,7 @@ function adapter(version = '1.0.0', respond) {
   vm.runInContext(source(sdk + 'terminal_runtime.js'), context);
   vm.runInContext(source(sdk + 'compat/v1/internal_runtime.js'), context);
   vm.runInContext(source(sdk + 'compat/v1/runtime.js'), context);
-  vm.runInContext('__operitInstallV1Runtime(globalThis)', context);
+  vm.runInContext('__animabotInstallV1Runtime(globalThis)', context);
   return { context, calls, canonicalCalls };
 }
 
@@ -114,19 +114,19 @@ test('v1 raw intent search preserves overloads and leaves v2 calls unchanged', a
   for (const version of ['1.0.0', '1.0.1']) {
     runtime.context.version = version;
     for (const expression of [
-      "toolCall('grep_context',{path:'/operitapp/workspaces/app',intent:'text',max_results:3})",
-      "toolCall('default','grep_context',{path:'/operitapp/workspaces/app',intent:'text',max_results:3})",
-      "toolCall({name:'grep_context',params:{path:'/operitapp/workspaces/app',intent:'text',max_results:3}})",
+      "toolCall('grep_context',{path:'/animabot/workspaces/app',intent:'text',max_results:3})",
+      "toolCall('default','grep_context',{path:'/animabot/workspaces/app',intent:'text',max_results:3})",
+      "toolCall({name:'grep_context',params:{path:'/animabot/workspaces/app',intent:'text',max_results:3}})",
     ]) {
       await vm.runInContext(expression, runtime.context);
       assert.equal(runtime.calls.at(-1).name, 'grep_code');
       assert.deepEqual(runtime.calls.at(-1).params, {
-        path: '/operitapp/workspaces/app', pattern: 'text', case_insensitive: true, context_lines: 8, max_results: 3,
+        path: '/animabot/workspaces/app', pattern: 'text', case_insensitive: true, context_lines: 8, max_results: 3,
       });
     }
   }
   runtime.context.version = '2.0.0';
-  await vm.runInContext("toolCall('grep_context',{path:'/operitapp/workspaces/app',intent:'text'})", runtime.context);
+  await vm.runInContext("toolCall('grep_context',{path:'/animabot/workspaces/app',intent:'text'})", runtime.context);
   assert.equal(runtime.calls.at(-1).name, 'grep_context');
 });
 
@@ -288,7 +288,7 @@ test('legacy aliases cannot make invalid toolCall overloads valid', async () => 
 /** Checks that failures from the canonical host are not replaced by another implementation. */
 test('internal runtime errors propagate without a package transport fallback', async () => {
   const runtime = adapter('1.0.0');
-  runtime.context.__operitV1CanonicalTools.System.terminal.create = async () => { throw new Error('actual host failure'); };
+  runtime.context.__animabotV1CanonicalTools.System.terminal.create = async () => { throw new Error('actual host failure'); };
   await assert.rejects(vm.runInContext("Tools.System.terminal.create('phone')", runtime.context), /actual host failure/);
   assert.equal(runtime.calls.length, 0);
 });
@@ -315,10 +315,10 @@ test('legacy Files routes exact guest addresses and transfers resource bytes acr
   assert.equal(written.env, 'linux');
   assert.equal(written.successful, true);
   assert.deepEqual(JSON.parse(JSON.stringify(runtime.calls.at(-1).params)), { operation:'write',args:{path:'/root/phone.json',content:'{}',append:false} });
-  await vm.runInContext("Tools.Files.copy('/operitapp/data/resource.zip','/root/resource.zip',false,'android','linux')", runtime.context);
+  await vm.runInContext("Tools.Files.copy('/animabot/data/resource.zip','/root/resource.zip',false,'android','linux')", runtime.context);
   assert.deepEqual(JSON.parse(JSON.stringify(runtime.calls.at(-1).params)), { operation:'writeBinary',args:{path:'/root/resource.zip',contentBase64:'AP8='} });
-  await vm.runInContext("Tools.Files.copy('/root/resource.zip','/operitapp/data/export.zip',false,'linux','android')", runtime.context);
-  assert.deepEqual(Array.from(runtime.canonicalCalls.at(-1)), ['writeBinary','/operitapp/data/export.zip','AP8=']);
+  await vm.runInContext("Tools.Files.copy('/root/resource.zip','/animabot/data/export.zip',false,'linux','android')", runtime.context);
+  assert.deepEqual(Array.from(runtime.canonicalCalls.at(-1)), ['writeBinary','/animabot/data/export.zip','AP8=']);
   const androidWrite = await vm.runInContext("Tools.Files.write('/sdcard/a.txt','text',false)", runtime.context);
   assert.equal(androidWrite.successful, true);
   assert.equal(androidWrite.path, '/sdcard/a.txt');
@@ -357,7 +357,7 @@ function run(executable, args, options = {}) {
 /** Exercises the real APK argument shim using an argv-recording executable instead of installing packages. */
 test('apt grammar maps exact APK package names and preserves actual installer failures', () => {
   const runtime = provider('android');
-  const temporary = mkdtempSync(join(tmpdir(), 'operit-v1-apk-'));
+  const temporary = mkdtempSync(join(tmpdir(), 'animabot-v1-apk-'));
   try {
     const bash = bashExecutable();
     const shim = join(temporary, 'apt');
@@ -400,7 +400,7 @@ test('Node helpers preserve quotes, dollar expressions and backticks in native i
 test('runtime file helper reads terminal-written data and rejects malformed paths and ZIP traversal', () => {
   const runtime = provider(process.platform === 'win32' ? 'windows' : 'android');
   const program = vm.runInContext('v1FileProgram',runtime.context);
-  const temporary = mkdtempSync(join(tmpdir(),'operit-v1-files-'));
+  const temporary = mkdtempSync(join(tmpdir(),'animabot-v1-files-'));
   try {
     const bash = bashExecutable();
     const python = process.platform === 'win32' ? join(root,'.venv/Scripts/python.exe') : 'python3';
@@ -428,14 +428,14 @@ test('runtime file helper reads terminal-written data and rejects malformed path
 
 /** Verifies actual package file writes stay within native argument limits and preserve byte boundaries. */
 test('large resource and Unicode text writes use bounded commands and retain exact file contents', async () => {
-  const temporary = mkdtempSync(join(tmpdir(),'operit-v1-resource-'));
+  const temporary = mkdtempSync(join(tmpdir(),'animabot-v1-resource-'));
   try {
     const bash = bashExecutable();
     const prefix = process.platform === 'win32' ? execFileSync(bash,['-c','cygpath -u "$1"','path',temporary],{encoding:'utf8'}).trim() : temporary;
     const env = {...process.env};
     if (process.platform === 'win32') env.PATH = join(root,'.venv/Scripts') + ';' + env.PATH;
     const runtime = provider(process.platform === 'win32' ? 'windows' : 'android', async command => {
-      if (command.startsWith('mkdir -p "$HOME/.operit-v1/bin"')) return {output:'',exitCode:0,timedOut:false};
+      if (command.startsWith('mkdir -p "$HOME/.animabot-v1/bin"')) return {output:'',exitCode:0,timedOut:false};
       assert.ok(command.length < 30000, 'Every request must remain below the Windows command-line limit');
       const child = run(bash,['--noprofile','--norc','-s'],{env,input:command});
       return {output:child.stdout+child.stderr,exitCode:child.status,timedOut:false};
@@ -472,13 +472,13 @@ test('v1 exposes declared mkdir and does not invent System.file or Files.makeDir
 
 /** Checks repeated initialization and nested login Bash commands keep exactly one shim PATH component. */
 test('Alpine shims remain available in nested Bash without accumulating PATH entries', async () => {
-  const temporary = mkdtempSync(join(tmpdir(),'operit-v1-session-'));
+  const temporary = mkdtempSync(join(tmpdir(),'animabot-v1-session-'));
   try {
     const bash = bashExecutable();
     const fixture = provider('android');
     await fixture.tools.create_session({sessionName:'phone'});
     const initialize = fixture.calls.find(item => item.operation === 'exec').command.replaceAll('$HOME','$V1_TEST_ROOT');
-    const bin = join(temporary,'.operit-v1/bin');
+    const bin = join(temporary,'.animabot-v1/bin');
     mkdirSync(bin,{recursive:true});
     writeFileSync(join(bin,'apk'),'#!/bin/sh\nprintf "%s\\n" "$@"\n',{mode:0o700});
     const prefix = process.platform === 'win32' ? execFileSync(bash,['-c','cygpath -u "$1"','path',temporary],{encoding:'utf8'}).trim() : temporary;
@@ -486,14 +486,14 @@ test('Alpine shims remain available in nested Bash without accumulating PATH ent
     const result = run(bash,['--noprofile','--norc','-s'],{input:command,env:{...process.env,V1_TEST_ROOT:prefix}});
     assert.equal(result.status,0,result.stderr);
     assert.match(result.stdout,/add\r?\n--no-cache\r?\nnodejs/);
-    assert.equal(result.stdout.split(prefix+'/.operit-v1/bin').length-1,1);
+    assert.equal(result.stdout.split(prefix+'/.animabot-v1/bin').length-1,1);
   } finally { rmSync(temporary,{recursive:true,force:true}); }
 });
 
 /** Connects the production SDK and runtime provider through their real structured transport. */
 function cacheFixture(directory, owner = 'v1.cache.test.' + process.pid) {
   const native = provider('android', command => {
-    if (command.startsWith('mkdir -p "$HOME/.operit-v1/bin"')) return { output: '', exitCode: 0, timedOut: false };
+    if (command.startsWith('mkdir -p "$HOME/.animabot-v1/bin"')) return { output: '', exitCode: 0, timedOut: false };
     const result = spawnSync('/bin/bash', ['-c', command], { encoding: 'utf8', timeout: 15000 });
     assert.ifError(result.error);
     return { output: result.stdout, exitCode: result.status, timedOut: false };
@@ -504,10 +504,10 @@ function cacheFixture(directory, owner = 'v1.cache.test.' + process.pid) {
   let hash = 0;
   for (const unit of owner) hash = (Math.imul(hash, 31) + unit.charCodeAt(0)) | 0;
   const cacheName = owner + '-' + (hash >>> 0).toString(16);
-  const vfs = '/operitapp/data/cache/toolpkg/' + cacheName;
-  const guest = '/tmp/operit-v1/toolpkg/' + cacheName;
+  const vfs = '/animabot/data/cache/toolpkg/' + cacheName;
+  const guest = '/tmp/animabot-v1/toolpkg/' + cacheName;
   let lists = 0;
-  const canonical = runtime.context.__operitCanonicalTools.Files;
+  const canonical = runtime.context.__animabotCanonicalTools.Files;
   canonical.list = async path => {
     lists++;
     assert.ok(path === vfs || path.startsWith(vfs + '/'));
@@ -518,12 +518,12 @@ function cacheFixture(directory, owner = 'v1.cache.test.' + process.pid) {
     ? Buffer.from('fixture-revision-1').toString('base64')
     : readFileSync(directory + path.slice(vfs.length)).toString('base64') });
   return { ...runtime, native, owner, guest, lists: () => lists,
-    old: '/data/user/0/com.ai.assistance.operit/files/toolpkg_cache/' + owner + '-*' };
+    old: '/data/user/0/com.animabot/files/toolpkg_cache/' + owner + '-*' };
 }
 
 /** Runs the exact nested bash/file-test shape emitted by the unmodified marketplace plugin. */
 test('v1 cache translation imports through existing file APIs and preserves nested shell quoting', async () => {
-  const directory = mkdtempSync(join(tmpdir(), 'operit-cache-source-'));
+  const directory = mkdtempSync(join(tmpdir(), 'animabot-cache-source-'));
   mkdirSync(join(directory, 'resources/quizapp/server'), { recursive: true });
   writeFileSync(join(directory, 'resources/quizapp/server/index.js'), '// original resource 雪');
   const runtime = cacheFixture(directory);
@@ -557,8 +557,8 @@ test('v1 cache translation imports through existing file APIs and preserves nest
     assert.equal(readFileSync(join(runtime.guest, 'resources/quizapp/server/index.js'), 'utf8'), '// retained runtime data');
     // Refresh a changed package revision in a new SDK execution.
     const updated = cacheFixture(directory);
-    const readBinary = updated.context.__operitCanonicalTools.Files.readBinary;
-    updated.context.__operitCanonicalTools.Files.readBinary = async path => path.endsWith('/.toolpkg-cache-signature')
+    const readBinary = updated.context.__animabotCanonicalTools.Files.readBinary;
+    updated.context.__animabotCanonicalTools.Files.readBinary = async path => path.endsWith('/.toolpkg-cache-signature')
       ? { path, contentBase64: Buffer.from('fixture-revision-2').toString('base64') } : readBinary(path);
     updated.context.command = command;
     await vm.runInContext("Tools.System.terminal.exec('',command,5000)", updated.context);
@@ -576,7 +576,7 @@ test('v1 cache translation imports through existing file APIs and preserves nest
 
 /** A version switch or another container must not select the previous package's cache. */
 test('cache compatibility is version scoped, owner scoped, and retries failed imports', async () => {
-  const directory = mkdtempSync(join(tmpdir(), 'operit-cache-source-'));
+  const directory = mkdtempSync(join(tmpdir(), 'animabot-cache-source-'));
   const runtime = cacheFixture(directory);
   try {
     runtime.context.command = 'echo ' + runtime.old;
@@ -590,10 +590,10 @@ test('cache compatibility is version scoped, owner scoped, and retries failed im
     assert.equal(runtime.calls.at(-1).params.command, runtime.context.command);
     assert.equal(runtime.lists(), 0);
     runtime.context.owner = runtime.owner;
-    const list = runtime.context.__operitCanonicalTools.Files.list;
-    runtime.context.__operitCanonicalTools.Files.list = async () => { throw new Error('source unavailable'); };
+    const list = runtime.context.__animabotCanonicalTools.Files.list;
+    runtime.context.__animabotCanonicalTools.Files.list = async () => { throw new Error('source unavailable'); };
     await assert.rejects(vm.runInContext("Tools.System.terminal.exec('',command)", runtime.context), /source unavailable/);
-    runtime.context.__operitCanonicalTools.Files.list = list;
+    runtime.context.__animabotCanonicalTools.Files.list = list;
     await vm.runInContext("toolCall({name:'super_admin:terminal',params:{command}})", runtime.context);
     assert.equal(runtime.calls.at(-1).params.command, 'echo ' + runtime.guest);
     assert.equal(runtime.lists(), 1);
@@ -606,9 +606,9 @@ test('cache compatibility is version scoped, owner scoped, and retries failed im
 
 /** Optional local integration against a downloaded, unmodified marketplace archive extraction. */
 test('unmodified marketplace package validates its own cached server through v1 adapters', {
-  skip: !process.env.OPERIT_V1_MARKET_PACKAGE,
+  skip: !process.env.ANIMABOT_V1_MARKET_PACKAGE,
 }, async () => {
-  const directory = resolve(process.env.OPERIT_V1_MARKET_PACKAGE);
+  const directory = resolve(process.env.ANIMABOT_V1_MARKET_PACKAGE);
   const manifest = JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8'));
   const runtime = cacheFixture(directory, manifest.toolpkg_id);
   const previousTools = globalThis.Tools;
@@ -628,14 +628,14 @@ test('unmodified marketplace package validates its own cached server through v1 
 
 /** Runs the original Node/SQLite service and its public APIs through the v1 terminal adapter. */
 test('unmodified Ferry server starts with SQLite, serves chat APIs, and runs its import tool', {
-  skip: !process.env.OPERIT_V1_MARKET_PACKAGE,
+  skip: !process.env.ANIMABOT_V1_MARKET_PACKAGE,
 }, async () => {
-  const directory = resolve(process.env.OPERIT_V1_MARKET_PACKAGE);
+  const directory = resolve(process.env.ANIMABOT_V1_MARKET_PACKAGE);
   const manifest = JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8'));
   const runtime = cacheFixture(directory, manifest.toolpkg_id);
   const previousTools = globalThis.Tools;
   const previousPath = process.env.PATH;
-  const testBin = mkdtempSync(join(tmpdir(), 'operit-v1-test-bin-'));
+  const testBin = mkdtempSync(join(tmpdir(), 'animabot-v1-test-bin-'));
   writeFileSync(join(testBin, 'timeout'), '#!/bin/sh\n[ "$1" = 2 ] && shift\nexec "$@"\n', { mode: 0o700 });
   const bash = bashExecutable();
   const portProbe = createServer();
@@ -700,7 +700,7 @@ test('unmodified Ferry server starts with SQLite, serves chat APIs, and runs its
       sendRequests.push(JSON.parse(JSON.stringify(params)));
       return { chatId: params.chat_id, message: params.message, aiResponse: '<think>private</think>Ferry adapter reply', sentAt: Date.now() };
     };
-    vm.runInContext(`globalThis.legacyChat = __operitCreateV1Chat(currentChat, async () => ({}), sendLegacy, async () => ({ cards: [] }));`, chatContext);
+    vm.runInContext(`globalThis.legacyChat = __animabotCreateV1Chat(currentChat, async () => ({}), sendLegacy, async () => ({ cards: [] }));`, chatContext);
     globalThis.Tools.Chat = {
       async listAll() { return { currentChatId: 'adapter-test-chat', chats: [] }; },
       sendMessageStreaming(...args) { return chatContext.legacyChat.sendMessageStreaming(...args); },
@@ -732,7 +732,7 @@ test('unmodified Ferry server starts with SQLite, serves chat APIs, and runs its
     chatContext.sendFailure = new Error('host AI timeout');
     chatContext.sendLegacy = async () => { throw chatContext.sendFailure; };
     // The closure above captures its native send function; install a fresh adapter for failure propagation.
-    vm.runInContext(`globalThis.legacyChat = __operitCreateV1Chat(currentChat, async () => ({}), sendLegacy, async () => ({ cards: [] }));`, chatContext);
+    vm.runInContext(`globalThis.legacyChat = __animabotCreateV1Chat(currentChat, async () => ({}), sendLegacy, async () => ({ cards: [] }));`, chatContext);
     await request('/api/chat/send', 'POST', { content: 'timeout check' });
     await assert.rejects(poller.pollOnce('timeout-test'), /host AI timeout/);
     assert.match((await request('/api/chat/messages')).body.data.at(-1).content, /host AI timeout/);
@@ -787,9 +787,9 @@ test('v1 FFmpeg prepares Alpine codecs once and retries failed preparation', asy
 
 /** Runs the real compatibility bridge and runtime subprocesses over an isolated host VFS. */
 function voiceFixture(directory) {
-  const ffmpeg = process.env.OPERIT_TEST_FFMPEG;
+  const ffmpeg = process.env.ANIMABOT_TEST_FFMPEG;
   const native = provider('android', command => {
-    if (command.startsWith('mkdir -p "$HOME/.operit-v1/bin"')) return { output: '', exitCode: 0, timedOut: false };
+    if (command.startsWith('mkdir -p "$HOME/.animabot-v1/bin"')) return { output: '', exitCode: 0, timedOut: false };
     const result = spawnSync('/bin/sh', ['-c', command], {
       encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
       env: { ...process.env, PATH: dirname(ffmpeg) + ':' + process.env.PATH },
@@ -799,9 +799,9 @@ function voiceFixture(directory) {
   });
   const runtime = adapter('1.0.0', async (name, params) => native.tools[name === 'create' ? 'create_session' : 'execute'](name === 'create' ? { sessionName: params.sessionName } : params));
   runtime.context.state = 'android';
-  const canonical = runtime.context.__operitCanonicalTools.Files;
+  const canonical = runtime.context.__animabotCanonicalTools.Files;
   function local(path) {
-    assert.match(path, /^\/(?:sdcard|operitapp|app)\//);
+    assert.match(path, /^\/(?:sdcard|animabot|app)\//);
     const target = resolve(directory, path.slice(1));
     assert.ok(target.startsWith(directory + '/'));
     return target;
@@ -825,15 +825,15 @@ function voiceFixture(directory) {
 }
 
 /** Verifies actual decoding, VFS publication, duration probing, failure propagation and cleanup. */
-test('v1 FFmpeg converts and probes virtual voice files through real subprocesses', { skip: !process.env.OPERIT_TEST_FFMPEG }, async () => {
-  const directory = mkdtempSync(join(tmpdir(), 'operit-voice-vfs-'));
-  const before = readdirSync(tmpdir()).filter(name => name.startsWith('operit-v1-ffmpeg-')).sort();
+test('v1 FFmpeg converts and probes virtual voice files through real subprocesses', { skip: !process.env.ANIMABOT_TEST_FFMPEG }, async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'animabot-voice-vfs-'));
+  const before = readdirSync(tmpdir()).filter(name => name.startsWith('animabot-v1-ffmpeg-')).sort();
   try {
     const runtime = voiceFixture(directory);
     const input = '/storage/emulated/0/Download/voice_bar_voices/原声.mp3';
     const output = "/sdcard/Download/voice_bar_voices/测试 & 100%20 ' $(touch injected).wav";
     await runtime.context.Tools.Files.mkdir('/sdcard/Download/voice_bar_voices', true);
-    execFileSync(process.env.OPERIT_TEST_FFMPEG, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.3', runtime.local(input.replace('/storage/emulated/0', '/sdcard'))]);
+    execFileSync(process.env.ANIMABOT_TEST_FFMPEG, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.3', runtime.local(input.replace('/storage/emulated/0', '/sdcard'))]);
     const converted = await runtime.context.Tools.FFmpeg.convert(input, output, { audio_codec: 'pcm_s16le' });
     assert.equal(converted.returnCode, 0);
     assert.equal(readFileSync(runtime.local(output)).subarray(0, 4).toString(), 'RIFF');
@@ -841,20 +841,20 @@ test('v1 FFmpeg converts and probes virtual voice files through real subprocesse
     const probed = await runtime.context.Tools.FFmpeg.execute(`-hide_banner -i "${output}" -f null - 2>&1 || true`);
     assert.match(probed.output, /Duration: 00:00:00\.30/);
     assert.ok(probed.output.includes(output));
-    assert.doesNotMatch(probed.output, /operit-v1-ffmpeg-/);
+    assert.doesNotMatch(probed.output, /animabot-v1-ffmpeg-/);
     await assert.rejects(runtime.context.Tools.FFmpeg.execute(`-i "${output}" -c:a nonexistent-codec "${output}.failed.wav"`), /V1 runtime command exited/);
     assert.equal(existsSync(runtime.local(output + '.failed.wav')), false);
-    assert.deepEqual(readdirSync(tmpdir()).filter(name => name.startsWith('operit-v1-ffmpeg-')).sort(), before);
+    assert.deepEqual(readdirSync(tmpdir()).filter(name => name.startsWith('animabot-v1-ffmpeg-')).sort(), before);
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
 /** Exercises the untouched marketplace sender with synthetic provider bytes and no network credentials. */
-test('unmodified AI Voice Mouth synthesizes, converts and reuses cached voice audio', { skip: !process.env.OPERIT_TEST_FFMPEG || !process.env.OPERIT_VOICE_BAR_FIXTURE }, async () => {
-  const directory = mkdtempSync(join(tmpdir(), 'operit-voice-market-'));
+test('unmodified AI Voice Mouth synthesizes, converts and reuses cached voice audio', { skip: !process.env.ANIMABOT_TEST_FFMPEG || !process.env.ANIMABOT_VOICE_BAR_FIXTURE }, async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'animabot-voice-market-'));
   try {
     const runtime = voiceFixture(directory);
     const mp3 = join(directory, 'provider.mp3');
-    execFileSync(process.env.OPERIT_TEST_FFMPEG, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.3', mp3]);
+    execFileSync(process.env.ANIMABOT_TEST_FFMPEG, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.3', mp3]);
     const payload = readFileSync(mp3).toString('base64');
     const environment = { VOICE_BAR_PROVIDER: 'elevenlabs', VOICE_BAR_ELEVENLABS_API_KEY: 'synthetic-test-key', VOICE_BAR_ELEVENLABS_VOICE_ID: 'synthetic-voice' };
     runtime.context.getEnv = key => environment[key] || '';
@@ -863,7 +863,7 @@ test('unmodified AI Voice Mouth synthesizes, converts and reuses cached voice au
     runtime.context.Buffer = Buffer;
     runtime.context.ToolPkg = { _m() {} };
     runtime.context.complete = value => { result = value; };
-    const cache = new Map(), fixture = resolve(process.env.OPERIT_VOICE_BAR_FIXTURE);
+    const cache = new Map(), fixture = resolve(process.env.ANIMABOT_VOICE_BAR_FIXTURE);
     function load(path) {
       path = resolve(path);
       assert.ok(path.startsWith(fixture + '/'));
@@ -872,7 +872,7 @@ test('unmodified AI Voice Mouth synthesizes, converts and reuses cached voice au
       vm.runInContext('(function(exports,module,require){' + readFileSync(path, 'utf8') + '\n})', runtime.context, { filename: path })(module.exports, module, name => load(resolve(dirname(path), name)));
       return module.exports;
     }
-    await runtime.context.Tools.Files.write('/sdcard/Download/Operit/voice_bar/config.json', '{}');
+    await runtime.context.Tools.Files.write('/sdcard/Download/Anima-Bot/voice_bar/config.json', '{}');
     const plugin = load(join(fixture, 'dist/packages/voice_bar.js'));
     await plugin.say({ text: '兼容性测试' });
     assert.equal(result.success, true, JSON.stringify(result));

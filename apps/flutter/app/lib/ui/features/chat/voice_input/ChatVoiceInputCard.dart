@@ -6,10 +6,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../theme/OperitTheme.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../theme/AnimaBotTheme.dart';
 import 'ChatVoiceInputSession.dart';
 import 'ChatVoiceWave.dart';
 
@@ -737,7 +737,7 @@ class _ChatVoiceInputCardState extends State<ChatVoiceInputCard>
             label,
             style: TextStyle(
               fontSize: 13,
-              fontWeight: OperitFontWeight.medium,
+              fontWeight: AnimaBotFontWeight.medium,
               fontFeatures: const <ui.FontFeature>[
                 ui.FontFeature.tabularFigures(),
               ],
@@ -791,7 +791,7 @@ class _ChatVoiceInputCardState extends State<ChatVoiceInputCard>
 
   /// Shows the theme's microphone asset, or the default microphone icon.
   Widget _buildMicIcon(ColorScheme scheme) {
-    final snapshot = OperitTheme.of(context).themePreferenceSnapshot;
+    final snapshot = AnimaBotTheme.of(context).themePreferenceSnapshot;
     final asset = resolveThemeInputActionAsset(
       snapshot,
       isStop: false,

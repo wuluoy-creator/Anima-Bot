@@ -1,8 +1,8 @@
 //! Layout routes active originals and confirms explicit retirements; unregistered files are ignored.
 use std::{path::PathBuf, sync::{Arc, atomic::{AtomicBool, AtomicUsize, Ordering}}};
-use operit_host_api::{RuntimeStorageHost, PluginStorage::StoragePreferencesMergeDescriptor};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::{RuntimeStorageHost, PluginStorage::StoragePreferencesMergeDescriptor};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     PreferenceLayout::PreferenceLayout,
     PreferenceMerge::{applyOperations, PreferenceMergeSchema, PreferenceMergeStore},
     PreferencesDataStore::{stringPreferencesKey, CoreNodeStateStore, PreferencesDataStore, PreferencesDataStoreError},
@@ -19,9 +19,9 @@ struct Fixture { root: PathBuf, host: Arc<NativeRuntimeStorageHost> }
 impl Fixture {
     /// Creates isolated storage with the scheduler used by runtime publication.
     fn new() -> Self {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
-        let root = std::env::temp_dir().join(format!("operit-preference-layout-{}", uuid::Uuid::new_v4()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        let root = std::env::temp_dir().join(format!("animabot-preference-layout-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         Self { root, host }
     }
@@ -88,7 +88,7 @@ fn moved_owner_applies_and_ten_retired_namespace_originals_are_confirmed() {
     assert_eq!(history, incoming);
     assert_eq!(journal.pendingOperationCount().unwrap(), 15);
     let declarations = schema();
-    let registry = operit_store::PreferenceMerge::registry(target.host.clone(), &declarations, incoming.iter(), |_, _| true).unwrap();
+    let registry = animabot_store::PreferenceMerge::registry(target.host.clone(), &declarations, incoming.iter(), |_, _| true).unwrap();
     let report = registry.receive(&incoming).unwrap();
     assert!(report.errors.is_empty(), "{:?}", report.errors);
     assert_eq!(report.skipped, 10);
@@ -122,12 +122,12 @@ fn interrupted_layout_keeps_all_originals_until_resume_and_owner_application() {
     assert_eq!(history, incoming);
     assert_eq!(original_map(&pending), original_map(&incoming));
     assert!(!target.host.exists(STATE).unwrap());
-    assert!(operit_store::PreferenceLayout::retirements(target.host.clone()).unwrap().is_empty());
+    assert!(animabot_store::PreferenceLayout::retirements(target.host.clone()).unwrap().is_empty());
     fail.store(false, Ordering::SeqCst);
     assert_eq!(manager.prepareOperations(&mut history, &mut pending).unwrap(), 0);
     assert_eq!(attempts.load(Ordering::SeqCst), 2);
     assert_eq!(target.journal().pendingOperationCount().unwrap(), 15);
-    assert_eq!(operit_store::PreferenceLayout::routes(target.host.clone()).unwrap().get(OLD), Some(&CURRENT.to_owned()));
+    assert_eq!(animabot_store::PreferenceLayout::routes(target.host.clone()).unwrap().get(OLD), Some(&CURRENT.to_owned()));
 }
 
 #[test]
@@ -169,7 +169,7 @@ fn original_map(operations: &[SyncOperation]) -> std::collections::BTreeMap<Stri
 
 #[test]
 fn retired_file_is_confirmed_while_an_unregistered_neighbor_is_ignored_after_reopen() {
-    use operit_store::SyncOperationStore::SyncOperationKnowledge;
+    use animabot_store::SyncOperationStore::SyncOperationKnowledge;
     let source = Fixture::new();
     let neighbor = format!("{OLD}.other.preferences.json");
     for path in [OLD, neighbor.as_str()] {
@@ -194,7 +194,7 @@ fn retired_file_is_confirmed_while_an_unregistered_neighbor_is_ignored_after_reo
         ));
         let schema = PreferenceMergeSchema::default();
         let registry =
-            operit_store::PreferenceMerge::registry(host, &schema, [], |_, _| true).unwrap();
+            animabot_store::PreferenceMerge::registry(host, &schema, [], |_, _| true).unwrap();
         let report = registry.receive(&incoming).unwrap();
         assert_eq!(report.skipped, 2 * usize::from(attempt == 0));
         assert!(report.applied.is_empty());

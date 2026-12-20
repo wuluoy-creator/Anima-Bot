@@ -16,10 +16,10 @@ export function compileComposeModule(source, identity) {
     const context = vm.createContext({ module: { exports: {} } });
     context.exports = context.module.exports;
     vm.runInContext(readFileSync(parserInput, 'utf8'), context);
-    context.__operitAcorn = context.module.exports;
+    context.__animabotAcorn = context.module.exports;
     vm.runInContext(readFileSync(artifactInput, 'utf8'), context);
     vm.runInContext(readFileSync(compilerInput, 'utf8'), context);
-    compiler = context.OperitComposeCompiler;
+    compiler = context.AnimaBotComposeCompiler;
   }
   return compiler.artifact(source, identity);
 }

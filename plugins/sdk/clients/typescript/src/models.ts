@@ -1,4 +1,4 @@
-// GENERATED FILE. Source: operit-proxy-scan.
+// GENERATED FILE. Source: animabot-proxy-scan.
 
 export interface ToolDisplayDeclaration {
   readonly label: Record<string, string>;

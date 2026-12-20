@@ -3,11 +3,11 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::ProfileTerminalHost::ProfileTerminalHost;
-use operit_host_api::RuntimeStorageLayout::{
+use animabot_host_api::ProfileTerminalHost::ProfileTerminalHost;
+use animabot_host_api::RuntimeStorageLayout::{
     runtimeStorageOwnership, RuntimeStorageOwnership, TERMINAL_PROFILES_PATH,
 };
-use operit_host_api::*;
+use animabot_host_api::*;
 
 #[derive(Default)]
 struct MemoryStorage(Mutex<BTreeMap<String, Vec<u8>>>, AtomicBool);
@@ -196,7 +196,7 @@ impl TerminalHost for TestTerminal {
     }
     /// Returns a value identifying the environment that owns this session.
     /// Exposes explicit EOF or unsupported capability without a timer.
-    fn nextPtySessionOutput<'a>(&'a self, _: &'a str) -> operit_host_api::TerminalPtyOutputFuture<'a> {
+    fn nextPtySessionOutput<'a>(&'a self, _: &'a str) -> animabot_host_api::TerminalPtyOutputFuture<'a> {
         Box::pin(async { Ok(None) })
     }
 

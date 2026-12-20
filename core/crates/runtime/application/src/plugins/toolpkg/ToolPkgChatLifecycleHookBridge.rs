@@ -1,9 +1,9 @@
 use std::collections::BTreeMap;
 
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_LIFECYCLE;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatLifecycleHookRegistration;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_LIFECYCLE;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgChatLifecycleHookRegistration;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
@@ -57,7 +57,7 @@ pub struct ToolPkgChatLifecycleHookBridge;
 
 impl ToolPkgChatLifecycleHookBridge {
     /// Selects hooks from the tool handler that owns this chat operation.
-    pub async fn snapshot(toolHandler: &operit_tools::tools::AIToolHandler::AIToolHandler) -> Result<ToolPkgChatLifecycleDispatchContext, String> {
+    pub async fn snapshot(toolHandler: &animabot_tools::tools::AIToolHandler::AIToolHandler) -> Result<ToolPkgChatLifecycleDispatchContext, String> {
         let manager = RuntimePackageManager::readySnapshot(toolHandler.getOrCreatePackageManager()).await?;
         let hooks = collectLifecycleHooks(&manager.getEnabledToolPkgContainerRuntimes())?;
         Ok(ToolPkgChatLifecycleDispatchContext { manager, hooks })
@@ -116,7 +116,7 @@ impl ToolPkgChatLifecycleHookBridge {
 
     /// Awaits plugin-owned work disposal before the caller cancels native execution and truncates history.
     #[allow(non_snake_case)]
-    pub async fn dispatchBeforeHistoryTruncate(toolHandler: &operit_tools::tools::AIToolHandler::AIToolHandler, chatId: &str, firstDeletedMessageTimestamp: i64) -> Result<(), String> {
+    pub async fn dispatchBeforeHistoryTruncate(toolHandler: &animabot_tools::tools::AIToolHandler::AIToolHandler, chatId: &str, firstDeletedMessageTimestamp: i64) -> Result<(), String> {
         if chatId.trim().is_empty() || firstDeletedMessageTimestamp < 1 {
             return Err("History truncation requires a chat and positive message timestamp".to_string());
         }
@@ -290,7 +290,7 @@ fn parseCreationResult(raw: Option<String>) -> Result<Option<Map<String, Value>>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime;
+    use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime;
 
     /// Supplies only generic allocated draft data to the actual production payload builder.
     fn draft() -> ToolPkgChatCreationDraft {

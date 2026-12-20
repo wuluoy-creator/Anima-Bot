@@ -12,7 +12,7 @@ const ts = require('typescript');
 const guideDirectory = 'plugins/docs/package_builder/';
 const skillDirectory = 'plugins/skills/buildin/PackageBuilder/';
 const promptPath = 'apps/flutter/app/lib/ui/features/packages/model/PluginCreationIntent.dart';
-const editorPath = 'plugins/packages/buildin/operit_editor.ts';
+const editorPath = 'plugins/packages/buildin/animabot_editor.ts';
 const documents = [
   guideDirectory + 'PLUGIN_CREATION_WORKFLOW.md',
   guideDirectory + 'SCRIPT_DEV_GUIDE.md',
@@ -45,7 +45,7 @@ function commands(text) {
 }
 
 /** Confirms every include stays in the plugin tree and names an existing resource. */
-test('Operit 插件开发套件 bundles the current workflow and types', () => {
+test('Anima-Bot 插件开发套件 bundles the current workflow and types', () => {
   const includes = JSON.parse(source(skillDirectory + 'skill.include.json')).includes;
   const workflow = includes.filter(include => include.target === 'references/PLUGIN_CREATION_WORKFLOW.md');
   assert.equal(workflow.length, 1);
@@ -60,7 +60,7 @@ test('Operit 插件开发套件 bundles the current workflow and types', () => {
 });
 
 /** Prevents installation/update from traversing and materializing every plugin archive. */
-test('Operit 插件开发套件 references live VFS installations without bundled package examples', () => {
+test('Anima-Bot 插件开发套件 references live VFS installations without bundled package examples', () => {
   const includes = JSON.parse(source(skillDirectory + 'skill.include.json')).includes;
   assert.deepEqual(includes.map(include => include.target), [
     'references/PLUGIN_CREATION_WORKFLOW.md', 'references/SCRIPT_DEV_GUIDE.md',
@@ -68,8 +68,8 @@ test('Operit 插件开发套件 references live VFS installations without bundle
   ]);
   for (const file of documents) {
     const text = source(file);
-    for (const vfsPath of ['/operitapp/data/extensions/device/packages/',
-      '/operitapp/data/extensions/space/packages/', '/operitapp/data/cache/toolpkg/']) {
+    for (const vfsPath of ['/animabot/data/extensions/device/packages/',
+      '/animabot/data/extensions/space/packages/', '/animabot/data/cache/toolpkg/']) {
       assert.ok(text.includes(vfsPath), `${file}: ${vfsPath}`);
     }
     assert.doesNotMatch(text, /examples\/packages\//u, file);
@@ -78,7 +78,7 @@ test('Operit 插件开发套件 references live VFS installations without bundle
 
 /** Prevents the authoring materials from reintroducing removed execution routes. */
 test('authoring instructions contain no obsolete scripts, source paths, or fixed mobile directory', () => {
-  const obsolete = /execute_js\.(?:bat|sh)|run_sandbox_script\.(?:bat|sh)|debug_toolpkg\.(?:py|bat|sh)|debug_run_sandbox_script|sync_example_packages\.py|app\/src\/main|Android\/data\/com\.ai\.assistance\.operit|AAswordman\/Operit\.git|\/sdcard\/Download|手机下载\/Operit|JAVA_BRIDGE_INTERFACE\.md|examples\/(?:quick_start|various_search|various_output|windows_control|template_try|time\.ts)/u;
+  const obsolete = /execute_js\.(?:bat|sh)|run_sandbox_script\.(?:bat|sh)|debug_toolpkg\.(?:py|bat|sh)|debug_run_sandbox_script|sync_example_packages\.py|app\/src\/main|Android\/data\/com\.animabot|\/sdcard\/Download|手机下载\/Anima-Bot|JAVA_BRIDGE_INTERFACE\.md|examples\/(?:quick_start|various_search|various_output|windows_control|template_try|time\.ts)/u;
   for (const file of [...documents, promptPath, editorPath]) {
     assert.doesNotMatch(source(file), obsolete, file);
   }
@@ -95,11 +95,11 @@ test('authoring reference links resolve to bundled local documents', () => {
 });
 
 /** Ensures AI sees an executable command contract instead of a decorative query. */
-test('operit_editor declares required args and no query parameter', () => {
+test('animabot_editor declares required args and no query parameter', () => {
   const metadata = JSON.parse(/\/\* METADATA\s*([\s\S]*?)\*\//u.exec(source(editorPath))[1]);
-  assert.equal(metadata.name, 'operit_editor');
+  assert.equal(metadata.name, 'animabot_editor');
   assert.equal(metadata.tools.length, 1);
-  assert.equal(metadata.tools[0].name, 'operit_editor');
+  assert.equal(metadata.tools[0].name, 'animabot_editor');
   assert.deepEqual(metadata.tools[0].parameters.map(({ name, type, required }) => ({ name, type, required })),
     [{ name: 'args', type: 'array', required: true }]);
   assert.match(metadata.tools[0].description.zh, /Tools\.SoftwareSettings\.exec\(args\)/u);
@@ -107,14 +107,14 @@ test('operit_editor declares required args and no query parameter', () => {
 });
 
 /** Exercises reads and writes against the exact host SDK entry point used in production. */
-test('operit_editor executes commands once and returns the actual host output', async () => {
+test('animabot_editor executes commands once and returns the actual host output', async () => {
   const calls = [];
   const exports = editor(async args => {
     calls.push(Array.from(args));
     return `host-output:${JSON.stringify(args)}`;
   });
-  assert.deepEqual(Object.keys(exports).sort(), ['main', 'operit_editor']);
-  assert.equal(exports.main, exports.operit_editor);
+  assert.deepEqual(Object.keys(exports).sort(), ['animabot_editor', 'main']);
+  assert.equal(exports.main, exports.animabot_editor);
   assert.deepEqual(calls, [], 'module loading must not execute any commands');
   const commands = [
     [], ['package', 'list'], ['package', 'enable', 'sample'],
@@ -123,25 +123,25 @@ test('operit_editor executes commands once and returns the actual host output', 
     ['prefs', 'thinking', 'on'], ['log', 'package'], ['workspace', 'list'],
   ];
   for (const args of commands) {
-    assert.equal(await exports.operit_editor({ args }), `host-output:${JSON.stringify(args)}`);
+    assert.equal(await exports.animabot_editor({ args }), `host-output:${JSON.stringify(args)}`);
   }
   assert.deepEqual(calls, commands);
 });
 
 /** Preserves JSON payloads, whitespace, quotes, Unicode, and paths as separate arguments. */
-test('operit_editor accepts native and JSON arrays without rewriting arguments', async () => {
+test('animabot_editor accepts native and JSON arrays without rewriting arguments', async () => {
   const calls = [];
   const exports = editor(async args => { calls.push(Array.from(args)); return ''; });
   const args = ['package', 'exec', 'sample:hello_world', JSON.stringify({
     name: '世界', text: '  a \"quoted\" line\n第二行  ', path: 'C:\\Users\\test folder\\main.ts',
   })];
-  assert.equal(await exports.operit_editor({ args }), '');
+  assert.equal(await exports.animabot_editor({ args }), '');
   assert.equal(await exports.main({ args: JSON.stringify(args) }), '');
   assert.deepEqual(calls, [args, args]);
 });
 
 /** Rejects misleading legacy input and malformed arguments before reaching the host. */
-test('operit_editor rejects query and invalid args without executing anything', async () => {
+test('animabot_editor rejects query and invalid args without executing anything', async () => {
   const calls = [];
   const exports = editor(async args => { calls.push(args); return 'must not run'; });
   const inputs = [
@@ -153,22 +153,22 @@ test('operit_editor rejects query and invalid args without executing anything', 
     { args: ['package', {}] }, { args: '["package",true]' }, { args: new Array(1) },
   ];
   for (const params of inputs) {
-    await assert.rejects(exports.operit_editor(params), /operit_editor:/u);
+    await assert.rejects(exports.animabot_editor(params), /animabot_editor:/u);
   }
   assert.deepEqual(calls, []);
 });
 
 /** Neither host failures nor diagnostic output may become fabricated success responses. */
-test('operit_editor preserves executor failure and never retries or falls back to a guide', async () => {
+test('animabot_editor preserves executor failure and never retries or falls back to a guide', async () => {
   for (const message of ['permission denied', 'Core command executor is not configured.', 'package not found']) {
     const failure = new Error(message);
     let calls = 0;
     const exports = editor(async () => { calls++; throw failure; });
-    await assert.rejects(exports.operit_editor({ args: ['package', 'list'] }), error => error === failure);
+    await assert.rejects(exports.animabot_editor({ args: ['package', 'list'] }), error => error === failure);
     assert.equal(calls, 1);
   }
   const output = 'stderr: command failed\nstdout: diagnostic details';
-  assert.equal(await editor(async () => output).operit_editor({ args: [] }), output);
+  assert.equal(await editor(async () => output).animabot_editor({ args: [] }), output);
 });
 
 /** Checks documented editor command arity against the current core command surface. */
@@ -235,7 +235,7 @@ test('first-script execution example preserves its declared name and JSON parame
 /** Prevents setup from reporting success before reading the actual package state. */
 test('creator setup verifies the editor state instead of interpreting status text', () => {
   const text = source('apps/flutter/app/lib/ui/features/packages/screens/QuickPluginCreatorSetupSupport.dart');
-  assert.match(text, /\.enablePackage\(packageName: 'operit_editor'\);[\s\S]*\.isPackageEnabled\(packageName: 'operit_editor'\);[\s\S]*if \(!editorEnabled\) \{[\s\S]*throw StateError\([\s\S]*success: true/u);
+  assert.match(text, /\.enablePackage\(packageName: 'animabot_editor'\);[\s\S]*\.isPackageEnabled\(packageName: 'animabot_editor'\);[\s\S]*if \(!editorEnabled\) \{[\s\S]*throw StateError\([\s\S]*success: true/u);
   assert.doesNotMatch(text, /\.contains\(/u);
   const dialog = source('apps/flutter/app/lib/ui/features/packages/dialogs/QuickPluginCreatorDialog.dart');
   const zh = JSON.parse(source('apps/flutter/app/lib/l10n/app_zh.arb'));
@@ -273,7 +273,7 @@ test('first-script TypeScript example passes the documented strict configuration
 });
 
 /** Type-checks the actual executable editor against the bundled host SDK declarations. */
-test('operit_editor passes strict TypeScript checking with the real SDK types', () => {
+test('animabot_editor passes strict TypeScript checking with the real SDK types', () => {
   const program = ts.createProgram([path.join(root, editorPath)], {
     target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS,
     strict: true, skipLibCheck: true, noEmit: true, types: [],
@@ -316,9 +316,9 @@ test('generated WebView types preserve the 2.0.0 and 2.0.1 contracts', () => {
 test('creation materials distinguish v2 portability from incomplete Android-oriented v1 compatibility', async () => {
   for (const file of documents) {
     const text = source(file);
-    assert.match(text, /Operit2 的 ToolPkg API 支持版本为 `2\.0\.0` 和 `2\.0\.1`/u, file);
+    assert.match(text, /Anima-Bot 的 ToolPkg API 支持版本为 `2\.0\.0` 和 `2\.0\.1`/u, file);
     assert.match(text, /对 `1\.0\.0` 和 `1\.0\.1` 的加载支持并不完整/u, file);
-    assert.match(text, /Operit1 完整支持 ToolPkg API `1\.0\.0` 和 `1\.0\.1`/u, file);
+    assert.match(text, /legacy v1 完整支持 ToolPkg API `1\.0\.0` 和 `1\.0\.1`/u, file);
     assert.match(text, /主要面向 Android，是旧版 API 形式/u, file);
     assert.match(text, /"api_version": "2\.0\.1"/u, file);
     assert.match(text, /基本所有公共接口.*跨平台兼容/u, file);
@@ -327,7 +327,7 @@ test('creation materials distinguish v2 portability from incomplete Android-orie
   for (const text of [source(promptPath)]) {
     assert.match(text, /显式声明 api_version 为 2\.0\.1/u);
     assert.match(text, /1\.0\.0 和 1\.0\.1 的加载支持并不完整/u);
-    assert.match(text, /Operit1 完整支持 1\.0\.0 和 1\.0\.1/u);
+    assert.match(text, /legacy v1 完整支持 1\.0\.0 和 1\.0\.1/u);
     assert.match(text, /主要面向 Android，是旧版 API 形式/u);
     assert.match(text, /平台特异接口.*其他平台/u);
   }

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../../../core/host/AppToastController.dart';
 import '../../../../../../core/link/CoreLinkProtocol.dart';
 import '../../../../../../core/logging/ClientLogger.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../WorkspaceTabModels.dart';
 
 /// Shares the download/open lifecycle between file details and preview toolbars.

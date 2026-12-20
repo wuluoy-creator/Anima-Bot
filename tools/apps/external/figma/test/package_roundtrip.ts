@@ -7,22 +7,22 @@ import { parseDocument } from "../src/bridge.ts";
 import { createFigmaMock } from "./figma_mock.ts";
 
 const archive = unzipSync(
-  await readFile(new URL("../dist/operit-figma-designer.zip", import.meta.url)),
+  await readFile(new URL("../dist/animabot-figma-designer.zip", import.meta.url)),
 );
 const file = (path: string): string => {
-  const bytes = archive[`operit-figma/${path}`];
+  const bytes = archive[`animabot-figma/${path}`];
   assert.ok(bytes, `Missing packaged file: ${path}`);
   return strFromU8(bytes);
 };
 const manifest = JSON.parse(file("manifest.json"));
 const html = file(manifest.ui);
-assert.ok(!html.includes("/* OPERIT_UI_SCRIPT */"));
+assert.ok(!html.includes("/* ANIMABOT_UI_SCRIPT */"));
 assert.ok(html.includes("pluginMessage"));
 const host = createFigmaMock();
 runInNewContext(file(manifest.main), { figma: host.api, __html__: html });
 await host.api.ui.onmessage({
   type: "import",
-  text: file("examples/theme-starter.operit-design.json"),
+  text: file("examples/theme-starter.animabot-design.json"),
 });
 assert.ok(
   !host.messages.some((m) => m.type === "error"),

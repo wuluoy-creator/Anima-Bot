@@ -4,13 +4,13 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../core/proxy/generated/CoreProxyClients.g.dart';
 import 'AppLanguage.dart';
 
-export 'package:operit_ui/operit_ui.dart' show ThemePreferenceSnapshot;
+export 'package:animabot_ui/animabot_ui.dart' show ThemePreferenceSnapshot;
 export 'AppLanguage.dart';
 
 class LongPastedTextInputSettings {

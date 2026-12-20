@@ -3,7 +3,7 @@ use crate::PreferencesDataStore::{
     PreferencesKey,
 };
 use crate::RuntimeStorePaths::RuntimeStorePaths;
-use operit_model::Workspace::{Workspace, WorkspaceFolder};
+use animabot_model::Workspace::{Workspace, WorkspaceFolder};
 use uuid::Uuid;
 
 /// Preference-backed store for named workspaces and their mounted folders.
@@ -16,19 +16,19 @@ impl WorkspacePreferenceStore {
     const PREFERENCES_VERSION: u32 = 2;
 
     /// Opens the same versioned workspace owner for background synchronization.
-    pub fn openStore(storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>, path: &str) -> PreferencesDataStore {
+    pub fn openStore(storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>, path: &str) -> PreferencesDataStore {
         PreferencesDataStore::newWithStorage(storage, path)
             .withMigration(Self::PREFERENCES_VERSION, Self::migration)
     }
 
     /// Creates a workspace preference store over the explicitly supplied runtime storage host.
     pub fn withStorage(
-        storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             dataStore: PreferencesDataStore::newWithStorage(
                 storage,
-                operit_util::RuntimeStorageLayout::WORKSPACES_PREFERENCES_PATH,
+                animabot_util::RuntimeStorageLayout::WORKSPACES_PREFERENCES_PATH,
             )
             .withMigration(Self::PREFERENCES_VERSION, Self::migration),
         }
@@ -99,7 +99,7 @@ impl WorkspacePreferenceStore {
     /// Writes one workspace record without a shared list that concurrent edits can overwrite.
     pub fn upsert(&self, mut workspace: Workspace) -> Result<Workspace, PreferencesDataStoreError> {
         for folder in &mut workspace.folders {
-            folder.path = operit_vfs::VfsPath::workspaceBindingAddress(&folder.path)
+            folder.path = animabot_vfs::VfsPath::workspaceBindingAddress(&folder.path)
                 .map_err(PreferencesDataStoreError::Message)?;
         }
         workspace
@@ -133,7 +133,7 @@ impl WorkspacePreferenceStore {
     ) -> Result<Workspace, PreferencesDataStoreError> {
         let mut workspace: Workspace = serde_json::from_value(json.clone())?;
         for folder in &mut workspace.folders {
-            folder.path = operit_vfs::VfsPath::workspaceBindingAddress(&folder.path)
+            folder.path = animabot_vfs::VfsPath::workspaceBindingAddress(&folder.path)
                 .map_err(PreferencesDataStoreError::Message)?;
         }
         workspace
@@ -185,7 +185,7 @@ impl WorkspacePreferenceStore {
 
 /// Returns the host clock timestamp for persisted workspace metadata.
 fn currentTimeMillis() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }
 
 #[cfg(test)]

@@ -6,10 +6,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fvp/fvp.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/theme/ThemeVideoAssetLoader.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/theme/ThemeVideoAssetLoader.dart';
 import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
@@ -423,7 +423,7 @@ Widget _scene(
   resolver: resolver,
   diagnostics: diagnostics,
   child: MaterialApp(
-    home: OperitThemeBackground(
+    home: AnimaBotThemeBackground(
       autoplayVideo: autoplay,
       themePreferenceSnapshot: ThemePreferenceSnapshot.fromJson({
         ...ThemePreferenceDefaults.snapshot.toJson(),

@@ -2,14 +2,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/ChatComposerSlotHost.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
-import 'package:operit2/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/ChatComposerSlotHost.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'embedded_plugin_surface_lifecycle_test.dart' as surface;
 import 'plugin_workspace_presentation_test.dart' as catalog;
@@ -45,7 +45,7 @@ class _ComposerBridge extends surface.SurfaceBridge {
 
 /// Wraps the slot host with the same themed shell used by the chat surface.
 Widget _slotHost(ChatViewModel viewModel, {String chatId = 'chat-a'}) =>
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -67,7 +67,7 @@ void main() {
     (tester) async {
       final bridge = _ComposerBridge();
       final viewModel = ChatViewModel(bridge: bridge);
-      Widget host(String chatId, bool processing, int queue) => OperitTheme(
+      Widget host(String chatId, bool processing, int queue) => AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -95,11 +95,11 @@ void main() {
           (command) => command.operation == 'render',
         );
         expect(
-          render.runtimeOptions['__operit_input_state'],
+          render.runtimeOptions['__animabot_input_state'],
           containsPair('isProcessing', turn.isEven),
         );
         expect(
-          render.runtimeOptions['__operit_input_state'],
+          render.runtimeOptions['__animabot_input_state'],
           containsPair('pendingQueueCount', turn),
         );
       }

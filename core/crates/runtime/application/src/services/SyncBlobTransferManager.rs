@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{RuntimeStorageHost, RuntimeStorageWriteHost};
-use operit_store::RuntimeFileSyncStore::{RuntimeFileSyncReference, RuntimeFileSyncStore};
-use operit_util::stream::ReverseStream::ReverseStream;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{RuntimeStorageHost, RuntimeStorageWriteHost};
+use animabot_store::RuntimeFileSyncStore::{RuntimeFileSyncReference, RuntimeFileSyncStore};
+use animabot_util::stream::ReverseStream::ReverseStream;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use sha2::{Digest, Sha256};
 
 const SYNC_BLOB_CHUNK_BYTES: usize = 1024 * 1024;
@@ -26,12 +26,12 @@ mod tests {
         chunks: Vec<Vec<u8>>,
     ) -> (
         std::path::PathBuf,
-        Arc<operit_host_native_storage::NativeRuntimeStorageHost>,
+        Arc<animabot_host_native_storage::NativeRuntimeStorageHost>,
         Vec<RuntimeFileSyncReference>,
         Result<(), String>,
     ) {
-        let root = std::env::temp_dir().join(format!("operit-blob-batch-{}", uuid::Uuid::new_v4()));
-        let host = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+        let root = std::env::temp_dir().join(format!("animabot-blob-batch-{}", uuid::Uuid::new_v4()));
+        let host = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
             root.join("runtime"),
             root.join("workspaces"),
         ));

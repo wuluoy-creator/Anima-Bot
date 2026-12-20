@@ -104,13 +104,13 @@ class GroupModelFixture:
 def main():
     """Run multiple submissions in one actual CLI process and preserve all verification artifacts."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=Path(__file__).resolve().parents[2] / "apps/cli/target/debug/operit2.exe")
+    parser.add_argument("--binary", type=Path, default=Path(__file__).resolve().parents[2] / "apps/cli/target/debug/animabot.exe")
     parser.add_argument("--submissions", type=int, default=3)
     parser.add_argument("--rounds", type=int, choices=range(1, 6), default=2)
     parser.add_argument("--diff-lines", type=int, default=25000)
     args = parser.parse_args()
     assert args.submissions > 0
-    root = Path(tempfile.mkdtemp(prefix="operit-group-cli-"))
+    root = Path(tempfile.mkdtemp(prefix="animabot-group-cli-"))
     print("Artifacts:", root, flush=True)
     fixture = GroupModelFixture(root, args.rounds)
     cli = None
@@ -120,7 +120,7 @@ def main():
         old = "".join(f"line {index}\n" for index in range(args.diff_lines))
         for content in (old, old.replace(f"line {args.diff_lines // 2}\n", "CLI_DIFF_CHANGED\n")):
             written = cli.core("tool", "exec", "write_file", json.dumps({
-                "path": "/operitapp/data/cli-group-diff.txt", "content": content}))
+                "path": "/animabot/data/cli-group-diff.txt", "content": content}))
             assert written["success"], written
         assert "+CLI_DIFF_CHANGED" in json.dumps(written, ensure_ascii=False), written
         print(f"PASS real write_file exact diff for {args.diff_lines} lines (former quadratic allocation)", flush=True)
@@ -142,7 +142,7 @@ def main():
         group = cli.core("group", "create", "--record", json.dumps({"name": "CLI 群聊崩溃回归",
                          "members": [{"characterCardId": member, "orderIndex": index}
                                      for index, member in enumerate(fixture.members)]}, ensure_ascii=False))
-        chat = cli.core("chat", "new", "--input", json.dumps({"com.operit.character_cards": {
+        chat = cli.core("chat", "new", "--input", json.dumps({"com.animabot.character_cards": {
             "version": 1, "selection": "group:" + group["id"]}}))["chatId"]
         assert cli.core("chat", "show", chat)["messages"] == []
         for submission in range(args.submissions):
@@ -150,7 +150,7 @@ def main():
             assert receipt["outcome"]["type"] == "consumed", receipt
             submission_id = receipt["outcome"]["metadata"]["submissionId"]
             identity = json.loads((root / "config/storage.json").read_text(encoding="utf-8"))["activeIdentityId"]
-            log_path = root / "runtime/identities" / identity / "logs/operit.log"
+            log_path = root / "runtime/identities" / identity / "logs/animabot.log"
             completed_log = f"[character_cards] 群聊结束（completed） chat={chat[:8]} task={submission_id}"
             expected = (submission + 1) * args.rounds * 2
             deadline = time.monotonic() + 180
@@ -176,7 +176,7 @@ def main():
 
 def verify_persisted_pages(cli, root, identity, chat, members, expected_users, expected_replies):
     """Read CLI content in bounded pages and audit only persistence metadata through a read-only connection."""
-    database = root / "runtime/identities" / identity / "data/database/operit2.sqlite"
+    database = root / "runtime/identities" / identity / "data/database/animabot.sqlite"
     users = replies = start = 0
     with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as connection:
         connection.row_factory = sqlite3.Row
@@ -199,7 +199,7 @@ def verify_persisted_pages(cli, root, identity, chat, members, expected_users, e
                     assert f"CLI_GROUP_REPLY_{replies}_END" in message["content"], message
                     assert message["modelName"] == ("fixture-role-a" if replies % 2 == 0 else "fixture-role-b")
                     assert metadata["completedAt"] > 0, dict(metadata)
-                    author = json.loads(metadata["pluginExtensions"])["com.operit.character_cards"]["participantId"]
+                    author = json.loads(metadata["pluginExtensions"])["com.animabot.character_cards"]["participantId"]
                     assert author == members[replies % 2], dict(metadata)
                     replies += 1
             (root / f"history-page-{start:06d}.json").write_text(json.dumps({

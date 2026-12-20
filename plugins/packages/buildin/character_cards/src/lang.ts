@@ -64,9 +64,9 @@ const zh = {
   chatsWindowsFailed: "{0} · 聊天 {1}/{2} · 窗口 {3}/{4} · 失败 {5}",
   checkInterval130Min: "检查间隔（1–30 分钟）",
   choose: "选择",
-  chooseACharacterCardJsonFileOperitAndTavernFormatsAreSupported: "选择 Operit / Tavern JSON 或酒馆 PNG 角色卡；PNG 同时设为头像。",
+  chooseACharacterCardJsonFileAnimaBotAndTavernFormatsAreSupported: "选择 Anima-Bot / Tavern JSON 或酒馆 PNG 角色卡；PNG 同时设为头像。",
   chooseAJsonBackupExportedFromAMemoryStoreMemoriesLinksDocumentCh: "选择记忆库导出的 JSON 备份文件，导入完整记忆、关系、文档分块及 USER.md。导入前建议先导出备份；只修改当前记忆库。",
-  chooseAnOperitJsonFileExportedFromAGroup: "选择群组导出的 Operit JSON 文件。",
+  chooseAnAnimaBotJsonFileExportedFromAGroup: "选择群组导出的 Anima-Bot JSON 文件。",
   chooseJsonFileAndImport: "选择文件并导入",
   chooseWhichToolsAreAllowed: "自定义允许使用的工具",
   cleanUpStaleBindings: "清理失效绑定",
@@ -496,9 +496,9 @@ const en: Messages = {
   chatsWindowsFailed: "{0} · Chats {1}/{2} · Windows {3}/{4} · Failed {5}",
   checkInterval130Min: "Check interval (1–30 min)",
   choose: "Choose",
-  chooseACharacterCardJsonFileOperitAndTavernFormatsAreSupported: "Choose Operit / Tavern JSON or a Tavern PNG card. PNG is also used as the avatar.",
+  chooseACharacterCardJsonFileAnimaBotAndTavernFormatsAreSupported: "Choose Anima-Bot / Tavern JSON or a Tavern PNG card. PNG is also used as the avatar.",
   chooseAJsonBackupExportedFromAMemoryStoreMemoriesLinksDocumentCh: "Choose a JSON backup exported from a memory store. Memories, links, document chunks and USER.md are imported. Export a backup first; only the current memory store is modified.",
-  chooseAnOperitJsonFileExportedFromAGroup: "Choose an Operit JSON file exported from a group.",
+  chooseAnAnimaBotJsonFileExportedFromAGroup: "Choose an Anima-Bot JSON file exported from a group.",
   chooseJsonFileAndImport: "Choose file and import",
   chooseWhichToolsAreAllowed: "Choose which tools are allowed",
   cleanUpStaleBindings: "Clean up stale bindings",
@@ -926,9 +926,9 @@ const ru: Messages = {
   chatsWindowsFailed: "{0} · Чаты: {1}/{2} · Окна: {3}/{4} · Ошибок: {5}",
   checkInterval130Min: "Интервал проверок (1–30 мин.)",
   choose: "Выбрать",
-  chooseACharacterCardJsonFileOperitAndTavernFormatsAreSupported: "Выберите карточку Operit или Tavern в формате JSON либо карточку Tavern в формате PNG. Изображение PNG также станет аватаром.",
+  chooseACharacterCardJsonFileAnimaBotAndTavernFormatsAreSupported: "Выберите карточку Anima-Bot или Tavern в формате JSON либо карточку Tavern в формате PNG. Изображение PNG также станет аватаром.",
   chooseAJsonBackupExportedFromAMemoryStoreMemoriesLinksDocumentCh: "Выберите резервную копию библиотеки в JSON. Будут импортированы записи, связи, фрагменты документов и USER.md. Сначала рекомендуется сделать резервную копию. Изменится только текущая библиотека.",
-  chooseAnOperitJsonFileExportedFromAGroup: "Выберите JSON-файл группы, экспортированный из Operit.",
+  chooseAnAnimaBotJsonFileExportedFromAGroup: "Выберите JSON-файл группы, экспортированный из Anima-Bot.",
   chooseJsonFileAndImport: "Выбрать файл и импортировать",
   chooseWhichToolsAreAllowed: "Выбрать разрешённые инструменты",
   cleanUpStaleBindings: "Очистить недействительные привязки",
@@ -1312,9 +1312,9 @@ export function format(label: Label, ...values: (string | number)[]): string {
   return values.reduce<string>((m, v, i) => m.replace(`{${i}}`, () => String(v)), text(label));
 }
 
-/** Localize the unchanged shipped Operit caption at display time; authored data stays unchanged. */
+/** Localize the unchanged shipped Anima-Bot caption at display time; authored data stays unchanged. */
 export function cardDescription(name: string, value: string, locale: string = getLang()): string {
-  return /^ru(?:[-_]|$)/i.test(locale) && name === "Operit" && value === "系统默认的角色卡配置"
-    ? "Стандартная карточка персонажа Operit"
+  return /^ru(?:[-_]|$)/i.test(locale) && name === "Anima-Bot" && value === "系统默认的角色卡配置"
+    ? "Стандартная карточка персонажа Anima-Bot"
     : value;
 }

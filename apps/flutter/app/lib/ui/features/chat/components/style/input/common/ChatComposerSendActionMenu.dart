@@ -1,9 +1,9 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Delivery choices for a draft submitted while the current turn is still busy.
 enum ChatComposerSendAction { queue, guide, sendNow }
@@ -109,7 +109,7 @@ class _SendActionMenuItem extends PopupMenuItem<ChatComposerSendAction> {
                      overflow: TextOverflow.ellipsis,
                      style: TextStyle(
                        color: color,
-                       fontWeight: OperitFontWeight.medium,
+                       fontWeight: AnimaBotFontWeight.medium,
                      ),
                    ),
                    const SizedBox(height: 3),

@@ -4,12 +4,12 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/common/components/RetainedPage.dart';
-import 'package:operit2/ui/common/markdown/EnhancedTableBlock.dart';
-import 'package:operit2/ui/common/markdown/MarkdownLatexBlock.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/common/components/RetainedPage.dart';
+import 'package:animabot/ui/common/markdown/EnhancedTableBlock.dart';
+import 'package:animabot/ui/common/markdown/MarkdownLatexBlock.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/semantic_markdown_fixture.dart';
 
@@ -348,7 +348,7 @@ Future<void> _pumpTable(
     splitMarkdownContent: split ?? _splitCell,
   );
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,

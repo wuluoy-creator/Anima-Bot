@@ -11,26 +11,26 @@ import { composeStreamFixture } from '../../../../../tools/tests/support/compose
 /** Loads the installed archive with the same module ownership tags used by the production SDK. */
 function installed(files, registrationOnly) {
   const context = vm.createContext({ getLang: () => 'zh-CN', console, AbortController, Tools: { SoftwareSettings: { readEnvironmentVariable: async () => ({ exists: false, value: null }) } },
-    __operitCurrentCallId: 'workbench-registration', __operitGetCallState: () => ({ params: { toolPkgId: 'com.operit.image_workbench', __operit_toolpkg_api_version: '2.0.0' } }) });
-  context.__operitExpose = (name, value) => { context[name] = value; };
+    __animabotCurrentCallId: 'workbench-registration', __animabotGetCallState: () => ({ params: { toolPkgId: 'com.animabot.image_workbench', __animabot_toolpkg_api_version: '2.0.0' } }) });
+  context.__animabotExpose = (name, value) => { context[name] = value; };
   vm.runInContext(readSdkScript('ToolPkgApiRuntimeScript.rs'), context);
-  vm.runInContext(readSdkScript('ToolPkgRegistrationBridge.rs').replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
+  vm.runInContext(readSdkScript('ToolPkgRegistrationBridge.rs').replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
   vm.runInContext(readSdkScript('ToolPkgComposeDslBridge.rs'), context);
   const cache = new Map();
   /** Resolves only archive-relative modules, retaining each exported function's source identity. */
   function load(name) {
-    if (registrationOnly && name.endsWith('.ui.js')) return context.OperitToolPkgExports.placeholder(name);
+    if (registrationOnly && name.endsWith('.ui.js')) return context.AnimaBotToolPkgExports.placeholder(name);
     if (cache.has(name)) return cache.get(name).exports;
     assert.ok(Object.hasOwn(files, name), `Missing packaged module: ${name}`);
     const module = { exports: {} }; cache.set(name, module);
     let source = new TextDecoder().decode(files[name]);
-    if (name.endsWith('.ui.js')) source = context.OperitComposeCompiler.prepare(source, `com.operit.image_workbench:${name}`);
+    if (name.endsWith('.ui.js')) source = context.AnimaBotComposeCompiler.prepare(source, `com.animabot.image_workbench:${name}`);
     const factory = vm.runInContext(`(function(module,exports,require) {\n${source}\n})`, context);
     factory(module, module.exports, request => load(path.posix.normalize(path.posix.join(path.posix.dirname(name), request))));
-    context.OperitToolPkgExports.tag(name, module.exports);
+    context.AnimaBotToolPkgExports.tag(name, module.exports);
     return module.exports;
   }
-  context.__operitGetActiveModuleExports = () => load('dist/main.js');
+  context.__animabotGetActiveModuleExports = () => load('dist/main.js');
   return { context, load };
 }
 
@@ -49,7 +49,7 @@ test('the real archive has one tool namespace, registers both entries and render
   assert.ok(metadata.env.every(item => item.required === false));
   const registration = installed(files, true);
   assert.equal(registration.load(manifest.main).registerToolPkg(), true);
-  const capture = registration.context.__operitToolPkgRegistrationCapture;
+  const capture = registration.context.__animabotToolPkgRegistrationCapture;
   assert.deepEqual(Array.from(capture.xmlRenderPlugins, value => JSON.parse(value).tag), ['image-workbench']);
   assert.equal(capture.hostEventHooks.length, 1);
   assert.ok(files['dist/ui/chat.ui.js']);
@@ -65,7 +65,7 @@ test('the real archive has one tool namespace, registers both entries and render
   runtime.context.module = { exports: runtime.load(route.screen) };
   vm.runInContext(readSdkScript('ToolPkgComposeDslRuntimeScript.rs'), runtime.context);
   const fixture = composeStreamFixture(runtime.context); fixture.adapt();
-  await runtime.context.__operit_render_compose_dsl({ executionContextKey: 'installed-workbench', moduleSpec: route, theme: { brightness: 'light', colors: {} }, state: {} });
+  await runtime.context.__animabot_render_compose_dsl({ executionContextKey: 'installed-workbench', moduleSpec: route, theme: { brightness: 'light', colors: {} }, state: {} });
   assert.ok(fixture.latest.tree.type);
   assert.equal(fixture.errors.length, 0);
 });

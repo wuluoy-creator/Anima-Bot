@@ -16,7 +16,7 @@ fn memory_regression_metadata_keeps_history_out_of_sync() {
     let mut history = manager.loadChatHistoriesByIds(&["recent".into()]).unwrap().remove(0);
     history.title = "changed".into();
     manager.saveChatHistory(history).unwrap();
-    manager.syncStore.mutatePluginExtension("fixture.owner", &operit_model::PluginExtensionTarget::PluginExtensionTarget::Chat {
+    manager.syncStore.mutatePluginExtension("fixture.owner", &animabot_model::PluginExtensionTarget::PluginExtensionTarget::Chat {
         chatId: "recent".into(),
     }, Some(serde_json::json!({"edited":true}))).unwrap();
     let rows = database.store().queryScalar::<i64>("SELECT COUNT(*) FROM sync_sql_message_part_rows JOIN sync_sql_operations USING(opId) WHERE entityType='chat'", vec![]).unwrap();
@@ -132,7 +132,7 @@ fn workspaceMetadataFixture(name: &str) -> (ChatHistoryManager, Arc<AppDatabase>
         name: "Project".to_string(),
         folders: vec![WorkspaceFolder {
             name: "project".to_string(),
-            path: "/operitapp/workspaces/project".to_string(),
+            path: "/animabot/workspaces/project".to_string(),
         }],
         createdAt: 1,
         updatedAt: 1,
@@ -171,19 +171,19 @@ fn workspace_preferences_refresh_chat_metadata_without_sql_changes() {
     assert_eq!(arrived.workspaceName.as_deref(), Some("Project"));
     assert_eq!(
         arrived.workspacePrimaryPath.as_deref(),
-        Some("/operitapp/workspaces/project")
+        Some("/animabot/workspaces/project")
     );
     assert_eq!(arrived, manager.loadChatHistories().unwrap().remove(0));
 
     workspace.name = "Renamed project".to_string();
-    workspace.folders[0].path = "/operitapp/workspaces/renamed".to_string();
+    workspace.folders[0].path = "/animabot/workspaces/renamed".to_string();
     workspace.updatedAt = 2;
     manager.workspaceStore.upsert(workspace).unwrap();
     let renamed = receiveWorkspaceChat(&receiver);
     assert_eq!(renamed.workspaceName.as_deref(), Some("Renamed project"));
     assert_eq!(
         renamed.workspacePrimaryPath.as_deref(),
-        Some("/operitapp/workspaces/renamed")
+        Some("/animabot/workspaces/renamed")
     );
     assert_eq!(renamed, manager.loadChatHistories().unwrap().remove(0));
     assert_eq!(

@@ -103,7 +103,7 @@ def build_checks(args: argparse.Namespace) -> list[CheckResult]:
     if app:
         checks.extend([check_command("fvm", "--version"), check_command("dart", "--version"),
                        check_command("dotnet", "--list-sdks"),
-                       check_file("Flutter FVM pin", FLUTTER_APP_DIR / ".fvmrc"),
+                       check_file("Flutter SDK input pin", FLUTTER_APP_DIR / ".fvmrc"),
                        check_file("Flutter dependencies", FLUTTER_APP_DIR / "pubspec.lock")])
     if android:
         sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")

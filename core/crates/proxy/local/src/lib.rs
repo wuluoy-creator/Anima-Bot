@@ -1,19 +1,19 @@
 #![allow(non_snake_case)]
 
-extern crate self as operit_proxy_local;
+extern crate self as animabot_proxy_local;
 
 use async_trait::async_trait;
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::RuntimeStorageHost;
-use operit_link::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkClient,
     CoreLinkError, CoreLinkPushSession, CoreLinkSharedClient, CoreValue, CoreWatchRequest,
 };
-use operit_proxy_bridge::{LocalApplicationBridgeTarget, LocalApplicationSharedClient};
-pub use operit_rslink_runtime::{CoreReverseStreamSession, CoreStreamPool};
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
-use operit_tools::runtime_support::{
+use animabot_proxy_bridge::{LocalApplicationBridgeTarget, LocalApplicationSharedClient};
+pub use animabot_rslink_runtime::{CoreReverseStreamSession, CoreStreamPool};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
+use animabot_tools::runtime_support::{
     CoreNodeToolRuntime, CoreRouteChangeHandler, ToolRuntimeSupport,
 };
 use std::sync::Arc;
@@ -29,25 +29,25 @@ mod generated_plugin_sdk_surface {
 }
 
 /// Returns the SDK route surface generated from explicit source annotations.
-pub fn pluginSdkSurface() -> operit_plugin_sdk_ipc::PluginSdkSurface {
+pub fn pluginSdkSurface() -> animabot_plugin_sdk_ipc::PluginSdkSurface {
     generated_plugin_sdk_surface::pluginSdkSurface()
 }
 
 #[derive(Clone)]
 pub struct LocalCoreProxy {
-    peerServices: Arc<std::sync::OnceLock<operit_node_runtime::NodeServices::NodeServices>>,
-    application: Arc<Mutex<OperitApplication>>,
+    peerServices: Arc<std::sync::OnceLock<animabot_node_runtime::NodeServices::NodeServices>>,
+    application: Arc<Mutex<AnimaBotApplication>>,
     // Factory access shares live services without contending with application calls.
-    applicationServices: Arc<OperitApplication>,
+    applicationServices: Arc<AnimaBotApplication>,
     applicationSharedClient: Arc<std::sync::Mutex<std::sync::Weak<LocalApplicationSharedClient<Self>>>>,
     // Retains the shared command view; its executor holds only a Weak reference.
     #[cfg(not(target_arch = "wasm32"))]
-    _coreCommandRuntime: Option<Arc<OperitApplication>>,
+    _coreCommandRuntime: Option<Arc<AnimaBotApplication>>,
     chatRuntimeHolder: Arc<tokio::sync::Mutex<ChatRuntimeHolder>>,
-    spaceRuntime: Arc<operit_node_runtime::SpaceRuntime::SpaceRuntime>,
+    spaceRuntime: Arc<animabot_node_runtime::SpaceRuntime::SpaceRuntime>,
     hostManager: HostManager,
     toolRuntimeSupport: Arc<dyn ToolRuntimeSupport>,
-    deviceToolService: Arc<dyn operit_tools::tools::DeviceTools::DeviceToolService>,
+    deviceToolService: Arc<dyn animabot_tools::tools::DeviceTools::DeviceToolService>,
     toolPkgShutdown: Arc<dyn Fn() + Send + Sync>,
     coreStreamPool: Arc<CoreStreamPool>,
 }
@@ -56,7 +56,7 @@ impl LocalCoreProxy {
     /// Creates the attachment sink used by generated Flow and State watchers.
     fn streamAttachmentAdopter(
         &self,
-    ) -> Arc<dyn Fn(Vec<operit_link::CoreStreamAttachment>) + Send + Sync> {
+    ) -> Arc<dyn Fn(Vec<animabot_link::CoreStreamAttachment>) + Send + Sync> {
         let pool = self.coreStreamPool.clone();
         Arc::new(move |attachments| {
             pool.adoptAll(attachments);
@@ -64,14 +64,14 @@ impl LocalCoreProxy {
     }
 
     /// Returns this application's incoming device tool service.
-    pub fn deviceToolService(&self) -> Arc<dyn operit_tools::tools::DeviceTools::DeviceToolService> {
+    pub fn deviceToolService(&self) -> Arc<dyn animabot_tools::tools::DeviceTools::DeviceToolService> {
         self.deviceToolService.clone()
     }
-    pub fn bindDeviceToolRuntime(&self, runtime: Arc<dyn operit_tools::tools::DeviceTools::DeviceToolRuntime>) -> Result<(), String> {
+    pub fn bindDeviceToolRuntime(&self, runtime: Arc<dyn animabot_tools::tools::DeviceTools::DeviceToolRuntime>) -> Result<(), String> {
         self.toolRuntimeSupport.bindDeviceToolRuntime(runtime)
     }
     /// Installs network commands using the live services supplied by Core composition.
-    pub fn bindCoreLinkCommandHandler(&self, handler: operit_tools::runtime_support::CoreLinkCommandHandler) -> Result<(), String> {
+    pub fn bindCoreLinkCommandHandler(&self, handler: animabot_tools::runtime_support::CoreLinkCommandHandler) -> Result<(), String> {
         self.toolRuntimeSupport.bindCoreLinkCommandHandler(handler)
     }
     /// Returns the host manager captured by this local proxy.
@@ -113,32 +113,32 @@ impl LocalCoreProxy {
     #[allow(non_snake_case)]
     pub fn openPushLocal(
         &self,
-        request: operit_link::CorePushRequest,
+        request: animabot_link::CorePushRequest,
     ) -> Result<Box<dyn CoreLinkPushSession>, CoreLinkError> {
         Ok(Box::new(self.openReverseStream(request)?))
     }
 
     /// Reports whether a push request is a generated reverse-stream method.
     #[allow(non_snake_case)]
-    pub fn isReverseStreamRequest(&self, request: &operit_link::CorePushRequest) -> bool {
+    pub fn isReverseStreamRequest(&self, request: &animabot_link::CorePushRequest) -> bool {
         generated_is_reverse_stream_request(request)
     }
     /// Opens one generated reverse stream selected by its proxy schema declaration.
     #[allow(non_snake_case)]
     pub fn openReverseStream(
         &self,
-        request: operit_link::CorePushRequest,
+        request: animabot_link::CorePushRequest,
     ) -> Result<CoreReverseStreamSession, CoreLinkError> {
         generated_open_reverse_stream(self, request)
     }
     /// Creates a local link client backed by an in-process application.
-    pub fn new(#[allow(unused_mut)] mut application: OperitApplication) -> Self {
+    pub fn new(#[allow(unused_mut)] mut application: AnimaBotApplication) -> Self {
         #[cfg(not(target_arch = "wasm32"))]
         let coreCommandRuntime = Self::installCoreCommandExecutor(&mut application);
         let toolRuntimeSupport = application.toolHandler.runtimeSupport();
         let deviceToolService = Arc::new(application.toolHandler.clone());
         let chatRuntimeHolder = application.chatRuntimeHolder.clone();
-        let spaceRuntime = Arc::new(operit_node_runtime::SpaceRuntime::SpaceRuntime::new(
+        let spaceRuntime = Arc::new(animabot_node_runtime::SpaceRuntime::SpaceRuntime::new(
             chatRuntimeHolder.clone(),
         ));
         let toolPkgShutdown = Arc::new(application.toolHandler.getOrCreatePackageManager()
@@ -169,18 +169,18 @@ impl LocalCoreProxy {
     /// Binds plugin CLI calls to this application's live services, including Flutter hosts.
     #[cfg(not(target_arch = "wasm32"))]
     fn installCoreCommandExecutor(
-        application: &mut OperitApplication,
-    ) -> Option<Arc<OperitApplication>> {
+        application: &mut AnimaBotApplication,
+    ) -> Option<Arc<AnimaBotApplication>> {
         if application.hostManager.coreCommandExecutor.is_some() {
             return None;
         }
         Some(Arc::new_cyclic(
-            |runtime: &std::sync::Weak<OperitApplication>| {
+            |runtime: &std::sync::Weak<AnimaBotApplication>| {
                 let runtime = runtime.clone();
-                let executor: operit_host_api::HostManager::CoreCommandExecutor =
+                let executor: animabot_host_api::HostManager::CoreCommandExecutor =
                     Arc::new(move |args| {
                         let runtime = runtime.clone();
-                        let executionContext = operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
+                        let executionContext = animabot_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext();
                         Box::pin(async move {
                             let runtime = runtime.upgrade().ok_or_else(|| {
                                 "Core command runtime has been released.".to_string()
@@ -200,12 +200,12 @@ impl LocalCoreProxy {
                                     "core-tool-command",
                                     Box::new(move || {
                                         Box::pin(async move {
-                                            let command = operit_command_core::run_core_command(
+                                            let command = animabot_command_core::run_core_command(
                                                 &mut commandApplication,
                                                 &args,
                                             );
                                             let result = match executionContext {
-                                                Some(context) => operit_tools::ToolExecutionManager::ToolExecutionManager::scopeToolRuntimeContext(context, command).await,
+                                                Some(context) => animabot_tools::ToolExecutionManager::ToolExecutionManager::scopeToolRuntimeContext(context, command).await,
                                                 None => command.await,
                                             }
                                             .map(|output| {
@@ -230,7 +230,7 @@ impl LocalCoreProxy {
 
     /// Returns mutable access to the hosted local application.
     #[allow(non_snake_case)]
-    pub fn localApplicationMut(&mut self) -> &mut OperitApplication {
+    pub fn localApplicationMut(&mut self) -> &mut AnimaBotApplication {
         Arc::get_mut(&mut self.application)
             .expect("LocalCoreProxy application must not be shared while mutating setup")
             .get_mut()
@@ -266,7 +266,7 @@ impl LocalCoreProxy {
     /// Builds the shared node capability container over this Core's Host APIs.
     pub fn coreNodeLocalRuntime(
         &self,
-    ) -> operit_node_runtime::CoreNodeRouter::CoreNodeLocalRuntime {
+    ) -> animabot_node_runtime::CoreNodeRouter::CoreNodeLocalRuntime {
         let proxy = Arc::new(self.clone());
         let sharedClient: Arc<dyn CoreLinkSharedClient + Send + Sync> = proxy.clone();
         let applicationClient = self.localApplicationSharedClient();
@@ -278,7 +278,7 @@ impl LocalCoreProxy {
             let proxy = proxy.clone();
             Arc::new(move |request| proxy.openPushLocal(request))
         };
-        operit_node_runtime::CoreNodeRouter::CoreNodeLocalRuntime::new(
+        animabot_node_runtime::CoreNodeRouter::CoreNodeLocalRuntime::new(
             sharedClient,
             applicationClient,
             self.runtimeStorageHost(),
@@ -291,7 +291,7 @@ impl LocalCoreProxy {
 
     /// Returns the file-system capability owned by this local core.
     #[allow(non_snake_case)]
-    pub fn filesystem(&self) -> Arc<operit_vfs::VisualFileSystem::VisualFileSystem> {
+    pub fn filesystem(&self) -> Arc<animabot_vfs::VisualFileSystem::VisualFileSystem> {
         Arc::new(self.hostManager.vfs().expect("LocalCoreProxy requires VFS"))
     }
 }
@@ -317,7 +317,7 @@ impl CoreLinkClient for LocalCoreProxy {
     #[allow(non_snake_case)]
     async fn openPush(
         &mut self,
-        request: operit_link::CorePushRequest,
+        request: animabot_link::CorePushRequest,
     ) -> Result<Box<dyn CoreLinkPushSession>, CoreLinkError> {
         self.openPushLocal(request)
     }
@@ -340,8 +340,8 @@ impl CoreLinkSharedClient for LocalCoreProxy {
             "watchSnapshot request={} object={} property={}",
             request.requestId.0, request.target, request.propertyName
         );
-        let (result, attachments) = operit_link::withCoreStreamCapture(
-            operit_link::isolation::future(&context, generated_dispatch_core_proxy_watch_snapshot_async(self, request)),
+        let (result, attachments) = animabot_link::withCoreStreamCapture(
+            animabot_link::isolation::future(&context, generated_dispatch_core_proxy_watch_snapshot_async(self, request)),
         )
         .await;
         self.adoptCoreStreamAttachments(attachments);
@@ -352,14 +352,14 @@ impl CoreLinkSharedClient for LocalCoreProxy {
     }
 
     async fn watch(&self, request: CoreWatchRequest) -> Result<CoreEventStream, CoreLinkError> {
-        if request.target == operit_link::CORE_STREAM_TARGET {
+        if request.target == animabot_link::CORE_STREAM_TARGET {
             return self.openCoreStreamWatch(request);
         }
         let context = format!(
             "watch request={} object={} property={}",
             request.requestId.0, request.target, request.propertyName
         );
-        operit_link::isolation::future(&context, generated_dispatch_core_proxy_watch_async(self, request))
+        animabot_link::isolation::future(&context, generated_dispatch_core_proxy_watch_async(self, request))
             .await
             .map_err(|mut error| {
                 error.message = format!("{} [{context}]", error.message);
@@ -370,8 +370,8 @@ impl CoreLinkSharedClient for LocalCoreProxy {
     /// Opens one generated reverse stream through the shared local Core client.
     async fn openPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         self.openPushLocal(request)
     }
 }
@@ -423,7 +423,7 @@ impl LocalApplicationBridgeTarget for LocalCoreProxy {
     /// Opens one generated application input stream through the local reverse-stream dispatcher.
     async fn openLocalApplicationPush(
         &self,
-        request: operit_link::CorePushRequest,
+        request: animabot_link::CorePushRequest,
     ) -> Result<Box<dyn CoreLinkPushSession>, CoreLinkError> {
         self.openPushLocal(request)
     }
@@ -433,8 +433,8 @@ impl LocalCoreProxy {
     #[allow(non_snake_case)]
     async fn dispatchCall(&self, request: CoreCallRequest) -> Result<CoreValue, CoreLinkError> {
         let context = format!("Local request {}::{} [{}]", request.target, request.methodName, request.requestId.0);
-        let (result, attachments) = operit_link::withCoreStreamCapture(
-            operit_link::isolation::future(&context, generated_dispatch_core_proxy_call(self, request)),
+        let (result, attachments) = animabot_link::withCoreStreamCapture(
+            animabot_link::isolation::future(&context, generated_dispatch_core_proxy_call(self, request)),
         ).await;
         self.adoptCoreStreamAttachments(attachments);
         result
@@ -455,8 +455,8 @@ impl LocalCoreProxy {
     #[allow(non_snake_case)]
     fn dispatchWatchSnapshot(&self, request: CoreWatchRequest) -> Result<CoreEvent, CoreLinkError> {
         let context = format!("Local watch snapshot {}::{} [{}]", request.target, request.propertyName, request.requestId.0);
-        let (result, attachments) = operit_link::withCoreStreamCaptureSync(|| {
-            operit_link::isolation::sync(&context, || generated_dispatch_core_proxy_watch_snapshot(self, request))
+        let (result, attachments) = animabot_link::withCoreStreamCaptureSync(|| {
+            animabot_link::isolation::sync(&context, || generated_dispatch_core_proxy_watch_snapshot(self, request))
         });
         self.adoptCoreStreamAttachments(attachments);
         result
@@ -464,15 +464,15 @@ impl LocalCoreProxy {
 
     #[allow(non_snake_case)]
     fn dispatchWatch(&self, request: CoreWatchRequest) -> Result<CoreEventStream, CoreLinkError> {
-        if request.target == operit_link::CORE_STREAM_TARGET {
+        if request.target == animabot_link::CORE_STREAM_TARGET {
             return self.openCoreStreamWatch(request);
         }
         let context = format!("Local watch {}::{} [{}]", request.target, request.propertyName, request.requestId.0);
-        operit_link::isolation::sync(&context, || generated_dispatch_core_proxy_watch(self, request))
+        animabot_link::isolation::sync(&context, || generated_dispatch_core_proxy_watch(self, request))
     }
 
     /// Transfers serialized stream sources into this proxy's owned pool.
-    fn adoptCoreStreamAttachments(&self, attachments: Vec<operit_link::CoreStreamAttachment>) {
+    fn adoptCoreStreamAttachments(&self, attachments: Vec<animabot_link::CoreStreamAttachment>) {
         self.coreStreamPool.adoptAll(attachments);
     }
 
@@ -488,15 +488,15 @@ impl LocalCoreProxy {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_api::HostManager::HostManager;
-    use operit_host_native_common::{
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_host_native_common::{
         NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
         NativeRuntimeStorageHost, PosixFileSystemHost,
     };
-    use operit_link::{
+    use animabot_link::{
         CoreEventKind, CoreStreamAttachment, CoreStreamSource, CORE_STREAM_TARGET,
     };
-    use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
+    use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, WORKSPACE_DIR_PATH};
 
     use std::collections::BTreeMap;
 
@@ -505,7 +505,7 @@ mod tests {
     async fn generated_factories_ignore_application_lock_and_open_core_stream_pool() {
         let mut hostManager = HostManager::withFileSystemHost(Arc::new(PosixFileSystemHost::new()));
         let root = std::env::temp_dir().join(format!(
-            "operit-proxy-local-generated-dispatch-{}",
+            "animabot-proxy-local-generated-dispatch-{}",
             std::process::id()
         ));
         let runtimeRoot = root.join(RUNTIME_ROOT_DIR_PATH);
@@ -520,7 +520,7 @@ mod tests {
             Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
         hostManager.hostRuntimeTaskSchedulerHost =
             Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-        let proxy = LocalCoreProxy::new(OperitApplication::newWithContext(hostManager));
+        let proxy = LocalCoreProxy::new(AnimaBotApplication::newWithContext(hostManager));
         let package_manager_id =
             LocalCoreProxy::generatedTargetForSchema("application.packageManager")
                 .expect("package manager must be generated");
@@ -535,7 +535,7 @@ mod tests {
             ("getToolPkgUiRoutes", serde_json::json!({"useEnglish": false, "runtime": "compose_dsl"})),
         ] {
             let request = CoreCallRequest::new(
-                method, package_manager_id, method, operit_link::toCoreValue(args).unwrap(),
+                method, package_manager_id, method, animabot_link::toCoreValue(args).unwrap(),
             );
             let response = tokio::time::timeout(timeout, CoreLinkSharedClient::call(&proxy, request))
                 .await
@@ -562,7 +562,7 @@ mod tests {
         assert_eq!(error.code, "WATCH_NOT_FOUND");
         let streamId = "generated-dispatch-core-stream".to_string();
         let source = CoreStreamSource::new(|request| {
-            let (sender, receiver) = operit_rslink_runtime::core_event_stream_channel();
+            let (sender, receiver) = animabot_rslink_runtime::core_event_stream_channel();
             sender
                 .send(CoreEvent {
                     requestId: Some(request.requestId.clone()),

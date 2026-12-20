@@ -3,17 +3,17 @@
 use crate::chat::llmprovider::AIService::SendMessageRequest;
 use crate::chat::llmprovider::MediaLinkBuilder::MediaLinkBuilder;
 use crate::chat::llmprovider::ThinkingDialect::RequestThinking;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::ToolPrompt;
-use operit_util::ImagePoolManager::ImagePoolManager;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::ToolPrompt;
+use animabot_util::ImagePoolManager::ImagePoolManager;
 
 use crate::runtime_support::{
     ChatConfigurationRequest, ChatConfigurationResult, ProviderFunctionModelBinding,
     ProviderMessageTiming, ProviderPackageInfo, ProviderRuntimeContext, ProviderRuntimeSupport,
     ProviderToolPkgAiProviderRegistration,
 };
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::{ProviderProfile, ResolvedModelConfig};
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::{ProviderProfile, ResolvedModelConfig};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -64,9 +64,9 @@ pub(crate) fn send_request(chat_history: Vec<PromptTurn>) -> SendMessageRequest 
 }
 
 pub(crate) fn tool_image_request(image: &TestImage) -> SendMessageRequest {
-    use operit_model::MessagePart::MessagePart;
+    use animabot_model::MessagePart::MessagePart;
     let mut request = send_request(vec![
-        PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![MessagePart::nativeToolCall("call".into(), "call-id".into(), "read_file".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"path":"/tmp/image.png"})).unwrap())]),
+        PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![MessagePart::nativeToolCall("call".into(), "call-id".into(), "read_file".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"path":"/tmp/image.png"})).unwrap())]),
         PromptTurn::from_parts(PromptTurnKind::TOOL_RESULT, vec![MessagePart::toolResult("result".into(), 0, Some("call-id".into()), "read_file".into(), "success".into(), format!("tool text{}", image.link()))]),
     ]);
     request.available_tools = vec![ToolPrompt::new(
@@ -149,7 +149,7 @@ impl ProviderRuntimeSupport for TestRuntimeSupport {
     fn modelCapabilitiesForFunction(
         &self,
         _functionType: FunctionType,
-    ) -> Result<Option<operit_model::ModelConfigData::ModelCapabilities>, String> {
+    ) -> Result<Option<animabot_model::ModelConfigData::ModelCapabilities>, String> {
         Ok(None)
     }
 
@@ -228,7 +228,7 @@ impl ProviderRuntimeSupport for TestRuntimeSupport {
         _runtimeContextKey: Option<String>,
         _executionKind: Option<String>,
         _onIntermediateResult: Option<Arc<dyn Fn(String) + Send + Sync>>,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<Result<Option<String>, String>> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<Result<Option<String>, String>> {
         Box::pin(async move { Err("test runtime does not execute package hooks".to_string()) })
     }
 

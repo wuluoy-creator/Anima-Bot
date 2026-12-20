@@ -1,7 +1,7 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 /// Identifies the device that executes a workspace artifact.
 class WorkspaceArtifactOwner {

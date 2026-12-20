@@ -2,13 +2,13 @@
 use std::{collections::BTreeSet, net::{IpAddr, SocketAddr}};
 use crate::NodeServices::PeerConnectionInfo;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use operit_link::CoreLinkError;
-use operit_peer_link::PeerTransport;
+use animabot_link::CoreLinkError;
+use animabot_peer_link::PeerTransport;
 
 pub const VERSION: u32 = 2;
 pub const RELAY_VERSION: u32 = 3;
-const PREFIX: &str = "operit://connect/v2/";
-const RELAY_PREFIX: &str = "operit://connect/v3/";
+const PREFIX: &str = "animabot://connect/v2/";
+const RELAY_PREFIX: &str = "animabot://connect/v3/";
 const MAX_CODE_BYTES: usize = 4096;
 const MAX_ADDRESSES: usize = 8;
 
@@ -46,9 +46,9 @@ pub fn decode(code: &str, localNodeId: &str) -> Result<ConnectionInvitation, Cor
     let code = code.trim();
     require(code.len() <= MAX_CODE_BYTES, "Connection code is too large")?;
     let payload = code.strip_prefix(PREFIX).or_else(|| code.strip_prefix(RELAY_PREFIX)).ok_or_else(|| {
-        if code.starts_with("operit://connect/") {
+        if code.starts_with("animabot://connect/") {
             CoreLinkError::new("CONNECTION_CODE_VERSION", "This connection code requires a different app version")
-        } else { invalid("This is not an Operit device connection code") }
+        } else { invalid("This is not an Anima-Bot device connection code") }
     })?;
     let bytes = URL_SAFE_NO_PAD.decode(payload).map_err(|_| invalid("Connection code is damaged"))?;
     let invitation = serde_json::from_slice(&bytes).map_err(|_| invalid("Connection code has an invalid format"))?;
@@ -87,7 +87,7 @@ fn validate(invitation: &ConnectionInvitation, localNodeId: &str) -> Result<(), 
 /// Accepts only reachable network coordinates, excluding credentials and URL parameters.
 pub fn endpointTransport(address: &str) -> Result<PeerTransport, CoreLinkError> {
     if address.starts_with("relay+") {
-        operit_peer_link::relay_protocol::parse_endpoint(address).map_err(invalid)?;
+        animabot_peer_link::relay_protocol::parse_endpoint(address).map_err(invalid)?;
         return Ok(PeerTransport::Relay);
     }
     require(address.len() <= 320 && !address.chars().any(|ch| ch.is_whitespace() || ch.is_control()), "Invalid connection address")?;
@@ -182,7 +182,7 @@ mod tests {
     /// Rejects foreign, legacy, damaged and oversized codes before dialing.
     #[test]
     fn rejects_foreign_damaged_oversized_and_future_codes() {
-        for code in ["https://example.com", "operit://connect/v1/abc", "operit://connect/v3/abc", "operit://connect/v2/!", &"x".repeat(MAX_CODE_BYTES + 1)] {
+        for code in ["https://example.com", "animabot://connect/v1/abc", "animabot://connect/v3/abc", "animabot://connect/v2/!", &"x".repeat(MAX_CODE_BYTES + 1)] {
             assert!(decode(code, "local").is_err(), "{code}");
         }
         let valid = serde_json::to_value(invitation()).unwrap();
@@ -231,7 +231,7 @@ mod tests {
     fn relay_invitation_round_trip_rejects_mixed_transports() {
         let mut invite = invitation();
         invite.info.version = RELAY_VERSION;
-        invite.info.addresses = vec![operit_peer_link::relay_protocol::endpoint("wss://relay.example.com", &"a".repeat(64)).unwrap()];
+        invite.info.addresses = vec![animabot_peer_link::relay_protocol::endpoint("wss://relay.example.com", &"a".repeat(64)).unwrap()];
         let code = encode(&invite).unwrap();
         assert!(code.starts_with(RELAY_PREFIX));
         assert_eq!(decode(&code, "other").unwrap().info, invite.info);

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Operit.Installer
+namespace AnimaBot.Installer
 {
     public static class InstallerApplications
     {
@@ -32,8 +32,8 @@ namespace Operit.Installer
         private static void Check(uint result)
         {
             if (result != 0)
-                throw new Win32Exception((int)result, "无法自动关闭正在运行的 Operit2（系统错误 " + result
-                    + "）。请右键任务栏右下角的 Operit2 图标，选择“退出”，再重新安装。若仍有后台进程，请在任务管理器中结束 Operit2。");
+                throw new Win32Exception((int)result, "无法自动关闭正在运行的 Anima-Bot（系统错误 " + result
+                    + "）。请右键任务栏右下角的 Anima-Bot 图标，选择“退出”，再重新安装。若仍有后台进程，请在任务管理器中结束 Anima-Bot。");
         }
 
         /// <summary>Creates an isolated Restart Manager session.</summary>

@@ -73,7 +73,7 @@ test('summary is absent for streaming, user messages and results without file ch
 /** Invokes any callback through its real compiled action address, then settles effects. */
 async function dispatch(page, node, property) {
   assert.ok(node?.props[property]?.__actionId, `Missing ${property} on ${node?.type}`);
-  await page.context.__operit_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId });
+  await page.context.__animabot_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId });
   await page.settle();
 }
 
@@ -145,7 +145,7 @@ test('View changes carries the exact answer revision', async () => {
   const result = await page.click(open);
   assert.equal(result.actionResult, undefined);
   const [navigation] = JSON.parse(JSON.stringify(result.navigationCommands));
-  assert.equal(navigation.route, 'toolpkg:com.operit.change_review:ui:workspace');
+  assert.equal(navigation.route, 'toolpkg:com.animabot.change_review:ui:workspace');
   assert.equal(navigation.args.chatId, 'chat-a');
   assert.equal(navigation.args.messageTimestamp, 123);
   assert.equal(navigation.args.variantIndex, 1);
@@ -194,6 +194,6 @@ test('workspace home uses ordinary page navigation without presentation paramete
   const result = await page.click(page.nodes().find(node => node.type === 'InkWell'));
   assert.equal(result.actionResult, undefined);
   assert.deepEqual(JSON.parse(JSON.stringify(result.navigationCommands)), [{
-    route: 'toolpkg:com.operit.change_review:ui:workspace', args: {},
+    route: 'toolpkg:com.animabot.change_review:ui:workspace', args: {},
   }]);
 });

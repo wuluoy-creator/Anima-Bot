@@ -49,11 +49,11 @@ def ensure_android_signing() -> str:
         local[key] = signing[key]
     keystore = local["RELEASE_STORE_FILE"]
     alias = signing["RELEASE_KEY_ALIAS"]
-    credentials = {**os.environ, "OPERIT_KEYTOOL_STORE_PASSWORD": signing["RELEASE_STORE_PASSWORD"]}
+    credentials = {**os.environ, "ANIMABOT_KEYTOOL_STORE_PASSWORD": signing["RELEASE_STORE_PASSWORD"]}
     certificate = subprocess.run(
         [
             require_command("keytool"), "-exportcert", "-keystore", keystore,
-            "-alias", alias, "-storepass:env", "OPERIT_KEYTOOL_STORE_PASSWORD",
+            "-alias", alias, "-storepass:env", "ANIMABOT_KEYTOOL_STORE_PASSWORD",
         ],
         env=credentials,
         stdin=subprocess.DEVNULL,
@@ -66,17 +66,17 @@ def ensure_android_signing() -> str:
             "ANDROID_RELEASE_STORE_PASSWORD and ANDROID_RELEASE_KEY_ALIAS."
         )
     # Exporting a certificate does not unlock the private key; jarsigner tests both passwords.
-    with TemporaryDirectory(prefix="operit-android-signing-") as directory:
+    with TemporaryDirectory(prefix="animabot-android-signing-") as directory:
         probe = Path(directory) / "signing-check.jar"
         with zipfile.ZipFile(probe, "w") as archive:
             archive.writestr("signing-check.txt", "Android release signing check\n")
         result = subprocess.run(
             [
                 require_command("jarsigner"), "-keystore", keystore,
-                "-storepass:env", "OPERIT_KEYTOOL_STORE_PASSWORD",
-                "-keypass:env", "OPERIT_JARSIGNER_KEY_PASSWORD", str(probe), alias,
+                "-storepass:env", "ANIMABOT_KEYTOOL_STORE_PASSWORD",
+                "-keypass:env", "ANIMABOT_JARSIGNER_KEY_PASSWORD", str(probe), alias,
             ],
-            env={**credentials, "OPERIT_JARSIGNER_KEY_PASSWORD": signing["RELEASE_KEY_PASSWORD"]},
+            env={**credentials, "ANIMABOT_JARSIGNER_KEY_PASSWORD": signing["RELEASE_KEY_PASSWORD"]},
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -114,7 +114,7 @@ def android_release_store_file(signing: dict[str, str], signing_properties: Path
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build the Operit2 Android Flutter app.")
+    parser = argparse.ArgumentParser(description="Build the Anima-Bot Android Flutter app.")
     parser.add_argument("--build-name")
     parser.add_argument("--build-number")
     parser.add_argument("--enforce-lockfile", action="store_true")
@@ -136,7 +136,7 @@ def parse_args() -> argparse.Namespace:
 def verify_android_runtime_assets(apk_path: Path, abi: str) -> None:
     prefix = "assets/android-runtime/"
     with zipfile.ZipFile(apk_path) as archive:
-        if "assets/operit-android-module.json" in archive.namelist():
+        if "assets/animabot-android-module.json" in archive.namelist():
             raise RuntimeError("Ordinary Android App release must not contain the module runtime")
         asset_names = {
             entry.filename for entry in archive.infolist()
@@ -172,10 +172,10 @@ def verify_android_release_signatures(apk_path: Path, expected_signer: str) -> N
     if not apksigners:
         raise RuntimeError(f"Android SDK Build Tools with {tool} not found in {sdk}")
     apksigner = apksigners[-1]
-    with TemporaryDirectory(prefix="operit-apk-signatures-") as directory:
-        companion = Path(directory) / "operit-accessibility.apk"
+    with TemporaryDirectory(prefix="animabot-apk-signatures-") as directory:
+        companion = Path(directory) / "animabot-accessibility.apk"
         with zipfile.ZipFile(apk_path) as archive:
-            companion.write_bytes(archive.read("assets/companions/operit-accessibility.apk"))
+            companion.write_bytes(archive.read("assets/companions/animabot-accessibility.apk"))
         for apk in (apk_path, companion):
             result = subprocess.run(
                 [str(apksigner), "verify", "--print-certs", str(apk)],
@@ -245,7 +245,7 @@ def main() -> int:
         "--split-per-abi",
         "--target-platform",
         "android-arm64",
-        "--android-project-arg=operitRuntime=app",
+        "--android-project-arg=animabotRuntime=app",
     ]
     command.extend(flutter_build_options(args))
     if args.build_name:
@@ -256,7 +256,7 @@ def main() -> int:
     if args.impeller_backend:
         # Gradle project properties also arrive through ORG_GRADLE_PROJECT_*
         # environment variables, so the flutter CLI needs no extra flag.
-        build_env = {"ORG_GRADLE_PROJECT_operitImpellerBackend": args.impeller_backend}
+        build_env = {"ORG_GRADLE_PROJECT_animabotImpellerBackend": args.impeller_backend}
     run(command, cwd=FLUTTER_APP_DIR, env=build_env)
 
     apk_dir = FLUTTER_APP_DIR / "build" / "app" / "outputs" / "flutter-apk"

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/MessageCopyPreview.dart';
+import 'package:animabot/ui/features/chat/components/MessageCopyPreview.dart';
 
 import 'support/semantic_markdown_fixture.dart';
 

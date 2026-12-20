@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.message_insert_bundle",
+  "toolpkg_id": "com.animabot.message_insert_bundle",
   "version": "0.4.0",
   "api_version": "2.0.0",
   "main": "dist/main.js",

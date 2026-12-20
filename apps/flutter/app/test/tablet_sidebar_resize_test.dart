@@ -1,20 +1,20 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/l10n/generated/app_localizations_en.dart';
-import 'package:operit2/ui/main/components/DrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/NavigationLayoutMetrics.dart';
-import 'package:operit2/ui/main/layout/NavigationSidebarState.dart';
-import 'package:operit2/ui/main/layout/TabletLayout.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/l10n/generated/app_localizations_en.dart';
+import 'package:animabot/ui/main/components/DrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/NavigationLayoutMetrics.dart';
+import 'package:animabot/ui/main/layout/NavigationSidebarState.dart';
+import 'package:animabot/ui/main/layout/TabletLayout.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/native_sidebar_bridge.dart';
-import 'package:operit2/data/preferences/AppLanguage.dart';
+import 'package:animabot/data/preferences/AppLanguage.dart';
 
 const _panelKey = ValueKey('desktop-conversation-panel');
 const _handleKey = ValueKey('desktop-conversation-resize-handle');
@@ -252,7 +252,7 @@ Future<void> _pumpLayout(
   addTearDown(conversations.dispose);
   final bridge = NativeSidebarBridge();
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,

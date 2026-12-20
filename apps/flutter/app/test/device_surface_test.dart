@@ -6,17 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:fvp/fvp.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/device/DeviceSurfaceController.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/common/components/RetainedPage.dart';
-import 'package:operit2/ui/features/chat/components/workspace/device/DeviceSurfaceGeometry.dart';
-import 'package:operit2/ui/features/chat/components/workspace/device/WorkspaceDeviceSurfaceContent.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/device/DeviceSurfaceController.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/common/components/RetainedPage.dart';
+import 'package:animabot/ui/features/chat/components/workspace/device/DeviceSurfaceGeometry.dart';
+import 'package:animabot/ui/features/chat/components/workspace/device/WorkspaceDeviceSurfaceContent.dart';
 
 /// Verifies the coordinate and connection invariants that prevent cross-window input mistakes.
 void main() {
@@ -1540,7 +1540,7 @@ CoreEvent videoEvent(
   decodeValue: (bytes) => decodeCoreLink(bytes),
 );
 
-class _DeviceBridge extends OperitRuntimeBridge {
+class _DeviceBridge extends AnimaBotRuntimeBridge {
   bool physicalKeyboard = false;
   int maxFps = 120;
   final calls = <CoreCallRequest>[];

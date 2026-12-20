@@ -1,4 +1,4 @@
-// Modified by Operit: preserve the embedded manager identity in UserService children.
+// Modified for the embedded runtime: preserve the embedded manager identity in UserService children.
 // Modified by Anima-Bot: default UserService children to the fork's Android package.
 package moe.shizuku.starter;
 
@@ -55,7 +55,7 @@ public class ServiceStarter {
     public static String commandForUserService(String appProcess, String managerApkPath, String token, String packageName, String classname, String processNameSuffix, int callingUid, boolean debug) {
         String processName = String.format("%s:%s", packageName, processNameSuffix);
         return String.format(Locale.ENGLISH, USER_SERVICE_CMD_FORMAT,
-                managerApkPath, appProcess + " -Doperit.shizuku.manager=" + System.getProperty("operit.shizuku.manager", "com.animabot"), debug ? (" " + DEBUG_ARGS) : "",
+                managerApkPath, appProcess + " -Danimabot.shizuku.manager=" + System.getProperty("animabot.shizuku.manager", "com.animabot"), debug ? (" " + DEBUG_ARGS) : "",
                 processName,
                 token, packageName, classname, callingUid, debug ? (" " + "--debug-name=" + processName) : "");
     }
@@ -90,7 +90,7 @@ public class ServiceStarter {
     }
 
     private static boolean sendBinder(IBinder binder, String token) {
-        String packageName = System.getProperty("operit.shizuku.manager", "com.animabot");
+        String packageName = System.getProperty("animabot.shizuku.manager", "com.animabot");
         String name = packageName + ".shizuku";
         int userId = 0;
         IContentProvider provider = null;

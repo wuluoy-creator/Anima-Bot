@@ -1,25 +1,25 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:operit2/core/backup/ChatBackupDirectoryStorage.dart';
+import 'package:animabot/core/backup/ChatBackupDirectoryStorage.dart';
 import 'package:file_selector/file_selector.dart' show XTypeGroup;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/core/backup/ChatBackupService.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/common/ChatBackupDirectoryPanel.dart';
-import 'package:operit2/ui/common/ChatBackupRestorePanel.dart';
-import 'package:operit2/ui/features/settings/data/DataSettingsPanel.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/core/backup/ChatBackupService.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/runtime/RuntimeBootstrapManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/common/ChatBackupDirectoryPanel.dart';
+import 'package:animabot/ui/common/ChatBackupRestorePanel.dart';
+import 'package:animabot/ui/features/settings/data/DataSettingsPanel.dart';
 
 /// Exercises upgrade prompting, directory loss, daily deduplication and safe retention.
 void main() {
@@ -27,7 +27,7 @@ void main() {
   final manager = RuntimeBootstrapManager.instance;
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  const channel = MethodChannel('operit/runtime');
+  const channel = MethodChannel('animabot/runtime');
   setUpAll(ClientLogger.initialize);
 
   setUp(() async {
@@ -47,10 +47,10 @@ void main() {
 
   /// Shares the registered picker fixture between folder and document selection.
   _ExternalFolderPicker installPicker() {
-    final original = OperitFolderAccessPlatform.instance;
+    final original = AnimaBotFolderAccessPlatform.instance;
     final picker = _ExternalFolderPicker();
-    OperitFolderAccessPlatform.instance = picker;
-    addTearDown(() => OperitFolderAccessPlatform.instance = original);
+    AnimaBotFolderAccessPlatform.instance = picker;
+    addTearDown(() => AnimaBotFolderAccessPlatform.instance = original);
     return picker;
   }
 
@@ -115,7 +115,7 @@ void main() {
       (tester) async {
         final storage = _DirectoryStorage();
         final service = ChatBackupService(storage: storage);
-        final theme = buildOperitThemeData(
+        final theme = buildAnimaBotThemeData(
           ColorScheme.fromSeed(seedColor: Colors.blue, brightness: brightness),
           ThemePreferenceDefaults.snapshot,
           fontFamily: 'Aptos',
@@ -364,14 +364,14 @@ void main() {
       final storage = _DirectoryStorage();
       final service = ChatBackupService(storage: storage);
       await service.selectDirectory();
-      final prefix = 'operit-chats-${manager.activeIdentity.id}-';
+      final prefix = 'animabot-chats-${manager.activeIdentity.id}-';
       for (var day = 1; day <= 12; day++) {
         final name =
             '${prefix}2000-01-${day.toString().padLeft(2, '0')}-1.sqlite';
         storage.files[name] = _snapshot(name);
       }
       final manual = '${prefix}manual-2000-01-01-1.sqlite';
-      final foreign = 'operit-chats-other-install-2000-01-01-1.sqlite';
+      final foreign = 'animabot-chats-other-install-2000-01-01-1.sqlite';
       storage.files[manual] = _snapshot(manual);
       storage.files[foreign] = _snapshot(foreign);
       storage.failWrite = true;
@@ -400,7 +400,7 @@ void main() {
     final now = DateTime.now();
     final day =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    final name = 'operit-chats-${manager.activeIdentity.id}-$day-1.sqlite';
+    final name = 'animabot-chats-${manager.activeIdentity.id}-$day-1.sqlite';
     storage.files[name] = null;
     await service.checkAndBackup();
     await service.checkAndBackup();
@@ -446,7 +446,7 @@ void main() {
     await service.selectDirectory();
     final created = DateTime(2026, 11, 20, 8);
     final name =
-        'operit-chats-${manager.activeIdentity.id}-'
+        'animabot-chats-${manager.activeIdentity.id}-'
         'manual-2026-11-20-${created.millisecondsSinceEpoch}.sqlite';
     storage.files[name] = null;
     await service.checkAndBackup();
@@ -462,7 +462,7 @@ void main() {
       final now = DateTime(2026, 11, 20, 12);
       final service = ChatBackupService(storage: storage, now: () => now);
       await service.selectDirectory();
-      final prefix = 'operit-chats-${manager.activeIdentity.id}-';
+      final prefix = 'animabot-chats-${manager.activeIdentity.id}-';
       final names = <String>[];
       for (var day = 8; day <= 20; day++) {
         final date = DateTime(2026, 11, day, 8);
@@ -524,7 +524,7 @@ void main() {
       /// Mounts a new settings page using the supplied backup service.
       Future<void> showSettings(ChatBackupService owner) async {
         await tester.pumpWidget(
-          OperitTheme(
+          AnimaBotTheme(
             initialThemePreferenceSnapshot: ThemePreferenceDefaults.snapshot,
             initialThemeIsReady: false,
             unconfiguredChildEnabled: true,
@@ -614,7 +614,7 @@ void main() {
       var now = DateTime(2026, 11, 20, 12);
       final service = ChatBackupService(storage: storage, now: () => now);
       await service.selectDirectory();
-      const foreign = 'operit-chats-other-install-2026-11-20-1.sqlite';
+      const foreign = 'animabot-chats-other-install-2026-11-20-1.sqlite';
       storage.files[foreign] = null;
       for (var index = 0; index < 12; index++) {
         now = now.add(const Duration(minutes: 1));
@@ -645,13 +645,13 @@ void main() {
       );
       storage.selection = source;
       const name =
-          'operit-chats-previous-install-2026-01-01-1767268800000.sqlite';
+          'animabot-chats-previous-install-2026-01-01-1767268800000.sqlite';
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot: ThemePreferenceDefaults.snapshot,
           initialThemeIsReady: false,
           unconfiguredChildEnabled: true,
@@ -846,8 +846,8 @@ void main() {
       final storage = _DirectoryStorage();
       final service = ChatBackupService(storage: storage);
       await service.selectDirectory();
-      const old = 'operit-chats-old-install-2026-01-01-1.sqlite';
-      const another = 'operit-chats-old-install-2026-01-02-2.sqlite';
+      const old = 'animabot-chats-old-install-2026-01-01-1.sqlite';
+      const another = 'animabot-chats-old-install-2026-01-02-2.sqlite';
       storage.files[old] = _snapshot(old);
       storage.files[another] = null;
       storage.files['unrelated.txt'] = null;
@@ -982,7 +982,7 @@ class _DirectoryStorage implements PersistentDirectoryStorage {
 }
 
 /// Provides a chat export without starting the native runtime.
-class _ChatBridge extends OperitRuntimeBridge {
+class _ChatBridge extends AnimaBotRuntimeBridge {
   /// Rejects unexpected calls because snapshot files never pass through Flutter as chat JSON.
   @override
   Future<Uint8List> callBytes(CoreCallRequest request) async {
@@ -1006,7 +1006,7 @@ class _ChatBridge extends OperitRuntimeBridge {
 }
 
 /// Supplies an authorized local source without invoking a workspace document picker.
-class _ExternalFolderPicker extends OperitFolderAccessPlatform {
+class _ExternalFolderPicker extends AnimaBotFolderAccessPlatform {
   int selections = 0;
 
   /// Supplies an individually selectable document larger than one reverse-stream chunk.

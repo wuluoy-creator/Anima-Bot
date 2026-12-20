@@ -4,17 +4,17 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/StorageDirectorySelectionError.dart';
-import 'package:operit2/ui/features/onboarding/OnboardingStartupRoute.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/runtime/RuntimeBootstrapManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/StorageDirectorySelectionError.dart';
+import 'package:animabot/ui/features/onboarding/OnboardingStartupRoute.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final originalFolderAccess = OperitFolderAccessPlatform.instance;
-  const runtimeChannel = MethodChannel('operit/runtime');
+  final originalFolderAccess = AnimaBotFolderAccessPlatform.instance;
+  const runtimeChannel = MethodChannel('animabot/runtime');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
@@ -32,7 +32,7 @@ void main() {
   });
 
   tearDown(() {
-    OperitFolderAccessPlatform.instance = originalFolderAccess;
+    AnimaBotFolderAccessPlatform.instance = originalFolderAccess;
     messenger.setMockMethodCallHandler(runtimeChannel, null);
   });
 
@@ -85,7 +85,7 @@ void main() {
       tester,
     ) async {
       final picker = _FolderAccess(() async => throw _termuxError());
-      OperitFolderAccessPlatform.instance = picker;
+      AnimaBotFolderAccessPlatform.instance = picker;
       final l10n = await _pumpStoragePage(tester);
       final field = _pathField(label);
       final originalPath = tester.widget<TextField>(field).controller!.text;
@@ -98,13 +98,13 @@ void main() {
       expect(tester.widget<TextField>(field).controller!.text, originalPath);
       expect(tester.takeException(), isNull);
 
-      picker.select = () async => '  /storage/emulated/0/Documents/Operit  ';
+      picker.select = () async => '  /storage/emulated/0/Documents/Anima-Bot  ';
       await tester.tap(find.byTooltip('选择$label'));
       await tester.pumpAndSettle();
 
       expect(
         tester.widget<TextField>(field).controller!.text,
-        '/storage/emulated/0/Documents/Operit',
+        '/storage/emulated/0/Documents/Anima-Bot',
       );
       expect(find.text(l10n.storageDirectoryTermuxUnsupported), findsNothing);
       final otherLabel = label == '运行时目录' ? '工作区目录' : '运行时目录';
@@ -120,7 +120,7 @@ void main() {
     tester,
   ) async {
     final picker = _FolderAccess(() async => null);
-    OperitFolderAccessPlatform.instance = picker;
+    AnimaBotFolderAccessPlatform.instance = picker;
     await _pumpStoragePage(tester);
     for (final selection in <String?>[null, '', '   ']) {
       picker.select = () async => selection;
@@ -137,7 +137,7 @@ void main() {
   testWidgets('picking the runtime directory leaves the workspace unchanged', (
     tester,
   ) async {
-    OperitFolderAccessPlatform.instance = _FolderAccess(() async => '/runtime/.');
+    AnimaBotFolderAccessPlatform.instance = _FolderAccess(() async => '/runtime/.');
     final l10n = await _pumpStoragePage(tester);
 
     await tester.tap(find.byTooltip('选择工作区目录'));
@@ -239,7 +239,7 @@ void main() {
   testWidgets('other picker failures are shown rather than escaping the zone', (
     tester,
   ) async {
-    OperitFolderAccessPlatform.instance = _FolderAccess(
+    AnimaBotFolderAccessPlatform.instance = _FolderAccess(
       () async => throw PlatformException(
         code: 'permission_denied',
         message: 'Access denied',
@@ -260,7 +260,7 @@ void main() {
       tester,
     ) async {
       final pending = Completer<String?>();
-      OperitFolderAccessPlatform.instance = _FolderAccess(() => pending.future);
+      AnimaBotFolderAccessPlatform.instance = _FolderAccess(() => pending.future);
       await _pumpStoragePage(tester);
       await tester.tap(find.byTooltip('选择工作区目录'));
       await tester.pumpWidget(const SizedBox.shrink());
@@ -308,7 +308,7 @@ Future<AppLocalizations> _pumpStoragePage(WidgetTester tester) async {
   return AppLocalizations.of(tester.element(find.byTooltip('选择工作区目录')))!;
 }
 
-class _FolderAccess extends OperitFolderAccessPlatform {
+class _FolderAccess extends AnimaBotFolderAccessPlatform {
   _FolderAccess(this.select);
 
   Future<String?> Function() select;

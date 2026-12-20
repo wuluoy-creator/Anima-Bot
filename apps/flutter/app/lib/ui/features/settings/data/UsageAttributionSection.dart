@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/ModelDisplayName.dart';
 import '../model/ProviderLogo.dart';
 import 'UsageBentoComponents.dart';
@@ -195,7 +195,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
             Text(
               l10n.settingsDataDetailedStatsFunctionModels,
               style: text.labelLarge?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
@@ -217,7 +217,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
             Text(
               l10n.settingsDataDetailedStatsSourceLabel,
               style: text.labelLarge?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
@@ -394,7 +394,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
               child: Text(
                 '${record.provider} · ${formatModelDisplayName(record.modelName)}',
                 style: text.bodyMedium?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             ),
@@ -409,7 +409,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
                 usageStatusLabel(l10n, record.status),
                 style: text.labelSmall?.copyWith(
                   color: statusColor,
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             ),
@@ -433,7 +433,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
                 '${speed.toStringAsFixed(1)} tok/s',
                 style: text.labelSmall?.copyWith(
                   color: colors.primary,
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             if (record.waitDurationMs > 0)
@@ -447,7 +447,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
               Text(
                 formatCurrencyWithCode(cost.currency, cost.cost, decimals: 4),
                 style: text.labelSmall?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
             if (record.keyFingerprint.isNotEmpty)
@@ -496,7 +496,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
               Text(
                 l10n.settingsUsageRequestDetailTitle,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: OperitFontWeight.bold,
+                  fontWeight: AnimaBotFontWeight.bold,
                 ),
               ),
               const SizedBox(height: 12),
@@ -601,7 +601,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
             child: Text(
               value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: OperitFontWeight.bold,
+                fontWeight: AnimaBotFontWeight.bold,
               ),
             ),
           ),
@@ -656,7 +656,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
       Text(
         '${formatCompactTokenCount(group.totalTokens)} tok',
         style: tabularTextStyle(
-          text.bodyMedium?.copyWith(fontWeight: OperitFontWeight.bold),
+          text.bodyMedium?.copyWith(fontWeight: AnimaBotFontWeight.bold),
         ),
       ),
       Text(
@@ -664,7 +664,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
         style: tabularTextStyle(
           text.labelSmall?.copyWith(
             color: colors.primary,
-            fontWeight: OperitFontWeight.bold,
+            fontWeight: AnimaBotFontWeight.bold,
           ),
         ),
       ),
@@ -693,7 +693,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.labelLarge?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                       Text(
@@ -715,7 +715,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
                       '${formatCompactTokenCount(group.totalTokens)} tok',
                       style: tabularTextStyle(
                         text.labelLarge?.copyWith(
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -724,7 +724,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
                       style: tabularTextStyle(
                         text.labelSmall?.copyWith(
                           color: colors.primary,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),
@@ -770,7 +770,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
                       style: tabularTextStyle(
                         text.labelSmall?.copyWith(
                           color: colors.primary,
-                          fontWeight: OperitFontWeight.bold,
+                          fontWeight: AnimaBotFontWeight.bold,
                         ),
                       ),
                     ),

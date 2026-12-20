@@ -1,4 +1,4 @@
-group 'operit.plugin.sdk.flutter'
+group 'animabot.plugin.sdk.flutter'
 version '0.1.0'
 
 buildscript {
@@ -12,7 +12,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    namespace 'operit.plugin.sdk.flutter'
+    namespace 'animabot.plugin.sdk.flutter'
     compileSdk 36
     defaultConfig { minSdk 24; consumerProguardFiles '../../kotlin/consumer-rules.pro' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/l10n/generated/app_localizations_zh.dart';
-import 'package:operit2/ui/features/chat/components/style/input/common/InputProcessingStatusLane.dart';
+import 'package:animabot/l10n/generated/app_localizations_zh.dart';
+import 'package:animabot/ui/features/chat/components/style/input/common/InputProcessingStatusLane.dart';
 
 void main() {
   test('maps summary processing keys to the Kotlin-era Chinese text', () {

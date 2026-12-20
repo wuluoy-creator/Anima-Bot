@@ -142,11 +142,11 @@ fn initialization(store: &PreferencesDataStore, snapshot: &Snapshot) -> Result<S
 /// Record only known-safe local effects. Replay can seed this same index from
 /// the originals it already loaded; ordinary commits never load old payloads.
 fn compact_local(
-    tx: &mut dyn operit_host_api::RuntimeSqliteTransaction,
+    tx: &mut dyn animabot_host_api::RuntimeSqliteTransaction,
     path: &str, format: u32, node: &str, originals: &[SyncOperation],
 ) -> Result<(), crate::SyncOperationStore::SyncOperationStoreError> {
     if tx.query("SELECT 1 FROM preference_compaction_policy WHERE path=?1 AND format=?2 AND safe=1",
-        vec![super::text(path), operit_host_api::SqliteValue::Integer(format.into())])?.is_empty() { return Ok(()); }
+        vec![super::text(path), animabot_host_api::SqliteValue::Integer(format.into())])?.is_empty() { return Ok(()); }
     let local_origin = format!("{node}:preferences");
     for original in originals.iter().filter(|op| op.originDeviceId == local_origin
         && op.payload["contractVersion"] == 1 && op.operation != "initialize"
@@ -443,7 +443,7 @@ fn snapshot_unlocked(store: &PreferencesDataStore) -> Result<Snapshot, Error> {
     let mut values = match store.readFromStorage() {
         Ok(values) => values,
         Err(error @ (Error::Json(_) | Error::Encryption(_) | Error::Message(_))) => {
-            operit_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_consistency.damaged owner={} error={error}", store.storagePath));
+            animabot_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_consistency.damaged owner={} error={error}", store.storagePath));
             let mut capture = Snapshot { damage: None, node: journal(store)?.localDeviceId()?,
                 data: Data::empty(file::preferenceOwner(&store.storagePath, store.schema.as_ref().map_or(0, |schema|schema.currentVersion))),
                 covered: BTreeSet::new(), generation: 0 };
@@ -534,7 +534,7 @@ pub fn file_snapshot(store: &PreferencesDataStore, expected: &str) -> Result<Str
     } else {
         let format = current.data.owner.format;
         let mut entries = current.data.values;
-        entries.insert("__operit_preferences_schema_version".into(), serde_json::json!(format));
+        entries.insert("__animabot_preferences_schema_version".into(), serde_json::json!(format));
         Ok(serde_json::to_string_pretty(&entries)?)
     }
 }

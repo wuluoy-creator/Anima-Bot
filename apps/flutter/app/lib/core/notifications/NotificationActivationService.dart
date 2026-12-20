@@ -18,7 +18,7 @@ class NotificationActivationService {
       NotificationActivationService._();
 
   static const String _logTag = 'NotificationActivation';
-  static const MethodChannel _runtimeChannel = MethodChannel('operit/runtime');
+  static const MethodChannel _runtimeChannel = MethodChannel('animabot/runtime');
 
   final List<String> _queuedChatIds = <String>[];
   Future<void> Function(String chatId)? _chatHandler;
@@ -73,7 +73,7 @@ class NotificationActivationService {
   void _receiveStartupArguments(List<String> arguments) {
     for (final argument in arguments) {
       final uri = Uri.tryParse(argument);
-      if (uri == null || uri.scheme != 'operit2') {
+      if (uri == null || uri.scheme != 'animabot') {
         continue;
       }
       final activation = switch (uri.host) {

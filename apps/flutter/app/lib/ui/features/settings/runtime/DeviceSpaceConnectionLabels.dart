@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Describes local pairing independently of the currently selected Space route.
 /// Hops count Peer Links, not forwarding devices or transport relay servers.

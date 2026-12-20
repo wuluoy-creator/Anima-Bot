@@ -1,15 +1,15 @@
 //! User-editable policies for app-managed workspace and conversation files.
 #![allow(non_snake_case)]
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
-use operit_host_api::{HostError, HostResult, RuntimeStorageHost};
-use operit_util::RuntimeStorageLayout::{
+use animabot_host_api::{HostError, HostResult, RuntimeStorageHost};
+use animabot_util::RuntimeStorageLayout::{
     DEFAULT_AUTO_SYNC_FILE_BYTES, DEFAULT_AUTO_SYNC_TOTAL_BYTES,
 };
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::Arc};
 
-pub const POLICY_PATH: &str = ".operit/sync.json";
-pub const REFERENCE_SUFFIX: &str = ".operit-ref.json";
+pub const POLICY_PATH: &str = ".animabot/sync.json";
+pub const REFERENCE_SUFFIX: &str = ".animabot-ref.json";
 pub const MAX_POLICY_BYTES: usize = 256 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -227,7 +227,7 @@ pub fn ignored(rules: &[Gitignore], path: &str, directory: bool) -> bool {
     ignored
 }
 pub fn isControl(root: &str, path: &str) -> bool {
-    path == format!("{root}/{POLICY_PATH}") || path == format!("{root}/.operit")
+    path == format!("{root}/{POLICY_PATH}") || path == format!("{root}/.animabot")
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -254,7 +254,7 @@ impl FileReference {
             .identity()?
             .nodeId;
         Ok(Self {
-            format: "operit_file_reference".into(),
+            format: "animabot_file_reference".into(),
             version: 1,
             nodeId,
             path,
@@ -264,11 +264,11 @@ impl FileReference {
         })
     }
     pub fn validate(&self) -> Result<(), String> {
-        if self.format != "operit_file_reference"
+        if self.format != "animabot_file_reference"
             || self.version != 1
             || self.nodeId.trim().is_empty()
             || self.fileSize < 0
-            || !["/app/", "/operitapp/", "/mnt/", "/virtual/"]
+            || !["/app/", "/animabot/", "/mnt/", "/virtual/"]
                 .iter()
                 .any(|root| self.path.starts_with(root))
             || self.path.contains(['\\', '\0'])

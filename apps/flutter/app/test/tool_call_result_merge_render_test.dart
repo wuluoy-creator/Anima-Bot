@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
-import 'package:operit2/ui/features/chat/components/part/FileDiffDisplay.dart';
-import 'package:operit2/ui/features/chat/components/part/ThinkToolsXmlNodeGrouper.dart';
-import 'package:operit2/ui/features/chat/components/part/ToolCallResultMergeRender.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/ui/features/chat/components/part/FileDiffDisplay.dart';
+import 'package:animabot/ui/features/chat/components/part/ThinkToolsXmlNodeGrouper.dart';
+import 'package:animabot/ui/features/chat/components/part/ToolCallResultMergeRender.dart';
 
 /// Verifies ordered tool/result merging and its interaction with groups.
 void main() {
@@ -550,7 +550,7 @@ void main() {
     ) async {
       final nodes = <MarkdownNodeStable>[
         _xml(
-          '<tool name="super_admin:bash"><param name="command">cd \'D:/Operit2\' &amp;&amp; git status</param></tool>',
+          '<tool name="super_admin:bash"><param name="command">cd \'D:/Anima-Bot\' &amp;&amp; git status</param></tool>',
         ),
         _xml(
           '<tool_result name="super_admin:bash" status="success">clean tree</tool_result>',

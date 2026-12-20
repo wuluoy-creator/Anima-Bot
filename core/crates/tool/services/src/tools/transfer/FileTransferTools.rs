@@ -7,18 +7,18 @@
 //! byte size and SHA-256 both match.
 
 use std::collections::HashMap;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use std::sync::{Mutex, OnceLock};
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use sha2::{Digest, Sha256};
 
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::javascript::{
     JsDeviceToolAction, JsDeviceToolCall, JsToolCallRequest, JsToolCallResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolAccessSpec, ToolBoundary, ToolEffect, ToolInvocationContext, ToolInvocationFuture,
     ToolParameter, ToolValidationResult,
 };
@@ -38,7 +38,7 @@ pub const FS_READ_CHUNK_TOOL: &str = "__fs_read_chunk";
 pub const FS_PUSH_FILE_TOOL: &str = "__fs_push_file";
 
 struct TransferSession {
-    _staging: operit_vfs::FileCache::PendingFile,
+    _staging: animabot_vfs::FileCache::PendingFile,
     filesystem: VisualFileSystem,
     tempPath: String,
     destinationPath: String,
@@ -54,7 +54,7 @@ fn sessions() -> &'static Mutex<HashMap<String, TransferSession>> {
 }
 
 fn nowMs() -> i64 {
-    operit_host_api::TimeUtils::currentTimeMillis()
+    animabot_host_api::TimeUtils::currentTimeMillis()
 }
 
 fn takeSession(transferId: &str) -> Result<TransferSession, String> {
@@ -67,7 +67,7 @@ fn takeSession(transferId: &str) -> Result<TransferSession, String> {
 
 fn restoreSession(session: TransferSession) {
     let transferId = session.tempPath.rsplit('/').next().expect("validated transfer path")
-        .trim_start_matches("operit-part-").to_string();
+        .trim_start_matches("animabot-part-").to_string();
     sessions()
         .lock()
         .expect("transfer sessions mutex poisoned")
@@ -126,7 +126,7 @@ pub struct FileTransferExecutor {
     pub operation: FileTransferOperation,
 }
 
-impl operit_tools::ToolExecutionManager::AsyncToolExecutor for FileTransferExecutor {
+impl animabot_tools::ToolExecutionManager::AsyncToolExecutor for FileTransferExecutor {
     fn validateParameters(&self, tool: &AITool) -> ToolValidationResult {
         let required: &[&str] = match self.operation {
             FileTransferOperation::Begin => &["destination_path", "expected_size"],
@@ -209,7 +209,7 @@ impl StandardFileSystemTools {
             Ok(file) => file,
             Err(error) => return toolError(tool, format!("Invalid destination: {error}")),
         };
-        let destinationPath = operit_host_api::FileTarget::vfsPath(&destination).to_owned();
+        let destinationPath = animabot_host_api::FileTarget::vfsPath(&destination).to_owned();
         let Some((parent, _)) = destinationPath.rsplit_once('/') else {
             return toolError(tool, "Invalid destination parent".into());
         };
@@ -220,7 +220,7 @@ impl StandardFileSystemTools {
             return toolError(tool, format!("Cannot create destination directory: {error}"));
         }
         let transferId = uuid::Uuid::new_v4().to_string();
-        let tempPath = format!("{parent}/operit-part-{transferId}");
+        let tempPath = format!("{parent}/animabot-part-{transferId}");
         let staging = match vfs.stageCacheFile(&tempPath) {
             Ok(guard) => guard,
             Err(error) => return toolError(tool, error),
@@ -568,12 +568,12 @@ impl StandardFileSystemTools {
     ) -> Result<(i64, String), String> {
         let filesystem = self.transferVfs();
         let destinationPath = filesystem.fileResource(None, destinationPath)?;
-        let destinationPath = operit_host_api::FileSource::vfsPath(&destinationPath);
+        let destinationPath = animabot_host_api::FileSource::vfsPath(&destinationPath);
         let (parent, _) = destinationPath.rsplit_once('/').ok_or("Invalid destination parent")?;
         if parent.is_empty() { return Err("Invalid destination parent".into()); }
         filesystem.makeDirectory(parent, true)
             .map_err(|error| format!("Cannot create destination directory: {error}"))?;
-        let tempPath = format!("{parent}/operit-part-{}", uuid::Uuid::new_v4());
+        let tempPath = format!("{parent}/animabot-part-{}", uuid::Uuid::new_v4());
         let (totalSize, mut bytes) = self.readRemoteChunk(
             sourceNodeId, sourceInnerPath, 0, TRANSFER_CHUNK_BYTES as i64,
         ).await?;
@@ -868,5 +868,5 @@ fn extract_size_sha(value: &serde_json::Value) -> Option<(i64, String)> {
 
 /// Syntactic check mirroring the resolver's prefix rule.
 fn splitQualified(text: &str) -> bool {
-    operit_vfs::VfsPath::splitNodePath(text).is_some()
+    animabot_vfs::VfsPath::splitNodePath(text).is_some()
 }

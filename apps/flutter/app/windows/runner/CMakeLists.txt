@@ -13,7 +13,7 @@ add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
   "native_crash_report.cpp"
-  "operit_runtime_channel.cpp"
+  "animabot_runtime_channel.cpp"
   "system_audio_input_channel.cpp"
   "utils.cpp"
   "win32_window.cpp"
@@ -26,7 +26,7 @@ add_executable(${BINARY_NAME} WIN32
 # Apply the standard set of build settings. This can be removed for applications
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})
-target_compile_definitions(${BINARY_NAME} PRIVATE "$<$<CONFIG:Debug>:OPERIT_DEBUG_VARIANT>")
+target_compile_definitions(${BINARY_NAME} PRIVATE "$<$<CONFIG:Debug>:ANIMABOT_DEBUG_VARIANT>")
 
 # Add preprocessor definitions for the build version.
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION=\"${FLUTTER_VERSION}\"")
@@ -49,188 +49,188 @@ target_link_libraries(${BINARY_NAME} PRIVATE "wtsapi32.lib" "iphlpapi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "gdiplus.lib" "dbghelp.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
-set(OPERIT_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../")
-add_subdirectory("${OPERIT_REPO_ROOT}/hosts/desktop-cli-launcher"
+set(ANIMABOT_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../")
+add_subdirectory("${ANIMABOT_REPO_ROOT}/hosts/desktop-cli-launcher"
   "${CMAKE_CURRENT_BINARY_DIR}/desktop-cli-launcher")
-set_target_properties(operit2-cli operit-core PROPERTIES
+set_target_properties(animabot-cli animabot-core PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>")
-set(OPERIT_PLUGIN_SYNC_PYTHON "${OPERIT_REPO_ROOT}/.venv/Scripts/python.exe")
-set(OPERIT_PLUGIN_SYNC_SCRIPT "${OPERIT_REPO_ROOT}/plugins/tools/sync_plugin_packages.py")
-set(OPERIT_FLUTTER_BRIDGE_CRATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../native/operit-flutter-bridge")
-include("${CMAKE_CURRENT_SOURCE_DIR}/operit_windows_bash.cmake")
-add_dependencies(${BINARY_NAME} operit_windows_bash)
-find_program(OPERIT_CARGO_EXECUTABLE
+set(ANIMABOT_PLUGIN_SYNC_PYTHON "${ANIMABOT_REPO_ROOT}/.venv/Scripts/python.exe")
+set(ANIMABOT_PLUGIN_SYNC_SCRIPT "${ANIMABOT_REPO_ROOT}/plugins/tools/sync_plugin_packages.py")
+set(ANIMABOT_FLUTTER_BRIDGE_CRATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../native/animabot-flutter-bridge")
+include("${CMAKE_CURRENT_SOURCE_DIR}/animabot_windows_bash.cmake")
+add_dependencies(${BINARY_NAME} animabot_windows_bash)
+find_program(ANIMABOT_CARGO_EXECUTABLE
   NAMES cargo cargo.exe
   HINTS "$ENV{USERPROFILE}/.cargo/bin" "$ENV{CARGO_HOME}/bin"
   REQUIRED
 )
-get_filename_component(OPERIT_CARGO_BIN_DIR "${OPERIT_CARGO_EXECUTABLE}" DIRECTORY)
-get_filename_component(OPERIT_DERIVED_CARGO_HOME "${OPERIT_CARGO_BIN_DIR}" DIRECTORY)
-get_filename_component(OPERIT_TOOLCHAIN_ROOT "${OPERIT_DERIVED_CARGO_HOME}" DIRECTORY)
+get_filename_component(ANIMABOT_CARGO_BIN_DIR "${ANIMABOT_CARGO_EXECUTABLE}" DIRECTORY)
+get_filename_component(ANIMABOT_DERIVED_CARGO_HOME "${ANIMABOT_CARGO_BIN_DIR}" DIRECTORY)
+get_filename_component(ANIMABOT_TOOLCHAIN_ROOT "${ANIMABOT_DERIVED_CARGO_HOME}" DIRECTORY)
 if(DEFINED ENV{CARGO_HOME} AND NOT "$ENV{CARGO_HOME}" STREQUAL "")
-  set(OPERIT_CARGO_HOME "$ENV{CARGO_HOME}")
+  set(ANIMABOT_CARGO_HOME "$ENV{CARGO_HOME}")
 else()
-  set(OPERIT_CARGO_HOME "${OPERIT_DERIVED_CARGO_HOME}")
+  set(ANIMABOT_CARGO_HOME "${ANIMABOT_DERIVED_CARGO_HOME}")
 endif()
 if(DEFINED ENV{RUSTUP_HOME} AND NOT "$ENV{RUSTUP_HOME}" STREQUAL "")
-  set(OPERIT_RUSTUP_HOME "$ENV{RUSTUP_HOME}")
-elseif(EXISTS "${OPERIT_TOOLCHAIN_ROOT}/rustup")
-  set(OPERIT_RUSTUP_HOME "${OPERIT_TOOLCHAIN_ROOT}/rustup")
-elseif(EXISTS "${OPERIT_TOOLCHAIN_ROOT}/.rustup")
-  set(OPERIT_RUSTUP_HOME "${OPERIT_TOOLCHAIN_ROOT}/.rustup")
+  set(ANIMABOT_RUSTUP_HOME "$ENV{RUSTUP_HOME}")
+elseif(EXISTS "${ANIMABOT_TOOLCHAIN_ROOT}/rustup")
+  set(ANIMABOT_RUSTUP_HOME "${ANIMABOT_TOOLCHAIN_ROOT}/rustup")
+elseif(EXISTS "${ANIMABOT_TOOLCHAIN_ROOT}/.rustup")
+  set(ANIMABOT_RUSTUP_HOME "${ANIMABOT_TOOLCHAIN_ROOT}/.rustup")
 else()
-  set(OPERIT_RUSTUP_HOME "")
+  set(ANIMABOT_RUSTUP_HOME "")
 endif()
-set(OPERIT_RUSTUP_ENV)
-if(OPERIT_CARGO_HOME)
-  list(APPEND OPERIT_RUSTUP_ENV "CARGO_HOME=${OPERIT_CARGO_HOME}")
+set(ANIMABOT_RUSTUP_ENV)
+if(ANIMABOT_CARGO_HOME)
+  list(APPEND ANIMABOT_RUSTUP_ENV "CARGO_HOME=${ANIMABOT_CARGO_HOME}")
 endif()
-if(OPERIT_RUSTUP_HOME)
-  list(APPEND OPERIT_RUSTUP_ENV "RUSTUP_HOME=${OPERIT_RUSTUP_HOME}")
+if(ANIMABOT_RUSTUP_HOME)
+  list(APPEND ANIMABOT_RUSTUP_ENV "RUSTUP_HOME=${ANIMABOT_RUSTUP_HOME}")
 endif()
 if(DEFINED ENV{RUSTUP_TOOLCHAIN} AND NOT "$ENV{RUSTUP_TOOLCHAIN}" STREQUAL "")
-  set(OPERIT_RUSTUP_TOOLCHAIN "$ENV{RUSTUP_TOOLCHAIN}")
+  set(ANIMABOT_RUSTUP_TOOLCHAIN "$ENV{RUSTUP_TOOLCHAIN}")
 else()
-  set(OPERIT_RUSTUP_TOOLCHAIN "stable-${OPERIT_WINDOWS_RUST_ARCH}-pc-windows-msvc")
+  set(ANIMABOT_RUSTUP_TOOLCHAIN "stable-${ANIMABOT_WINDOWS_RUST_ARCH}-pc-windows-msvc")
 endif()
-list(APPEND OPERIT_RUSTUP_ENV "RUSTUP_TOOLCHAIN=${OPERIT_RUSTUP_TOOLCHAIN}")
+list(APPEND ANIMABOT_RUSTUP_ENV "RUSTUP_TOOLCHAIN=${ANIMABOT_RUSTUP_TOOLCHAIN}")
 
 # Keep the plugin sync step incremental.  A custom target without an output is
 # always considered out of date by MSBuild, which otherwise runs the plugin
 # SDK code generator on every Flutter build.
-file(GLOB_RECURSE OPERIT_PLUGIN_SYNC_INPUTS CONFIGURE_DEPENDS
-  "${OPERIT_REPO_ROOT}/plugins/packages/buildin/*"
-  "${OPERIT_REPO_ROOT}/plugins/packages/external/*"
-  "${OPERIT_REPO_ROOT}/plugins/types/*"
-  "${OPERIT_REPO_ROOT}/core/crates/plugin/codegen/*"
-  "${OPERIT_REPO_ROOT}/core/crates/plugin/sdk/*"
+file(GLOB_RECURSE ANIMABOT_PLUGIN_SYNC_INPUTS CONFIGURE_DEPENDS
+  "${ANIMABOT_REPO_ROOT}/plugins/packages/buildin/*"
+  "${ANIMABOT_REPO_ROOT}/plugins/packages/external/*"
+  "${ANIMABOT_REPO_ROOT}/plugins/types/*"
+  "${ANIMABOT_REPO_ROOT}/core/crates/plugin/codegen/*"
+  "${ANIMABOT_REPO_ROOT}/core/crates/plugin/sdk/*"
 )
 # Node package contents are not inputs to the Python plugin synchronizer.
 # Keeping pnpm's package links out of DEPENDS avoids stale/missing node_modules paths in MSBuild.
-list(FILTER OPERIT_PLUGIN_SYNC_INPUTS EXCLUDE REGEX "(^|[/\\\\])node_modules([/\\\\]|$)")
-list(FILTER OPERIT_PLUGIN_SYNC_INPUTS EXCLUDE REGEX "(^|[/\\\\])(dist|\\.out)([/\\\\]|$)")
-list(FILTER OPERIT_PLUGIN_SYNC_INPUTS EXCLUDE REGEX "[/\\\\]\\.sync_[^/\\\\]*\\.json$")
-list(APPEND OPERIT_PLUGIN_SYNC_INPUTS
-  "${OPERIT_PLUGIN_SYNC_SCRIPT}"
-  "${OPERIT_REPO_ROOT}/tools/build_scripts/build_cache.py"
-  "${OPERIT_REPO_ROOT}/tools/build_scripts/cargo_build.py"
-  "${OPERIT_REPO_ROOT}/plugins/tools/package.json"
-  "${OPERIT_REPO_ROOT}/plugins/tools/package-lock.json"
-  "${OPERIT_REPO_ROOT}/core/Cargo.toml"
-  "${OPERIT_REPO_ROOT}/core/Cargo.lock"
+list(FILTER ANIMABOT_PLUGIN_SYNC_INPUTS EXCLUDE REGEX "(^|[/\\\\])node_modules([/\\\\]|$)")
+list(FILTER ANIMABOT_PLUGIN_SYNC_INPUTS EXCLUDE REGEX "(^|[/\\\\])(dist|\\.out)([/\\\\]|$)")
+list(FILTER ANIMABOT_PLUGIN_SYNC_INPUTS EXCLUDE REGEX "[/\\\\]\\.sync_[^/\\\\]*\\.json$")
+list(APPEND ANIMABOT_PLUGIN_SYNC_INPUTS
+  "${ANIMABOT_PLUGIN_SYNC_SCRIPT}"
+  "${ANIMABOT_REPO_ROOT}/tools/build_scripts/build_cache.py"
+  "${ANIMABOT_REPO_ROOT}/tools/build_scripts/cargo_build.py"
+  "${ANIMABOT_REPO_ROOT}/plugins/tools/package.json"
+  "${ANIMABOT_REPO_ROOT}/plugins/tools/package-lock.json"
+  "${ANIMABOT_REPO_ROOT}/core/Cargo.toml"
+  "${ANIMABOT_REPO_ROOT}/core/Cargo.lock"
 )
-set(OPERIT_PLUGIN_SYNC_STAMP
-  "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/sync_operit_plugins-$<CONFIG>.stamp")
-add_custom_command(OUTPUT "${OPERIT_PLUGIN_SYNC_STAMP}"
-  COMMAND ${CMAKE_COMMAND} -E env ${OPERIT_RUSTUP_ENV}
-    "${OPERIT_PLUGIN_SYNC_PYTHON}" "${OPERIT_PLUGIN_SYNC_SCRIPT}" --source runtime --no-hot-reload --flutter-assets
-  WORKING_DIRECTORY "${OPERIT_REPO_ROOT}"
+set(ANIMABOT_PLUGIN_SYNC_STAMP
+  "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/sync_animabot_plugins-$<CONFIG>.stamp")
+add_custom_command(OUTPUT "${ANIMABOT_PLUGIN_SYNC_STAMP}"
+  COMMAND ${CMAKE_COMMAND} -E env ${ANIMABOT_RUSTUP_ENV}
+    "${ANIMABOT_PLUGIN_SYNC_PYTHON}" "${ANIMABOT_PLUGIN_SYNC_SCRIPT}" --source runtime --no-hot-reload --flutter-assets
+  WORKING_DIRECTORY "${ANIMABOT_REPO_ROOT}"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles"
-  COMMAND "${CMAKE_COMMAND}" -E touch "${OPERIT_PLUGIN_SYNC_STAMP}"
-  DEPENDS ${OPERIT_PLUGIN_SYNC_INPUTS}
-  COMMENT "Synchronizing Operit plugin packages"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${ANIMABOT_PLUGIN_SYNC_STAMP}"
+  DEPENDS ${ANIMABOT_PLUGIN_SYNC_INPUTS}
+  COMMENT "Synchronizing Anima-Bot plugin packages"
   VERBATIM
 )
-add_custom_target(sync_operit_plugins DEPENDS "${OPERIT_PLUGIN_SYNC_STAMP}")
+add_custom_target(sync_animabot_plugins DEPENDS "${ANIMABOT_PLUGIN_SYNC_STAMP}")
 
 # Cargo already performs incremental compilation, but the previous custom
 # target forced Cargo to start on every Flutter build.  Track the Rust/native
 # inputs and the copied DLL instead, so Dart-only edits skip this whole step.
-set(OPERIT_NATIVE_SOURCE_ROOTS
-  "${OPERIT_FLUTTER_BRIDGE_CRATE}/src"
-  "${OPERIT_REPO_ROOT}/apps/cli/src"
-  "${OPERIT_REPO_ROOT}/core/crates"
-  "${OPERIT_REPO_ROOT}/core/vendor"
-  "${OPERIT_REPO_ROOT}/hosts"
+set(ANIMABOT_NATIVE_SOURCE_ROOTS
+  "${ANIMABOT_FLUTTER_BRIDGE_CRATE}/src"
+  "${ANIMABOT_REPO_ROOT}/apps/cli/src"
+  "${ANIMABOT_REPO_ROOT}/core/crates"
+  "${ANIMABOT_REPO_ROOT}/core/vendor"
+  "${ANIMABOT_REPO_ROOT}/hosts"
 )
-set(OPERIT_NATIVE_INPUTS)
-list(APPEND OPERIT_NATIVE_INPUTS
-  "${OPERIT_REPO_ROOT}/apps/cli/Cargo.toml"
-  "${OPERIT_REPO_ROOT}/apps/cli/build.rs")
-foreach(OPERIT_NATIVE_SOURCE_ROOT IN LISTS OPERIT_NATIVE_SOURCE_ROOTS)
-  file(GLOB_RECURSE OPERIT_NATIVE_SOURCE_FILES CONFIGURE_DEPENDS
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.rs"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.kv"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.toml"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.lock"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.c"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.cc"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.cpp"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.cmake"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/CMakeLists.txt"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.h"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.hh"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.hpp"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.inc"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.json"
-    "${OPERIT_NATIVE_SOURCE_ROOT}/*.hjson"
+set(ANIMABOT_NATIVE_INPUTS)
+list(APPEND ANIMABOT_NATIVE_INPUTS
+  "${ANIMABOT_REPO_ROOT}/apps/cli/Cargo.toml"
+  "${ANIMABOT_REPO_ROOT}/apps/cli/build.rs")
+foreach(ANIMABOT_NATIVE_SOURCE_ROOT IN LISTS ANIMABOT_NATIVE_SOURCE_ROOTS)
+  file(GLOB_RECURSE ANIMABOT_NATIVE_SOURCE_FILES CONFIGURE_DEPENDS
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.rs"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.kv"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.toml"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.lock"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.c"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.cc"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.cpp"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.cmake"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/CMakeLists.txt"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.h"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.hh"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.hpp"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.inc"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.json"
+    "${ANIMABOT_NATIVE_SOURCE_ROOT}/*.hjson"
   )
-  list(APPEND OPERIT_NATIVE_INPUTS ${OPERIT_NATIVE_SOURCE_FILES})
+  list(APPEND ANIMABOT_NATIVE_INPUTS ${ANIMABOT_NATIVE_SOURCE_FILES})
 endforeach()
-list(APPEND OPERIT_NATIVE_INPUTS
-  "${OPERIT_REPO_ROOT}/hosts/windows/src/ui_automation.cs"
-  "${OPERIT_REPO_ROOT}/hosts/windows/src/ui_provider.cs"
-  "${OPERIT_REPO_ROOT}/hosts/windows/build_automation.ps1"
-  "${OPERIT_REPO_ROOT}/hosts/windows/ui_automation.rsp"
-  "${OPERIT_FLUTTER_BRIDGE_CRATE}/Cargo.toml"
-  "${OPERIT_FLUTTER_BRIDGE_CRATE}/Cargo.lock"
+list(APPEND ANIMABOT_NATIVE_INPUTS
+  "${ANIMABOT_REPO_ROOT}/hosts/windows/src/ui_automation.cs"
+  "${ANIMABOT_REPO_ROOT}/hosts/windows/src/ui_provider.cs"
+  "${ANIMABOT_REPO_ROOT}/hosts/windows/build_automation.ps1"
+  "${ANIMABOT_REPO_ROOT}/hosts/windows/ui_automation.rsp"
+  "${ANIMABOT_FLUTTER_BRIDGE_CRATE}/Cargo.toml"
+  "${ANIMABOT_FLUTTER_BRIDGE_CRATE}/Cargo.lock"
 )
 # Embedded plugin bytes must invalidate the copied bridge DLL when repackaged.
-file(GLOB_RECURSE OPERIT_PLUGIN_ASSET_INPUTS CONFIGURE_DEPENDS
-  "${OPERIT_REPO_ROOT}/core/crates/runtime/application/assets/plugins/*"
+file(GLOB_RECURSE ANIMABOT_PLUGIN_ASSET_INPUTS CONFIGURE_DEPENDS
+  "${ANIMABOT_REPO_ROOT}/core/crates/runtime/application/assets/plugins/*"
 )
-list(APPEND OPERIT_NATIVE_INPUTS ${OPERIT_PLUGIN_ASSET_INPUTS})
-set(OPERIT_INFERENCE_OPTIONS "${OPERIT_REPO_ROOT}/apps/flutter/app/build/native-inference-options.txt")
-if(EXISTS "${OPERIT_INFERENCE_OPTIONS}")
-  list(APPEND OPERIT_NATIVE_INPUTS "${OPERIT_INFERENCE_OPTIONS}")
+list(APPEND ANIMABOT_NATIVE_INPUTS ${ANIMABOT_PLUGIN_ASSET_INPUTS})
+set(ANIMABOT_INFERENCE_OPTIONS "${ANIMABOT_REPO_ROOT}/apps/flutter/app/build/native-inference-options.txt")
+if(EXISTS "${ANIMABOT_INFERENCE_OPTIONS}")
+  list(APPEND ANIMABOT_NATIVE_INPUTS "${ANIMABOT_INFERENCE_OPTIONS}")
 endif()
-set(OPERIT_FLUTTER_BRIDGE_OUTPUT_DLL
-  "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/operit_flutter_bridge.dll")
-set(OPERIT_LOCAL_LLM_OUTPUT_DLL
-  "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/operit_local_llm.dll")
-set(OPERIT_FLUTTER_BRIDGE_STAMP
-  "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/operit_flutter_bridge-$<CONFIG>.stamp")
+set(ANIMABOT_FLUTTER_BRIDGE_OUTPUT_DLL
+  "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/animabot_flutter_bridge.dll")
+set(ANIMABOT_LOCAL_LLM_OUTPUT_DLL
+  "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/animabot_local_llm.dll")
+set(ANIMABOT_FLUTTER_BRIDGE_STAMP
+  "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/animabot_flutter_bridge-$<CONFIG>.stamp")
 add_custom_command(
   OUTPUT
-    "${OPERIT_FLUTTER_BRIDGE_OUTPUT_DLL}"
-    "${OPERIT_LOCAL_LLM_OUTPUT_DLL}"
-    "${OPERIT_FLUTTER_BRIDGE_STAMP}"
+    "${ANIMABOT_FLUTTER_BRIDGE_OUTPUT_DLL}"
+    "${ANIMABOT_LOCAL_LLM_OUTPUT_DLL}"
+    "${ANIMABOT_FLUTTER_BRIDGE_STAMP}"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles"
   COMMAND ${CMAKE_COMMAND}
-    "-DOPERIT_BUILD_CONFIG=$<CONFIG>"
-    "-DOPERIT_REPO_ROOT=${OPERIT_REPO_ROOT}"
-    "-DOPERIT_PLUGIN_SYNC_PYTHON=${OPERIT_PLUGIN_SYNC_PYTHON}"
-    "-DOPERIT_CARGO_EXECUTABLE=${OPERIT_CARGO_EXECUTABLE}"
-    "-DOPERIT_CARGO_HOME=${OPERIT_CARGO_HOME}"
-    "-DOPERIT_RUSTUP_HOME=${OPERIT_RUSTUP_HOME}"
-    "-DOPERIT_RUSTUP_TOOLCHAIN=${OPERIT_RUSTUP_TOOLCHAIN}"
-    "-DOPERIT_FLUTTER_BRIDGE_CRATE=${OPERIT_FLUTTER_BRIDGE_CRATE}"
-    "-DOPERIT_OUTPUT_DIRECTORY=${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/operit_flutter_bridge_build.cmake"
+    "-DANIMABOT_BUILD_CONFIG=$<CONFIG>"
+    "-DANIMABOT_REPO_ROOT=${ANIMABOT_REPO_ROOT}"
+    "-DANIMABOT_PLUGIN_SYNC_PYTHON=${ANIMABOT_PLUGIN_SYNC_PYTHON}"
+    "-DANIMABOT_CARGO_EXECUTABLE=${ANIMABOT_CARGO_EXECUTABLE}"
+    "-DANIMABOT_CARGO_HOME=${ANIMABOT_CARGO_HOME}"
+    "-DANIMABOT_RUSTUP_HOME=${ANIMABOT_RUSTUP_HOME}"
+    "-DANIMABOT_RUSTUP_TOOLCHAIN=${ANIMABOT_RUSTUP_TOOLCHAIN}"
+    "-DANIMABOT_FLUTTER_BRIDGE_CRATE=${ANIMABOT_FLUTTER_BRIDGE_CRATE}"
+    "-DANIMABOT_OUTPUT_DIRECTORY=${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/animabot_flutter_bridge_build.cmake"
   # Only mark the custom command complete after Cargo and the DLL copy both
   # succeed.  This allows a later build to retry if the running app locked the
   # previous DLL during the copy step.
-  COMMAND "${CMAKE_COMMAND}" -E touch "${OPERIT_FLUTTER_BRIDGE_STAMP}"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${ANIMABOT_FLUTTER_BRIDGE_STAMP}"
   DEPENDS
-    "${OPERIT_PLUGIN_SYNC_STAMP}"
-    "${CMAKE_CURRENT_SOURCE_DIR}/operit_flutter_bridge_build.cmake"
-    "${OPERIT_REPO_ROOT}/tools/build_scripts/cargo_build.py"
-    ${OPERIT_NATIVE_INPUTS}
-  COMMENT "Building the Operit Flutter Rust bridge"
+    "${ANIMABOT_PLUGIN_SYNC_STAMP}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/animabot_flutter_bridge_build.cmake"
+    "${ANIMABOT_REPO_ROOT}/tools/build_scripts/cargo_build.py"
+    ${ANIMABOT_NATIVE_INPUTS}
+  COMMENT "Building the Anima-Bot Flutter Rust bridge"
   VERBATIM
 )
-add_custom_target(operit_flutter_bridge
+add_custom_target(animabot_flutter_bridge
   DEPENDS
-    "${OPERIT_FLUTTER_BRIDGE_OUTPUT_DLL}"
-    "${OPERIT_LOCAL_LLM_OUTPUT_DLL}"
-    "${OPERIT_FLUTTER_BRIDGE_STAMP}"
+    "${ANIMABOT_FLUTTER_BRIDGE_OUTPUT_DLL}"
+    "${ANIMABOT_LOCAL_LLM_OUTPUT_DLL}"
+    "${ANIMABOT_FLUTTER_BRIDGE_STAMP}"
 )
-add_dependencies(operit_flutter_bridge sync_operit_plugins)
-add_dependencies(${BINARY_NAME} operit_flutter_bridge)
-add_dependencies(operit2-cli operit_flutter_bridge)
-add_dependencies(operit-core operit_flutter_bridge)
+add_dependencies(animabot_flutter_bridge sync_animabot_plugins)
+add_dependencies(${BINARY_NAME} animabot_flutter_bridge)
+add_dependencies(animabot-cli animabot_flutter_bridge)
+add_dependencies(animabot-core animabot_flutter_bridge)
 
 # Run the Flutter tool portions of the build. This must not be removed.
 # Rust's build script generates the Dart proxy contract consumed by assembly.
-add_dependencies(flutter_assemble operit_flutter_bridge)
+add_dependencies(flutter_assemble animabot_flutter_bridge)
 add_dependencies(${BINARY_NAME} flutter_assemble)

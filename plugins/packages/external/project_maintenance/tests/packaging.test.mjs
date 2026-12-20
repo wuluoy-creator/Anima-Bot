@@ -15,7 +15,7 @@ test('the maintenance archive includes the exact self-contained connector client
     assert.ok(archive[file], `Missing archive source ${file}`);
     assert.equal(Buffer.from(archive[file]).toString(), readFileSync(path.join(packageRoot, 'external/project_maintenance', file), 'utf8'));
   }
-  assert.deepEqual(manifest.optional_requires.map(item=>item.id), ['com.operit.connector_hub']);
+  assert.deepEqual(manifest.optional_requires.map(item=>item.id), ['com.animabot.connector_hub']);
   assert.equal(Object.keys(archive).some(file => /src\/dependencies\/(qqbot|wechat)\//.test(file)), false);
   assert.equal(Object.keys(archive).some(file => /maintenance_(qq|wechat)_bridge/.test(file)), false);
 });

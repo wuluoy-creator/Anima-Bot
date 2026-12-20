@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
-const android = 'apps/flutter/app/android/app/src/main/kotlin/app/operit/';
+const android = 'apps/flutter/app/android/app/src/main/kotlin/com/animabot/';
 const system = android + 'core/tools/system/';
 const source = (path) => readFileSync(new URL(path, root), 'utf8');
 

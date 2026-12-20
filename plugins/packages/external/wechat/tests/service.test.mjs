@@ -249,7 +249,7 @@ test("automatic replies use the real Waifu client and a native conversation for 
   assert.equal(f.config.history.length, 3);
   assert.notEqual(alice[0].chatId, bob.chatId);
   assert.equal(
-    f.created[0].input["com.operit.character_cards"].selection,
+    f.created[0].input["com.animabot.character_cards"].selection,
     "card:alice",
   );
   assert.equal(f.sends().length, 2);
@@ -602,7 +602,7 @@ test("saved role changes do not mutate current conversations, and reset preserve
   await f.time.advance(400);
   assert.equal(f.created.length, 2);
   assert.equal(
-    f.created[1].input["com.operit.character_cards"].selection,
+    f.created[1].input["com.animabot.character_cards"].selection,
     "card:new",
   );
   await f.stop();

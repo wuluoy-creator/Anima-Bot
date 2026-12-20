@@ -1,19 +1,19 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType;
-use operit_store::ExtensionStore;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_tools::tools::mcp_runtime::MCPLocalServer::MCPLocalServer;
-use operit_tools::tools::mcp_runtime::plugins::MCPBridge::MCPBridge;
-use operit_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::RuntimeStorageLayout::EXTENSIONS_PLUGIN_CONFIGS_DIR_PATH;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType;
+use animabot_store::ExtensionStore;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_tools::tools::mcp_runtime::MCPLocalServer::MCPLocalServer;
+use animabot_tools::tools::mcp_runtime::plugins::MCPBridge::MCPBridge;
+use animabot_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::RuntimeStorageLayout::EXTENSIONS_PLUGIN_CONFIGS_DIR_PATH;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::OperitApplication::OperitApplication;
+use super::AnimaBotApplication::AnimaBotApplication;
 
 /// Runs catalog I/O without occupying application locks or coordination workers.
 pub(super) fn run<T: Send + 'static>(
@@ -106,7 +106,7 @@ struct MarketInstallMarker {
 }
 
 fn read_marker(fs: &VisualFileSystem, root: &Path) -> Option<MarketInstallMarker> {
-    let path = root.join(".operit").join("market.json");
+    let path = root.join(".animabot").join("market.json");
     let text = fs.readFile(&path.to_string_lossy()).ok()?;
     let marker: MarketInstallMarker = serde_json::from_str(&text).ok()?;
     if marker.entry_id.trim().is_empty() || marker.version_id.trim().is_empty() {
@@ -144,7 +144,7 @@ fn installed_marker_origins(
         manager.getTopLevelAvailablePackages().into_values()
             .filter(|package| match containers.get(&package.name) {
                 Some(source_type) => *source_type == ToolPkgSourceType::EXTERNAL,
-                None => !package.is_built_in && !operit_tools::tools::a2a::A2ARepository::is_a2a_package(package),
+                None => !package.is_built_in && !animabot_tools::tools::a2a::A2ARepository::is_a2a_package(package),
             })
             .map(|package| package.name)
             .collect::<Vec<_>>()
@@ -155,7 +155,7 @@ fn installed_marker_origins(
         })?;
         read("package", package_name, &paths.runtime_storage_path(&config_path));
     }
-    for skill in operit_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(&host, tools.runtimeSupport())
+    for skill in animabot_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(&host, tools.runtimeSupport())
         .getAvailableSkillPackages()
         .into_values()
     {
@@ -177,8 +177,8 @@ fn installed_marker_origins(
 }
 
 /// Opens the extension store through the catalog owner's runtime storage host.
-fn extension_store(tools: &AIToolHandler) -> operit_store::ExtensionStore::ExtensionStore {
-    operit_store::ExtensionStore::ExtensionStore::new(
+fn extension_store(tools: &AIToolHandler) -> animabot_store::ExtensionStore::ExtensionStore {
+    animabot_store::ExtensionStore::ExtensionStore::new(
         tools
             .getContext()
             .runtimeStorageHost
@@ -320,7 +320,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
     }
 
     for package in packages.values() {
-        if plugin_owned_names.contains(&package.name) || operit_tools::tools::a2a::A2ARepository::is_a2a_package(package) {
+        if plugin_owned_names.contains(&package.name) || animabot_tools::tools::a2a::A2ARepository::is_a2a_package(package) {
             continue;
         }
         let market_marker = market_origins.get(&("package".into(), package.name.clone()));
@@ -357,7 +357,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
         });
     }
 
-    let skill_repository = operit_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(&tools.getContext(), tools.runtimeSupport());
+    let skill_repository = animabot_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(&tools.getContext(), tools.runtimeSupport());
     let (skills, skill_errors) = skill_repository.getAvailableSkillPackagesSnapshot();
     for skill in skills.values() {
         let market_marker = market_origins.get(&("skill".into(), skill.name.clone()));
@@ -390,7 +390,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
         });
     }
 
-    let repository = operit_tools::tools::a2a::A2ARepository::A2ARepository::new(tools.getContext())?;
+    let repository = animabot_tools::tools::a2a::A2ARepository::A2ARepository::new(tools.getContext())?;
     let a2a_scopes = extension_scopes(tools, "a2a")?;
     for record in repository.records()? {
         let loaded = repository.config(&record.id);
@@ -409,7 +409,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
             authors: config.card["provider"]["organization"].as_str().map(|v| vec![v.into()]).unwrap_or_default(),
             category: "A2A".into(),
             activation_state: if config.disabled {"disabled"} else {"enabled"}.into(),
-            runtime_state: if !valid || !packages.get(&operit_tools::tools::a2a::A2ARepository::package_name(&record.id)).is_some_and(operit_tools::tools::a2a::A2ARepository::is_a2a_package) {"error"} else if config.card.is_null() {"unconfigured"} else {"ready"}.into(),
+            runtime_state: if !valid || !packages.get(&animabot_tools::tools::a2a::A2ARepository::package_name(&record.id)).is_some_and(animabot_tools::tools::a2a::A2ARepository::is_a2a_package) {"error"} else if config.card.is_null() {"unconfigured"} else {"ready"}.into(),
             tool_count: 3,
             ..catalog_entry(&record.id, "a2a", &a2a_scopes, marker.as_ref(), false)
         });
@@ -510,7 +510,7 @@ pub(super) fn snapshot(tools: &AIToolHandler) -> Result<ExtensionCatalogSnapshot
 }
 
 pub(super) fn delete_diagnostic(
-    app: &OperitApplication,
+    app: &AnimaBotApplication,
     diagnostic: ExtensionCatalogDiagnostic,
 ) -> Result<bool, String> {
     let issue = ToolPkgLoadIssue {
@@ -543,7 +543,7 @@ pub(super) fn extension_scopes(tools: &AIToolHandler, kind: &str) -> Result<BTre
             )
         }
         "skill" => {
-            operit_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(&tools.getContext(), tools.runtimeSupport()).getAvailableSkillPackages();
+            animabot_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(&tools.getContext(), tools.runtimeSupport()).getAvailableSkillPackages();
             None
         }
         "mcp" | "a2a" => None,

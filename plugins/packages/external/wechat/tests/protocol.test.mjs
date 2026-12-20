@@ -61,7 +61,7 @@ test("getUpdates carries the exact persistent cursor, authentication and attribu
   assert.equal(request.headers.Authorization, "Bearer private-token");
   assert.deepEqual(plain(request.body), {
     get_updates_buf: "cursor",
-    base_info: { channel_version: "1.0.0", bot_agent: "Operit/1.0.0" },
+    base_info: { channel_version: "1.0.0", bot_agent: "Anima-Bot/1.0.0" },
   });
 });
 

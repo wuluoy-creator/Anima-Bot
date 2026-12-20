@@ -4,7 +4,7 @@ import '../runtime/RuntimeChannelInboundGateway.dart';
 
 /// Installs platform lifecycle notifications independently of the Core data transport.
 void installRuntimeChannelInboundDispatch() {
-  const channel = MethodChannel('operit/runtime');
+  const channel = MethodChannel('animabot/runtime');
   channel.setMethodCallHandler((call) async {
     switch (call.method) {
       case 'notificationActivation':

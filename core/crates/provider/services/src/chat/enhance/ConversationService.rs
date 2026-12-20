@@ -13,19 +13,19 @@ use crate::chat::llmprovider::AIService::{
     collect_response_text_observed, AiServiceError, SendMessageRequest, TokenCounts,
 };
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelParameter::ModelParameter;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ProviderQuota::{
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelParameter::ModelParameter;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ProviderQuota::{
     UsageRequestStatus,
 };
-use operit_store::repository::UsageStatisticsStore::{
+use animabot_store::repository::UsageStatisticsStore::{
     UsageRequestCapture, UsageRequestSource, UsageStatisticsStore,
 };
-use operit_util::ChatMarkupRegex::{attr_value, ChatMarkupRegex};
-use operit_vfs::VfsPath;
-use operit_tools::ToolExecutionManager::ToolExecutionManager;
+use animabot_util::ChatMarkupRegex::{attr_value, ChatMarkupRegex};
+use animabot_vfs::VfsPath;
+use animabot_tools::ToolExecutionManager::ToolExecutionManager;
 use crate::chat::llmprovider::MediaLinkParser::unescape_xml_attribute;
 
 const FILE_MUTATION_TOOL_NAMES: &[&str] = &["apply_file", "write_file", "edit_file", "create_file"];
@@ -197,7 +197,7 @@ impl ConversationService {
         for turn in history {
             if turn.kind != PromptTurnKind::USER { continue; }
             for source in std::iter::once(&mut turn.content).chain(turn.parts.iter_mut()
-                .filter(|part| part.kind == operit_model::MessagePart::MessagePartKind::Markdown).map(|part| &mut part.content)) {
+                .filter(|part| part.kind == animabot_model::MessagePart::MessagePartKind::Markdown).map(|part| &mut part.content)) {
             let mut content = source.clone();
             for (start, end) in ChatMarkupRegex::attachment_ranges(source).into_iter().rev() {
                 let Some(openEnd) = content[start..end].find('>') else { continue; };
@@ -206,11 +206,11 @@ impl ConversationService {
                 let source = attr_value(opening, "node_id").zip(attr_value(opening, "path"))
                     .map(|(node, path)| (unescape_xml_attribute(&node), unescape_xml_attribute(&path)))
                     .filter(|(node, path)| !node.trim().is_empty()
-                        && ["/app/", "/operitapp/", "/mnt/", "/virtual/"].iter().any(|root| path.starts_with(root)))
-                    .map(|(node, path)| operit_vfs::VfsPath::nodePath(&node, &path));
+                        && ["/app/", "/animabot/", "/mnt/", "/virtual/"].iter().any(|root| path.starts_with(root)))
+                    .map(|(node, path)| animabot_vfs::VfsPath::nodePath(&node, &path));
                 let mut rewritten = attributes.replace_all(opening, |capture: &regex::Captures<'_>| {
                     let path = unescape_xml_attribute(capture.get(2).or_else(|| capture.get(3)).unwrap().as_str());
-                    if !["/app/", "/operitapp/", "/mnt/", "/virtual/"].iter().any(|root| path.starts_with(root)) {
+                    if !["/app/", "/animabot/", "/mnt/", "/virtual/"].iter().any(|root| path.starts_with(root)) {
                         return capture[0].to_string();
                     }
                     match VfsPath::relativeFileToolPath(base, &path) {
@@ -399,7 +399,7 @@ impl ConversationService {
                 service.reported_token_usage(),
             )
         };
-        operit_util::AppLogger::AppLogger::i("ConversationService", &format!(
+        animabot_util::AppLogger::AppLogger::i("ConversationService", &format!(
             "chat.summary.usage providerModel={} sameConversationModel={} inputTokens={} cachedInputTokens={} outputTokens={} reportedInput={:?} reportedOutput={:?}",
             providerModel, sameModel, usage.input, usage.cached_input, usage.output,
             reportedUsage.as_ref().and_then(|counts| counts.totalInputTokens),
@@ -448,12 +448,12 @@ impl ConversationService {
                 reported.cachedInputTokens.unwrap_or(0),
             ).map_err(AiServiceError::RequestFailed)?;
         }
-        let effectivePricing = operit_model::ProviderQuota::resolve_effective_model_pricing_now(
+        let effectivePricing = animabot_model::ProviderQuota::resolve_effective_model_pricing_now(
             &summaryConfig,
         );
         let (estimatedCost, currency) = match effectivePricing.as_ref().and_then(|pricing| {
             reportedUsage.as_ref().and_then(|usage| usage.estimated_cost(pricing))
-                .map(|cost| (cost, operit_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
+                .map(|cost| (cost, animabot_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
         }) {
             Some(cost) => cost,
             None => (0.0, String::new()),
@@ -480,7 +480,7 @@ impl ConversationService {
                 originNodeId: String::new(),
                 providerId: summaryConfig.providerId,
                 keyId: String::new(),
-                keyFingerprint: operit_model::ProviderQuota::mask_api_key_fingerprint(&summaryConfig.apiKey),
+                keyFingerprint: animabot_model::ProviderQuota::mask_api_key_fingerprint(&summaryConfig.apiKey),
                 estimatedCost,
                 currency,
                 stream: true,
@@ -576,12 +576,12 @@ impl ConversationService {
         let outputDurationMs = firstOutputAtMs
             .map(|first| (completedAtMs - first).max(0))
             .unwrap_or(0);
-        let effectivePricing = operit_model::ProviderQuota::resolve_effective_model_pricing_now(
+        let effectivePricing = animabot_model::ProviderQuota::resolve_effective_model_pricing_now(
             &titleConfig,
         );
         let (estimatedCost, currency) = match effectivePricing.as_ref().and_then(|pricing| {
             reportedUsage.as_ref().and_then(|usage| usage.estimated_cost(pricing))
-                .map(|cost| (cost, operit_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
+                .map(|cost| (cost, animabot_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
         }) {
             Some(cost) => cost,
             None => (0.0, String::new()),
@@ -604,7 +604,7 @@ impl ConversationService {
                 originNodeId: String::new(),
                 providerId: titleConfig.providerId,
                 keyId: String::new(),
-                keyFingerprint: operit_model::ProviderQuota::mask_api_key_fingerprint(&titleConfig.apiKey),
+                keyFingerprint: animabot_model::ProviderQuota::mask_api_key_fingerprint(&titleConfig.apiKey),
                 estimatedCost,
                 currency,
                 stream: false,
@@ -713,7 +713,7 @@ fn summarySourceHistory(mut history: Vec<PromptTurn>, sameModel: bool) -> Vec<Pr
     if !sameModel {
         history.retain_mut(|turn| {
             let before = turn.parts.len();
-            turn.parts.retain(|part| part.kind != operit_model::MessagePart::MessagePartKind::Thinking);
+            turn.parts.retain(|part| part.kind != animabot_model::MessagePart::MessagePartKind::Thinking);
             before == 0 || !turn.parts.is_empty() || !turn.content.is_empty()
         });
     }
@@ -892,8 +892,8 @@ mod summary_tests {
     #[test]
     fn file_mutation_history_preserves_reasoning_and_ordinary_reads() {
         use crate::chat::llmprovider::StructuredToolCallBridge::StructuredToolCallBridge;
-        use operit_tools::ConversationMarkupManager::{ConversationMarkupManager, ToolResult};
-        use operit_plugin_sdk::js_sdk::results::{FileApplyResultData, FileOperationData, ToolResultData};
+        use animabot_tools::ConversationMarkupManager::{ConversationMarkupManager, ToolResult};
+        use animabot_plugin_sdk::js_sdk::results::{FileApplyResultData, FileOperationData, ToolResultData};
         let data = FileApplyResultData { operation: FileOperationData { operation: "write".into(), path: "/a".into(), successful: true, details: "Updated /a".into() }, diffContent: Some("+private_source".into()), aiDiffInstructions: String::new() };
         let result = ToolResult { toolName: "write_file".into(), success: true, error: None, result: ToolResultData::FileApplyResultData(data) };
         let part = ConversationMarkupManager::toolResultPart("call".into(), &result, &result, None);
@@ -1043,7 +1043,7 @@ mod summary_tests {
     fn cross_model_summary_keeps_tool_exchange_without_replaying_thinking() {
         use crate::chat::llmprovider::OpenAIProvider::OpenAIProvider;
         use crate::chat::llmprovider::ProviderMediaTestSupport::send_request;
-        use operit_model::MessagePart::MessagePart;
+        use animabot_model::MessagePart::MessagePart;
 
         let thought = MessagePart::thinking("thought".into(), 0, "private".repeat(1000));
         let history = vec![
@@ -1077,7 +1077,7 @@ mod summary_tests {
         use crate::chat::llmprovider::DeepseekProvider::DeepseekProvider;
         use crate::chat::llmprovider::OpenAIResponsesProvider::OpenAIResponsesProvider;
         use crate::chat::llmprovider::ProviderMediaTestSupport::{send_request, test_runtime_context};
-        use operit_model::ToolPrompt::ToolPrompt;
+        use animabot_model::ToolPrompt::ToolPrompt;
 
         let history = vec![
             PromptTurn::new(PromptTurnKind::SYSTEM, "original system"),
@@ -1134,64 +1134,64 @@ mod relative_attachment_tests {
 
     #[test]
     fn workspace_and_output_attachments_expose_the_same_relative_path() {
-        for base in ["/operitapp/workspaces/project", "/operitapp/outputs/family"] {
-            let source = format!(r#"<attachment id="{base}/.operit/attachments/id/report.pdf" path="{base}/.operit/attachments/id/report.pdf" node_id="source">body</attachment>"#);
+        for base in ["/animabot/workspaces/project", "/animabot/outputs/family"] {
+            let source = format!(r#"<attachment id="{base}/.animabot/attachments/id/report.pdf" path="{base}/.animabot/attachments/id/report.pdf" node_id="source">body</attachment>"#);
             let visible = prepared(&source, base);
-            assert!(visible.contains(r#"id=".operit/attachments/id/report.pdf""#));
-            assert!(visible.contains(r#"path=".operit/attachments/id/report.pdf""#));
+            assert!(visible.contains(r#"id=".animabot/attachments/id/report.pdf""#));
+            assert!(visible.contains(r#"path=".animabot/attachments/id/report.pdf""#));
             assert!(visible.contains(r#"node_id="source""#));
-            assert!(visible.contains(&format!(r#"source_path="source://{}/.operit/attachments/id/report.pdf""#, base.trim_start_matches('/'))));
+            assert!(visible.contains(&format!(r#"source_path="source://{}/.animabot/attachments/id/report.pdf""#, base.trim_start_matches('/'))));
             assert!(visible.ends_with(">body</attachment>"));
         }
     }
 
     #[test]
     fn history_is_rebased_from_stable_locators_after_a_workspace_change() {
-        let content = r#"<attachment id="/operitapp/outputs/family/.operit/attachments/id/file.pdf" path="/operitapp/outputs/family/.operit/attachments/id/file.pdf"/>"#;
-        assert!(prepared(content, "/operitapp/outputs/family").contains(r#"path=".operit/attachments/id/file.pdf""#));
-        let visible = prepared(content, "/operitapp/workspaces/project");
+        let content = r#"<attachment id="/animabot/outputs/family/.animabot/attachments/id/file.pdf" path="/animabot/outputs/family/.animabot/attachments/id/file.pdf"/>"#;
+        assert!(prepared(content, "/animabot/outputs/family").contains(r#"path=".animabot/attachments/id/file.pdf""#));
+        let visible = prepared(content, "/animabot/workspaces/project");
         let path = unescape_xml_attribute(&attr_value(&visible, "path").unwrap());
-        assert_eq!(VfsPath::resolveFileToolPath(Some("/operitapp/workspaces/project"), &path).unwrap(),
-            "/operitapp/outputs/family/.operit/attachments/id/file.pdf");
+        assert_eq!(VfsPath::resolveFileToolPath(Some("/animabot/workspaces/project"), &path).unwrap(),
+            "/animabot/outputs/family/.animabot/attachments/id/file.pdf");
     }
 
     /// A source address stays absolute when the execution directory belongs to another conversation.
     #[test]
     fn remote_attachment_source_survives_rebasing_and_xml_escaping() {
-        let path = "/operitapp/outputs/phone/.operit/attachments/id/图 & \"quote\".png";
-        let content = r#"<attachment path="/operitapp/outputs/phone/.operit/attachments/id/图 &amp; &quot;quote&quot;.png" node_id="android-source"/>"#;
-        let visible = prepared(content, "/operitapp/outputs/desktop");
+        let path = "/animabot/outputs/phone/.animabot/attachments/id/图 & \"quote\".png";
+        let content = r#"<attachment path="/animabot/outputs/phone/.animabot/attachments/id/图 &amp; &quot;quote&quot;.png" node_id="android-source"/>"#;
+        let visible = prepared(content, "/animabot/outputs/desktop");
         assert!(visible.ends_with("/>"));
         let source = unescape_xml_attribute(&attr_value(&visible, "source_path").unwrap());
         assert_eq!(source, format!("android-source:/{path}"));
-        assert_eq!(prepared(&visible, "/operitapp/outputs/desktop"), visible);
+        assert_eq!(prepared(&visible, "/animabot/outputs/desktop"), visible);
         let local = unescape_xml_attribute(&attr_value(&visible, "path").unwrap());
-        assert_eq!(VfsPath::resolveFileToolPath(Some("/operitapp/outputs/desktop"), &local).unwrap(), path);
-        let legacy = prepared(r#"<attachment path="/operitapp/outputs/phone/file.png"/>"#, "/operitapp/outputs/desktop");
+        assert_eq!(VfsPath::resolveFileToolPath(Some("/animabot/outputs/desktop"), &local).unwrap(), path);
+        let legacy = prepared(r#"<attachment path="/animabot/outputs/phone/file.png"/>"#, "/animabot/outputs/desktop");
         assert!(!legacy.contains("source_path="));
     }
 
     #[test]
     fn attributes_keep_escaping_and_attachment_bodies_are_not_rewritten() {
         let base = "/app/workspaces/a&b";
-        let content = r#"prefix <attachment path = '/operitapp/workspaces/a&amp;b/中文 &quot;file&#39;.pdf' id="/operitapp/workspaces/a&amp;b/中文 &quot;file&#39;.pdf" content="/operitapp/workspaces/unchanged">/operitapp/body</attachment> suffix"#;
+        let content = r#"prefix <attachment path = '/animabot/workspaces/a&amp;b/中文 &quot;file&#39;.pdf' id="/animabot/workspaces/a&amp;b/中文 &quot;file&#39;.pdf" content="/animabot/workspaces/unchanged">/animabot/body</attachment> suffix"#;
         let visible = prepared(content, base);
         assert_eq!(unescape_xml_attribute(&attr_value(&visible, "path").unwrap()), "中文 \"file'.pdf");
-        assert!(visible.contains(r#"content="/operitapp/workspaces/unchanged""#));
-        assert!(visible.ends_with(">/operitapp/body</attachment> suffix"));
+        assert!(visible.contains(r#"content="/animabot/workspaces/unchanged""#));
+        assert!(visible.ends_with(">/animabot/body</attachment> suffix"));
     }
 
     #[test]
     fn multimodal_and_inline_identifiers_are_preserved_while_reference_paths_are_relative() {
-        let content = r#"<image_link id="pool-id"/><attachment id="pasted_text_1" content="inline"/><attachment id="/operitapp/outputs/family/.operit/attachments/id/big.zip.operit-ref.json" path="/operitapp/outputs/family/.operit/attachments/id/big.zip.operit-ref.json"/>"#;
-        let visible = prepared(content, "/operitapp/outputs/family");
+        let content = r#"<image_link id="pool-id"/><attachment id="pasted_text_1" content="inline"/><attachment id="/animabot/outputs/family/.animabot/attachments/id/big.zip.animabot-ref.json" path="/animabot/outputs/family/.animabot/attachments/id/big.zip.animabot-ref.json"/>"#;
+        let visible = prepared(content, "/animabot/outputs/family");
         assert!(visible.starts_with(r#"<image_link id="pool-id"/><attachment id="pasted_text_1" content="inline"/>"#));
-        assert!(visible.contains(r#"path=".operit/attachments/id/big.zip.operit-ref.json""#));
+        assert!(visible.contains(r#"path=".animabot/attachments/id/big.zip.animabot-ref.json""#));
     }
 
     #[test]
     fn workspace_notices_use_dot_without_modifying_other_message_roles() {
-        let content = "<workspace_attachment>/operitapp/workspaces/project</workspace_attachment>";
+        let content = "<workspace_attachment>/animabot/workspaces/project</workspace_attachment>";
         assert_eq!(prepared(content, "/app/workspaces/project"), "<workspace_attachment>.</workspace_attachment>");
         let mut history = vec![PromptTurn::new(PromptTurnKind::ASSISTANT, content)];
         ConversationService::use_relative_attachment_paths(&mut history, "/app/workspaces/project");

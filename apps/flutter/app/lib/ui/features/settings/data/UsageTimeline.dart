@@ -4,9 +4,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/ModelDisplayName.dart';
 import 'UsageBentoComponents.dart';
 import 'UsageFormatters.dart';
@@ -639,7 +639,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                         style: Theme.of(context).textTheme.labelMedium
                             ?.copyWith(
                               color: colors.onSurfaceVariant,
-                              fontWeight: OperitFontWeight.bold,
+                              fontWeight: AnimaBotFontWeight.bold,
                             ),
                       ),
                       const SizedBox(height: 2),
@@ -647,7 +647,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                         summary,
                         style: tabularTextStyle(
                           Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: OperitFontWeight.bold,
+                            fontWeight: AnimaBotFontWeight.bold,
                             letterSpacing: -0.3,
                           ),
                         ),
@@ -707,7 +707,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                             ),
                             style: tabularTextStyle(
                               Theme.of(context).textTheme.labelSmall?.copyWith(
-                                fontWeight: OperitFontWeight.bold,
+                                fontWeight: AnimaBotFontWeight.bold,
                               ),
                             ),
                           ),
@@ -736,7 +736,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                                           context,
                                         ).textTheme.bodySmall?.copyWith(
                                           color: _colorFor(series, colors),
-                                          fontWeight: OperitFontWeight.bold,
+                                          fontWeight: AnimaBotFontWeight.bold,
                                         ),
                                       ),
                                     ),
@@ -1090,7 +1090,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                   Text(
                     l10n.settingsDataTimelineTitle,
                     style: text.titleSmall?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1187,7 +1187,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                   style: tabularTextStyle(
                     text.labelSmall?.copyWith(
                       color: colors.primary,
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                   ),
                 ),
@@ -1316,7 +1316,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                           '${_dateTime(math.max(_start, data.bucketStart + _selected! * data.bucketMs), seconds: data.bucketMs < _minuteMs)} — ${_dateTime(math.min(_end, data.bucketStart + (_selected! + 1) * data.bucketMs), seconds: data.bucketMs < _minuteMs)}',
                           style: tabularTextStyle(
                             text.labelMedium?.copyWith(
-                              fontWeight: OperitFontWeight.bold,
+                              fontWeight: AnimaBotFontWeight.bold,
                             ),
                           ),
                         ),
@@ -1343,7 +1343,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                                     style: tabularTextStyle(
                                       text.bodySmall?.copyWith(
                                         color: _colorFor(series, colors),
-                                        fontWeight: OperitFontWeight.bold,
+                                        fontWeight: AnimaBotFontWeight.bold,
                                       ),
                                     ),
                                   ),
@@ -1400,8 +1400,8 @@ class _UsageTimelineState extends State<UsageTimeline> {
           text.labelSmall?.copyWith(
             color: selected ? colors.onSurface : colors.onSurfaceVariant,
             fontWeight: selected
-                ? OperitFontWeight.bold
-                : OperitFontWeight.medium,
+                ? AnimaBotFontWeight.bold
+                : AnimaBotFontWeight.medium,
           ),
         ),
       ),

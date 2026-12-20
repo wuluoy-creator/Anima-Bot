@@ -1,12 +1,12 @@
 use std::collections::{BTreeMap, HashSet};
 
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatMessageDisplayMode::ChatMessageDisplayMode;
-use operit_model::MessagePart::MessagePart;
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::OperitChatArchive::{
-    ARCHIVE_TYPE, CURRENT_FORMAT_VERSION, OperitArchivedChat, OperitArchivedMessage,
-    OperitArchivedMessageVariant, OperitChatArchive,
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatMessageDisplayMode::ChatMessageDisplayMode;
+use animabot_model::MessagePart::MessagePart;
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::AnimaBotChatArchive::{
+    ARCHIVE_TYPE, CURRENT_FORMAT_VERSION, AnimaBotArchivedChat, AnimaBotArchivedMessage,
+    AnimaBotArchivedMessageVariant, AnimaBotChatArchive,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -95,13 +95,13 @@ struct LegacyText {
 
 impl LegacyText {
     /// Projects the shared text and model metadata of a base message or a stored revision.
-    fn into_variant(self, sender: &str, variant_index: i32) -> OperitArchivedMessageVariant {
+    fn into_variant(self, sender: &str, variant_index: i32) -> AnimaBotArchivedMessageVariant {
         let parts = if sender == "ai" {
             MessagePartCodec::parseLegacyAssistantMarkupForImport(&self.content)
         } else {
             vec![MessagePart::markdown("part-0".into(), 0, self.content)]
         };
-        OperitArchivedMessageVariant {
+        AnimaBotArchivedMessageVariant {
             variantIndex: variant_index,
             parts,
             roleName: self.role_name,
@@ -121,7 +121,7 @@ impl LegacyText {
 
 impl LegacyMessage {
     /// Retains base and alternate replies separately, with the selected revision and original sender.
-    fn into_message(self, timestamp: i64) -> Result<OperitArchivedMessage, String> {
+    fn into_message(self, timestamp: i64) -> Result<AnimaBotArchivedMessage, String> {
         let base = self.base_message;
         let original = base.text.into_variant(&base.sender, 0);
         let variant_count =
@@ -142,7 +142,7 @@ impl LegacyMessage {
                 "Missing selected v1 message variant at {timestamp}"
             ));
         }
-        Ok(OperitArchivedMessage {
+        Ok(AnimaBotArchivedMessage {
             baseMessage: ChatMessage {
                 sender: base.sender,
                 parts: original.parts,
@@ -173,7 +173,7 @@ impl LegacyMessage {
 
 impl LegacyChat {
     /// Assigns distinct message identities within the chat without changing other source timestamps.
-    fn into_chat(self) -> Result<OperitArchivedChat, String> {
+    fn into_chat(self) -> Result<AnimaBotArchivedChat, String> {
         let reserved: HashSet<_> = self
             .messages
             .iter()
@@ -195,7 +195,7 @@ impl LegacyChat {
             }
             messages.push(message.into_message(timestamp)?);
         }
-        let chat = OperitArchivedChat {
+        let chat = AnimaBotArchivedChat {
             id: self.id,
             title: self.title,
             group: self.group,
@@ -217,12 +217,12 @@ impl LegacyChat {
 }
 
 /// Decodes the v1 migrator's format independently of the canonical archive reader.
-fn decode_archive(bytes: &[u8]) -> Result<OperitChatArchive, String> {
+fn decode_archive(bytes: &[u8]) -> Result<AnimaBotChatArchive, String> {
     let source: LegacyArchive = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
     if source.archive_type != ARCHIVE_TYPE || source.format_version != 2 {
-        return Err("Expected an Operit v1 chat archive (formatVersion 2)".into());
+        return Err("Expected an legacy v1 chat archive (formatVersion 2)".into());
     }
-    Ok(OperitChatArchive {
+    Ok(AnimaBotChatArchive {
         archiveType: source.archive_type,
         formatVersion: CURRENT_FORMAT_VERSION,
         exportedAt: source.exported_at,
@@ -279,9 +279,9 @@ pub(super) async fn import(runtime: &RuntimeToolSupport, path: String) -> Result
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-    use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+    use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
     use std::sync::Arc;
 
     #[test]
@@ -301,7 +301,7 @@ mod tests {
     fn legacy_archive_import_keeps_provider_data_out_of_reply_text() {
         let metadata = "<meta provider=\"gemini:thought_signature\">c2lnbmF0dXJl</meta>";
         let archive = decode_archive(&serde_json::to_vec(&json!({
-            "archiveType":"operit_chat_archive", "formatVersion":2,
+            "archiveType":"animabot_chat_archive", "formatVersion":2,
             "chats":[{"id":"legacy", "title":"Imported", "createdAt":"2024-07-03T09:00:00.000", "updatedAt":"2024-07-03T09:00:01.000",
                 "messages":[{"baseMessage":{"sender":"ai", "timestamp":42, "content":format!("{metadata}answer"), "selectedVariantIndex":1},
                     "variants":[{"variantIndex":1, "content":format!("{metadata}revised")}]}]}]
@@ -317,19 +317,19 @@ mod tests {
     #[test]
     #[ignore = "Uses isolated global storage hosts and must run in its own test process"]
     fn v1_migrator_persists_variants_and_summaries() {
-        let root = std::env::temp_dir().join(format!("operit-migrator-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-migrator-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(
             root.join("runtime"),
             root.join("workspaces"),
         ));
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(host.clone());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(host.clone());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(host.clone());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(host.clone());
         CoreNodeIdentityStore::new(host).initialize().unwrap();
         let archive = decode_archive(br#"{
-          "archiveType":"operit_chat_archive","formatVersion":2,"exportedAt":1720000000500,
+          "archiveType":"animabot_chat_archive","formatVersion":2,"exportedAt":1720000000500,
           "chats":[{"id":"sample","title":"Migrated conversation","group":"Imported",
             "createdAt":"2024-07-03T09:00:00.000","updatedAt":"2024-07-03T09:00:01.000",
             "messages":[
@@ -339,7 +339,7 @@ mod tests {
                "variants":[{"variantIndex":1,"content":"revised answer","modelName":"legacy-model","outputTokens":33}]}
             ]}]
         }"#).unwrap();
-        let manager = ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
+        let manager = ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
         let initial = manager
             .importChatArchiveWithProgress(archive.clone(), |_, _, _| {})
             .unwrap();

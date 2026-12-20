@@ -3,28 +3,28 @@ use std::path::PathBuf;
 use std::ptr::null_mut;
 use std::slice;
 
-use operit_host_api::{HostError, HostResult, HostSecretStore};
+use animabot_host_api::{HostError, HostResult, HostSecretStore};
 use windows_sys::Win32::Foundation::{GetLastError, ERROR_NOT_FOUND, FILETIME};
 use windows_sys::Win32::Security::Credentials::{
     CredDeleteW, CredFree, CredReadW, CredWriteW, CREDENTIALW, CRED_PERSIST_LOCAL_MACHINE,
     CRED_TYPE_GENERIC,
 };
 
-use operit_host_native_common::NativeRuntimeStorageHost;
+use animabot_host_native_common::NativeRuntimeStorageHost;
 
 #[derive(Clone, Debug)]
 pub struct WindowsRuntimeStorageHost {
     storage: NativeRuntimeStorageHost,
 }
 
-operit_host_api::delegate_runtime_storage!(WindowsRuntimeStorageHost, storage, writer);
+animabot_host_api::delegate_runtime_storage!(WindowsRuntimeStorageHost, storage, writer);
 
 impl WindowsRuntimeStorageHost {
     /// Returns the default Windows runtime data root.
     #[allow(non_snake_case)]
     pub fn defaultRuntimeRoot() -> PathBuf {
         let appdata =
-            env::var_os("APPDATA").expect("APPDATA is required for Operit2 runtime storage");
+            env::var_os("APPDATA").expect("APPDATA is required for Anima-Bot runtime storage");
         PathBuf::from(appdata).join(app_storage_name()).join("runtime")
     }
 
@@ -32,7 +32,7 @@ impl WindowsRuntimeStorageHost {
     #[allow(non_snake_case)]
     pub fn defaultWorkspaceRoot() -> PathBuf {
         let appdata =
-            env::var_os("APPDATA").expect("APPDATA is required for Operit2 runtime storage");
+            env::var_os("APPDATA").expect("APPDATA is required for Anima-Bot runtime storage");
         PathBuf::from(appdata).join(app_storage_name()).join("workspaces")
     }
 
@@ -135,12 +135,12 @@ fn windowsSecretTargetName(key: &str) -> HostResult<Vec<u16>> {
 
 /// Reports the application variant provided by the Windows runner.
 pub(super) fn is_debug_variant() -> bool {
-    env::var_os("OPERIT_DEBUG_VARIANT").as_deref() == Some(std::ffi::OsStr::new("1"))
+    env::var_os("ANIMABOT_DEBUG_VARIANT").as_deref() == Some(std::ffi::OsStr::new("1"))
 }
 
 /// Returns the directory and settings namespace for this Windows application.
 pub(super) fn app_storage_name() -> &'static str {
-    if is_debug_variant() { "Operit2 Debug" } else { "Operit2" }
+    if is_debug_variant() { "Anima-Bot Debug" } else { "Anima-Bot" }
 }
 
 /// Converts Rust text into a nul-terminated Windows wide string.

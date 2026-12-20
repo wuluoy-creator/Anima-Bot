@@ -4,7 +4,7 @@ import { receive, registerRequestChannel, tickService, recoverService } from "./
 import type { Request } from "./model.js";
 import { maintenanceConversation } from "./conversation.js";
 import { call } from "./client.js";
-const ROUTE = "toolpkg:com.operit.project_maintenance:ui:dashboard";
+const ROUTE = "toolpkg:com.animabot.project_maintenance:ui:dashboard";
 registerRequestChannel();
 /** Starts background work only after the host has authenticated the runtime owner. */
 export async function onServiceStart(): Promise<void> {

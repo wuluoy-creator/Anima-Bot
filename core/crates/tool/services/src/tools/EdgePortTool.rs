@@ -5,12 +5,12 @@ use crate::ToolExecutionManager::{
     AITool, AsyncToolExecutor, ToolAccessSpec, ToolBoundary, ToolEffect, ToolInvocationFuture,
     ToolValidationResult,
 };
-use operit_link::{toCoreValue, CoreCallRequest};
-use operit_plugin_sdk::javascript::{
+use animabot_link::{toCoreValue, CoreCallRequest};
+use animabot_plugin_sdk::javascript::{
     JsDeviceToolAction, JsDeviceToolCall, JsToolCallRequest, JsToolCallResultData,
 };
-use operit_plugin_sdk::js_sdk::edge::{EdgeInterfaceInfo, IoInterfaceInfo};
-use operit_plugin_sdk::js_sdk::results::{stringResultData, EdgePortResultData, ToolResultData};
+use animabot_plugin_sdk::js_sdk::edge::{EdgeInterfaceInfo, IoInterfaceInfo};
+use animabot_plugin_sdk::js_sdk::results::{stringResultData, EdgePortResultData, ToolResultData};
 use std::sync::Arc;
 
 pub const MAX_ARGS_BYTES: usize = 1024;
@@ -103,13 +103,13 @@ fn prepare(tool: &AITool, io: bool) -> Result<(String, CoreCallRequest, ToolEffe
         }
         // Native requests carry their arguments directly, without a plugin envelope.
         let request = CoreCallRequest::new(
-            operit_link::nextCoreRouteRequestId("edgePort"), interface.target,
+            animabot_link::nextCoreRouteRequestId("edgePort"), interface.target,
             interface.method, toCoreValue(args).map_err(|_| "Edge arguments cannot be encoded")?,
         );
         return Ok((node.to_owned(), request, ToolEffect::WRITE));
     };
     let request = CoreCallRequest::new(
-        operit_link::nextCoreRouteRequestId("edgePort"),
+        animabot_link::nextCoreRouteRequestId("edgePort"),
         target,
         method,
         toCoreValue(args).map_err(|_| "Edge arguments cannot be encoded")?,
@@ -208,7 +208,7 @@ impl AsyncToolExecutor for EdgePortToolExecutor {
                             .collect(),
                         device: Some(JsDeviceToolCall {
                             node_id: node,
-                            invocation_id: operit_link::nextCoreRouteRequestId("devicePort"),
+                            invocation_id: animabot_link::nextCoreRouteRequestId("devicePort"),
                             action: JsDeviceToolAction::Port,
                             timeout_ms: 120_000,
                         }),

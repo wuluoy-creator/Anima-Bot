@@ -7,7 +7,7 @@ import struct
 import subprocess
 import tempfile
 
-MAGIC = b"O2MSI1\0\0"
+MAGIC = b"ABMSI1\0\0"
 BUFFER = 1024 * 1024
 LIMIT = 16 * 1024 ** 3
 
@@ -181,7 +181,7 @@ def decode(source: Path, destination: Path, metadata: bytes | None = None) -> No
     removed = ranges(recipe)
     if source.stat().st_size != recipe["size"]:
         raise ValueError("MSI recipe does not match original size")
-    with source.open("rb") as original, tempfile.TemporaryDirectory(prefix="operit-cab-") as temporary, \
+    with source.open("rb") as original, tempfile.TemporaryDirectory(prefix="animabot-cab-") as temporary, \
             destination.open("xb") as output:
         work = Path(temporary)
         output.write(MAGIC + struct.pack("<I", len(metadata)) + metadata)
@@ -199,7 +199,7 @@ def decode(source: Path, destination: Path, metadata: bytes | None = None) -> No
 
 # Recreates the original physical MSI bytes with the same Windows LZX cabinet encoder.
 def encode(source: Path, destination: Path) -> None:
-    with source.open("rb") as image, tempfile.TemporaryDirectory(prefix="operit-cab-") as temporary:
+    with source.open("rb") as image, tempfile.TemporaryDirectory(prefix="animabot-cab-") as temporary:
         if image.read(8) != MAGIC:
             raise ValueError("Invalid expanded MSI header")
         length, = struct.unpack("<I", image.read(4))

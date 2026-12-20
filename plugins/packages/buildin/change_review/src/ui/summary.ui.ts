@@ -4,7 +4,7 @@ import { format, text } from "../lang.js";
 import { fileIdentity, reviewForMessage, type ReviewFile, type ReviewMessage } from "../model";
 import { useUndo } from "./undo";
 
-const ROUTE = "toolpkg:com.operit.change_review:ui:workspace";
+const ROUTE = "toolpkg:com.animabot.change_review:ui:workspace";
 
 /** Keeps file paths and line changes readable without decorative color blocks. */
 export default function Summary(ctx: ComposeDslContext): ComposeNode {

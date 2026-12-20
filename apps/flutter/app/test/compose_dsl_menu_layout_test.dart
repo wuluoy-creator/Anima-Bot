@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Mounts the real Compose renderer under the same constraints as a workspace tab.
 Future<void> mountMenu(
@@ -19,7 +19,7 @@ Future<void> mountMenu(
         body: buildComposeDslLayoutForTest(
           node: tree,
           hostContext: ComposeDslWebViewHostContext(
-            packageName: 'com.operit.change_review',
+            packageName: 'com.animabot.change_review',
             routeInstanceId: 'menu-regression',
             executionContextKey: 'menu-regression',
             dispatchAction: (id, [payload]) async {

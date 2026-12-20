@@ -3,11 +3,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::{
+use animabot_host_api::{
     HostRuntimeTaskSchedulerHost, PluginSdkIpcEndpoint, PluginSdkIpcHost,
     PluginSdkIpcSessionCallbacks, PluginSdkIpcSessionId,
 };
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreLinkError, CoreLinkPushSession, CorePushItem,
     CorePushRequest, CoreWatchRequest,
 };
@@ -27,7 +27,7 @@ struct ServerState {
     pushSessions: HashMap<(String, String), Arc<AsyncMutex<Option<Box<dyn CoreLinkPushSession>>>>>,
 }
 
-/// Owns the Operit-side forwarding of Core Link traffic for external SDKs.
+/// Owns the Anima-Bot-side forwarding of Core Link traffic for external SDKs.
 pub struct PluginSdkIpcServer {
     host: Arc<dyn PluginSdkIpcHost>,
     endpoint: PluginSdkIpcEndpoint,
@@ -346,7 +346,7 @@ impl PluginSdkIpcServer {
         subscriptionId: String,
         request: CoreWatchRequest,
         active: Arc<AtomicBool>,
-        mut stream: operit_link::CoreEventStream,
+        mut stream: animabot_link::CoreEventStream,
     ) {
         while let Some(mut event) = stream.recv().await {
             if active.load(Ordering::SeqCst) {

@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 final _packageErrorCode = RegExp(r'\bPACKAGE_ALREADY_EXISTS: (?=\S)');
 

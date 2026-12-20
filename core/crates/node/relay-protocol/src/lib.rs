@@ -1,9 +1,9 @@
-//! Versioned relay control messages. The relay never interprets Operit Link frames.
+//! Versioned relay control messages. The relay never interprets Anima-Bot Link frames.
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub const VERSION: u32 = 3;
-pub const PATH: &str = "/operit/relay/v3";
+pub const PATH: &str = "/animabot/relay/v3";
 pub const MAX_CONTROL_BYTES: usize = 8192;
 pub const MAX_SIGNAL_BYTES: usize = 65536;
 pub const MAX_DATA_BYTES: usize = 4 * 1024 * 1024 + 4096;

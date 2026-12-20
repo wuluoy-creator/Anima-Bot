@@ -66,8 +66,8 @@ class Session:
         self.process = await asyncio.create_subprocess_exec(
             str(self.run.binary), 'cli', '--json', 'link', 'session', self.transport,
             '--bind', address, '--fixed-port', '--no-discovery', cwd=REPO,
-            env={**{key:value for key,value in os.environ.items() if key != 'OPERIT_PLUGIN_SDK_INSTANCE'},
-                 'OPERIT_CLI_CONFIG_DIR': str(self.config), 'OPERIT_CLI_SECRET_STORE': 'file'},
+            env={**{key:value for key,value in os.environ.items() if key != 'ANIMABOT_PLUGIN_SDK_INSTANCE'},
+                 'ANIMABOT_CLI_CONFIG_DIR': str(self.config), 'ANIMABOT_CLI_SECRET_STORE': 'file'},
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=self.stderr,
             limit=4 * 1024 * 1024,
         )
@@ -139,7 +139,7 @@ class Run:
     def __init__(self, args):
         self.binary, self.args = args.binary.resolve(), args
         # Keep artifact paths short; CLI profiles own their IPC isolation.
-        self.directory = Path(tempfile.mkdtemp(prefix='operit-space-stress-'))
+        self.directory = Path(tempfile.mkdtemp(prefix='animabot-space-stress-'))
         shutil.copyfile(__file__, self.directory / 'runner.py')
         self.events = (self.directory / 'events.jsonl').open('a')
         self.latencies, self.sessions, self.pairings, self.results = [], [], set(), []
@@ -406,7 +406,7 @@ class Run:
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary',type=Path,default=REPO/'apps/cli/target/debug/operit2.exe')
+    parser.add_argument('--binary',type=Path,default=REPO/'apps/cli/target/debug/animabot.exe')
     parser.add_argument('--transport',choices=['tcp','http','ws','mixed'],default='tcp')
     parser.add_argument('--topology',choices=['groups','chain'],default='groups')
     parser.add_argument('--focus',choices=['all','migration','lifecycle'],default='all')

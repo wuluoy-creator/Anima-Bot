@@ -30,7 +30,7 @@ test('Android and Windows stage snapshot exports in native files', () => {
   assert.match(exportCode, /writer\.flush\(\)[\s\S]*?\.sealArchive\(&archiveId\)[\s\S]*?\.archiveFileReference\(&archiveId\)/);
   assert.match(exportCode, /if let Err\(exportError\) = &result[\s\S]*?\.removeArchive\(&archiveId\)/);
 
-  const storage = source('hosts/common/operit-host-native-storage/src/lib.rs');
+  const storage = source('hosts/common/animabot-host-native-storage/src/lib.rs');
   const write = section(storage, 'fn writeExportArchive(', 'fn archiveFileReference(');
   assert.match(write, /chunk\.len\(\) > 64 \* 1024/);
   assert.match(write, /file\.seek\(SeekFrom::Start\(offset\)\)[\s\S]*?file\.write_all\(chunk\)/);
@@ -58,9 +58,9 @@ test('snapshot export uses host files throughout generation and saving', () => {
 
 /** Checks that Android's selected-file input and the shared runtime accept the same bounded chunks. */
 test('snapshot upload uses 1 MiB chunks while exports keep their existing bound', () => {
-  const dart = source('apps/flutter/thirdparty/operit_folder_access/lib/src/selected_file_input.dart');
+  const dart = source('apps/flutter/thirdparty/animabot_folder_access/lib/src/selected_file_input.dart');
   const runtime = source('core/crates/runtime/application/src/services/ArchiveTransferManager.rs');
-  const android = source('apps/flutter/app/android/app/src/main/kotlin/app/operit/DocumentInputChannel.kt');
+  const android = source('apps/flutter/app/android/app/src/main/kotlin/com/animabot/DocumentInputChannel.kt');
   assert.match(dart, /selectedFileChunkBytes = 1024 \* 1024/);
   assert.match(runtime, /ARCHIVE_UPLOAD_MAX_CHUNK_BYTES: usize = 1024 \* 1024/);
   assert.match(runtime, /ARCHIVE_TRANSFER_MAX_CHUNK_BYTES: usize = 64 \* 1024/);

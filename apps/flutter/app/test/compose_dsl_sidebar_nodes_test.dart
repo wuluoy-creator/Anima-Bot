@@ -5,21 +5,21 @@ import 'dart:ui' show PointerDeviceKind, ImageByteFormat;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/main/components/CollapsedDrawerContent.dart';
-import 'package:operit2/ui/main/components/NavigationDrawerAppearance.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/main/components/CollapsedDrawerContent.dart';
+import 'package:animabot/ui/main/components/NavigationDrawerAppearance.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/ui/common/components/M3LoadingIndicator.dart';
-import 'package:operit2/ui/common/components/SwipeActions.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/ui/common/components/M3LoadingIndicator.dart';
+import 'package:animabot/ui/common/components/SwipeActions.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// This tree is serialized by the actual SDK from the production sidebar screen.
-/// Recreate with OPERIT_NATIVE_SIDEBAR_FIXTURE=... node --test tests/sidebar-native.test.mjs.
+/// Recreate with ANIMABOT_NATIVE_SIDEBAR_FIXTURE=... node --test tests/sidebar-native.test.mjs.
 Map<String, Object?> sidebarTree({
   String fixture = 'native_character_sidebar.json',
 }) {
@@ -85,7 +85,7 @@ Map<String, Object?> projectRailSelection(
   return tree;
 }
 
-Widget themed(Widget child) => OperitTheme(
+Widget themed(Widget child) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -168,9 +168,9 @@ class RecordingSplashFactory extends InteractiveInkFeatureFactory {
 void main() {
   setUpAll(() async {
     await ClientLogger.initialize();
-    if (Platform.environment['OPERIT_SIDEBAR_MATERIAL_CAPTURE_DIR'] != null) {
+    if (Platform.environment['ANIMABOT_SIDEBAR_MATERIAL_CAPTURE_DIR'] != null) {
       await (FontLoader('SidebarCapture')..addFont(
-            rootBundle.load('packages/operit_ui/assets/fonts/noto-sans-sc.ttf'),
+            rootBundle.load('packages/animabot_ui/assets/fonts/noto-sans-sc.ttf'),
           ))
           .load();
       await (FontLoader(
@@ -190,7 +190,7 @@ void main() {
       );
       final boundary = GlobalKey();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot: snapshot,
           initialThemeIsReady: false,
           unconfiguredChildEnabled: true,
@@ -247,7 +247,7 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       final output =
-          Platform.environment['OPERIT_SIDEBAR_MATERIAL_CAPTURE_DIR'];
+          Platform.environment['ANIMABOT_SIDEBAR_MATERIAL_CAPTURE_DIR'];
       if (output != null) {
         await tester.runAsync(() async {
           final image = await tester
@@ -919,7 +919,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          final output = Platform.environment['OPERIT_SEARCH_COMPARISON_DIR'];
+          final output = Platform.environment['ANIMABOT_SEARCH_COMPARISON_DIR'];
           if (output != null) {
             await tester.runAsync(() async {
               final boundary = tester.renderObject<RenderRepaintBoundary>(

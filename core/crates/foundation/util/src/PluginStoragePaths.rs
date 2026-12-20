@@ -15,7 +15,7 @@ pub fn resolveStoragePath(path: &str) -> Result<String, String> {
         return Err("Storage path contains invalid segments".into());
     }
     storageNamespace(&path)?;
-    if [".operit-storage.json", "-wal", "-shm", "-journal"]
+    if [".animabot-storage.json", "-wal", "-shm", "-journal"]
         .iter()
         .any(|suffix| path.ends_with(suffix))
     {

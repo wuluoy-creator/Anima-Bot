@@ -3,14 +3,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/common/markdown/MarkdownFileScope.dart';
-import 'package:operit2/ui/common/markdown/MarkdownImagePreview.dart';
-import 'package:operit2/ui/common/markdown/MarkdownRemoteImage.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/common/markdown/MarkdownFileScope.dart';
+import 'package:animabot/ui/common/markdown/MarkdownImagePreview.dart';
+import 'package:animabot/ui/common/markdown/MarkdownRemoteImage.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
 
 void main() {
   setUpAll(ClientLogger.initialize);
@@ -27,7 +27,7 @@ void main() {
       (tester) async {
         final bridge = _ScopedImageBridge();
         final clients = GeneratedCoreProxyClients(bridge);
-        const base = '/operitapp/outputs/family';
+        const base = '/animabot/outputs/family';
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
@@ -65,7 +65,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: MarkdownFileScope(
-              basePath: '/operitapp/outputs/family',
+              basePath: '/animabot/outputs/family',
               nodeId: 'origin',
               clients: GeneratedCoreProxyClients(bridge),
               child: const MarkdownRemoteImage(url: 'images/chart.png'),
@@ -90,7 +90,7 @@ Future<void> _settleImages(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-class _ScopedImageBridge extends OperitRuntimeBridge {
+class _ScopedImageBridge extends AnimaBotRuntimeBridge {
   _ScopedImageBridge({this.missingLocal = false});
   final bool missingLocal;
   final sources = <String>[];
@@ -103,7 +103,7 @@ class _ScopedImageBridge extends OperitRuntimeBridge {
     expect(request.methodName, 'readFileBytes');
     final args = request.args as Map;
     final path = args['path'] as String;
-    expect(args['directory'], '/operitapp/outputs/family');
+    expect(args['directory'], '/animabot/outputs/family');
     expect(args['sourceNode'], 'origin');
     expect(args['preferLocal'], isTrue);
     expect(args['localOnly'], isTrue);

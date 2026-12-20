@@ -651,7 +651,7 @@ async function readLocationSnapshot(
   };
 }
 
-/// Resolves the wttr.in response language from the current Operit locale.
+/// Resolves the wttr.in response language from the current Anima-Bot locale.
 function resolveWeatherLanguage(locale?: string): string {
   return normalizeLocale(locale) === "en-US" ? "en" : "zh";
 }

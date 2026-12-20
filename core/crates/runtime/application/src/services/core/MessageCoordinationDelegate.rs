@@ -1,8 +1,8 @@
 use futures_util::future::{AbortHandle, Abortable, BoxFuture, Shared};
 use futures_util::FutureExt;
-use operit_store::ChatExecutionLease::ChatExecutionLease;
-use operit_store::repository::ChatHistoryManager::summarySnapshotStillCurrent;
-use operit_util::stream::Stream::Stream;
+use animabot_store::ChatExecutionLease::ChatExecutionLease;
+use animabot_store::repository::ChatHistoryManager::summarySnapshotStillCurrent;
+use animabot_util::stream::Stream::Stream;
 use std::sync::Arc;
 use tokio::sync::oneshot;
 
@@ -15,26 +15,26 @@ use crate::services::core::MessageProcessingDelegate::{
 };
 use crate::services::core::TokenStatisticsDelegate::TokenStatisticsDelegate;
 use crate::services::ProviderRuntimeSupportService::{ChatConfigurationApi, MODEL_CONFIGURATION_OWNER};
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
-use operit_model::ChatMessageDisplayMode::ChatMessageDisplayMode;
-use operit_model::ChatTurnOptions::ChatTurnOptions;
-use operit_model::ContextWindowBreakdown::ContextWindowBreakdown;
-use operit_model::FunctionType::FunctionType;
-use operit_model::InputProcessingState::InputProcessingState;
-use operit_model::MessagePart::MessagePart;
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::ModelConfigData::ModelSummarySettings;
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_providers::chat::EnhancedAIService::{EnhancedAIService, SendMessageOptions};
-use operit_providers::chat::enhance::ConversationService::{SummaryTriggerContext, SummaryTriggerPoint};
-use operit_providers::runtime_support::ChatConfigurationResult;
-use operit_util::AppLogger::AppLogger;
-use operit_util::ChainLogger::{self, SEND_CHAIN};
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
+use animabot_model::ChatMessageDisplayMode::ChatMessageDisplayMode;
+use animabot_model::ChatTurnOptions::ChatTurnOptions;
+use animabot_model::ContextWindowBreakdown::ContextWindowBreakdown;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::InputProcessingState::InputProcessingState;
+use animabot_model::MessagePart::MessagePart;
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::ModelConfigData::ModelSummarySettings;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_providers::chat::EnhancedAIService::{EnhancedAIService, SendMessageOptions};
+use animabot_providers::chat::enhance::ConversationService::{SummaryTriggerContext, SummaryTriggerPoint};
+use animabot_providers::runtime_support::ChatConfigurationResult;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::ChainLogger::{self, SEND_CHAIN};
 
 /// Preserves the originating user turn and execution lease through context compaction.
 pub(crate) struct SummaryContinuationRequest {
@@ -172,7 +172,7 @@ impl MessageCoordinationDelegate {
         let extensions = self
             .chatHistoryDelegate
             .chatHistoryManager
-            .readPluginExtensions(&operit_model::PluginExtensionTarget::PluginExtensionTarget::Message {
+            .readPluginExtensions(&animabot_model::PluginExtensionTarget::PluginExtensionTarget::Message {
                 chatId: chatId.to_string(),
                 messageTimestamp,
                 variantIndex,
@@ -553,7 +553,7 @@ impl MessageCoordinationDelegate {
         chatId: String,
         configuration: ChatConfigurationResult,
         executionLease: ChatExecutionLease,
-        context: operit_tools::runtime_support::CoreRouteResumeContext,
+        context: animabot_tools::runtime_support::CoreRouteResumeContext,
     ) -> Result<(), String> {
         configuration.validate()?;
         if configuration.extensionOwner != MODEL_CONFIGURATION_OWNER
@@ -703,7 +703,7 @@ impl MessageCoordinationDelegate {
                 ),
                 ("modelOverrideSet", ChainLogger::boolField(modelOverrideSet)),
             ],
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         self.tokenStatisticsDelegate
             .setActiveChatId(Some(chatId.clone()));
@@ -836,7 +836,7 @@ impl MessageCoordinationDelegate {
             SEND_CHAIN,
             "send.dispatch.accepted",
             &[("chatId", chatId.clone())],
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         Ok(result.completion)
     }
@@ -989,8 +989,8 @@ impl MessageCoordinationDelegate {
     }
 
     /// Preserve actionable errors for both manual insertion and full compaction.
-    pub(crate) fn summaryErrorMessage(error: operit_providers::chat::llmprovider::AIService::AiServiceError) -> String {
-        use operit_providers::chat::llmprovider::AIService::AiServiceError;
+    pub(crate) fn summaryErrorMessage(error: animabot_providers::chat::llmprovider::AIService::AiServiceError) -> String {
+        use animabot_providers::chat::llmprovider::AIService::AiServiceError;
         AppLogger::e("MessageCoordinationDelegate", &format!("Summary generation failed: {error}"));
         match error {
             AiServiceError::ContextLimit(_) => error.to_string(),
@@ -1053,12 +1053,12 @@ impl MessageCoordinationDelegate {
                     AppLogger::v_with_level(
                         "MessageCoordinationDelegate",
                         &format!("chat.summary.started chatId={workerChatId}"),
-                        operit_util::AppLogger::VERBOSE_LEVEL_2,
+                        animabot_util::AppLogger::VERBOSE_LEVEL_2,
                     );
                     let progressDelegate = std::sync::Mutex::new(worker.messageProcessingDelegate.clone_for_core());
                     let progressChatId = workerChatId.clone();
                     let progressTaskId = workerTaskId.clone();
-                    let progress: operit_providers::chat::enhance::ConversationService::SummaryProgressCallback = Arc::new(move |stage| {
+                    let progress: animabot_providers::chat::enhance::ConversationService::SummaryProgressCallback = Arc::new(move |stage| {
                         let mut delegate = progressDelegate.lock().expect("summary progress mutex poisoned");
                         let ownsTask = delegate.summaryTaskForChat(&progressChatId)
                             .is_some_and(|task| Arc::ptr_eq(&task.taskId, &progressTaskId));
@@ -1115,7 +1115,7 @@ impl MessageCoordinationDelegate {
                     AppLogger::v_with_level(
                         "MessageCoordinationDelegate",
                         &format!("chat.summary.finished chatId={workerChatId} result={result:?}"),
-                        operit_util::AppLogger::VERBOSE_LEVEL_2,
+                        animabot_util::AppLogger::VERBOSE_LEVEL_2,
                     );
                     worker
                         .messageProcessingDelegate
@@ -1124,7 +1124,7 @@ impl MessageCoordinationDelegate {
                         AppLogger::v_with_level(
                             "MessageCoordinationDelegate",
                             "Summary observer detached",
-                            operit_util::AppLogger::VERBOSE_LEVEL_4,
+                            animabot_util::AppLogger::VERBOSE_LEVEL_4,
                         );
                     }
                 })
@@ -1145,7 +1145,7 @@ impl MessageCoordinationDelegate {
         enhancedAiService: &mut EnhancedAIService,
         mut messages: Vec<ChatMessage>,
         mut request: ConversationSummaryRequest,
-        progress: Option<operit_providers::chat::enhance::ConversationService::SummaryProgressCallback>,
+        progress: Option<animabot_providers::chat::enhance::ConversationService::SummaryProgressCallback>,
         onNonFatalError: Arc<dyn Fn(String) + Send + Sync>,
     ) -> Result<(), String> {
         if let Some(trigger) = request.trigger.as_mut() {
@@ -1168,7 +1168,7 @@ impl MessageCoordinationDelegate {
                 AppLogger::v_with_level(
                     "MessageCoordinationDelegate",
                     &format!("chat.summary.skipped chatId={} snapshotWindow={window}", request.chatId),
-                    operit_util::AppLogger::VERBOSE_LEVEL_2,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_2,
                 );
                 return Ok(());
             }
@@ -1186,7 +1186,7 @@ impl MessageCoordinationDelegate {
         let chat = self.chatHistoryDelegate.chatHistoryManager
             .loadChatHistory(request.chatId.clone()).map_err(|error| error.to_string())?
             .ok_or_else(|| format!("Chat does not exist: {}", request.chatId))?;
-        let summaryOptions = operit_providers::chat::EnhancedAIService::SummaryConversationOptions {
+        let summaryOptions = animabot_providers::chat::EnhancedAIService::SummaryConversationOptions {
             workspacePath: self.chatHistoryDelegate.primaryWorkspacePathForChat(&chat),
             workspaceFolders: self.chatHistoryDelegate.workspaceFolderPathsForChat(&chat),
             promptFunctionType: request.promptFunctionType.clone(),
@@ -1326,7 +1326,7 @@ impl MessageCoordinationDelegate {
         AppLogger::v_with_level(
             "MessageCoordinationDelegate",
             &format!("chat.summary.resume chatId={} turnId={}", request.chatId, request.turnId),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         Box::pin(self.sendMessageInternal(
             enhancedAiService,
@@ -1378,8 +1378,8 @@ impl MessageCoordinationDelegate {
 #[cfg(test)]
 mod summary_send_policy_tests {
     use super::*;
-    use operit_model::ChatTurnOptions::ChatTurnContinuation;
-    use operit_model::ModelConfigData::ModelContextSpec;
+    use animabot_model::ChatTurnOptions::ChatTurnContinuation;
+    use animabot_model::ModelConfigData::ModelContextSpec;
 
     /// A continued or background tool loop must still compact at 98% with the default 85% threshold.
     #[test]
@@ -1464,20 +1464,20 @@ mod automatic_summary_tests {
     fn summary_failures_preserve_chat_state() {
         std::thread::Builder::new().stack_size(16 * 1024 * 1024).spawn(|| {
             tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
-                use crate::core::application::OperitApplication::OperitApplication;
+                use crate::core::application::AnimaBotApplication::AnimaBotApplication;
                 use crate::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
                 use crate::services::core::MessageProcessingDelegate::{ChatExecutionState, ChatSummaryTask};
-                use operit_host_api::HostManager::HostManager;
-                let root = std::env::temp_dir().join(format!("operit-post-reply-{}", uuid::Uuid::new_v4()));
-                let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+                use animabot_host_api::HostManager::HostManager;
+                let root = std::env::temp_dir().join(format!("animabot-post-reply-{}", uuid::Uuid::new_v4()));
+                let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
                     root.join("runtime"), root.join("workspaces"),
                 ));
-                let mut host = HostManager::withFileSystemHost(Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new()))
+                let mut host = HostManager::withFileSystemHost(Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new()))
                     .withRuntimeStorageHost(storage.clone());
                 host.runtimeSqliteHost = Some(storage);
-                host.hostJavaScriptRuntimeHost = Some(Arc::new(operit_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
-                host.hostRuntimeTaskSchedulerHost = Some(Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
-                let app = OperitApplication::newWithContext(host);
+                host.hostJavaScriptRuntimeHost = Some(Arc::new(animabot_host_native_scheduler::NativeHostJavaScriptRuntimeHost::new()));
+                host.hostRuntimeTaskSchedulerHost = Some(Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+                let app = AnimaBotApplication::newWithContext(host);
                 let mut service = EnhancedAIService::new(app.toolHandler.clone(), app.providerRuntimeContext.clone());
                 let mut holder = app.chatRuntimeHolder.lock().await;
                 let core = holder.getCore(ChatRuntimeSlot::MAIN);

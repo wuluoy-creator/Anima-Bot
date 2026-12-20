@@ -4,14 +4,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/common/markdown/EnhancedTableBlock.dart';
-import 'package:operit2/ui/common/markdown/MarkdownLatexBlock.dart';
-import 'package:operit2/ui/common/markdown/MarkdownInlineSpannable.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/common/markdown/EnhancedTableBlock.dart';
+import 'package:animabot/ui/common/markdown/MarkdownLatexBlock.dart';
+import 'package:animabot/ui/common/markdown/MarkdownInlineSpannable.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import 'support/semantic_markdown_fixture.dart';
 import 'support/markdown_event_fixture.dart';
@@ -109,7 +109,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      OperitTheme(
+      AnimaBotTheme(
         initialThemePreferenceSnapshot:
             UserPreferencesManager.defaultThemePreferenceSnapshot,
         initialThemeIsReady: false,
@@ -235,7 +235,7 @@ void main() {
       expect(paragraph, findsOneWidget);
       final spans = tester.widget<RichText>(paragraph).text;
       final leaf = _leaves(spans).singleWhere((span) => span.text == text);
-      expect(leaf.style?.fontWeight, OperitFontWeight.bold);
+      expect(leaf.style?.fontWeight, AnimaBotFontWeight.bold);
       expect(leaf.recognizer, isNotNull);
       await tester.tapAt(tester.getTopLeft(paragraph) + const Offset(10, 7));
     }

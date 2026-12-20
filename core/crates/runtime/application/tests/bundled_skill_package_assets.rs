@@ -1,19 +1,19 @@
-use operit_runtime::plugins::BundledExternalSkillAssets::BUNDLED_EXTERNAL_SKILL_ASSETS;
-use operit_tools::runtime_support::ToolRuntimeSupport;
+use animabot_runtime::plugins::BundledExternalSkillAssets::BUNDLED_EXTERNAL_SKILL_ASSETS;
+use animabot_tools::runtime_support::ToolRuntimeSupport;
 
 /// Initializes one isolated storage host before any test constructs the shared runtime service.
-fn runtime_paths() -> &'static operit_store::RuntimeStorePaths::RuntimeStorePaths {
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_store::RuntimeStorageHost::{
+fn runtime_paths() -> &'static animabot_store::RuntimeStorePaths::RuntimeStorePaths {
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_store::RuntimeStorageHost::{
         setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost,
     };
-    use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+    use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
     use std::sync::{Arc, OnceLock};
     static PATHS: OnceLock<RuntimeStorePaths> = OnceLock::new();
     PATHS.get_or_init(|| {
         let root =
-            std::env::temp_dir().join(format!("operit-bundled-skill-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-bundled-skill-{}", uuid::Uuid::new_v4()));
         let runtime = root.join("runtime");
         let workspaces = root.join("workspaces");
         std::fs::create_dir_all(&runtime).unwrap();
@@ -30,18 +30,18 @@ fn runtime_paths() -> &'static operit_store::RuntimeStorePaths::RuntimeStorePath
 
 /// Creates the shared runtime asset service without initializing or installing any plugins.
 fn asset_runtime(
-) -> std::sync::Arc<operit_runtime::services::ToolRuntimeSupportService::RuntimeToolSupport> {
+) -> std::sync::Arc<animabot_runtime::services::ToolRuntimeSupportService::RuntimeToolSupport> {
     use std::sync::Arc;
     runtime_paths();
-    let host = operit_host_api::HostManager::HostManager::withFileSystemHost(Arc::new(
-        operit_host_native_filesystem::PosixFileSystemHost::new(),
+    let host = animabot_host_api::HostManager::HostManager::withFileSystemHost(Arc::new(
+        animabot_host_native_filesystem::PosixFileSystemHost::new(),
     ))
-    .withRuntimeStorageHost(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    .withRuntimeStorageHost(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let filesystem = Arc::new(host.vfs().unwrap());
-    operit_runtime::services::ToolRuntimeSupportService::ToolRuntimeSupportService::create(
+    animabot_runtime::services::ToolRuntimeSupportService::ToolRuntimeSupportService::create(
         host,
         Arc::new(tokio::sync::Mutex::new(
-            operit_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder::new(filesystem, operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost()),
+            animabot_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder::new(filesystem, animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost()),
         )),
     )
 }
@@ -76,9 +76,9 @@ fn package_builder_bundles_docs_and_types_with_live_vfs_paths() {
             .bytes,
     )
     .unwrap();
-    let paths = operit_store::RuntimeStorePaths::RuntimeStorePaths::default();
+    let paths = animabot_store::RuntimeStorePaths::RuntimeStorePaths::default();
     for scope in ["device", "space"] {
-        let key = operit_store::ExtensionStore::ExtensionStore::root("package", scope).unwrap();
+        let key = animabot_store::ExtensionStore::ExtensionStore::root("package", scope).unwrap();
         assert!(skill.contains(
             &paths
                 .runtime_storage_path(&key)
@@ -92,13 +92,13 @@ fn package_builder_bundles_docs_and_types_with_live_vfs_paths() {
 /// Installs only authoring resources and removes legacy examples on explicit updates.
 #[test]
 fn lightweight_skill_install_and_update_preserve_settings_and_installed_plugins() {
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_tools::tools::skill::SkillManager::SkillManager;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_tools::tools::skill::SkillManager::SkillManager;
     use std::sync::Arc;
 
     let paths = runtime_paths().clone();
-    let storage = operit_store::RuntimeStorageHost::defaultRuntimeStorageHost();
-    let host = operit_host_api::HostManager::HostManager::withFileSystemHost(Arc::new(
+    let storage = animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost();
+    let host = animabot_host_api::HostManager::HostManager::withFileSystemHost(Arc::new(
         PosixFileSystemHost::new(),
     ))
     .withRuntimeStorageHost(storage.clone());
@@ -114,7 +114,7 @@ fn lightweight_skill_install_and_update_preserve_settings_and_installed_plugins(
         .iter()
         .any(|skill| skill.name == "PackageBuilder"));
     let repository =
-        operit_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(
+        animabot_tools::tools::skill_runtime::SkillRepository::SkillRepository::getInstance(
             &host,
             support.clone(),
         );
@@ -130,9 +130,9 @@ fn lightweight_skill_install_and_update_preserve_settings_and_installed_plugins(
     assert_eq!(skill.directory.file_name().unwrap(), "PackageBuilder");
     assert_eq!(
         repository.readSkillDisplayName(&skill).unwrap(),
-        "Operit 插件开发套件"
+        "Anima-Bot 插件开发套件"
     );
-    let record = operit_store::ExtensionStore::ExtensionStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+    let record = animabot_store::ExtensionStore::ExtensionStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
         .record("skill", &skill.name)
         .unwrap();
     assert_eq!(record.settings["builtin"], true);
@@ -175,7 +175,7 @@ fn lightweight_skill_install_and_update_preserve_settings_and_installed_plugins(
     filesystem
         .writeFile(&skill.skillFile.to_string_lossy(), legacy, false)
         .unwrap();
-    let store = operit_store::ExtensionStore::ExtensionStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let store = animabot_store::ExtensionStore::ExtensionStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     store
         .setSettings("skill", &skill.name, serde_json::json!({"visible": true}))
         .unwrap();
@@ -208,7 +208,7 @@ fn lightweight_skill_install_and_update_preserve_settings_and_installed_plugins(
     assert_eq!(updated.directory, skill.directory);
     assert_eq!(
         repository.readSkillDisplayName(&updated).unwrap(),
-        "Operit 插件开发套件"
+        "Anima-Bot 插件开发套件"
     );
     assert!(repository.isSkillVisibleToAi(&skill.name));
     assert!(
@@ -264,7 +264,7 @@ fn lightweight_skill_install_and_update_preserve_settings_and_installed_plugins(
     );
 
     // Explicit updates preserve space ownership as well as visibility.
-    store.moveScope("skill", &skill.name, "space", operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost()).unwrap();
+    store.moveScope("skill", &skill.name, "space", animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost()).unwrap();
     let shared = repository
         .getAvailableSkillPackages()
         .remove(&skill.name)

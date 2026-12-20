@@ -2,19 +2,19 @@
 
 use std::collections::BTreeMap;
 
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::ModelConfigData::{ApiProviderType, ProviderProfile};
-use operit_model::ProviderQuota::{
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::ModelConfigData::{ApiProviderType, ProviderProfile};
+use animabot_model::ProviderQuota::{
     mask_api_key_fingerprint, ProviderBalanceProtocol, ProviderLocalBudget,
     ProviderQuotaCenterState, ProviderQuotaProbeConfig, ProviderQuotaProbeOutcome,
     ProviderQuotaSnapshot, QuotaAccountKind, QuotaBalanceBreakdown, QuotaProbeStatus, QuotaWindow,
     QuotaWindowKind, KeyQuotaSnapshot, UsageResetScope,
 };
-use operit_providers::chat::llmprovider::ProviderQuotaProber::{
+use animabot_providers::chat::llmprovider::ProviderQuotaProber::{
     console_url_for_provider, probe_single_key, resolve_effective_protocol, CodexQuotaCredentials,
 };
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_store::repository::UsageStatisticsStore::{UsageRequestRecord, UsageStatisticsStore};
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_store::repository::UsageStatisticsStore::{UsageRequestRecord, UsageStatisticsStore};
 
 use crate::data::preferences::CodexAuthPreferences::CodexAuthPreferences;
 use crate::data::preferences::ModelConfigManager::ModelConfigManager;
@@ -25,13 +25,13 @@ use crate::services::ToolPkgProviderUsageService::ToolPkgProviderUsageService;
 
 /// Manages provider balance/quant probing, local spending budgets, and usage reset operations.
 pub struct ProviderQuotaService {
-    storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
-    sqliteHost: std::sync::Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
+    sqliteHost: std::sync::Arc<dyn animabot_host_api::RuntimeSqliteHost>,
 }
 
 impl ProviderQuotaService {
     /// Returns the quota service bound to the requesting runtime's storage host.
-    pub fn getInstance(context: &operit_host_api::HostManager::HostManager) -> Self {
+    pub fn getInstance(context: &animabot_host_api::HostManager::HostManager) -> Self {
         Self {
             sqliteHost: context.runtimeSqliteHost.clone().expect("Provider quota requires runtime SQLite"),
             storageHost: context
@@ -121,7 +121,7 @@ impl ProviderQuotaService {
     }
 
     /// Probes one configured provider (and all enabled pool keys) on this device node.
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn probeProviderQuota(&self, providerId: String, targetNodeId: Option<String>)
         -> impl std::future::Future<Output = Result<ProviderQuotaSnapshot, String>> + 'static {
         let probe = ProviderQuotaService {
@@ -580,7 +580,7 @@ fn sum_balances(ok_outcomes: &[&ProviderQuotaProbeOutcome]) -> Option<QuotaBalan
 }
 
 fn build_local_compute_snapshot(
-    storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+    storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     profile: &ProviderProfile,
     records: &[UsageRequestRecord],
 ) -> ProviderQuotaSnapshot {
@@ -720,9 +720,9 @@ fn account_kind_for_protocol(protocol: ProviderBalanceProtocol) -> QuotaAccountK
 }
 
 /// Reads the display name from the same identity that owns the quota ledger.
-fn resolve_local_device_name(storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>) -> String {
+fn resolve_local_device_name(storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>) -> String {
     if let Ok(identity) = CoreNodeIdentityStore::new(storage.clone()).identity() {
-        if let Ok(Some(profile)) = operit_store::CoreSpaceStore::CoreSpaceStore::new(storage).deviceProfile(&identity.nodeId) {
+        if let Ok(Some(profile)) = animabot_store::CoreSpaceStore::CoreSpaceStore::new(storage).deviceProfile(&identity.nodeId) {
             if !profile.displayName.trim().is_empty() {
                 return profile.displayName;
             }

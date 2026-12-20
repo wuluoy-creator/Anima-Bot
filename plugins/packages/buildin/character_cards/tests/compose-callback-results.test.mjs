@@ -43,10 +43,10 @@ function compose(component, property, callback) {
 
 /** Invokes the action identifier actually serialized by the production component builder. */
 async function dispatch(context, property) {
-  const rendered = await context.__operit_render_compose_dsl({});
+  const rendered = await context.__animabot_render_compose_dsl({});
   const action = rendered.tree.props[property];
   assert.equal(typeof action.__actionId, "string");
-  return context.__operit_dispatch_compose_dsl_action({ actionId: action.__actionId });
+  return context.__animabot_dispatch_compose_dsl_action({ actionId: action.__actionId });
 }
 
 /** Runs real execution/session/DSL JavaScript while replacing only native transport endpoints, not business or callback results. */
@@ -56,28 +56,28 @@ function nativeTransport(callbackBody) {
   const context=vm.createContext({});
   const registry=installNativeHostBindings(context);
   /** Tracks the native execution owner selected by the production continuation runtime. */
-  context.__operitNativeActivateCall = (callId, interrupt) => {
+  context.__animabotNativeActivateCall = (callId, interrupt) => {
     assert.equal(typeof callId, "string");
     assert.equal(typeof interrupt, "boolean");
     context.nativeActiveCallId = callId;
   };
   /** Supplies the trusted library source through the production structured binding. */
-  context.__operitNativeReadBootstrapLibrary=registry.syncBinding(bootstrapLibrarySource);
-  context.__operitNativeSetCallError=registry.syncBinding((callId,value)=>{
+  context.__animabotNativeReadBootstrapLibrary=registry.syncBinding(bootstrapLibrarySource);
+  context.__animabotNativeSetCallError=registry.syncBinding((callId,value)=>{
     const request=pending.get(callId);assert.ok(request,'Unexpected native error '+callId);
     pending.delete(callId);terminal.push({callId,type:'error',value});request.reject(new Error(value.message));
   });
-  context.__operitNativeLogJsExecutionTrace=(callId,message)=>traces.push({callId,message});
-  context.__operitNativeCancelJavaScriptPromises=scope=>registry.cancel(scope);
+  context.__animabotNativeLogJsExecutionTrace=(callId,message)=>traces.push({callId,message});
+  context.__animabotNativeCancelJavaScriptPromises=scope=>registry.cancel(scope);
   /** Verifies detached command ownership remains registered until its continuations complete. */
-  context.__operitNativeNotifyDetachedCall = callId => { assert.ok(context.__operitGetCallState(callId)); };
-  context.__operitNativeLog=()=>{};
-  context.__operitNativeHashText=text=>{let hash=0;for(let i=0;i<text.length;i++)hash=(Math.imul(hash,31)+text.charCodeAt(i))>>>0;return hash.toString(16);};
-  context.__operitNativePrepareComposeModule = compileComposeModule;
+  context.__animabotNativeNotifyDetachedCall = callId => { assert.ok(context.__animabotGetCallState(callId)); };
+  context.__animabotNativeLog=()=>{};
+  context.__animabotNativeHashText=text=>{let hash=0;for(let i=0;i<text.length;i++)hash=(Math.imul(hash,31)+text.charCodeAt(i))>>>0;return hash.toString(16);};
+  context.__animabotNativePrepareComposeModule = compileComposeModule;
   installTestJavaScriptCompiler(context);
   vm.runInContext(productionBootstrap(),context);
   const fixture = composeStreamFixture(context, { inspectStorage: false });
-  context.__operitNativeSetCallStructuredResult =
+  context.__animabotNativeSetCallStructuredResult =
     /** Completes the command separately from the final response already published on its stream. */
     function(callId, value) {
       assert.equal(value, null);
@@ -87,7 +87,7 @@ function nativeTransport(callbackBody) {
       terminal.push({ callId, type: "result", value });
       request.resolve(finalResponses.get(callId));
     };
-  context.__operitNativeSendStructuredIntermediate =
+  context.__animabotNativeSendStructuredIntermediate =
     /** Records the genuine structured sink without converting UI nodes to JSON text. */
     function(callId, frame) {
       const { phase } = readComposeBuffer(frame);
@@ -113,13 +113,13 @@ function nativeTransport(callbackBody) {
       (resolve, reject) => pending.set(callId, { resolve, reject }),
     );
     const sourceId = callId + ":" + createHash("sha256").update(script).digest("hex");
-    context.__operitRegisterScriptSource(sourceId, script);
-    if (name === "__operit_dispatch_compose_dsl_action") params = { ...params, actionId: fixture.actionTarget(params.actionId) };
-    context.__operitExecuteScriptFunction(callId, {
-      __operit_ui_package_name: "arbitrary.callback.fixture",
-      __operit_script_screen: "ui/callback/index.ui.js",
-      __operit_execution_context_key: "toolpkg_compose:callback-fixture",
-      __operit_toolpkg_runtime_kind: "ui",
+    context.__animabotRegisterScriptSource(sourceId, script);
+    if (name === "__animabot_dispatch_compose_dsl_action") params = { ...params, actionId: fixture.actionTarget(params.actionId) };
+    context.__animabotExecuteScriptFunction(callId, {
+      __animabot_ui_package_name: "arbitrary.callback.fixture",
+      __animabot_script_screen: "ui/callback/index.ui.js",
+      __animabot_execution_context_key: "toolpkg_compose:callback-fixture",
+      __animabot_toolpkg_runtime_kind: "ui",
       ...params,
     }, sourceId, name, true, {
       packageTarget: "arbitrary.callback.fixture",
@@ -206,8 +206,8 @@ test("Row action channel preserves every generic JSON shape", async () => {
 /** Exercises real JavaScript execution, Promise handling, serialization, and native terminal delivery; this is not a Rust/Flutter host integration test. */
 test("native callback transport delivers an awaited Row V1 result exactly once", async () => {
   const transport = nativeTransport(`async function() { await Promise.resolve(); return ${JSON.stringify(complete)}; }`);
-  const frame = await transport.invoke("render", "__operit_render_compose_dsl", {});
-  const response = await transport.invoke("click", "__operit_dispatch_compose_dsl_action", { actionId: frame.tree.props.onClick.__actionId });
+  const frame = await transport.invoke("render", "__animabot_render_compose_dsl", {});
+  const response = await transport.invoke("click", "__animabot_dispatch_compose_dsl_action", { actionId: frame.tree.props.onClick.__actionId });
   assert.deepEqual(structuredClone(response.actionResult), complete);
   assert.equal(transport.terminal.length, 2);
   assert.deepEqual(transport.terminal.map(
@@ -223,8 +223,8 @@ test("native callback transport delivers an awaited Row V1 result exactly once",
 /** Ensures a genuinely void native callback result stays absent after actual JSON serialization. */
 test("native callback transport preserves Promise<void> without fabricating actionResult", async () => {
   const transport = nativeTransport("async function() { await Promise.resolve(); }");
-  const frame = await transport.invoke("render", "__operit_render_compose_dsl", {});
-  const response = await transport.invoke("click", "__operit_dispatch_compose_dsl_action", { actionId: frame.tree.props.onClick.__actionId });
+  const frame = await transport.invoke("render", "__animabot_render_compose_dsl", {});
+  const response = await transport.invoke("click", "__animabot_dispatch_compose_dsl_action", { actionId: frame.tree.props.onClick.__actionId });
   assert.equal(Object.hasOwn(response, "actionResult"), false);
   assert.equal(transport.terminal.length, 2);
 });
@@ -232,8 +232,8 @@ test("native callback transport preserves Promise<void> without fabricating acti
 /** Verifies the native error endpoint receives rejection, never a null or empty successful response. */
 test("native callback transport propagates the rejected Row Promise", async () => {
   const transport = nativeTransport('async function() { throw new Error("native callback rejected"); }');
-  const frame = await transport.invoke("render", "__operit_render_compose_dsl", {});
-  await assert.rejects(transport.invoke("click", "__operit_dispatch_compose_dsl_action", { actionId: frame.tree.props.onClick.__actionId }), /native callback rejected/);
+  const frame = await transport.invoke("render", "__animabot_render_compose_dsl", {});
+  await assert.rejects(transport.invoke("click", "__animabot_dispatch_compose_dsl_action", { actionId: frame.tree.props.onClick.__actionId }), /native callback rejected/);
   assert.deepEqual(transport.terminal.map(
     /** Checks failure remains a native error independently of trace and intermediate traffic. */
     entry => entry.type,

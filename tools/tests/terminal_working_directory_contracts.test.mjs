@@ -55,7 +55,7 @@ test('manual Flutter terminals use uniform VFS locators', () => {
   const directory = section(panel, 'String _manualTerminalWorkingDirectory(', 'String _nextManualTerminalSessionName(');
   assert.match(directory, /widget\.fileDirectory\?\.trim\(\) \?\? widget\.workspacePath\?\.trim\(\)/);
   assert.match(directory, /return directory;/);
-  assert.doesNotMatch(directory, /v86|Platform|kIsWeb|operitRootPath/);
+  assert.doesNotMatch(directory, /v86|Platform|kIsWeb|animabotRootPath/);
 });
 
 /** Presents launch failures locally and keeps tools on their structured error path. */
@@ -93,7 +93,7 @@ test('document-backed terminal directories mount through the selected Host', () 
   assert.match(wrapper, /self\.inner\.mountWorkingDirectory\(vfsPath, path\)/);
   const host = source('hosts/android/src/terminal.rs');
   assert.match(host, /mountAndroidWorkingDirectory\(vfsPath, path, &crate::document_filesystem::call\)/);
-  const backend = source('apps/flutter/app/android/app/src/main/kotlin/app/operit/AndroidDocumentFileSystem.kt');
+  const backend = source('apps/flutter/app/android/app/src/main/kotlin/com/animabot/AndroidDocumentFileSystem.kt');
   assert.match(backend, /"mountTerminalDirectory" ->/);
   const launcher = source('hosts/android/src/runtime_common.rs');
   assert.match(launcher, /command\.arg\("-b"\)\.arg\("\/storage"\)/);
@@ -110,11 +110,11 @@ test('built-in and configured Android terminals share the literal proot launcher
   assert.match(launch, /buildAndroidProotCommandWithRootfs\(/);
   assert.match(launch, /command\.get_args\(\)/);
   assert.doesNotMatch(host, /common\.sh|start_shell/);
-  const assets = source('apps/flutter/app/android/app/src/main/kotlin/app/operit/AndroidRuntimeAssets.kt');
+  const assets = source('apps/flutter/app/android/app/src/main/kotlin/com/animabot/AndroidRuntimeAssets.kt');
   assert.doesNotMatch(assets, /PROOT_BIND_ARGS|probe_and_append_bind_arg|writeCommonScript/);
   const launcher = source('hosts/android/src/runtime_common.rs');
   for (const key of ['INTERNAL_ROOT', 'RUNTIME_ROOT', 'WORKSPACE_ROOT']) {
-    assert.ok(launcher.includes(`requiredAndroidRuntimePath("OPERIT_ANDROID_${key}")?`));
+    assert.ok(launcher.includes(`requiredAndroidRuntimePath("ANIMABOT_ANDROID_${key}")?`));
   }
   for (const name of ['internalRoot', 'runtimeRoot', 'workspaceRoot']) {
     assert.ok(launcher.includes(`command.arg("-b").arg(bindSamePath(&${name}))`));
@@ -139,7 +139,7 @@ test('Android maps host workspaces through configured mounts before launch', () 
 test('application VFS aliases resolve before the terminal receives its working directory', () => {
   const mapper = source('core/crates/foundation/vfs/src/PathMapper.rs');
   const regression = section(mapper, 'fn customStorageAliasesResolveToNativePlatformDirectories(', 'fn nativeStorageIngressRejectsUnsupportedPathModels(');
-  for (const path of ['/operitapp/data/config', '/operitapp/outputs/chat', '/operitapp/workspaces/project']) {
+  for (const path of ['/animabot/data/config', '/animabot/outputs/chat', '/animabot/workspaces/project']) {
     assert.ok(regression.includes(`"${path}"`));
   }
   assert.match(regression, /mapper\.resolve\(&platformPath\)\.unwrap\(\)\.nativePath\(\)\.unwrap\(\), directory/);
@@ -147,6 +147,6 @@ test('application VFS aliases resolve before the terminal receives its working d
   const create = section(runtime, 'fn start_terminal_pty(', 'pub fn terminalPtyOutput(');
   assert.match(create, /\.startPtySession\([\s\S]*?&resolvedWorkingDir,/);
   const launcher = source('hosts/android/src/runtime_common.rs');
-  assert.doesNotMatch(section(launcher, 'fn buildAndroidProotCommandWithRootfs(', '#[cfg(test)]'), /operitapp/);
-  assert.doesNotMatch(section(launcher, 'fn androidProotWorkingDir(', 'fn bindSamePath('), /operitapp/);
+  assert.doesNotMatch(section(launcher, 'fn buildAndroidProotCommandWithRootfs(', '#[cfg(test)]'), /animabot/);
+  assert.doesNotMatch(section(launcher, 'fn androidProotWorkingDir(', 'fn bindSamePath('), /animabot/);
 });

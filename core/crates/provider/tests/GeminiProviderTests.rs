@@ -1,10 +1,10 @@
-use operit_model::MessagePart::{MessagePart, MessagePartKind};
+use animabot_model::MessagePart::{MessagePart, MessagePartKind};
 use crate::chat::llmprovider::ProviderResponse::response_parts;
 use super::GeminiProvider;
 use crate::chat::llmprovider::MediaLinkBuilder::MediaLinkBuilder;
-use operit_model::ModelConfigData::ModelBuiltinTool;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_util::ImagePoolManager::ImagePoolManager;
+use animabot_model::ModelConfigData::ModelBuiltinTool;
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_util::ImagePoolManager::ImagePoolManager;
 
 /// Creates a Gemini provider for content-part conversion tests.
 fn test_provider() -> GeminiProvider {
@@ -106,7 +106,7 @@ fn packageProxyResultMatchesGeminiFunctionCall() {
     let provider = test_provider();
     let image_id = ImagePoolManager::add_image_bytes(include_bytes!("fixtures/pixel.png"), Some("image/png"), None);
     let expected_image = ImagePoolManager::get_image(&image_id).unwrap().base64;
-    let history = vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![MessagePart::nativeToolCall("call".into(), "id".into(), "package_proxy".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"tool_name":"daily_life:get_current_date","params":{}})).unwrap())]),
+    let history = vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![MessagePart::nativeToolCall("call".into(), "id".into(), "package_proxy".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({"tool_name":"daily_life:get_current_date","params":{}})).unwrap())]),
         PromptTurn::from_parts(PromptTurnKind::TOOL_RESULT, vec![MessagePart::toolResult("result".into(), 0, Some("id".into()), "daily_life:get_current_date".into(), "success".into(), format!("2026-09-12{}", MediaLinkBuilder::image(&image_id)))])];
 
     let (contents, _, _) = provider
@@ -133,7 +133,7 @@ fn packageProxyResultMatchesGeminiFunctionCall() {
 /// Verifies audio and video media links become Gemini inline_data parts.
 #[test]
 fn audioAndVideoLinksBecomeGeminiInlineDataParts() {
-    use operit_util::MediaPoolManager::MediaPoolManager;
+    use animabot_util::MediaPoolManager::MediaPoolManager;
 
     let audio_id = MediaPoolManager::add_media_bytes(b"audio", "audio/mpeg");
     let video_id = MediaPoolManager::add_media_bytes(b"video", "video/mp4");
@@ -169,7 +169,7 @@ fn native_prose_keeps_thinking_tags_literal() {
 fn tool_results_keep_literal_content_tags() {
     let provider = test_provider();
     for payload in ["before</content>after", "<content>literal</content>tail"] {
-        let history = vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![MessagePart::nativeToolCall("call".into(), "id".into(), "read_file".into(), operit_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({})).unwrap())]),
+        let history = vec![PromptTurn::from_parts(PromptTurnKind::ASSISTANT, vec![MessagePart::nativeToolCall("call".into(), "id".into(), "read_file".into(), animabot_model::MessagePartData::ToolCallArguments::from_provider(serde_json::json!({})).unwrap())]),
             PromptTurn::from_parts(PromptTurnKind::TOOL_RESULT, vec![MessagePart::toolResult("result".into(), 0, Some("id".into()), "read_file".into(), "success".into(), payload.into())])];
         let (contents, _, _) = provider.build_contents_and_count_tokens(&history, None, true).unwrap();
         assert_eq!(contents[1]["parts"][0]["functionResponse"]["response"]["result"], payload);

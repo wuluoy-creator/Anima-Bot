@@ -31,4 +31,4 @@ An initial response can reveal premature assumptions, guessed tool names and
 excessive planning. It does not establish implementation correctness, later tool
 behavior, testing quality or when the complete agent loop would stop. Describe
 reconstructed or adapted harness inputs explicitly; a different agent's role
-text with Operit tools is a controlled prompt experiment, not a native-agent run.
+text with Anima-Bot tools is a controlled prompt experiment, not a native-agent run.

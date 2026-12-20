@@ -1,5 +1,5 @@
 [package]
-name = "operit-proxy-bridge"
+name = "animabot-proxy-bridge"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 async-trait.workspace = true
-operit-link = { path = "../../foundation/link" }
+animabot-link = { path = "../../foundation/link" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }

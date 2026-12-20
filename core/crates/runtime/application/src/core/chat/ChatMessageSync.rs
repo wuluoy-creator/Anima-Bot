@@ -1,9 +1,9 @@
 //! Reuse acknowledged assistant message parts across live revisions of the same message.
 use arc_swap::ArcSwap;
-use operit_store::SyncOperationStore::{
+use animabot_store::SyncOperationStore::{
     SyncOperation, SyncOperationKnowledge, SyncOperationSemantics, SyncReceipt,
 };
-use operit_store::Transaction::digest;
+use animabot_store::Transaction::digest;
 use serde_json::{json, Value};
 use std::sync::Arc;
 

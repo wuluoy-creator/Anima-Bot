@@ -6,8 +6,8 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 /// Runs identical mixed Markdown through the production parser and binary codec.
 void main(List<String> arguments) {

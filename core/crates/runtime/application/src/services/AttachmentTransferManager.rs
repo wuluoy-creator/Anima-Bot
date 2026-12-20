@@ -1,13 +1,13 @@
 #![allow(non_snake_case)]
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{RuntimeStorageHost, RuntimeStorageWriteHost};
-use operit_model::AttachmentInfo::AttachmentInfo;
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{RuntimeStorageHost, RuntimeStorageWriteHost};
+use animabot_model::AttachmentInfo::AttachmentInfo;
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_util::stream::ReverseStream::ReverseStream;
 use std::path::Path;
 use uuid::Uuid;
 
@@ -22,7 +22,7 @@ const ATTACHMENT_FILE_NAME_MAX_BYTES: usize = 180;
 pub struct AttachmentTransferManager {
     storageHost: Arc<dyn RuntimeStorageHost>,
     storageWriteHost: Arc<dyn RuntimeStorageWriteHost>,
-    sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     filesystem: VisualFileSystem,
 }
 
@@ -52,29 +52,29 @@ impl AttachmentTransferManager {
         serde_json::to_string(&policy).map_err(|e| e.to_string())
     }
 
-    fn chatPolicy(&self, chatId: &str) -> Result<operit_store::FileSyncPolicy::FileSyncPolicy, String> {
+    fn chatPolicy(&self, chatId: &str) -> Result<animabot_store::FileSyncPolicy::FileSyncPolicy, String> {
         let manager = chatHistoryManagerFor(&self.storageHost, &self.sqliteHost)
             .map_err(|e| e.to_string())?;
         let base = manager
             .fileDirectoryForChat(chatId)
             .map_err(|e| e.to_string())?;
         let storage = if let Some(relative) = base
-            .strip_prefix("/operitapp/workspaces/")
+            .strip_prefix("/animabot/workspaces/")
             .or_else(|| base.strip_prefix("/app/workspaces/"))
         {
             format!("workspaces/{relative}")
-        } else if base.starts_with("/operitapp/outputs/") {
-            operit_store::ChatOutputStore::ChatOutputStore::storagePath(&base)?
+        } else if base.starts_with("/animabot/outputs/") {
+            animabot_store::ChatOutputStore::ChatOutputStore::storagePath(&base)?
         } else {
             // External mounts keep their own files. App-managed attachments use
             // the conversation output area's policy in that case.
             let output = manager
                 .ensureOutputDirectory(chatId)
                 .map_err(|e| e.to_string())?;
-            operit_store::ChatOutputStore::ChatOutputStore::storagePath(&output)?
+            animabot_store::ChatOutputStore::ChatOutputStore::storagePath(&output)?
         };
-        operit_store::FileSyncPolicy::FileSyncPolicy::ensure(self.storageHost.as_ref(), &storage)?;
-        operit_store::FileSyncPolicy::FileSyncPolicy::load(self.storageHost.as_ref(), &storage)
+        animabot_store::FileSyncPolicy::FileSyncPolicy::ensure(self.storageHost.as_ref(), &storage)?;
+        animabot_store::FileSyncPolicy::FileSyncPolicy::load(self.storageHost.as_ref(), &storage)
     }
 
     /// Native attachments use their original source for large files and a bounded
@@ -100,7 +100,7 @@ impl AttachmentTransferManager {
         let name = attachmentStorageFileName(&name)?;
         let policy = self.chatPolicy(&chatId)?;
         if source.size as u64 > policy.maxFileBytes.min(policy.maxTotalBytes) {
-            let reference = operit_store::FileSyncPolicy::FileReference::new(
+            let reference = animabot_store::FileSyncPolicy::FileReference::new(
                 self.storageHost.clone(), filePath, name, source.size, None,
             )?;
             let reference = String::from_utf8(reference.bytes()?).map_err(|error| error.to_string())?;
@@ -155,10 +155,10 @@ impl AttachmentTransferManager {
     ) -> Result<String, String> {
         let fileName = attachmentStorageFileName(&fileName)?;
         validateLength(Some(expectedByteLength))?;
-        let source: operit_vfs::MountRegistry::MountSource =
+        let source: animabot_vfs::MountRegistry::MountSource =
             serde_json::from_str(&sourceJson).map_err(|e| e.to_string())?;
         let mount =
-            operit_vfs::MountRegistry::MountRegistry::withStorage(self.storageHost.clone())
+            animabot_vfs::MountRegistry::MountRegistry::withStorage(self.storageHost.clone())
                 .register(
                     &source.namespace,
                     &source.backend,
@@ -172,7 +172,7 @@ impl AttachmentTransferManager {
         if !metadata.exists || metadata.isDirectory || metadata.size != expectedByteLength {
             return Err("Selected source is unavailable or its size changed".into());
         }
-        let reference = operit_store::FileSyncPolicy::FileReference::new(
+        let reference = animabot_store::FileSyncPolicy::FileReference::new(
             self.storageHost.clone(),
             path,
             fileName,
@@ -228,16 +228,16 @@ impl AttachmentTransferManager {
         referenceJson: String,
     ) -> Result<AttachmentInfo, String> {
         self.chatPolicy(&chatId)?;
-        if referenceJson.len() > operit_store::FileSyncPolicy::MAX_POLICY_BYTES {
+        if referenceJson.len() > animabot_store::FileSyncPolicy::MAX_POLICY_BYTES {
             return Err("File reference is too large".into());
         }
-        let reference: operit_store::FileSyncPolicy::FileReference =
+        let reference: animabot_store::FileSyncPolicy::FileReference =
             serde_json::from_str(&referenceJson).map_err(|e| e.to_string())?;
         reference.validate()?;
         let name = attachmentStorageFileName(&format!(
             "{}{}",
             reference.fileName,
-            operit_store::FileSyncPolicy::REFERENCE_SUFFIX
+            animabot_store::FileSyncPolicy::REFERENCE_SUFFIX
         ))?;
         let path = selectedAttachmentStoragePath(&self.storageHost, &self.sqliteHost, &chatId, &Uuid::new_v4().simple().to_string(), &name)?;
         let bytes = reference.bytes()?;
@@ -307,9 +307,9 @@ impl AttachmentTransferManager {
         let fileName = attachmentStorageFileName(&fileName)?;
         let path = sourceAttachmentPath(&uploadId, &fileName)?;
         let size = self.committedLength(&path, expectedByteLength)?;
-        let reference = operit_store::FileSyncPolicy::FileReference::new(
+        let reference = animabot_store::FileSyncPolicy::FileReference::new(
             self.storageHost.clone(),
-            format!("/operitapp/data/{}", path.strip_prefix("runtime/").unwrap()),
+            format!("/animabot/data/{}", path.strip_prefix("runtime/").unwrap()),
             fileName,
             size,
             None,
@@ -341,7 +341,7 @@ impl AttachmentTransferManager {
     ) -> Result<(), String> {
         validateLength(expected)?;
         if expected.is_some_and(|size| size as u64 > limit) {
-            return Err(format!("This selection has no reusable source; retaining it would exceed the configured {limit} byte limit. Select a durable file on a CoreNode or adjust .operit/sync.json."));
+            return Err(format!("This selection has no reusable source; retaining it would exceed the configured {limit} byte limit. Select a durable file on a CoreNode or adjust .animabot/sync.json."));
         }
         if self.storageHost.exists(path).map_err(|e| e.to_string())? {
             return Err("Attachment destination is already occupied".into());
@@ -398,7 +398,7 @@ impl AttachmentTransferManager {
         fileName: String,
         fileSize: i64,
     ) -> Result<AttachmentInfo, String> {
-        let vfsPath = operit_store::WorkspaceFileSyncStore::managedVfsPath(path)?;
+        let vfsPath = animabot_store::WorkspaceFileSyncStore::managedVfsPath(path)?;
         Ok(AttachmentInfo {
             vfsPath: Some(vfsPath.clone()),
             nodeId: Some(
@@ -444,15 +444,15 @@ pub(crate) fn validateAttachmentFileName(fileName: &str) -> Result<(), String> {
 fn attachmentStorageFileName(fileName: &str) -> Result<String, String> {
     validateAttachmentFileName(fileName)?;
     if fileName.len() <= ATTACHMENT_FILE_NAME_MAX_BYTES
-        && operit_util::FileUtils::FileUtils::isPortableFileName(fileName)
+        && animabot_util::FileUtils::FileUtils::isPortableFileName(fileName)
     {
         return Ok(fileName.to_string());
     }
     // Preserve locator semantics even when a client uploads an existing reference file.
     let (base, suffix) = fileName
-        .strip_suffix(operit_store::FileSyncPolicy::REFERENCE_SUFFIX)
+        .strip_suffix(animabot_store::FileSyncPolicy::REFERENCE_SUFFIX)
         .map_or((fileName, ""), |base| {
-            (base, operit_store::FileSyncPolicy::REFERENCE_SUFFIX)
+            (base, animabot_store::FileSyncPolicy::REFERENCE_SUFFIX)
         });
     let base = base.trim_end_matches([' ', '.']);
     let extension = base
@@ -489,7 +489,7 @@ fn sourceAttachmentPath(id: &str, name: &str) -> Result<String, String> {
 /// The new input flow stores attachments beside the files the AI is working on.
 fn selectedAttachmentStoragePath(
     storageHost: &Arc<dyn RuntimeStorageHost>,
-    sqliteHost: &Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    sqliteHost: &Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     chatId: &str,
     attachmentId: &str,
     fileName: &str,
@@ -501,7 +501,7 @@ fn selectedAttachmentStoragePath(
         .fileDirectoryForChat(chatId)
         .map_err(|e| e.to_string())?;
     let root = if let Some(relative) = base
-        .strip_prefix("/operitapp/workspaces/")
+        .strip_prefix("/animabot/workspaces/")
         .or_else(|| base.strip_prefix("/app/workspaces/"))
     {
         format!("workspaces/{relative}")
@@ -509,10 +509,10 @@ fn selectedAttachmentStoragePath(
         let output = manager
             .ensureOutputDirectory(chatId)
             .map_err(|e| e.to_string())?;
-        operit_store::ChatOutputStore::ChatOutputStore::storagePath(&output)?
+        animabot_store::ChatOutputStore::ChatOutputStore::storagePath(&output)?
     };
     Ok(format!(
-        "{root}/.operit/attachments/{}/{fileName}",
+        "{root}/.animabot/attachments/{}/{fileName}",
         id.simple()
     ))
 }
@@ -520,21 +520,21 @@ fn selectedAttachmentStoragePath(
 /// Opens the chat history manager bound to one runtime storage host.
 fn chatHistoryManagerFor(
     storageHost: &Arc<dyn RuntimeStorageHost>,
-    sqliteHost: &Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    sqliteHost: &Arc<dyn animabot_host_api::RuntimeSqliteHost>,
 ) -> Result<
-    operit_store::repository::ChatHistoryManager::ChatHistoryManager,
-    operit_store::repository::ChatHistoryManager::ChatHistoryManagerError,
+    animabot_store::repository::ChatHistoryManager::ChatHistoryManager,
+    animabot_store::repository::ChatHistoryManager::ChatHistoryManagerError,
 > {
-    operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
+    animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
         storageHost.clone(),
         sqliteHost.clone(),
-        operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+        animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(),
     )
 }
 
 pub(crate) fn isSelectedAttachment(
     storageHost: &Arc<dyn RuntimeStorageHost>,
-    sqliteHost: &Arc<dyn operit_host_api::RuntimeSqliteHost>,
+    sqliteHost: &Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     attachment: &AttachmentInfo,
     chatId: &str,
 ) -> Result<bool, String> {
@@ -551,7 +551,7 @@ pub(crate) fn isSelectedAttachment(
         return Ok(false);
     };
     let expected = selectedAttachmentStoragePath(storageHost, sqliteHost, chatId, id, name)?;
-    Ok(operit_store::WorkspaceFileSyncStore::managedVfsPath(&expected)? == *path)
+    Ok(animabot_store::WorkspaceFileSyncStore::managedVfsPath(&expected)? == *path)
 }
 
 #[cfg(test)]
@@ -622,7 +622,7 @@ mod tests {
 
     #[test]
     fn fallback_preserves_file_reference_suffixes() {
-        let suffix = operit_store::FileSyncPolicy::REFERENCE_SUFFIX;
+        let suffix = animabot_store::FileSyncPolicy::REFERENCE_SUFFIX;
         for name in ["photo?.jpg".to_string(), format!("{}.pdf", "a".repeat(170))] {
             let actual = attachmentStorageFileName(&format!("{name}{suffix}")).unwrap();
             assert!(actual.starts_with("attachment."));

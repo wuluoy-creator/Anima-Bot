@@ -1,15 +1,15 @@
 //! Peer operations use Host timers on both native executors and browser workers.
-use operit_host_api::{HostError, HostResult, HostRuntimeTurnFuture};
+use animabot_host_api::{HostError, HostResult, HostRuntimeTurnFuture};
 use std::{future::Future, time::Duration};
 
 pub(crate) async fn timeout<F: Future>(duration: Duration, operation: F) -> HostResult<F::Output> {
-    let scheduler = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
+    let scheduler = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost();
     withScheduler(scheduler.as_ref(), duration, operation).await
 }
 
 /// Keeps the caller's operation on the heap before nesting the deadline state machine.
 pub(crate) fn withScheduler<'a, F: Future + 'a>(
-    scheduler: &'a dyn operit_host_api::HostRuntimeTaskSchedulerHost,
+    scheduler: &'a dyn animabot_host_api::HostRuntimeTaskSchedulerHost,
     duration: Duration,
     operation: F,
 ) -> impl Future<Output = HostResult<F::Output>> + 'a {

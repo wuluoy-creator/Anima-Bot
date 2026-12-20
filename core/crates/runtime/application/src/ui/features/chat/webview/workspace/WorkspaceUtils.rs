@@ -1,10 +1,10 @@
-use operit_host_api::RuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::WORKSPACE_DIR_PATH;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::WORKSPACE_DIR_PATH;
 use std::sync::Arc;
 use serde_json::{json, Value};
 
 use crate::ui::features::chat::webview::workspace::WorkspaceTemplateAssets::WORKSPACE_TEMPLATE_ASSETS;
-use operit_vfs::VfsPath;
+use animabot_vfs::VfsPath;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum ProjectType {
@@ -39,9 +39,9 @@ pub fn createAndGetDefaultWorkspace(
 
 fn workspaceSyncStore(
     storage: Arc<dyn RuntimeStorageHost>,
-) -> operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore {
-    operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(
-        storage, operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
+) -> animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore {
+    animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(
+        storage, animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH,
     )
 }
 
@@ -57,7 +57,7 @@ fn createDefaultWorkspace(
         copyTemplateFiles(storage.clone(), &workspaceRelativePath, templateName)?;
     }
     createProjectConfigIfNeeded(storage.clone(), &workspaceRelativePath, projectType)?;
-    operit_store::FileSyncPolicy::FileSyncPolicy::ensure(storage.as_ref(), &workspaceRelativePath)?;
+    animabot_store::FileSyncPolicy::FileSyncPolicy::ensure(storage.as_ref(), &workspaceRelativePath)?;
 
     VfsPath::workspacePath(&chatId)
 }
@@ -79,14 +79,14 @@ pub fn createAndResetWorkspaceDirectory(
 #[allow(non_snake_case)]
 pub(crate) fn deleteWorkspaceFiles(
     storage: Arc<dyn RuntimeStorageHost>,
-    filesystem: &operit_vfs::VisualFileSystem::VisualFileSystem,
-    workspace: &operit_model::Workspace::Workspace,
-    others: &[operit_model::Workspace::Workspace],
+    filesystem: &animabot_vfs::VisualFileSystem::VisualFileSystem,
+    workspace: &animabot_model::Workspace::Workspace,
+    others: &[animabot_model::Workspace::Workspace],
 ) -> Result<(), String> {
-    let registry = operit_vfs::MountRegistry::MountRegistry::withStorage(storage.clone());
+    let registry = animabot_vfs::MountRegistry::MountRegistry::withStorage(storage.clone());
     let mounts = registry.list()?;
-    let nodeId = operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone()).identity().ok().map(|identity| identity.nodeId);
-    let localPath = |folder: &operit_model::Workspace::WorkspaceFolder| {
+    let nodeId = animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(storage.clone()).identity().ok().map(|identity| identity.nodeId);
+    let localPath = |folder: &animabot_model::Workspace::WorkspaceFolder| {
         VfsPath::localPath(&folder.path, nodeId.as_deref()).map(str::to_owned)
     };
     let otherPaths = others
@@ -100,7 +100,7 @@ pub(crate) fn deleteWorkspaceFiles(
     };
     let mut ownedPaths = std::collections::BTreeSet::new();
     for folderPath in workspace.folders.iter().filter_map(&localPath) {
-        if let Some(name) = VfsPath::relativePath(operit_util::RuntimeStorageLayout::VFS_LOCAL_WORKSPACES_ROOT, &folderPath)? {
+        if let Some(name) = VfsPath::relativePath(animabot_util::RuntimeStorageLayout::VFS_LOCAL_WORKSPACES_ROOT, &folderPath)? {
             if !name.is_empty() && !name.contains('/') && !otherPaths.iter().any(|other| overlaps(&folderPath, other)) {
                 filesystem.deleteFile(&folderPath, true)?;
             }
@@ -255,7 +255,7 @@ fn createProjectConfigIfNeeded(
     workspaceRelativePath: &str,
     projectType: ProjectType,
 ) -> Result<(), String> {
-    let configPath = format!("{workspaceRelativePath}/.operit/config.json");
+    let configPath = format!("{workspaceRelativePath}/.animabot/config.json");
     if storage
         .exists(&configPath)
         .map_err(|error| error.to_string())?
@@ -274,7 +274,7 @@ fn generateBlankProjectConfig() -> Value {
     json!({
         "projectType": "blank",
         "title": "Blank Workspace",
-        "description": "This is a blank workspace with only basic directory structure. You can edit .operit/config.json to configure project type, server, and commands.",
+        "description": "This is a blank workspace with only basic directory structure. You can edit .animabot/config.json to configure project type, server, and commands.",
         "server": {"enabled": false, "port": 8080, "autoStart": false},
         "preview": {"type": "terminal", "url": "", "showPreviewButton": false, "previewButtonLabel": ""},
         "commands": [],

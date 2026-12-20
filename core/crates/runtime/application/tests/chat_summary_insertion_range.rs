@@ -1,24 +1,24 @@
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::{
+use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::{
     HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     HostRuntimeTurnFuture,
 };
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::{
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::{
     ChatEntity::ChatEntity, ChatMessage::ChatMessage,
     ChatMessageDisplayMode::ChatMessageDisplayMode,
 };
-use operit_providers::chat::llmprovider::AIService::SendMessageRequest;
-use operit_providers::chat::llmprovider::OpenAIProvider::OpenAIProvider;
-use operit_providers::chat::llmprovider::ThinkingDialect::RequestThinking;
-use operit_providers::runtime_support::ChatConfigurationResult;
-use operit_runtime::core::chat::AIMessageManager::AIMessageManager;
-use operit_runtime::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_providers::chat::llmprovider::AIService::SendMessageRequest;
+use animabot_providers::chat::llmprovider::OpenAIProvider::OpenAIProvider;
+use animabot_providers::chat::llmprovider::ThinkingDialect::RequestThinking;
+use animabot_providers::runtime_support::ChatConfigurationResult;
+use animabot_runtime::core::chat::AIMessageManager::AIMessageManager;
+use animabot_runtime::services::core::ChatHistoryDelegate::{ChatHistoryDelegate, ChatSelectionMode};
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
 
 /// Retains plugin hooks while delivering preference notifications synchronously.
 #[derive(Default)]
@@ -59,14 +59,14 @@ fn timestamps(messages: &[ChatMessage]) -> Vec<i64> {
 /// Exercises persisted summary ranges, provider requests and guarded writes with one storage fixture.
 #[test]
 fn summary_history_matches_kotlin_for_insertion_and_runtime_requests() {
-    let root = std::env::temp_dir().join(format!("operit-summary-range-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-summary-range-{}", uuid::Uuid::new_v4()));
     let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
     std::fs::create_dir_all(root.join("runtime")).unwrap();
     setDefaultRuntimeStorageHost(host.clone());
     setDefaultRuntimeSqliteHost(host.clone());
     setDefaultHostRuntimeTaskSchedulerHost(Arc::new(SummaryRangeScheduler::default()));
     let database = AppDatabase::getDatabaseWithStorage(host.clone(), RuntimeStorePaths::default()).unwrap();
-    let manager = operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
+    let manager = animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
         host.clone(), host, RuntimeStorePaths::default(),
     ).unwrap();
     let mut delegate = ChatHistoryDelegate::withManager(ChatSelectionMode::LOCAL_ONLY, manager);
@@ -201,7 +201,7 @@ fn assert_guarded_summary_write(delegate: &mut ChatHistoryDelegate) {
 /// Encodes the real outgoing provider body from the same runtime projection used by chat sends.
 fn provider_request(history: Vec<ChatMessage>) -> serde_json::Value {
     let profile = serde_json::json!({
-        "id":"model:chat", "name":"Operit", "avatarUri":null, "introPrompt":"",
+        "id":"model:chat", "name":"Anima-Bot", "avatarUri":null, "introPrompt":"",
         "userPreferencesText":"", "openingStatement":"", "ttsConfigId":"voice",
         "modelBinding":{"providerId":"provider", "modelId":"model"},
         "toolAccess":{"enabled":false, "allowedBuiltinTools":[], "allowedPackages":[], "allowedSkills":[], "allowedMcpServers":[]},

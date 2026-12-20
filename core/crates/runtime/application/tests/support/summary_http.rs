@@ -1,4 +1,4 @@
-use operit_host_api::*;
+use animabot_host_api::*;
 use std::sync::Mutex;
 
 type ResponseCallbacks = (HttpStreamChunkCallback, HttpStreamClosedCallback);
@@ -48,7 +48,7 @@ impl HttpStreamHost for SummaryHttpHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for SummaryHttpHost {
     /// Keeps image transport within the host contract.
     fn imageDelivery(&self) -> HttpImageDelivery {

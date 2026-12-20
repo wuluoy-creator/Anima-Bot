@@ -1,12 +1,12 @@
 [package]
-name = "operit-plugin-sdk-host"
+name = "animabot-plugin-sdk-host"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [target.'cfg(any(windows, target_os = "android"))'.dependencies]
-operit-host-api = { path = "../../core/crates/foundation/host-api" }
-operit-host-native-plugin-sdk-ipc = { path = "../common/operit-host-native-plugin-sdk-ipc" }
+animabot-host-api = { path = "../../core/crates/foundation/host-api" }
+animabot-host-native-plugin-sdk-ipc = { path = "../common/animabot-host-native-plugin-sdk-ipc" }
 jni = "0.21"
 
 [target.'cfg(target_os = "android")'.dependencies]

@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:operit_folder_access/operit_folder_access.dart'
-    show FolderMountSource, OperitFolderAccessPlatform;
+import 'package:animabot_folder_access/animabot_folder_access.dart'
+    show FolderMountSource, AnimaBotFolderAccessPlatform;
 
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/SelectedFileInput.dart';
+import 'package:animabot/core/host/SelectedFileInput.dart';
 
 /// A read without an explicit range would allocate the whole file.
 class RangeOnlyFile extends XFile {
@@ -32,8 +32,8 @@ class RangeOnlyFile extends XFile {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final originalFileAccess = OperitFolderAccessPlatform.instance;
-  tearDown(() => OperitFolderAccessPlatform.instance = originalFileAccess);
+  final originalFileAccess = AnimaBotFolderAccessPlatform.instance;
+  tearDown(() => AnimaBotFolderAccessPlatform.instance = originalFileAccess);
 
   test('143 MB input is read lazily in bounded source ranges', () async {
     final source = RangeOnlyFile(143388128);
@@ -87,7 +87,7 @@ void main() {
     'registered adapter supplies sources without app platform selection',
     () async {
       final adapter = _CustomFileAccess();
-      OperitFolderAccessPlatform.instance = adapter;
+      AnimaBotFolderAccessPlatform.instance = adapter;
       final source = RangeOnlyFile(143388128);
       final input = await SelectedFileInput.fromXFile(
         source,
@@ -109,7 +109,7 @@ void main() {
 
 }
 
-class _CustomFileAccess extends OperitFolderAccessPlatform {
+class _CustomFileAccess extends AnimaBotFolderAccessPlatform {
   final files = <XFile>[];
   @override
   Future<FolderMountSource?> fileSource(XFile file, {String? name}) async {

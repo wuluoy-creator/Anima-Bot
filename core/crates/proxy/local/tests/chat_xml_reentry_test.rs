@@ -2,22 +2,22 @@ use std::io::Write;
 use std::sync::Arc;
 use std::time::Duration;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost,
     PosixFileSystemHost,
 };
-use operit_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient, CoreWatchRequest};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::plugins::toolpkg::{
+use animabot_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient, CoreWatchRequest};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::plugins::toolpkg::{
     ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime, ToolPkgXmlRenderBridge::ToolPkgXmlRenderBridge,
 };
-use operit_runtime::services::RuntimeHostInteractionService::{
+use animabot_runtime::services::RuntimeHostInteractionService::{
     requestOwnerSystemOperationAsync, RuntimeHostInteractionRequest,
     RuntimeHostInteractionSystemOperationPayload,
 };
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use serde_json::json;
 
 /// Supplies a fixed locale and sends notifications through the real owner broker.
@@ -26,43 +26,43 @@ struct TestSystemHost;
 /// Permits tool registration while rejecting model-provider traffic in accounting tests.
 struct NoNetworkHttpHost;
 
-impl operit_host_api::HttpStreamHost for NoNetworkHttpHost {
+impl animabot_host_api::HttpStreamHost for NoNetworkHttpHost {
     /// Rejects unexpected provider streams.
-    fn openHttpByteStream(&self, _: String, _: operit_host_api::HttpRequestData, _: operit_host_api::HttpStreamOpenedCallback, _: operit_host_api::HttpStreamChunkCallback, _: operit_host_api::HttpStreamClosedCallback) -> operit_host_api::HostResult<()> {
+    fn openHttpByteStream(&self, _: String, _: animabot_host_api::HttpRequestData, _: animabot_host_api::HttpStreamOpenedCallback, _: animabot_host_api::HttpStreamChunkCallback, _: animabot_host_api::HttpStreamClosedCallback) -> animabot_host_api::HostResult<()> {
         panic!("context accounting must not open HTTP streams")
     }
     /// Rejects operations on nonexistent streams.
-    fn closeHttpByteStream(&self, _: &str) -> operit_host_api::HostResult<()> {
+    fn closeHttpByteStream(&self, _: &str) -> animabot_host_api::HostResult<()> {
         panic!("context accounting has no HTTP streams")
     }
 }
 
-#[operit_host_api::async_trait]
-impl operit_host_api::HttpHost for NoNetworkHttpHost {
+#[animabot_host_api::async_trait]
+impl animabot_host_api::HttpHost for NoNetworkHttpHost {
     /// Declares buffered delivery for tool registration.
-    fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery {
-        operit_host_api::HttpImageDelivery::Bytes
+    fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery {
+        animabot_host_api::HttpImageDelivery::Bytes
     }
     /// Rejects unexpected provider requests.
-    async fn executeHttpRequest(&self, _: operit_host_api::HttpRequestData) -> operit_host_api::HostResult<operit_host_api::HttpResponseData> {
+    async fn executeHttpRequest(&self, _: animabot_host_api::HttpRequestData) -> animabot_host_api::HostResult<animabot_host_api::HttpResponseData> {
         panic!("context accounting must not issue HTTP requests")
     }
     /// Rejects unexpected downloads.
-    fn downloadFiles(&self, _: operit_host_api::HttpDownloadRequest, _: operit_host_api::HttpDownloadControl, _: operit_host_api::HttpDownloadProgressCallback) -> operit_host_api::HostResult<operit_host_api::HttpDownloadResult> {
+    fn downloadFiles(&self, _: animabot_host_api::HttpDownloadRequest, _: animabot_host_api::HttpDownloadControl, _: animabot_host_api::HttpDownloadProgressCallback) -> animabot_host_api::HostResult<animabot_host_api::HttpDownloadResult> {
         panic!("context accounting must not download files")
     }
 }
 
 /// Rejects system operations outside the local rendering fixture.
 
-#[operit_host_api::async_trait]
-impl operit_host_api::SystemOperationHost for TestSystemHost {
+#[animabot_host_api::async_trait]
+impl animabot_host_api::SystemOperationHost for TestSystemHost {
     /// Keeps registration independent of the workstation's locale.
-    fn getSystemLanguageCode(&self) -> operit_host_api::HostResult<String> {
+    fn getSystemLanguageCode(&self) -> animabot_host_api::HostResult<String> {
         Ok("en".into())
     }
     /// Mirrors the asynchronous mobile Host call with a short test deadline.
-    fn sendNotification(&self, request: operit_host_api::SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
+    fn sendNotification(&self, request: animabot_host_api::SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
         Box::pin(async move {
             requestOwnerSystemOperationAsync(
                 "",
@@ -71,23 +71,23 @@ impl operit_host_api::SystemOperationHost for TestSystemHost {
                     paramsJson: serde_json::to_string(&request).unwrap(),
                 },
                 Duration::from_secs(3),
-            ).await.map_err(operit_host_api::HostError::new)?;
+            ).await.map_err(animabot_host_api::HostError::new)?;
             Ok(())
         })
     }
-    async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str) -> operit_host_api::HostResult<operit_host_api::SystemSettingData> { unreachable!() }
-    async fn getSystemSetting(&self, namespace: &str, setting: &str) -> operit_host_api::HostResult<operit_host_api::SystemSettingData> { unreachable!() }
-    async fn installApp(&self, source: &dyn operit_host_api::FileSource, timing: operit_host_api::AppInstallTiming) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { unreachable!() }
-    async fn uninstallApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { unreachable!() }
-    async fn listInstalledApps(&self, includeSystemApps: bool) -> operit_host_api::HostResult<operit_host_api::AppListData> { unreachable!() }
-    async fn startApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { unreachable!() }
-    async fn stopApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { unreachable!() }
-    async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> operit_host_api::HostResult<operit_host_api::NotificationData> { unreachable!() }
-    async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool) -> operit_host_api::HostResult<operit_host_api::AppUsageTimeResultData> { unreachable!() }
-    async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool) -> operit_host_api::HostResult<operit_host_api::LocationData> { unreachable!() }
-    async fn getDeviceInfo(&self) -> operit_host_api::HostResult<operit_host_api::DeviceInfoData> { unreachable!() }
-    async fn captureScreenshot(&self) -> operit_host_api::HostResult<String> { unreachable!() }
-    async fn recognizeText(&self, imagePath: &dyn operit_host_api::FileSource, language: operit_host_api::OCRLanguage, quality: operit_host_api::OCRQuality) -> operit_host_api::HostResult<String> { unreachable!() }
+    async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str) -> animabot_host_api::HostResult<animabot_host_api::SystemSettingData> { unreachable!() }
+    async fn getSystemSetting(&self, namespace: &str, setting: &str) -> animabot_host_api::HostResult<animabot_host_api::SystemSettingData> { unreachable!() }
+    async fn installApp(&self, source: &dyn animabot_host_api::FileSource, timing: animabot_host_api::AppInstallTiming) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { unreachable!() }
+    async fn uninstallApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { unreachable!() }
+    async fn listInstalledApps(&self, includeSystemApps: bool) -> animabot_host_api::HostResult<animabot_host_api::AppListData> { unreachable!() }
+    async fn startApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { unreachable!() }
+    async fn stopApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { unreachable!() }
+    async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> animabot_host_api::HostResult<animabot_host_api::NotificationData> { unreachable!() }
+    async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool) -> animabot_host_api::HostResult<animabot_host_api::AppUsageTimeResultData> { unreachable!() }
+    async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool) -> animabot_host_api::HostResult<animabot_host_api::LocationData> { unreachable!() }
+    async fn getDeviceInfo(&self) -> animabot_host_api::HostResult<animabot_host_api::DeviceInfoData> { unreachable!() }
+    async fn captureScreenshot(&self) -> animabot_host_api::HostResult<String> { unreachable!() }
+    async fn recognizeText(&self, imagePath: &dyn animabot_host_api::FileSource, language: animabot_host_api::OCRLanguage, quality: animabot_host_api::OCRQuality) -> animabot_host_api::HostResult<String> { unreachable!() }
 }
 
 /// Keeps chat calls and the owner response live while a background notification is pending.
@@ -132,7 +132,7 @@ async fn verify_pending_notification(proxy: &LocalCoreProxy, chat: &str) {
 /// A slow real XML plugin must permit model reads and Markdown parsing through the same holder.
 #[tokio::test(flavor = "current_thread")]
 async fn pending_xml_plugin_releases_chat_holder() {
-    let root = std::env::temp_dir().join(format!("operit-chat-xml-reentry-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("animabot-chat-xml-reentry-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let storage = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
@@ -145,9 +145,9 @@ async fn pending_xml_plugin_releases_chat_holder() {
     hosts.systemOperationHost = Some(Arc::new(TestSystemHost));
     hosts.httpHost = Some(Arc::new(NoNetworkHttpHost));
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-    let application = OperitApplication::newWithContext(hosts.clone());
+    let application = AnimaBotApplication::newWithContext(hosts.clone());
     let promptHookLists =
-        operit_runtime::plugins::toolpkg::ToolPkgPromptHookBridge::ToolPkgPromptHookBridge::register(
+        animabot_runtime::plugins::toolpkg::ToolPkgPromptHookBridge::ToolPkgPromptHookBridge::register(
             &application.providerRuntimeContext.prompt_hooks(),
             ToolPkgBridgeRuntime::new(application.aiToolHandler(), hosts.clone()),
         );
@@ -212,7 +212,7 @@ async fn pending_xml_plugin_releases_chat_holder() {
         .any(|runtime| runtime.packageName == "test.slow_xml"
             && !runtime.xmlRenderPlugins.is_empty()));
     ToolPkgXmlRenderBridge::syncToolPkgRegistrations(&application.aiToolHandler(), &runtimes);
-    operit_runtime::plugins::toolpkg::ToolPkgPromptHookBridge::ToolPkgPromptHookBridge::syncToolPkgRegistrations(&promptHookLists, &runtimes);
+    animabot_runtime::plugins::toolpkg::ToolPkgPromptHookBridge::ToolPkgPromptHookBridge::syncToolPkgRegistrations(&promptHookLists, &runtimes);
 
     let proxy = LocalCoreProxy::new(application);
     let target = LocalCoreProxy::generatedTargetForSchema("chatRuntimeHolderMain").unwrap();
@@ -268,22 +268,22 @@ async fn pending_xml_plugin_releases_chat_holder() {
     );
 
     // Cold top-bar accounting must not hold navigation, model reads or body projection.
-    let models = operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let models = animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let provider = models.createProvider("Estimate fixture".into(), "OPENAI".into(), "https://example.invalid/v1".into()).unwrap();
     models.createProviderModel(&provider, "estimate-model".into()).unwrap();
-    operit_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost())
-        .setModelForFunction(operit_model::FunctionType::FunctionType::CHAT, provider, "estimate-model".into()).unwrap();
+    animabot_runtime::data::preferences::FunctionalConfigManager::FunctionalConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost())
+        .setModelForFunction(animabot_model::FunctionType::FunctionType::CHAT, provider, "estimate-model".into()).unwrap();
     {
         let holder = proxy.chatRuntimeHolder();
         let mut holder = holder.lock().await;
-        let core = holder.getCore(operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot::MAIN);
-        operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default())
-            .unwrap().chatDao().insertChat(operit_model::ChatEntity::ChatEntity::new(
+        let core = holder.getCore(animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot::MAIN);
+        animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default())
+            .unwrap().chatDao().insertChat(animabot_model::ChatEntity::ChatEntity::new(
                 "estimate-chat".into(), "Estimate fixture".into(), 1,
             )).unwrap();
         core.initializeChatConfiguration().await.unwrap();
         core.chatHistoryDelegate.addMessageToChat(
-            operit_model::ChatMessage::ChatMessage::new_with_markdown_timestamp("user".into(), "Two-message fixture".into(), 1),
+            animabot_model::ChatMessage::ChatMessage::new_with_markdown_timestamp("user".into(), "Two-message fixture".into(), 1),
             Some("estimate-chat".into()),
         );
     }

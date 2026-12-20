@@ -22,7 +22,7 @@ const template = await readFile(
 await writeFile(
   new URL("./dist/ui.html", import.meta.url),
   template.replace(
-    "/* OPERIT_UI_SCRIPT */",
+    "/* ANIMABOT_UI_SCRIPT */",
     result.outputFiles[0].text.replaceAll("</script", "<\\/script"),
   ),
 );

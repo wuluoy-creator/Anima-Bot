@@ -1,10 +1,10 @@
-# operit-node-edge
+# animabot-node-edge
 
 Device-side Edge Services and their Link adapter. The device's place in a Space
 is defined in [Edge responsibilities](../../docs/architecture.md).
 
 This crate owns typed device services, native application endpoint hooks and
-`EdgePeerRouter`. It does not assemble `OperitApplication`, an Agent runtime,
+`EdgePeerRouter`. It does not assemble `AnimaBotApplication`, an Agent runtime,
 providers, ToolPkg engines or a full business replica. Device applications wire
 shared node identity, pairing, Space control and storage services at their
 composition root; those services are not independently reimplemented here.

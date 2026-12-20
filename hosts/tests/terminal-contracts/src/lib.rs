@@ -33,7 +33,7 @@ mod runtime_event_scheduler;
 pub use jni_thread::attachCurrentThread;
 
 #[cfg(windows)]
-pub use operit_host_native_common::NativeHttpHost as WindowsHttpHost;
+pub use animabot_host_native_common::NativeHttpHost as WindowsHttpHost;
 #[cfg(windows)]
 #[path = "../../../windows/src/tools/terminal/mod.rs"]
 mod windows_terminal;

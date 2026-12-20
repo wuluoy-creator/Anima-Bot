@@ -2,8 +2,8 @@
 
 import 'dart:typed_data';
 
-import 'package:operit_system_fonts/operit_system_fonts.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_system_fonts/animabot_system_fonts.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 /// A device font whose exact face has completed Flutter registration.
 class PreparedDeviceFont {

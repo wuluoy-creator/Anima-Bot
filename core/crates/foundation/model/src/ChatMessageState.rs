@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::ChatMessage::ChatMessage;
-use operit_link::CoreStream;
-use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+use animabot_link::CoreStream;
+use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
 
 /// Carries one chat message together with its bridge-owned content stream.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -71,7 +71,7 @@ test("an explicit source with null namespace rejects and never reads active stat
 test("malformed own input rejects without attempting source or active selection", async t => {
   const runtime = await environment(t);
   for (const marker of [null, {}, { version: 2, selection: "card:any" }, { version: 1, selection: "card:any", ownerId: "forged" }, { version: 1, selection: "other:any" }]) {
-    await assert.rejects(runtime.lifecycle.initializeChatExtension(event({ input: { "com.operit.character_cards": marker }, sourceChatId: "source", sourceExtension: { version: 1, selection: "card:source" } }), runtime.reader));
+    await assert.rejects(runtime.lifecycle.initializeChatExtension(event({ input: { "com.animabot.character_cards": marker }, sourceChatId: "source", sourceExtension: { version: 1, selection: "card:source" } }), runtime.reader));
   }
   assert.deepEqual(runtime.calls, []); assert.equal(runtime.disk.calls.length, 0);
 });
@@ -126,7 +126,7 @@ test("real beforeChatCreate callback initializes its namespace through one autho
   const runtime = await callbackEnvironment(t);
   const card = await runtime.dispatchDomain("character.create", { values: { name: "Real hook active role" } });
   await runtime.dispatchDomain("activePrompt.setCard", { id: card.id });
-  const result = await runtime.beforeChatCreate({ event: "before_create", eventName: "before_create", toolPkgId: "com.operit.character_cards", eventPayload: event() });
+  const result = await runtime.beforeChatCreate({ event: "before_create", eventName: "before_create", toolPkgId: "com.animabot.character_cards", eventPayload: event() });
   assert.deepEqual(plain(result), { extension: { recordId: "draft-chat", schemaVersion: 1 } });
   runtime.disk.storage.inspectPreferences("chats", values => assert.equal(values["draft_draft-chat"].selection, "card:" + card.id));
   assert.deepEqual(Object.keys(result), ["extension"], "The callback must not return an owner id or native chat fields");

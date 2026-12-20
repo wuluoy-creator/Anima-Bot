@@ -1,11 +1,11 @@
-<Window x:Class="Operit.Installer.SetupWindow"
+<Window x:Class="AnimaBot.Installer.SetupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Operit2 安装" Width="900" Height="620" WindowStartupLocation="CenterScreen"
+        Title="Anima-Bot 安装" Width="900" Height="620" WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
         FontFamily="Microsoft YaHei UI" FontSize="13" Foreground="#1C3048"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" Closing="OnClosing"
-        Icon="/OperitInstaller;component/Assets/Logo.png">
+        Icon="/AnimaBotInstaller;component/Assets/Logo.png">
   <Window.Resources>
     <Style TargetType="Button">
       <Setter Property="Cursor" Value="Hand" />
@@ -52,8 +52,8 @@
       <Border Background="White" CornerRadius="20,20,0,0" MouseLeftButtonDown="DragTitleBar">
         <Grid>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0">
-            <Image Source="/OperitInstaller;component/Assets/Logo.png" Width="25" Height="25" />
-            <TextBlock Text="Operit2" FontFamily="Segoe UI" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,0,0" />
+            <Image Source="/AnimaBotInstaller;component/Assets/Logo.png" Width="25" Height="25" />
+            <TextBlock Text="Anima-Bot" FontFamily="Segoe UI" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,0,0" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
             <Button Width="36" Height="32" Click="Minimize" AutomationProperties.Name="最小化">
@@ -100,7 +100,7 @@
             <TextBlock x:Name="VersionText" Foreground="#8B98A9" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Grid.Row="1" Margin="0,23,0,0">
-            <TextBlock x:Name="Heading" Text="安装 Operit2" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock x:Name="Heading" Text="安装 Anima-Bot" FontSize="26" FontWeight="SemiBold" />
             <TextBlock x:Name="Description" Text="只需一步，开启你的 AI 工作空间。" Foreground="#7A889B" Margin="0,12,0,0" LineHeight="23" TextWrapping="Wrap" />
           </StackPanel>
           <Grid Grid.Row="2" Margin="0,28,0,18">
@@ -151,7 +151,7 @@
               <Button x:Name="ShowDiagnosticsButton" Content="日志与诊断信息" Click="ShowDiagnostics" FontSize="12" Foreground="#36618E" Padding="8,5" />
               <Button x:Name="CopyDetailsButton" Content="复制错误信息" Click="CopyDetails" Visibility="Collapsed" FontSize="12" Foreground="#36618E" Padding="8,5" />
             </WrapPanel>
-            <Button x:Name="MainButton" Content="安装 Operit2" Style="{StaticResource PrimaryButton}" Click="PrimaryAction" IsDefault="True" />
+            <Button x:Name="MainButton" Content="安装 Anima-Bot" Style="{StaticResource PrimaryButton}" Click="PrimaryAction" IsDefault="True" />
             <Button x:Name="SecondaryButton" Content="稍后再说" Click="SecondaryAction" HorizontalAlignment="Center" Margin="0,9,0,0" FontSize="12" />
           </StackPanel>
         </Grid>

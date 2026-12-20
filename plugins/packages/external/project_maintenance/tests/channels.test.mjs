@@ -51,7 +51,7 @@ test('absent or disabled optional connectors never enter IPC and enablement is o
 });
 test('maintenance derives routing from Bot and subscribes without rewriting global capture',async()=>{
  const f=fixture();await f.coordinator.tick('qq');assert.deepEqual(f.events,['capture','ack','reply']);
- assert.ok(f.calls.every(c=>c.provider==='com.operit.connector_hub'&&c.method==='connectors.v1'));
+ assert.ok(f.calls.every(c=>c.provider==='com.animabot.connector_hub'&&c.method==='connectors.v1'));
  assert.equal(f.calls.some(c=>c.payload.action==='configure'),false);
  assert.deepEqual(f.calls.find(c=>c.payload.action==='subscribe').payload,{action:'subscribe',channel:'qq',routes:[{conversationKey:session.key,since:1}]});
  assert.equal(f.calls.find(c=>c.payload.action==='ack').payload.consumerId,undefined);

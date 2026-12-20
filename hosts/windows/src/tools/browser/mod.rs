@@ -3,7 +3,7 @@
 use std::env;
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     BrowserAutomationHost, BrowserAutomationRequest, BrowserAutomationResponse, HostError,
     HostResult, WebVisitHost, WebVisitRequest, WebVisitResult,
 };
@@ -25,8 +25,8 @@ impl Default for WindowsWebVisitHost {
 }
 
 impl WebVisitHost for WindowsWebVisitHost {
-    fn visitWeb(&self, request: WebVisitRequest) -> operit_host_api::HostOperationFuture<'_, WebVisitResult> {
-        Box::pin(operit_host_native_common::runNativeBlockingOperation("web-visit", move || {
+    fn visitWeb(&self, request: WebVisitRequest) -> animabot_host_api::HostOperationFuture<'_, WebVisitResult> {
+        Box::pin(animabot_host_native_common::runNativeBlockingOperation("web-visit", move || {
             visit_with_chromium(request, browser_candidates(), &[])
         }))
     }
@@ -53,14 +53,14 @@ impl BrowserAutomationHost for WindowsBrowserAutomationHost {
     fn executeBrowserTool(
         &self,
         request: BrowserAutomationRequest,
-    ) -> operit_host_api::HostOperationFuture<'_, BrowserAutomationResponse> {
+    ) -> animabot_host_api::HostOperationFuture<'_, BrowserAutomationResponse> {
         self.0.executeBrowserTool(request)
     }
 }
 
 fn browser_candidates() -> Vec<String> {
     let mut candidates = Vec::new();
-    if let Ok(path) = env::var("OPERIT_BROWSER_PATH") {
+    if let Ok(path) = env::var("ANIMABOT_BROWSER_PATH") {
         if !path.trim().is_empty() {
             candidates.push(path);
         }

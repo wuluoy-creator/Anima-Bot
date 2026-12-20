@@ -1,7 +1,7 @@
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
-use operit_tools::tools::ToolResultDataClasses::stringResultData;
-use operit_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::tools::ToolResultDataClasses::stringResultData;
+use animabot_tools::ConversationMarkupManager::ToolResult;
 
 /// Converts host path validation errors into tool results.
 pub struct PathValidator;

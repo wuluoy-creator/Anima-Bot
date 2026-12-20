@@ -12,10 +12,10 @@ use crate::chat::llmprovider::GeminiProvider::GeminiProvider;
 use crate::chat::llmprovider::OpenAIProvider::OpenAIProvider;
 use crate::chat::llmprovider::OpenAIResponsesProvider::OpenAIResponsesProvider;
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_model::ModelConfigData::{ApiProviderType, ModelBuiltinTool};
-use operit_model::ModelConfigData::ModelListedSpec;
-use operit_model::OpenAIModels::ModelOption;
-use operit_model::AiResponseStream::AiResponseStream;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelBuiltinTool};
+use animabot_model::ModelConfigData::ModelListedSpec;
+use animabot_model::OpenAIModels::ModelOption;
+use animabot_model::AiResponseStream::AiResponseStream;
 
 /// Routes OpenCode Zen and Go models to the protocol-specific provider used by the runtime.
 pub struct OpenCodeProvider {
@@ -182,12 +182,12 @@ impl OpenCodeRouting {
         });
         headers.push((
             "User-Agent".to_string(),
-            format!("Operit/{}", env!("CARGO_PKG_VERSION")),
+            format!("Anima-Bot/{}", env!("CARGO_PKG_VERSION")),
         ));
         if is_go {
             headers.push((
                 "x-opencode-session".to_string(),
-                format!("operit-{provider_id}"),
+                format!("animabot-{provider_id}"),
             ));
         }
         headers
@@ -370,7 +370,7 @@ macro_rules! delegate_provider_method {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for OpenCodeProvider {
     /// Reads the server usage from the selected wire protocol.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         match &self.delegate {
             OpenCodeDelegate::Chat(provider) => provider.reported_token_usage(),
             OpenCodeDelegate::Responses(provider) => provider.reported_token_usage(),
@@ -470,8 +470,8 @@ impl AIService for OpenCodeProvider {
     /// Calculates input tokens with the selected protocol provider.
     async fn calculate_input_tokens(
         &self,
-        chat_history: &[operit_model::PromptTurn::PromptTurn],
-        available_tools: &[operit_model::ToolPrompt::ToolPrompt],
+        chat_history: &[animabot_model::PromptTurn::PromptTurn],
+        available_tools: &[animabot_model::ToolPrompt::ToolPrompt],
     ) -> Result<i64, AiServiceError> {
         match &self.delegate {
             OpenCodeDelegate::Chat(provider) => provider.calculate_input_tokens(chat_history, available_tools).await,

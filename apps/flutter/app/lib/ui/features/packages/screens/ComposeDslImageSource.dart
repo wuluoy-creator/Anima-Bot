@@ -148,9 +148,9 @@ Future<Uint8List> readComposeDslVfsBytes(
 /// Gives known VFS roots precedence even when wrapped in a file URI.
 String? composeDslVfsImagePath(String source) {
   final uri = Uri.tryParse(source);
-  final explicitVfs = uri?.scheme == 'vfs' || uri?.scheme == 'operit-vfs';
+  final explicitVfs = uri?.scheme == 'vfs' || uri?.scheme == 'animabot-vfs';
   final qualified = RegExp(
-    r'^[^/\\:]{2,}:(//?(?:app|operitapp|mnt|virtual)(?:/|$).*)$',
+    r'^[^/\\:]{2,}:(//?(?:app|animabot|mnt|virtual)(?:/|$).*)$',
   ).firstMatch(source);
   if (!explicitVfs && qualified != null) return source;
   final String path;
@@ -169,8 +169,8 @@ String? composeDslVfsImagePath(String source) {
       path.startsWith('/app/') ||
       path == '/mnt' ||
       path.startsWith('/mnt/') ||
-      path == '/operitapp' ||
-      path.startsWith('/operitapp/') ||
+      path == '/animabot' ||
+      path.startsWith('/animabot/') ||
       path == '/virtual' ||
       path.startsWith('/virtual/') ||
       path.startsWith('runtime/')) {

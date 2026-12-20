@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
-use operit_rslink_codegen::*;
+use animabot_rslink_codegen::*;
 
 mod build_rust_codegen;
 mod build_rust_codegen_utils;

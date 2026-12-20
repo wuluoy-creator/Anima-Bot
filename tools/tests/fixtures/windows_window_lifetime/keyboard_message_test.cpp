@@ -17,23 +17,23 @@ void Require(bool condition, const char* message) {
 int main() {
   const LPARAM down = 1;
   const LPARAM up = static_cast<LPARAM>(0xc0000001);
-  const auto control = NormalizeOperitKeyboardMessage(WM_KEYDOWN, VK_CONTROL, down);
-  const auto paste = NormalizeOperitKeyboardMessage(WM_KEYDOWN, 'V', down);
+  const auto control = NormalizeAnimaBotKeyboardMessage(WM_KEYDOWN, VK_CONTROL, down);
+  const auto paste = NormalizeAnimaBotKeyboardMessage(WM_KEYDOWN, 'V', down);
   Require((control & 0x00ff0000) != 0, "Injected Control has no scan code");
   Require((paste & 0x00ff0000) != 0, "Injected V has no scan code");
   Require((control & 0x00ff0000) != (paste & 0x00ff0000), "Control and V share a physical key");
-  Require(NormalizeOperitKeyboardMessage(WM_KEYDOWN, 'V', paste) == paste,
+  Require(NormalizeAnimaBotKeyboardMessage(WM_KEYDOWN, 'V', paste) == paste,
           "Ordinary Ctrl+V scan code changed");
-  const auto released = NormalizeOperitKeyboardMessage(WM_KEYUP, 'V', up);
+  const auto released = NormalizeAnimaBotKeyboardMessage(WM_KEYUP, 'V', up);
   Require((released & 0x00ff0000) == (paste & 0x00ff0000), "Key up has a different physical key");
   Require((released & 0xc000ffff) == up, "Key up flags changed");
-  Require(NormalizeOperitKeyboardMessage(WM_KEYDOWN, VK_PACKET, down) == down,
+  Require(NormalizeAnimaBotKeyboardMessage(WM_KEYDOWN, VK_PACKET, down) == down,
           "Unicode packet input changed");
-  Require(NormalizeOperitKeyboardMessage(WM_CHAR, 22, down) == down,
+  Require(NormalizeAnimaBotKeyboardMessage(WM_CHAR, 22, down) == down,
           "Character input was treated as a virtual key");
-  const auto right_control = NormalizeOperitKeyboardMessage(WM_KEYDOWN, VK_RCONTROL, down);
+  const auto right_control = NormalizeAnimaBotKeyboardMessage(WM_KEYDOWN, VK_RCONTROL, down);
   Require((right_control & 0x01000000) != 0, "Right Control extended key flag was lost");
-  Require(NormalizeOperitKeyboardMessage(WM_KEYDOWN, VK_RIGHT, down) == down,
+  Require(NormalizeAnimaBotKeyboardMessage(WM_KEYDOWN, VK_RIGHT, down) == down,
           "Unrelated virtual-key input changed");
 
   const HWND window = CreateWindowW(L"STATIC", L"", 0, 0, 0, 1, 1,

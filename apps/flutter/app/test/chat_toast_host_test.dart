@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/ui/common/AppToastHost.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/ui/common/AppToastHost.dart';
 
 /// Verifies that wrapped notice messages retain every visible line.
 void main() {

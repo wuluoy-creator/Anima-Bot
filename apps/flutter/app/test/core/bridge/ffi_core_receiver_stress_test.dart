@@ -7,17 +7,17 @@ import 'dart:isolate';
 import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/FfiCoreProxy.dart';
-import 'package:operit2/core/bridge/FfiCoreTransport.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
+import 'package:animabot/core/bridge/FfiCoreProxy.dart';
+import 'package:animabot/core/bridge/FfiCoreTransport.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
 
 /// Builds the production Rust transport with a deterministic test Core.
 Future<DynamicLibrary> _loadFixture() async {
   final output = await Directory('build/native_tests').create(recursive: true);
   final manifest = Directory.current.uri
-      .resolve('../native/operit-flutter-bridge/tests/ffi-receiver/Cargo.toml')
+      .resolve('../native/animabot-flutter-bridge/tests/ffi-receiver/Cargo.toml')
       .toFilePath();
   final result = await Process.run(
     'cargo',
@@ -49,7 +49,7 @@ Future<DynamicLibrary> _loadFixture() async {
   final artifact = messages.singleWhere(
     (entry) =>
         entry['reason'] == 'compiler-artifact' &&
-        entry['target']['name'] == 'operit_ffi_receiver_fixture',
+        entry['target']['name'] == 'animabot_ffi_receiver_fixture',
   );
   return DynamicLibrary.open((artifact['filenames'] as List).first as String);
 }
@@ -180,7 +180,7 @@ Future<void> _runBlockedReceiver(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final rounds = int.parse(
-    Platform.environment['OPERIT_FFI_STRESS_ROUNDS'] ?? '20',
+    Platform.environment['ANIMABOT_FFI_STRESS_ROUNDS'] ?? '20',
   );
   late DynamicLibrary library;
   late FfiCoreTransport transport;
@@ -215,12 +215,12 @@ void main() {
           void Function(Pointer<Utf8>)
         >('ffi_receiver_free_descriptor');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('operit/runtime'), (
+        .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), (
           call,
         ) async {
           expect(call.method, 'connectCoreFfi');
           connections++;
-          final socket = Platform.environment['OPERIT_BENCH_GATEWAY_SOCKET'];
+          final socket = Platform.environment['ANIMABOT_BENCH_GATEWAY_SOCKET'];
           final Pointer<Utf8> encoded;
           if (socket == null) {
             encoded = connect();
@@ -232,7 +232,7 @@ void main() {
                 >('ffi_gateway_connect');
             final endpoint = socket.toNativeUtf8();
             final identity = Platform
-                .environment['OPERIT_BENCH_GATEWAY_IDENTITY']!
+                .environment['ANIMABOT_BENCH_GATEWAY_IDENTITY']!
                 .toNativeUtf8();
             try {
               encoded = gateway(endpoint, identity);
@@ -253,7 +253,7 @@ void main() {
   tearDown(() async {
     await transport.close();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('operit/runtime'), null);
+        .setMockMethodCallHandler(const MethodChannel('animabot/runtime'), null);
   });
 
   /// Identifies each operation independently from the transport correlation counter.
@@ -382,7 +382,7 @@ void main() {
           .lookup<NativeFunction<Void Function(Uint32)>>('ffi_receiver_block')
           .address;
       final descriptor = (await const MethodChannel(
-        'operit/runtime',
+        'animabot/runtime',
       ).invokeMethod<String>('connectCoreFfi'))!;
       final reports = ReceivePort();
       final commands = Completer<SendPort>();
@@ -440,7 +440,7 @@ void main() {
   test('outbox watch flood with live Dart and a parked native post', () async {
     const deadline = Duration(seconds: 15);
     final descriptor = (await const MethodChannel(
-      'operit/runtime',
+      'animabot/runtime',
     ).invokeMethod<String>('connectCoreFfi'))!;
     final probe = _OutboxProbe(library, descriptor);
     final target = FfiCoreTransport.fromDescriptor(probe.descriptor);
@@ -549,7 +549,7 @@ void main() {
         .lookup<NativeFunction<Void Function(Uint32)>>('ffi_receiver_block')
         .address;
     final descriptor = (await const MethodChannel(
-      'operit/runtime',
+      'animabot/runtime',
     ).invokeMethod<String>('connectCoreFfi'))!;
     final probe = _OutboxProbe(library, descriptor);
     final reports = ReceivePort();
@@ -738,11 +738,11 @@ void main() {
         'mode': 'Flutter test VM; gateway and native fixture release',
         'results': reports,
       });
-      final output = Platform.environment['OPERIT_FFI_BENCH_OUTPUT'];
+      final output = Platform.environment['ANIMABOT_FFI_BENCH_OUTPUT'];
       if (output != null) await File(output).writeAsString(encoded);
-      print('OPERIT_GATEWAY_APP_BENCH $encoded');
+      print('ANIMABOT_GATEWAY_APP_BENCH $encoded');
     },
-    skip: Platform.environment['OPERIT_BENCH_GATEWAY_SOCKET'] == null,
+    skip: Platform.environment['ANIMABOT_BENCH_GATEWAY_SOCKET'] == null,
     timeout: const Timeout(Duration(minutes: 3)),
   );
 
@@ -820,7 +820,7 @@ void main() {
         });
       }
       expect(connections, 1);
-      final output = Platform.environment['OPERIT_FFI_BENCH_OUTPUT'];
+      final output = Platform.environment['ANIMABOT_FFI_BENCH_OUTPUT'];
       final encoded = const JsonEncoder.withIndent('  ').convert({
         'transport':
             'Rust production FFI + Host scheduler + Dart production proxy',
@@ -831,7 +831,7 @@ void main() {
       });
       if (output != null) await File(output).writeAsString(encoded);
       // Keep performance evidence visible without turning scheduler noise into flaky assertions.
-      print('OPERIT_FFI_BENCH $encoded');
+      print('ANIMABOT_FFI_BENCH $encoded');
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );

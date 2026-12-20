@@ -44,13 +44,13 @@ function nodes(node) { return [node, ...node.children.flatMap(nodes)]; }
 
 /** Invokes a serialized button callback exactly as the terminal host does. */
 async function click(context, node, property = 'onClick', payload = null) {
-  return context.__operit_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId, payload });
+  return context.__animabot_dispatch_compose_dsl_action({ actionId: node.props[property].__actionId, payload });
 }
 
 /** Verifies question navigation uses the plugin callbacks and preserves selections. */
 test('question arrows advance and return without submitting answers', async () => {
   const { context, calls } = runtime('planask');
-  let result = await context.__operit_render_compose_dsl({ state: { chatId: 'test-chat', xmlContent:
+  let result = await context.__animabot_render_compose_dsl({ state: { chatId: 'test-chat', xmlContent:
     '<planask><title>Plan</title><question id="q1"><title>First?</title><option id="a">A</option><option id="b">B</option></question><question id="q2"><title>Second?</title><option id="a">C</option><option id="b">D</option></question></planask>',
   } });
   result = await click(context, nodes(result.tree).find(node => node.props.key === 'planask-option-q1-a'));
@@ -65,7 +65,7 @@ test('question arrows advance and return without submitting answers', async () =
 
 test('question selections submit answers through the existing UI callback', async () => {
   const { context, calls } = runtime('planask');
-  let result = await context.__operit_render_compose_dsl({ state: { chatId: 'test-chat', xmlContent:
+  let result = await context.__animabot_render_compose_dsl({ state: { chatId: 'test-chat', xmlContent:
     '<planask><title>Login</title><description>Choose</description><question id="q1"><title>Method?</title><option id="a">Password</option><option id="b">Passkey</option></question></planask>',
   } });
   const option = nodes(result.tree).find(node => node.props.key === 'planask-option-q1-a');
@@ -82,9 +82,9 @@ test('question selections submit answers through the existing UI callback', asyn
 
 test('only a closed plan exposes the existing implementation action', async () => {
   const { context, calls } = runtime('plantodo');
-  const streaming = await context.__operit_render_compose_dsl({ state: { chatId: 'test-chat', xmlContent: '<plantodo>Build login' } });
+  const streaming = await context.__animabot_render_compose_dsl({ state: { chatId: 'test-chat', xmlContent: '<plantodo>Build login' } });
   assert.equal(nodes(streaming.tree).filter(node => node.type === 'Button').length, 0);
-  const completed = await context.__operit_render_compose_dsl({ __operit_update_inputs: true, __operit_input_state: { chatId: 'test-chat', xmlContent: '<plantodo>Build login</plantodo>' } });
+  const completed = await context.__animabot_render_compose_dsl({ __animabot_update_inputs: true, __animabot_input_state: { chatId: 'test-chat', xmlContent: '<plantodo>Build login</plantodo>' } });
   const button = nodes(completed.tree).find(node => node.type === 'Button');
   assert.ok(button);
   await click(context, button);
@@ -95,10 +95,10 @@ test('only a closed plan exposes the existing implementation action', async () =
 test('custom answers and selected options survive a refreshed XML render', async () => {
   const { context, calls } = runtime('planask');
   const xmlContent = '<planask><title>Login</title><question id="q1"><title>Method?</title><option id="a">Password</option><option id="b">Passkey</option></question></planask>';
-  let result = await context.__operit_render_compose_dsl({ state: { chatId: 'test-chat', xmlContent } });
+  let result = await context.__animabot_render_compose_dsl({ state: { chatId: 'test-chat', xmlContent } });
   result = await click(context, nodes(result.tree).find(node => node.props.key === 'planask-option-q1-b'));
   result = await click(context, nodes(result.tree).find(node => node.type === 'TextField'), 'onValueChange', 'Use hardware keys');
-  result = await context.__operit_render_compose_dsl({ state: { ...result.state, xmlContent }, memo: result.memo });
+  result = await context.__animabot_render_compose_dsl({ state: { ...result.state, xmlContent }, memo: result.memo });
   assert.equal(nodes(result.tree).find(node => node.type === 'TextField').props.value, 'Use hardware keys');
   await click(context, nodes(result.tree).find(node => node.type === 'Button' && node.props.enabled === true));
   assert.equal(calls[0].payload.chatId, 'test-chat');

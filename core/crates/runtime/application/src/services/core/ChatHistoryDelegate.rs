@@ -8,25 +8,25 @@ use crate::plugins::toolpkg::ToolPkgChatViewHookBridge::{
 };
 use crate::plugins::toolpkg::ToolPkgInputMenuToggleBridge::ToolPkgInputMenuToggleBridge;
 use crate::services::ProviderRuntimeSupportService::ChatConfigurationApi;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::ChatDisplayWindowState::ChatDisplayWindowState;
-use operit_model::ChatHistory::ChatHistory;
-use operit_model::ChatHistoryListItem::ChatHistoryListItem;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatMessageLocatorPreview::ChatMessageLocatorPreview;
-use operit_model::FunctionType::FunctionType;
-use operit_model::PluginExtensionTarget::PluginExtensionTarget;
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_providers::chat::EnhancedAIService::EnhancedAIService;
-use operit_providers::runtime_support::{
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::ChatDisplayWindowState::ChatDisplayWindowState;
+use animabot_model::ChatHistory::ChatHistory;
+use animabot_model::ChatHistoryListItem::ChatHistoryListItem;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatMessageLocatorPreview::ChatMessageLocatorPreview;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_providers::chat::EnhancedAIService::EnhancedAIService;
+use animabot_providers::runtime_support::{
     ChatConfigurationDisplayResult, ChatConfigurationPurpose, ChatConfigurationRequest,
 };
-use operit_store::PreferencesDataStore::{MutableStateFlow, StateFlow, mutableStateFlow};
-use operit_store::SyncOperationStore::SyncClock;
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
-use operit_vfs::VfsPath;
-use operit_util::AppLogger::AppLogger;
-use operit_util::ChainLogger::{self, MESSAGE_STORE_CHAIN};
+use animabot_store::PreferencesDataStore::{MutableStateFlow, StateFlow, mutableStateFlow};
+use animabot_store::SyncOperationStore::SyncClock;
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_vfs::VfsPath;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::ChainLogger::{self, MESSAGE_STORE_CHAIN};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::collections::HashMap;
@@ -160,7 +160,7 @@ pub struct ChatHistoryDelegate {
     pub afterDestructiveHistoryMutation: Option<fn(String)>,
     pub pendingPersistChatOrderJob: Option<String>,
     /// This runtime's tool handler; scopes plugin hook dispatch to the owning application.
-    pub toolPkgHandler: Option<operit_tools::tools::AIToolHandler::AIToolHandler>,
+    pub toolPkgHandler: Option<animabot_tools::tools::AIToolHandler::AIToolHandler>,
 }
 
 impl ChatHistoryDelegate {
@@ -172,12 +172,12 @@ impl ChatHistoryDelegate {
     /// Creates history and all derived state against the owning runtime's hosts.
     pub fn withStorage(
         selectionMode: ChatSelectionMode,
-        storageHost: Arc<dyn operit_host_api::RuntimeStorageHost>,
-        sqliteHost: Arc<dyn operit_host_api::RuntimeSqliteHost>,
+        storageHost: Arc<dyn animabot_host_api::RuntimeStorageHost>,
+        sqliteHost: Arc<dyn animabot_host_api::RuntimeSqliteHost>,
     ) -> Self {
         let manager = ChatHistoryManager::getInstanceWithStorage(
             storageHost.clone(), sqliteHost,
-            operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+            animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(),
         ).expect("Chat history requires the owning runtime storage");
         Self::withManager(selectionMode, manager)
     }
@@ -653,7 +653,7 @@ impl ChatHistoryDelegate {
         AppLogger::v_with_level(
             "ChatFlowTrace",
             "clear_current.done",
-            operit_util::AppLogger::VERBOSE_LEVEL_5,
+            animabot_util::AppLogger::VERBOSE_LEVEL_5,
         );
     }
 
@@ -918,7 +918,7 @@ impl ChatHistoryDelegate {
             .loadRuntimeChatMessages(chatId)
             .expect("ChatHistoryManager.loadRuntimeChatMessages must succeed")
             .into_iter()
-            .filter(|message| message.displayMode != operit_model::ChatMessageDisplayMode::ChatMessageDisplayMode::HIDDEN_PLACEHOLDER)
+            .filter(|message| message.displayMode != animabot_model::ChatMessageDisplayMode::ChatMessageDisplayMode::HIDDEN_PLACEHOLDER)
             .collect()
     }
 
@@ -933,7 +933,7 @@ impl ChatHistoryDelegate {
             .loadRuntimeChatMessagesUpTo(chatId, upToTimestampInclusive)
             .expect("ChatHistoryManager.loadRuntimeChatMessagesUpTo must succeed")
             .into_iter()
-            .filter(|message| message.displayMode != operit_model::ChatMessageDisplayMode::ChatMessageDisplayMode::HIDDEN_PLACEHOLDER)
+            .filter(|message| message.displayMode != animabot_model::ChatMessageDisplayMode::ChatMessageDisplayMode::HIDDEN_PLACEHOLDER)
             .collect()
     }
 
@@ -955,7 +955,7 @@ impl ChatHistoryDelegate {
             .into_iter()
             .filter(|message| {
                 message.displayMode
-                    != operit_model::ChatMessageDisplayMode::ChatMessageDisplayMode::HIDDEN_PLACEHOLDER
+                    != animabot_model::ChatMessageDisplayMode::ChatMessageDisplayMode::HIDDEN_PLACEHOLDER
             })
             .collect()
     }
@@ -1879,7 +1879,7 @@ impl ChatHistoryDelegate {
         &mut self,
         chatId: String,
         folderPath: String,
-    ) -> Result<operit_model::Workspace::Workspace, String> {
+    ) -> Result<animabot_model::Workspace::Workspace, String> {
         self.bindChatToNamedFolderPath(chatId, folderPath, None)
     }
 
@@ -1889,18 +1889,18 @@ impl ChatHistoryDelegate {
         chatId: String,
         folderPath: String,
         name: Option<String>,
-    ) -> Result<operit_model::Workspace::Workspace, String> {
+    ) -> Result<animabot_model::Workspace::Workspace, String> {
         let selection = folderPath.trim();
         let source = if let Some(json) =
-            selection.strip_prefix(operit_vfs::MountRegistry::MOUNT_SOURCE_PREFIX)
+            selection.strip_prefix(animabot_vfs::MountRegistry::MOUNT_SOURCE_PREFIX)
         {
             Some(
-                serde_json::from_str::<operit_vfs::MountRegistry::MountSource>(json)
+                serde_json::from_str::<animabot_vfs::MountRegistry::MountSource>(json)
                     .map_err(|e| format!("Invalid workspace mount source: {e}"))?,
             )
         } else if selection.starts_with("content://") {
             // Keep compatibility with callers that submit a raw authorized tree URI.
-            Some(operit_vfs::MountRegistry::MountSource {
+            Some(animabot_vfs::MountRegistry::MountSource {
                 namespace: "/virtual/android/documents".into(),
                 backend: "android_documents".into(),
                 root: selection.into(),
@@ -1912,7 +1912,7 @@ impl ChatHistoryDelegate {
         let (folderPath, mountedName) = match source {
             Some(source) => {
                 let host = self.chatHistoryManager.storageHost();
-                let mount = operit_vfs::MountRegistry::MountRegistry::withStorage(host)
+                let mount = animabot_vfs::MountRegistry::MountRegistry::withStorage(host)
                     .register(
                         &source.namespace,
                         &source.backend,
@@ -1923,16 +1923,16 @@ impl ChatHistoryDelegate {
             }
             None => (folderPath, None),
         };
-        let (nodeId, path) = match operit_vfs::VfsPath::splitNodePath(&folderPath) {
+        let (nodeId, path) = match animabot_vfs::VfsPath::splitNodePath(&folderPath) {
             Some((owner, path)) => (owner.to_owned(), VfsPath::normalizeVfsPath(path)?),
             None => (
-                operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.chatHistoryManager.storageHost()).initialize()?.nodeId,
+                animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(self.chatHistoryManager.storageHost()).initialize()?.nodeId,
                 VfsPath::normalizeWorkspaceBindingPath(&folderPath)?,
             ),
         };
         let folderName = match name.or(mountedName) {
             Some(name) => name,
-            None => operit_model::Workspace::Workspace::folderNameFromPath(&path)?,
+            None => animabot_model::Workspace::Workspace::folderNameFromPath(&path)?,
         };
         let folderPath = VfsPath::workspaceBindingAddress(&VfsPath::nodePath(&nodeId, &path))?;
         let workspace = match self
@@ -1951,7 +1951,7 @@ impl ChatHistoryDelegate {
                     self.chatHistoryManager
                         .addWorkspaceFolder(
                             existing.id,
-                            operit_model::Workspace::WorkspaceFolder {
+                            animabot_model::Workspace::WorkspaceFolder {
                                 name: folderName,
                                 path: folderPath,
                             },
@@ -1964,7 +1964,7 @@ impl ChatHistoryDelegate {
                     .chatHistoryManager
                     .createWorkspace(
                         folderName.clone(),
-                        vec![operit_model::Workspace::WorkspaceFolder {
+                        vec![animabot_model::Workspace::WorkspaceFolder {
                             name: folderName,
                             path: folderPath,
                         }],
@@ -2134,7 +2134,7 @@ impl ChatHistoryDelegate {
                         ("timestamp", messageTimestamp.to_string()),
                         ("messageChars", messageChars),
                     ],
-                    operit_util::AppLogger::VERBOSE_LEVEL_6,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_6,
                 );
             }
             return;
@@ -2156,7 +2156,7 @@ impl ChatHistoryDelegate {
                     ("timestamp", messageTimestamp.to_string()),
                     ("messageChars", messageChars),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_6,
+                animabot_util::AppLogger::VERBOSE_LEVEL_6,
             );
             AppLogger::trace_detail(
                 "ChatFlowTrace",
@@ -2187,7 +2187,7 @@ impl ChatHistoryDelegate {
                     ("timestamp", messageTimestamp.to_string()),
                     ("messageChars", messageChars),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_6,
+                animabot_util::AppLogger::VERBOSE_LEVEL_6,
             );
             AppLogger::trace_detail(
                 "ChatFlowTrace",
@@ -2224,7 +2224,7 @@ impl ChatHistoryDelegate {
                     ("timestamp", messageTimestamp.to_string()),
                     ("messageChars", messageChars),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_6,
+                animabot_util::AppLogger::VERBOSE_LEVEL_6,
             );
             AppLogger::trace_detail(
                 "ChatFlowTrace",
@@ -2277,7 +2277,7 @@ impl ChatHistoryDelegate {
                     ("timestamp", messageTimestamp.to_string()),
                     ("messageChars", messageChars),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_6,
+                animabot_util::AppLogger::VERBOSE_LEVEL_6,
             );
             AppLogger::trace_detail(
                 "ChatFlowTrace",
@@ -2513,9 +2513,9 @@ impl ChatHistoryDelegate {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_link::{CoreEventStream, CoreStream, CoreStreamSource};
-    use operit_model::MessagePart::MessagePart;
-    use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+    use animabot_link::{CoreEventStream, CoreStream, CoreStreamSource};
+    use animabot_model::MessagePart::MessagePart;
+    use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
     use std::sync::Arc;
 
     /// Verifies that a persistence refresh keeps the active stream projection intact.

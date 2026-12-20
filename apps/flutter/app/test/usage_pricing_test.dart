@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/ui/features/settings/data/UsagePricing.dart';
-import 'package:operit2/ui/features/settings/data/UsageTimeline.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/features/settings/data/UsagePricing.dart';
+import 'package:animabot/ui/features/settings/data/UsageTimeline.dart';
 
 void main() {
   const usd = UsageModelPrice(

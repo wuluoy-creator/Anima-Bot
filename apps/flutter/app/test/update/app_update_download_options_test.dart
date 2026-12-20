@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/update/AppUpdateController.dart';
-import 'package:operit2/core/update/AppUpdateModels.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/update/AppUpdateDialog.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/update/AppUpdateController.dart';
+import 'package:animabot/core/update/AppUpdateModels.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/update/AppUpdateDialog.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 // Uses the platform contract to verify external launch mode without opening a browser.
 // ignore: depend_on_referenced_packages
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: boundaryKey,
-        child: OperitTheme(
+        child: AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeMode: ThemeMode.light,
@@ -169,7 +169,7 @@ void main() {
                   builder: (context) {
                     appContext = context;
                     return Scaffold(
-                      appBar: AppBar(title: const Text('Operit')),
+                      appBar: AppBar(title: const Text('Anima-Bot')),
                       body: const Center(child: Text('更新流程预览 · 示例版本与进度')),
                     );
                   },
@@ -270,7 +270,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('在浏览器中下载完整安装包'));
     await capture('10-browser-download-handoff');
-    expect(browser.urls.single, endsWith('/operit.apk'));
+    expect(browser.urls.single, endsWith('/animabot.apk'));
     expect(external.phase, AppUpdatePhase.available);
     expect(externalBackend.installs, 0);
     await tester.tap(find.text('关闭'));

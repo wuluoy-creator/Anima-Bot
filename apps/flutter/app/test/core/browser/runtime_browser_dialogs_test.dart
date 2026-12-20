@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserDialogs.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserDialogs.dart';
 
 /// Verifies dialog inspection and responses across the shared host coordinator.
 void main() {

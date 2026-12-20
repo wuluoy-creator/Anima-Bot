@@ -1,11 +1,11 @@
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkError,
     CoreLinkPushSession, CoreLinkSharedClient, CorePushRequest, CoreValue, CoreWatchRequest,
 };
-use operit_proxy_bridge::{LocalApplicationBridgeTarget, LocalApplicationSharedClient};
+use animabot_proxy_bridge::{LocalApplicationBridgeTarget, LocalApplicationSharedClient};
 
 #[derive(Default)]
 struct RecordedInput {

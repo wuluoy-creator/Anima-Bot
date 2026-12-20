@@ -1,11 +1,11 @@
 use serde_json::Value;
 
 use crate::tools::mcp_runtime::plugins::MCPBridgeClient::MCPBridgeClient;
-use operit_host_api::HostManager::HostManager;
-use operit_plugin_sdk::package::{LocalizedText, PackageTool, PackageToolParameter, ToolPackage};
-use operit_tools::tools::mcp::MCPServerConfig::MCPServerConfig;
-use operit_tools::tools::mcp::MCPTool::MCPTool;
-use operit_tools::tools::mcp::MCPToolParameter::MCPToolParameter;
+use animabot_host_api::HostManager::HostManager;
+use animabot_plugin_sdk::package::{LocalizedText, PackageTool, PackageToolParameter, ToolPackage};
+use animabot_tools::tools::mcp::MCPServerConfig::MCPServerConfig;
+use animabot_tools::tools::mcp::MCPTool::MCPTool;
+use animabot_tools::tools::mcp::MCPToolParameter::MCPToolParameter;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MCPPackage {

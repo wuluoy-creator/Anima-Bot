@@ -13,9 +13,9 @@ export function packSoftware(
 ) {
   const entries = {};
   const index = {
-    format: "operit-software-design",
+    format: "animabot-software-design",
     version: 1,
-    name: "Operit · 全软件 UI",
+    name: "Anima-Bot · 全软件 UI",
     captures: [],
     failures,
     scenarios,
@@ -26,13 +26,13 @@ export function packSoftware(
     ],
   };
   for (const capture of captures) {
-    if (capture.document?.format !== "operit-design")
+    if (capture.document?.format !== "animabot-design")
       throw new Error(`Invalid capture: ${capture.id}`);
     const key = createHash("sha256")
       .update(capture.id)
       .digest("hex")
       .slice(0, 16);
-    const file = `designs/${key}.operit-design.json`;
+    const file = `designs/${key}.animabot-design.json`;
     const document = structuredClone(capture.document);
     document.name = `${capture.group} / ${capture.name ?? document.name}`;
     for (const scene of document.scenes)
@@ -53,7 +53,7 @@ export function packSoftware(
   }
   entries["index.json"] = strToU8(JSON.stringify(index, null, 2));
   entries["README.txt"] = strToU8(
-    "Operit 全软件 UI 设计包\n\n在 Operit Figma 设计桥接插件中直接导入这个 ZIP。designs/ 中的每个文件都是独立可编辑场景，含锁定的渲染参考图。index.json 记录页面、来源、失败项和覆盖清单。\n\n请先检查 coverage 中的 unrecorded 项：本包不会把未采集的界面宣称为已完成。设计修改可通过插件导出交接文件，供开发按来源实施。\n",
+    "Anima-Bot 全软件 UI 设计包\n\n在 Anima-Bot Figma 设计桥接插件中直接导入这个 ZIP。designs/ 中的每个文件都是独立可编辑场景，含锁定的渲染参考图。index.json 记录页面、来源、失败项和覆盖清单。\n\n请先检查 coverage 中的 unrecorded 项：本包不会把未采集的界面宣称为已完成。设计修改可通过插件导出交接文件，供开发按来源实施。\n",
   );
   return zipSync(entries);
 }
@@ -62,11 +62,11 @@ export function unpackSoftware(bytes) {
   const index = JSON.parse(
     strFromU8(entries["index.json"] ?? new Uint8Array()),
   );
-  if (index.format !== "operit-software-design" || index.version !== 1)
-    throw new Error("不是 Operit 全软件设计包");
+  if (index.format !== "animabot-software-design" || index.version !== 1)
+    throw new Error("不是 Anima-Bot 全软件设计包");
   return index.captures.map((c) => {
     if (
-      !/^designs\/[a-f0-9]+\.operit-design\.json$/.test(c.file) ||
+      !/^designs\/[a-f0-9]+\.animabot-design\.json$/.test(c.file) ||
       !entries[c.file]
     )
       throw new Error("设计包文件路径无效");
@@ -107,7 +107,7 @@ export async function main(args = process.argv.slice(2)) {
   const inventory = await sourceInventory();
   if (values["--inventory-only"]) {
     await writeFile(
-      resolve(values["--out"] ?? "operit-ui-inventory.json"),
+      resolve(values["--out"] ?? "animabot-ui-inventory.json"),
       JSON.stringify(inventory, null, 2),
     );
     console.log(
@@ -133,7 +133,7 @@ export async function main(args = process.argv.slice(2)) {
   let scenarios = [];
   let isolate;
   const call = (params) =>
-    client.request("ext.operit.design.capture", {
+    client.request("ext.animabot.design.capture", {
       isolateId: isolate,
       ...(values["--scope"] ? { scope: values["--scope"] } : {}),
       ...params,
@@ -145,13 +145,13 @@ export async function main(args = process.argv.slice(2)) {
       const info = await client.request("getIsolate", {
         isolateId: candidate.id,
       });
-      if (info.extensionRPCs?.includes("ext.operit.design.capture")) {
+      if (info.extensionRPCs?.includes("ext.animabot.design.capture")) {
         isolate = candidate.id;
         break;
       }
     }
     if (!isolate)
-      throw new Error("未找到设计采集扩展，请启用 OPERIT_DESIGN_BRIDGE");
+      throw new Error("未找到设计采集扩展，请启用 ANIMABOT_DESIGN_BRIDGE");
     if (values["--record"])
       scenarios = [
         {
@@ -177,7 +177,7 @@ export async function main(args = process.argv.slice(2)) {
           name: scenario.name,
           settleMs: values["--settle-ms"] ?? "1200",
         });
-        if (result.document?.format !== "operit-design")
+        if (result.document?.format !== "animabot-design")
           throw new Error("没有收到界面图层");
         const index = captures.findIndex((c) => c.id === scenario.id);
         const capture = { ...scenario, document: result.document };
@@ -205,7 +205,7 @@ export async function main(args = process.argv.slice(2)) {
     client.close();
   }
   if (!captures.length) throw new Error("没有成功采集的界面，未生成空设计包");
-  const out = resolve(values["--out"] ?? "operit-software-ui.zip");
+  const out = resolve(values["--out"] ?? "animabot-software-ui.zip");
   await writeFile(
     out,
     packSoftware(captures, { inventory, failures, scenarios }),

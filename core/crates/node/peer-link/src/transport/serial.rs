@@ -2,7 +2,7 @@
 use super::stream::{ByteConnection, FramedPeerConnection};
 use crate::{PeerConnection, PeerEndpoint, PeerListener};
 use async_trait::async_trait;
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock, Weak};
@@ -27,12 +27,12 @@ fn portLease(port: &str) -> Arc<Mutex<()>> {
     lease
 }
 struct SerialBytes {
-    connection: Arc<dyn operit_host_api::SerialPort::SerialPortConnection>,
+    connection: Arc<dyn animabot_host_api::SerialPort::SerialPortConnection>,
     lease: Mutex<Option<tokio::sync::OwnedMutexGuard<()>>>,
 }
 impl SerialBytes {
     fn new(
-        connection: Arc<dyn operit_host_api::SerialPort::SerialPortConnection>,
+        connection: Arc<dyn animabot_host_api::SerialPort::SerialPortConnection>,
         lease: Option<tokio::sync::OwnedMutexGuard<()>>,
     ) -> Self {
         Self {
@@ -87,7 +87,7 @@ pub(super) async fn connect(
     Ok(peer)
 }
 struct SerialListener {
-    provider: Arc<dyn operit_host_api::SerialPort::SerialPortHost>,
+    provider: Arc<dyn animabot_host_api::SerialPort::SerialPortHost>,
     source: PeerEndpoint,
     maxMessageBytes: usize,
     first: Mutex<Option<Arc<dyn PeerConnection>>>,
@@ -125,7 +125,7 @@ impl PeerListener for SerialListener {
                     )));
                 }
                 Err(_) => {
-                    operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+                    animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
                         .waitForHostRuntimeDelay(25)
                         .await
                         .map_err(|e| e.to_string())?;
@@ -188,11 +188,11 @@ mod tests {
     use super::*;
     struct StubPort;
     #[async_trait]
-    impl operit_host_api::SerialPort::SerialPortConnection for StubPort {
-        async fn write(&self, _: &[u8]) -> operit_host_api::HostResult<()> {
+    impl animabot_host_api::SerialPort::SerialPortConnection for StubPort {
+        async fn write(&self, _: &[u8]) -> animabot_host_api::HostResult<()> {
             Ok(())
         }
-        async fn read(&self) -> operit_host_api::HostResult<Option<Vec<u8>>> {
+        async fn read(&self) -> animabot_host_api::HostResult<Option<Vec<u8>>> {
             Ok(None)
         }
         async fn close(&self) {}

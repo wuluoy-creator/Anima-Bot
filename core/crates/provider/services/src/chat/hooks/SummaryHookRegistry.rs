@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 use serde::Deserialize;
 use serde_json::Value;
 
-use operit_model::PromptTurn::PromptTurn;
+use animabot_model::PromptTurn::PromptTurn;
 
 #[derive(Clone, Debug)]
 pub struct SummaryHookContext {
@@ -53,7 +53,7 @@ pub trait SummaryGenerateHook: Send + Sync {
 
 /// Registry for the summary pipeline hooks of one application runtime.
 ///
-/// Every `OperitApplication` owns one registry (reached through `ProviderRuntimeContext`),
+/// Every `AnimaBotApplication` owns one registry (reached through `ProviderRuntimeContext`),
 /// so a second runtime assembled in the same process dispatches only its own bridges.
 #[derive(Default)]
 pub struct SummaryHookRegistry {

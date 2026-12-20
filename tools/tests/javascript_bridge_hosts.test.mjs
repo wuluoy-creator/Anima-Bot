@@ -17,26 +17,26 @@ function timerRuntime() {
   const failures = [];
   const context = vm.createContext({
     /** Receives the exact native execution owner. */
-    __operitNativeActivateCall() {},
-    __operitCurrentCallId: 'owner',
+    __animabotNativeActivateCall() {},
+    __animabotCurrentCallId: 'owner',
     /** Internal timer subscriptions use the original Promise method; timers retain their owner. */
-    __operitThenUntracked(promise, fulfilled, rejected) {
+    __animabotThenUntracked(promise, fulfilled, rejected) {
       return Promise.prototype.then.call(promise, fulfilled, rejected);
     },
     /** Records each native timer Promise under its explicit cancellation scope. */
-    __operitNativeScheduleJavaScriptTimer(scope, delay) {
+    __animabotNativeScheduleJavaScriptTimer(scope, delay) {
       return new Promise((resolve, reject) => nativeTimers.set(scope, { delay, resolve, reject }));
     },
     /** Removes the host completion handles for an explicitly cancelled timer. */
-    __operitNativeCancelJavaScriptPromises(scope) { nativeTimers.delete(scope); },
+    __animabotNativeCancelJavaScriptPromises(scope) { nativeTimers.delete(scope); },
     /** Tracks the owning execution's retained timers. */
-    __operitRegisterCallTimer(callId, id) { assert.equal(callId, 'owner'); callTimers.add(id); },
+    __animabotRegisterCallTimer(callId, id) { assert.equal(callId, 'owner'); callTimers.add(id); },
     /** Releases exactly the owning execution's retained timer. */
-    __operitUnregisterCallTimer(callId, id) { assert.equal(callId, 'owner'); callTimers.delete(id); },
+    __animabotUnregisterCallTimer(callId, id) { assert.equal(callId, 'owner'); callTimers.delete(id); },
     /** Reactivates the timer owner before calling plugin handlers. */
-    __operitActivateCall(callId) { context.__operitCurrentCallId = callId; },
+    __animabotActivateCall(callId) { context.__animabotCurrentCallId = callId; },
     /** Supplies the active execution error reporting contract. */
-    __operitGetCallState() { return { callRuntime: { fail(error) { failures.push(error); } } }; },
+    __animabotGetCallState() { return { callRuntime: { fail(error) { failures.push(error); } } }; },
   });
   context.window = context;
   vm.runInContext(text.slice(start, end).replaceAll('{{', '{').replaceAll('}}', '}'), context);
@@ -74,19 +74,19 @@ test('actual call-session cleanup cancels only its timers and suppresses queued 
   const { context, nativeTimers } = timerRuntime();
   vm.runInContext(source('core/crates/plugin/javascript-bridge/src/javascript/JsInitRuntime.script.js'), context);
   const seen = [];
-  const firstState = context.__operitRegisterCallSession('first', {});
-  context.__operitActivateCall('first');
+  const firstState = context.__animabotRegisterCallSession('first', {});
+  context.__animabotActivateCall('first');
   const first = context.setTimeout(() => seen.push('first'), 5);
   const firstCompletion = nativeTimers.get(first);
-  const secondState = context.__operitRegisterCallSession('second', {});
-  context.__operitActivateCall('second');
+  const secondState = context.__animabotRegisterCallSession('second', {});
+  context.__animabotActivateCall('second');
   const second = context.setTimeout(() => seen.push('second'), 5);
   assert.equal(firstState.pendingReferences, 1);
   assert.equal(secondState.pendingReferences, 1);
-  context.__operitCancelCallSession('first');
+  context.__animabotCancelCallSession('first');
   assert.equal(nativeTimers.has(first), false);
   assert.equal(nativeTimers.has(second), true);
-  assert.equal(context.__operitGetCallState('first'), null);
+  assert.equal(context.__animabotGetCallState('first'), null);
   firstCompletion.resolve(null);
   nativeTimers.get(second).resolve(null);
   await Promise.resolve();
@@ -99,14 +99,14 @@ test('actual call-session cleanup cancels only its timers and suppresses queued 
 test('session cancellation removes interval state and prevents further ticks', async () => {
   const { context, nativeTimers } = timerRuntime();
   vm.runInContext(source('core/crates/plugin/javascript-bridge/src/javascript/JsInitRuntime.script.js'), context);
-  const state = context.__operitRegisterCallSession('interval-owner', {});
-  context.__operitActivateCall('interval-owner');
+  const state = context.__animabotRegisterCallSession('interval-owner', {});
+  context.__animabotActivateCall('interval-owner');
   let ticks = 0;
   context.setInterval(() => { ticks++; }, 5);
   assert.equal(Object.keys(context.intervalStates).length, 1);
   const completion = [...nativeTimers.values()][0];
   assert.equal(state.pendingReferences, 1);
-  context.__operitCancelCallSession('interval-owner');
+  context.__animabotCancelCallSession('interval-owner');
   assert.equal(Object.keys(context.intervalStates).length, 0);
   assert.equal(nativeTimers.size, 0);
   completion.resolve(null);
@@ -140,9 +140,9 @@ test('bridge source exposes only mandatory structured asynchronous transports', 
     'core/crates/plugin/javascript-bridge/src/javascript/pako.script.js',
     'plugins/types/v201/core.d.ts', 'plugins/types/v201/index.d.ts',
   ]) {
-    assert.doesNotMatch(source(path), /callToolAsync|callToolSerialized|JsAsyncCallback::Legacy|SdkCallback|JsCallbackDelivery|__operitNativeInvokeToolPkgIpcAsync|__operitParseToolResult|NativeInterface/);
+    assert.doesNotMatch(source(path), /callToolAsync|callToolSerialized|JsAsyncCallback::Legacy|SdkCallback|JsCallbackDelivery|__animabotNativeInvokeToolPkgIpcAsync|__animabotParseToolResult|NativeInterface/);
   }
-  const native = source('hosts/common/operit-host-native-scheduler/src/javascript_engine.rs');
+  const native = source('hosts/common/animabot-host-native-scheduler/src/javascript_engine.rs');
   assert.match(native, /fn registerHostJavaScriptAsyncJsonFunction\(/);
   assert.match(native, /fn registerHostJavaScriptFunction\(/);
   assert.doesNotMatch(native, /registerHostJavaScriptStringFunction|registerHostJavaScriptVoidFunction/);
@@ -155,25 +155,25 @@ function ipcRuntime(native) {
   let retained = 0;
   const activations = [];
   const context = vm.createContext({
-    __operitCurrentCallId: 'owner',
+    __animabotCurrentCallId: 'owner',
     /** Supplies the immutable native identity of the active UI call. */
-    __operitGetCallState(id) {
+    __animabotGetCallState(id) {
       assert.equal(id, 'owner');
       return { toolPkgContext: { packageTarget: 'fixture', contextKey: 'ui-context', runtime: 'ui' } };
     },
     /** Records the exact retained owner identity. */
-    __operitRetainCallReference(id) { assert.equal(id, 'owner'); retained++; },
+    __animabotRetainCallReference(id) { assert.equal(id, 'owner'); retained++; },
     /** Records the matching completion reference release. */
-    __operitReleaseCallReference(id) { assert.equal(id, 'owner'); retained--; },
+    __animabotReleaseCallReference(id) { assert.equal(id, 'owner'); retained--; },
     /** Restores the original execution context on completion. */
-    __operitActivateCall(id) { activations.push(id); },
+    __animabotActivateCall(id) { activations.push(id); },
     /** Installs the same shared SDK helpers used by the real bootstrap. */
-    __operitExpose(name, value) { context[name] = value; },
-    __operitNativeInvokeToolPkgIpc: native,
+    __animabotExpose(name, value) { context[name] = value; },
+    __animabotNativeInvokeToolPkgIpc: native,
   });
   vm.runInContext(source('core/crates/plugin/sdk/src/JsExecutionRuntimeBridge.script.js'), context);
   vm.runInContext(source('core/crates/plugin/javascript-bridge/src/javascript/JsToolPkgIpc.script.js'), context);
-  context.ipcApi = context.__operitToolPkgIpc;
+  context.ipcApi = context.__animabotToolPkgIpc;
   return { context, activations, retained: () => retained };
 }
 
@@ -196,7 +196,7 @@ test('cross-context IPC uses the required Promise ABI and preserves public conti
   await Promise.resolve();
   assert.equal(retained(), 0);
   assert.deepEqual(activations, ['owner']);
-  assert.equal(Object.keys(context).some(key => key.startsWith('__operit_toolpkg_ipc_')), false);
+  assert.equal(Object.keys(context).some(key => key.startsWith('__animabot_toolpkg_ipc_')), false);
 });
 
 /** Checks all IPC failure classes release the exact acquired owner reference. */
@@ -217,14 +217,14 @@ test('ToolPkg WASM uses the native loader ABI and keeps module state per package
   const bytes = readFileSync(new URL('./fixtures/wasm/memory.wasm', import.meta.url));
   const loads = [];
   const context = vm.createContext({ bytes,
-    __operitNativeLoadToolPkgWasm(target, module) {
+    __animabotNativeLoadToolPkgWasm(target, module) {
       loads.push([target, module]);
       return vm.runInContext('({ bytes: Uint8Array.from(bytes), metadata: { exports: ["echo_i64", "next", "grow"] } })', context);
     },
   });
   vm.runInContext(source('core/crates/plugin/sdk/src/toolpkg/ToolPkgWasmApi.js'), context);
-  const first = context.__operitCreateToolPkgWasmApi(() => 'first', false);
-  const second = context.__operitCreateToolPkgWasmApi(() => 'second', false);
+  const first = context.__animabotCreateToolPkgWasmApi(() => 'first', false);
+  const second = context.__animabotCreateToolPkgWasmApi(() => 'second', false);
   const value = '-9007199254740993';
   assert.equal(await first.call('Math', 'echo_i64', [{ type: 'i64', value }]), value);
   assert.equal(await first.call('math', 'next'), 1);

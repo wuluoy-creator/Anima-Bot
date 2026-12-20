@@ -1,6 +1,6 @@
 use super::*;
-use operit_host_api::{HostResult, ServiceDiscovery::*};
-use operit_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeTcpHost};
+use animabot_host_api::{HostResult, ServiceDiscovery::*};
+use animabot_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeTcpHost};
 use crate::PeerStateStore::{PeerHostConfig, PeerHostPortMode};
 use std::{sync::atomic::{AtomicUsize, Ordering}, time::Duration};
 
@@ -21,7 +21,7 @@ impl Drop for Subscription {
 impl ServiceDiscoveryHost for Discovery {
     fn supportsAdvertisement(&self) -> bool { false }
     fn discover(&self, service: &str, _: u64) -> HostResult<Vec<DiscoveredService>> {
-        assert_eq!(service, "_operit-link._tcp.local.");
+        assert_eq!(service, "_animabot-link._tcp.local.");
         self.scans.fetch_add(1, Ordering::SeqCst);
         if let Some(gate) = self.scanGate.lock().unwrap().as_ref() {
             gate.recv_timeout(Duration::from_secs(10)).expect("blocked test scan released");
@@ -29,12 +29,12 @@ impl ServiceDiscoveryHost for Discovery {
         Ok(self.records.lock().unwrap().clone())
     }
     fn subscribe(&self, service: &str, callback: DiscoveryCallback) -> HostResult<Box<dyn DiscoverySubscription>> {
-        assert_eq!(service, "_operit-link._tcp.local.");
+        assert_eq!(service, "_animabot-link._tcp.local.");
         self.subscriptionAttempts.fetch_add(1, Ordering::SeqCst);
         let mut failures = self.subscriptionFailures.lock().unwrap();
         if *failures > 0 {
             *failures -= 1;
-            return Err(operit_host_api::HostError::new("Discovery temporarily unavailable"));
+            return Err(animabot_host_api::HostError::new("Discovery temporarily unavailable"));
         }
         *self.callback.lock().unwrap() = Some(callback);
         Ok(Box::new(Subscription(self.callback.clone())))
@@ -58,7 +58,7 @@ fn service(node: &str, discovery: Option<Arc<Discovery>>) -> HostRuntimePeerServ
 fn advertisement(node: &str, address: &str) -> DiscoveredService {
     let socket: std::net::SocketAddr = address.parse().unwrap();
     DiscoveredService {
-        fullName: format!("{node}._operit-link._tcp.local."), hostname: "test.local.".into(),
+        fullName: format!("{node}._animabot-link._tcp.local."), hostname: "test.local.".into(),
         addresses: vec![socket.ip()], port: socket.port(),
         properties: [("nodeId".into(), node.into()), ("displayName".into(), "Peer".into()),
             ("transports".into(), "tcp".into())].into(),
@@ -211,7 +211,7 @@ fn domain_endpoint_survives_discovery_and_authenticated_ip_refresh() {
     let client = service("client", None);
     outbound(&client, "server");
     client.rememberDiscoveryRecords(&[advertisement("server", "127.0.0.1:40000")]);
-    for endpoint in ["ddns.example:37195", "tcp://ddns.example:37195", "https://ddns.example:443/operit/link", "wss://ddns.example:443/link"] {
+    for endpoint in ["ddns.example:37195", "tcp://ddns.example:37195", "https://ddns.example:443/animabot/link", "wss://ddns.example:443/link"] {
         let parsed = parseOperatorEndpoint(endpoint).unwrap();
         client.updateOutboundEndpointLocked("server", &parsed, None).unwrap();
         let saved = client.outbound("server").unwrap();
@@ -368,7 +368,7 @@ async fn mdns_stop_during_refresh_releases_the_retried_subscription() {
 fn stream_endpoint_discovery_selects_tcp_and_preserves_cached_advertisements() {
     let mut client = service("client", None);
     Arc::get_mut(&mut client.state).unwrap().link = Arc::new(
-        operit_peer_link::StreamHostPeerLink::withMaxMessageBytes(2048).unwrap());
+        animabot_peer_link::StreamHostPeerLink::withMaxMessageBytes(2048).unwrap());
     let mut mixed = advertisement("server", "127.0.0.1:37195");
     mixed.properties.insert("transports".into(), "http,ws,tcp".into());
     let mut httpOnly = advertisement("http-only", "127.0.0.1:37196");

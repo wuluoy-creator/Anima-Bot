@@ -2,12 +2,12 @@
 
 use std::collections::BTreeMap;
 
-use operit_host_api::HttpRequestData;
+use animabot_host_api::HttpRequestData;
 use serde_json::Value;
 
-use operit_host_api::HostManager::defaultHttpHost;
-use operit_model::TtsCatalog::TtsCatalog;
-use operit_model::TtsConfig::{
+use animabot_host_api::HostManager::defaultHttpHost;
+use animabot_model::TtsCatalog::TtsCatalog;
+use animabot_model::TtsConfig::{
     AvailableTtsVoice, TtsConfig, TtsHttpHeader, TtsProviderCatalogEntry, TtsProviderOperationSpec,
 };
 

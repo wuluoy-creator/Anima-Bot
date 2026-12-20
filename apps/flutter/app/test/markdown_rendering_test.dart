@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/markdown/MarkdownInlineSpannable.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRendererState.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/ui/common/markdown/MarkdownInlineSpannable.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRendererState.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import 'support/semantic_markdown_fixture.dart';
 
@@ -38,7 +38,7 @@ void main() {
     );
     final leaves = _leaves(span);
     for (final leaf in leaves.where((leaf) => leaf.text!.trim().isNotEmpty)) {
-      expect(leaf.style?.fontWeight, OperitFontWeight.bold, reason: leaf.text);
+      expect(leaf.style?.fontWeight, AnimaBotFontWeight.bold, reason: leaf.text);
     }
     expect(
       leaves.singleWhere((leaf) => leaf.text == '斜体').style?.fontStyle,
@@ -84,8 +84,8 @@ void main() {
           .expand((widget) => _leaves(widget.text));
       final bold = spans.singleWhere((span) => span.text == '粗体');
       final both = spans.singleWhere((span) => span.text == '粗斜');
-      expect(bold.style?.fontWeight, OperitFontWeight.bold);
-      expect(both.style?.fontWeight, OperitFontWeight.bold);
+      expect(bold.style?.fontWeight, AnimaBotFontWeight.bold);
+      expect(both.style?.fontWeight, AnimaBotFontWeight.bold);
       expect(both.style?.fontStyle, FontStyle.italic);
       final first = tester.getTopLeft(find.text('粗体', findRichText: true));
       final indented = tester.getTopLeft(find.text('缩进项', findRichText: true));

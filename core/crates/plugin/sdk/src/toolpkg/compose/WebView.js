@@ -1,5 +1,5 @@
 /// Drives controller requests through the asynchronous Compose host.
-var OperitComposeWebView = function () {
+var AnimaBotComposeWebView = function () {
   /// Creates one controller and snapshot per key in the owning Compose session.
   function create(runtime, key, legacy) {
     var controllerKey = String(key || '').trim();
@@ -19,25 +19,25 @@ var OperitComposeWebView = function () {
       /// Receives the latest host state for the historical synchronous state reader.
       descriptor.onStateSnapshot = function (event) { snapshot = event.state; };
     }
-    var controller = OperitComposeHost.copy(descriptor);
+    var controller = AnimaBotComposeHost.copy(descriptor);
 
     /// Keeps the original caller alive until its queued command settles.
     function invoke(command, payload, accepted) {
       var previous = pending;
-      var task = __operitInvokeHostAsync(function (owner) {
+      var task = __animabotInvokeHostAsync(function (owner) {
         /// Submits under the original caller when this controller becomes available.
         function send() {
-          return __operitNativeComposeWebViewControllerCommandSuspend(owner, {
+          return __animabotNativeComposeWebViewControllerCommandSuspend(owner, {
             command: command,
             key: controllerKey,
             routeInstanceId: descriptor.routeInstanceId,
             executionContextKey: descriptor.executionContextKey,
-            payload: OperitComposeNodes.serialize(payload(), runtime, [])
+            payload: AnimaBotComposeNodes.serialize(payload(), runtime, [])
           });
         }
         return previous === null ? send() : previous.then(send, send);
       }, [], function (result) {
-        var value = OperitComposeHost.unwrap(result);
+        var value = AnimaBotComposeHost.unwrap(result);
         if (accepted) accepted();
         return value;
       });
@@ -66,17 +66,17 @@ var OperitComposeWebView = function () {
       method(name, legacy ? implementation : async function (...args) { return implementation(...args); });
     }
     /// Returns a stable descriptor for serialization.
-    method('toJSON', function () { return OperitComposeHost.copy(descriptor); });
+    method('toJSON', function () { return AnimaBotComposeHost.copy(descriptor); });
     /// Validates navigation before enqueueing it.
     mutation('loadUrl', function (url, headers) {
       var finalUrl = String(url || '').trim();
       if (!finalUrl) throw new Error('webview controller loadUrl requires a non-empty url');
-      var payload = {url: finalUrl, headers: OperitComposeHost.copy(headers)};
+      var payload = {url: finalUrl, headers: AnimaBotComposeHost.copy(headers)};
       return mutate('loadUrl', function () { return payload; });
     });
     /// Enqueues the supplied HTML and options.
     mutation('loadHtml', function (html, options) {
-      var payload = {html: html == null ? '' : String(html), options: OperitComposeHost.copy(options)};
+      var payload = {html: html == null ? '' : String(html), options: AnimaBotComposeHost.copy(options)};
       return mutate('loadHtml', function () { return payload; });
     });
     ['reload', 'stopLoading', 'goBack', 'goForward', 'clearHistory'].forEach(function (command) {
@@ -91,7 +91,7 @@ var OperitComposeWebView = function () {
     method('getState', legacy ? readSnapshot : function () { return invoke('getState', function () { return {}; }); });
 
     /// Returns a copy of the last state delivered to the historical controller.
-    function readSnapshot() { return snapshot === null ? null : OperitComposeHost.copy(snapshot); }
+    function readSnapshot() { return snapshot === null ? null : AnimaBotComposeHost.copy(snapshot); }
 
     /// Registers interface callbacks after the host accepts the matching descriptor.
     mutation('addJavascriptInterface', function (name, object) {

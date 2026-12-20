@@ -28,7 +28,7 @@ import tomllib
 import urllib.request
 import zipfile
 
-from v8_prebuilt import install_prebuilt
+from v8_prebuilt import REPOSITORY_ENV, install_prebuilt, prebuilt_repository
 
 try:
     import fcntl
@@ -36,7 +36,7 @@ except ImportError:  # Windows: Gradle serializes task execution instead.
     fcntl = None
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-BRIDGE_LOCK = REPO_ROOT / "apps/flutter/native/operit-flutter-bridge/Cargo.lock"
+BRIDGE_LOCK = REPO_ROOT / "apps/flutter/native/animabot-flutter-bridge/Cargo.lock"
 CACHE_ROOT = REPO_ROOT / "tools/release/work/android-v8"
 IS_WINDOWS = sys.platform.startswith("win")
 HOST_TAG = "windows-x86_64" if IS_WINDOWS else "linux-x86_64"
@@ -91,9 +91,9 @@ def output(command):
 
 
 def api_level():
-    value = int(os.environ.get("OPERIT_ANDROID_V8_API_LEVEL", DEFAULT_API_LEVEL))
+    value = int(os.environ.get("ANIMABOT_ANDROID_V8_API_LEVEL", DEFAULT_API_LEVEL))
     if value < 23:
-        raise RuntimeError(f"OPERIT_ANDROID_V8_API_LEVEL must be >= 23, got {value}")
+        raise RuntimeError(f"ANIMABOT_ANDROID_V8_API_LEVEL must be >= 23, got {value}")
     return value
 
 
@@ -206,7 +206,7 @@ def is_usable_ndk(ndk):
 
 
 def candidate_ndks():
-    for name in ("OPERIT_ANDROID_V8_NDK", "ANDROID_NDK_HOME", "ANDROID_NDK_ROOT", "ANDROID_NDK"):
+    for name in ("ANIMABOT_ANDROID_V8_NDK", "ANDROID_NDK_HOME", "ANDROID_NDK_ROOT", "ANDROID_NDK"):
         if os.environ.get(name):
             yield Path(os.environ[name])
     sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
@@ -222,7 +222,7 @@ def candidate_ndks():
 def download_fallback_ndk(cache):
     if HOST_TAG != "linux-x86_64":
         raise RuntimeError(
-            "No usable Android NDK found; set OPERIT_ANDROID_V8_NDK to an NDK r23+ "
+            "No usable Android NDK found; set ANIMABOT_ANDROID_V8_NDK to an NDK r23+ "
             f"installation with toolchains/llvm/prebuilt/{HOST_TAG}")
     directory = cache / "android-ndk-r26c"
     if not is_usable_ndk(directory):
@@ -278,7 +278,7 @@ def patch_android_config(source):
         return
     with config.open("a") as file:
         file.write(
-            "\n# Added by Operit2's prepare_android_v8.py: the vendored config\n"
+            "\n# The vendored config\n"
             "# references android_ndk_version without declaring it upstream.\n"
             "declare_args() {\n"
             "  android_ndk_version = \"unknown\"\n"
@@ -346,12 +346,12 @@ def find_host_clang():
     System or distro clang installs often use the pre-16 compiler-runtime
     layout and miss libclang_rt.builtins.a at the path Chromium's toolchains
     compute, so the hermetic download is the reliable Linux default.
-    OPERIT_ANDROID_V8_LLVM overrides it.
+    ANIMABOT_ANDROID_V8_LLVM overrides it.
     """
-    if "OPERIT_ANDROID_V8_LLVM" in os.environ:
-        llvm = Path(os.environ["OPERIT_ANDROID_V8_LLVM"])
+    if "ANIMABOT_ANDROID_V8_LLVM" in os.environ:
+        llvm = Path(os.environ["ANIMABOT_ANDROID_V8_LLVM"])
         if not (llvm / "bin/clang").is_file():
-            raise RuntimeError(f"OPERIT_ANDROID_V8_LLVM has no bin/clang: {llvm}")
+            raise RuntimeError(f"ANIMABOT_ANDROID_V8_LLVM has no bin/clang: {llvm}")
         return llvm
     return None
 
@@ -359,10 +359,10 @@ def find_host_clang():
 def find_libclang():
     """Locate libclang 21.1+ for the source bindings generation."""
     if IS_WINDOWS:
-        directory = (Path(os.environ["OPERIT_LIBCLANG_DIR"])
-                     if "OPERIT_LIBCLANG_DIR" in os.environ else None)
+        directory = (Path(os.environ["ANIMABOT_LIBCLANG_DIR"])
+                     if "ANIMABOT_LIBCLANG_DIR" in os.environ else None)
         if not directory or not (directory / "libclang.dll").is_file():
-            raise RuntimeError("Set OPERIT_LIBCLANG_DIR to the directory containing libclang.dll (21.1+)")
+            raise RuntimeError("Set ANIMABOT_LIBCLANG_DIR to the directory containing libclang.dll (21.1+)")
         return directory
     pattern = "libclang.so*"
     candidates = [Path("/usr/lib/llvm21/lib")]
@@ -457,7 +457,7 @@ def build(cache, config, ndk):
     probe = cache / "probe"
     (probe / "src").mkdir(parents=True, exist_ok=True)
     (probe / "Cargo.toml").write_text(
-        '[package]\nname="operit-android-v8-build"\nversion="0.0.0"\nedition="2021"\n'
+        '[package]\nname="animabot-android-v8-build"\nversion="0.0.0"\nedition="2021"\n'
         '[lib]\ncrate-type=["staticlib"]\n[dependencies]\n'
         f'v8="={config["version"]}"\n[workspace]\n')
     (probe / "src/lib.rs").write_text('pub fn version() -> &\'static str { v8::V8::get_version() }\n')
@@ -503,14 +503,16 @@ def build(cache, config, ndk):
         env["CLANG_BASE_PATH"] = str(clang)
     env["LIBCLANG_PATH"] = str(libclang)
     run(["cargo", "build", "--locked", "--manifest-path", probe / "Cargo.toml", "--release",
-         "--target", config["target"], "--jobs", os.environ.get("OPERIT_ANDROID_V8_JOBS", "6")], env=env)
+         "--target", config["target"], "--jobs", os.environ.get("ANIMABOT_ANDROID_V8_JOBS", "6")], env=env)
     return (cache / "build").resolve() / config["target"] / "release/gn_out"
 
 
-def prepare(target, env_file, cache_root=CACHE_ROOT, from_source=False):
+def prepare(target, env_file, cache_root=CACHE_ROOT, from_source=False, repository=None):
     """Reuse a verified cache or prepare the explicitly selected artifact source."""
     if sys.platform not in ("win32", "linux"):
         raise RuntimeError("The Android V8 tool requires a Windows or Linux build host")
+    if not from_source:
+        repository = prebuilt_repository(repository)
     cache = cache_root / version_from_lock()
     cache.mkdir(parents=True, exist_ok=True)
     # Protect shared source downloads/toolchain placements as well as each output set.
@@ -526,7 +528,7 @@ def prepare(target, env_file, cache_root=CACHE_ROOT, from_source=False):
                       file=sys.stderr, flush=True)
                 store_artifacts(build(cache, config, ndk), directory, config)
             else:
-                install_prebuilt(directory, config, cache_valid)
+                install_prebuilt(directory, config, cache_valid, repository=repository)
         else:
             print(f"Using verified V8 cache: {directory}", file=sys.stderr, flush=True)
         values = {"RUSTY_V8_ARCHIVE": str(directory / "librusty_v8.a"),
@@ -542,8 +544,10 @@ def main():
     parser.add_argument("--target", choices=TARGETS, required=True)
     parser.add_argument("--env-file", type=Path, required=True)
     parser.add_argument("--from-source", action="store_true", help="Explicitly rebuild V8 instead of downloading the pinned bundle")
+    parser.add_argument("--prebuilt-repository", metavar="OWNER/REPOSITORY",
+                        help=f"GitHub repository hosting the pinned bundle (default: {REPOSITORY_ENV})")
     args = parser.parse_args()
-    prepare(args.target, args.env_file, from_source=args.from_source)
+    prepare(args.target, args.env_file, from_source=args.from_source, repository=args.prebuilt_repository)
 
 
 if __name__ == "__main__":

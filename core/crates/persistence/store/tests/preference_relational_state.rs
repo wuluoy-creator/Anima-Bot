@@ -1,8 +1,8 @@
 //! Storage migrations and incremental SQL writes through the production preference lifecycle.
-use operit_host_api::{HostManager, RuntimeStorageHost};
-use operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::{HostManager, RuntimeStorageHost};
+use animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     PreferenceMerge::{self, PreferenceMergeSchema, PreferenceMergeStore},
     PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore},
 };
@@ -16,7 +16,7 @@ impl Fixture {
     /// Creates isolated native storage with the production task scheduler.
     fn new() -> Self {
         HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
-        let root = std::env::temp_dir().join(format!("operit-relational-state-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-relational-state-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
         Self { root, host }
     }

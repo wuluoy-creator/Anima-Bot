@@ -1,6 +1,6 @@
 use crate::output::CoreCommandOutput;
-use operit_host_api::HostManager::HostManager;
-use operit_tools::tools::ToolPermissionSystem::{AiPermissionMode, ToolPermissionSystem};
+use animabot_host_api::HostManager::HostManager;
+use animabot_tools::tools::ToolPermissionSystem::{AiPermissionMode, ToolPermissionSystem};
 
 /// Reads and writes approval policy through the command owner's runtime storage.
 pub fn run_approval_command(
@@ -54,8 +54,8 @@ fn parse_ai_permission_mode_arg(value: Option<&str>) -> Result<AiPermissionMode,
 /// Prints approval command usage.
 fn print_approval_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 approval status",
-        "operit2 approval <disabled|read-only|workspace-write|full>",
+        "animabot approval status",
+        "animabot approval <disabled|read-only|workspace-write|full>",
     ];
     for line in &lines {
         output.push_stdout_line(line);

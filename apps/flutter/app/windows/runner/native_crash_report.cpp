@@ -1,5 +1,5 @@
 #include "native_crash_report.h"
-#include "operit_app_identity.h"
+#include "animabot_app_identity.h"
 
 #include <dbghelp.h>
 #include <strsafe.h>
@@ -22,7 +22,7 @@ DWORD CreateCrashDirectory(wchar_t (&directory)[MAX_PATH]) {
   if (length >= MAX_PATH) {
     return ERROR_FILENAME_EXCED_RANGE;
   }
-  if (FAILED(StringCchCatW(directory, MAX_PATH, L"\\" OPERIT_WIDEN(OPERIT_APP_NAME)))) {
+  if (FAILED(StringCchCatW(directory, MAX_PATH, L"\\" ANIMABOT_WIDEN(ANIMABOT_APP_NAME)))) {
     return ERROR_FILENAME_EXCED_RANGE;
   }
   if (!CreateDirectoryW(directory, nullptr)) {
@@ -146,7 +146,7 @@ DWORD WINAPI WriteNativeCrashReport(void* parameter) {
       L"(Windows error 0 means success.)",
       text_path, report_error, dump_path, dump_error);
   StringCchCatW(details, ARRAYSIZE(details), output);
-  MessageBoxW(nullptr, details, L"Operit2 has stopped",
+  MessageBoxW(nullptr, details, L"Anima-Bot has stopped",
               MB_OK | MB_ICONERROR | MB_TASKMODAL | MB_SETFOREGROUND);
   return 0;
 }
@@ -154,7 +154,7 @@ DWORD WINAPI WriteNativeCrashReport(void* parameter) {
 }  // namespace
 
 /// Keeps the faulting context alive until the reporting thread has saved it.
-LONG WINAPI ReportOperitWindowsNativeCrash(EXCEPTION_POINTERS* exception) {
+LONG WINAPI ReportAnimaBotWindowsNativeCrash(EXCEPTION_POINTERS* exception) {
   NativeCrashRequest request = {exception, GetCurrentThreadId()};
   const HANDLE reporter = CreateThread(nullptr, 0, WriteNativeCrashReport,
                                         &request, 0, nullptr);
@@ -166,7 +166,7 @@ LONG WINAPI ReportOperitWindowsNativeCrash(EXCEPTION_POINTERS* exception) {
         L"Could not create the native crash reporter. Windows error: %lu",
         exception->ExceptionRecord->ExceptionCode,
         exception->ExceptionRecord->ExceptionAddress, error);
-    MessageBoxW(nullptr, details, L"Operit2 has stopped", MB_OK | MB_ICONERROR);
+    MessageBoxW(nullptr, details, L"Anima-Bot has stopped", MB_OK | MB_ICONERROR);
   } else {
     WaitForSingleObject(reporter, INFINITE);
     CloseHandle(reporter);

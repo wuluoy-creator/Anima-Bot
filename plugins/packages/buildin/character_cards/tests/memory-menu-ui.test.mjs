@@ -28,7 +28,7 @@ test("plugin memory section retains main's exact collapsed and expanded controls
   const clock = timers(), runtime = await selectorEnvironment(t, {}, clock.globals);
   await runtime.seedBinding("selector-chat", { version: 1, selection: "card:default" });
   const entries = runtime.navigation.filter(entry => entry.surface === "chat_input_menu_sections");
-  assert.equal(entries.length, 1); assert.equal(entries[0].route, "toolpkg:com.operit.character_cards:ui:chat-input-memory");
+  assert.equal(entries.length, 1); assert.equal(entries[0].route, "toolpkg:com.animabot.character_cards:ui:chat-input-memory");
   const ui = menu(runtime, "selector-chat"); await ui.load(); let tree = ui.render().tree;
   assert.deepEqual(texts(tree), ["记忆", "用户资料 · 记忆库更新"]);
   const collapsed = plain(tree);
@@ -56,7 +56,7 @@ test("plugin memory section retains main's exact collapsed and expanded controls
   await ui.dispatch(keyedNode(tree, "memory-memoryRecallRepeat").props.onClick); tree = ui.render().tree;
   await ui.dispatch(keyedNode(tree, "memory-recall-limit-input").props.onValueChange, "3"); tree = ui.render().tree;
   assert.deepEqual(plain(await runtime.web({ action: "readMemoryRecallSettings" })), { enabled: true, limit: 3, allowRepeated: false });
-  if (process.env.OPERIT_EXPORT_MEMORY_MENU_FIXTURE === "1") {
+  if (process.env.ANIMABOT_EXPORT_MEMORY_MENU_FIXTURE === "1") {
     await writeFile(new URL("../../../../../apps/flutter/app/test/fixtures/native_memory_menu.json", import.meta.url), JSON.stringify({ collapsed, expanded: plain(tree) }, null, 2) + "\n");
   }
   await ui.dispatch(keyedNode(tree, "memory-autoUpdateEnabled").props.onClick);
@@ -96,11 +96,11 @@ test("memory info reads fresh queue status on demand without background polling"
   const queue = await runtime.web({ action: "readMemoryAutoSaveStatus", ownerKey: CONTROLLED_OWNER });
   assert.equal(queue.pendingCandidates, 5); assert.equal(queue.pendingChats, 1);
   const description = `待处理 5 条 · 1 个聊天\n处理中 0 · 失败 0\n下次检查：约 ${queue.minutesUntilNextRun} 分钟后\n\n自动检查需要至少 5 个候选；不足时继续等待。手动更新不受此门槛限制。`;
-  assert.deepEqual(plain(result.actionResult), { type: "toolpkg.ui.present", routeId: "toolpkg:com.operit.character_cards:ui:memory-status", input: { description } });
+  assert.deepEqual(plain(result.actionResult), { type: "toolpkg.ui.present", routeId: "toolpkg:com.animabot.character_cards:ui:memory-status", input: { description } });
   const dialog = mountRegisteredComposeRoute(runtime, { requestId: "memory-status-test", input: result.actionResult.input }, "memory-status");
   const tree = dialog.render().tree;
   assert.equal(tree.type, "AlertDialog"); assert.equal(tree.props.title, "记忆状态"); assert.equal(tree.props.text, description);
-  if (process.env.OPERIT_EXPORT_MEMORY_MENU_FIXTURE === "1") {
+  if (process.env.ANIMABOT_EXPORT_MEMORY_MENU_FIXTURE === "1") {
     const target = new URL("../../../../../apps/flutter/app/test/fixtures/native_memory_menu.json", import.meta.url);
     const fixture = JSON.parse(await readFile(target, "utf8")); fixture.status = plain(tree);
     await writeFile(target, JSON.stringify(fixture, null, 2) + "\n");

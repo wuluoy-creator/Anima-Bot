@@ -1,4 +1,4 @@
-use operit_providers::chat::config::FunctionalPrompts::FunctionalPrompts;
+use animabot_providers::chat::config::FunctionalPrompts::FunctionalPrompts;
 
 /// Prints the production summary directive for live prompt-quality verification.
 fn main() {

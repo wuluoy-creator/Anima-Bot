@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
 
 use super::ToolPkgAppLifecycleHookBridge::ToolPkgAppLifecycleHookBridge;
 use super::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
 use super::ToolPkgHostEventHookBridge::ToolPkgHostEventHookBridge;
 use super::ToolPkgManifestExtensionBridge::ToolPkgManifestExtensionBridge;
-use crate::plugins::PluginRegistry::OperitPlugin;
+use crate::plugins::PluginRegistry::AnimaBotPlugin;
 
 /// Owns bridge entry points and the single listener for active package registrations.
 pub struct ToolPkgCommonBridgePlugin {
@@ -20,7 +20,7 @@ impl ToolPkgCommonBridgePlugin {
     }
 }
 
-impl OperitPlugin for ToolPkgCommonBridgePlugin {
+impl AnimaBotPlugin for ToolPkgCommonBridgePlugin {
     /// Returns the identity of the shared ToolPkg bridge plugin.
     fn id(&self) -> &str {
         "builtin.toolpkg.common-bridge"

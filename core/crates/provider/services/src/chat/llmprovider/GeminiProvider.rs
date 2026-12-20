@@ -1,7 +1,7 @@
-use operit_model::MessagePartData::MessageProviderData;
-use operit_model::MessagePart::MessagePartKind;
-use operit_model::MessagePartCodec::MessagePartCodec;
-use operit_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
+use animabot_model::MessagePartData::MessageProviderData;
+use animabot_model::MessagePart::MessagePartKind;
+use animabot_model::MessagePartCodec::MessagePartCodec;
+use animabot_model::AiResponseStream::{AiResponseStream, AiResponseEvent};
 use super::ApiKeyProvider::KeyGetter;
 use super::FirstOutputDeadline::FirstOutputDeadline;
 use super::ProviderHttp::KeyAuthentication;
@@ -19,18 +19,18 @@ use crate::chat::llmprovider::AIService::{
     SendMessageRequest, SharedAiResponseStream, TokenCounts,
 };
 use crate::chat::llmprovider::MediaLinkParser::MediaLinkParser;
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_model::ModelConfigData::{
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_model::ModelConfigData::{
     BuiltinToolExclusivity, BuiltinToolRequestFormat, ModelBuiltinTool,
 };
-use operit_model::ModelParameter::{ModelParameter, ParameterCategory};
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::ToolPrompt;
-use operit_util::stream::RevisableTextStream::{
+use animabot_model::ModelParameter::{ModelParameter, ParameterCategory};
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::ToolPrompt;
+use animabot_util::stream::RevisableTextStream::{
     TextStreamEvent, TextStreamEventType,
 };
-use operit_util::ChatMarkupRegex::{attr_value, tag_ranges, ChatMarkupRegex};
+use animabot_util::ChatMarkupRegex::{attr_value, tag_ranges, ChatMarkupRegex};
 
 #[derive(Clone)]
 pub struct GeminiProvider {
@@ -50,7 +50,7 @@ pub struct GeminiProvider {
 
 #[derive(Debug, Default)]
 struct GeminiProviderState {
-    reportedUsage: Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
+    reportedUsage: Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot>,
     reportedUsageFields: Map<String, Value>,
     inputTokenCount: i64,
     cachedInputTokenCount: i64,
@@ -729,7 +729,7 @@ impl GeminiProvider {
 #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 impl AIService for GeminiProvider {
     /// Returns cumulative server metadata independently of locally estimated counters.
-    fn reported_token_usage(&self) -> Option<operit_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
+    fn reported_token_usage(&self) -> Option<animabot_model::ProviderUsageSnapshot::ProviderUsageSnapshot> {
         self.state.lock().expect("GeminiProvider state mutex poisoned").reportedUsage.clone()
     }
 
@@ -830,7 +830,7 @@ impl AIService for GeminiProvider {
 }
 
 /// Emits queued Gemini function calls as one model content entry.
-fn build_schema_from_structured(params: &[operit_model::ToolPrompt::ToolParameterSchema]) -> Value {
+fn build_schema_from_structured(params: &[animabot_model::ToolPrompt::ToolParameterSchema]) -> Value {
     let mut properties = Map::new();
     let mut required = Vec::new();
     for param in params {

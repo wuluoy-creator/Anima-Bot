@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:file_selector/file_selector.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Adds and edits agents using a portable a2aAgents manifest.
 class A2AImportDialog extends StatefulWidget {

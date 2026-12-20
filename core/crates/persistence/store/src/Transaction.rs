@@ -1639,21 +1639,21 @@ impl SqlDataset<'_> {
 
     fn prepare(&self) -> Result<()> {
         compaction::prepare(self.store).map_err(|e|e.to_string())?;
-        if self.store.queryOne("SELECT 1 FROM sqlite_master WHERE name='_operit_transaction_checkpoint'",vec![]).map_err(|e|e.to_string())?.is_none() { return Ok(()); }
+        if self.store.queryOne("SELECT 1 FROM sqlite_master WHERE name='_animabot_transaction_checkpoint'",vec![]).map_err(|e|e.to_string())?.is_none() { return Ok(()); }
         // Read-only import of the previous checkpoint carrier; new writes use initialization transactions.
         self.store.transaction(|tx| {
-            if tx.queryOne("SELECT 1 FROM sqlite_master WHERE name='_operit_transaction_checkpoint'",vec![])?.is_some() {
-                if let Some(row)=tx.queryOne("SELECT rowid FROM _operit_transaction_checkpoint WHERE id=1",vec![])? {
+            if tx.queryOne("SELECT 1 FROM sqlite_master WHERE name='_animabot_transaction_checkpoint'",vec![])?.is_some() {
+                if let Some(row)=tx.queryOne("SELECT rowid FROM _animabot_transaction_checkpoint WHERE id=1",vec![])? {
                     sql_snapshot::migrate_checkpoint(self.store,tx,row.get(0)?,self.domain())?;
                 }
-                tx.execute("DROP TABLE _operit_transaction_checkpoint",vec![])?;
+                tx.execute("DROP TABLE _animabot_transaction_checkpoint",vec![])?;
             }
             Ok(())
         }).map_err(|e|e.to_string())
     }
 
     fn domain(&self) -> &str {
-        if self.owner.path == operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH { "chat" } else { "plugin_storage" }
+        if self.owner.path == animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH { "chat" } else { "plugin_storage" }
     }
 
     pub fn initialization(&self) -> Result<Option<crate::SyncOperationStore::SyncOperation>> {
@@ -1666,8 +1666,8 @@ impl SqlDataset<'_> {
         self.prepare()?;
         let mut covered = BTreeSet::new();
         self.store.visitRows(&format!("WITH revisions(id,time,origin,sequence) AS ({})
-            SELECT id FROM revisions UNION SELECT id FROM _operit_initialization_coverage
-            UNION SELECT operation_id FROM _operit_transaction_initialization", self.revisions),vec![], &mut |row| {
+            SELECT id FROM revisions UNION SELECT id FROM _animabot_initialization_coverage
+            UNION SELECT operation_id FROM _animabot_transaction_initialization", self.revisions),vec![], &mut |row| {
                 covered.insert(row.valueAt(0)?.asString()?); Ok(())
             }).map_err(|e|e.to_string())?;
         Ok(covered)
@@ -1681,7 +1681,7 @@ impl SqlDataset<'_> {
         let mut data = Data::empty(self.owner.clone());
         let mut covered = BTreeSet::new();
         let mut damage = None;
-        if let Some(row)=tx.queryOne("SELECT i.operation_id,m.data,i.original FROM _operit_initialization_metadata m LEFT JOIN _operit_transaction_initialization i ON m.id=i.id WHERE m.id=1",vec![])? {
+        if let Some(row)=tx.queryOne("SELECT i.operation_id,m.data,i.original FROM _animabot_initialization_metadata m LEFT JOIN _animabot_transaction_initialization i ON m.id=i.id WHERE m.id=1",vec![])? {
             let metadata:Value=serde_json::from_str(&row.get::<_,String>(1)?).map_err(sql_error)?;
             let mut owner = Data::empty(serde_json::from_value(metadata["owner"].clone()).map_err(sql_error)?);
             let compatible = self.migrate_data(&mut owner).is_ok();
@@ -1694,15 +1694,15 @@ impl SqlDataset<'_> {
                 data.revision=serde_json::from_value(metadata["revision"].clone()).map_err(sql_error)?;
                 data.restoration=serde_json::from_value(metadata["restoration"].clone()).map_err(sql_error)?;
             }
-            tx.visitRows("SELECT id FROM _operit_initialization_coverage",vec![], &mut |row| {
+            tx.visitRows("SELECT id FROM _animabot_initialization_coverage",vec![], &mut |row| {
                 covered.insert(row.valueAt(0)?.asString()?); Ok(())
             })?;
             if let Some(id) = row.get::<_,Option<String>>(0)? { covered.insert(id); }
         }
         let restorationSuffix = data.restoration.as_ref().map(|baseline| format!(":restore:{}:{}", baseline.createdAt, baseline.originDeviceId));
         tx.visitRows(self.revisions, vec![], &mut |row| {
-            let id = row.get::<_, String>(0).map_err(|e|operit_host_api::HostError::new(e.to_string()))?;
-            let revision = Revision { createdAt: row.get(1).map_err(|e|operit_host_api::HostError::new(e.to_string()))?, originDeviceId: row.get(2).map_err(|e|operit_host_api::HostError::new(e.to_string()))?, sequence: row.get(3).map_err(|e|operit_host_api::HostError::new(e.to_string()))? };
+            let id = row.get::<_, String>(0).map_err(|e|animabot_host_api::HostError::new(e.to_string()))?;
+            let revision = Revision { createdAt: row.get(1).map_err(|e|animabot_host_api::HostError::new(e.to_string()))?, originDeviceId: row.get(2).map_err(|e|animabot_host_api::HostError::new(e.to_string()))?, sequence: row.get(3).map_err(|e|animabot_host_api::HostError::new(e.to_string()))? };
             // Sealed history supplies receipts; only uncovered edits advance the restored data.
             if !covered.contains(&id) && !revision.originDeviceId.starts_with("~init:")
                 && restorationSuffix.as_ref().is_none_or(|suffix| revision.originDeviceId.ends_with(suffix)) {
@@ -1763,7 +1763,7 @@ impl SqlDataset<'_> {
         retire: impl FnOnce(&mut crate::SqliteStore::SqliteTransaction<'_>) -> std::result::Result<(),crate::SqliteStore::SqliteStoreError>) -> Result<()> {
         self.prepare()?;
         self.store.transaction(|tx| {
-            if let Some(row) = tx.queryOne("SELECT data FROM _operit_initialization_metadata WHERE id=1", vec![])? {
+            if let Some(row) = tx.queryOne("SELECT data FROM _animabot_initialization_metadata WHERE id=1", vec![])? {
                 let metadata:Value = serde_json::from_str(&row.get::<_,String>(0)?).map_err(sql_error)?;
                 let previous:Option<Revision> = serde_json::from_value(metadata["restoration"].clone()).map_err(sql_error)?;
                 if let Some(previous) = previous {
@@ -1776,12 +1776,12 @@ impl SqlDataset<'_> {
             let origin = format!("~restore:{}:{}", restoration.createdAt, restoration.originDeviceId);
             let id = format!("{origin}:1");
             compaction::seal_identity(tx.raw(), &id, &origin, 1, restoration.createdAt, "")?;
-            tx.execute("INSERT OR IGNORE INTO _operit_initialization_coverage SELECT opId FROM sync_sql_operations", vec![])?;
-            tx.execute("INSERT OR IGNORE INTO _operit_initialization_coverage SELECT operation_id FROM _operit_transaction_initialization", vec![])?;
-            tx.execute("INSERT OR IGNORE INTO _operit_initialization_coverage VALUES(?1)", vec![crate::SqliteStore::SqliteValue::Text(id)])?;
-            tx.execute("DELETE FROM _operit_transaction_initialization", vec![])?;
+            tx.execute("INSERT OR IGNORE INTO _animabot_initialization_coverage SELECT opId FROM sync_sql_operations", vec![])?;
+            tx.execute("INSERT OR IGNORE INTO _animabot_initialization_coverage SELECT operation_id FROM _animabot_transaction_initialization", vec![])?;
+            tx.execute("INSERT OR IGNORE INTO _animabot_initialization_coverage VALUES(?1)", vec![crate::SqliteStore::SqliteValue::Text(id)])?;
+            tx.execute("DELETE FROM _animabot_transaction_initialization", vec![])?;
             let metadata = serde_json::to_string(&serde_json::json!({"owner":self.owner,"revision":restoration,"restoration":restoration,"pendingRestoration":true})).map_err(sql_error)?;
-            tx.execute("INSERT INTO _operit_initialization_metadata VALUES(1,?1) ON CONFLICT(id) DO UPDATE SET data=excluded.data", vec![crate::SqliteStore::SqliteValue::Text(metadata)])?;
+            tx.execute("INSERT INTO _animabot_initialization_metadata VALUES(1,?1) ON CONFLICT(id) DO UPDATE SET data=excluded.data", vec![crate::SqliteStore::SqliteValue::Text(metadata)])?;
             retire(tx)
         }).map_err(|e| e.to_string())
     }
@@ -1790,7 +1790,7 @@ impl SqlDataset<'_> {
     pub fn publishRestoration(&self) -> Result<()> {
         self.prepare()?;
         self.store.transaction(|tx| {
-            let Some(row) = tx.queryOne("SELECT data FROM _operit_initialization_metadata WHERE id=1", vec![])? else { return Ok(()); };
+            let Some(row) = tx.queryOne("SELECT data FROM _animabot_initialization_metadata WHERE id=1", vec![])? else { return Ok(()); };
             let metadata:Value = serde_json::from_str(&row.get::<_,String>(0)?).map_err(sql_error)?;
             if metadata["pendingRestoration"] != Value::Bool(true) { return Ok(()); }
             let snapshot = self.snapshot_in(tx)?;
@@ -1856,7 +1856,7 @@ impl SqlDataset<'_> {
                 }
             } else if expected.is_empty() {
                 // Provisioning requires an empty database with no initialization or history.
-                let initialized = tx.queryOne("SELECT 1 FROM _operit_transaction_initialization WHERE id=1", vec![])?.is_some();
+                let initialized = tx.queryOne("SELECT 1 FROM _animabot_transaction_initialization WHERE id=1", vec![])?.is_some();
                 let mut occupied = false;
                 for table in self.tables {
                     occupied |= tx.queryOne(&format!("SELECT 1 FROM {} LIMIT 1", sql_identifier(table)), vec![])?.is_some();
@@ -1928,8 +1928,8 @@ pub fn covered_by_initialization(
     tx: &mut crate::SqliteStore::SqliteTransaction<'_>,
     operation: &crate::SyncOperationStore::SyncOperation,
 ) -> std::result::Result<bool, crate::SqliteStore::SqliteStoreError> {
-    if tx.queryOne("SELECT 1 FROM sqlite_master WHERE type='table' AND name='_operit_initialization_coverage'", vec![])?.is_none() { return Ok(false); }
-    Ok(tx.queryOne("SELECT 1 FROM _operit_initialization_coverage WHERE id=?1",vec![crate::SqliteStore::SqliteValue::Text(operation.opId.clone())])?.is_some())
+    if tx.queryOne("SELECT 1 FROM sqlite_master WHERE type='table' AND name='_animabot_initialization_coverage'", vec![])?.is_none() { return Ok(false); }
+    Ok(tx.queryOne("SELECT 1 FROM _animabot_initialization_coverage WHERE id=?1",vec![crate::SqliteStore::SqliteValue::Text(operation.opId.clone())])?.is_some())
 }
 
 /// The common f representation: complete data and SQL transaction effects obey the same rules.

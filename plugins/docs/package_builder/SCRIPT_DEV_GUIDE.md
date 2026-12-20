@@ -2,15 +2,15 @@
 
 ## 1. 简介
 
-本文档旨在为开发者提供关于如何编写、构建和维护自动化脚本的全面指南。**这些脚本旨在作为强大的工具，被导入到 Operit AI 智能助手中，并由 AI 根据用户指令进行调用，从而极大地扩展应用的功能边界。** 这些脚本基于一个强大的框架，提供了一系列用于设备控制、UI自动化、网络请求和文件操作的工具。
+本文档旨在为开发者提供关于如何编写、构建和维护自动化脚本的全面指南。**这些脚本旨在作为强大的工具，被导入到 Anima-Bot AI 智能助手中，并由 AI 根据用户指令进行调用，从而极大地扩展应用的功能边界。** 这些脚本基于一个强大的框架，提供了一系列用于设备控制、UI自动化、网络请求和文件操作的工具。
 
 脚本主要使用 **TypeScript** 编写，以利用其强大的类型系统，但也可以使用原生 JavaScript (ES6+)。
 
 ## ToolPkg API 版本与跨平台要求
 
-Operit2 的 ToolPkg API 支持版本为 `2.0.0` 和 `2.0.1`；对 `1.0.0` 和 `1.0.1` 的加载支持并不完整。Operit1 完整支持 ToolPkg API `1.0.0` 和 `1.0.1`，这两个版本主要面向 Android，是旧版 API 形式。
+Anima-Bot 的 ToolPkg API 支持版本为 `2.0.0` 和 `2.0.1`；对 `1.0.0` 和 `1.0.1` 的加载支持并不完整。legacy v1 完整支持 ToolPkg API `1.0.0` 和 `1.0.1`，这两个版本主要面向 Android，是旧版 API 形式。
 
-在 Operit2 创建插件时显式填写 `"api_version": "2.0.1"`：ToolPkg 写在 manifest 中，独立脚本包写在 `METADATA` 根对象中（JSON/HJSON 脚本包写在元数据根对象中）。接口以随 Operit 插件开发套件携带的当前版本类型为准。省略该字段的脚本包与 ToolPkg 一律按 `1.0.0` 兼容契约解析和执行；支持显式声明 `1.0.0`、`1.0.1`、`2.0.0`、`2.0.1`，其他版本或非字符串值会被拒绝。ToolPkg 内的子包使用所属 manifest 的版本。不能仅改版本号就把旧 Android 插件视为已完成迁移；需要检查实际接口与平台行为。
+在 Anima-Bot 创建插件时显式填写 `"api_version": "2.0.1"`：ToolPkg 写在 manifest 中，独立脚本包写在 `METADATA` 根对象中（JSON/HJSON 脚本包写在元数据根对象中）。接口以随 Anima-Bot 插件开发套件携带的当前版本类型为准。省略该字段的脚本包与 ToolPkg 一律按 `1.0.0` 兼容契约解析和执行；支持显式声明 `1.0.0`、`1.0.1`、`2.0.0`、`2.0.1`，其他版本或非字符串值会被拒绝。ToolPkg 内的子包使用所属 manifest 的版本。不能仅改版本号就把旧 Android 插件视为已完成迁移；需要检查实际接口与平台行为。
 
 ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统一 host 能力提供跨平台兼容。常规功能直接使用当前版本接口即可，不必为每个平台重复实现。作者仍需注重跨平台兼容性：遇到平台特异接口时，明确其适用范围，考虑并验证其他平台的安装、界面与核心功能；不能把某个平台的专用能力当作所有平台都具备的接口。
 
@@ -31,11 +31,11 @@ ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统
 
 ### 2.1. 当前版本开发入口
 
-从包管理的“快速创作你的插件”开始时，应用准备 Operit 插件开发套件 与 operit_editor，并把需求填入聊天草稿。用户发送草稿后，由 AI 与用户协作开发；不是按钮自动生成或安装成品。
+从包管理的“快速创作你的插件”开始时，应用准备 Anima-Bot 插件开发套件 与 animabot_editor，并把需求填入聊天草稿。用户发送草稿后，由 AI 与用户协作开发；不是按钮自动生成或安装成品。
 
 先阅读 [当前版本插件创作流程](./PLUGIN_CREATION_WORKFLOW.md)。通过 `["skill", "show", "PackageBuilder"]` 读取真实 Skill 目录，检查终端 host 与可写文件位置，确定 `<dev_root>`。所有平台都使用现有 host API；不固定到某个平台的下载目录。
 
-独立插件项目放在 `<dev_root>/<package_id>/`，将 Skill 的 `types/` 完整复制到 `<dev_root>/types/`。贡献 Operit 主项目时，脚本源码位于 `plugins/packages/buildin/` 或 `plugins/packages/external/`；不要把 Skill 内的示例副本当作应用已经安装的包。
+独立插件项目放在 `<dev_root>/<package_id>/`，将 Skill 的 `types/` 完整复制到 `<dev_root>/types/`。贡献 Anima-Bot 主项目时，脚本源码位于 `plugins/packages/buildin/` 或 `plugins/packages/external/`；不要把 Skill 内的示例副本当作应用已经安装的包。
 
 ### 2.2. TypeScript 项目配置
 
@@ -102,7 +102,7 @@ ToolPkg API `2.0.0` 面向多平台开发，基本所有公共接口都通过统
 
 ### 3.1. 脚本元数据 (METADATA)
 
-每个脚本文件的开头都必须包含一个 `/* METADATA ... */` 注释块。这个块定义了脚本的名称、描述、分类以及最重要的——它所提供的工具。**这块元数据是 Operit AI 理解并调用你所编写功能的唯一途径。AI 会解析 `METADATA` 中的信息，将其作为可用的“工具”呈现给大语言模型（LLM），从而实现通过自然语言指令来执行复杂脚本的能力。**
+每个脚本文件的开头都必须包含一个 `/* METADATA ... */` 注释块。这个块定义了脚本的名称、描述、分类以及最重要的——它所提供的工具。**这块元数据是 Anima-Bot AI 理解并调用你所编写功能的唯一途径。AI 会解析 `METADATA` 中的信息，将其作为可用的“工具”呈现给大语言模型（LLM），从而实现通过自然语言指令来执行复杂脚本的能力。**
 
 **示例：**（元数据结构示意；具体插件实现按创作流程中的 VFS 路径查阅当前已安装包）
 
@@ -117,7 +117,7 @@ METADATA
         "en": "Bilibili Assistant"
     },
     "description": "高级B站智能助手，通过UI自动化技术实现B站应用交互...",
-    "author": ["Operit Team"],
+    "author": ["Anima-Bot Team"],
     "category": "UI_AUTOMATION",
     "env": ["BILIBILI_SESSDATA"],
     "tools": [
@@ -371,7 +371,7 @@ Java/Kotlin Bridge 是需要对应 host 实现支持的专用能力，类型声�
 #### 3.4.1. 插件入口与 host 边界
 
 插件使用 `Java` / `Kotlin` API；`Kotlin` 是 `Java` 的同义别名。
-参数与返回值通过结构化 host 绑定传递，插件不应调用内部 `__operitNativeJava*` 函数，
+参数与返回值通过结构化 host 绑定传递，插件不应调用内部 `__animabotNativeJava*` 函数，
 也不需要编码参数 JSON、解析结果文本或管理对象句柄。
 只有 host 明确实现的能力可执行；未实现的操作直接报错。
 
@@ -453,7 +453,7 @@ TypeScript 开发引用 `types/v201/index.d.ts` 获取 `Java`、`Kotlin` 的类�
 `callSuspend` 用于调用 Kotlin `suspend` 方法，始终返回 `Promise`。
 
 ```typescript
-const EnhancedAIService = Java.com.ai.assistance.operit.api.chat.EnhancedAIService;
+const EnhancedAIService = Java.com.animabot.api.chat.EnhancedAIService;
 
 // Promise 形式
 const service = await EnhancedAIService.callSuspend(
@@ -529,7 +529,7 @@ exports.hello_world = hello_world;
 
 ## 5. 查阅已安装插件
 
-本套件只携带当前版本类型和文档，不维护插件文件索引或示例副本。参考实现由 AI 通过 VFS 自行查找：先列举 `/operitapp/data/extensions/device/packages/` 和 `/operitapp/data/extensions/space/packages/`，再按需查看 `/operitapp/data/cache/toolpkg/` 中实际存在的缓存。
+本套件只携带当前版本类型和文档，不维护插件文件索引或示例副本。参考实现由 AI 通过 VFS 自行查找：先列举 `/animabot/data/extensions/device/packages/` 和 `/animabot/data/extensions/space/packages/`，再按需查看 `/animabot/data/cache/toolpkg/` 中实际存在的缓存。
 
 单文件包可直接阅读脚本；ToolPkg 优先读取与安装版本核对过的现有缓存中的 manifest、入口和随包源码。没有可读缓存时，只将需要参考的安装归档解压到独立临时目录。目录不存在或包未携带 `.ts`、`package.json`、`tsconfig.json` 时明确说明，不假定某个示例已经安装，不批量解压插件。
 
@@ -583,7 +583,7 @@ if (loginButton) {
 ## 7. 调试
 
 - 将不确定的逻辑缩为有 `METADATA` 和导出函数的独立测试包，通过 `package import/enable/list/show/exec` 验证真实行为。
-- operit_editor 的 `operit_editor` 工具实际执行 `args` 指定的 core command，`args: []` 读取实际命令帮助。它不提供任意脚本片段直跑功能；不要编造其工具名。
+- animabot_editor 的 `animabot_editor` 工具实际执行 `args` 指定的 core command，`args: []` 读取实际命令帮助。它不提供任意脚本片段直跑功能；不要编造其工具名。
 - 查看 `["log", "package"]`、`["log", "show"]` 的实际日志，保存原始失败信息。工具调用失败后停止并定位，不切换另一套执行链路。
 - UI、hook、provider 注册需要安装并在应用对应场景测试，不能仅执行一个导出函数就宣称这些能力已经通过测试。
 - 分别核验构建、导入、启用与执行，交付时明确说明哪些环节已验证。
@@ -596,7 +596,7 @@ if (loginButton) {
 
 ## 9. 安装、更新与测试
 
-使用 [当前版本插件创作流程](./PLUGIN_CREATION_WORKFLOW.md) 中的首次安装与同 ID 更新步骤。Core command 参数数组不含 `operit2`；脚本可调用 `Tools.SoftwareSettings.exec(args)`，AI 可直接调用系统工具 `execute_cli_command`。
+使用 [当前版本插件创作流程](./PLUGIN_CREATION_WORKFLOW.md) 中的首次安装与同 ID 更新步骤。Core command 参数数组不含 `animabot`；脚本可调用 `Tools.SoftwareSettings.exec(args)`，AI 可直接调用系统工具 `execute_cli_command`。
 
 `package import` 接收成品文件，不接收源码目录。普通本地外部 `.toolpkg` 可按同 ID 直接再次导入更新，保留原配置、安装位置及既有成员启用状态，新增子包默认关闭；其他重名及固定安装范围冲突仍拒绝。内置和随应用提供的包按各自流程更新，独立脚本不支持借此同名覆盖。
 
@@ -604,4 +604,4 @@ if (loginButton) {
 
 ## 10. 编辑器辅助
 
-可使用编辑器的 TypeScript 提示和项目构建任务。编辑器负责本地源码与构建检查；真实插件行为必须在当前 Operit runtime 内测试。仓库没有通用的 ADB 脚本执行或一键烧录流程，不配置指向不存在工具的 VS Code 任务。
+可使用编辑器的 TypeScript 提示和项目构建任务。编辑器负责本地源码与构建检查；真实插件行为必须在当前 Anima-Bot runtime 内测试。仓库没有通用的 ADB 脚本执行或一键烧录流程，不配置指向不存在工具的 VS Code 任务。

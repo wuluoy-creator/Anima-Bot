@@ -1,17 +1,17 @@
 use std::sync::Arc;
 
-use operit_host_api::{
+use animabot_host_api::{
     AppListData, AppOperationData, AppUsageTimeResultData, DeviceInfoData, HostError, HostResult,
     LocationData, NotificationData, OCRLanguage, OCRQuality, SystemNotificationRequest,
     SystemOperationHost, SystemSettingData,
 };
 
 pub type AndroidSystemSettingReader =
-    Arc<dyn for<'a> Fn(&'a str, &'a str) -> operit_host_api::HostOperationFuture<'a, SystemSettingData> + Send + Sync>;
+    Arc<dyn for<'a> Fn(&'a str, &'a str) -> animabot_host_api::HostOperationFuture<'a, SystemSettingData> + Send + Sync>;
 pub type AndroidSystemSettingWriter =
-    Arc<dyn for<'a> Fn(&'a str, &'a str, &'a str) -> operit_host_api::HostOperationFuture<'a, SystemSettingData> + Send + Sync>;
+    Arc<dyn for<'a> Fn(&'a str, &'a str, &'a str) -> animabot_host_api::HostOperationFuture<'a, SystemSettingData> + Send + Sync>;
 pub type AndroidPackageOperation =
-    Arc<dyn for<'a> Fn(&'a str, serde_json::Value) -> operit_host_api::HostOperationFuture<'a, serde_json::Value> + Send + Sync>;
+    Arc<dyn for<'a> Fn(&'a str, serde_json::Value) -> animabot_host_api::HostOperationFuture<'a, serde_json::Value> + Send + Sync>;
 
 #[derive(Clone)]
 pub struct AndroidSystemOperationHost {
@@ -63,7 +63,7 @@ impl AndroidSystemOperationHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl SystemOperationHost for AndroidSystemOperationHost {
     /// Uses the installed APK as the update base instead of retaining its downloaded copy.
     fn retainsApplicationUpdatePackages(&self) -> bool {
@@ -72,38 +72,38 @@ impl SystemOperationHost for AndroidSystemOperationHost {
     /// Transforms APK entries with the standard zlib codec owned by the Android Host.
     fn transformApplicationUpdate(
         &self,
-        source: &dyn operit_host_api::FileSource,
-        target: &dyn operit_host_api::FileTarget,
-        transform: operit_host_api::ApplicationUpdateTransform,
-        control: &operit_host_api::HttpDownloadControl,
+        source: &dyn animabot_host_api::FileSource,
+        target: &dyn animabot_host_api::FileTarget,
+        transform: animabot_host_api::ApplicationUpdateTransform,
+        control: &animabot_host_api::HttpDownloadControl,
         onProgress: &(dyn Fn(u64, u64) + Send + Sync),
     ) -> HostResult<()> {
         crate::update_apk::transform(source, target, transform, control, onProgress)
             .map_err(|error| HostError::new(error.to_string()))
     }
     /// Reads the package owner identity through the existing Android interaction channel.
-    async fn applicationUpdateBase(&self) -> HostResult<operit_host_api::ApplicationUpdateBase> {
+    async fn applicationUpdateBase(&self) -> HostResult<animabot_host_api::ApplicationUpdateBase> {
         #[derive(serde::Deserialize)]
         struct Base { path: Option<String> }
         let base: Base = self.packageRequest("application_update_base", serde_json::json!({})).await?;
         Ok(match base.path {
-            Some(path) => operit_host_api::ApplicationUpdateBase::InstalledPackage(Box::new(crate::update_base::InstalledApk(path.into()))),
-            None => operit_host_api::ApplicationUpdateBase::Unavailable,
+            Some(path) => animabot_host_api::ApplicationUpdateBase::InstalledPackage(Box::new(crate::update_base::InstalledApk(path.into()))),
+            None => animabot_host_api::ApplicationUpdateBase::Unavailable,
         })
     }
     /// Selects the APK matching the runtime's Android ABI.
     fn applicationUpdateTarget(
         &self,
-    ) -> HostResult<Option<operit_host_api::ApplicationUpdateTarget>> {
+    ) -> HostResult<Option<animabot_host_api::ApplicationUpdateTarget>> {
         let arch = match std::env::consts::ARCH {
             "aarch64" => "arm64-v8a",
             "arm" => "armeabi-v7a",
             arch => arch,
         };
-        Ok(Some(operit_host_api::ApplicationUpdateTarget {
-            installTiming: operit_host_api::AppInstallTiming::Immediate,
+        Ok(Some(animabot_host_api::ApplicationUpdateTarget {
+            installTiming: animabot_host_api::AppInstallTiming::Immediate,
             arch: arch.into(),
-            package: operit_host_api::ApplicationUpdatePackage::AndroidApk,
+            package: animabot_host_api::ApplicationUpdatePackage::AndroidApk,
         }))
     }
     /// Reads the system language directly from the Android runtime host.
@@ -121,7 +121,7 @@ impl SystemOperationHost for AndroidSystemOperationHost {
         ))
     }
 
-    fn sendNotification(&self, request: SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
+    fn sendNotification(&self, request: SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
         Box::pin(async move {
             Err(HostError::new(format!(
                 "Android notification requires the Android UI host bridge: {}: {}",
@@ -146,7 +146,7 @@ impl SystemOperationHost for AndroidSystemOperationHost {
     }
 
     /// Installs a VFS file reference using the requested platform execution timing.
-    async fn installApp(&self, source: &dyn operit_host_api::FileSource, timing: operit_host_api::AppInstallTiming) -> HostResult<AppOperationData> {
+    async fn installApp(&self, source: &dyn animabot_host_api::FileSource, timing: animabot_host_api::AppInstallTiming) -> HostResult<AppOperationData> {
         timing.requireImmediate()?;
         let path = source.nativePath()?;
         self.packageRequest("install_app", serde_json::json!({"path": path})).await
@@ -220,11 +220,11 @@ impl SystemOperationHost for AndroidSystemOperationHost {
     }
 
     /// Writes image bytes through the selected VFS capability and removes native staging.
-    async fn captureScreenshotTo(&self, target: &dyn operit_host_api::FileTarget) -> HostResult<()> {
+    async fn captureScreenshotTo(&self, target: &dyn animabot_host_api::FileTarget) -> HostResult<()> {
         let path = self.captureScreenshot().await?;
-        let bytes = std::fs::read(&path).map_err(|error| operit_host_api::HostError::new(error.to_string()))?;
+        let bytes = std::fs::read(&path).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?;
         let written = target.writeBytes(&bytes);
-        std::fs::remove_file(&path).map_err(|error| operit_host_api::HostError::new(error.to_string()))?;
+        std::fs::remove_file(&path).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?;
         written
     }
 
@@ -236,7 +236,7 @@ impl SystemOperationHost for AndroidSystemOperationHost {
 
     async fn recognizeText(
         &self,
-        imagePath: &dyn operit_host_api::FileSource,
+        imagePath: &dyn animabot_host_api::FileSource,
         language: OCRLanguage,
         quality: OCRQuality,
     ) -> HostResult<String> {
@@ -280,20 +280,20 @@ mod tests {
             }),
         );
         struct PackageSource;
-        impl operit_host_api::FileSource for PackageSource {
+        impl animabot_host_api::FileSource for PackageSource {
             /// Identifies the package in its owning VFS.
-            fn vfsPath(&self) -> &str { "/operitapp/data/example.apk" }
+            fn vfsPath(&self) -> &str { "/animabot/data/example.apk" }
             /// Rejects file reads outside the package forwarding test.
             fn readBytes(&self) -> HostResult<Vec<u8>> { unreachable!() }
             /// Rejects ranged reads outside the package forwarding test.
             fn readBytesRange(&self, _: u64, _: usize) -> HostResult<Vec<u8>> { unreachable!() }
             /// Rejects metadata reads outside the package forwarding test.
-            fn fileInfo(&self) -> HostResult<operit_host_api::FileInfo> { unreachable!() }
+            fn fileInfo(&self) -> HostResult<animabot_host_api::FileInfo> { unreachable!() }
             /// Supplies the native file only when the Android provider consumes the reference.
             fn nativePath(&self) -> HostResult<String> { Ok("/tmp/example.apk".into()) }
         }
-        host.installApp(&PackageSource, operit_host_api::AppInstallTiming::Immediate).await.unwrap();
-        assert!(host.installApp(&PackageSource, operit_host_api::AppInstallTiming::AfterProcessExit).await.is_err());
+        host.installApp(&PackageSource, animabot_host_api::AppInstallTiming::Immediate).await.unwrap();
+        assert!(host.installApp(&PackageSource, animabot_host_api::AppInstallTiming::AfterProcessExit).await.is_err());
         host.uninstallApp("app.example").await.unwrap();
         assert_eq!(
             host.listInstalledApps(true).await.unwrap().packages,

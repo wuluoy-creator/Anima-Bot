@@ -8,16 +8,16 @@ import 'PeerQrCodeDialog.dart';
 import 'PairingErrorText.dart';
 import 'PeerErrorText.dart';
 import 'package:flutter/services.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../core/logging/ClientLogger.dart';
 import '../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../core/proxy/generated/CoreProxyModels.g.dart' as generated;
 import '../../core/runtime/PeerEndpointTransport.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../features/settings/runtime/PeerListenerSettings.dart';
-import '../theme/OperitFormStyles.dart';
-import 'components/OperitDialog.dart';
+import '../theme/AnimaBotFormStyles.dart';
+import 'components/AnimaBotDialog.dart';
 
 enum _DeviceSpaceAction { requests, settings }
 
@@ -522,7 +522,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -628,7 +628,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return OperitDialogScaffold(
+    return AnimaBotDialogScaffold(
       title: widget.title ?? l10n.deviceSpaceAddDevice,
       maxWidth: 480,
       maxHeight: (MediaQuery.sizeOf(context).height * .8).clamp(0.0, 520.0),
@@ -1102,7 +1102,7 @@ class _LinkTransportSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return OperitFormStyles.dropdownButtonFormField<generated.PeerTransport?>(
+    return AnimaBotFormStyles.dropdownButtonFormField<generated.PeerTransport?>(
       context,
       initialValue: value,
       decoration: const InputDecoration(

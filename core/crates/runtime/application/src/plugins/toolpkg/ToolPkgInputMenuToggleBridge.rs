@@ -2,19 +2,19 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_INPUT_MENU_TOGGLE;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::{
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_INPUT_MENU_TOGGLE;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::{
     decodeToolPkgHookResult, ToolPkgInputMenuToggleHookRegistration,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_util::AppLogger::AppLogger;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_util::AppLogger::AppLogger;
 
 /// One input-menu state per assembled application runtime, keyed by its tool handler.
 struct InputMenuState {
@@ -479,7 +479,7 @@ fn triggerRefresh(
     let paramsCacheKeyForRefresh = paramsCacheKey.to_string();
     let taskRuntime = state.runtime.clone();
     let schedulerRuntime = taskRuntime.clone();
-    launchTask(&schedulerRuntime, "operit-toolpkg-input-refresh", move || {
+    launchTask(&schedulerRuntime, "animabot-toolpkg-input-refresh", move || {
         Box::pin(async move {
             let resolved = loadSpecs(&taskRuntime, &paramsForRefresh).await;
             *state
@@ -659,7 +659,7 @@ fn runInputMenuToggleHook(
     let spec = spec.to_owned();
     let params = params.to_owned();
     super::ToolPkgHookBridgeSupport::scheduleToolPkgNotification(
-        "operit-toolpkg-notification",
+        "animabot-toolpkg-notification",
         move || {
             Box::pin(async move {
                 let runtime = &runtime;
@@ -708,7 +708,7 @@ fn runInputMenuToggleHook(
 #[allow(non_snake_case)]
 fn launchTask<F>(runtime: &ToolPkgBridgeRuntime, taskName: &str, task: F)
 where
-    F: FnOnce() -> operit_plugin_sdk::javascript::JsExecutionFuture<()> + Send + 'static,
+    F: FnOnce() -> animabot_plugin_sdk::javascript::JsExecutionFuture<()> + Send + 'static,
 {
     runtime
         .host_manager()

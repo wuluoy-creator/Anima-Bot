@@ -214,7 +214,7 @@ mod tests {
     fn folderNamesPreserveRealFolders() {
         for (path, expected) in [
             ("/virtual/linux/home/harmoon", "harmoon"),
-            (" /operitapp/workspaces/demo/ ", "demo"),
+            (" /animabot/workspaces/demo/ ", "demo"),
             ("/virtual/android/sdcard/Projects", "Projects"),
         ] {
             assert_eq!(Workspace::folderNameFromPath(path).unwrap(), expected);

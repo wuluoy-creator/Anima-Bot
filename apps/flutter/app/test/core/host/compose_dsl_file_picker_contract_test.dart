@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
-import 'package:operit2/core/host/ComposeDslFilePickerService.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
+import 'package:animabot/core/host/ComposeDslFilePickerService.dart';
 
 import 'support/MemoryFilePickerStorage.dart';
 
@@ -15,7 +15,7 @@ void main() {
   late MemoryFilePickerStorage storage;
   setUp(() => storage = MemoryFilePickerStorage());
   final selector = FileSelectorPlatform.instance;
-  final folders = OperitFolderAccessPlatform.instance;
+  final folders = AnimaBotFolderAccessPlatform.instance;
   final contract =
       jsonDecode(
             File(
@@ -31,7 +31,7 @@ void main() {
           as Map<String, dynamic>;
   tearDown(() {
     FileSelectorPlatform.instance = selector;
-    OperitFolderAccessPlatform.instance = folders;
+    AnimaBotFolderAccessPlatform.instance = folders;
   });
 
   for (final entry in cases) {
@@ -40,7 +40,7 @@ void main() {
       () async {
         final files = _ContractSelector();
         FileSelectorPlatform.instance = files;
-        OperitFolderAccessPlatform.instance = _ContractFolders();
+        AnimaBotFolderAccessPlatform.instance = _ContractFolders();
         final request = entry['ownerRequest'] as Map<String, dynamic>;
         final result =
             jsonDecode(
@@ -94,7 +94,7 @@ void main() {
   test('directory selection retains the authorized folder backend', () async {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    const channel = MethodChannel('operit/folder_access');
+    const channel = MethodChannel('animabot/folder_access');
     messenger.setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'pickWorkspaceDirectory');
       return {
@@ -105,7 +105,7 @@ void main() {
       };
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    OperitFolderAccessAndroid.registerWith();
+    AnimaBotFolderAccessAndroid.registerWith();
     final result =
         jsonDecode(
               await ComposeDslFilePickerService.open(
@@ -199,7 +199,7 @@ class _ContractFile extends XFile {
 }
 
 /// Supplies a host-owned directory URI without changing the file-selection path.
-class _ContractFolders extends OperitFolderAccessPlatform {
+class _ContractFolders extends AnimaBotFolderAccessPlatform {
   /// Returns the selected directory reference unchanged.
   @override
   Future<String?> pickDirectory({String? initialDirectory}) async =>

@@ -4,12 +4,12 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 import 'package:flutter/services.dart';
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../common/components/M3LoadingIndicator.dart';
 import '../components/SettingsSatinControls.dart';
 import 'TerminalProfilesSettings.dart';
@@ -297,7 +297,7 @@ class _BoundChatsMetricTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                       color: scheme.onSurface,
                     ),
                   ),
@@ -344,7 +344,7 @@ class _BoundChatsMetricTile extends StatelessWidget {
                   '$boundCount / $totalCount',
                   style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                     fontFeatures: const <ui.FontFeature>[
                       ui.FontFeature.tabularFigures(),
                     ],
@@ -402,7 +402,7 @@ class _WorkspaceRootPathTile extends StatelessWidget {
                     label,
                     style: TextStyle(
                       fontSize: 11.5,
-                      fontWeight: OperitFontWeight.medium,
+                      fontWeight: AnimaBotFontWeight.medium,
                       color: scheme.onSurfaceVariant.withValues(alpha: 0.80),
                     ),
                   ),
@@ -543,7 +543,7 @@ class _UnboundWorkspaceCard extends StatelessWidget {
                   '${selectedWorkspaceNames.length} / ${workspaces.length}',
                   style: TextStyle(
                     fontSize: 11.5,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                     fontFeatures: const <ui.FontFeature>[
                       ui.FontFeature.tabularFigures(),
                     ],
@@ -602,7 +602,7 @@ class _UnboundWorkspaceCard extends StatelessWidget {
                   ),
                   style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -616,7 +616,7 @@ class _UnboundWorkspaceCard extends StatelessWidget {
                   ),
                   textStyle: const TextStyle(
                     fontSize: 12,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                   ),
                 ),
                 onPressed: deleteInProgress ? null : onSelectAll,
@@ -631,7 +631,7 @@ class _UnboundWorkspaceCard extends StatelessWidget {
                   ),
                   textStyle: const TextStyle(
                     fontSize: 12,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                   ),
                 ),
                 onPressed: selectedWorkspaceNames.isEmpty || deleteInProgress
@@ -766,7 +766,7 @@ class _UnboundWorkspaceRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: OperitFontWeight.medium,
+                        fontWeight: AnimaBotFontWeight.medium,
                         color: colorScheme.onSurface,
                       ),
                     ),

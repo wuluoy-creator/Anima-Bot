@@ -16,32 +16,32 @@ use crate::javascript::JsJavaBridgeDelegates::{
 };
 use crate::javascript::JsLibraries::{buildRuntimeBootstrapScript, loadBootstrapLibrary};
 use crate::javascript::JsComposeCompiler::{normalizeModulePath, prepareComposeSources, PreparedComposeSources};
-use operit_host_api::HostManager::{
+use animabot_host_api::HostManager::{
     defaultHostJavaScriptRuntimeHost, defaultHostRuntimeTaskSchedulerHost,
 };
-use operit_host_api::TimeUtils::currentTimeMillisU128;
-use operit_host_api::{
+use animabot_host_api::TimeUtils::currentTimeMillisU128;
+use animabot_host_api::{
     HostError, HostErrorKind, HostJavaScriptAsyncJsonCallback, HostJavaScriptExecutionInterrupt,
     HostJavaScriptInterruptController, HostJavaScriptCallback, HostJavaScriptCommand, HostJavaScriptRuntime,
     HostJavaScriptRuntimeHost, HostJavaScriptRuntimeStateHandle, HostJavaScriptRuntimeStateOutput,
     HostResult, HostRuntimeTaskSchedulerHost,
 };
-use operit_plugin_sdk::execution_result::{
+use animabot_plugin_sdk::execution_result::{
     build_js_execution_error_payload as buildJsExecutionErrorPayload,
     extract_js_execution_failure as extractJsExecutionFailure, JsExecutionError,
     JsExecutionResult,
 };
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::javascript::{
     JsEnvironmentOwner, JsExecutionCompletion, JsExecutionEngine, JsExecutionFuture, JsExecutionHost,
     JsToolNameResolutionRequest, JsToolPkgIpcRequest, JsToolPkgResourceRequest, JsToolPkgWasmArg,
     JsToolPkgWasmRequest, ToolPkgConfigScope, ToolPkgExecutionContext,
     ToolPkgMainRegistrationCapture, ToolPkgTextResourceHost,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgApiRuntimeScript::buildToolPkgApiRuntimeScript;
-use operit_plugin_sdk::toolpkg::ToolPkgRegistrationBridge::buildToolPkgRegistrationBridgeScript;
-use operit_util::AppLogger::AppLogger;
+use animabot_plugin_sdk::toolpkg::ToolPkgApiRuntimeScript::buildToolPkgApiRuntimeScript;
+use animabot_plugin_sdk::toolpkg::ToolPkgRegistrationBridge::buildToolPkgRegistrationBridgeScript;
+use animabot_util::AppLogger::AppLogger;
 
-const TAG: &str = "OperitJsEngine";
+const TAG: &str = "AnimaBotJsEngine";
 type ToolPkgTextResources = BTreeMap<String, String>;
 
 #[allow(non_snake_case)]
@@ -180,7 +180,7 @@ impl JsHostTasks {
             pending.entry(key.0.clone()).or_default().insert(requestId, sender);
         }
         let task = JsHostTask { tasks: Arc::downgrade(self), key };
-        let factory: operit_host_api::HostRuntimeAsyncTask = Box::new(move || Box::pin(async move {
+        let factory: animabot_host_api::HostRuntimeAsyncTask = Box::new(move || Box::pin(async move {
             let _task = task;
             tokio::select! {
                 biased;
@@ -211,7 +211,7 @@ enum JsTextResourceSource {
 #[derive(Clone)]
 enum JsIntermediateCallback {
     Text(Option<Arc<dyn Fn(String) + Send + Sync>>),
-    Compose(Option<Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>>),
+    Compose(Option<Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>>),
 }
 
 #[derive(Clone)]
@@ -258,7 +258,7 @@ impl JsIpcTiming {
 
     /// Reports failures normally and successful stage timings only in an explicit performance run.
     fn log(&self, successful: bool) {
-        if successful && std::env::var_os("OPERIT_PROFILE_COMPOSE_STAGES").is_none() {
+        if successful && std::env::var_os("ANIMABOT_PROFILE_COMPOSE_STAGES").is_none() {
             return;
         }
         let stages = self.stages.lock().expect("IPC timing mutex poisoned");
@@ -407,8 +407,8 @@ impl JsEngineWorker {
         let backgroundWakeForState = backgroundWake.clone();
         let stateHandle = runtimeHost
             .createHostJavaScriptRuntimeState(
-                "OperitJsEngine",
-                operit_host_api::HostJavaScriptRuntimeStateKind::Execution,
+                "AnimaBotJsEngine",
+                animabot_host_api::HostJavaScriptRuntimeStateKind::Execution,
                 Box::new(move || {
                     let runtime = runtimeHostForState.createHostJavaScriptRuntime()?;
                     let state = JsEngineState::newWithRuntime(
@@ -442,7 +442,7 @@ impl JsEngineWorker {
             let taskRequested = requested.clone();
             let taskWakeSlot = wakeSlot.clone();
             let taskAlive = wakeAlive.clone();
-            let task: operit_host_api::HostJavaScriptRuntimeStateAsyncTask = Box::new(move |state, interrupt| Box::pin(scopedJavaScriptTask(async move {
+            let task: animabot_host_api::HostJavaScriptRuntimeStateAsyncTask = Box::new(move |state, interrupt| Box::pin(scopedJavaScriptTask(async move {
                 if !taskAlive.load(Ordering::Acquire) {
                     return Ok(Box::new(()) as HostJavaScriptRuntimeStateOutput);
                 }
@@ -540,10 +540,10 @@ impl JsEngineWorker {
             // compiler wait therefore cannot hold the page state or its JS worker.
             let textResources = match textResources {
                 Some(resources) if useComposeDslTextResources => {
-                    let package = params.get("__operit_ui_package_name").and_then(Value::as_str)
+                    let package = params.get("__animabot_ui_package_name").and_then(Value::as_str)
                         .filter(|value| !value.is_empty())
                         .or_else(|| params.get("toolPkgId").and_then(Value::as_str)).unwrap_or_default();
-                    let screen = params.get("__operit_script_screen").and_then(Value::as_str)
+                    let screen = params.get("__animabot_script_screen").and_then(Value::as_str)
                         .or_else(|| params.get("moduleSpec").and_then(|module| module.get("screen")).and_then(Value::as_str))
                         .unwrap_or_default();
                     let screen = normalizeModulePath(screen);
@@ -577,8 +577,8 @@ impl JsEngineWorker {
                 }
                 None => (HostJavaScriptExecutionInterrupt::unlimited(), None),
             };
-            let callId = format!("operit_call_{}", Uuid::new_v4().simple());
-            let ipcTiming = params.get("__operit_ipc_trace_id").and_then(Value::as_str)
+            let callId = format!("animabot_call_{}", Uuid::new_v4().simple());
+            let ipcTiming = params.get("__animabot_ipc_trace_id").and_then(Value::as_str)
                 .map(|traceId| JsIpcTiming::new(traceId.to_string(), callId.clone(), "execution", functionName.clone()))
                 .transpose().map_err(javaScriptExecutionErrorFromHost)?;
             let (sender, receiver) = tokio::sync::oneshot::channel();
@@ -676,7 +676,7 @@ impl JsEngineWorker {
         script: &str,
         functionName: &str,
         params: &BTreeMap<String, Value>,
-        textResources: Option<Arc<dyn operit_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
+        textResources: Option<Arc<dyn animabot_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
     ) -> JsExecutionCompletion<JsExecutionResult<ToolPkgMainRegistrationCapture>> {
         let worker = self.clone();
         let script = script.to_owned();
@@ -725,7 +725,7 @@ impl JsEngineOwner {
 #[allow(non_snake_case)]
 fn scriptRequestStepTask(
     step: JsScriptRequestStep,
-) -> operit_host_api::HostJavaScriptRuntimeStateAsyncTask {
+) -> animabot_host_api::HostJavaScriptRuntimeStateAsyncTask {
     Box::new(move |state, interrupt| Box::pin(scopedJavaScriptTask(async move {
         let state = state
             .downcast_mut::<JsEngineState>()
@@ -1082,7 +1082,7 @@ impl JsEngine {
         script: &str,
         functionName: &str,
         params: &BTreeMap<String, Value>,
-        textResources: Option<Arc<dyn operit_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
+        textResources: Option<Arc<dyn animabot_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
     ) -> JsExecutionCompletion<JsExecutionResult<ToolPkgMainRegistrationCapture>> {
         self.worker.execute_toolpkg_main_registration_function(
             script,
@@ -1100,7 +1100,7 @@ impl JsEngine {
         payload: Option<Value>,
         runtimeOptions: BTreeMap<String, Value>,
         envOverrides: BTreeMap<String, String>,
-        on_response: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+        on_response: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
     ) -> JsExecutionFuture<JsExecutionResult<Option<Value>>> {
         let normalizedActionId = actionId.trim().to_string();
         if normalizedActionId.is_empty() {
@@ -1117,7 +1117,7 @@ impl JsEngine {
         }
         self.executeComposeDslFunctionAsync(
             String::new(),
-            "__operit_dispatch_compose_dsl_action".to_string(),
+            "__animabot_dispatch_compose_dsl_action".to_string(),
             params,
             envOverrides,
             Some(on_response),
@@ -1132,10 +1132,10 @@ impl JsEngine {
         runtimeOptions: BTreeMap<String, Value>,
         envOverrides: BTreeMap<String, String>,
         textResources: Arc<ToolPkgTextResources>,
-        onResponse: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+        onResponse: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
     ) -> JsExecutionFuture<JsExecutionResult<Option<Value>>> {
         self.executeComposeDslFunctionAsync(
-            script, "__operit_render_compose_dsl".into(),
+            script, "__animabot_render_compose_dsl".into(),
             runtimeOptions, envOverrides, Some(onResponse), Some(textResources),
         )
     }
@@ -1148,7 +1148,7 @@ impl JsEngine {
         functionName: String,
         params: BTreeMap<String, Value>,
         envOverrides: BTreeMap<String, String>,
-        onIntermediateResult: Option<Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>>,
+        onIntermediateResult: Option<Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>>,
         textResources: Option<Arc<ToolPkgTextResources>>,
     ) -> JsExecutionFuture<JsExecutionResult<Option<Value>>> {
         self.worker.execute_script_function_async(
@@ -1178,14 +1178,14 @@ fn javaScriptSourceFingerprint(source: &str) -> String {
 impl JsEngineState {
     /// Uses the owning manifest or registered script contract for each call on a pooled engine.
     fn scriptApiVersion(&self, script: &str, params: &BTreeMap<String, Value>) -> JsExecutionResult<String> {
-        use operit_plugin_sdk::toolpkg::ToolPkgApiVersion::{
+        use animabot_plugin_sdk::toolpkg::ToolPkgApiVersion::{
             CURRENT_TOOLPKG_API_VERSION, requireSupportedToolPkgApiVersion,
         };
-        use operit_plugin_sdk::JsPackageLoader::JsPackageLoader;
+        use animabot_plugin_sdk::JsPackageLoader::JsPackageLoader;
         if let Some(context) = &self.toolPkgContext {
             return Ok(context.api_version.clone());
         }
-        if let Some(version) = params.get("__operit_package_api_version") {
+        if let Some(version) = params.get("__animabot_package_api_version") {
             let version = version.as_str().ok_or_else(|| {
                 JsExecutionError::invalid_request("Package API version must be a string")
             })?;
@@ -1255,7 +1255,7 @@ impl JsEngineState {
         let sourceId = format!("source_{}", self.registeredScriptSources.len());
         self.runtime
             .callHostJavaScriptFunction(
-                "__operitRegisterScriptSource",
+                "__animabotRegisterScriptSource",
                 &[Value::String(sourceId.clone()), Value::String(script.to_string())],
             )
             .map_err(|error| error.to_string())?;
@@ -1268,7 +1268,7 @@ impl JsEngineState {
         if let Some(sourceId) = self.registeredScriptSources.get(script) { return Ok(sourceId.clone()); }
         let sourceId = format!("source_{}", self.registeredScriptSources.len());
         self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Call(
-            "__operitRegisterScriptSource", &[Value::String(sourceId.clone()), Value::String(script.to_owned())],
+            "__animabotRegisterScriptSource", &[Value::String(sourceId.clone()), Value::String(script.to_owned())],
         )).await.map_err(|error| error.to_string())?;
         self.registeredScriptSources.insert(script.to_owned(), sourceId.clone());
         Ok(sourceId)
@@ -1380,7 +1380,7 @@ impl JsEngineState {
             interrupt,
             executionHost,
             runtimeKind: params
-                .get("__operit_toolpkg_runtime_kind")
+                .get("__animabot_toolpkg_runtime_kind")
                 .and_then(Value::as_str)
                 .map(str::to_ascii_lowercase),
             intermediateCallback: onIntermediateResult,
@@ -1401,11 +1401,11 @@ impl JsEngineState {
             bindEnvironmentOwner(&mut effectiveParams, context.environmentOwner.as_ref());
             bindCallerContext(&mut effectiveParams, context.executionHost.as_deref());
             effectiveParams.insert(
-                "__operit_toolpkg_api_version".to_string(),
+                "__animabot_toolpkg_api_version".to_string(),
                 Value::String(apiVersion),
             );
             let explicitLanguage = effectiveParams
-                .get("__operit_package_lang")
+                .get("__animabot_package_lang")
                 .and_then(Value::as_str)
                 .unwrap_or_default()
                 .trim()
@@ -1415,7 +1415,7 @@ impl JsEngineState {
                     .resolveCurrentPackageLanguage()
                     .map_err(JsExecutionError::runtime)?;
                 effectiveParams
-                    .insert("__operit_package_lang".to_string(), Value::String(language));
+                    .insert("__animabot_package_lang".to_string(), Value::String(language));
             }
             clearNativeExecutionSession(&callId);
             let invokeAtMs = currentTimeMillisU128();
@@ -1426,7 +1426,7 @@ impl JsEngineState {
             let toolPkgContext = toolPkgCallContext(self.toolPkgContext.as_ref(), &effectiveParams)
                 .map_err(JsExecutionError::invalid_request)?;
             let invocation = self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Call(
-                "__operitExecuteScriptFunction",
+                "__animabotExecuteScriptFunction",
                 &[
                     Value::String(callId.clone()),
                     Value::Object(effectiveParams.into_iter().collect()),
@@ -1479,7 +1479,7 @@ impl JsEngineState {
             interrupt: HostJavaScriptExecutionInterrupt::unlimited(),
             executionHost: self.executionHost.clone(),
             runtimeKind: params
-                .get("__operit_toolpkg_runtime_kind")
+                .get("__animabot_toolpkg_runtime_kind")
                 .and_then(Value::as_str)
                 .map(str::to_ascii_lowercase),
             intermediateCallback: JsIntermediateCallback::Text(on_intermediate_result),
@@ -1494,11 +1494,11 @@ impl JsEngineState {
         bindEnvironmentOwner(&mut effectiveParams, context.environmentOwner.as_ref());
         bindCallerContext(&mut effectiveParams, context.executionHost.as_deref());
         effectiveParams.insert(
-            "__operit_toolpkg_api_version".to_string(),
+            "__animabot_toolpkg_api_version".to_string(),
             Value::String(apiVersion),
         );
         let explicitLanguage = effectiveParams
-            .get("__operit_package_lang")
+            .get("__animabot_package_lang")
             .and_then(Value::as_str)
             .unwrap_or_default()
             .trim()
@@ -1511,11 +1511,11 @@ impl JsEngineState {
                     return Err(JsExecutionError::runtime(error));
                 }
             };
-            effectiveParams.insert("__operit_package_lang".to_string(), Value::String(language));
+            effectiveParams.insert("__animabot_package_lang".to_string(), Value::String(language));
         }
 
         let callId = format!(
-            "operit_call_{}",
+            "animabot_call_{}",
             Uuid::new_v4().to_string().replace('-', "")
         );
         CURRENT_ACTIVE_CALL_CONTEXTS.with(|contexts| {
@@ -1566,13 +1566,13 @@ impl JsEngineState {
         script: &str,
         functionName: &str,
         params: &BTreeMap<String, Value>,
-        textResources: Option<Arc<dyn operit_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
+        textResources: Option<Arc<dyn animabot_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
     ) -> JsExecutionResult<ToolPkgMainRegistrationCapture> {
         let apiRuntime = buildToolPkgApiRuntimeScript();
-        self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Evaluate("operit-api.js", &apiRuntime)).await
+        self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Evaluate("animabot-api.js", &apiRuntime)).await
             .map_err(|error| JsExecutionError::runtime(error.to_string()))?;
         let bridge = buildToolPkgRegistrationBridgeScript(true);
-        self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Evaluate("operit-registration.js", &bridge)).await
+        self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Evaluate("animabot-registration.js", &bridge)).await
             .map_err(|error| JsExecutionError::runtime(error.to_string()))?;
         let source = match textResources {
             Some(resources) => JsTextResourceSource::Package(resources),
@@ -1584,7 +1584,7 @@ impl JsEngineState {
         });
         let registrationResult = async {
             let environmentOwner = environmentOwner(self.toolPkgContext.as_ref(), params, true)?;
-            if let Some(declared) = params.get("__operit_registration_environment_names") {
+            if let Some(declared) = params.get("__animabot_registration_environment_names") {
                 let declared: Vec<String> = serde_json::from_value(declared.clone()).map_err(|error| {
                     JsExecutionError::invalid_request(format!("Invalid environment declarations: {error}"))
                 })?;
@@ -1603,9 +1603,9 @@ impl JsEngineState {
             }
             let mut registrationParams = params.clone();
             bindEnvironmentOwner(&mut registrationParams, environmentOwner.as_ref());
-            registrationParams.insert("__operit_registration_mode".to_string(), Value::Bool(true));
+            registrationParams.insert("__animabot_registration_mode".to_string(), Value::Bool(true));
             let explicitLanguage = registrationParams
-                .get("__operit_package_lang")
+                .get("__animabot_package_lang")
                 .and_then(Value::as_str)
                 .unwrap_or_default()
                 .trim()
@@ -1615,17 +1615,17 @@ impl JsEngineState {
                     .resolveCurrentPackageLanguage()
                     .map_err(JsExecutionError::runtime)?;
                 registrationParams
-                    .insert("__operit_package_lang".to_string(), Value::String(language));
+                    .insert("__animabot_package_lang".to_string(), Value::String(language));
             }
             let callId = format!(
-                "operit_registration_{}",
+                "animabot_registration_{}",
                 Uuid::new_v4().to_string().replace('-', "")
             );
             let context = JsCallContext {
                 interrupt: HostJavaScriptExecutionInterrupt::unlimited(),
                 executionHost: self.executionHost.clone(),
                 runtimeKind: registrationParams
-                    .get("__operit_toolpkg_runtime_kind")
+                    .get("__animabot_toolpkg_runtime_kind")
                     .and_then(Value::as_str)
                     .map(str::to_ascii_lowercase),
                 intermediateCallback: JsIntermediateCallback::Text(None),
@@ -1644,7 +1644,7 @@ impl JsEngineState {
             let toolPkgContext = toolPkgCallContext(self.toolPkgContext.as_ref(), &registrationParams)
                 .map_err(JsExecutionError::invalid_request)?;
             if let Err(error) = self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Call(
-                "__operitExecuteScriptFunction", &[
+                "__animabotExecuteScriptFunction", &[
                     Value::String(callId.clone()),
                     Value::Object(registrationParams.into_iter().collect()),
                     Value::String(sourceId), Value::String(functionName.to_owned()),
@@ -1672,7 +1672,7 @@ impl JsEngineState {
 
             let capture = self
                 .runtime
-                .executeHostJavaScriptCommand(HostJavaScriptCommand::Call("__operitReadRegistrationCapture", &[])).await
+                .executeHostJavaScriptCommand(HostJavaScriptCommand::Call("__animabotReadRegistrationCapture", &[])).await
                 .map_err(|error| JsExecutionError::runtime(error.to_string()))?;
             serde_json::from_value::<ToolPkgMainRegistrationCapture>(capture)
                 .map_err(|error| JsExecutionError::protocol(error.to_string()))
@@ -1684,7 +1684,7 @@ impl JsEngineState {
         // Registration temporarily installs a restricted bridge. Restore the runtime bridge
         // before any hook can evaluate a package main module again.
         let runtimeBridge = buildToolPkgRegistrationBridgeScript(false);
-        self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Evaluate("operit-registration.js", &runtimeBridge)).await
+        self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Evaluate("animabot-registration.js", &runtimeBridge)).await
             .map_err(|error| JsExecutionError::runtime(error.to_string()))?;
         registrationResult
     }
@@ -1693,7 +1693,7 @@ impl JsEngineState {
     #[cfg(test)]
     fn evalJavaScriptVoid(&mut self, script: &str) -> Result<(), String> {
         self.runtime
-            .evaluateHostJavaScriptVoid("operit.js", script)
+            .evaluateHostJavaScriptVoid("animabot.js", script)
             .map_err(|error| error.to_string())
     }
 
@@ -1701,7 +1701,7 @@ impl JsEngineState {
     #[cfg(test)]
     fn evalJavaScriptString(&mut self, script: &str) -> Result<String, String> {
         self.runtime
-            .evaluateHostJavaScriptString("operit.js", script)
+            .evaluateHostJavaScriptString("animabot.js", script)
             .map_err(|error| error.to_string())
     }
 
@@ -1717,7 +1717,7 @@ impl JsEngineState {
         CURRENT_CLEANUP_OWNER.with(|owner| *owner.borrow_mut() = Some((callId.to_owned(), cleanup)));
         // Retire the session before rejecting host waits: Web can run their cleanup jobs immediately.
         if let Err(error) = self.runtime.callHostJavaScriptFunction(
-            "__operitCancelCallSession",
+            "__animabotCancelCallSession",
             &[Value::String(callId.to_string())],
         ) {
             AppLogger::e(
@@ -1746,7 +1746,7 @@ impl JsEngineState {
         let scope = ExecutionScope::enter(self, Some(cleanup.clone()));
         CURRENT_CLEANUP_OWNER.with(|owner| *owner.borrow_mut() = Some((callId.to_owned(), cleanup)));
         if let Err(error) = self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Call(
-            "__operitCancelCallSession", &[Value::String(callId.to_owned())],
+            "__animabotCancelCallSession", &[Value::String(callId.to_owned())],
         )).await {
             AppLogger::e(TAG, &format!("cancel JavaScript execution failed callId={callId}: {error}"));
         }
@@ -1831,7 +1831,7 @@ impl JsEngineState {
         self.installActiveCallContexts();
         let ids = self
             .runtime
-            .executeHostJavaScriptCommand(HostJavaScriptCommand::Call("__operitGetDetachedCallIds", &[])).await
+            .executeHostJavaScriptCommand(HostJavaScriptCommand::Call("__animabotGetDetachedCallIds", &[])).await
             .map_err(|error| error.to_string())?;
         let ids: Vec<String> = serde_json::from_value(ids).map_err(|error| error.to_string())?;
         self.runJavaScriptJobsAsync().await?;
@@ -1850,7 +1850,7 @@ impl JsEngineState {
         for callId in ids {
             let prepared = self
                 .runtime
-                .executeHostJavaScriptCommand(HostJavaScriptCommand::Call("__operitPrepareDetachedCall", &[Value::String(callId)])).await
+                .executeHostJavaScriptCommand(HostJavaScriptCommand::Call("__animabotPrepareDetachedCall", &[Value::String(callId)])).await
                 .map_err(|error| error.to_string())?;
             let prepared = prepared
                 .as_bool()
@@ -1873,7 +1873,7 @@ impl JsEngineState {
         }
         let activeIds = self
             .runtime
-            .executeHostJavaScriptCommand(HostJavaScriptCommand::Call("__operitGetDetachedCallIds", &[])).await
+            .executeHostJavaScriptCommand(HostJavaScriptCommand::Call("__animabotGetDetachedCallIds", &[])).await
             .map_err(|error| error.to_string())?;
         let activeIds: Vec<String> =
             serde_json::from_value(activeIds).map_err(|error| error.to_string())?;
@@ -1890,7 +1890,7 @@ impl JsEngineState {
             }
             self.runtime
                 .executeHostJavaScriptCommand(HostJavaScriptCommand::Call(
-                    "__operitFinalizeDetachedCall",
+                    "__animabotFinalizeDetachedCall",
                     &[Value::String(callId)],
                 )).await
                 .map_err(|error| error.to_string())?;
@@ -2007,7 +2007,7 @@ impl JsEngineState {
             }
             JsAsyncCallback::HttpIntermediate { callId, streamId, event } => {
                 self.runtime.callHostJavaScriptFunction(
-                    "__operitDispatchHttpStreamEvent",
+                    "__animabotDispatchHttpStreamEvent",
                     &[Value::String(callId), Value::String(streamId), event],
                 ).map(|_| ())
             }
@@ -2041,7 +2041,7 @@ impl JsEngineState {
             }
             JsAsyncCallback::HttpIntermediate { callId, streamId, event } => {
                 self.runtime.executeHostJavaScriptCommand(HostJavaScriptCommand::Call(
-                    "__operitDispatchHttpStreamEvent",
+                    "__animabotDispatchHttpStreamEvent",
                     &[Value::String(callId), Value::String(streamId), event],
                 )).await
             }
@@ -2076,7 +2076,7 @@ impl JsEngineState {
         let toolPkgContext = toolPkgCallContext(self.toolPkgContext.as_ref(), &params)?;
         self.runtime
             .callHostJavaScriptFunction(
-                "__operitExecuteScriptFunction",
+                "__animabotExecuteScriptFunction",
                 &[
                     Value::String(callId.to_string()),
                     Value::Object(params.into_iter().collect()),
@@ -2104,7 +2104,7 @@ impl JsEngineState {
             let host = currentExecutionHost().map_err(HostError::new)?;
             let completion = prepare(host, arguments)?;
             let sink = sink.clone();
-            tasks.schedule(scope, requestId, "operit-core-route", false, move || async move {
+            tasks.schedule(scope, requestId, "animabot-core-route", false, move || async move {
                 sink(JsAsyncCallback::Promise { requestId, result: completion().await });
             })
         })).map_err(|error| error.to_string())
@@ -2115,47 +2115,47 @@ impl JsEngineState {
     fn registerHostBindings(&mut self) -> Result<(), String> {
         self.runtime
             .registerHostJavaScriptFunctionConstructor(
-                "__operitNativeCompileModuleFactory",
-                &["module", "exports", "require", "__operit_call_runtime"],
+                "__animabotNativeCompileModuleFactory",
+                &["module", "exports", "require", "__animabot_call_runtime"],
             )
             .map_err(|error| error.to_string())?;
         let syncNames = [
-            "__operitNativePrepareJavaScript",
-            "__operitNativeAsyncMethodKind",
-            "__operitNativePrepareComposeModule",
-            "__operitNativeReadBootstrapLibrary",
-            "__operitNativeHashText",
-            "__operitNativeGetPluginLocalDataDir",
-            "__operitNativeGetPluginSpaceDataDir",
-            "__operitNativeSetCallStructuredResult",
-            "__operitNativeSendStructuredIntermediate",
-            "__operitNativeReadToolPkgTextResource",
-            "__operitNativeGetEnvForCall",
-            "__operitNativeSetEnv",
-            "__operitNativeSetEnvs",
-            "__operitNativeGetScopedPluginConfigDir",
-            "__operitNativeGetToolCatalog",
-            "__operitNativeLog",
-            "__operitNativeLogVerbose",
-            "__operitNativeRegisterMedia",
-            "__operitNativeDecompress",
-            "__operitNativeCrypto",
-            "__operitNativeJavaClassExists",
-            "__operitNativeJavaGetApplicationContext",
-            "__operitNativeJavaGetCurrentActivity",
-            "__operitNativeJavaCallInstance",
-            "__operitNativeJavaNewInstance",
-            "__operitNativeJavaCallStatic",
-            "__operitNativeJavaCallStaticSuspend",
-            "__operitNativeJavaGetStaticField",
-            "__operitNativeJavaSetStaticField",
-            "__operitSendIntermediateResult",
-            "__operitNativeActivateCall",
-            "__operitNativeSetCallResult",
-            "__operitNativeSetCallError",
-            "__operitNativeLogJsExecutionTrace",
-            "__operitNativeCloseCoreRouteWatch",
-            "__operitNativeShouldRouteToolPkg",
+            "__animabotNativePrepareJavaScript",
+            "__animabotNativeAsyncMethodKind",
+            "__animabotNativePrepareComposeModule",
+            "__animabotNativeReadBootstrapLibrary",
+            "__animabotNativeHashText",
+            "__animabotNativeGetPluginLocalDataDir",
+            "__animabotNativeGetPluginSpaceDataDir",
+            "__animabotNativeSetCallStructuredResult",
+            "__animabotNativeSendStructuredIntermediate",
+            "__animabotNativeReadToolPkgTextResource",
+            "__animabotNativeGetEnvForCall",
+            "__animabotNativeSetEnv",
+            "__animabotNativeSetEnvs",
+            "__animabotNativeGetScopedPluginConfigDir",
+            "__animabotNativeGetToolCatalog",
+            "__animabotNativeLog",
+            "__animabotNativeLogVerbose",
+            "__animabotNativeRegisterMedia",
+            "__animabotNativeDecompress",
+            "__animabotNativeCrypto",
+            "__animabotNativeJavaClassExists",
+            "__animabotNativeJavaGetApplicationContext",
+            "__animabotNativeJavaGetCurrentActivity",
+            "__animabotNativeJavaCallInstance",
+            "__animabotNativeJavaNewInstance",
+            "__animabotNativeJavaCallStatic",
+            "__animabotNativeJavaCallStaticSuspend",
+            "__animabotNativeJavaGetStaticField",
+            "__animabotNativeJavaSetStaticField",
+            "__animabotSendIntermediateResult",
+            "__animabotNativeActivateCall",
+            "__animabotNativeSetCallResult",
+            "__animabotNativeSetCallError",
+            "__animabotNativeLogJsExecutionTrace",
+            "__animabotNativeCloseCoreRouteWatch",
+            "__animabotNativeShouldRouteToolPkg",
         ];
         for name in syncNames {
             self.runtime
@@ -2167,9 +2167,9 @@ impl JsEngineState {
         }
 
         self.runtime.registerHostJavaScriptBinaryFunction(
-            "__operitNativeLoadToolPkgWasm",
+            "__animabotNativeLoadToolPkgWasm",
             Arc::new(|arguments| {
-                let [package, module] = exactHostJavaScriptJsonArguments("__operitNativeLoadToolPkgWasm", arguments)?;
+                let [package, module] = exactHostJavaScriptJsonArguments("__animabotNativeLoadToolPkgWasm", arguments)?;
                 let package = hostJavaScriptStringArgument(package)?;
                 let module = hostJavaScriptStringArgument(module)?;
                 let loaded = currentExecutionHost().and_then(|host| host.load_toolpkg_wasm(&package, &module))
@@ -2180,11 +2180,11 @@ impl JsEngineState {
 
         let detachedWake = self.backgroundWake.clone();
         self.runtime.registerHostJavaScriptFunction(
-            "__operitNativeNotifyDetachedCall",
+            "__animabotNativeNotifyDetachedCall",
             Arc::new(move |arguments| {
                 let [callId] = exactHostJavaScriptJsonArguments(
-                    "__operitNativeNotifyDetachedCall",
-                    arguments.into_iter().map(operit_host_api::HostJavaScriptValue::into_json).collect::<HostResult<Vec<_>>>()?,
+                    "__animabotNativeNotifyDetachedCall",
+                    arguments.into_iter().map(animabot_host_api::HostJavaScriptValue::into_json).collect::<HostResult<Vec<_>>>()?,
                 )?;
                 let callId = hostJavaScriptStringArgument(callId)?;
                 // The realm marks detachment after recording the primary result.
@@ -2226,9 +2226,9 @@ impl JsEngineState {
         let dependencyTasks = self.hostTasks.clone();
         let asyncFunctions: Vec<(&str, HostJavaScriptAsyncJsonCallback)> = vec![
             (
-                "__operitNativeToolPermissionCommand",
+                "__animabotNativeToolPermissionCommand",
                 Arc::new(move |requestId, _, arguments| {
-                    let [payload] = exactHostJavaScriptJsonArguments("__operitNativeToolPermissionCommand", arguments)?;
+                    let [payload] = exactHostJavaScriptJsonArguments("__animabotNativeToolPermissionCommand", arguments)?;
                     requireHostObject(&payload)?;
                     let host = currentExecutionHost().map_err(HostError::new)?;
                     let result = host.tool_permission_command(payload);
@@ -2237,15 +2237,15 @@ impl JsEngineState {
                 }),
             ),
             (
-                "__operitNativeFloatingWindowCommand",
+                "__animabotNativeFloatingWindowCommand",
                 Arc::new(move |requestId, scope, arguments| {
-                    let [payload] = exactHostJavaScriptJsonArguments("__operitNativeFloatingWindowCommand", arguments)?;
+                    let [payload] = exactHostJavaScriptJsonArguments("__animabotNativeFloatingWindowCommand", arguments)?;
                     requireHostObject(&payload)?;
                     let host = currentExecutionHost().map_err(HostError::new)?;
                     let sink = windowSink.clone();
                     // A new surface must be able to acquire its own JS session
                     // while this caller awaits the host's startup acknowledgement.
-                    windowTasks.schedule(scope, requestId, "operit-floating-window", false,
+                    windowTasks.schedule(scope, requestId, "animabot-floating-window", false,
                         move || async move {
                             let result = host.floating_window_command(payload).await;
                             sink(JsAsyncCallback::Promise { requestId, result });
@@ -2254,7 +2254,7 @@ impl JsEngineState {
                 }),
             ),
             (
-                "__operitNativeCallToolStructured",
+                "__animabotNativeCallToolStructured",
                 Arc::new(move |requestId, scope, arguments| {
                     dispatchStructuredToolCall(
                         &toolTasks,
@@ -2267,24 +2267,24 @@ impl JsEngineState {
                 }),
             ),
             (
-                "__operitNativeHttpRequestStructured",
+                "__animabotNativeHttpRequestStructured",
                 Arc::new(move |requestId, scope, arguments| {
                     dispatchStructuredHttpRequest(&httpTasks, scope, httpSink.clone(), requestId, arguments);
                     Ok(())
                 }),
             ),
             (
-                "__operitNativeScheduleJavaScriptTimer",
+                "__animabotNativeScheduleJavaScriptTimer",
                 Arc::new(move |requestId, scope, arguments| {
                     let [delay] = exactHostJavaScriptJsonArguments(
-                        "__operitNativeScheduleJavaScriptTimer",
+                        "__animabotNativeScheduleJavaScriptTimer",
                         arguments,
                     )?;
                     let delayMs = delay.as_u64().ok_or_else(|| {
                         HostError::new("JavaScript timer delay must be a non-negative integer")
                     })?;
                     let sink = timerSink.clone();
-                    timerTasks.schedule(scope, requestId, "operit-js-timer", false, move || async move {
+                    timerTasks.schedule(scope, requestId, "animabot-js-timer", false, move || async move {
                         let result = defaultHostRuntimeTaskSchedulerHost().waitForHostRuntimeDelay(delayMs)
                             .await.map(|()| Value::Null).map_err(|error| error.to_string());
                         sink(JsAsyncCallback::Promise { requestId, result });
@@ -2292,11 +2292,11 @@ impl JsEngineState {
                 }),
             ),
             (
-                "__operitNativeInvokeToolPkgIpc",
+                "__animabotNativeInvokeToolPkgIpc",
                 Arc::new(move |requestId, scope, arguments| {
                     let [packageTarget, callerContextKey, targetContextKey, targetRuntime, channel, payload] =
                         exactHostJavaScriptJsonArguments(
-                            "__operitNativeInvokeToolPkgIpc",
+                            "__animabotNativeInvokeToolPkgIpc",
                             arguments,
                         )?;
                     let packageTarget = hostJavaScriptStringArgument(packageTarget)?;
@@ -2322,10 +2322,10 @@ impl JsEngineState {
                 }),
             ),
             (
-                "__operitNativeCallDependency",
+                "__animabotNativeCallDependency",
                 Arc::new(move |requestId, scope, arguments| {
                     let [packageTarget, methodName, payload] = exactHostJavaScriptJsonArguments(
-                        "__operitNativeCallDependency",
+                        "__animabotNativeCallDependency",
                         arguments,
                     )?;
                     let binding = dependencyBinding.get().ok_or_else(|| {
@@ -2353,9 +2353,9 @@ impl JsEngineState {
                 .map_err(|error| error.to_string())?;
         }
         let migratorBinding = self.packageBinding.clone();
-        self.registerCoreRoute("__operitNativeImportV1MigratorArchive", asyncCallbackSink.clone(), move |host, [path]| {
+        self.registerCoreRoute("__animabotNativeImportV1MigratorArchive", asyncCallbackSink.clone(), move |host, [path]| {
             let binding = migratorBinding.get().filter(|binding| {
-                binding.context.container_package_name == "com.operit.chathistory_migrator"
+                binding.context.container_package_name == "com.animabot.chathistory_migrator"
                     && matches!(binding.context.api_version.as_str(), "1.0.0" | "1.0.1")
             }).ok_or_else(|| HostError::new("Chat archive import requires the installed v1 migrator"))?;
             if !Arc::ptr_eq(&host, &binding.executionHost) {
@@ -2364,34 +2364,34 @@ impl JsEngineState {
             let path = hostJavaScriptStringArgument(path)?;
             Ok(Box::new(move || host.import_v1_migrator_archive(path)))
         })?;
-        self.registerCoreRoute("__operitNativeCallCoreRoute", asyncCallbackSink.clone(), |host, [target, method, args]| {
+        self.registerCoreRoute("__animabotNativeCallCoreRoute", asyncCallbackSink.clone(), |host, [target, method, args]| {
             let target = hostJavaScriptStringArgument(target)?;
             let method = hostJavaScriptStringArgument(method)?;
             Ok(Box::new(move || host.call_core_route(target, method, args)))
         })?;
-        self.registerCoreRoute("__operitNativeOpenCoreRouteWatch", asyncCallbackSink.clone(), |host, [target, property, args]| {
+        self.registerCoreRoute("__animabotNativeOpenCoreRouteWatch", asyncCallbackSink.clone(), |host, [target, property, args]| {
             let target = hostJavaScriptStringArgument(target)?;
             let property = hostJavaScriptStringArgument(property)?;
             Ok(Box::new(move || host.open_core_route_watch(target, property, args)))
         })?;
-        self.registerCoreRoute("__operitNativeNextCoreRouteWatch", asyncCallbackSink.clone(), |host, [subscription]| {
+        self.registerCoreRoute("__animabotNativeNextCoreRouteWatch", asyncCallbackSink.clone(), |host, [subscription]| {
             let subscription = hostJavaScriptStringArgument(subscription)?;
             Ok(Box::new(move || host.next_core_route_watch(subscription)))
         })?;
-        self.registerCoreRoute("__operitNativeOpenToolPkgRoutePush", asyncCallbackSink.clone(), |host, [method, args]| {
+        self.registerCoreRoute("__animabotNativeOpenToolPkgRoutePush", asyncCallbackSink.clone(), |host, [method, args]| {
             let method = hostJavaScriptStringArgument(method)?;
             Ok(Box::new(move || host.open_toolpkg_route_push(method, args)))
         })?;
-        self.registerCoreRoute("__operitNativeSendToolPkgRoutePush", asyncCallbackSink.clone(), |host, [id, value]| {
+        self.registerCoreRoute("__animabotNativeSendToolPkgRoutePush", asyncCallbackSink.clone(), |host, [id, value]| {
             let id = hostJavaScriptStringArgument(id)?;
             Ok(Box::new(move || host.send_toolpkg_route_push(id, value)))
         })?;
-        self.registerCoreRoute("__operitNativeCloseToolPkgRoutePush", asyncCallbackSink.clone(), |host, [id, abort]| {
+        self.registerCoreRoute("__animabotNativeCloseToolPkgRoutePush", asyncCallbackSink.clone(), |host, [id, abort]| {
             let id = hostJavaScriptStringArgument(id)?;
             let abort = abort.as_bool().ok_or_else(|| HostError::new("Push abort flag must be a boolean"))?;
             Ok(Box::new(move || host.close_toolpkg_route_push(id, abort)))
         })?;
-        self.registerCoreRoute("__operitNativeWaitPluginStorageRecord", asyncCallbackSink.clone(), |host, [handle, collection, key, after]| {
+        self.registerCoreRoute("__animabotNativeWaitPluginStorageRecord", asyncCallbackSink.clone(), |host, [handle, collection, key, after]| {
             let handle = hostJavaScriptStringArgument(handle)?;
             let collection = hostJavaScriptStringArgument(collection)?;
             let key = hostJavaScriptStringArgument(key)?;
@@ -2399,33 +2399,33 @@ impl JsEngineState {
                 .map_err(|error| HostError::new(format!("Invalid record watch state: {error}")))?;
             Ok(Box::new(move || host.wait_plugin_storage_record(handle, collection, key, after)))
         })?;
-        self.registerCoreRoute("__operitNativeImportPackage", asyncCallbackSink.clone(), |host, [package]| {
+        self.registerCoreRoute("__animabotNativeImportPackage", asyncCallbackSink.clone(), |host, [package]| {
             let package = hostJavaScriptStringArgument(package)?;
             Ok(Box::new(move || Box::pin(async move {
                 host.import_package(package.trim()).await.map(Value::String)
             })))
         })?;
-        self.registerCoreRoute("__operitNativeComposeWebViewControllerCommandSuspend", asyncCallbackSink.clone(), |host, [payload]| {
+        self.registerCoreRoute("__animabotNativeComposeWebViewControllerCommandSuspend", asyncCallbackSink.clone(), |host, [payload]| {
             requireHostObject(&payload)?;
             Ok(Box::new(move || host.handle_compose_webview_controller_command(payload)))
         })?;
-        self.registerCoreRoute("__operitNativeComposeFilePickerCommand", asyncCallbackSink.clone(), |host, [payload]| {
+        self.registerCoreRoute("__animabotNativeComposeFilePickerCommand", asyncCallbackSink.clone(), |host, [payload]| {
             requireHostObject(&payload)?;
             Ok(Box::new(move || host.open_compose_file_picker(payload)))
         })?;
-        self.registerCoreRoute("__operitNativeComposeFileSaveCommand", asyncCallbackSink.clone(), |host, [payload]| {
+        self.registerCoreRoute("__animabotNativeComposeFileSaveCommand", asyncCallbackSink.clone(), |host, [payload]| {
             requireHostObject(&payload)?;
             Ok(Box::new(move || host.save_compose_file(payload)))
         })?;
         let asyncNames = [
-            "__operitNativeReadToolPkgResource",
-            "__operitNativeCallToolPkgWasm",
-            "__operitNativeImageProcessing",
-            "__operitNativeIsPackageImported",
-            "__operitNativeRemovePackage",
-            "__operitNativeUsePackage",
-            "__operitNativeListImportedPackages",
-            "__operitNativeResolveToolName",
+            "__animabotNativeReadToolPkgResource",
+            "__animabotNativeCallToolPkgWasm",
+            "__animabotNativeImageProcessing",
+            "__animabotNativeIsPackageImported",
+            "__animabotNativeRemovePackage",
+            "__animabotNativeUsePackage",
+            "__animabotNativeListImportedPackages",
+            "__animabotNativeResolveToolName",
         ];
         for name in asyncNames {
             let sink = asyncCallbackSink.clone();
@@ -2445,10 +2445,10 @@ impl JsEngineState {
         let tasks = self.hostTasks.clone();
         self.runtime
             .registerHostJavaScriptFunction(
-                "__operitNativeCancelJavaScriptPromises",
+                "__animabotNativeCancelJavaScriptPromises",
                 Arc::new(move |arguments| {
                     let [scope] = exactHostJavaScriptJsonArguments(
-                        "__operitNativeCancelJavaScriptPromises",
+                        "__animabotNativeCancelJavaScriptPromises",
                         arguments,
                     )?;
                     let scope = hostJavaScriptStringArgument(scope)?;
@@ -2467,7 +2467,7 @@ impl JsEngineState {
 #[allow(non_snake_case)]
 fn exactHostJavaScriptJsonArguments<const N: usize>(
     name: &str,
-    arguments: Vec<impl Into<operit_host_api::HostJavaScriptValue>>,
+    arguments: Vec<impl Into<animabot_host_api::HostJavaScriptValue>>,
 ) -> HostResult<[Value; N]> {
     let arguments = arguments.into_iter().map(|value| value.into().into_json()).collect::<HostResult<Vec<_>>>()?;
     let count = arguments.len();
@@ -2548,7 +2548,7 @@ fn dispatchStructuredHttpRequest(
     };
     let clientStreamId = clientStreamId.to_string();
     let callId = callId.to_string();
-    let streamId = format!("operit_http_{}", Uuid::new_v4().simple());
+    let streamId = format!("animabot_http_{}", Uuid::new_v4().simple());
     let eventSink = callbackSink.clone();
     let eventCallId = callId.clone();
     let eventStreamId = clientStreamId;
@@ -2560,7 +2560,7 @@ fn dispatchStructuredHttpRequest(
         });
     });
     let sink = callbackSink.clone();
-    let scheduled = tasks.schedule(scope, requestId, "operit-js-http-stream", false, move || async move {
+    let scheduled = tasks.schedule(scope, requestId, "animabot-js-http-stream", false, move || async move {
         let stream = JsHttpStream { host: executionHost, id: streamId };
         let result = stream.host.execute_http_request_stream(stream.id.clone(), request, onIntermediateResult)
             .await.map(|value| serde_json::json!({"success": true, "data": value}));
@@ -2628,7 +2628,7 @@ fn dispatchStructuredToolCall(
         }
     };
     if let Some(device) = device {
-        let metadata = serde_json::from_value::<operit_plugin_sdk::javascript::JsDeviceToolCall>(device)
+        let metadata = serde_json::from_value::<animabot_plugin_sdk::javascript::JsDeviceToolCall>(device)
             .map_err(|error| format!("Invalid device metadata: {error}"))
             .and_then(|metadata| { metadata.validate()?; Ok(metadata) });
         match metadata {
@@ -2653,7 +2653,7 @@ fn dispatchStructuredToolCall(
     // Tool executors may perform blocking host calls (terminal sessions, device
     // commands, package I/O), so they run on the blocking pool. Coordination
     // deadlines and promise pumps must stay responsive behind a busy tool.
-    let taskName = format!("operit-js-tool-call callId={callId} requestId={requestId} tool={toolName}");
+    let taskName = format!("animabot-js-tool-call callId={callId} requestId={requestId} tool={toolName}");
     let scheduled = tasks.schedule(scope, requestId, &taskName, true, move || async move {
         let result = async {
             if let Some(timing) = &timing { timing.mark("schedulerWaitMs")?; }
@@ -2705,7 +2705,7 @@ fn dispatchToolPkgIpc(
     requestId: u64,
     request: JsToolPkgIpcRequest,
 ) -> HostResult<()> {
-    tasks.schedule(scope, requestId, "operit-toolpkg-ipc", false, move || async move {
+    tasks.schedule(scope, requestId, "animabot-toolpkg-ipc", false, move || async move {
         let result = match executionHost.invoke_toolpkg_ipc(request).await {
             Ok(value) => serde_json::json!({"success": true, "value": value}),
             Err(error) => buildToolPkgIpcFailure(&error),
@@ -2730,12 +2730,12 @@ fn toolPkgCallContext(
     };
     let packageTarget = bound
         .map(|context| context.container_package_name.as_str())
-        .or_else(|| text("__operit_ui_package_name"))
+        .or_else(|| text("__animabot_ui_package_name"))
         .or_else(|| text("toolPkgId"))
         .unwrap_or_default();
     let contextKey = bound
         .map(|context| context.context_key.clone())
-        .or_else(|| text("__operit_execution_context_key").map(str::to_owned))
+        .or_else(|| text("__animabot_execution_context_key").map(str::to_owned))
         .unwrap_or_else(|| {
             if packageTarget.is_empty() {
                 String::new()
@@ -2743,7 +2743,7 @@ fn toolPkgCallContext(
                 format!("toolpkg_main:{packageTarget}")
             }
         });
-    let runtime = match text("__operit_toolpkg_runtime_kind") {
+    let runtime = match text("__animabot_toolpkg_runtime_kind") {
         Some(value) => value.to_ascii_lowercase(),
         None => {
             let key = contextKey.to_ascii_lowercase();
@@ -2754,7 +2754,7 @@ fn toolPkgCallContext(
                 || key.starts_with("toolpkg_xml_render:")
             {
                 "ui"
-            } else if text("__operit_toolpkg_subpackage_id").is_some() {
+            } else if text("__animabot_toolpkg_subpackage_id").is_some() {
                 "sandbox"
             } else {
                 "main"
@@ -2875,15 +2875,15 @@ fn summarizeParams(params: &BTreeMap<String, Value>) -> String {
     let keys = params.keys().cloned().collect::<Vec<_>>().join(",");
     let mut important = Vec::new();
     for key in [
-        "__operit_execution_context_key",
-        "__operit_toolpkg_subpackage_id",
+        "__animabot_execution_context_key",
+        "__animabot_toolpkg_subpackage_id",
         "containerPackageName",
         "toolPkgId",
-        "__operit_ui_package_name",
-        "__operit_script_screen",
-        "__operit_inline_function_name",
-        "__operit_toolpkg_runtime_kind",
-        "__operit_registration_mode",
+        "__animabot_ui_package_name",
+        "__animabot_script_screen",
+        "__animabot_inline_function_name",
+        "__animabot_toolpkg_runtime_kind",
+        "__animabot_registration_mode",
         "event",
         "eventName",
         "functionName",
@@ -3023,7 +3023,7 @@ impl JsExecutionEngine for JsEngine {
         script: &str,
         functionName: &str,
         params: &BTreeMap<String, Value>,
-        textResources: Option<Arc<dyn operit_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
+        textResources: Option<Arc<dyn animabot_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
     ) -> JsExecutionCompletion<JsExecutionResult<ToolPkgMainRegistrationCapture>> {
         JsEngine::execute_toolpkg_main_registration_function_with_text_resources(
             self,
@@ -3038,7 +3038,7 @@ impl JsExecutionEngine for JsEngine {
     fn execute_compose_dsl_script_stream_async(
         &self, script: String, runtime_options: BTreeMap<String, Value>,
         env_overrides: BTreeMap<String, String>, text_resources: Arc<ToolPkgTextResources>,
-        on_response: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+        on_response: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
     ) -> JsExecutionFuture<JsExecutionResult<Option<Value>>> {
         JsEngine::execute_compose_dsl_script_stream_async(self, script, runtime_options, env_overrides, text_resources, on_response)
     }
@@ -3051,7 +3051,7 @@ impl JsExecutionEngine for JsEngine {
         payload: Option<Value>,
         runtimeOptions: BTreeMap<String, Value>,
         envOverrides: BTreeMap<String, String>,
-        on_response: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+        on_response: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
     ) -> JsExecutionFuture<JsExecutionResult<Option<Value>>> {
         JsEngine::dispatch_compose_dsl_action_stream_async(
             self,
@@ -3112,14 +3112,14 @@ fn textScriptResult(result: JsExecutionResult<Option<Value>>) -> JsExecutionResu
 }
 
 /// Delivers DSL values through the same registered owner used by active and detached calls.
-fn sendStructuredIntermediate(callId: &str, value: operit_host_api::HostJavaScriptValue) -> HostResult<()> {
+fn sendStructuredIntermediate(callId: &str, value: animabot_host_api::HostJavaScriptValue) -> HostResult<()> {
     let context = CURRENT_ACTIVE_CALL_CONTEXTS
         .with(|contexts| contexts.borrow().get(callId).cloned())
         .ok_or_else(|| HostError::new("Compose response requires an active owning call"))?;
     let JsIntermediateCallback::Compose(callback) = context.intermediateCallback else {
         return Err(HostError::new("Compose response requires a Compose call"));
     };
-    if !matches!(&value, operit_host_api::HostJavaScriptValue::Buffer(_)) {
+    if !matches!(&value, animabot_host_api::HostJavaScriptValue::Buffer(_)) {
         return Err(HostError::new("Compose response requires a transferred binary frame"));
     }
     if let Some(callback) = callback {
@@ -3129,17 +3129,17 @@ fn sendStructuredIntermediate(callId: &str, value: operit_host_api::HostJavaScri
 }
 
 #[allow(non_snake_case)]
-fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::HostJavaScriptValue>>) -> HostResult<Value> {
-    use operit_host_api::HostJavaScriptValue;
+fn executeHostOperation(name: &str, arguments: Vec<impl Into<animabot_host_api::HostJavaScriptValue>>) -> HostResult<Value> {
+    use animabot_host_api::HostJavaScriptValue;
     let arguments: Vec<HostJavaScriptValue> = arguments.into_iter().map(Into::into).collect();
-    if name == "__operitNativeSendStructuredIntermediate" {
+    if name == "__animabotNativeSendStructuredIntermediate" {
         let [call_id, value]: [_; 2] = arguments.try_into().map_err(|_| HostError::new("Compose response requires its owner and one binary frame"))?;
         let call_id = hostJavaScriptStringArgument(call_id.into_json()?)?;
         sendStructuredIntermediate(&call_id, value)?;
         return Ok(Value::Null);
     }
     let arguments = arguments.into_iter().map(HostJavaScriptValue::into_json).collect::<HostResult<Vec<_>>>()?;
-    if name == "__operitNativeActivateCall" {
+    if name == "__animabotNativeActivateCall" {
         let [callId, cancelled] = exactHostJavaScriptJsonArguments(name, arguments)?;
         let callId = hostJavaScriptStringArgument(callId)?;
         let cancelled = hostJavaScriptBoolArgument(cancelled)?;
@@ -3154,7 +3154,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
         return Ok(Value::Null);
     }
     match name {
-        "__operitNativeSetCallStructuredResult" => {
+        "__animabotNativeSetCallStructuredResult" => {
             let [callId, value] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let callId = hostJavaScriptStringArgument(callId)?;
             if !CURRENT_ACTIVE_CALL_CONTEXTS
@@ -3167,11 +3167,11 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             });
             Ok(Value::Null)
         }
-        "__operitNativeGetPluginLocalDataDir" | "__operitNativeGetPluginSpaceDataDir" => {
+        "__animabotNativeGetPluginLocalDataDir" | "__animabotNativeGetPluginSpaceDataDir" => {
             let [owner] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let owner = hostJavaScriptStringArgument(owner)?;
             let host = currentExecutionHost().map_err(HostError::new)?;
-            let local = name == "__operitNativeGetPluginLocalDataDir";
+            let local = name == "__animabotNativeGetPluginLocalDataDir";
             let path =
                 CURRENT_REGISTRATION_CONFIG_PARAMS
                     .with(|current| match current.borrow().as_ref() {
@@ -3205,17 +3205,17 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             }
             Ok(Value::String(path))
         }
-        "__operitNativePrepareJavaScript" => {
+        "__animabotNativePrepareJavaScript" => {
             let [source] = exactHostJavaScriptJsonArguments(name, arguments)?;
             crate::javascript::JsAsyncCompiler::compile(&hostJavaScriptStringArgument(source)?)
                 .map(Value::String).map_err(HostError::new)
         }
-        "__operitNativeAsyncMethodKind" => {
+        "__animabotNativeAsyncMethodKind" => {
             let [source] = exactHostJavaScriptJsonArguments(name, arguments)?;
             crate::javascript::JsAsyncCompiler::method_kind(&hostJavaScriptStringArgument(source)?)
                 .map(|kind| Value::String(kind.into())).map_err(HostError::new)
         }
-        "__operitNativePrepareComposeModule" => {
+        "__animabotNativePrepareComposeModule" => {
             let [source, identity] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let source = hostJavaScriptStringArgument(source)?;
             let identity = hostJavaScriptStringArgument(identity)?;
@@ -3228,18 +3228,18 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
                 prepared.read(&source, &identity).map(Value::String)
             })
         }
-        "__operitNativeReadBootstrapLibrary" => {
+        "__animabotNativeReadBootstrapLibrary" => {
             let [library] = exactHostJavaScriptJsonArguments(name, arguments)?;
             loadBootstrapLibrary(&hostJavaScriptStringArgument(library)?)
                 .map(Value::String).map_err(HostError::new)
         }
-        "__operitNativeHashText" => {
+        "__animabotNativeHashText" => {
             let [source] = exactHostJavaScriptJsonArguments(name, arguments)?;
             Ok(Value::String(javaScriptSourceFingerprint(
                 &hostJavaScriptStringArgument(source)?,
             )))
         }
-        "__operitNativeReadToolPkgTextResource" => {
+        "__animabotNativeReadToolPkgTextResource" => {
             let [package, path] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let package = hostJavaScriptStringArgument(package)?;
             let path = hostJavaScriptStringArgument(path)?;
@@ -3262,7 +3262,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             .map_err(HostError::new)?;
             Ok(text.map(Value::String).unwrap_or(Value::Null))
         }
-        "__operitNativeReadToolPkgResource" => {
+        "__animabotNativeReadToolPkgResource" => {
             let [package, key, output, internal] =
                 exactHostJavaScriptJsonArguments(name, arguments)?;
             let request = JsToolPkgResourceRequest {
@@ -3276,7 +3276,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
                 .map(Value::String)
                 .map_err(HostError::new)
         }
-        "__operitNativeCallToolPkgWasm" => {
+        "__animabotNativeCallToolPkgWasm" => {
             let [package, module, export, args] =
                 exactHostJavaScriptJsonArguments(name, arguments)?;
             let request = JsToolPkgWasmRequest {
@@ -3299,7 +3299,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
                 .map(|result| result.value)
                 .map_err(HostError::new)
         }
-        "__operitNativeGetEnvForCall" => {
+        "__animabotNativeGetEnvForCall" => {
             let [callId, key] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let callId = hostJavaScriptStringArgument(callId)?;
             let key = hostJavaScriptStringArgument(key)?;
@@ -3324,7 +3324,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
                 .map(|value| value.map(Value::String).unwrap_or(Value::Null))
                 .map_err(HostError::new)
         }
-        "__operitNativeSetEnv" => {
+        "__animabotNativeSetEnv" => {
             let [callId, key, value] = exactHostJavaScriptJsonArguments(name, arguments)?;
             setHostEnvironmentValue(
                 &hostJavaScriptStringArgument(callId)?,
@@ -3333,7 +3333,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             )?;
             Ok(Value::Null)
         }
-        "__operitNativeSetEnvs" => {
+        "__animabotNativeSetEnvs" => {
             let [callId, values] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let callId = hostJavaScriptStringArgument(callId)?;
             let values = values
@@ -3349,7 +3349,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             }
             Ok(Value::Null)
         }
-        "__operitNativeGetScopedPluginConfigDir" => {
+        "__animabotNativeGetScopedPluginConfigDir" => {
             let [owner, plugin] = exactHostJavaScriptJsonArguments(name, arguments)?;
             scopedPluginConfigDirectory(
                 hostJavaScriptStringArgument(owner)?,
@@ -3358,38 +3358,38 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             .map(Value::String)
             .map_err(HostError::new)
         }
-        "__operitNativeIsPackageImported"
-        | "__operitNativeRemovePackage"
-        | "__operitNativeUsePackage" => {
+        "__animabotNativeIsPackageImported"
+        | "__animabotNativeRemovePackage"
+        | "__animabotNativeUsePackage" => {
             let [package] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let package = hostJavaScriptStringArgument(package)?;
             let host = currentExecutionHost().map_err(HostError::new)?;
             match name {
-                "__operitNativeIsPackageImported" => {
+                "__animabotNativeIsPackageImported" => {
                     host.is_package_imported(package.trim()).map(Value::Bool)
                 }
-                "__operitNativeRemovePackage" => {
+                "__animabotNativeRemovePackage" => {
                     host.remove_package(package.trim()).map(Value::String)
                 }
-                "__operitNativeUsePackage" => host.use_package(package.trim()).map(Value::String),
+                "__animabotNativeUsePackage" => host.use_package(package.trim()).map(Value::String),
                 _ => unreachable!(),
             }
             .map_err(HostError::new)
         }
-        "__operitNativeListImportedPackages" => {
+        "__animabotNativeListImportedPackages" => {
             let [] = exactHostJavaScriptJsonArguments(name, arguments)?;
             currentExecutionHost()
                 .and_then(|host| host.list_imported_packages())
                 .map(|values| Value::Array(values.into_iter().map(Value::String).collect()))
                 .map_err(HostError::new)
         }
-        "__operitNativeGetToolCatalog" => {
+        "__animabotNativeGetToolCatalog" => {
             let [] = exactHostJavaScriptJsonArguments(name, arguments)?;
             currentExecutionHost()
                 .and_then(|host| host.get_tool_catalog())
                 .map_err(HostError::new)
         }
-        "__operitNativeResolveToolName" => {
+        "__animabotNativeResolveToolName" => {
             let [package, subpackage, tool, preferImported] =
                 exactHostJavaScriptJsonArguments(name, arguments)?;
             let request = JsToolNameResolutionRequest {
@@ -3403,7 +3403,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
                 .map(Value::String)
                 .map_err(HostError::new)
         }
-        "__operitNativeRegisterMedia" => {
+        "__animabotNativeRegisterMedia" => {
             let [payload] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let payload = hostJavaScriptStringArgument(payload)?;
             currentExecutionHost()
@@ -3411,7 +3411,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
                 .map(Value::String)
                 .map_err(HostError::new)
         }
-        "__operitNativeDecompress" => {
+        "__animabotNativeDecompress" => {
             let [data, algorithm] = exactHostJavaScriptJsonArguments(name, arguments)?;
             JsHostOperations::decompress(
                 &hostJavaScriptStringArgument(data)?,
@@ -3420,7 +3420,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             .map(Value::String)
             .map_err(HostError::new)
         }
-        "__operitNativeCrypto" => {
+        "__animabotNativeCrypto" => {
             let [algorithm, operation, args] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let args: Vec<String> =
                 serde_json::from_value(args).map_err(|error| HostError::new(error.to_string()))?;
@@ -3432,27 +3432,27 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             .map(Value::String)
             .map_err(HostError::new)
         }
-        "__operitNativeImageProcessing" => {
+        "__animabotNativeImageProcessing" => {
             let [operation, args] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let args = hostJavaScriptArrayArgument(args)?;
             JsHostOperations::imageProcessing(&hostJavaScriptStringArgument(operation)?, &args)
                 .map_err(HostError::new)
         }
-        "__operitNativeJavaClassExists" => {
+        "__animabotNativeJavaClassExists" => {
             let [class] = exactHostJavaScriptJsonArguments(name, arguments)?;
             Ok(Value::Bool(javaClassExists(&hostJavaScriptStringArgument(
                 class,
             )?)))
         }
-        "__operitNativeJavaGetApplicationContext" => {
+        "__animabotNativeJavaGetApplicationContext" => {
             let [] = exactHostJavaScriptJsonArguments(name, arguments)?;
             Ok(javaGetApplicationContext())
         }
-        "__operitNativeJavaGetCurrentActivity" => {
+        "__animabotNativeJavaGetCurrentActivity" => {
             let [] = exactHostJavaScriptJsonArguments(name, arguments)?;
             Err(HostError::new("current activity is null"))
         }
-        "__operitNativeJavaNewInstance" => {
+        "__animabotNativeJavaNewInstance" => {
             let [class, args] = exactHostJavaScriptJsonArguments(name, arguments)?;
             javaNewInstance(
                 &hostJavaScriptStringArgument(class)?,
@@ -3460,7 +3460,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             )
             .map_err(HostError::new)
         }
-        "__operitNativeJavaCallStatic" => {
+        "__animabotNativeJavaCallStatic" => {
             let [class, method, args] = exactHostJavaScriptJsonArguments(name, arguments)?;
             javaCallStatic(
                 &hostJavaScriptStringArgument(class)?,
@@ -3469,7 +3469,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             )
             .map_err(HostError::new)
         }
-        "__operitNativeJavaCallInstance" => {
+        "__animabotNativeJavaCallInstance" => {
             let [handle, method, args] = exactHostJavaScriptJsonArguments(name, arguments)?;
             javaCallInstance(
                 &hostJavaScriptStringArgument(handle)?,
@@ -3478,12 +3478,12 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             )
             .map_err(HostError::new)
         }
-        "__operitNativeJavaCallStaticSuspend"
-        | "__operitNativeJavaGetStaticField"
-        | "__operitNativeJavaSetStaticField" => Err(HostError::new(format!(
+        "__animabotNativeJavaCallStaticSuspend"
+        | "__animabotNativeJavaGetStaticField"
+        | "__animabotNativeJavaSetStaticField" => Err(HostError::new(format!(
             "Java host operation is not implemented: {name}"
         ))),
-        "__operitNativeLogVerbose" => {
+        "__animabotNativeLogVerbose" => {
             let [level, callId, message] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let level = level
                 .as_i64()
@@ -3500,7 +3500,7 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             AppLogger::v_with_level("ToolPkg", &message, level);
             Ok(Value::Null)
         }
-        "__operitNativeLog" => {
+        "__animabotNativeLog" => {
             let [level, callId, message] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let level = hostJavaScriptStringArgument(level)?;
             let callId = hostJavaScriptStringArgument(callId)?;
@@ -3519,40 +3519,40 @@ fn executeHostOperation(name: &str, arguments: Vec<impl Into<operit_host_api::Ho
             };
             Ok(Value::Null)
         }
-        "__operitSendIntermediateResult"
-        | "__operitNativeSetCallResult"
-        | "__operitNativeSetCallError" => {
+        "__animabotSendIntermediateResult"
+        | "__animabotNativeSetCallResult"
+        | "__animabotNativeSetCallError" => {
             let [callId, value] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let callId = hostJavaScriptStringArgument(callId)?;
             // Execution listeners and the external script result contract own JSON serialization.
             match name {
-                "__operitSendIntermediateResult" => deliverIntermediateResult(
+                "__animabotSendIntermediateResult" => deliverIntermediateResult(
                     callId,
                     match value {
                         Value::String(value) => value,
                         value => value.to_string(),
                     },
                 )?,
-                "__operitNativeSetCallResult" => storeExecutionResult(callId, value.to_string())?,
-                "__operitNativeSetCallError" => storeExecutionError(callId, value)?,
+                "__animabotNativeSetCallResult" => storeExecutionResult(callId, value.to_string())?,
+                "__animabotNativeSetCallError" => storeExecutionError(callId, value)?,
                 _ => unreachable!(),
             }
             Ok(Value::Null)
         }
-        "__operitNativeLogJsExecutionTrace" => {
+        "__animabotNativeLogJsExecutionTrace" => {
             let [callId, message] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let callId = hostJavaScriptStringArgument(callId)?;
             let message = hostJavaScriptStringArgument(message)?;
             AppLogger::trace_detail(TAG, &format!("[{callId}] {message}"));
             Ok(Value::Null)
         }
-        "__operitNativeShouldRouteToolPkg" => {
+        "__animabotNativeShouldRouteToolPkg" => {
             let [binding, streaming] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let binding = hostJavaScriptStringArgument(binding)?;
             let streaming = streaming.as_bool().ok_or_else(|| HostError::new("Route stream flag must be a boolean"))?;
             currentExecutionHost().map_err(HostError::new)?.should_route_toolpkg(binding, streaming).map(Value::Bool).map_err(HostError::new)
         }
-        "__operitNativeCloseCoreRouteWatch" => {
+        "__animabotNativeCloseCoreRouteWatch" => {
             let [subscription] = exactHostJavaScriptJsonArguments(name, arguments)?;
             let subscription = hostJavaScriptStringArgument(subscription)?;
             currentExecutionHost()
@@ -3642,10 +3642,10 @@ fn storeExecutionError(callId: String, error: Value) -> HostResult<()> {
 /// Publishes native ownership metadata for versioned SDK adapters without accepting caller aliases.
 #[allow(non_snake_case)]
 fn bindEnvironmentOwner(params: &mut BTreeMap<String, Value>, owner: Option<&JsEnvironmentOwner>) {
-    params.remove("__operit_environment_owner");
+    params.remove("__animabot_environment_owner");
     if let Some(owner) = owner {
         params.insert(
-            "__operit_environment_owner".into(),
+            "__animabot_environment_owner".into(),
             Value::String(owner.package_name().into()),
         );
     }
@@ -3658,10 +3658,10 @@ fn bindCallerContext(params: &mut BTreeMap<String, Value>, host: Option<&dyn JsE
         return;
     };
     for (field, key) in [
-        ("callerName", "__operit_package_caller_name"),
-        ("participantId", "__operit_package_caller_participant_id"),
-        ("extensionOwner", "__operit_package_caller_owner"),
-        ("chatId", "__operit_package_chat_id"),
+        ("callerName", "__animabot_package_caller_name"),
+        ("participantId", "__animabot_package_caller_participant_id"),
+        ("extensionOwner", "__animabot_package_caller_owner"),
+        ("chatId", "__animabot_package_chat_id"),
     ] {
         // UI events can identify a target chat without being an AI turn. Keep that existing transport.
         if field == "chatId" && context.get(field).is_none() {
@@ -3698,7 +3698,7 @@ fn environmentOwner(
                         )
                     })?;
                 let scope = params
-                    .get("__operit_registration_config_scope")
+                    .get("__animabot_registration_config_scope")
                     .ok_or_else(|| {
                         JsExecutionError::invalid_request(
                             "ToolPkg registration configuration scope is missing",
@@ -3718,7 +3718,7 @@ fn environmentOwner(
         Some(context) => Ok(Some(JsEnvironmentOwner::Package(
             context.container_package_name.clone(),
         ))),
-        None => match params.get("__operit_package_name") {
+        None => match params.get("__animabot_package_name") {
             None => Ok(None),
             Some(name) => name
                 .as_str()
@@ -3772,7 +3772,7 @@ fn scopedPluginConfigDirectory(ownerId: String, pluginId: String) -> Result<Stri
                     );
                 }
                 let scope = params
-                    .get("__operit_registration_config_scope")
+                    .get("__animabot_registration_config_scope")
                     .ok_or("ToolPkg registration configuration scope is missing")?;
                 let scope: ToolPkgConfigScope =
                     serde_json::from_value(scope.clone()).map_err(|error| {

@@ -19,19 +19,19 @@ test('shared bootstrap exposes global as globalThis for v1 and v2 plugins', asyn
     'core/crates/plugin/javascript-bridge/src/javascript/JsLibraries.rs', root,
   ), 'utf8');
   const start = source.indexOf('        var globalThis = this;');
-  const end = source.indexOf('        var OPERIT_CLEAN_ON_EXIT_DIR =', start);
+  const end = source.indexOf('        var ANIMABOT_CLEAN_ON_EXIT_DIR =', start);
   assert.ok(start >= 0 && end > start);
   const context = vm.createContext({
-    version: '1.0.0', __operitCurrentCallId: 'global-alias-test',
+    version: '1.0.0', __animabotCurrentCallId: 'global-alias-test',
     /** Supplies the active API family to the production dispatcher. */
-    __operitGetCallState() { return { params: { __operit_toolpkg_api_version: context.version } }; },
+    __animabotGetCallState() { return { params: { __animabot_toolpkg_api_version: context.version } }; },
     /** Installs the production API registry. */
-    __operitExpose(name, value) { context[name] = value; },
+    __animabotExpose(name, value) { context[name] = value; },
   });
   vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgApiRuntimeScript.rs'), context);
   vm.runInContext(source.slice(start, end), context);
   vm.runInContext(`
-    var writeTimer = __operitToolPkgApi.method()
+    var writeTimer = __animabotToolPkgApi.method()
       .between('1.0.0', '2.0.0')
       .since('2.0.0')
       .implement(function() { global.__audit_timer = 42; })
@@ -58,7 +58,7 @@ test('plugin console forwards info, warnings and errors to the native log sink',
   const calls = [];
   const context = vm.createContext({
     /** Captures the exact severity and text crossing the JavaScript host boundary. */
-    __operitNativeLog(level, callId, message) { calls.push({ level, callId, message }); },
+    __animabotNativeLog(level, callId, message) { calls.push({ level, callId, message }); },
   });
   vm.runInContext(source.slice(start, end).replaceAll('{{', '{').replaceAll('}}', '}'), context);
   vm.runInContext(`console.log('site', 'doubao'); console.warn('warning'); console.error('failed');`, context);
@@ -74,20 +74,20 @@ test('packaged Bing sidebar callback matches the nested Rust action contract', (
   const context = vm.createContext({
     exports,
     Icons: { Language: 'Language' },
-    __operitCurrentCallId: 'registration',
+    __animabotCurrentCallId: 'registration',
     /** Supplies the manifest version for production API gating. */
-    __operitGetCallState() { return { params: { __operit_toolpkg_api_version: '2.0.0' } }; },
+    __animabotGetCallState() { return { params: { __animabot_toolpkg_api_version: '2.0.0' } }; },
     /** Exposes the production API registry in the test runtime. */
-    __operitExpose(name, value) { context[name] = value; },
+    __animabotExpose(name, value) { context[name] = value; },
     /** Resolves exported callback identities from the actual plugin module. */
-    __operitGetActiveModuleExports() { return exports; },
+    __animabotGetActiveModuleExports() { return exports; },
   });
   context.window = context;
   vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgApiRuntimeScript.rs'), context);
   vm.runInContext(embedded('core/crates/plugin/sdk/src/toolpkg/ToolPkgRegistrationBridge.rs')
-    .replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
+    .replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
   vm.runInContext(readFileSync(new URL('plugins/packages/external/sidebar_bing_action/dist/main.js', root), 'utf8'), context);
   exports.registerToolPkg();
-  const entry = JSON.parse(context.__operitToolPkgRegistrationCapture.navigationEntries[0]);
+  const entry = JSON.parse(context.__animabotToolPkgRegistrationCapture.navigationEntries[0]);
   assert.deepEqual(entry.action, { function: 'openBingFromSidebar' });
 });

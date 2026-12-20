@@ -1,6 +1,6 @@
 use crate::output::CoreCommandOutput;
-use operit_host_api::HostManager::HostManager;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
+use animabot_host_api::HostManager::HostManager;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
 
 pub fn run_host_command(
     context: HostManager,
@@ -16,7 +16,7 @@ pub fn run_host_command(
         "show" => {
             let targetOs = std::env::consts::OS;
             let targetArch = std::env::consts::ARCH;
-            let coreVersion = OperitApplication::newWithContext(context).coreVersion();
+            let coreVersion = AnimaBotApplication::newWithContext(context).coreVersion();
             output.push_stdout_line(format!("Target OS: {targetOs}"));
             output.push_stdout_line(format!("Target arch: {targetArch}"));
             output.push_stdout_line(format!("Core version: {coreVersion}"));
@@ -43,7 +43,7 @@ pub fn run_host_command(
 /// exposed through core commands (see `run_host_command` and
 /// `core/CRATE_BOUNDARIES.md`).
 fn print_host_usage(output: &mut CoreCommandOutput) {
-    let lines = vec!["operit2 host show"];
+    let lines = vec!["animabot host show"];
     for line in &lines {
         output.push_stdout_line(line);
     }

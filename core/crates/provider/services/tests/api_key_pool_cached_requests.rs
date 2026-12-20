@@ -3,17 +3,17 @@ mod support;
 #[path = "../../tests/ImmediateResponseScheduler.rs"]
 mod scheduler;
 
-use operit_model::ModelConfigData::{ApiProviderType, ProviderProfile};
-use operit_providers::chat::llmprovider::ApiKeyProvider::{ApiKeyPoolState, KeyGetter};
+use animabot_model::ModelConfigData::{ApiProviderType, ProviderProfile};
+use animabot_providers::chat::llmprovider::ApiKeyProvider::{ApiKeyPoolState, KeyGetter};
 use support::{fixture, ScriptHost};
 
 /// Uses the identical decision policy for actual cached chat requests and synchronous model discovery.
 #[tokio::test]
 async fn key_pool_cached_chat_and_discovery_share_affinity() {
-    use operit_providers::chat::llmprovider::AIService::{AIService, SendMessageRequest};
-    use operit_providers::chat::llmprovider::ClaudeProvider::ClaudeProvider;
-    use operit_providers::chat::llmprovider::ThinkingDialect::RequestThinking;
-    use operit_util::stream::Stream::Stream as TextStream;
+    use animabot_providers::chat::llmprovider::AIService::{AIService, SendMessageRequest};
+    use animabot_providers::chat::llmprovider::ClaudeProvider::ClaudeProvider;
+    use animabot_providers::chat::llmprovider::ThinkingDialect::RequestThinking;
+    use animabot_util::stream::Stream::Stream as TextStream;
     scheduler::install();
     let (session, _) = fixture();
     let host = ScriptHost::new(&[
@@ -23,7 +23,7 @@ async fn key_pool_cached_chat_and_discovery_share_affinity() {
         (200, false),
         (200, false),
     ]);
-    operit_host_api::HostManager::setDefaultHttpHost(host.clone());
+    animabot_host_api::HostManager::setDefaultHttpHost(host.clone());
     let mut service = ClaudeProvider::new(
         "https://fixture.invalid/v1/messages".into(),
         session.clone(),
@@ -57,8 +57,8 @@ async fn key_pool_cached_chat_and_discovery_share_affinity() {
         "https://fixture.invalid/v1".into(),
     );
     provider.apiKey = "unused".into();
-    let catalog = operit_model::ModelCatalog::ModelCatalog::provider("ANTHROPIC_GENERIC").unwrap();
-    operit_providers::chat::llmprovider::ModelListFetcher::ModelListFetcher::fetch(
+    let catalog = animabot_model::ModelCatalog::ModelCatalog::provider("ANTHROPIC_GENERIC").unwrap();
+    animabot_providers::chat::llmprovider::ModelListFetcher::ModelListFetcher::fetch(
         &provider, &catalog, session,
     ).await
     .unwrap();

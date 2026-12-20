@@ -1,5 +1,5 @@
 use crate::CoreCommandOutput;
-use operit_node_runtime::RuntimeRemoteLinkService::RuntimeRemoteLinkService;
+use animabot_node_runtime::RuntimeRemoteLinkService::RuntimeRemoteLinkService;
 
 /// Runs diagnosis against the owner's current authority and application records.
 pub(super) fn run(
@@ -9,9 +9,9 @@ pub(super) fn run(
 ) -> Result<(), String> {
     let repair = args.iter().any(|arg| arg == "--repair");
     if args.iter().any(|arg| arg != "--repair") || args.len() > 1 {
-        return Err("usage: operit2 cli link doctor [--repair]".into());
+        return Err("usage: animabot cli link doctor [--repair]".into());
     }
-    let diagnosis = operit_node_runtime::SpaceDoctor::diagnose(service, repair);
+    let diagnosis = animabot_node_runtime::SpaceDoctor::diagnose(service, repair);
     let report = diagnosis.map_err(|error| format!("space diagnosis failed: {error}"))?;
     if output.isJsonMode() {
         output.writeJson(serde_json::json!(&report));

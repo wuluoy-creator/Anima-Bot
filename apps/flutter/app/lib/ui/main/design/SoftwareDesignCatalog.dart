@@ -1,11 +1,11 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
 import '../../features/settings/models/SettingsModels.dart';
 import '../navigation/AppNavigationModels.dart';
-import '../screens/OperitScreens.dart';
+import '../screens/AnimaBotScreens.dart';
 import '../screens/ScreenRouteRegistry.dart';
 
 /// Enumerates production routes instead of maintaining a theme-only mock UI.
@@ -24,15 +24,15 @@ class SoftwareDesignCatalog {
   RouteEntry? _returnEntry;
 
   void install() {
-    if (!operitDesignBridgeEnabled) return;
-    OperitDesignScenarios.install(
+    if (!animabotDesignBridgeEnabled) return;
+    AnimaBotDesignScenarios.install(
       owner: this,
       list: scenarios,
       restore: restore,
     );
   }
 
-  void dispose() => OperitDesignScenarios.uninstall(this);
+  void dispose() => AnimaBotDesignScenarios.uninstall(this);
 
   void restore() {
     final entry = _returnEntry;
@@ -48,8 +48,8 @@ class SoftwareDesignCatalog {
     _returnEntry = null;
   }
 
-  List<OperitDesignScenario> scenarios() {
-    final result = <OperitDesignScenario>[];
+  List<AnimaBotDesignScenario> scenarios() {
+    final result = <AnimaBotDesignScenario>[];
     final packageManagerRouteId = ScreenRouteRegistry.routeIdOf(
       const PackageManagerScreenRoute(),
     );
@@ -65,7 +65,7 @@ class SoftwareDesignCatalog {
       String? widget,
     }) {
       result.add(
-        OperitDesignScenario(
+        AnimaBotDesignScenario(
           id: '${route.routeId}$suffix',
           name: name,
           group: route.runtime == RouteRuntime.toolPkgComposeDsl

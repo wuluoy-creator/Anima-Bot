@@ -1,8 +1,8 @@
 //! Final materialized-content correction also seals originals that cannot be replayed.
 use super::*;
-use operit_store::Transaction::{compare_manifests, digest, Manifest, Source};
-use operit_store::RuntimeFileSyncStore::FileCorrectionReference;
-use operit_store::SyncOperationStore::SyncReceipt;
+use animabot_store::Transaction::{compare_manifests, digest, Manifest, Source};
+use animabot_store::RuntimeFileSyncStore::FileCorrectionReference;
+use animabot_store::SyncOperationStore::SyncReceipt;
 
 #[derive(Deserialize)]
 struct Report {
@@ -38,7 +38,7 @@ impl SpacePersistenceSyncService {
         if let Some((a,b)) = clocks {
             if !reportsAtExchange(&local, &remote, &serde_json::from_value(a.clone()).map_err(|e|e.to_string())?,
                 &serde_json::from_value(b.clone()).map_err(|e|e.to_string())?)? {
-                operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!("sync_consistency.recapture target={target} stage=exchange_boundary"));
+                animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!("sync_consistency.recapture target={target} stage=exchange_boundary"));
                 return Ok(false);
             }
         }
@@ -55,10 +55,10 @@ impl SpacePersistenceSyncService {
                 _ if a.and_then(|m|m.revision.as_ref()) == b.and_then(|m|m.revision.as_ref()) => "equal-revision-drift",
                 _ => "revision-drift",
             };
-            let digest = |m: Option<&operit_store::Transaction::Manifest>| m.map(|m|
+            let digest = |m: Option<&animabot_store::Transaction::Manifest>| m.map(|m|
                 format!("{}{}", m.digest.get(..12).unwrap_or(&m.digest), if m.damaged {":damaged"} else {""}))
                 .unwrap_or_else(|| "missing".to_string());
-            operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
+            animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
                 "sync_consistency.correct target={target} mode=full_snapshot owner={} reason={reason} source={choice:?} localDigest={} remoteDigest={} localContentBytes={:?} remoteContentBytes={:?} damaged={} localRevision={:?} remoteRevision={:?}",
                 source.owner.path, digest(a), digest(b), a.map(|m|m.contentBytes), b.map(|m|m.contentBytes), a.is_some_and(|m|m.damaged) || b.is_some_and(|m|m.damaged), a.and_then(|m|m.revision.as_ref()), b.and_then(|m|m.revision.as_ref())));
             let correction: Result<bool, String> = async {
@@ -83,14 +83,14 @@ impl SpacePersistenceSyncService {
                 Ok(true)
             }.await;
             match correction {
-                Ok(true) => { failed.remove(&source.owner.path); operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
+                Ok(true) => { failed.remove(&source.owner.path); animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
                     "sync_consistency.applied target={target} mode=full_snapshot owner={} source={choice:?}", source.owner.path)); },
                 Ok(false) => {
-                    operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!("sync_consistency.recapture target={target} owner={} stage=replace", source.owner.path));
+                    animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!("sync_consistency.recapture target={target} owner={} stage=replace", source.owner.path));
                     return Ok(false);
                 },
                 Err(error) if snapshotChanged(&error) => {
-                    operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!("sync_consistency.recapture target={target} owner={} stage=export", source.owner.path));
+                    animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!("sync_consistency.recapture target={target} owner={} stage=export", source.owner.path));
                     return Ok(false);
                 },
                 Err(error) => return Err(error),
@@ -100,7 +100,7 @@ impl SpacePersistenceSyncService {
         let (latest_local, latest_remote) = if correctionCount == 0 { (local, remote) }
             else { self.consistencyReports(target).await? };
         let complete = verifyReports(&latest_local, &latest_remote)?;
-        operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
+        animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
             "sync_consistency.done target={target} mode=full_snapshot corrections={correctionCount} complete={complete} elapsedMs={}", currentTimeMillis() - startedAt));
         Ok(complete)
     }
@@ -110,7 +110,7 @@ impl SpacePersistenceSyncService {
         let args = json!({"owner":source.owner,"token":source.token});
         let reference: RuntimeFileSyncReference = if local { self.callLocal(name,args).await? }
             else { callRemote(&self.state.nodeRouter,target,method,args).await? };
-        operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
+        animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
             "sync_consistency.snapshot target={target} owner={} source={} coverageOnly={coverage_only} bytes={} hash={}",
             source.owner.path, if local { "local" } else { "remote" }, reference.size, reference.contentHash));
         self.synchronizeBlobReferences(target, vec![reference.clone()], &BTreeMap::new()).await?;
@@ -138,7 +138,7 @@ fn correctionPlans<'a>(local: &'a Report, remote: &'a Report, failed: &BTreeMap<
     for manifest in &remote.manifests { files.entry((&manifest.owner.path,&manifest.owner.backend)).or_insert((None,None)).1 = Some(manifest); }
     for path in failed.keys().chain(&local.pendingOwners).chain(&remote.pendingOwners).chain(local.skipped.keys()).chain(remote.skipped.keys()) {
         if !files.keys().any(|(owner,_)| *owner == path) {
-            operit_util::AppLogger::AppLogger::e("CoreSyncTrace", &format!(
+            animabot_util::AppLogger::AppLogger::e("CoreSyncTrace", &format!(
                 "sync_consistency.missing_owner path={path} failed={} localPending={} remotePending={} localSkipped={} remoteSkipped={} localManifest={} remoteManifest={}",
                 failed.contains_key(path), local.pendingOwners.contains(path), remote.pendingOwners.contains(path),
                 local.skipped.contains_key(path), remote.skipped.contains_key(path),
@@ -175,7 +175,7 @@ fn verifyReports(local: &Report, remote: &Report) -> Result<bool, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_store::Transaction::{Backend, Data, Owner, Snapshot};
+    use animabot_store::Transaction::{Backend, Data, Owner, Snapshot};
 
     /// Constructs one complete file inventory independently of its replay state.
     fn report(node: &str, path: &str, value: u64) -> Report {
@@ -193,7 +193,7 @@ mod tests {
         let mut damaged = report("z", "database", 2);
         damaged.manifests[0].damaged = true;
         damaged.manifests[0].contentBytes = u64::MAX;
-        damaged.manifests[0].revision = Some(operit_store::Transaction::Revision {
+        damaged.manifests[0].revision = Some(animabot_store::Transaction::Revision {
             createdAt: 999, originDeviceId: "z".into(), sequence: 1 });
         for (a,b,choice) in [(&healthy,&damaged,Source::Local),(&damaged,&healthy,Source::Remote)] {
             let plans = correctionPlans(a,b,&BTreeMap::new()).unwrap();
@@ -210,7 +210,7 @@ mod tests {
     fn correction_prefers_more_content_before_business_revision() {
         let mut phone = report("a", "models", 123456);
         let mut desktop = report("z", "models", 1);
-        desktop.manifests[0].revision = Some(operit_store::Transaction::Revision {
+        desktop.manifests[0].revision = Some(animabot_store::Transaction::Revision {
             createdAt: 999, originDeviceId: "z".into(), sequence: 1 });
         assert!(phone.manifests[0].contentBytes > desktop.manifests[0].contentBytes);
         phone.manifests.push(report("a", "chats", 1).manifests.remove(0));

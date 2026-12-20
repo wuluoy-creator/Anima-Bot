@@ -22,7 +22,7 @@ function loadModes(): Promise<ModeStore> {
 
 /** Calls the declared character dependency without interpreting its private storage. */
 function characters<I, O>(method: string, input: I): Promise<O> {
-  return ToolPkg.callDependency<I, O>("com.operit.character_cards", method, input);
+  return ToolPkg.callDependency<I, O>("com.animabot.character_cards", method, input);
 }
 
 /** Finds an explicit role selection; conversations created without the character plugin remain unbound. */

@@ -202,7 +202,7 @@ def _plugin_build_environment() -> dict[str, str]:
     environment = os.environ.copy()
     if sys.platform == "darwin":
         paths = environment.get("PATH", os.defpath).split(os.pathsep)
-        selected = environment.get("OPERIT_WASM_TOOL_PATH", "")
+        selected = environment.get("ANIMABOT_WASM_TOOL_PATH", "")
         if selected:
             paths = [path for path in selected.split(os.pathsep) if path] + paths
         else:
@@ -407,7 +407,7 @@ def _generate_plugin_sdk_types(repo_root: Path, *, dry_run: bool) -> None:
             _platform_command("cargo"),
             "run",
             "-p",
-            "operit-plugin-sdk-codegen",
+            "animabot-plugin-sdk-codegen",
             "--",
             "generate",
             str(sdk_source_root),
@@ -421,15 +421,15 @@ def _generate_plugin_sdk_types(repo_root: Path, *, dry_run: bool) -> None:
 
 # Requires the production loader and registration engine to accept every synchronized artifact.
 def _validate_plugin_packages(repo_root: Path, jobs: list[tuple[Path, Path]], *, dry_run: bool) -> None:
-    if os.environ.get("OPERIT_LOCAL_PACKAGE_WITHOUT_TESTS") == "1":
+    if os.environ.get("ANIMABOT_LOCAL_PACKAGE_WITHOUT_TESTS") == "1":
         return
     environment = _host_cargo_environment()
     environment.pop("CARGO_BUILD_TARGET", None)
-    environment["OPERIT_PLUGIN_PARSE_INPUTS"] = json.dumps(
+    environment["ANIMABOT_PLUGIN_PARSE_INPUTS"] = json.dumps(
         {source.name: str(output.resolve()) for source, output in jobs}
     )
     _run_checked_command(
-        [_platform_command("cargo"), "test", "--locked", "-p", "operit-js-bridge", "--lib",
+        [_platform_command("cargo"), "test", "--locked", "-p", "animabot-js-bridge", "--lib",
          "plugin_parse_gate", "--", "--include-ignored", "--nocapture", "--test-threads=1"],
         repo_root / "core", dry_run=dry_run, env=environment,
     )
@@ -594,7 +594,7 @@ def _android_service(serial: str):
         """Run adb without logging the private VM address."""
         return subprocess.check_output([*command, *args], timeout=30, encoding="utf-8", errors="replace").strip()
 
-    adb("shell", "am", "start", "-W", "-n", "com.animabot.debug/app.operit.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", "com.animabot.debug/com.animabot.MainActivity")
     deadline = time.monotonic() + 12
     while True:
         pid = adb("shell", "pidof", "com.animabot.debug")
@@ -651,12 +651,12 @@ def _maybe_hot_reload_output(
     isolates = []
     for isolate in call("getVM")["isolates"]:
         info = call("getIsolate", isolateId=isolate["id"])
-        if "ext.operit.reloadPlugins" in info.get("extensionRPCs", []):
+        if "ext.animabot.reloadPlugins" in info.get("extensionRPCs", []):
             isolates.append(isolate["id"])
     if len(isolates) != 1:
-        raise RuntimeError("Expected exactly one app isolate with ext.operit.reloadPlugins; restart the debug app with the new endpoint")
+        raise RuntimeError("Expected exactly one app isolate with ext.animabot.reloadPlugins; restart the debug app with the new endpoint")
     isolate_id = isolates[0]
-    begin = call("ext.operit.reloadPlugins", isolateId=isolate_id, action="begin")
+    begin = call("ext.animabot.reloadPlugins", isolateId=isolate_id, action="begin")
     if install and not begin.get("verifiedToolPkgImport"):
         raise RuntimeError("The running Debug app lacks verified ToolPkg import. Update the Debug host once.")
     artifacts = [install] if install else _iter_signature_files(_collect_hot_reload_outputs(output_dir))
@@ -664,17 +664,17 @@ def _maybe_hot_reload_output(
         raw = artifact.read_bytes()
         content = base64.b64encode(raw).decode("ascii")
         for offset in range(0, len(content), 24000):
-            call("ext.operit.reloadPlugins", isolateId=isolate_id, action="chunk",
+            call("ext.animabot.reloadPlugins", isolateId=isolate_id, action="chunk",
                  name=artifact.name, content=content[offset:offset + 24000])
     if install:
         digest = hashlib.sha256(raw).hexdigest()
-        result = call("ext.operit.reloadPlugins", isolateId=isolate_id, action="install",
+        result = call("ext.animabot.reloadPlugins", isolateId=isolate_id, action="install",
                       name=install.name, sha256=digest)
         if result.get("sha256") != digest or not result.get("ok") or not result.get("package"):
             raise RuntimeError("Core did not confirm the active ToolPkg bytes")
         print(f"HOT-RELOAD-DONE: {result['package']} v{result['version']} sha256={digest}")
         return
-    call("ext.operit.reloadPlugins", isolateId=isolate_id, action="commit")
+    call("ext.animabot.reloadPlugins", isolateId=isolate_id, action="commit")
     signature = _compute_hot_reload_signature(output_dir)
     state_file = source_dir / HOT_RELOAD_STATE_FILE
     state = _load_state(state_file)
@@ -706,7 +706,7 @@ def _script_prebuild_signature(repo_root: Path, folder: Path) -> str:
         "plugins/tools/sync_plugin_packages.py", "plugins/tools/package.json",
         "plugins/tools/package-lock.json"))
     signature = _compute_paths_signature(repo_root, inputs)
-    return f"{sys.platform}:{os.environ.get('OPERIT_WASM_TOOL_PATH', '')}:{signature}"
+    return f"{sys.platform}:{os.environ.get('ANIMABOT_WASM_TOOL_PATH', '')}:{signature}"
 
 
 def _script_output_signature(folder: Path) -> str | None:
@@ -1060,7 +1060,7 @@ def _sync_main() -> int:
     sys.stderr.reconfigure(encoding="utf-8")
     plugins_root = _plugins_root()
     repo_root = _repo_root()
-    parser = argparse.ArgumentParser(description="Sync Operit2 plugin package sources.")
+    parser = argparse.ArgumentParser(description="Sync Anima-Bot plugin package sources.")
     parser.add_argument(
         "--source",
         choices=("buildin", "external", "runtime", "examples", "all"),
@@ -1086,8 +1086,8 @@ def _sync_main() -> int:
                         help="Stage prepared runtime packages in Flutter's application assets.")
     parser.add_argument("--package", help="Build and install one ToolPkg by folder name, with Core readback")
     target = parser.add_mutually_exclusive_group()
-    target.add_argument("--vm-service", help="Authenticated VM Service URL printed by fvm flutter run")
-    target.add_argument("--android", nargs="?", const="", metavar="SERIAL", help="Target Operit Debug via adb")
+    target.add_argument("--vm-service", help="Authenticated VM Service URL printed by Flutter")
+    target.add_argument("--android", nargs="?", const="", metavar="SERIAL", help="Target Anima-Bot Debug via adb")
     parser.add_argument("--hot-reload-timeout", type=float)
     args = parser.parse_args()
     if args.hot_reload_timeout is None:
@@ -1125,7 +1125,7 @@ def _sync_main() -> int:
     _validate_plugin_packages(repo_root, jobs, dry_run=args.dry_run)
 
     if args.flutter_assets:
-        asset_root = repo_root / "apps/flutter/app/assets/operit/plugins"
+        asset_root = repo_root / "apps/flutter/app/assets/animabot/plugins"
         for source_dir, output_dir in jobs:
             if source_dir.name in {"buildin", "external"}:
                 _stage_flutter_assets(output_dir, asset_root / source_dir.name, dry_run=args.dry_run)

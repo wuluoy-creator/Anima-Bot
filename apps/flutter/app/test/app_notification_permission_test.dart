@@ -4,17 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/notifications/AppNotificationService.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/notifications/AppNotificationService.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('operit/runtime');
+  const channel = MethodChannel('animabot/runtime');
   late _NotificationBridge bridge;
   late AppNotificationService service;
   var isForeground = false;
@@ -46,7 +46,7 @@ void main() {
   test('background notifications preserve content and chat activation', () async {
     await bridge.notify('background');
     expect(bridge.sent, [
-      {'title': 'Operit', 'message': 'Reply ready', 'chatId': 'chat-1'},
+      {'title': 'Anima-Bot', 'message': 'Reply ready', 'chatId': 'chat-1'},
     ]);
     expect(bridge.acknowledged, ['background']);
   });
@@ -55,7 +55,7 @@ void main() {
     await bridge.notify('completed', notificationType: 'ai_message_completed');
     expect(bridge.sent, [
       {
-        'title': 'Operit · Completed',
+        'title': 'Anima-Bot · Completed',
         'message': 'Reply ready',
         'chatId': 'chat-1',
       },
@@ -91,7 +91,7 @@ void main() {
   });
 }
 
-class _NotificationBridge extends OperitRuntimeBridge {
+class _NotificationBridge extends AnimaBotRuntimeBridge {
   final events = StreamController<CoreEvent>();
   final sent = <Object?>[];
   final acknowledged = <String>[];
@@ -135,7 +135,7 @@ class _NotificationBridge extends OperitRuntimeBridge {
           field: null,
         'appNotification': {
           'notificationType': notificationType,
-          'title': 'Operit',
+          'title': 'Anima-Bot',
           'message': 'Reply ready',
           'chatId': 'chat-1',
           'messageTimestamp': null,

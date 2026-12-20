@@ -1,8 +1,8 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserOwner.dart';
-import 'package:operit2/core/host/browser/RuntimeBrowserOwnerSurfaceHost.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserOwner.dart';
+import 'package:animabot/core/host/browser/RuntimeBrowserOwnerSurfaceHost.dart';
 
 class WorkspaceBrowserNativeSurface extends StatefulWidget {
   /// Creates a workspace-mounted native owner WebView surface.

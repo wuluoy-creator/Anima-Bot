@@ -5,24 +5,24 @@ use serde_json::Value;
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
 use super::ToolPkgToolLifecycleBridge::ToolPkgToolLifecycleBridge;
 use crate::plugins::toolpkg::ToolPkgPreHookTimeout::ToolPkgPreHookTimeout;
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{
     TOOLPKG_EVENT_PROMPT_ESTIMATE_FINALIZE, TOOLPKG_EVENT_PROMPT_ESTIMATE_HISTORY,
     TOOLPKG_EVENT_PROMPT_FINALIZE, TOOLPKG_EVENT_PROMPT_HISTORY, TOOLPKG_EVENT_PROMPT_INPUT,
     TOOLPKG_EVENT_SYSTEM_PROMPT_COMPOSE, TOOLPKG_EVENT_TOOL_PROMPT_COMPOSE,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::{
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::{
     decodeToolPkgHookResult, ToolPkgPromptHookRegistration,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_providers::chat::hooks::PromptHookRegistry::{
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_providers::chat::hooks::PromptHookRegistry::{
     PromptEstimateFinalizeHook, PromptEstimateHistoryHook, PromptFinalizeHook, PromptHistoryHook,
     PromptHookContext, PromptHookMutation, PromptHookRegistry, PromptInputHook,
     SystemPromptComposeHook, ToolPromptComposeHook, ToolPromptHookFuture,
 };
-use operit_tools::ToolExecutionManager::ToolExecutionManager;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_tools::ToolExecutionManager::ToolExecutionManager;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 
 /// Shared hook lists owned by one application runtime's prompt bridge.
 ///
@@ -139,11 +139,11 @@ impl ToolPkgPromptHookBridge {
 
 /// Binds one application runtime's chat hook bridges to its own registries and package catalog.
 ///
-/// Every `OperitApplication` calls this once, so each runtime syncs its committed catalog
+/// Every `AnimaBotApplication` calls this once, so each runtime syncs its committed catalog
 /// into its own lists and dispatches through its own registries only.
 pub fn bindApplicationChatHookBridges(
     runtime: ToolPkgBridgeRuntime,
-    runtimeContext: &operit_providers::runtime_support::ProviderRuntimeContext,
+    runtimeContext: &animabot_providers::runtime_support::ProviderRuntimeContext,
 ) {
     let lists = ToolPkgPromptHookBridge::register(&runtimeContext.prompt_hooks(), runtime.clone());
     let summaryHooks = super::ToolPkgSummaryHookBridge::ToolPkgSummaryHookBridge::register(
@@ -219,7 +219,7 @@ fn replace_hooks(
 /// Expands one owner's prompt hooks in manifest order.
 fn registrations(
     container: &ToolPkgContainerRuntime,
-    hooks: &[operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime],
+    hooks: &[animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime],
 ) -> Vec<ToolPkgPromptHookRegistration> {
     hooks
         .iter()
@@ -242,7 +242,7 @@ macro_rules! prompt_bridge_family {
             }
 
             /// Awaits the ToolPkg mutation on the Host-owned execution boundary.
-            fn on_event_async<'a>(&'a self, context: &'a PromptHookContext) -> operit_providers::chat::hooks::PromptHookRegistry::PromptHookFuture<'a> {
+            fn on_event_async<'a>(&'a self, context: &'a PromptHookContext) -> animabot_providers::chat::hooks::PromptHookRegistry::PromptHookFuture<'a> {
                 Box::pin(async move { dispatch_prompt_hooks(
                     &self.0.runtime,
                     &self.0.lists.$list,
@@ -423,7 +423,7 @@ async fn dispatch_prompt_hooks(
                 ("hookId", hook.hookId.clone()),
                 ("function", hook.functionName.clone()),
             ],
-            operit_util::AppLogger::VERBOSE_LEVEL_3,
+            animabot_util::AppLogger::VERBOSE_LEVEL_3,
         );
         let raw = ToolPkgPreHookTimeout::runHook(
             budget.as_ref(),
@@ -451,7 +451,7 @@ async fn dispatch_prompt_hooks(
                     ("package", hook.containerPackageName.clone()),
                     ("hookId", hook.hookId.clone()),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
         } else {
             ChainLogger::verbose_with_level(
@@ -464,7 +464,7 @@ async fn dispatch_prompt_hooks(
                     ("hookId", hook.hookId.clone()),
                     ("changed", ChainLogger::boolField(false)),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
         }
     }
@@ -831,7 +831,7 @@ mod tool_policy_result_tests {
         let owners = ["z.shared", "b.shared", "a.device"];
         let target = std::sync::Mutex::new(Vec::new());
         super::replace_hooks(&target, owners.iter().map(|owner| {
-            operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgPromptHookRegistration {
+            animabot_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgPromptHookRegistration {
                 containerPackageName: (*owner).into(), hookId: "compose".into(),
                 functionName: "compose".into(), functionSource: None,
             }

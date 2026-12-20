@@ -1,5 +1,5 @@
 use super::*;
-use operit_host_api::TcpHost;
+use animabot_host_api::TcpHost;
 
 const NETWORK: [PeerTransport; 3] = [
     PeerTransport::Http,
@@ -213,11 +213,11 @@ async fn fragmented_tcp_header_is_replayed_and_other_connections_keep_working() 
             .listen(host.clone(), endpoint(address.clone()), PeerTransport::Tcp)
             .await
             .unwrap();
-        let idle = operit_host_native_common::NativeTcpHost
+        let idle = animabot_host_native_common::NativeTcpHost
             .connect(&address)
             .await
             .unwrap();
-        let raw = operit_host_native_common::NativeTcpHost
+        let raw = animabot_host_native_common::NativeTcpHost
             .connect(&address)
             .await
             .unwrap();
@@ -253,14 +253,14 @@ async fn fragmented_http_method_is_replayed_and_disabled_tcp_is_rejected() {
         let host = host(); let link = HostPeerLink::default();
         let http = link.listen(host.clone(), endpoint("127.0.0.1:0".into()), PeerTransport::Http).await.unwrap();
         let address = http.localAddress().unwrap();
-        let raw = operit_host_native_common::NativeTcpHost.connect(&address).await.unwrap();
+        let raw = animabot_host_native_common::NativeTcpHost.connect(&address).await.unwrap();
         raw.write(b"OP").await.unwrap();
         roundTrip(host.clone(), &link, &http, PeerTransport::Http).await;
         raw.write(b"TIONS /link HTTP/1.1\r\nHost: localhost\r\nOrigin: https://example.test\r\nAccess-Control-Request-Method: POST\r\nConnection: close\r\n\r\n").await.unwrap();
         let response = raw.read().await.unwrap().unwrap();
         assert!(response.starts_with(b"HTTP/1.1 204"), "{}", String::from_utf8_lossy(&response));
         raw.close().await;
-        let raw = operit_host_native_common::NativeTcpHost.connect(&address).await.unwrap();
+        let raw = animabot_host_native_common::NativeTcpHost.connect(&address).await.unwrap();
         raw.write(&[0, 0, 0, 1, 0]).await.unwrap();
         assert!(raw.read().await.unwrap().is_none());
         raw.close().await; http.close().await;

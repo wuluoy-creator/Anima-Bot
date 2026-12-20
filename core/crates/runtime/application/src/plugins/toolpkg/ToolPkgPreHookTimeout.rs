@@ -1,6 +1,6 @@
 use crate::data::preferences::ApiPreferences::ApiPreferences;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 
 use std::collections::HashMap;
 use std::sync::Mutex;

@@ -1,5 +1,5 @@
 //! Page reclamation shared by the transaction journal and the chat database.
-use operit_host_api::{HostResult, RuntimeSqliteConnection};
+use animabot_host_api::{HostResult, RuntimeSqliteConnection};
 
 /// New files can opt in before their first table. Existing NONE files need a pointer-map rebuild.
 pub(crate) fn enable_incremental(db: &mut dyn RuntimeSqliteConnection) -> HostResult<()> {

@@ -1,5 +1,5 @@
 use super::*;
-use operit_edge_sdk::{
+use animabot_edge_sdk::{
     contract::EDGE_WATCH_PET_OBJECT_ID,
     host::RuntimeStorageHost,
     link::{toCoreValue, CoreCallRequest, CoreCallResponse, RoutedCoreRequest, RoutedCoreRequestKind},
@@ -17,7 +17,7 @@ impl Directory {
     fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let path = std::env::temp_dir().join(format!(
-            "operit-edge-phone-{}-{}-{}",
+            "animabot-edge-phone-{}-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -181,17 +181,17 @@ async fn real_tcp_pairing_admission_expression_and_restart() {
         .peers()
         .call(
             &second.device.node_id,
-            operit_edge_sdk::link::RoutedCoreRequest {
+            animabot_edge_sdk::link::RoutedCoreRequest {
                 spaceId: first.status().unwrap()["spaceId"].as_str().unwrap().into(),
                 originNodeId: first.device.node_id.clone(),
                 targetNodeId: second.device.node_id.clone(),
                 ttl: 0,
-                routeKind: operit_edge_sdk::link::RoutedCoreRequestKind::Target,
-                payload: operit_edge_sdk::link::CoreCallRequest::new(
+                routeKind: animabot_edge_sdk::link::RoutedCoreRequestKind::Target,
+                payload: animabot_edge_sdk::link::CoreCallRequest::new(
                     "phone-face-test",
                     "edge.robotFace",
                     "setExpression",
-                    operit_edge_sdk::link::toCoreValue(RobotFaceExpressionRequest {
+                    animabot_edge_sdk::link::toCoreValue(RobotFaceExpressionRequest {
                         expression: "speaking".into(),
                     })
                     .unwrap(),

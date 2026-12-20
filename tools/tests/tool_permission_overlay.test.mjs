@@ -74,26 +74,26 @@ function host() {
 test('permission API captures durable hooks and prevents registration-time host access', async () => {
   const calls = [];
   const context = vm.createContext({
-    __operitExpose(name, value) { context[name] = value; },
-    __operitCurrentCallId: 'call',
-    __operitGetCallState() { return { params: { __operit_toolpkg_api_version: '2.0.0' } }; },
-    __operitNativeToolPermissionCommand(payload) { calls.push(plain(payload)); return null; },
-    __operitInvokeHostAsync(binding, args) { return Promise.resolve(binding(...args)); },
+    __animabotExpose(name, value) { context[name] = value; },
+    __animabotCurrentCallId: 'call',
+    __animabotGetCallState() { return { params: { __animabot_toolpkg_api_version: '2.0.0' } }; },
+    __animabotNativeToolPermissionCommand(payload) { calls.push(plain(payload)); return null; },
+    __animabotInvokeHostAsync(binding, args) { return Promise.resolve(binding(...args)); },
   });
   vm.runInContext(readSdkScript('ToolPkgApiRuntimeScript.rs'), context);
   const bridge = readSdkScript('ToolPkgRegistrationBridge.rs');
-  vm.runInContext(bridge.replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
+  vm.runInContext(bridge.replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'true'), context);
   vm.runInContext(`
     function onApproval(event) {}
-    __operitGetActiveModuleExports = () => ({onApproval});
+    __animabotGetActiveModuleExports = () => ({onApproval});
     ToolPkg.registerToolPermissionHook({id:'overlay', function:onApproval});
   `, context);
-  assert.deepEqual(JSON.parse(context.__operitToolPkgRegistrationCapture.toolPermissionHooks[0]), { id: 'overlay', function: 'onApproval' });
+  assert.deepEqual(JSON.parse(context.__animabotToolPkgRegistrationCapture.toolPermissionHooks[0]), { id: 'overlay', function: 'onApproval' });
   assert.equal(context.ToolPkg.ui.toolPermissions, undefined);
   assert.throws(() => vm.runInContext('ToolPkg.toolPermissions.list()', context), /during registration/);
   assert.throws(() => vm.runInContext('ToolPkg.toolPermissions.respond("chat", "id", "allow")', context), /during registration/);
   assert.equal(calls.length, 0);
-  vm.runInContext(bridge.replace('__OPERIT_TOOLPKG_REGISTRATION_ONLY__', 'false'), context);
+  vm.runInContext(bridge.replace('__ANIMABOT_TOOLPKG_REGISTRATION_ONLY__', 'false'), context);
   await vm.runInContext('ToolPkg.toolPermissions.list()', context);
   await vm.runInContext('ToolPkg.toolPermissions.respond("chat-b", "request-b", "allow_session")', context);
   assert.deepEqual(calls, [{ operation: 'list' }, { operation: 'respond', chatId: 'chat-b', requestId: 'request-b', result: 'allow_session' }]);
@@ -108,7 +108,7 @@ test('approval hook declares one window directly from snapshots without manual l
   const requests = [request(), request('second', 'chat-b')];
   await fixture.hooks[0].function({ eventPayload: { requests } });
   assert.deepEqual(fixture.calls[0], ['set', 'tool-permission', {
-    route: 'toolpkg:com.operit.permission_overlay:ui:approval', fill: true,
+    route: 'toolpkg:com.animabot.permission_overlay:ui:approval', fill: true,
     state: { request: requests[0], pendingCount: 2 },
   }]);
   await main.onPermissionsChanged({ eventPayload: { requests: [requests[1]] } });
@@ -133,21 +133,21 @@ async function screen(fixture) {
   vm.runInContext(wrapComposeScript(), fixture.context);
   const stream = composeStreamFixture(fixture.context);
   stream.adapt();
-  await fixture.context.__operit_render_compose_dsl({ executionContextKey: 'approval-test', theme: { brightness: 'light', colors: {} },
+  await fixture.context.__animabot_render_compose_dsl({ executionContextKey: 'approval-test', theme: { brightness: 'light', colors: {} },
     state: { request: request(), pendingCount: 2 } });
   /** Walks the host-facing tree, including composed content slots. */
   function nodes(node = stream.latest.tree) { return [node, ...node.children.flatMap(nodes), ...Object.values(node.slots).flatMap(children => children.flatMap(nodes))]; }
   const measure = nodes()[0].props.modifier.__modifierOps.find(operation => operation.name === 'onSizeChanged').args[0];
-  await fixture.context.__operit_dispatch_compose_dsl_action({ actionId: measure.__actionId, payload: { width: 390, height: 844 } });
+  await fixture.context.__animabot_dispatch_compose_dsl_action({ actionId: measure.__actionId, payload: { width: 390, height: 844 } });
   return { nodes,
     async click(text) {
       const node = nodes().find(node => node.props.text === text && node.props.onClick);
       assert.ok(node, `Missing button: ${text}`);
-      return fixture.context.__operit_dispatch_compose_dsl_action({ actionId: node.props.onClick.__actionId });
+      return fixture.context.__animabot_dispatch_compose_dsl_action({ actionId: node.props.onClick.__actionId });
     },
     async update(value) {
-      await fixture.context.__operit_render_compose_dsl({ executionContextKey: 'approval-test', __operit_update_inputs: true,
-        __operit_input_state: { request: value, pendingCount: 1 } });
+      await fixture.context.__animabot_render_compose_dsl({ executionContextKey: 'approval-test', __animabot_update_inputs: true,
+        __animabot_input_state: { request: value, pendingCount: 1 } });
     },
   };
 }

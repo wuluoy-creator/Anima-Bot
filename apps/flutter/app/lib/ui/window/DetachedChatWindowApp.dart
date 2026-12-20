@@ -7,8 +7,8 @@ import '../../core/logging/ClientLogger.dart';
 import '../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../features/chat/screens/AIChatScreen.dart';
 import '../features/chat/viewmodel/ChatViewModel.dart';
-import '../theme/OperitTheme.dart';
-import 'OperitWindowArguments.dart';
+import '../theme/AnimaBotTheme.dart';
+import 'AnimaBotWindowArguments.dart';
 
 class DetachedChatWindowApp extends StatefulWidget {
   const DetachedChatWindowApp({super.key, required this.arguments});
@@ -76,7 +76,7 @@ class _DetachedChatWindowAppState extends State<DetachedChatWindowApp> {
 
   @override
   Widget build(BuildContext context) {
-    return OperitTheme(
+    return AnimaBotTheme(
       initialThemePreferenceSnapshot: widget.arguments.themePreferenceSnapshot,
       initialThemeIsReady: true,
       hostInteractionHostsEnabled: false,

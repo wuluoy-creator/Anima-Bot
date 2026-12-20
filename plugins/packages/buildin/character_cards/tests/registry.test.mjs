@@ -9,7 +9,7 @@ const roots = ["character", "group", "tag", "active-prompt", "memory"];
 test("chat context projection publishes identity only while its menu renders through DSL", () => {
   const api = loadModule("src/ui-contributions.ts"), directory = fixture().snapshot;
   const routes = { editor: "editor-route", selection: "selection-route", execution: "execution-route" };
-  for (const selection of [null, "model:chat", "card:missing", "group:missing", "card:operit", "card:travel", "group:group-one"]) {
+  for (const selection of [null, "model:chat", "card:missing", "group:missing", "card:animabot", "card:travel", "group:group-one"]) {
     const context = plain(api.contextActions(routes, { chatId: "explicit-chat", selection }, directory));
     assert.deepEqual(Object.keys(context).sort(), ["backgroundUri", "identity"]);
     if (selection === null || selection === "model:chat" || selection.endsWith(":missing")) assert.equal(context.identity, null);
@@ -17,13 +17,13 @@ test("chat context projection publishes identity only while its menu renders thr
       assert.deepEqual(Object.keys(context.identity).sort(), ["avatarAction", "avatarUri", "title"]);
       assert.equal(Object.hasOwn(context.identity, "action"), false, "Display titles must not publish a generic click action");
       assert.equal(context.identity.avatarAction.routeId, routes.editor);
-      if (selection === "card:operit") assert.equal(context.identity.title, "Operit");
+      if (selection === "card:animabot") assert.equal(context.identity.title, "Anima-Bot");
     }
   }
-  const bindings = ["card:missing", "group:missing", "model:chat", "card:operit"].map((selection, index) => ({ chatId: "chat-" + index, selection }));
+  const bindings = ["card:missing", "group:missing", "model:chat", "card:animabot"].map((selection, index) => ({ chatId: "chat-" + index, selection }));
   const sections = plain(api.listSections(routes.editor, directory, bindings, [...bindings.map(binding => binding.chatId), "unbound-chat"])).sections;
   assert.deepEqual(sections.find(section => section.id === "model:chat").chatIds, ["chat-0", "chat-1", "chat-2", "unbound-chat"]);
-  assert.deepEqual(sections.find(section => section.id === "card:operit").chatIds, ["chat-3"]);
+  assert.deepEqual(sections.find(section => section.id === "card:animabot").chatIds, ["chat-3"]);
 });
 
 /** Builds a real SDK-shaped command event for parser/help checks without business persistence. */
@@ -98,12 +98,12 @@ test("memory command provider retains exact shared owner scope", () => {
 /** Verifies the import command keeps pasted JSON inline and defers a file path without reading it during parsing. */
 test("memory import accepts pasted JSON or a file path", () => {
   const api = loadModule("src/commands.ts");
-  const inline = api.parseMemoryCommand(["character", "operit", "import", "SKIP", '{"version":"2.0"}']);
+  const inline = api.parseMemoryCommand(["character", "animabot", "import", "SKIP", '{"version":"2.0"}']);
   assert.equal(inline.kind, "domain"); assert.equal(inline.operation, "memory.import");
-  assert.deepEqual(plain(inline.payload), { ownerKey: "character:operit", strategy: "SKIP", content: '{"version":"2.0"}' });
-  const file = api.parseMemoryCommand(["character", "operit", "import", "UPDATE", "/home/test/backup.json"]);
+  assert.deepEqual(plain(inline.payload), { ownerKey: "character:animabot", strategy: "SKIP", content: '{"version":"2.0"}' });
+  const file = api.parseMemoryCommand(["character", "animabot", "import", "UPDATE", "/home/test/backup.json"]);
   assert.equal(file.kind, "deferred"); assert.equal(typeof file.execute, "function");
-  assert.throws(() => api.parseMemoryCommand(["character", "operit", "import", "REPLACE", "/home/test/backup.json"]), /SKIP \| UPDATE \| CREATE_NEW/);
+  assert.throws(() => api.parseMemoryCommand(["character", "animabot", "import", "REPLACE", "/home/test/backup.json"]), /SKIP \| UPDATE \| CREATE_NEW/);
 });
 
 /** Verifies invalid host command events remain explicit failures in text and structured outputs. */
@@ -146,21 +146,21 @@ test("one character-and-memory package registers native selection, embedded side
   const inputMenuScreen = () => { throw new Error("Registration tests do not render input-menu UI"); };
   const memoryMenuScreen = () => { throw new Error("Registration does not render memory controls"); };
   const memoryStatusScreen = () => { throw new Error("Registration does not render memory status"); };
-  assert.equal(api.register({ id: "com.operit.character_cards", title: "角色卡", icon: "Badge", order: 150 }, screen, attachmentScreen, sidebarScreen, selectionScreen, groupExecutionScreen, memoryScreen, inputMenuScreen, memoryMenuScreen, memoryStatusScreen), true);
+  assert.equal(api.register({ id: "com.animabot.character_cards", title: "角色卡", icon: "Badge", order: 150 }, screen, attachmentScreen, sidebarScreen, selectionScreen, groupExecutionScreen, memoryScreen, inputMenuScreen, memoryMenuScreen, memoryStatusScreen), true);
   api.registerUiRequestChannel();
-  const managementRoute = "toolpkg:com.operit.character_cards:ui:main";
-  const attachmentRoute = "toolpkg:com.operit.character_cards:ui:memory-attachment";
+  const managementRoute = "toolpkg:com.animabot.character_cards:ui:main";
+  const attachmentRoute = "toolpkg:com.animabot.character_cards:ui:memory-attachment";
   assert.equal(routes.length, 9);
   assert.deepEqual(plain(routes), [
     { id: "main", route: managementRoute, runtime: "compose_dsl", keepAlive: true, title: { zh: "角色卡", en: "Characters" } },
     { id: "memory-attachment", route: attachmentRoute, runtime: "compose_dsl", keepAlive: false, title: { zh: "记忆附件", en: "Memory attachment" } },
-    { id: "chat-sidebar", route: "toolpkg:com.operit.character_cards:ui:chat-sidebar", runtime: "compose_dsl", keepAlive: true, title: { zh: "会话侧边栏", en: "Chat sidebar" } },
-    { id: "chat-input-menu", route: "toolpkg:com.operit.character_cards:ui:chat-input-menu", runtime: "compose_dsl", keepAlive: false, title: { zh: "当前角色卡", en: "Current character" } },
-    { id: "selection", route: "toolpkg:com.operit.character_cards:ui:selection", runtime: "compose_dsl", keepAlive: false, title: { zh: "切换角色卡或群组", en: "Switch character or group" } },
-    { id: "group-execution", route: "toolpkg:com.operit.character_cards:ui:group-execution", runtime: "compose_dsl", keepAlive: false, title: { zh: "群组执行", en: "Group execution" } },
-    { id: "memory", route: "toolpkg:com.operit.character_cards:ui:memory", runtime: "compose_dsl", keepAlive: true, title: { zh: "记忆", en: "Memory" } },
-    { id: "chat-input-memory", route: "toolpkg:com.operit.character_cards:ui:chat-input-memory", runtime: "compose_dsl", keepAlive: false, title: { zh: "记忆", en: "Memory" } },
-    { id: "memory-status", route: "toolpkg:com.operit.character_cards:ui:memory-status", runtime: "compose_dsl", keepAlive: false, title: { zh: "记忆状态", en: "Memory status" } },
+    { id: "chat-sidebar", route: "toolpkg:com.animabot.character_cards:ui:chat-sidebar", runtime: "compose_dsl", keepAlive: true, title: { zh: "会话侧边栏", en: "Chat sidebar" } },
+    { id: "chat-input-menu", route: "toolpkg:com.animabot.character_cards:ui:chat-input-menu", runtime: "compose_dsl", keepAlive: false, title: { zh: "当前角色卡", en: "Current character" } },
+    { id: "selection", route: "toolpkg:com.animabot.character_cards:ui:selection", runtime: "compose_dsl", keepAlive: false, title: { zh: "切换角色卡或群组", en: "Switch character or group" } },
+    { id: "group-execution", route: "toolpkg:com.animabot.character_cards:ui:group-execution", runtime: "compose_dsl", keepAlive: false, title: { zh: "群组执行", en: "Group execution" } },
+    { id: "memory", route: "toolpkg:com.animabot.character_cards:ui:memory", runtime: "compose_dsl", keepAlive: true, title: { zh: "记忆", en: "Memory" } },
+    { id: "chat-input-memory", route: "toolpkg:com.animabot.character_cards:ui:chat-input-memory", runtime: "compose_dsl", keepAlive: false, title: { zh: "记忆", en: "Memory" } },
+    { id: "memory-status", route: "toolpkg:com.animabot.character_cards:ui:memory-status", runtime: "compose_dsl", keepAlive: false, title: { zh: "记忆状态", en: "Memory status" } },
   ]);
   assert.equal(routes[0].screen, screen); assert.equal(routes[1].screen, attachmentScreen);
   assert.equal(routes[2].screen, sidebarScreen); assert.equal(routes[3].screen, inputMenuScreen); assert.equal(routes[4].screen, selectionScreen); assert.equal(routes[5].screen, groupExecutionScreen); assert.equal(routes[6].screen, memoryScreen);
@@ -172,12 +172,12 @@ test("one character-and-memory package registers native selection, embedded side
   assert.deepEqual(plain(navigation.filter(
     /** Requires exactly one directly embedded input-menu registration. */
     entry => entry.surface === "chat_input_menu",
-  )), [{ id: "current-character", route: "toolpkg:com.operit.character_cards:ui:chat-input-menu", surface: "chat_input_menu", title: { zh: "当前角色卡", en: "Current character" }, order: 150, params: {} }]);
+  )), [{ id: "current-character", route: "toolpkg:com.animabot.character_cards:ui:chat-input-menu", surface: "chat_input_menu", title: { zh: "当前角色卡", en: "Current character" }, order: 150, params: {} }]);
   assert.deepEqual(plain(navigation.filter(
     /** Validates the single legacy role tab and their exact opaque input on the shared registered sidebar route. */
     entry => entry.surface === "chat_sidebar_tabs",
   )), [
-    { id: "sidebar-characters", route: "toolpkg:com.operit.character_cards:ui:chat-sidebar", surface: "chat_sidebar_tabs", title: { zh: "角色卡", en: "Characters" }, icon: "Badge", order: 150, params: { view: "characters" } },
+    { id: "sidebar-characters", route: "toolpkg:com.animabot.character_cards:ui:chat-sidebar", surface: "chat_sidebar_tabs", title: { zh: "角色卡", en: "Characters" }, icon: "Badge", order: 150, params: { view: "characters" } },
   ]);
   const sidebar = navigation.filter(
     /** Requires exactly the host's sidebar extension surface. */
@@ -185,7 +185,7 @@ test("one character-and-memory package registers native selection, embedded side
   );
   assert.equal(sidebar.length, 2);
   assert.deepEqual(plain(sidebar[0]), { id: "sidebar", route: managementRoute, surface: "main_sidebar_plugins", title: { zh: "角色卡", en: "Characters" }, icon: "Badge", order: 150 });
-  assert.deepEqual(plain(sidebar[1]), { id: "memory-settings", route: "toolpkg:com.operit.character_cards:ui:memory", surface: "main_sidebar_plugins", title: { zh: "记忆", en: "Memory" }, icon: "Memory", order: 151 });
+  assert.deepEqual(plain(sidebar[1]), { id: "memory-settings", route: "toolpkg:com.animabot.character_cards:ui:memory", surface: "main_sidebar_plugins", title: { zh: "记忆", en: "Memory" }, icon: "Memory", order: 151 });
   const toolbox = navigation.filter(
     /** Keeps the existing toolbox entry separate from attachment registration. */
     definition => definition.surface === "toolbox",

@@ -1,4 +1,4 @@
-/** Public contract for dependent packages. A caller must declare com.operit.subagents. */
+/** Public contract for dependent packages. A caller must declare com.animabot.subagents. */
 export interface AgentSummary {
   id: string; parentChatId: string; chatId: string; name: string; status: string;
   diagnostics?: Array<"terminal_capacity_exhausted">;
@@ -13,5 +13,5 @@ export type Request =
 export interface TerminalCleanupResult { closed: string[]; retained: string[] }
 export interface WaitResult { timed_out: boolean; agents: AgentSummary[] }
 export function request<T>(payload: Request): Promise<T> {
-  return ToolPkg.callDependency<Request, T>("com.operit.subagents", "agents.request", payload);
+  return ToolPkg.callDependency<Request, T>("com.animabot.subagents", "agents.request", payload);
 }

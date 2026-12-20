@@ -15,7 +15,7 @@ cargo run --locked --manifest-path edge/boards/headless_sensor/Cargo.toml
 
 `--once` runs the local agent without creating a network listener. Normal startup
 persists identity and Space state in `.sensor-state` (override with
-`OPERIT_SENSOR_STATE`), listens on loopback and prints its assigned TCP address.
+`ANIMABOT_SENSOR_STATE`), listens on loopback and prints its assigned TCP address.
 Use a Core on the same machine to check inbound pairing. Console commands:
 
 - `agent`: read the local sensor through the agent tool loop.

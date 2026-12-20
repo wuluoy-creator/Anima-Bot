@@ -369,7 +369,7 @@ impl<'a> EmitContext<'a> {
         let mut body = String::new();
         self.emit_scope(&mut body, &[], "");
 
-        let mut output = String::from("// Generated from operit-plugin-sdk Rust declarations.\n\n");
+        let mut output = String::from("// Generated from animabot-plugin-sdk Rust declarations.\n\n");
         for (file, names) in self.imports.borrow().iter() {
             output.push_str("import type { ");
             output.push_str(&names.iter().cloned().collect::<Vec<_>>().join(", "));

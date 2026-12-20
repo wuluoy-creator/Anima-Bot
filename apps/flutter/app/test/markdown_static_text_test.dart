@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/interactions/MessagePressShield.dart';
-import 'package:operit2/ui/common/markdown/MarkdownNodeGrouper.dart';
-import 'package:operit2/ui/common/markdown/MarkdownTextReveal.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/common/interactions/MessagePressShield.dart';
+import 'package:animabot/ui/common/markdown/MarkdownNodeGrouper.dart';
+import 'package:animabot/ui/common/markdown/MarkdownTextReveal.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
 
 /// Verifies completed text skips reveal work while preserving text interaction.
 void main() {

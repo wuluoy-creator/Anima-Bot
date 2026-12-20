@@ -24,15 +24,15 @@
 #include "engine_channel_lifetime.h"
 #include "flutter_window.h"
 #include "keyboard_message_normalizer.h"
-#include "operit_app_identity.h"
-#include "operit_runtime_channel.h"
+#include "animabot_app_identity.h"
+#include "animabot_runtime_channel.h"
 #include "system_audio_input_channel.h"
 #include "utils.h"
 
 namespace {
 
-constexpr wchar_t kOperitToastAppUserModelId[] = OPERIT_WIDEN(OPERIT_APP_USER_MODEL_ID);
-constexpr wchar_t kOperitAppName[] = OPERIT_WIDEN(OPERIT_APP_NAME);
+constexpr wchar_t kAnimaBotToastAppUserModelId[] = ANIMABOT_WIDEN(ANIMABOT_APP_USER_MODEL_ID);
+constexpr wchar_t kAnimaBotAppName[] = ANIMABOT_WIDEN(ANIMABOT_APP_NAME);
 
 /// Throws a descriptive startup error when one Windows toast setup call fails.
 void RequireWindowsToastSuccess(HRESULT result, const char* operation) {
@@ -48,17 +48,17 @@ void RequireWindowsRegistrySuccess(LSTATUS result, const char* operation) {
   }
 }
 
-/// Registers the current executable as the desktop toast activator for Operit.
-void ConfigureOperitWindowsToastIdentity() {
+/// Registers the current executable as the desktop toast activator for Anima-Bot.
+void ConfigureAnimaBotWindowsToastIdentity() {
   RequireWindowsToastSuccess(
-      ::SetCurrentProcessExplicitAppUserModelID(kOperitToastAppUserModelId),
-      "Failed to assign the Operit Windows notification identity.");
+      ::SetCurrentProcessExplicitAppUserModelID(kAnimaBotToastAppUserModelId),
+      "Failed to assign the Anima-Bot Windows notification identity.");
 
   std::array<wchar_t, 32768> executable_path{};
   const DWORD path_length = ::GetModuleFileNameW(
       nullptr, executable_path.data(), static_cast<DWORD>(executable_path.size()));
   if (path_length == 0 || path_length == executable_path.size()) {
-    throw std::runtime_error("Failed to resolve the Operit executable path.");
+    throw std::runtime_error("Failed to resolve the Anima-Bot executable path.");
   }
 
   PWSTR start_menu_path = nullptr;
@@ -67,9 +67,9 @@ void ConfigureOperitWindowsToastIdentity() {
                              &start_menu_path),
       "Failed to resolve the Windows Start Menu path.");
   const std::filesystem::path shortcut_directory =
-      std::filesystem::path(start_menu_path) / L"Programs" / kOperitAppName;
+      std::filesystem::path(start_menu_path) / L"Programs" / kAnimaBotAppName;
   const std::filesystem::path shortcut_path =
-      shortcut_directory / (std::wstring(kOperitAppName) + L".lnk");
+      shortcut_directory / (std::wstring(kAnimaBotAppName) + L".lnk");
   ::CoTaskMemFree(start_menu_path);
   std::error_code directory_error;
   std::filesystem::create_directories(shortcut_directory, directory_error);
@@ -84,91 +84,91 @@ void ConfigureOperitWindowsToastIdentity() {
       "Failed to create the Windows Start Menu shortcut.");
   RequireWindowsToastSuccess(
       shell_link->SetPath(executable_path.data()),
-      "Failed to set the Operit shortcut executable path.");
+      "Failed to set the Anima-Bot shortcut executable path.");
 
   Microsoft::WRL::ComPtr<IPropertyStore> property_store;
   RequireWindowsToastSuccess(
       shell_link.As(&property_store),
-      "Failed to access the Operit shortcut property store.");
+      "Failed to access the Anima-Bot shortcut property store.");
   PROPVARIANT app_user_model_id;
   ::PropVariantInit(&app_user_model_id);
   RequireWindowsToastSuccess(
-      ::InitPropVariantFromString(kOperitToastAppUserModelId, &app_user_model_id),
-      "Failed to create the Operit notification identity property.");
+      ::InitPropVariantFromString(kAnimaBotToastAppUserModelId, &app_user_model_id),
+      "Failed to create the Anima-Bot notification identity property.");
   RequireWindowsToastSuccess(
       property_store->SetValue(PKEY_AppUserModel_ID, app_user_model_id),
-      "Failed to set the Operit notification identity on its shortcut.");
+      "Failed to set the Anima-Bot notification identity on its shortcut.");
   ::PropVariantClear(&app_user_model_id);
   RequireWindowsToastSuccess(
       property_store->Commit(),
-      "Failed to commit the Operit shortcut notification identity.");
+      "Failed to commit the Anima-Bot shortcut notification identity.");
 
   Microsoft::WRL::ComPtr<IPersistFile> persist_file;
   RequireWindowsToastSuccess(
       shell_link.As(&persist_file),
-      "Failed to persist the Operit Start Menu shortcut.");
+      "Failed to persist the Anima-Bot Start Menu shortcut.");
   RequireWindowsToastSuccess(
       persist_file->Save(shortcut_path.c_str(), TRUE),
-      "Failed to save the Operit Start Menu shortcut.");
+      "Failed to save the Anima-Bot Start Menu shortcut.");
 
   RequireWindowsToastSuccess(
       shell_link->SetArguments(L"--data-rescue"),
-      "Failed to set the Operit data rescue shortcut arguments.");
+      "Failed to set the Anima-Bot data rescue shortcut arguments.");
   const std::filesystem::path rescue_shortcut_path =
-      shortcut_directory / (std::wstring(kOperitAppName) + L" Data Rescue.lnk");
+      shortcut_directory / (std::wstring(kAnimaBotAppName) + L" Data Rescue.lnk");
   RequireWindowsToastSuccess(
       persist_file->Save(rescue_shortcut_path.c_str(), TRUE),
-      "Failed to save the Operit data rescue shortcut.");
+      "Failed to save the Anima-Bot data rescue shortcut.");
 }
 
-/// Registers this executable as the handler for Operit notification protocol URLs.
-void ConfigureOperitNotificationProtocol() {
+/// Registers this executable as the handler for Anima-Bot notification protocol URLs.
+void ConfigureAnimaBotNotificationProtocol() {
   std::array<wchar_t, 32768> executable_path{};
   const DWORD path_length = ::GetModuleFileNameW(
       nullptr, executable_path.data(), static_cast<DWORD>(executable_path.size()));
   if (path_length == 0 || path_length == executable_path.size()) {
-    throw std::runtime_error("Failed to resolve the Operit executable path.");
+    throw std::runtime_error("Failed to resolve the Anima-Bot executable path.");
   }
 
   HKEY protocol_key = nullptr;
   RequireWindowsRegistrySuccess(
-      ::RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Classes\\" OPERIT_WIDEN(OPERIT_URI_SCHEME), 0,
+      ::RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Classes\\" ANIMABOT_WIDEN(ANIMABOT_URI_SCHEME), 0,
                         nullptr, 0, KEY_SET_VALUE, nullptr, &protocol_key,
                         nullptr),
-      "Failed to create the Operit notification protocol registry key.");
-  const std::wstring protocol_description = L"URL:" OPERIT_WIDEN(OPERIT_APP_NAME) L" Protocol";
+      "Failed to create the Anima-Bot notification protocol registry key.");
+  const std::wstring protocol_description = L"URL:" ANIMABOT_WIDEN(ANIMABOT_APP_NAME) L" Protocol";
   RequireWindowsRegistrySuccess(
       ::RegSetValueExW(protocol_key, nullptr, 0, REG_SZ,
                        reinterpret_cast<const BYTE*>(protocol_description.c_str()),
                        static_cast<DWORD>((protocol_description.size() + 1) * sizeof(wchar_t))),
-      "Failed to set the Operit notification protocol description.");
+      "Failed to set the Anima-Bot notification protocol description.");
   RequireWindowsRegistrySuccess(
       ::RegSetValueExW(protocol_key, L"URL Protocol", 0, REG_SZ,
                        reinterpret_cast<const BYTE*>(L""), sizeof(wchar_t)),
-      "Failed to mark the Operit notification protocol as a URL handler.");
+      "Failed to mark the Anima-Bot notification protocol as a URL handler.");
   ::RegCloseKey(protocol_key);
 
   HKEY command_key = nullptr;
   RequireWindowsRegistrySuccess(
       ::RegCreateKeyExW(HKEY_CURRENT_USER,
-                        L"Software\\Classes\\" OPERIT_WIDEN(OPERIT_URI_SCHEME) L"\\shell\\open\\command", 0,
+                        L"Software\\Classes\\" ANIMABOT_WIDEN(ANIMABOT_URI_SCHEME) L"\\shell\\open\\command", 0,
                         nullptr, 0, KEY_SET_VALUE, nullptr, &command_key,
                         nullptr),
-      "Failed to create the Operit notification protocol command registry key.");
+      "Failed to create the Anima-Bot notification protocol command registry key.");
   const std::wstring command = std::wstring(L"\"") + executable_path.data() +
                                L"\" \"%1\"";
   RequireWindowsRegistrySuccess(
       ::RegSetValueExW(command_key, nullptr, 0, REG_SZ,
                        reinterpret_cast<const BYTE*>(command.c_str()),
                        static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t))),
-      "Failed to set the Operit notification protocol command.");
+      "Failed to set the Anima-Bot notification protocol command.");
   ::RegCloseKey(command_key);
 }
 
 /// Extracts the notification protocol URI from a Flutter desktop command line.
 std::optional<std::string> NotificationActivationArgument(
     const std::vector<std::string>& command_line_arguments) {
-  constexpr char kNotificationPrefix[] = OPERIT_URI_SCHEME "://notification/";
+  constexpr char kNotificationPrefix[] = ANIMABOT_URI_SCHEME "://notification/";
   for (const std::string& argument : command_line_arguments) {
     if (argument.compare(0, sizeof(kNotificationPrefix) - 1,
                          kNotificationPrefix) == 0) {
@@ -221,10 +221,10 @@ std::wstring QuoteWindowsArgument(const std::wstring& argument) {
   return quoted;
 }
 
-/// Runs the sibling operit2-cli executable for headless subcommands (gateway,
+/// Runs the sibling animabot-cli executable for headless subcommands (gateway,
 /// tui, cli, daemon, rescue) so one app installation serves the window, the
 /// TUI, and the gateway. Returns true and fills |exit_code| when forwarded.
-bool ForwardHeadlessSubcommandToOperitCli(
+bool ForwardHeadlessSubcommandToAnimaBotCli(
     const std::vector<std::string>& command_line_arguments, int* exit_code) {
   if (command_line_arguments.empty()) {
     return false;
@@ -250,7 +250,7 @@ bool ForwardHeadlessSubcommandToOperitCli(
   }
   const std::filesystem::path cli_path =
       std::filesystem::path(executable_path.data()).parent_path() /
-      L"operit2-cli.exe";
+      L"animabot-cli.exe";
   std::wstring command_line = L"\"" + cli_path.wstring() + L"\"";
   for (size_t index = 0; index < command_line_arguments.size(); ++index) {
     command_line +=
@@ -266,7 +266,7 @@ bool ForwardHeadlessSubcommandToOperitCli(
   if (!::CreateProcessW(cli_path.c_str(), command_line.data(), nullptr, nullptr,
                         TRUE, 0, nullptr, nullptr, &startup_info,
                         &process_information)) {
-    std::fprintf(stderr, "operit2-cli.exe not found next to the Operit app\n");
+    std::fprintf(stderr, "animabot-cli.exe not found next to the Anima-Bot app\n");
     *exit_code = 127;
     return true;
   }
@@ -279,14 +279,14 @@ bool ForwardHeadlessSubcommandToOperitCli(
   return true;
 }
 
-/// Transfers one notification protocol URI to the existing main Operit window.
+/// Transfers one notification protocol URI to the existing main Anima-Bot window.
 bool ForwardNotificationActivationToExistingWindow(const std::string& uri) {
-  HWND window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kOperitAppName);
+  HWND window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kAnimaBotAppName);
   if (window == nullptr) {
     return false;
   }
   COPYDATASTRUCT copy_data{};
-  copy_data.dwData = kOperitNotificationActivationCopyData;
+  copy_data.dwData = kAnimaBotNotificationActivationCopyData;
   copy_data.cbData = static_cast<DWORD>(uri.size() + 1);
   copy_data.lpData = const_cast<char*>(uri.c_str());
   DWORD_PTR response = FALSE;
@@ -304,18 +304,18 @@ bool ForwardNotificationActivationToExistingWindow(const std::string& uri) {
 }  // namespace
 
 /// Presents the native crash dialog for unhandled Windows exceptions.
-LONG WINAPI OperitUnhandledExceptionFilter(EXCEPTION_POINTERS* exception) {
-  return ReportOperitWindowsNativeCrash(exception);
+LONG WINAPI AnimaBotUnhandledExceptionFilter(EXCEPTION_POINTERS* exception) {
+  return ReportAnimaBotWindowsNativeCrash(exception);
 }
 
 /// Runs the Windows Flutter application message loop.
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
-  ::SetUnhandledExceptionFilter(OperitUnhandledExceptionFilter);
+  ::SetUnhandledExceptionFilter(AnimaBotUnhandledExceptionFilter);
   try {
-    if (!::SetEnvironmentVariableW(L"OPERIT_PLUGIN_SDK_INSTANCE", OPERIT_WIDEN(OPERIT_PLUGIN_SDK_INSTANCE)) ||
-        !::SetEnvironmentVariableW(L"OPERIT_DEBUG_VARIANT", OPERIT_WIDEN(OPERIT_DEBUG_ENV_VALUE))) {
-      throw std::runtime_error("Cannot set the Operit Host identity");
+    if (!::SetEnvironmentVariableW(L"ANIMABOT_PLUGIN_SDK_INSTANCE", ANIMABOT_WIDEN(ANIMABOT_PLUGIN_SDK_INSTANCE)) ||
+        !::SetEnvironmentVariableW(L"ANIMABOT_DEBUG_VARIANT", ANIMABOT_WIDEN(ANIMABOT_DEBUG_ENV_VALUE))) {
+      throw std::runtime_error("Cannot set the Anima-Bot Host identity");
     }
     // Attach to console when present (e.g., 'flutter run') or create a
     // new console when running with a debugger.
@@ -326,11 +326,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     std::vector<std::string> command_line_arguments =
         GetCommandLineArguments();
     int cli_exit_code = 0;
-    if (ForwardHeadlessSubcommandToOperitCli(command_line_arguments,
+    if (ForwardHeadlessSubcommandToAnimaBotCli(command_line_arguments,
                                              &cli_exit_code)) {
       return cli_exit_code;
     }
-    if (!CompleteOperitAdministratorRestart(&command_line_arguments)) {
+    if (!CompleteAnimaBotAdministratorRestart(&command_line_arguments)) {
       return EXIT_FAILURE;
     }
     // Initialize COM after an elevated replacement has waited for its old owner.
@@ -338,19 +338,19 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     const bool data_rescue = std::find(command_line_arguments.begin(),
         command_line_arguments.end(), "--data-rescue") != command_line_arguments.end();
     if (!data_rescue) {
-      ConfigureOperitWindowsToastIdentity();
-      ConfigureOperitNotificationProtocol();
+      ConfigureAnimaBotWindowsToastIdentity();
+      ConfigureAnimaBotNotificationProtocol();
     }
     // SDK activations share the primary process even while its Core is initializing.
     const bool sdk_activation = !data_rescue && std::find(command_line_arguments.begin(),
-        command_line_arguments.end(), OPERIT_URI_SCHEME "://plugin-sdk") != command_line_arguments.end();
+        command_line_arguments.end(), ANIMABOT_URI_SCHEME "://plugin-sdk") != command_line_arguments.end();
     const bool child_window = !command_line_arguments.empty() &&
         command_line_arguments.front() == "multi_window";
     HANDLE sdk_owner = nullptr;
     if (!data_rescue && !child_window) {
-      sdk_owner = ::CreateMutexW(nullptr, FALSE, L"Local\\" OPERIT_WIDEN(OPERIT_APP_NAME) L".PluginSdkOwner");
+      sdk_owner = ::CreateMutexW(nullptr, FALSE, L"Local\\" ANIMABOT_WIDEN(ANIMABOT_APP_NAME) L".PluginSdkOwner");
       if (sdk_owner == nullptr) {
-        throw std::runtime_error("Cannot create Operit Plugin SDK process identity");
+        throw std::runtime_error("Cannot create Anima-Bot Plugin SDK process identity");
       }
       const bool existing_owner = ::GetLastError() == ERROR_ALREADY_EXISTS;
       if (existing_owner) {
@@ -373,7 +373,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
               break;
             }
           } else {
-            HWND window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kOperitAppName);
+            HWND window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kAnimaBotAppName);
             if (window != nullptr) {
               ::ShowWindow(window, ::IsIconic(window) ? SW_RESTORE : SW_SHOW);
               ::SetForegroundWindow(window);
@@ -401,7 +401,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     FlutterWindow window(project, data_rescue);
     Win32Window::Point origin(10, 10);
     Win32Window::Size size(1280, 720);
-    if (!window.Create(kOperitAppName, origin, size)) {
+    if (!window.Create(kAnimaBotAppName, origin, size)) {
       return EXIT_FAILURE;
     }
     window.SetQuitOnClose(true);
@@ -410,7 +410,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     while (::GetMessage(&msg, nullptr, 0, 0)) {
       // TranslateMessage must see the same scan code as Flutter so generated
       // WM_CHAR events preserve the injected key's physical identity too.
-      msg.lParam = NormalizeOperitKeyboardMessage(msg.message, msg.wParam,
+      msg.lParam = NormalizeAnimaBotKeyboardMessage(msg.message, msg.wParam,
                                                  msg.lParam);
       ::TranslateMessage(&msg);
       ::DispatchMessage(&msg);
@@ -421,19 +421,19 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     ::CoUninitialize();
     return EXIT_SUCCESS;
   } catch (const std::exception& error) {
-    ShowOperitWindowsCrashScreen(error.what());
-    ShutdownOperitRuntimeChannel();
-    ShutdownAllOperitEngineChannels();
+    ShowAnimaBotWindowsCrashScreen(error.what());
+    ShutdownAnimaBotRuntimeChannel();
+    ShutdownAllAnimaBotEngineChannels();
     ShutdownSystemAudioInputChannel();
-    ShutdownOperitCrashChannel();
+    ShutdownAnimaBotCrashChannel();
     ::CoUninitialize();
     return EXIT_FAILURE;
   } catch (...) {
-    ShowOperitWindowsCrashScreen("Unhandled C++ exception outside Flutter.");
-    ShutdownOperitRuntimeChannel();
-    ShutdownAllOperitEngineChannels();
+    ShowAnimaBotWindowsCrashScreen("Unhandled C++ exception outside Flutter.");
+    ShutdownAnimaBotRuntimeChannel();
+    ShutdownAllAnimaBotEngineChannels();
     ShutdownSystemAudioInputChannel();
-    ShutdownOperitCrashChannel();
+    ShutdownAnimaBotCrashChannel();
     ::CoUninitialize();
     return EXIT_FAILURE;
   }

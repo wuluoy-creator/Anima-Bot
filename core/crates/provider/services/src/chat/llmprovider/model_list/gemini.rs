@@ -1,6 +1,6 @@
 //! Gemini model discovery, query-key authentication, and generation-model filtering.
 
-use operit_model::ModelConfigData::{
+use animabot_model::ModelConfigData::{
     AvailableProviderModel, ProviderOperationSpec, ProviderProfile,
 };
 use serde_json::Value;

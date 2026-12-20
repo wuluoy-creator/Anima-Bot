@@ -34,7 +34,7 @@ for (const name of packages) {
     visit(ast);
     assert.deepEqual(references, [], 'A published client must not import any sibling, implementation, or npm file');
     assert.equal(ast.referencedFiles.length, 0, 'Triple slash file dependencies also break a copied client');
-    const dir = mkdtempSync(path.join(tmpdir(), 'operit-copied-client-'));
+    const dir = mkdtempSync(path.join(tmpdir(), 'animabot-copied-client-'));
     try {
       const client = path.join(dir, 'api.ts');
       writeFileSync(client, source);
@@ -92,11 +92,11 @@ for (const name of packages) {
 }
 
 for (const [name, provider, method] of [
-  ['external/qqbot', 'com.operit.qqbot_bundle', 'channel.v1'],
-  ['external/wechat', 'com.operit.wechat_bot', 'channel.v1'],
-  ['external/feishu', 'com.operit.feishu_bot', 'channel.v1'],
-  ['external/connector_hub', 'com.operit.connector_hub', 'connectors.v1'],
-  ['external/project_maintenance', 'com.operit.project_maintenance', 'maintenance.request'],
+  ['external/qqbot', 'com.animabot.qqbot_bundle', 'channel.v1'],
+  ['external/wechat', 'com.animabot.wechat_bot', 'channel.v1'],
+  ['external/feishu', 'com.animabot.feishu_bot', 'channel.v1'],
+  ['external/connector_hub', 'com.animabot.connector_hub', 'connectors.v1'],
+  ['external/project_maintenance', 'com.animabot.project_maintenance', 'maintenance.request'],
 ]) {
   test(`${name}: copied wrapper routes once and preserves transport failures`, async () => {
     const manifest = JSON.parse(readFileSync(path.join(packageRoot, name, 'manifest.json'), 'utf8'));

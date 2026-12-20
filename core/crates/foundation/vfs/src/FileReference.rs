@@ -1,4 +1,4 @@
-use operit_host_contract::{FileInfo, FileSource, FileTarget, HostError, HostResult};
+use animabot_host_contract::{FileInfo, FileSource, FileTarget, HostError, HostResult};
 use serde::{Deserialize, Serialize};
 
 use crate::PathMapper::PathMapper;
@@ -14,7 +14,7 @@ impl VfsPath {
     pub fn splitNodePath(text: &str) -> Option<(&str, &str)> {
         let (node, path) = text.trim().split_once(':')?;
         if node.len() <= 1 || node.chars().any(|c| matches!(c, '/' | '\\'))
-            || matches!(node.to_ascii_lowercase().as_str(), "http" | "https" | "file" | "content" | "vfs" | "operit-vfs" | "data" | "blob" | "media") {
+            || matches!(node.to_ascii_lowercase().as_str(), "http" | "https" | "file" | "content" | "vfs" | "animabot-vfs" | "data" | "blob" | "media") {
             return None;
         }
         Some((node, path.strip_prefix("//").map(|_| &path[1..]).unwrap_or(path)))
@@ -53,7 +53,7 @@ impl VfsPath {
     }
     /// Converts a public address to a replicated storage path on this peer.
     pub fn managedStoragePath(path: &str) -> Option<String> {
-        operit_host_contract::RuntimeStorageLayout::MANAGED_FILE_ROOTS.iter().find_map(|(vfs, storage)| {
+        animabot_host_contract::RuntimeStorageLayout::MANAGED_FILE_ROOTS.iter().find_map(|(vfs, storage)| {
             Self::relativePath(vfs, path).ok().flatten().filter(|p| !p.is_empty())
                 .map(|relative| format!("{storage}/{relative}"))
         })
@@ -77,7 +77,7 @@ impl VfsPath {
     /// Tags internal folder addresses by their declared storage namespace, retaining node ownership.
     pub fn workspaceFolderSharing(address: &str) -> Option<bool> {
         let path = Self::splitNodePath(address).map_or(address, |(_, path)| path);
-        [(Self::workspaceCollectionPath(), true), (operit_host_contract::RuntimeStorageLayout::VFS_LOCAL_WORKSPACES_ROOT, false)]
+        [(Self::workspaceCollectionPath(), true), (animabot_host_contract::RuntimeStorageLayout::VFS_LOCAL_WORKSPACES_ROOT, false)]
             .into_iter().find_map(|(root, shared)| Self::relativePath(root, path).ok().flatten()
                 .filter(|relative| !relative.is_empty()).map(|_| shared))
     }
@@ -248,15 +248,15 @@ impl FileTarget for FileReference {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
-    use operit_host_contract::*;
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_host_contract::*;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
     use std::{path::PathBuf, sync::Arc};
 
     /// Creates an independent runtime with a real backend for capability identity checks.
     fn filesystem() -> (VisualFileSystem, PathBuf) {
         let root =
-            std::env::temp_dir().join(format!("operit-vfs-reference-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-vfs-reference-{}", uuid::Uuid::new_v4()));
         let storage = Arc::new(NativeRuntimeStorageHost::new(
             root.clone(),
             root.join("workspaces"),
@@ -265,33 +265,33 @@ mod tests {
             Arc::new(PosixFileSystemHost::new()),
             PathMapper::new(root.clone(), root.join("workspaces"), storage),
         );
-        files.makeDirectory("/operitapp/data/files", true).unwrap();
+        files.makeDirectory("/animabot/data/files", true).unwrap();
         (files, root)
     }
 
     #[test]
     fn node_addresses_preserve_targets_and_reject_resource_uris() {
-        for uri in ["https://example.com/a", "file:///operitapp/workspaces/main", "vfs://operitapp/workspaces/main", "content://provider/tree", "C:/Users/a"] {
+        for uri in ["https://example.com/a", "file:///animabot/workspaces/main", "vfs://animabot/workspaces/main", "content://provider/tree", "C:/Users/a"] {
             assert!(VfsPath::splitNodePath(uri).is_none(), "{uri}");
         }
-        let exact = "peer-a://operitapp/workspaces/main/a.txt";
+        let exact = "peer-a://animabot/workspaces/main/a.txt";
         assert_eq!(VfsPath::resolveAddress(None, exact).unwrap(), exact);
-        assert_eq!(VfsPath::resolveAddress(Some("peer-a://operitapp/workspaces/main"), "../b.txt").unwrap(), "peer-a://operitapp/workspaces/b.txt");
-        assert_eq!(VfsPath::resolveAddress(Some("/operitapp/workspaces/main"), "peer-a:build/../中文 图.txt").unwrap(), "peer-a://operitapp/workspaces/main/中文 图.txt");
-        assert!(VfsPath::resolveAddress(Some("peer-a://operitapp/workspaces/main"), "../../../../escape").is_err());
-        assert_eq!(VfsPath::workspaceBindingAddress(exact).unwrap(), "/operitapp/workspaces/main/a.txt");
+        assert_eq!(VfsPath::resolveAddress(Some("peer-a://animabot/workspaces/main"), "../b.txt").unwrap(), "peer-a://animabot/workspaces/b.txt");
+        assert_eq!(VfsPath::resolveAddress(Some("/animabot/workspaces/main"), "peer-a:build/../中文 图.txt").unwrap(), "peer-a://animabot/workspaces/main/中文 图.txt");
+        assert!(VfsPath::resolveAddress(Some("peer-a://animabot/workspaces/main"), "../../../../escape").is_err());
+        assert_eq!(VfsPath::workspaceBindingAddress(exact).unwrap(), "/animabot/workspaces/main/a.txt");
         assert_eq!(VfsPath::workspaceBindingAddress("peer-a:/virtual/local/project").unwrap(), "peer-a://virtual/local/project");
-        assert!(VfsPath::normalizeAddress("file:///operitapp/workspaces/main").is_err());
-        assert!(VfsPath::normalizeAddress("peer-a://operitapp/workspaces/main/../a").is_err());
+        assert!(VfsPath::normalizeAddress("file:///animabot/workspaces/main").is_err());
+        assert!(VfsPath::normalizeAddress("peer-a://animabot/workspaces/main/../a").is_err());
     }
 
     #[test]
     fn received_files_are_local_without_retargeting_explicit_addresses() {
         let (files, root) = filesystem();
-        let path = "/operitapp/workspaces/main/a.txt";
+        let path = "/animabot/workspaces/main/a.txt";
         let address = VfsPath::nodePath("peer-a", path);
         assert_eq!(files.localFilePath(&address, Some("peer-b")).unwrap(), None);
-        files.makeDirectory("/operitapp/workspaces/main", true).unwrap();
+        files.makeDirectory("/animabot/workspaces/main", true).unwrap();
         files.writeFileBytes(path, b"received from peer-a").unwrap();
         assert_eq!(files.localFilePath(&address, Some("peer-b")).unwrap().as_deref(), Some(path));
         assert_eq!(VfsPath::resolveAddress(None, &address).unwrap(), address);
@@ -305,7 +305,7 @@ mod tests {
     fn references_retain_runtime_identity_and_bounded_reads() {
         let (first, firstRoot) = filesystem();
         let (second, secondRoot) = filesystem();
-        let path = "/operitapp/data/files/shared.txt";
+        let path = "/animabot/data/files/shared.txt";
         first.writeFileBytes(path, b"first-runtime").unwrap();
         second.writeFileBytes(path, b"second-runtime").unwrap();
         let file = first.file(path).unwrap();
@@ -328,7 +328,7 @@ mod tests {
     /// Keeps settings locations equivalent to application aliases without exposing a resolver to Core.
     #[test]
     fn storage_management_locations_share_files_and_containment() {
-        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+        use animabot_host_contract::HostFileSystemRoots::HostFileSystemRoots;
         let (files, root) = filesystem();
         let locations = files.storageLocations();
         if HostFileSystemRoots::current() == HostFileSystemRoots::Unsupported {
@@ -339,20 +339,20 @@ mod tests {
         let locations = locations.unwrap();
         let location = locations
             .iter()
-            .find(|location| location.vfsPath == "/operitapp/data")
+            .find(|location| location.vfsPath == "/animabot/data")
             .unwrap();
         assert_eq!(std::path::Path::new(&location.displayPath), root);
         let child = VfsPath::joinVfsPath(&location.locationVfsPath, "files/selected.txt").unwrap();
         files.writeFileBytes(&child, b"selected-location").unwrap();
         assert_eq!(
             files
-                .readFileBytes("/operitapp/data/files/selected.txt")
+                .readFileBytes("/animabot/data/files/selected.txt")
                 .unwrap(),
             b"selected-location"
         );
-        assert!(files.isWithin("/operitapp/data", &child).unwrap());
+        assert!(files.isWithin("/animabot/data", &child).unwrap());
         assert!(files
-            .isWithin(&location.locationVfsPath, "/operitapp/data/files")
+            .isWithin(&location.locationVfsPath, "/animabot/data/files")
             .unwrap());
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -360,15 +360,15 @@ mod tests {
     /// Validates addresses after deserialization so callers cannot forge a relative capability.
     #[test]
     fn serialized_paths_are_validated_and_normalized() {
-        let path = VfsPath::new("/operitapp//data/files/").unwrap();
+        let path = VfsPath::new("/animabot//data/files/").unwrap();
         assert_eq!(
             serde_json::to_string(&path).unwrap(),
-            "\"/operitapp/data/files\""
+            "\"/animabot/data/files\""
         );
         for value in [
             "relative.txt",
             "D:/native.txt",
-            "phone:/operitapp/data/a",
+            "phone:/animabot/data/a",
             "/app/../a",
             "/app/./a",
             "/app/\0a",
@@ -390,7 +390,7 @@ mod tests {
         };
     }
 
-    #[operit_host_contract::async_trait]
+    #[animabot_host_contract::async_trait]
     impl FileSystemHost for ResourceHost {
         /// Reads an opaque resource through its selected backend.
         fn readFileBytes(&self, path: &str) -> HostResult<Vec<u8>> {

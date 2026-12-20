@@ -40,7 +40,7 @@ function page({ channelReady = true } = {}) {
 
 /** Delivers one successful native response to the production request promise. */
 function respond(context, request, data) {
-  context.__operitComposeDslWebViewHostReceive({ id: request.id, success: true, data });
+  context.__animabotComposeDslWebViewHostReceive({ id: request.id, success: true, data });
 }
 
 test('data interfaces exist before the first page script and do not await discovery', async () => {
@@ -48,7 +48,7 @@ test('data interfaces exist before the first page script and do not await discov
   vm.runInContext(runtime(), context);
   assert.equal(typeof context.ChanzhiHost.loadData, 'function');
   assert.deepEqual(messages, []);
-  assert.deepEqual(events, ['operitComposeDslInterfacesReady']);
+  assert.deepEqual(events, ['animabotComposeDslInterfacesReady']);
   const pending = context.ChanzhiHost.loadData();
   assert.equal(messages[0].type, 'invoke');
   assert.equal(messages[0].payload.interfaceName, 'ChanzhiHost');
@@ -61,9 +61,9 @@ test('reinstalling at page completion preserves outstanding read promises and re
   const { context, messages } = page();
   vm.runInContext(runtime(), context);
   const pending = context.ChanzhiHost.loadData();
-  const receiver = context.__operitComposeDslWebViewHostReceive;
+  const receiver = context.__animabotComposeDslWebViewHostReceive;
   vm.runInContext(runtime(), context);
-  assert.equal(context.__operitComposeDslWebViewHostReceive, receiver);
+  assert.equal(context.__animabotComposeDslWebViewHostReceive, receiver);
   respond(context, messages[0], { success: true, data: { chanzhi_todos_v1: ['retained'] } });
   assert.deepEqual(JSON.parse(JSON.stringify(await pending)), { success: true, data: { chanzhi_todos_v1: ['retained'] } });
   const saved = context.ChanzhiHost.saveData({ chanzhi_todos_v1: ['retained'] });
@@ -76,7 +76,7 @@ test('reinstalling at page completion preserves outstanding read promises and re
 test('descriptor refresh adds and removes methods without replacing the host transport', () => {
   const { context } = page();
   vm.runInContext(runtime(), context);
-  const receiver = context.__operitComposeDslWebViewHostReceive;
+  const receiver = context.__animabotComposeDslWebViewHostReceive;
   vm.runInContext(runtime({ ChanzhiHost: ['loadData'], OtherHost: ['ping'] }), context);
   assert.equal(typeof context.ChanzhiHost.loadData, 'function');
   assert.equal(context.ChanzhiHost.saveData, undefined);
@@ -84,7 +84,7 @@ test('descriptor refresh adds and removes methods without replacing the host tra
   vm.runInContext(runtime({}), context);
   assert.equal(context.ChanzhiHost, undefined);
   assert.equal(context.OtherHost, undefined);
-  assert.equal(context.__operitComposeDslWebViewHostReceive, receiver);
+  assert.equal(context.__animabotComposeDslWebViewHostReceive, receiver);
 });
 
 test('calls made before the native channel exists drain once in order on host refresh', async () => {
@@ -97,11 +97,11 @@ test('calls made before the native channel exists drain once in order on host re
   vm.runInContext(runtime(), context);
   assert.equal(messages.length, 0);
   context.__ComposeDslWebViewHostBridgeChannel__ = channel;
-  context.__operitInstallComposeDslJavascriptInterfaces(descriptors);
+  context.__animabotInstallComposeDslJavascriptInterfaces(descriptors);
   assert.deepEqual(messages.map(message => message.payload.methodName), ['loadData', 'saveData']);
   messages.forEach((message, index) => respond(context, message, index));
   assert.deepEqual(await Promise.all([first, second]), [0, 1]);
-  context.__operitInstallComposeDslJavascriptInterfaces(descriptors);
+  context.__animabotInstallComposeDslJavascriptInterfaces(descriptors);
   assert.equal(messages.length, 2);
 });
 

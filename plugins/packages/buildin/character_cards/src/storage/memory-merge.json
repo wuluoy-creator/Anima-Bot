@@ -15,14 +15,14 @@
           "prefix": "character:",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json"
           }
         },
         {
           "prefix": "shared:",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/stores.preferences.json"
           }
         }
       ],
@@ -39,7 +39,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json"
           },
           "keyPrefix": "character:",
           "keySuffix": "",
@@ -50,7 +50,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/stores.preferences.json"
           },
           "keyPrefix": "shared:",
           "keySuffix": "",
@@ -72,7 +72,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json"
           },
           "keyPrefix": "character:",
           "keySuffix": "",
@@ -83,7 +83,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/stores.preferences.json"
           },
           "keyPrefix": "shared:",
           "keySuffix": "",
@@ -94,7 +94,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json"
           },
           "keyPrefix": "character:",
           "keySuffix": "",
@@ -105,7 +105,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/stores.preferences.json"
           },
           "keyPrefix": "shared:",
           "keySuffix": "",
@@ -116,7 +116,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json"
           },
           "keyPrefix": "character:",
           "keySuffix": "",
@@ -127,7 +127,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/stores.preferences.json"
           },
           "keyPrefix": "shared:",
           "keySuffix": "",
@@ -138,7 +138,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json"
           },
           "keyPrefix": "character:",
           "keySuffix": "",
@@ -149,7 +149,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/stores.preferences.json"
           },
           "keyPrefix": "shared:",
           "keySuffix": "",
@@ -160,7 +160,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/cards.preferences.json"
           },
           "keyPrefix": "character:",
           "keySuffix": "",
@@ -171,7 +171,7 @@
           "column": "ownerKey",
           "target": {
             "kind": "preference",
-            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+            "path": "runtime/plugin_data/space/com.animabot.character_cards/stores.preferences.json"
           },
           "keyPrefix": "shared:",
           "keySuffix": "",

@@ -39,7 +39,7 @@
     <string name="adb_pairing_tutorial_content_left_is_clickable">请注意，“无线调试”选项的左侧是可点击的，点按它将打开一个新的页面。仅打开右侧的开关是错误的。</string>
     <string name="home_wireless_adb_view_guide_button">分步骤指南</string>
     <string name="adb_pairing_tutorial_content_network">Shizuku 需要访问本地网络。它由网络权限控制。</string>
-    <string name="adb_pairing_tutorial_content_network_limation_not_foreground">部分系统（如 MIUI）会限制 Operit 在后台访问网络。如果通知一直显示“正在搜索配对服务”，请关闭 Operit 的电池优化。</string>
-    <string name="adb_pairing_tutorial_vivo_background">vivo 系统可能会在配对时冻结后台的 Operit。配对前请将应用的电池用量设为「无限制」，以允许后台高耗电。</string>
+    <string name="adb_pairing_tutorial_content_network_limation_not_foreground">部分系统（如 MIUI）会限制 Anima-Bot 在后台访问网络。如果通知一直显示“正在搜索配对服务”，请关闭 Anima-Bot 的电池优化。</string>
+    <string name="adb_pairing_tutorial_vivo_background">vivo 系统可能会在配对时冻结后台的 Anima-Bot。配对前请将应用的电池用量设为「无限制」，以允许后台高耗电。</string>
     <string name="adb_pairing_tutorial_battery_settings">打开电池用量设置</string>
 </resources>

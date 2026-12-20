@@ -1,4 +1,4 @@
-package app.operit
+package com.animabot
 
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
@@ -6,7 +6,7 @@ import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 
 /** Captures JNI submissions deterministically; production worker allocation remains native. */
-object OperitRuntimeNative {
+object AnimaBotRuntimeNative {
     val jobs = java.util.ArrayDeque<Runnable>()
     /** Records one owner task without creating a Java thread. */
     fun scheduleRuntimeTask(task: Runnable) { jobs.addLast(task) }
@@ -21,9 +21,9 @@ fun main() {
     val serial = HostTaskExecutor(serial = true)
     val order = mutableListOf<Int>()
     repeat(100) { index -> serial.execute { order.add(index) } }
-    check(OperitRuntimeNative.jobs.size == 1)
+    check(AnimaBotRuntimeNative.jobs.size == 1)
     serial.shutdown()
-    OperitRuntimeNative.runAll()
+    AnimaBotRuntimeNative.runAll()
     check(order == (0..99).toList())
     check(serial.awaitTermination(1, TimeUnit.SECONDS))
     try { serial.execute { error("closed task ran") }; error("closed client accepted work") }
@@ -33,13 +33,13 @@ fun main() {
     val duplicate = Runnable { order.add(100) }
     concurrent.execute(duplicate)
     concurrent.execute(duplicate)
-    OperitRuntimeNative.runAll()
+    AnimaBotRuntimeNative.runAll()
     check(order.takeLast(2) == listOf(100, 100))
     val never = FutureTask<Unit> { error("cancelled task ran") }
     concurrent.execute(never)
     check(concurrent.shutdownNow() == mutableListOf<Runnable>(never))
     check(never.isCancelled)
-    OperitRuntimeNative.runAll()
+    AnimaBotRuntimeNative.runAll()
     check(concurrent.awaitTermination(1, TimeUnit.SECONDS))
 
     val queuedSerial = HostTaskExecutor(serial = true)
@@ -47,20 +47,20 @@ fun main() {
     val second = queuedSerial.submit { error("cancelled serial task ran") }
     check(queuedSerial.shutdownNow().size == 2)
     check(first.isCancelled && second.isCancelled)
-    OperitRuntimeNative.runAll()
+    AnimaBotRuntimeNative.runAll()
     check(queuedSerial.isTerminated)
 
     val services = HostTaskExecutor(serial = true, service = true)
     services.execute { order.add(101) }
     services.shutdown()
-    OperitRuntimeNative.runAll()
+    AnimaBotRuntimeNative.runAll()
     check(services.isTerminated)
 
     val interrupted = HostTaskExecutor()
     val started = CountDownLatch(1)
     val release = CountDownLatch(1)
     val active = interrupted.submit { started.countDown(); release.await() }
-    val worker = Thread(OperitRuntimeNative.jobs.removeFirst())
+    val worker = Thread(AnimaBotRuntimeNative.jobs.removeFirst())
     worker.start()
     check(started.await(1, TimeUnit.SECONDS))
     interrupted.shutdownNow()

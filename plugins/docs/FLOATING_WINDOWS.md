@@ -49,7 +49,7 @@ const PET_ROUTE = "toolpkg:com.example.pet:ui:pet";
 const caps = await ToolPkg.ui.floatingWindows.capabilities();
 if (!caps.supported) throw new Error("当前宿主不支持悬浮窗");
 // 只接受跨应用悬浮的插件应再检查 caps.scope === "system"。
-// "application" 表示只在 Operit 当前应用视图内显示。
+// "application" 表示只在 Anima-Bot 当前应用视图内显示。
 if (!caps.permissionGranted) {
   // 只在明确的用户操作中申请权限。Android 打开系统设置后，
   // 用户返回应用时应再次查询 capabilities，再打开窗口。
@@ -151,9 +151,9 @@ return ctx.UI.MediaStage({
 
 窗口请求异步等待 Flutter 主引擎的响应。Flutter 主引擎串行管理窗口生命周期。系统悬浮窗各自拥有独立的 Flutter 引擎与插件 UI 会话，子引擎跳过主进程初始化与通知订阅。应用内悬浮层使用同一主引擎的独立 UI 会话，各自保存关闭回调、焦点策略、可见状态和输入穿透状态，隐藏时保留会话并暂停 Flutter ticker。
 
-`apps/flutter/thirdparty/floating_windows` 不依赖 Operit、Rust、插件注册模型或 Compose DSL。它只接收不透明的应用数据和窗口选项，提供引擎启动、准备完成确认、窗口控制和失败回收；`FloatingWindowsHost` 提供不依赖原生插件的应用内实现。应用层负责渲染插件 UI 与释放会话。
+`apps/flutter/thirdparty/floating_windows` 不依赖 Anima-Bot、Rust、插件注册模型或 Compose DSL。它只接收不透明的应用数据和窗口选项，提供引擎启动、准备完成确认、窗口控制和失败回收；`FloatingWindowsHost` 提供不依赖原生插件的应用内实现。应用层负责渲染插件 UI 与释放会话。
 
-桌面引擎创建和消息传输复用 `thirdparty/desktop_multi_window` 0.3.1。保留上游 Apache-2.0 许可证，补丁记录见该包的 `OPERIT_PATCHES.md`。窗口样式与系统悬浮层代码保留在 Flutter 插件内。
+桌面引擎创建和消息传输复用 `thirdparty/desktop_multi_window` 0.3.1。保留上游 Apache-2.0 许可证，补丁记录见该包的 `ANIMABOT_PATCHES.md`。窗口样式与系统悬浮层代码保留在 Flutter 插件内。
 
 ## 平台范围与验证
 
@@ -174,25 +174,24 @@ Android 12 及以上的整窗穿透会将该窗口透明度限制到系统允许
 - 设置保存后重新创建桌宠；大小、动画、踏步展示与整窗穿透可配置，穿透后可从工具箱恢复。
 - 插件用 `scope` 显示当前平台的真实范围，不隐式申请权限。
 - 包级测试覆盖桌面通道未注册重试、永不返回的 ready 超时、原生失败回收，以及应用内多窗口隐藏/恢复与关闭失败回收。
-- 本机原生检查入口：在 `apps/flutter/app` 执行 `fvm flutter run -d windows -t tool/floating_windows_smoke.dart`；可用 `--dart-define=OPERIT_DAFEIYU_SPRITE=/absolute/path/idle.webp` 显示真实动画素材。
+- 本机原生检查入口：在 `apps/flutter/app` 执行 `& ./.fvm/flutter_sdk/bin/flutter.bat run -d windows -t tool/floating_windows_smoke.dart`；可用 `--dart-define=ANIMABOT_DAFEIYU_SPRITE=/absolute/path/idle.webp` 显示真实动画素材。
 
 完整插件检查可在 `apps/flutter/app` 执行：
 
-```sh
-fvm flutter run -d windows -t tool/dafeiyu_plugin_smoke.dart --no-pub
+```powershell
+& ./.fvm/flutter_sdk/bin/flutter.bat run -d windows -t tool/dafeiyu_plugin_smoke.dart --no-pub
 ```
 
 该入口使用系统临时目录中的独立运行时，导入和启用打包的大肥鱼插件，加载设置页，
 通过设置按钮调用 `ToolPkg.ui.floatingWindows`；子窗口检查图片解码和双击喂食后的精确回复。
 成功需要同时看到 `DAFEIYU_PET_SMOKE_PASSED` 和 `DAFEIYU_PLUGIN_SMOKE_PASSED`。
 日志报告的 `root` 目录保存界面截图和临时运行数据。进程退出不等于检查通过。
-检查结束后执行 `fvm flutter build windows --debug --no-pub` 恢复正常应用入口的构建产物。
+检查结束后执行 `& ./.fvm/flutter_sdk/bin/flutter.bat build windows --debug --no-pub` 恢复正常应用入口的构建产物。
 
 使用同一台桌面主机检查应用内呈现路径：
 
-```sh
-fvm flutter run -d windows -t tool/dafeiyu_plugin_smoke.dart --no-pub \
-  --dart-define=OPERIT_FLOATING_SMOKE_APPLICATION=true
+```powershell
+& ./.fvm/flutter_sdk/bin/flutter.bat run -d windows -t tool/dafeiyu_plugin_smoke.dart --no-pub --dart-define=ANIMABOT_FLOATING_SMOKE_APPLICATION=true
 ```
 
 该模式在测试入口选择应用内宿主，保留真实 Rust、插件 UI、资源解码和交互链路。最终标记同时报告 `scope=application` 或 `scope=system`。

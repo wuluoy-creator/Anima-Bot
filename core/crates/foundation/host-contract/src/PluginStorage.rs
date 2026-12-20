@@ -457,7 +457,7 @@ pub struct StoragePreferencesMergeDescriptor {
 }
 
 /// Identifies immutable merge declarations in the native preference journal.
-pub const PLUGIN_MERGE_DECLARATION_KEY: &str = "__operit_preferences_merge";
+pub const PLUGIN_MERGE_DECLARATION_KEY: &str = "__animabot_preferences_merge";
 
 impl StoragePreferencesMergeKey {
     /// Matches only the explicitly declared preference key namespace.

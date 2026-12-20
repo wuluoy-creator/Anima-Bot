@@ -78,13 +78,13 @@ function engine(version = '1.0.0') {
     },
   };
   const context = vm.createContext({
-    version, params: { __operit_environment_owner: 'test.package' }, Tools: tools, __operitCurrentCallId: 'call',
+    version, params: { __animabot_environment_owner: 'test.package' }, Tools: tools, __animabotCurrentCallId: 'call',
     /** Retains the actual owner call while the production dependency callback is outstanding. */
-    __operitRetainCallReference(callId) { assert.equal(callId, 'call'); },
+    __animabotRetainCallReference(callId) { assert.equal(callId, 'call'); },
     /** Releases the same retained dependency call after native completion. */
-    __operitReleaseCallReference(callId) { assert.equal(callId, 'call'); },
+    __animabotReleaseCallReference(callId) { assert.equal(callId, 'call'); },
     /** Restores the authenticated callback owner before resolving its dependency result. */
-    __operitActivateCall(callId) { assert.equal(callId, 'call'); },
+    __animabotActivateCall(callId) { assert.equal(callId, 'call'); },
     /** Captures executable tool requests and allows contract tests to attach a real provider. */
     async toolCall(name, params) { calls.push({ name, args: [params] }); return context.invokeTool(name, params); },
     /** Rejects unexpected provider requests instead of manufacturing successful empty data. */
@@ -95,20 +95,20 @@ function engine(version = '1.0.0') {
       return { chatId: 'sent-chat', message: params.message, sentAt: 123 };
     },
     /** Supplies the active call's declared contract. */
-    __operitGetCallState() { return { params: { ...context.params, __operit_toolpkg_api_version: context.version } }; },
+    __animabotGetCallState() { return { params: { ...context.params, __animabot_toolpkg_api_version: context.version } }; },
     /** Publishes the runtime namespace in this engine. */
-    __operitExpose(name, value) { context[name] = value; },
+    __animabotExpose(name, value) { context[name] = value; },
   });
   const registry=installScopedHostRuntime(context);
-  context.__operitCurrentCallId='call';
-  context.__operitNativeCallToolStructured=registry.binding((requestId,type,name,params)=>{
+  context.__animabotCurrentCallId='call';
+  context.__animabotNativeCallToolStructured=registry.binding((requestId,type,name,params)=>{
     assert.equal(type,'default');calls.push({name,args:[params]});
     Promise.resolve().then(()=>context.invokeTool(name,params)).then(
       data=>registry.settle(requestId,{success:true,data},false),
       error=>registry.settle(requestId,String(error.message),true),
     );
   });
-  context.__operitNativeCallDependency=registry.binding((requestId,packageName,method,payload)=>{
+  context.__animabotNativeCallDependency=registry.binding((requestId,packageName,method,payload)=>{
     calls.push({name:'dependency.'+method,packageName,args:[payload]});
     Promise.resolve().then(()=>context.dependency(packageName,method,payload)).then(
       value=>registry.settle(requestId,{success:true,value},false),
@@ -119,7 +119,7 @@ function engine(version = '1.0.0') {
   const start = rust.indexOf('r#"') + 3;
   vm.runInContext(rust.slice(start, rust.indexOf('"#', start)), context);
   for (const file of ['files.js', 'media.js', 'chat.js', 'workflow.js', 'characters.js', 'memory.js', 'install.js']) vm.runInContext(source(adapterRoot + file), context);
-  return { context, tools, calls };
+  return { context, tools, calls, registry };
 }
 
 /** Verifies the v1 method remains available without changing the frozen v1 declarations. */
@@ -148,7 +148,7 @@ test('browser dialog v1 method maps boolean responses and is hidden from v2', as
 test('browser dialog v1 method retains original host errors', async () => {
   const runtime = engine();
   const failure = new Error('No active browser dialog');
-  const respond = runtime.context.__operitCreateV1BrowserDialog(async () => { throw failure; });
+  const respond = runtime.context.__animabotCreateV1BrowserDialog(async () => { throw failure; });
   await assert.rejects(respond({ accept: true }), error => error === failure);
   for (const options of [undefined, null, {}, { accept: 'true' }]) {
     await assert.rejects(respond(options), /boolean accept/);
@@ -182,8 +182,8 @@ test('v1 defaults to its documented Android contract and delegates mounts to the
   assert.equal(calls[0].args[0].path, '/sdcard/file.txt');
   assert.equal(result.env, 'android');
   assert.equal(result.path, '/storage/emulated/0/file.txt');
-  await tools.Files.list('/operitapp/data/plugins/demo');
-  assert.equal(calls[1].args[0], '/operitapp/data/plugins/demo');
+  await tools.Files.list('/animabot/data/plugins/demo');
+  assert.equal(calls[1].args[0], '/animabot/data/plugins/demo');
   await assert.rejects(tools.Files.read('/unsupported-root/file.txt'), /no VFS mapping/);
   await assert.rejects(tools.Files.read('/../../file.txt'), /escapes/);
   await assert.rejects(tools.Files.list('/work', 'invented'), /Unsupported/);
@@ -248,7 +248,7 @@ test('v1 intent search retains its defaults and result mapping through current g
           matches: [{ filePath: args[0] + '/found.txt', lineMatches: [] }] };
       },
     };
-    const legacy = context.__operitCreateV1Files(current);
+    const legacy = context.__animabotCreateV1Files(current);
     const result = await legacy.grepContext('/work', 'text', { environment: 'linux', file_pattern: '*.txt' });
     assert.deepEqual(plain(calls.at(-1)), { name: 'grep', args: ['/virtual/linux/work', 'text', {
       file_pattern: '*.txt', case_insensitive: true, context_lines: 8, max_results: 10,
@@ -283,8 +283,8 @@ test('v2 keeps its original signatures and receives no legacy result fields', as
   const { tools, calls, context } = engine();
   await tools.Files.zip('/work', '/out', 'linux', false);
   context.version = '2.0.0';
-  const result = await tools.Files.zip('/operitapp/workspaces/a', '/operitapp/data/out', false);
-  assert.deepEqual(plain(calls[1].args), ['/operitapp/workspaces/a', '/operitapp/data/out', false]);
+  const result = await tools.Files.zip('/animabot/workspaces/a', '/animabot/data/out', false);
+  assert.deepEqual(plain(calls[1].args), ['/animabot/workspaces/a', '/animabot/data/out', false]);
   assert.equal(Object.hasOwn(result, 'env'), false);
   context.version = '1.0.1';
   assert.equal((await tools.Files.list('/work', 'linux')).env, 'linux');
@@ -300,7 +300,7 @@ test('v1 adapter preserves a host rejection without retry', async () => {
     /** Rejects the exact operation selected by the compatibility adapter. */
     async zip() { count++; throw error; },
   };
-  const legacy = context.__operitCreateV1Files(current);
+  const legacy = context.__animabotCreateV1Files(current);
   await assert.rejects(legacy.zip('/work', '/out', 'linux', false), caught => caught === error);
   assert.equal(count, 1);
 });
@@ -325,7 +325,7 @@ test('v1 Chat.call rejects unrepresentable current results', async () => {
   vm.runInContext(source(adapterRoot + 'chat.js'), context);
   const response = { text: '', turns: [], finishReason: 'new_v2_reason', metadata: {}, receivedAt: 1 };
   /** Supplies a current result with a deliberately unsupported legacy value. */
-  const call = context.__operitCreateV1ChatCall(async () => response);
+  const call = context.__animabotCreateV1ChatCall(async () => response);
   const request = { functionType: 'CHAT', turns: [] };
   await assert.rejects(call(request), /finish reason/);
   response.finishReason = 'stop';
@@ -336,16 +336,16 @@ test('v1 Chat.call rejects unrepresentable current results', async () => {
 /** Exercises the active-call getter across both contracts without aliasing another provider's participant. */
 test('legacy caller IDs are provider-scoped and absent from the current contract', () => {
   const { context } = engine();
-  context.params = { __operit_package_caller_participant_id: 'card-one', __operit_package_caller_owner: 'com.operit.character_cards' };
+  context.params = { __animabot_package_caller_participant_id: 'card-one', __animabot_package_caller_owner: 'com.animabot.character_cards' };
   assert.equal(context.getCallerCardId(), 'card-one');
   const retainedGetter = context.getCallerCardId;
   context.version = '2.0.0';
   assert.equal(context.getCallerCardId, undefined);
   assert.throws(() => retainedGetter(), /no implementation/);
   context.version = '1.0.1';
-  context.params.__operit_package_caller_participant_id = 'card-two';
+  context.params.__animabot_package_caller_participant_id = 'card-two';
   assert.equal(context.getCallerCardId(), 'card-two');
-  context.params.__operit_package_caller_owner = 'another.provider';
+  context.params.__animabot_package_caller_owner = 'another.provider';
   assert.throws(() => context.getCallerCardId(), /another provider participant/);
   context.params = {};
   assert.equal(context.getCallerCardId(), undefined);
@@ -357,24 +357,24 @@ test('v1 hook memory uses the neutral caller transport and rejects foreign parti
   const card = await domain('character.create', { values: { name: 'Hook memory owner' } });
   context.params = {
     eventPayload: { metadata: { executionContext: { chatId: 'forged-chat', participantId: 'forged-card' } } },
-    __operit_package_chat_id: 'hook-chat',
-    __operit_package_caller_participant_id: card.id,
-    __operit_package_caller_owner: 'com.operit.character_cards',
+    __animabot_package_chat_id: 'hook-chat',
+    __animabot_package_caller_participant_id: card.id,
+    __animabot_package_caller_owner: 'com.animabot.character_cards',
   };
   assert.equal(context.getCallerCardId(), card.id);
   await tools.Memory.create('Hook memory', 'Owned by the captured role');
   const result = await tools.Memory.query('Hook memory');
   assert.equal(result.memories[0].title, 'Hook memory');
   const query = calls.findLast(call => call.name === 'character_memory:query_memory');
-  assert.deepEqual(Object.keys(query.args[0]).filter(key => key.startsWith('__operit_')), []);
+  assert.deepEqual(Object.keys(query.args[0]).filter(key => key.startsWith('__animabot_')), []);
 
-  delete context.params.__operit_package_caller_participant_id;
-  delete context.params.__operit_package_caller_owner;
+  delete context.params.__animabot_package_caller_participant_id;
+  delete context.params.__animabot_package_caller_owner;
   assert.equal(context.getCallerCardId(), undefined);
   await assert.rejects(tools.Memory.query('*'), /caller_card_id or target_owner_key parameter is required/);
   const count = calls.length;
-  context.params.__operit_package_caller_participant_id = card.id;
-  context.params.__operit_package_caller_owner = 'another.provider';
+  context.params.__animabot_package_caller_participant_id = card.id;
+  context.params.__animabot_package_caller_owner = 'another.provider';
   assert.throws(() => context.getCallerCardId(), /another provider participant/);
   await assert.rejects(tools.Memory.query('*'), /another provider participant/);
   assert.equal(calls.length, count, 'another provider must not enter character memory tools');
@@ -384,7 +384,7 @@ test('v1 hook memory uses the neutral caller transport and rejects foreign parti
 test('v1 image registration returns a link and maps Android paths', () => {
   const { context } = engine();
   const requests = [];
-  context.__operitNativeRegisterMedia = request => {
+  context.__animabotNativeRegisterMedia = request => {
     requests.push(JSON.parse(request));
     return JSON.stringify({ id: 'img', mimeType: 'image/png', link: '<link type="image" id="img"></link>', width: 2, height: 3 });
   };
@@ -482,7 +482,7 @@ test('v1 TTS playback propagates host failures once', async () => {
   assert.equal(calls.length, 1);
   const original = new Error('Original speech error');
   /** Rejects the direct typed adapter dependency with its original error object. */
-  const playback = context.__operitCreateV1TtsPlayback(async () => { throw original; });
+  const playback = context.__animabotCreateV1TtsPlayback(async () => { throw original; });
   await assert.rejects(playback('Speak'), error => error === original);
 });
 
@@ -509,8 +509,8 @@ test('VoiceBar v1 clicks retain the host speech request after the synchronous UI
       }, []);
     };
   `;
-  vm.runInContext(context.OperitComposeCompiler.prepare(source, 'voicebar-v1'), context);
-  const runtime = context.OperitComposeDslRuntime.createContext({});
+  vm.runInContext(context.AnimaBotComposeCompiler.prepare(source, 'voicebar-v1'), context);
+  const runtime = context.AnimaBotComposeDslRuntime.createContext({});
   const tree = context.exports.default(runtime.ctx);
   runtime.composition.finish(tree);
   assert.equal(typeof tools.SoftwareSettings.testTtsPlayback, 'function');
@@ -542,9 +542,9 @@ async function roleProvider(t, version = '1.0.0') {
   const runtime = engine(version);
   const exportedTools = loadModule('src/runtime-tools/tools.ts', { ...disk.globals,
     /** Models native caller inheritance separately from the forwarded tool request. */
-    getChatId: () => runtime.context.params.__operit_package_chat_id,
-    getCallerParticipantId: () => runtime.context.params.__operit_package_caller_participant_id,
-    getCallerName: () => runtime.context.params.__operit_package_caller_name,
+    getChatId: () => runtime.context.params.__animabot_package_chat_id,
+    getCallerParticipantId: () => runtime.context.params.__animabot_package_caller_participant_id,
+    getCallerName: () => runtime.context.params.__animabot_package_caller_name,
     ToolPkg: {
     ...disk.globals.ToolPkg, ipc: {
       /** Routes the executable tool's real IPC request back to the one authoritative provider service. */
@@ -556,12 +556,12 @@ async function roleProvider(t, version = '1.0.0') {
     },
   } });
   runtime.context.params = {
-    __operit_package_caller_participant_id: 'default', __operit_package_caller_owner: 'com.operit.character_cards',
-    __operit_package_chat_id: 'actual-chat', __operit_package_caller_name: 'Actual speaker',
+    __animabot_package_caller_participant_id: 'default', __animabot_package_caller_owner: 'com.animabot.character_cards',
+    __animabot_package_chat_id: 'actual-chat', __animabot_package_caller_name: 'Actual speaker',
   };
   /** Sends dependency transport requests to genuine registered callbacks. */
   runtime.context.dependency = async (packageName, method, payload) => {
-    assert.equal(packageName, 'com.operit.character_cards');
+    assert.equal(packageName, 'com.animabot.character_cards');
     return domain(method, payload);
   };
   /** Dispatches the exact package tool name to the actual executable plugin export. */
@@ -571,8 +571,8 @@ async function roleProvider(t, version = '1.0.0') {
     assert.equal(typeof exportedTools[match[1]], 'function');
     return JSON.stringify(await exportedTools[match[1]](params));
   };
-  const registry=runtime.context.__operitHostPromiseRegistry;
-  runtime.context.__operitNativeCallToolStructured=registry.binding((requestId,type,name,params)=>{
+  const {registry} = runtime;
+  runtime.context.__animabotNativeCallToolStructured=registry.binding((requestId,type,name,params)=>{
     assert.equal(type,'default');
     runtime.calls.push({name,args:[params]});
     Promise.resolve().then(()=>runtime.context.invokeTool(name,params)).then(
@@ -594,7 +594,7 @@ test('legacy chat roles and creation use the real prerequisite provider', async 
   assert.equal(created.chatId, 'new-chat');
   const calls = runtime.calls.filter(entry => entry.name.startsWith('Chat.'));
   assert.deepEqual(plain(calls), [
-    { name: 'Chat.createNew', args: [{ setAsCurrentChat: false, sourceChatId: null, input: { 'com.operit.character_cards': { version: 1, selection: 'card:' + card.id } } }] },
+    { name: 'Chat.createNew', args: [{ setAsCurrentChat: false, sourceChatId: null, input: { 'com.animabot.character_cards': { version: 1, selection: 'card:' + card.id } } }] },
     { name: 'Chat.updateGroup', args: [['new-chat'], 'native-folder'] },
   ]);
   const before = runtime.calls.filter(entry => entry.name === 'Chat.createNew').length;
@@ -640,19 +640,19 @@ test('legacy memory operations reach the actual disk-backed provider', async t =
   assert.equal(Object.hasOwn(fetched, 'ownerKey'), false);
   const requests = calls.filter(call => call.name.startsWith('character_memory:'));
   for (const call of requests) {
-    assert.deepEqual(Object.keys(call.args[0]).filter(key => key.startsWith('__operit_')), []);
+    assert.deepEqual(Object.keys(call.args[0]).filter(key => key.startsWith('__animabot_')), []);
   }
   await tools.Memory.move({ targetFolderPath: 'actual-folder', titles: ['First memory'] });
   const stored = disk.readState().owners.find(space => space.ownerKey === 'character:default');
   assert.equal(stored.memories.find(item => item.title === 'First memory').folderPath, 'actual-folder');
   await assert.rejects(tools.Memory.query('*', undefined, undefined, undefined, undefined, undefined, undefined, 'forged-role'), /authenticated execution participant/);
-  context.params.__operit_package_caller_owner = 'another.provider';
+  context.params.__animabot_package_caller_owner = 'another.provider';
   const beforeForeign = calls.length;
   await assert.rejects(tools.Memory.query('*'), /another provider participant/);
   assert.equal(calls.length, beforeForeign);
   context.params = {};
   const count = calls.length;
-  await assert.rejects(tools.Memory.query({ query: '*', __operit_package_caller_participant_id: 'forged' }), /Unknown legacy memory option/);
+  await assert.rejects(tools.Memory.query({ query: '*', __animabot_package_caller_participant_id: 'forged' }), /Unknown legacy memory option/);
   assert.equal(calls.length, count);
   await tools.Memory.deleteMemory('Second memory', 'default');
   assert.equal(disk.readState().owners.find(space => space.ownerKey === 'character:default').memories.length, 1);
@@ -692,7 +692,7 @@ test('legacy numeric memory links round-trip through decimal-string provider ide
 test('legacy chat streaming projects growing snapshots and preserves completion', async () => {
   const events = [], result = { chatId: 'current-chat', message: 'hello', aiResponse: 'Hello world', sentAt: 12 };
   const { context } = engine();
-  const adapter = context.__operitCreateV1Chat({
+  const adapter = context.__animabotCreateV1Chat({
     /** Resolves the documented current-chat selection from the canonical chat list. */
     async listAll() { return { currentChatId: 'current-chat' }; },
     /** Emits genuine atomic snapshot shapes followed by one actual receipt. */
@@ -721,7 +721,7 @@ test('legacy chat streaming retains declared controls through native ordinary se
       onIntermediateResult(event) { events.push(plain(event)); } });
     const sender = Object.keys(controls).length === 0 ? 'Speaker' : undefined;
     let failure;
-    const adapter = context.__operitCreateV1Chat({
+    const adapter = context.__animabotCreateV1Chat({
       async listAll() { return { currentChatId: 'current-chat' }; },
       async *sendMessageStreaming() { throw new Error('Unexpected structured streaming'); },
     }, async id => { roles.push(id); }, async params => {
@@ -751,7 +751,7 @@ test('legacy adapters reject precision loss and propagate original provider fail
   await assert.rejects(runtime.tools.Memory.create('Failed', 'Must not exist'), caught => caught.message === failure.message);
   const context = vm.createContext({});
   vm.runInContext(source(adapterRoot + 'memory.js'), context);
-  const memory = context.__operitCreateV1Memory(async () => ({ totalCount: 1, links: [{ linkId: '9007199254740993', sourceTitle: 'a', targetTitle: 'b', linkType: 'related', weight: 0.7, description: '' }] }));
+  const memory = context.__animabotCreateV1Memory(async () => ({ totalCount: 1, links: [{ linkId: '9007199254740993', sourceTitle: 'a', targetTitle: 'b', linkType: 'related', weight: 0.7, description: '' }] }));
   await assert.rejects(memory.queryLinks(), /safe integer range/);
 });
 
@@ -760,7 +760,7 @@ test('legacy streams reject published text rewrites and missing completion recei
   const { context } = engine();
   let cancelled = false;
   const result = { chatId: 'chat-one', message: 'hello', aiResponse: 'Revised', sentAt: 1 };
-  const adapter = context.__operitCreateV1Chat({
+  const adapter = context.__animabotCreateV1Chat({
     /** Emits an actual text revision and records early stream cancellation. */
     async *sendMessageStreaming() {
       try {
@@ -776,7 +776,7 @@ test('legacy streams reject published text rewrites and missing completion recei
   }), /cannot retract text/);
   assert.equal(cancelled, true);
   assert.equal(await adapter.sendMessageStreaming('hello', 'chat-one'), result);
-  const incomplete = context.__operitCreateV1Chat({
+  const incomplete = context.__animabotCreateV1Chat({
     /** Ends a real iterable without its required committed receipt. */
     async *sendMessageStreaming() { yield { type: 'part', parts: [] }; },
   }, async () => {}, async () => {}, async () => {});
@@ -788,7 +788,7 @@ test('legacy role callers keep the actual shared memory binding', async t => {
   const { domain, context, tools, disk } = await roleProvider(t);
   const library = await domain('memory.shared.create', { name: 'Real shared memory' });
   const card = await domain('character.create', { values: { name: 'Shared memory caller', memoryBindingMode: 'SHARED', sharedMemoryId: library.id } });
-  context.params.__operit_package_caller_participant_id = card.id;
+  context.params.__animabot_package_caller_participant_id = card.id;
   assert.equal(context.getCallerCardId(), card.id);
   await tools.Memory.create('Shared item', 'Must be saved in the bound library');
   const shared = disk.readState().owners.find(owner => owner.ownerKey === 'shared:' + library.id);
@@ -808,7 +808,7 @@ test('V1 environment adapters preserve exact host results and optional write arg
     await tools.SoftwareSettings.writeEnvironmentVariable(...args);
     assert.deepEqual(calls.map(call => call.args), [['test.package', 'EXACT_KEY'], ['test.package', 'EXACT_KEY', undefined]]);
     const original = new Error('EXACT_HOST_REJECTION');
-    const adapter = context.__operitCreateV1SoftwareSettings({ readEnvironmentVariable: async () => { throw original; }, writeEnvironmentVariable: async () => { throw original; } }, () => 'test.package');
+    const adapter = context.__animabotCreateV1SoftwareSettings({ readEnvironmentVariable: async () => { throw original; }, writeEnvironmentVariable: async () => { throw original; } }, () => 'test.package');
     await assert.rejects(adapter.readEnvironmentVariable('EXACT_KEY'), error => error === original);
     await assert.rejects(adapter.writeEnvironmentVariable('EXACT_KEY'), error => error === original);
   }
@@ -817,18 +817,18 @@ test('V1 environment adapters preserve exact host results and optional write arg
 /** Keeps each legacy environment call bound to the native installation of its current call. */
 test('V1 environment adapters use the current native installation and reject unowned calls', async () => {
   const { context, tools, calls } = engine('1.0.0');
-  context.params.__operit_environment_owner = 'first.package';
+  context.params.__animabot_environment_owner = 'first.package';
   await tools.SoftwareSettings.readEnvironmentVariable('TOKEN');
-  context.params.__operit_environment_owner = 'second.package';
+  context.params.__animabot_environment_owner = 'second.package';
   await tools.SoftwareSettings.writeEnvironmentVariable('TOKEN', 'value');
   assert.deepEqual(calls.map(call => call.args), [['first.package', 'TOKEN'], ['second.package', 'TOKEN', 'value']]);
-  delete context.params.__operit_environment_owner;
+  delete context.params.__animabot_environment_owner;
   assert.throws(() => tools.SoftwareSettings.readEnvironmentVariable('TOKEN'), /Environment access requires an owning package installation/);
   assert.equal(calls.length, 2);
 });
 
 /** Runs the original market UI through the production Compose compiler and retained speech bridge. */
-test('unmodified marketplace VoiceBar click starts system speech', { skip: !process.env.OPERIT_VOICEBAR_FIXTURE }, async () => {
+test('unmodified marketplace VoiceBar click starts system speech', { skip: !process.env.ANIMABOT_VOICEBAR_FIXTURE }, async () => {
   const { context, calls } = engine();
   context.invokeTool = async (name, params) => {
     assert.equal(name, 'tts_speak');
@@ -836,9 +836,9 @@ test('unmodified marketplace VoiceBar click starts system speech', { skip: !proc
   };
   vm.runInContext(composeContextScript(), context);
   context.exports = {};
-  const script = readFileSync(join(process.env.OPERIT_VOICEBAR_FIXTURE, 'dist/ui/voicebar.ui.js'), 'utf8');
-  vm.runInContext(context.OperitComposeCompiler.prepare(script, 'marketplace-voicebar'), context);
-  const runtime = context.OperitComposeDslRuntime.createContext({});
+  const script = readFileSync(join(process.env.ANIMABOT_VOICEBAR_FIXTURE, 'dist/ui/voicebar.ui.js'), 'utf8');
+  vm.runInContext(context.AnimaBotComposeCompiler.prepare(script, 'marketplace-voicebar'), context);
+  const runtime = context.AnimaBotComposeDslRuntime.createContext({});
   runtime.stateStore._msg = '原版语音条兼容测试';
   const tree = context.exports.default(runtime.ctx);
   runtime.composition.finish(tree);

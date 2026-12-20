@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--package", type=Path, required=True)
     args = parser.parse_args()
-    root = Path(tempfile.mkdtemp(prefix="operit-ai-publish-"))
+    root = Path(tempfile.mkdtemp(prefix="animabot-ai-publish-"))
     print("Diagnostics:", root, flush=True)
     requests, failures = [], queue.Queue()
     phase = {"value": "silent", "tool_sent": False}
@@ -71,7 +71,7 @@ def main():
     try:
         cli = CliSession(args.binary.resolve(), root, failures)
         cli.core("plugin", "import", str(args.package.resolve()))
-        cli.core("plugin", "enable", "com.operit.ai_chat_presentation")
+        cli.core("plugin", "enable", "com.animabot.ai_chat_presentation")
         cli.core("package", "use", "ai_chat_presentation")
         cli.core("approval", "full")
         endpoint = f"http://127.0.0.1:{server.server_port}/v1/chat/completions"

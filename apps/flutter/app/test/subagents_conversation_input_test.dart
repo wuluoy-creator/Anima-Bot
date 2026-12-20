@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/theme/OperitGlassSurface.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/theme/AnimaBotGlassSurface.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Exercises the authored plugin input in the native renderer at narrow widths.
 void main() {
@@ -35,7 +35,7 @@ void main() {
             (tester) async {
               Future<void> mount(String key) async {
                 await tester.pumpWidget(
-                  OperitTheme(
+                  AnimaBotTheme(
                     initialThemePreferenceSnapshot:
                         UserPreferencesManager.defaultThemePreferenceSnapshot,
                     initialThemeMode: brightness == Brightness.dark
@@ -57,7 +57,7 @@ void main() {
                               node: (inputs[key] as Map)
                                   .cast<String, Object?>(),
                               hostContext: ComposeDslWebViewHostContext(
-                                packageName: 'com.operit.subagents',
+                                packageName: 'com.animabot.subagents',
                                 routeInstanceId: 'conversation-input',
                                 executionContextKey: 'conversation-input',
                                 dispatchAction: (id, [payload]) async => null,
@@ -86,7 +86,7 @@ void main() {
               expect(editor.decoration!.labelText, isNull);
               expect(editor.decoration!.border, InputBorder.none);
               expect(editor.readOnly, status == 'closed');
-              expect(find.byType(OperitGlassSurface), findsOneWidget);
+              expect(find.byType(AnimaBotGlassSurface), findsOneWidget);
               final action = find.byKey(
                 ValueKey<Object?>(
                   status == 'running'

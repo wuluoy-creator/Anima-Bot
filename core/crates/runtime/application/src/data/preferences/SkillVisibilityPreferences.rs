@@ -1,5 +1,5 @@
-use operit_store::ExtensionStore::ExtensionStore;
-use operit_store::PreferencesDataStore::PreferencesDataStoreError;
+use animabot_store::ExtensionStore::ExtensionStore;
+use animabot_store::PreferencesDataStore::PreferencesDataStoreError;
 
 /// Owns skill visibility in the same scope as the skill itself.
 pub struct SkillVisibilityPreferences {
@@ -9,7 +9,7 @@ pub struct SkillVisibilityPreferences {
 impl SkillVisibilityPreferences {
     /// Creates the facade over an explicit runtime storage host.
     pub fn withStorage(
-        storageHost: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>,
+        storageHost: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>,
     ) -> Self {
         Self {
             store: ExtensionStore::new(storageHost),

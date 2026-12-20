@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart'
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart'
     as bubble;
-import 'package:operit2/ui/features/chat/components/style/cursor/UserMessageComposable.dart'
+import 'package:animabot/ui/features/chat/components/style/cursor/UserMessageComposable.dart'
     as cursor;
 
 /// Verifies display trimming after attachment extraction in both message styles.

@@ -1,13 +1,13 @@
-use operit_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
+use animabot_vfs::{VfsPath, VisualFileSystem::VisualFileSystem};
 use std::path::{Path, PathBuf};
 
 use crate::output::CoreCommandOutput;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, VFS_RUNTIME_ROOT, VFS_WORKSPACE_ROOT};
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_util::RuntimeStorageLayout::{RUNTIME_ROOT_DIR_PATH, VFS_RUNTIME_ROOT, VFS_WORKSPACE_ROOT};
 
 /// Runs storage path inspection and migration commands.
 pub fn run_storage_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -24,7 +24,7 @@ pub fn run_storage_command(
 
 /// Registers native folders or platform resource backends without adding VFS special cases.
 fn run_mount_command(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -33,7 +33,7 @@ fn run_mount_command(
         .runtimeStorageHost
         .clone()
         .ok_or("RuntimeStorageHost is not registered for mount commands")?;
-    let registry = operit_vfs::MountRegistry::MountRegistry::withStorage(storage);
+    let registry = animabot_vfs::MountRegistry::MountRegistry::withStorage(storage);
     match args.first().map(String::as_str) {
         Some("list") if args.len() == 1 => {
             output.setJsonStdout(serde_json::json!({"mounts": registry.list()?}));
@@ -54,7 +54,7 @@ fn run_mount_command(
 
 /// Prints the active runtime and workspace root directories.
 fn print_storage_paths(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
     let locations = application.hostManager.vfs()?.storageLocations()?;
@@ -76,7 +76,7 @@ fn print_storage_paths(
 
 /// Migrates runtime and workspace directories to explicit target roots.
 fn migrate_storage_roots(
-    application: &OperitApplication,
+    application: &AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -146,10 +146,10 @@ fn parse_migrate_args(args: &[String]) -> Result<StorageMigrationPlan, String> {
     }
     Ok(StorageMigrationPlan {
         runtime_root: runtime_root.ok_or_else(|| {
-            "usage: operit2 storage migrate --runtime <path> --workspace <path>".to_string()
+            "usage: animabot storage migrate --runtime <path> --workspace <path>".to_string()
         })?,
         workspace_root: workspace_root.ok_or_else(|| {
-            "usage: operit2 storage migrate --runtime <path> --workspace <path>".to_string()
+            "usage: animabot storage migrate --runtime <path> --workspace <path>".to_string()
         })?,
     })
 }
@@ -206,11 +206,11 @@ fn migrate_named_root(
 /// Prints storage command usage.
 fn print_storage_usage(output: &mut CoreCommandOutput) {
     let lines = vec![
-        "operit2 storage paths",
-        "operit2 storage mounts list",
-        "operit2 storage mounts add <namespace> <backend> <root> <name>",
-        "operit2 storage mounts remove <vfs-path>",
-        "operit2 storage migrate --runtime <path> --workspace <path>",
+        "animabot storage paths",
+        "animabot storage mounts list",
+        "animabot storage mounts add <namespace> <backend> <root> <name>",
+        "animabot storage mounts remove <vfs-path>",
+        "animabot storage migrate --runtime <path> --workspace <path>",
     ];
     for line in &lines {
         output.push_stdout_line(line);
@@ -225,18 +225,18 @@ mod tests {
     /// Accepts a storage picker location at the management boundary and enters the VFS.
     #[test]
     fn selected_storage_locations_enter_the_mounted_namespace() {
-        let selected = "D:\\用户目录\\Operit data".to_string();
+        let selected = "D:\\用户目录\\Anima-Bot data".to_string();
         let target = parse_target_root(Some(&selected), "--runtime").unwrap();
         assert_eq!(
             target.to_str().unwrap(),
-            "/virtual/windows/d/用户目录/Operit data"
+            "/virtual/windows/d/用户目录/Anima-Bot data"
         );
-        let mounted = "/virtual/windows/d/用户目录/Operit data".to_string();
+        let mounted = "/virtual/windows/d/用户目录/Anima-Bot data".to_string();
         assert_eq!(
             parse_target_root(Some(&mounted), "--runtime").unwrap(),
             target
         );
-        let alias = "/operitapp/data".to_string();
+        let alias = "/animabot/data".to_string();
         assert_eq!(
             parse_target_root(Some(&alias), "--runtime")
                 .unwrap()

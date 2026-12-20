@@ -1,6 +1,6 @@
-# Operit Figma 静态设计工具
+# Anima-Bot Figma 静态设计工具
 
-本地 Figma Design 桌面插件可导入可编辑的界面图层并导出设计修改。单个场景用 `.operit-design.json` 交接，批量 ZIP 是多个静态场景的集合；图层不会恢复原应用的交互。
+本地 Figma Design 桌面插件可导入可编辑的界面图层并导出设计修改。单个场景用 `.animabot-design.json` 交接，批量 ZIP 是多个静态场景的集合；图层不会恢复原应用的交互。
 
 - **主题组件稿**：静态插件包附带手机／桌面、浅色／深色的可编辑组件示例，使用仓库的主题字段。示例用于设计起稿，精确页面请走运行时采集。
 - **运行时页面**：采集运行中的 Android 或 Windows 应用的 Flutter 渲染树以及插件 WebView 的 DOM，可覆盖已显示的深层工具结果、Compose DSL 插件、工作区嵌入面板和弹窗。
@@ -15,7 +15,7 @@ npm ci
 npm run build
 ```
 
-在 Figma 的 **Plugins → Development → Import plugin from manifest** 中选择本目录的 `manifest.json`，运行 **Operit · UI Design Bridge**。插件完全使用文件交接，不需要 Figma token、HTTP 服务器或额外上传服务。`dist/` 为可重建产物，不提交到版本库。
+在 Figma 的 **Plugins → Development → Import plugin from manifest** 中选择本目录的 `manifest.json`，运行 **Anima-Bot · UI Design Bridge**。插件完全使用文件交接，不需要 Figma token、HTTP 服务器或额外上传服务。`dist/` 为可重建产物，不提交到版本库。
 
 ### 静态图层插件包
 
@@ -26,16 +26,16 @@ cd tools/apps/external/figma
 npm run package
 ```
 
-会生成 `dist/operit-figma-designer.zip`，包含已编译的静态图层插件、范围说明，以及用于验证插件的主题组件示例。设计同学解压后直接在 Figma Design 桌面端导入包内的 `manifest.json`，无需安装 Node.js 或运行构建。不要只移动 manifest，需保留同目录的 `dist/`。本地也可直接导入 `dist/designer/manifest.json`。
+会生成 `dist/animabot-figma-designer.zip`，包含已编译的静态图层插件、范围说明，以及用于验证插件的主题组件示例。设计同学解压后直接在 Figma Design 桌面端导入包内的 `manifest.json`，无需安装 Node.js 或运行构建。不要只移动 manifest，需保留同目录的 `dist/`。本地也可直接导入 `dist/designer/manifest.json`。
 
 `manifest.json` 中的开发 ID 用于在 Figma Design 桌面端本地导入。
 
 ## 设计同学的主题工作流
 
-1. 在 Figma 插件中点击 **导入静态图层包 / 场景**，选择包内的 `examples/theme-starter.operit-design.json` 或已有的主题设计文件。文字、容器、气泡和输入框均为原生图层；主题组件生成 Component，颜色和显式标量参数生成 Variables。
+1. 在 Figma 插件中点击 **导入静态图层包 / 场景**，选择包内的 `examples/theme-starter.animabot-design.json` 或已有的主题设计文件。文字、容器、气泡和输入框均为原生图层；主题组件生成 Component，颜色和显式标量参数生成 Variables。
 2. 在画板中编辑颜色、文字、尺寸、图片或布局。`Light`／`Dark` 使用两个单模式集合，不依赖多模式付费功能。
 3. 在 **附加：主题参数（仅主题稿）** 中编辑完整主题 JSON，再点击 **更新主题参数**。主题字段可保留字体路径、气泡九宫格切片和样式枚举。
-4. 选中画板或其内部图层，点击 **导出当前画板**，将 `.operit-design.json` 交给开发人员，在 Android 或 Windows 应用中核对实际效果。
+4. 选中画板或其内部图层，点击 **导出当前画板**，将 `.animabot-design.json` 交给开发人员，在 Android 或 Windows 应用中核对实际效果。
 
 ### 主题稿导出内容
 
@@ -57,10 +57,10 @@ npm run package
 
 ```powershell
 # Windows
-fvm flutter run -d windows --dart-define=OPERIT_DESIGN_BRIDGE=true --vmservice-out-file=.dart_tool/operit-design-vm.txt
+& ./.fvm/flutter_sdk/bin/flutter.bat run -d windows --dart-define=ANIMABOT_DESIGN_BRIDGE=true --vmservice-out-file=.dart_tool/animabot-design-vm.txt
 
-# Android：用 fvm flutter devices 列出的设备 ID 替换 ANDROID_DEVICE_ID
-fvm flutter run -d ANDROID_DEVICE_ID --dart-define=OPERIT_DESIGN_BRIDGE=true --vmservice-out-file=.dart_tool/operit-design-vm.txt
+# Android：用 flutter.bat devices 列出的设备 ID 替换 ANDROID_DEVICE_ID
+& ./.fvm/flutter_sdk/bin/flutter.bat run -d ANDROID_DEVICE_ID --dart-define=ANIMABOT_DESIGN_BRIDGE=true --vmservice-out-file=.dart_tool/animabot-design-vm.txt
 ```
 
 在 VS Code 中也可先选择 Android 或 Windows 设备，再使用 **Anima-Bot: Figma capture (Android/Windows)** 启动配置。也可以从 Flutter 输出中复制 **Dart VM Service** 地址；连接 Android 时使用 Flutter 已转发到本机的地址。
@@ -69,9 +69,9 @@ fvm flutter run -d ANDROID_DEVICE_ID --dart-define=OPERIT_DESIGN_BRIDGE=true --v
 
 ```powershell
 node tools/apps/external/figma/capture.mjs `
-  --vm-service-file apps/flutter/app/.dart_tool/operit-design-vm.txt `
+  --vm-service-file apps/flutter/app/.dart_tool/animabot-design-vm.txt `
   --name '插件设置 · 工具结果展开' `
-  --out apps/flutter/app/.dart_tool/plugin-settings.operit-design.json
+  --out apps/flutter/app/.dart_tool/plugin-settings.animabot-design.json
 ```
 
 也支持直接传地址：
@@ -88,7 +88,7 @@ node tools/apps/external/figma/capture.mjs --vm-url 'http://127.0.0.1:12345/your
 
 - **工具结果**：遍历实际渲染树，保留已展开的文本、容器和图片；附带 `kind: tool-result`、工具名称和展开状态。
 - **Compose DSL 插件**：使用生产渲染器采集实际原生控件；附带包名、路由、节点类型、稳定的逻辑 `composeId` 与当前挂载路径。
-- **WebView 插件**：通过已挂载 WebView controller 执行只读 DOM 采集，提取可见容器、文字、输入框、SVG 和可读图片。支持同源嵌套 iframe 和 shadow DOM；插件可加 `data-operit-design-id` 提供稳定的设计标识。
+- **WebView 插件**：通过已挂载 WebView controller 执行只读 DOM 采集，提取可见容器、文字、输入框、SVG 和可读图片。支持同源嵌套 iframe 和 shadow DOM；插件可加 `data-animabot-design-id` 提供稳定的设计标识。
 - **自定义绘制**：装饰／CustomPaint 独立采集成图片，继续递归其内容子树，避免一个卡片边框使整张卡片的文字失去可编辑性。Canvas／视频、图标字体和部分平台视图保留为可替换图片。
 - **边界**：懒加载、未展开及视口外内容需要先显示再采集；跨域 iframe、受限图片、CSS 伪元素等会在导出文件和插件中显示明确说明。平台 WebView 不一定出现在 Flutter 的参考截图中，DOM 图层仍可单独编辑。
 
@@ -100,7 +100,7 @@ node tools/apps/external/figma/capture.mjs --vm-url 'http://127.0.0.1:12345/your
 - `src/plugin.ts`：Figma 原生节点、组件、变量、素材导入与修改回传。
 - `src/theme_scene.ts`：主题组件起点。
 - `capture.mjs`：VM Service 只读采集命令。
-- `../../../../apps/flutter/packages/operit_ui/lib/src/design/`：Flutter 渲染树和 WebView DOM 采集。
+- `../../../../apps/flutter/packages/animabot_ui/lib/src/design/`：Flutter 渲染树和 WebView DOM 采集。
 - `software.mjs`：将多个采集场景打包为 ZIP，运行 `node tools/apps/external/figma/software.mjs --help` 查看选项。
 
 ## 验证
@@ -115,16 +115,16 @@ npm run build
 在 Windows 上，从仓库根目录分别运行两项 Flutter 采集测试：
 
 ```powershell
-Set-Location apps/flutter/packages/operit_ui
+Set-Location apps/flutter/packages/animabot_ui
 & ..\..\app\.fvm\flutter_sdk\bin\flutter.bat test test/design_capture_test.dart
 ```
 
 ```powershell
 Set-Location apps/flutter/app
-fvm flutter test test/figma_deep_capture_test.dart --dart-define=OPERIT_DESIGN_BRIDGE=true
+& ./.fvm/flutter_sdk/bin/flutter.bat test test/figma_deep_capture_test.dart --dart-define=ANIMABOT_DESIGN_BRIDGE=true
 ```
 
-最后一项使用真实工具结果组件和真实 Compose DSL 渲染器，验证深层文字导出及所属包／工具标识，并生成 `.dart_tool/figma-deep-capture.operit-design.json` 供检查。
+最后一项使用真实工具结果组件和真实 Compose DSL 渲染器，验证深层文字导出及所属包／工具标识，并生成 `.dart_tool/figma-deep-capture.animabot-design.json` 供检查。
 
 TypeScript 的插件逻辑通过官方 `@figma/plugin-typings` 类型检查，并通过 API 模拟宿主验证导入、变量回传、冲突检测、素材和交接。它不能替代 Figma 桌面端的视觉验收；发布前仍应在实际 Figma 中导入并对照 Flutter 参考图。
 

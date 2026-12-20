@@ -1,9 +1,9 @@
-use operit_util::RuntimeStorageLayout::{RUNTIME_SPACE_CONTROL_PROJECTION_PATH, RUNTIME_SPACE_MEMBERS_DIR_PATH, RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH};
+use animabot_util::RuntimeStorageLayout::{RUNTIME_SPACE_CONTROL_PROJECTION_PATH, RUNTIME_SPACE_MEMBERS_DIR_PATH, RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::RuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -42,8 +42,8 @@ enum ControlExportQuery<'a> {
 /// Identifies only preference datasets explicitly retired into endpoint-local authority projections.
 fn endpointProjectionPreferencePath(path: &str) -> bool {
     [RUNTIME_SPACE_MEMBERS_DIR_PATH, RUNTIME_SPACE_DEVICE_PROFILES_DIR_PATH,
-        operit_util::RuntimeStorageLayout::RUNTIME_SPACE_DEVICE_PRESENCE_DIR_PATH,
-        operit_util::RuntimeStorageLayout::RUNTIME_SPACE_TOPOLOGY_DIR_PATH]
+        animabot_util::RuntimeStorageLayout::RUNTIME_SPACE_DEVICE_PRESENCE_DIR_PATH,
+        animabot_util::RuntimeStorageLayout::RUNTIME_SPACE_TOPOLOGY_DIR_PATH]
         .iter().any(|prefix| path.strip_prefix(prefix).is_some_and(|suffix| suffix.starts_with('/'))
             && path.ends_with(".preferences.json"))
 }
@@ -681,7 +681,7 @@ impl NetworkControlStore {
             } else { records.insert(id, json); }
         }
         let mut hash = Sha256::new();
-        hash.update(b"operit.endpoint-control-export.v1\0");
+        hash.update(b"animabot.endpoint-control-export.v1\0");
         hash.update((spaceId.len() as u64).to_be_bytes());
         hash.update(spaceId.as_bytes());
         for (id, json) in &records {
@@ -1049,7 +1049,7 @@ impl NetworkControlStore {
             // Reserve the author's identity before publication. The projection
             // is pruned on Space exit; the node identity survives that pruning.
             let author = CoreNodeStateStore::newWithStorage(self.storage.clone(),
-                operit_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH);
+                animabot_util::RuntimeStorageLayout::RUNTIME_LINK_ACCESS_IDENTITY_PATH);
             let mut sequence = match author.typedEntry::<serde_json::Value>("controlSequence")
                 .map_err(|error| error.to_string())? {
                 Some(value) => value.as_i64().filter(|sequence| *sequence >= 0)
@@ -1070,7 +1070,7 @@ impl NetworkControlStore {
                 entityId: record.commandId.clone(), operation: NETWORK_CONTROL_OPERATION.into(),
                 semantics: SyncOperationSemantics::Transaction,
                 payload: serde_json::to_value(record).map_err(|error| error.to_string())?,
-                createdAt: operit_host_api::TimeUtils::currentTimeMillis(), schemaVersion: 1,
+                createdAt: animabot_host_api::TimeUtils::currentTimeMillis(), schemaVersion: 1,
             };
             self.projectControlOperationsForSpaceUnlocked(std::slice::from_ref(&operation), spaceId)?;
             return Ok(operation);

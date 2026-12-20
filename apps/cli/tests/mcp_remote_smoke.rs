@@ -5,22 +5,22 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-use operit_host_api::HostManager::HostManager;
-use operit_tools::tools::mcp_runtime::plugins::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_tools::tools::mcp_runtime::plugins::{
     MCPBridge::MCPBridge, MCPBridgeClient::MCPBridgeClient,
 };
 use serde_json::{json, Value};
 
-use operit_host_windows_native::{
+use animabot_host_windows_native::{
     WindowsHostRuntimeTaskSchedulerHost as NativeTaskScheduler, WindowsHttpHost as NativeHttpHost,
 };
 
 /// Verifies both supported credential fields against GitHub's authenticated remote endpoint.
 #[tokio::test]
-#[ignore = "requires OPERIT_MCP_GITHUB_TOKEN and network access"]
+#[ignore = "requires ANIMABOT_MCP_GITHUB_TOKEN and network access"]
 async fn authenticated_github_remote_mcp() {
-    let token = std::env::var("OPERIT_MCP_GITHUB_TOKEN")
-        .expect("set OPERIT_MCP_GITHUB_TOKEN to a GitHub MCP access token");
+    let token = std::env::var("ANIMABOT_MCP_GITHUB_TOKEN")
+        .expect("set ANIMABOT_MCP_GITHUB_TOKEN to a GitHub MCP access token");
     let context = HostManager {
         httpHost: Some(Arc::new(NativeHttpHost::new())),
         hostRuntimeTaskSchedulerHost: Some(Arc::new(NativeTaskScheduler::new())),
@@ -169,7 +169,7 @@ async fn check(
             // A second request checks session/header continuity, not automatic replay.
             let second = client.callTool(tool, arguments).await;
             report["second_call"] = summarize(&second);
-            let invalid = client.callTool("operit_smoke_nonexistent_tool", json!({})).await;
+            let invalid = client.callTool("animabot_smoke_nonexistent_tool", json!({})).await;
             report["unknown_tool_rejected"] = json!(invalid["success"] == false);
             report["passed"] = json!(
                 info.ready

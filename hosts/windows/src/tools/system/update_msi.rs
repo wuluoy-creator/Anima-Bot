@@ -1,5 +1,5 @@
 //! Byte-exact CAB expansion and restoration; no installation or package code is executed.
-use operit_host_api::{ApplicationUpdateTransform, HttpDownloadControl};
+use animabot_host_api::{ApplicationUpdateTransform, HttpDownloadControl};
 use serde::Deserialize;
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom, Write};
@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const MAGIC: &[u8; 8] = b"O2MSI1\0\0";
+const MAGIC: &[u8; 8] = b"ABMSI1\0\0";
 const LIMIT: u64 = 16 * 1024 * 1024 * 1024;
 
 #[derive(Deserialize)]

@@ -1,20 +1,20 @@
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost, NativeHttpHost,
     PosixFileSystemHost,
 };
-use operit_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient};
-use operit_proxy_local::LocalCoreProxy;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_runtime::services::WorkspaceService::WorkspaceFileEntry;
-use operit_tools::runtime_support::{CoreNodeToolRuntime, RuntimeCoreNodeRouteState, RuntimeCoreNodeStatus};
-use operit_tools::tools::DeviceTools::{DeviceToolRuntime, result_to_js, tool_from_request};
-use operit_tools::tools::defaultTool::standard::StandardFileSystemTools::StandardFileSystemTools;
-use operit_plugin_sdk::javascript::{JsExecutionCompletion, JsToolCallRequest, JsToolCallResult};
+use animabot_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkSharedClient};
+use animabot_proxy_local::LocalCoreProxy;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_runtime::services::WorkspaceService::WorkspaceFileEntry;
+use animabot_tools::runtime_support::{CoreNodeToolRuntime, RuntimeCoreNodeRouteState, RuntimeCoreNodeStatus};
+use animabot_tools::tools::DeviceTools::{DeviceToolRuntime, result_to_js, tool_from_request};
+use animabot_tools::tools::defaultTool::standard::StandardFileSystemTools::StandardFileSystemTools;
+use animabot_plugin_sdk::javascript::{JsExecutionCompletion, JsToolCallRequest, JsToolCallResult};
 use serde_json::json;
 
 /// Supplies mutable reachability through the production node-routing interface.
@@ -52,10 +52,10 @@ impl DeviceToolRuntime for RemoteFiles {
                 "__fs_transfer_chunk" => tools.fsTransferChunk(&tool),
                 "__fs_transfer_commit" => tools.fsTransferCommit(&tool),
                 "__fs_read_chunk" => tools.fsReadChunk(&tool),
-                "open_file" => operit_tools::ConversationMarkupManager::ToolResult {
+                "open_file" => animabot_tools::ConversationMarkupManager::ToolResult {
                     toolName: tool.name.clone(), success: true, error: None,
-                    result: operit_tools::tools::ToolResultDataClasses::ToolResultData::FileOperationData(
-                        operit_tools::tools::ToolResultDataClasses::FileOperationData {
+                    result: animabot_tools::tools::ToolResultDataClasses::ToolResultData::FileOperationData(
+                        animabot_tools::tools::ToolResultDataClasses::FileOperationData {
                             operation: "open".into(), successful: true, details: "test opener".into(),
                             path: tool.parameters.iter().find(|parameter| parameter.name == "path").unwrap().value.clone(),
                         },
@@ -80,11 +80,11 @@ fn device(node: &str) -> RuntimeCoreNodeStatus {
 /// Releases application-owned database handles before the parent removes test storage.
 #[test]
 fn workspace_file_actions_use_the_generated_bridge_and_preserve_existing_data() {
-    let root = std::env::temp_dir().join(format!("operit-file-actions-{}-{}", std::process::id(),
+    let root = std::env::temp_dir().join(format!("animabot-file-actions-{}-{}", std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
     let output = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "workspace_file_actions_worker", "--ignored", "--nocapture"])
-        .env("OPERIT_WORKSPACE_FILE_ACTIONS_ROOT", &root).output().unwrap();
+        .env("ANIMABOT_WORKSPACE_FILE_ACTIONS_ROOT", &root).output().unwrap();
     assert!(output.status.success(), "workspace worker failed:\n{}\n{}",
         String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
     let resolved = root.canonicalize().unwrap();
@@ -96,7 +96,7 @@ fn workspace_file_actions_use_the_generated_bridge_and_preserve_existing_data() 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "Executed by the parent with an isolated storage directory"]
 async fn workspace_file_actions_worker() {
-    let root = std::path::PathBuf::from(std::env::var_os("OPERIT_WORKSPACE_FILE_ACTIONS_ROOT").unwrap());
+    let root = std::path::PathBuf::from(std::env::var_os("ANIMABOT_WORKSPACE_FILE_ACTIONS_ROOT").unwrap());
     tokio::task::LocalSet::new().run_until(async {
         let runtime_root = root.join("runtime");
         let workspace_root = root.join("workspaces");
@@ -118,21 +118,21 @@ async fn workspace_file_actions_worker() {
         };
         // Observe the same VFS used by file tools before any application route is installed.
         let files = context.vfs().unwrap();
-        let observer = operit_runtime::services::WorkspaceService::WorkspaceFileObserver::getInstance(&context);
-        let file_events = observer.fileChangesFlow("/operitapp/workspaces/project".into(), None);
+        let observer = animabot_runtime::services::WorkspaceService::WorkspaceFileObserver::getInstance(&context);
+        let file_events = observer.fileChangesFlow("/animabot/workspaces/project".into(), None);
         assert_eq!(file_events.value().revision, 0);
-        files.writeFile("/operitapp/workspaces/project/watched.txt", "changed", false).unwrap();
+        files.writeFile("/animabot/workspaces/project/watched.txt", "changed", false).unwrap();
         assert_eq!(file_events.value().revision, 1);
-        files.writeFile("/operitapp/data/unrelated.txt", "unrelated", false).unwrap();
+        files.writeFile("/animabot/data/unrelated.txt", "unrelated", false).unwrap();
         assert_eq!(file_events.value().revision, 1);
-        files.deleteFile("/operitapp/workspaces/project/watched.txt", false).unwrap();
+        files.deleteFile("/animabot/workspaces/project/watched.txt", false).unwrap();
         assert_eq!(file_events.value().revision, 2);
         assert!(file_events.value().error.is_none());
         drop(file_events);
-        let application = OperitApplication::newWithContext(context.clone());
+        let application = AnimaBotApplication::newWithContext(context.clone());
         let handler = application.aiToolHandler();
         let proxy = LocalCoreProxy::new(application);
-        let local_node = operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost()).identity().unwrap().nodeId;
+        let local_node = animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost()).identity().unwrap().nodeId;
         let routes = Arc::new(RouteState(Mutex::new(RuntimeCoreNodeRouteState {
             currentNodeId: local_node.clone(), nodes: vec![device(&local_node), device("core-remote"), device("core-chat")],
         })));
@@ -159,12 +159,12 @@ async fn workspace_file_actions_worker() {
         }
         // The same generated route used when Flutter opens a chat must activate
         // small received files in Core, while a plain estimate stays read-only.
-        let sync_root = operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+        let sync_root = animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
         let source_storage = Arc::new(NativeRuntimeStorageHost::new(
             root.join("sync-source/runtime"), root.join("sync-source/workspaces")));
-        let source_sync = operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(
+        let source_sync = animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(
             source_storage.clone(), sync_root);
-        let target_sync = operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(
+        let target_sync = animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::new(
             storage.clone(), sync_root);
         // Workspace management must persist discovery before removing an entire directory.
         let removed_file = "workspaces/unbound-sync/nested/report.txt";
@@ -180,26 +180,26 @@ async fn workspace_file_actions_worker() {
             &format!("{sync_root}/workspace_dirty.json")).unwrap()).unwrap();
         assert!(dirty.iter().any(|scope| scope == "workspaces/unbound-sync"));
         target_sync.scan().unwrap();
-        let tombstones = operit_store::SyncOperationStore::SyncOperationStore::new(storage.clone(), sync_root)
-            .operationsSince(&operit_store::SyncOperationStore::SyncClock::empty(),
-                &[operit_store::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN.into()], 1000).unwrap();
+        let tombstones = animabot_store::SyncOperationStore::SyncOperationStore::new(storage.clone(), sync_root)
+            .operationsSince(&animabot_store::SyncOperationStore::SyncClock::empty(),
+                &[animabot_store::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN.into()], 1000).unwrap();
         assert!(tombstones.iter().any(|operation| operation.entityId == removed_file && operation.operation == "delete"));
         let attachment = format!("runtime/data/chat_attachments/{chat_id}/received.txt");
         source_storage.writeBytes(&attachment, b"synced attachment").unwrap();
         source_sync.scan().unwrap();
-        let operations = operit_store::SyncOperationStore::SyncOperationStore::new(source_storage.clone(), sync_root)
-            .operationsSince(&operit_store::SyncOperationStore::SyncClock::empty(),
-                &[operit_store::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN.into()], 100).unwrap();
+        let operations = animabot_store::SyncOperationStore::SyncOperationStore::new(source_storage.clone(), sync_root)
+            .operationsSince(&animabot_store::SyncOperationStore::SyncClock::empty(),
+                &[animabot_store::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN.into()], 100).unwrap();
         for operation in operations {
             target_sync.applyOperation(&operation, false).unwrap();
         }
-        let estimate: operit_store::WorkspaceFileSyncStore::WorkspaceDownloadSummary = fromCoreValue(
+        let estimate: animabot_store::WorkspaceFileSyncStore::WorkspaceDownloadSummary = fromCoreValue(
             CoreLinkSharedClient::call(&proxy, CoreCallRequest::new("estimate-download", service,
                 "chatDownloadSummary", toCoreValue(json!({"chatId": chat_id})).unwrap())).await.result.unwrap()).unwrap();
         assert!(estimate.requiresActivation);
         assert_eq!(estimate.downloadBytes, 17);
         assert!(target_sync.deferredBlobs().unwrap().is_empty());
-        let prepared: operit_store::WorkspaceFileSyncStore::WorkspaceDownloadSummary = fromCoreValue(
+        let prepared: animabot_store::WorkspaceFileSyncStore::WorkspaceDownloadSummary = fromCoreValue(
             CoreLinkSharedClient::call(&proxy, CoreCallRequest::new("prepare-download", service,
                 "prepareChatFileDownload", toCoreValue(json!({"chatId": chat_id})).unwrap())).await.result.unwrap()).unwrap();
         assert!(!prepared.requiresActivation);
@@ -208,9 +208,9 @@ async fn workspace_file_actions_worker() {
         let references = target_sync.deferredBlobs().unwrap();
         assert_eq!(references.len(), 1);
         for reference in references {
-            let bytes = operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(source_storage.clone(), sync_root)
+            let bytes = animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(source_storage.clone(), sync_root)
                 .readBlob(&reference).unwrap();
-            operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(storage.clone(), sync_root)
+            animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::new(storage.clone(), sync_root)
                 .writeBlob(&reference, &bytes).unwrap();
         }
         target_sync.scan().unwrap();
@@ -232,8 +232,8 @@ async fn workspace_file_actions_worker() {
             let core = holder.coreForTarget(chat_target).unwrap();
             let manager = &core.chatHistoryDelegate.chatHistoryManager;
             let workspace = manager.createWorkspace("Project".into(), vec![
-                operit_model::Workspace::WorkspaceFolder {
-                    name: "project".into(), path: "/operitapp/workspaces/project".into(),
+                animabot_model::Workspace::WorkspaceFolder {
+                    name: "project".into(), path: "/animabot/workspaces/project".into(),
                 },
             ]).unwrap();
             manager.updateChatWorkspaceId(chat_id.clone(), Some(workspace.id)).unwrap();
@@ -271,7 +271,7 @@ async fn workspace_file_actions_worker() {
         assert!(!project.join("renamed.txt").exists());
         assert!(project.join("src/nested/data.bin").exists());
 
-        let source = format!("operit-mount:{}", json!({
+        let source = format!("animabot-mount:{}", json!({
             "namespace": "/virtual/local/folders", "backend": "native",
             "root": project, "name": "mounted-project",
         }));
@@ -299,24 +299,24 @@ async fn workspace_file_actions_worker() {
         std::fs::write(remote_project.join("report.txt"), "remote content").unwrap();
         std::fs::write(remote_project.join("src/remote.txt"), "remote nested").unwrap();
         let remote_storage = Arc::new(NativeRuntimeStorageHost::new(root.join("remote-runtime"), root.join("remote-workspaces")));
-        let mut mount = operit_vfs::MountRegistry::MountRegistry::withStorage(context.runtimeStorageHost.clone().unwrap())
+        let mut mount = animabot_vfs::MountRegistry::MountRegistry::withStorage(context.runtimeStorageHost.clone().unwrap())
             .list().unwrap().into_iter().find(|mount| mount.name == "mounted-project").unwrap();
         mount.root = remote_project.to_string_lossy().into_owned();
-        operit_host_api::RuntimeStorageHost::writeBytesAtomically(remote_storage.as_ref(), "runtime/config/vfs_mounts.json",
+        animabot_host_api::RuntimeStorageHost::writeBytesAtomically(remote_storage.as_ref(), "runtime/config/vfs_mounts.json",
             &serde_json::to_vec(&json!({"version": 1, "mounts": [mount]})).unwrap()).unwrap();
         let remote_context = HostManager { runtimeStorageHost: Some(remote_storage.clone()), ..context.clone() };
         let remote_tools = StandardFileSystemTools::new(remote_context.vfs().unwrap(), context.httpHost.clone().unwrap(),
             None, remote_storage, handler.runtimeSupport());
         let requests = Arc::new(Mutex::new(Vec::new()));
         proxy.bindDeviceToolRuntime(Arc::new(RemoteFiles { tools: remote_tools, requests: requests.clone() })).unwrap();
-        let (_, mount_path) = operit_vfs::VfsPath::splitNodePath(&mounted.path).unwrap();
-        let remote_address = operit_vfs::VfsPath::nodePath("core-remote", mount_path);
+        let (_, mount_path) = animabot_vfs::VfsPath::splitNodePath(&mounted.path).unwrap();
+        let remote_address = animabot_vfs::VfsPath::nodePath("core-remote", mount_path);
         CoreLinkSharedClient::call(&proxy, CoreCallRequest::new("bind-remote", chat_target,
             "bindChatToWorkspace", toCoreValue(json!({"chatId": chat_id, "workspace": remote_address})).unwrap()))
             .await.result.unwrap();
         let remote_name = mount_path.rsplit('/').next().unwrap();
         let remote_path = |child: &str| format!("{remote_name}/{child}");
-        let bindings = operit_store::CoreNodeBindingStore::CoreNodeBindingStore::new(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost()).unwrap();
+        let bindings = animabot_store::CoreNodeBindingStore::CoreNodeBindingStore::new(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost()).unwrap();
         bindings.compareAndSet(&chat_id, &local_node, "core-chat").unwrap();
 
         let entries: Vec<WorkspaceFileEntry> = fromCoreValue(CoreLinkSharedClient::call(&proxy,
@@ -328,22 +328,22 @@ async fn workspace_file_actions_worker() {
             "readWorkspaceTextFile", toCoreValue(json!({"chatId": chat_id, "relativePath": remote_path("report.txt")})).unwrap()))
             .await.result.unwrap()).unwrap();
         assert_eq!(text, "remote content");
-        let result = operit_tools::ToolExecutionManager::ToolExecutionManager::scopeToolRuntimeContext(
-            operit_tools::ToolExecutionManager::ToolRuntimeContext {
+        let result = animabot_tools::ToolExecutionManager::ToolExecutionManager::scopeToolRuntimeContext(
+            animabot_tools::ToolExecutionManager::ToolRuntimeContext {
                 callerName: None,
                 callerChatId: Some(chat_id.clone()), callerParticipantId: None,
                 workspacePath: Some(remote_address.clone()), workspaceFolders: vec![remote_address.clone()],
 
                 extensionOwner: "test-owner".into(), executionData: Default::default(),
             },
-            handler.clone().executeTool(operit_tools::ToolExecutionManager::AITool {
-                name: "read_file_binary".into(), parameters: vec![operit_tools::ToolExecutionManager::ToolParameter {
+            handler.clone().executeTool(animabot_tools::ToolExecutionManager::AITool {
+                name: "read_file_binary".into(), parameters: vec![animabot_tools::ToolExecutionManager::ToolParameter {
                     name: "path".into(), value: "report.txt".into(),
                 }],
             }),
         ).await;
         assert!(result.success, "{:?}", result.error);
-        let operit_tools::tools::ToolResultDataClasses::ToolResultData::BinaryFileContentData(bytes) = result.result else {
+        let animabot_tools::tools::ToolResultDataClasses::ToolResultData::BinaryFileContentData(bytes) = result.result else {
             panic!("relative file access must return binary content");
         };
         assert_eq!(bytes.path, format!("{remote_address}/report.txt"));
@@ -367,9 +367,9 @@ async fn workspace_file_actions_worker() {
                     toCoreValue(json!({"path": $path})).unwrap()))).await.result
             };
         }
-        use operit_runtime::services::WorkspaceService::WorkspaceFileInfo;
+        use animabot_runtime::services::WorkspaceService::WorkspaceFileInfo;
         let address = format!("{remote_address}/report.txt");
-        let local = "/operitapp/workspaces/project/report.txt";
+        let local = "/animabot/workspaces/project/report.txt";
         let here: WorkspaceFileInfo = fromCoreValue(file_action!("inspectWorkspaceFile", local).unwrap()).unwrap();
         assert!(!here.remote);
         assert_eq!(here.size, 8);
@@ -385,9 +385,9 @@ async fn workspace_file_actions_worker() {
         std::fs::write(remote_project.join("release.apk"), &sample).unwrap();
         let before = requests.lock().unwrap().len();
         let downloaded: String = fromCoreValue(file_action!("downloadWorkspaceFile", &apk).unwrap()).unwrap();
-        assert!(downloaded.starts_with("/operitapp/data/temp/clean_on_exit/workspace_downloads/"));
+        assert!(downloaded.starts_with("/animabot/data/temp/clean_on_exit/workspace_downloads/"));
         assert!(downloaded.ends_with("/release.apk"));
-        let saved = runtime_root.join(downloaded.strip_prefix("/operitapp/data/").unwrap());
+        let saved = runtime_root.join(downloaded.strip_prefix("/animabot/data/").unwrap());
         assert_eq!(std::fs::read(&saved).unwrap(), sample);
         let app = LocalCoreProxy::generatedTargetForSchema("application").unwrap();
         macro_rules! report {
@@ -441,8 +441,8 @@ async fn workspace_file_actions_worker() {
                         "localOnly": $only, "preferLocal": $prefer})).unwrap()))).await.result
             };
         }
-        let received = "/operitapp/workspaces/project/report.txt";
-        let received_remote = operit_vfs::VfsPath::nodePath("core-remote", received);
+        let received = "/animabot/workspaces/project/report.txt";
+        let received_remote = animabot_vfs::VfsPath::nodePath("core-remote", received);
         // Exercise seeking through the generated client and both real storage roots.
         macro_rules! read_range {
             ($path:expr, $offset:expr, $length:expr) => {
@@ -451,7 +451,7 @@ async fn workspace_file_actions_worker() {
                         "preferLocal": false, "offset": $offset, "length": $length})).unwrap()))).await.result
             };
         }
-        use operit_runtime::services::WorkspaceService::WorkspaceFileRange;
+        use animabot_runtime::services::WorkspaceService::WorkspaceFileRange;
         let local: WorkspaceFileRange = fromCoreValue(read_range!(received, 2, 3).unwrap()).unwrap();
         assert_eq!(local.bytes.0.as_ref(), b"igi");
         assert_eq!(local.totalSize, 8);
@@ -465,10 +465,10 @@ async fn workspace_file_actions_worker() {
         assert_eq!(tail.bytes.0.len(), 8);
         assert_eq!(requests.lock().unwrap().last().unwrap().tool_name, "__fs_read_chunk");
         // Opt into a full disk transfer without allocating a second 400 MiB test buffer.
-        if std::env::var_os("OPERIT_TEST_LARGE_DOWNLOAD").is_some() {
+        if std::env::var_os("ANIMABOT_TEST_LARGE_DOWNLOAD").is_some() {
             let before = requests.lock().unwrap().len();
             let path: String = fromCoreValue(file_action!("downloadWorkspaceFile", &media).unwrap()).unwrap();
-            let saved = runtime_root.join(path.strip_prefix("/operitapp/data/").unwrap());
+            let saved = runtime_root.join(path.strip_prefix("/animabot/data/").unwrap());
             assert_eq!(std::fs::metadata(&saved).unwrap().len(), size);
             let calls = requests.lock().unwrap();
             assert_eq!(calls[before..].len(), 800);
@@ -476,19 +476,19 @@ async fn workspace_file_actions_worker() {
         }
         assert!(read_range!(&media, 0, 512 * 1024 + 1).is_err());
         assert!(read_range!(received, -1, 1).is_err());
-        let bytes: operit_link::CoreBuffer = fromCoreValue(read_bytes!("report.txt", "/operitapp/workspaces/project", true, true).unwrap()).unwrap();
+        let bytes: animabot_link::CoreBuffer = fromCoreValue(read_bytes!("report.txt", "/animabot/workspaces/project", true, true).unwrap()).unwrap();
         assert_eq!(bytes.0.as_ref(), b"original");
-        let bytes: operit_link::CoreBuffer = fromCoreValue(read_bytes!(format!("{remote_address}/report.txt"), None::<String>, false, true).unwrap()).unwrap();
+        let bytes: animabot_link::CoreBuffer = fromCoreValue(read_bytes!(format!("{remote_address}/report.txt"), None::<String>, false, true).unwrap()).unwrap();
         assert_eq!(bytes.0.as_ref(), b"remote content");
         assert!(read_bytes!(format!("{remote_address}/report.txt"), None::<String>, true, true).is_err());
         // Access hints must stop at the selecting peer, including on remote reads.
         assert!(requests.lock().unwrap().last().unwrap().parameters.keys().all(|key|
-            !operit_tools::files::RemoteFileGateway::FILE_ACCESS_HINTS.contains(&key.as_str())));
+            !animabot_tools::files::RemoteFileGateway::FILE_ACCESS_HINTS.contains(&key.as_str())));
         let calls_before = requests.lock().unwrap().len();
         routes.0.lock().unwrap().nodes.iter_mut().find(|node| node.nodeId == "core-remote").unwrap().reachable = false;
         assert!(read_range!(&media, 0, 1).is_err());
         assert!(file_action!("downloadWorkspaceFile", &media).is_err());
-        let bytes: operit_link::CoreBuffer = fromCoreValue(read_bytes!(&received_remote, None::<String>, true, true).unwrap()).unwrap();
+        let bytes: animabot_link::CoreBuffer = fromCoreValue(read_bytes!(&received_remote, None::<String>, true, true).unwrap()).unwrap();
         assert_eq!(bytes.0.as_ref(), b"original");
         assert!(read_bytes!(&received_remote, None::<String>, true, false).is_err());
         assert!(read_bytes!(&received_remote, None::<String>, false, false).is_err());

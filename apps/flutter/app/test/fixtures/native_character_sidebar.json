@@ -289,7 +289,7 @@
                   "type": "Image",
                   "props": {
                     "key": "sidebar-avatar-card:travel",
-                    "uri": "/operitapp/data/cache/toolpkg_resource_exports/operit-avatar.png",
+                    "uri": "/animabot/data/cache/toolpkg_resource_exports/animabot-avatar.png",
                     "width": 22,
                     "height": 22,
                     "contentScale": "crop",

@@ -22,7 +22,7 @@ export interface ChatInitializationReader {
   requireSelection(selection: string): Promise<void>;
 }
 
-export const CHARACTER_CARDS_NAMESPACE = "com.operit.character_cards";
+export const CHARACTER_CARDS_NAMESPACE = "com.animabot.character_cards";
 
 /** Requires the exact declared lifecycle fields, including explicitly nullable values. */
 function fields(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {

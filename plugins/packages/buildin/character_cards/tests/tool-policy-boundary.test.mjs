@@ -130,10 +130,10 @@ test("static negative: removing recipient namespace isolation is a red item", ()
 test("static: participant metadata stays in native context without card aliases", () => {
   const input = sources();
   for (const name of ["manager", "enhanced", "jsRuntime", "jsTools", "registration", "prelude"]) {
-    assert.doesNotMatch(input[name], /\b(?:callerCardId|roleCardId|getCallerCardId)\b|__operit_package_caller_card_id/);
+    assert.doesNotMatch(input[name], /\b(?:callerCardId|roleCardId|getCallerCardId)\b|__animabot_package_caller_card_id/);
   }
-  assert.match(input.jsRuntime, /__operit_package_caller_participant_id/);
-  for (const name of ["manager", "jsTools"]) assert.doesNotMatch(input[name], /__operit_package_caller_participant_id/);
+  assert.match(input.jsRuntime, /__animabot_package_caller_participant_id/);
+  for (const name of ["manager", "jsTools"]) assert.doesNotMatch(input[name], /__animabot_package_caller_participant_id/);
   assert.match(input.prelude, /getCallerParticipantId/);
 });
 

@@ -32,14 +32,14 @@ mod settings_tests;
 mod workspace_tests;
 
 use crate::output::CoreCommandOutput;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
 
 use catalog::{BuiltinRoot, RootCommandOwner, BUILTIN_ROOTS};
 use delegated::ReadyCommandRegistry;
 
 /// Resolves one root owner from a ready directory before executing its selected handler once.
 pub async fn run_core_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     args: &[String],
     output: &mut CoreCommandOutput,
 ) -> Result<(), String> {
@@ -58,7 +58,7 @@ pub async fn run_core_command(
 
 /// Dispatches only inherent Core handlers and their original extension scope aliases.
 async fn run_core_owned_command(
-    application: &mut OperitApplication,
+    application: &mut AnimaBotApplication,
     registry: &ReadyCommandRegistry,
     root: BuiltinRoot,
     args: &[String],
@@ -133,36 +133,36 @@ fn print_core_usage(
         .collect::<Vec<_>>();
     let mut lines = vec![
         "Global option: --json  Emit machine-readable JSON.".to_string(),
-        format!("operit2 <{}>", root_names.join("|")),
+        format!("animabot <{}>", root_names.join("|")),
         "Plugin root commands are discovered from enabled ToolPkg registrations.".to_string(),
     ];
     lines.extend([
-        "operit2 link <discover|code|inspect|pair-start|pair-code|pair-finish|pair-cancel|connect|endpoint-set|peers|prompts|unpair|host|listen|stop|space|doctor|control>",
-        "operit2 extension <list [kind] [--scope scope]|show <kind> <id>|move <kind> <id> <device|space> --yes>",
-        "operit2 <plugin|package|skill|mcp> scope <id> [device|space --yes]",
-        "operit2 tool <list|show|exec>",
-        "operit2 package <help|dir|list|more|load|show|import|enable|disable|use|exec>",
-        "operit2 plugin <help|list|commands|exec|more|load|show|import|enable|disable>",
-        "operit2 skill <dir|list|more|load|show|create|import-zip|delete|visible|errors>",
-        "operit2 mcp <dir|list|show|import|export|remove|enable|disable|start|kill|tools|config|config-set|local-set|install-github|install-zip|meta|meta-set|describe>",
-        "operit2 host <show>",
-        "operit2 log <show|package|path|clear>",
-        "operit2 local-models <paths|catalog|show|installed|installed-show|install|verify|delete|engine-delete|file-engines|file-import|test|unload>",
-        "operit2 stt <provider-list|provider-model-list|config|transcribe|transcribe-config>",
-        "operit2 tts <provider-list|voices|voice-add|voice-custom|config|synthesize>",
-        "operit2 prefs <show|stream|media-history|mcp-timeout|pre-hook-timeout|tools|preference-description|feature|tool-visible|language|input>",
-        "operit2 terminal <info|support|profiles|save|add|update|default|delete|distributions|install|installs|cancel|sessions|open|input|screen|close>",
-        "operit2 theme <list|show|active|create|update|rename|delete|apply|appearance|appearance-save|appearance-patch|custom>",
-        "operit2 approval <status|read-only|workspace-write|full>",
-        "operit2 plugin commands  Show registered plugin command usage and descriptions.",
-        "operit2 plugin exec <registered-command> [args...]  Explicitly invoke a registered plugin command.",
-        "operit2 model <codex-login|provider-type-list|provider-list|provider-show|provider-create|provider-set-key|provider-set-endpoint|provider-model-available-list|provider-model-add|provider-model-create|list|show|use|params|parameters|context-show|context-set|summary-show|summary-set|thinking|function-list|function-show|function-set|function-reset|function-follow-chat|spec-reset|profile-save|provider-save|provider-delete|delete|providers-export|providers-import|test|provider-test-key|codex-status|codex-logout>",
-        "operit2 chat <new|list|show|current|switch|delete|delete-message|clear|rollback|branch|branches|lock|pin|stats|send>",
-        "operit2 workspace <create|show|list|mount|unmount|primary|bind|unbind|delete|summary|delete-unbound|chats|commands|run|exec|resolve-path|open-path>",
-        "operit2 storage <paths|migrate>",
-        "operit2 sync <reset-transactions>",
-        "operit2 update <run|check|target>",
-        "operit2 usage <summary|records|models|clear>",
+        "animabot link <discover|code|inspect|pair-start|pair-code|pair-finish|pair-cancel|connect|endpoint-set|peers|prompts|unpair|host|listen|stop|space|doctor|control>",
+        "animabot extension <list [kind] [--scope scope]|show <kind> <id>|move <kind> <id> <device|space> --yes>",
+        "animabot <plugin|package|skill|mcp> scope <id> [device|space --yes]",
+        "animabot tool <list|show|exec>",
+        "animabot package <help|dir|list|more|load|show|import|enable|disable|use|exec>",
+        "animabot plugin <help|list|commands|exec|more|load|show|import|enable|disable>",
+        "animabot skill <dir|list|more|load|show|create|import-zip|delete|visible|errors>",
+        "animabot mcp <dir|list|show|import|export|remove|enable|disable|start|kill|tools|config|config-set|local-set|install-github|install-zip|meta|meta-set|describe>",
+        "animabot host <show>",
+        "animabot log <show|package|path|clear>",
+        "animabot local-models <paths|catalog|show|installed|installed-show|install|verify|delete|engine-delete|file-engines|file-import|test|unload>",
+        "animabot stt <provider-list|provider-model-list|config|transcribe|transcribe-config>",
+        "animabot tts <provider-list|voices|voice-add|voice-custom|config|synthesize>",
+        "animabot prefs <show|stream|media-history|mcp-timeout|pre-hook-timeout|tools|preference-description|feature|tool-visible|language|input>",
+        "animabot terminal <info|support|profiles|save|add|update|default|delete|distributions|install|installs|cancel|sessions|open|input|screen|close>",
+        "animabot theme <list|show|active|create|update|rename|delete|apply|appearance|appearance-save|appearance-patch|custom>",
+        "animabot approval <status|read-only|workspace-write|full>",
+        "animabot plugin commands  Show registered plugin command usage and descriptions.",
+        "animabot plugin exec <registered-command> [args...]  Explicitly invoke a registered plugin command.",
+        "animabot model <codex-login|provider-type-list|provider-list|provider-show|provider-create|provider-set-key|provider-set-endpoint|provider-model-available-list|provider-model-add|provider-model-create|list|show|use|params|parameters|context-show|context-set|summary-show|summary-set|thinking|function-list|function-show|function-set|function-reset|function-follow-chat|spec-reset|profile-save|provider-save|provider-delete|delete|providers-export|providers-import|test|provider-test-key|codex-status|codex-logout>",
+        "animabot chat <new|list|show|current|switch|delete|delete-message|clear|rollback|branch|branches|lock|pin|stats|send>",
+        "animabot workspace <create|show|list|mount|unmount|primary|bind|unbind|delete|summary|delete-unbound|chats|commands|run|exec|resolve-path|open-path>",
+        "animabot storage <paths|migrate>",
+        "animabot sync <reset-transactions>",
+        "animabot update <run|check|target>",
+        "animabot usage <summary|records|models|clear>",
     ].into_iter().map(str::to_string));
     for command in &commands {
         lines.push(format!(

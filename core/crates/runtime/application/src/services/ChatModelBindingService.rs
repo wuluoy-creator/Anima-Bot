@@ -2,9 +2,9 @@ use crate::data::preferences::FunctionalConfigManager::{
     FunctionModelBinding, FunctionalConfigManager,
 };
 use crate::data::preferences::ModelConfigManager::ModelConfigManager;
-use operit_model::FunctionType::FunctionType;
-use operit_model::PluginExtensionTarget::PluginExtensionTarget;
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
 use serde::Deserialize;
 
 /// Owns conversation model selections in the synchronized SQL chat record.
@@ -18,7 +18,7 @@ impl ChatModelBindingService {
     pub(crate) fn beginExecution(
         history: &ChatHistoryManager,
         chat_id: &str,
-    ) -> Result<operit_store::ChatExecutionLease::ChatExecutionLease, String> {
+    ) -> Result<animabot_store::ChatExecutionLease::ChatExecutionLease, String> {
         // Validate the stored SQL value through this history owner's identity.
         Self::read(history, chat_id)?;
         history
@@ -92,15 +92,15 @@ impl ChatModelBindingService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_store::RuntimeStorePaths::RuntimeStorePaths;
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
     use std::sync::Arc;
 
     /// Reading a selection preserves its synchronized value while the provider is unavailable.
     #[test]
     fn unavailable_provider_keeps_the_sql_selection() {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
         let root =
             std::env::temp_dir().join(format!("chat-model-selection-{}", uuid::Uuid::new_v4()));

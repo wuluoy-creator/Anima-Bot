@@ -2,16 +2,16 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_host_api::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_host_api::{
     BrowserSessionCommand, BrowserSessionCommandResult, BrowserSessionHost, BrowserSessionInfo,
     BrowserSessionSnapshot,
 };
-use operit_util::stream::HotStream::MutableSharedStreamImpl;
-use operit_util::stream::ReverseStream::ReverseStream;
-use operit_util::stream::Stream::{CollectFuture, Stream};
-use operit_util::AppLogger::AppLogger;
+use animabot_util::stream::HotStream::MutableSharedStreamImpl;
+use animabot_util::stream::ReverseStream::ReverseStream;
+use animabot_util::stream::Stream::{CollectFuture, Stream};
+use animabot_util::AppLogger::AppLogger;
 use serde::{Deserialize, Serialize};
 
 const BROWSER_RUNTIME_LOG_TAG: &str = "RuntimeBrowser";
@@ -342,7 +342,7 @@ impl RuntimeBrowserService {
 
     /// Lists browser sessions currently owned by the owner host.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn listBrowserSessions(
         &self,
         targetNodeId: Option<String>,
@@ -362,7 +362,7 @@ impl RuntimeBrowserService {
 
     /// Creates a browser session on the owner host.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn createBrowserSession(
         &self,
         initialUrl: String,
@@ -397,7 +397,7 @@ impl RuntimeBrowserService {
 
     /// Updates browser session metadata on the owner host.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn updateBrowserSession(
         &self,
         sessionId: String,
@@ -420,7 +420,7 @@ impl RuntimeBrowserService {
 
     /// Returns the shared event stream used by an attached browser controller.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute", stream)]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute", stream)]
     pub fn browserSessionEvents(
         &self,
         sessionId: String,
@@ -434,7 +434,7 @@ impl RuntimeBrowserService {
 
     /// Submits one semantic browser command to the owner host.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn submitBrowserCommand(
         &self,
         command: RuntimeBrowserCommand,
@@ -451,7 +451,7 @@ impl RuntimeBrowserService {
                 AppLogger::v_with_level(
                     BROWSER_RUNTIME_LOG_TAG,
                     &format!("command start action={} session={:?}", action, session_id),
-                    operit_util::AppLogger::VERBOSE_LEVEL_3,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_3,
                 );
             }
             let result = service
@@ -469,7 +469,7 @@ impl RuntimeBrowserService {
                         session_id,
                         currentTimeMillis() - startedAtMillis
                     ),
-                    operit_util::AppLogger::VERBOSE_LEVEL_3,
+                    animabot_util::AppLogger::VERBOSE_LEVEL_3,
                 );
             }
             Ok(result)
@@ -478,7 +478,7 @@ impl RuntimeBrowserService {
 
     /// Applies ordered compositor interactions supplied by one caller-owned input stream.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn submitBrowserInteractions(
         &self,
         mut commands: ReverseStream<crate::services::RuntimeBrowserService::RuntimeBrowserCommand>,
@@ -533,7 +533,7 @@ impl RuntimeBrowserService {
 
     /// Explicitly closes a browser session on the owner host.
     #[allow(non_snake_case)]
-    #[operit_route_macros::operit_core_route(target = targetNodeId, permission = "target:runtime.execute")]
+    #[animabot_route_macros::animabot_core_route(target = targetNodeId, permission = "target:runtime.execute")]
     pub fn closeBrowserSession(
         &self,
         sessionId: String,

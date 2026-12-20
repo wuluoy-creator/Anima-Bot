@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/settings/data/UsageTimeline.dart';
+import 'package:animabot/ui/features/settings/data/UsageTimeline.dart';
 
 void main() {
   final start = DateTime(2026, 11, 1, 10).millisecondsSinceEpoch;

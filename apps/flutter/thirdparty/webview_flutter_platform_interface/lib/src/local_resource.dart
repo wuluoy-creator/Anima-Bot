@@ -52,7 +52,7 @@ typedef WebViewLocalResourceHandler =
 /// Shared wire protocol used by the native plugins. Registrations are per view,
 /// so two instances can serve different bytes without changing their origin.
 class WebViewLocalResourceBridge {
-  static const channel = MethodChannel('operit/webview_resources');
+  static const channel = MethodChannel('animabot/webview_resources');
   static final Map<int, WebViewLocalResourceHandler> _handlers = {};
   static bool _listening = false;
 

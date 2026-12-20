@@ -1,21 +1,21 @@
 use crate::PeerSync::{PeerSyncMethod, NODE_SYNC_TARGET};
 use async_trait::async_trait;
-use operit_link::{RoutedCoreRequest, RoutedCoreRequestKind};
+use animabot_link::{RoutedCoreRequest, RoutedCoreRequestKind};
 use crate::RuntimePeerService::RuntimePeerService;
 use crate::NodeServices::{NodeServices, PairingDirection};
 use crate::space_policy::RoutingPolicy;
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::RuntimeStorageHost;
-use operit_link::route_runtime::CoreRouteRuntime;
-use operit_link::{CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkClient, CoreLinkError, CoreLinkPushSession, CoreLinkSharedClient, CorePushItem, CorePushRequest, CoreValue, CoreWatchRequest, CORE_INTERNAL_TARGET, CORE_ROUTE_STREAM_SOURCE_ARGS_ARGUMENT, CORE_ROUTE_STREAM_SOURCE_METHOD_ARGUMENT, CORE_ROUTE_STREAM_SOURCE_MODE_ARGUMENT, CORE_STREAM_TARGET};
-use operit_store::CoreNodeBindingStore::{CoreNodeBindingRecord, CoreNodeBindingStore};
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_store::CoreSpaceStore::{CoreSpace, CoreSpaceRoutePlan, CoreSpaceStore};
-use operit_store::NetworkControlStore::NetworkControlStore;
-use operit_store::PreferencesDataStore::StateFlow;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::RuntimeStorageHost;
+use animabot_link::route_runtime::CoreRouteRuntime;
+use animabot_link::{CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkClient, CoreLinkError, CoreLinkPushSession, CoreLinkSharedClient, CorePushItem, CorePushRequest, CoreValue, CoreWatchRequest, CORE_INTERNAL_TARGET, CORE_ROUTE_STREAM_SOURCE_ARGS_ARGUMENT, CORE_ROUTE_STREAM_SOURCE_METHOD_ARGUMENT, CORE_ROUTE_STREAM_SOURCE_MODE_ARGUMENT, CORE_STREAM_TARGET};
+use animabot_store::CoreNodeBindingStore::{CoreNodeBindingRecord, CoreNodeBindingStore};
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_store::CoreSpaceStore::{CoreSpace, CoreSpaceRoutePlan, CoreSpaceStore};
+use animabot_store::NetworkControlStore::NetworkControlStore;
+use animabot_store::PreferencesDataStore::StateFlow;
 use serde::{Deserialize, Serialize};
-use operit_tools::runtime_support::{CoreNodeToolRuntime, RuntimeCoreNodeRouteState, RuntimeCoreNodeStatus};
-use operit_util::AppLogger::{AppLogger, VERBOSE_LEVEL_5, VERBOSE_LEVEL_6};
+use animabot_tools::runtime_support::{CoreNodeToolRuntime, RuntimeCoreNodeRouteState, RuntimeCoreNodeStatus};
+use animabot_util::AppLogger::{AppLogger, VERBOSE_LEVEL_5, VERBOSE_LEVEL_6};
 use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
 use std::pin::Pin;
@@ -36,7 +36,7 @@ mod watch_distribution;
 use route_forwarding::{requireNonStreamRoute, requireRouteMember, requireRoutableTarget, RouteParticipant};
 #[path = "device_tools.rs"]
 mod device_tools;
-use operit_tools::tools::DeviceTools::{DeviceToolService, DEVICE_TOOL_TARGET};
+use animabot_tools::tools::DeviceTools::{DeviceToolService, DEVICE_TOOL_TARGET};
 
 /// Reports both persisted ownership and the device currently selected by routing.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -295,7 +295,7 @@ impl CoreNodeRouter {
     pub fn maxPeerMessageBytes(&self) -> usize {
         self.nodeServices()
             .map(|services| services.peers().maxMessageBytes())
-            .unwrap_or(operit_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES)
+            .unwrap_or(animabot_peer_link::DEFAULT_MAX_PEER_MESSAGE_BYTES)
     }
 
     /// Creates a router over the local Core and its runtime-owned Link Access records.
@@ -339,7 +339,7 @@ impl CoreNodeRouter {
             spaceStore,
             networkControlStore,
         };
-        operit_link::installCoreRouteRuntime(Arc::new(router.clone()));
+        animabot_link::installCoreRouteRuntime(Arc::new(router.clone()));
         Ok(router)
     }
 
@@ -361,7 +361,7 @@ impl CoreNodeRouter {
     #[cfg(test)]
     pub(crate) fn installTestApplicationClient(
         &mut self,
-        client: Arc<dyn operit_link::CoreLinkSharedClient + Send + Sync>,
+        client: Arc<dyn animabot_link::CoreLinkSharedClient + Send + Sync>,
     ) {
         let runtime = Arc::make_mut(&mut self.localCore);
         runtime.targetForSchema = Arc::new(|schema: &str| {
@@ -443,7 +443,7 @@ impl CoreNodeRouter {
     #[allow(non_snake_case)]
     fn bindingRouteNodeId(&self, key: &str) -> Result<String, CoreLinkError> {
         let targetNodeId = self.effectiveBinding(key)?.nodeId;
-        operit_util::AppLogger::AppLogger::trace(
+        animabot_util::AppLogger::AppLogger::trace(
             "CoreNodeRouteTrace",
             &format!(
                 "binding_target_resolve key={} local={} selected={}",
@@ -485,7 +485,7 @@ impl CoreNodeRouter {
     /// Observes generic binding and reachability changes; None marks invalid route metadata.
     pub fn bindingRouteStatusFlow(&self, key: String) -> Result<StateFlow<Option<BindingRouteStatus>>, String> {
         let (changes, mut changed) = tokio::sync::mpsc::channel(1);
-        let subscription = operit_store::SyncOperationStore::subscribeSyncMutations(move || {
+        let subscription = animabot_store::SyncOperationStore::subscribeSyncMutations(move || {
             let _ = changes.try_send(());
         });
         let mut peers = self.nodeServices()?.peers().subscribePeerChanges();
@@ -974,10 +974,10 @@ impl CoreNodeRouter {
             bindings.create(key, &target).map_err(CoreLinkError::internal)?
         };
         if commit.binding.nodeId != self.localNodeId {
-            let args = operit_link::toCoreValue(serde_json::json!({"operation": commit.operation}))
+            let args = animabot_link::toCoreValue(serde_json::json!({"operation": commit.operation}))
                 .map_err(|error| CoreLinkError::internal(error.to_string()))?;
             let request = PeerSyncMethod::SyncApplyImmediateBindingOperation.request(
-                operit_link::nextCoreRouteRequestId("binding-install"), args,
+                animabot_link::nextCoreRouteRequestId("binding-install"), args,
             );
             Box::pin(self.callNode(commit.binding.nodeId, request)).await.result?;
         }
@@ -1174,7 +1174,7 @@ impl CoreNodeRouter {
         let sourceArgs = embeddedStreamSourceArgs(&request)?;
         let route = embeddedStreamSourceRoute(&request)?;
         let bindingKey = route.bindingKey(sourceArgs)?;
-        operit_util::AppLogger::AppLogger::trace(
+        animabot_util::AppLogger::AppLogger::trace(
             "CoreNodeRouteTrace",
             &format!(
                 "embedded_route_resolve requestId={} streamId={} sourceMode={} sourceMethod={} routeId={} routeMethod={} key={} local={}",
@@ -1191,7 +1191,7 @@ impl CoreNodeRouter {
         // Embedded stream IDs belong to the producing Core's process. A local
         // persisted snapshot cannot host a remote generation's physical stream.
         let binding = self.bindingStore.binding(&bindingKey)?;
-        operit_util::AppLogger::AppLogger::trace(
+        animabot_util::AppLogger::AppLogger::trace(
             "CoreNodeRouteTrace",
             &format!(
                 "embedded_route_target requestId={} streamId={} routeMethod={} local={} target={}",
@@ -1295,7 +1295,7 @@ impl CoreNodeRouter {
         } else if isApplicationCall {
             self.localCore.callApplication(request).await
         } else {
-            operit_link::withCoreForceLocal(self.localCore.call(request)).await
+            animabot_link::withCoreForceLocal(self.localCore.call(request)).await
         };
         if response.requestId != requestId {
             return CoreCallResponse::err(
@@ -1328,7 +1328,7 @@ impl CoreNodeRouter {
             return self.forwardWatch(None, route).await;
         }
         if targetNodeId == self.localNodeId {
-            return operit_link::withCoreForceLocal(self.localCore.watch(request)).await;
+            return animabot_link::withCoreForceLocal(self.localCore.watch(request)).await;
         }
         self.watchNodeWithOrigin(targetNodeId, request, originNodeId)
             .await
@@ -1389,14 +1389,14 @@ impl CoreNodeRouter {
         let mut segmentCount = 0_u64;
         let mut initialSnapshotForwarded = false;
         let (changes, mut routeChanges) = tokio::sync::mpsc::channel(1);
-        let _subscription = operit_store::SyncOperationStore::subscribeSyncMutations(move || {
+        let _subscription = animabot_store::SyncOperationStore::subscribeSyncMutations(move || {
             let _ = changes.try_send(());
         });
         'outer: loop {
             let binding = match self.effectiveBinding(&bindingKey) {
                 Ok(binding) => binding,
                 Err(error) => {
-                    operit_util::AppLogger::AppLogger::e(
+                    animabot_util::AppLogger::AppLogger::e(
                         "CoreNodeRouteTrace",
                         &format!(
                             "binding_flow_binding_missing requestId={} property={} key={} error={}",
@@ -1925,30 +1925,30 @@ impl CoreNodeRouter {
                     let service = crate::SpacePersistenceSyncService::SpacePersistenceSyncService::new(
                         self.localCore.clone(), self.clone(), self.spaceStore.clone());
                     let progress = service.peerProgress(&request.originNodeId);
-                    return CoreCallResponse { requestId, result: operit_link::toCoreValue(progress).map_err(|e|CoreLinkError::internal(e.to_string())) };
+                    return CoreCallResponse { requestId, result: animabot_link::toCoreValue(progress).map_err(|e|CoreLinkError::internal(e.to_string())) };
                 }
                 Ok((true, PeerSyncMethod::ObservedSyncProgress)) => {
                     let service = crate::SpacePersistenceSyncService::SpacePersistenceSyncService::new(
                         self.localCore.clone(), self.clone(), self.spaceStore.clone());
                     let result = service.observedProgress(&request.originNodeId)
                         .map_err(CoreLinkError::internal)
-                        .and_then(|progress| operit_link::toCoreValue(progress)
+                        .and_then(|progress| animabot_link::toCoreValue(progress)
                             .map_err(|error| CoreLinkError::internal(error.to_string())));
                     return CoreCallResponse { requestId, result };
                 }
                 Ok((true, PeerSyncMethod::SyncRequest)) => {
                     let result = async {
-                        let args: crate::PeerSync::SyncRequest = operit_link::fromCoreValue(request.payload.args).map_err(|e|CoreLinkError::internal(e.to_string()))?;
+                        let args: crate::PeerSync::SyncRequest = animabot_link::fromCoreValue(request.payload.args).map_err(|e|CoreLinkError::internal(e.to_string()))?;
                         let service = crate::SpacePersistenceSyncService::SpacePersistenceSyncService::new(
                             self.localCore.clone(), self.clone(), self.spaceStore.clone());
                         let status = service.synchronizeRequestedPeer(request.originNodeId, args.limit, args.force).await?;
-                        operit_link::toCoreValue(status).map_err(|e|CoreLinkError::internal(e.to_string()))
+                        animabot_link::toCoreValue(status).map_err(|e|CoreLinkError::internal(e.to_string()))
                     }.await;
                     return CoreCallResponse { requestId, result };
                 }
                 Ok((true, PeerSyncMethod::SyncSendBlobs)) => {
                     let result = async {
-                        let args: crate::PeerSync::SendBlobs = operit_link::fromCoreValue(request.payload.args)
+                        let args: crate::PeerSync::SendBlobs = animabot_link::fromCoreValue(request.payload.args)
                             .map_err(|e| CoreLinkError::internal(e.to_string()))?;
                         let service = crate::SpacePersistenceSyncService::SpacePersistenceSyncService::new(
                             self.localCore.clone(), self.clone(), self.spaceStore.clone());
@@ -1976,7 +1976,7 @@ impl CoreNodeRouter {
                         }
                         let peers = self.nodeServices().map_err(CoreLinkError::internal)?.peers();
                         let offer = peers.issueSpaceConnection(&request.originNodeId).await?;
-                        operit_link::toCoreValue(offer).map_err(|e| CoreLinkError::internal(e.to_string()))
+                        animabot_link::toCoreValue(offer).map_err(|e| CoreLinkError::internal(e.to_string()))
                     }.await;
                     return CoreCallResponse { requestId, result };
                 }
@@ -2045,7 +2045,7 @@ impl CoreNodeRouter {
                 self.requireWatchPermission(&request.payload, &request.originNodeId, &self.localNodeId)?;
                 self.localCore.watchSpaceSnapshot(request.payload).await
             } else {
-                operit_link::withCoreForceLocal(self.localCore.watchSnapshot(request.payload)).await
+                animabot_link::withCoreForceLocal(self.localCore.watchSnapshot(request.payload)).await
             };
         }
         self.forwardWatchSnapshot(Some(&previousNodeId), request).await
@@ -2066,7 +2066,7 @@ impl CoreNodeRouter {
         requireRoutableTarget(&request.payload.target)?;
 
         let atTarget = self.validateIncomingRoute(&previousNodeId, &request)?;
-        operit_util::AppLogger::AppLogger::trace(
+        animabot_util::AppLogger::AppLogger::trace(
             "CoreNodeRouteTrace",
             &format!(
                 "route_watch_incoming requestId={} property={} object={} previous={} local={} target={} ttl={} routeKind={:?} atTarget={}",
@@ -2096,7 +2096,7 @@ impl CoreNodeRouter {
             } else if request.payload.target == CORE_STREAM_TARGET {
                 self.localCore.watchSpace(request.payload).await
             } else {
-                operit_link::withCoreForceLocal(self.localCore.watch(request.payload)).await
+                animabot_link::withCoreForceLocal(self.localCore.watch(request.payload)).await
             };
         }
         self.forwardWatch(Some(&previousNodeId), request).await
@@ -2166,7 +2166,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
         }
         let route = generatedRoute;
         if let GeneratedCoreRoute::Binding { key, .. } = &route {
-            operit_util::AppLogger::AppLogger::trace(
+            animabot_util::AppLogger::AppLogger::trace(
                 "CoreNodeRouteTrace",
                 &format!(
                     "binding_call_resolve requestId={} path={} method={} key={} local={}",
@@ -2188,7 +2188,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
             }
         }
         if let GeneratedCoreRoute::Binding { key, .. } = &route {
-            operit_util::AppLogger::AppLogger::trace(
+            animabot_util::AppLogger::AppLogger::trace(
                 "CoreNodeRouter",
                 &format!(
                     "binding call route requestId={} path={} method={} key={} source={} target={}",
@@ -2207,7 +2207,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
         let methodName = request.methodName.clone();
         let requestId = request.requestId.0.clone();
         let response = self.callNode(targetNodeId.clone(), request).await;
-        operit_util::AppLogger::AppLogger::trace(
+        animabot_util::AppLogger::AppLogger::trace(
             "CoreNodeRouter",
             &format!(
                 "remote call returned requestId={} method={} target={} success={}",
@@ -2236,7 +2236,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
             return self.watchSpaceSnapshot(request).await;
         }
         if let GeneratedCoreRoute::Binding { key, .. } = &route {
-            operit_util::AppLogger::AppLogger::trace(
+            animabot_util::AppLogger::AppLogger::trace(
                 "CoreNodeRouteTrace",
                 &format!(
                     "binding_snapshot_resolve requestId={} path={} property={} key={} local={}",
@@ -2253,7 +2253,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
             self.requireWatchPermission(&request, &self.localNodeId, &targetNodeId)?;
         }
         if targetNodeId == self.localNodeId {
-            return operit_link::withCoreForceLocal(self.localCore.watchSnapshot(request)).await;
+            return animabot_link::withCoreForceLocal(self.localCore.watchSnapshot(request)).await;
         }
         self.watchNodeSnapshot(targetNodeId, request).await
 
@@ -2268,7 +2268,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
             return self.openDeviceToolWatch(request, self.localNodeId.clone(), RoutedCoreRequestKind::Target);
         }
         if request.target == CORE_STREAM_TARGET {
-            operit_util::AppLogger::AppLogger::trace(
+            animabot_util::AppLogger::AppLogger::trace(
                 "CoreNodeRouteTrace",
                 &format!(
                     "watch_embedded_open requestId={} property={} object={} local={}",
@@ -2289,7 +2289,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
             return self.watchSpace(request).await;
         }
         if let GeneratedCoreRoute::Binding { key, .. } = &route {
-            operit_util::AppLogger::AppLogger::trace(
+            animabot_util::AppLogger::AppLogger::trace(
                 "CoreNodeRouteTrace",
                 &format!(
                     "binding_watch_resolve requestId={} path={} property={} key={} local={}",
@@ -2302,7 +2302,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
             );
         }
         if let GeneratedCoreRoute::Binding { key, .. } = &route {
-            operit_util::AppLogger::AppLogger::trace(
+            animabot_util::AppLogger::AppLogger::trace(
                 "CoreNodeRouter",
                 &format!(
                     "binding watch open requestId={} path={} property={} key={} source={}",
@@ -2329,7 +2329,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
             );
         }
         let targetNodeId = self.routeNodeId(route).await?;
-        operit_util::AppLogger::AppLogger::trace(
+        animabot_util::AppLogger::AppLogger::trace(
             "CoreNodeRouteTrace",
             &format!(
                 "watch_target_resolve requestId={} property={} object={} local={} target={}",
@@ -2341,7 +2341,7 @@ impl CoreLinkSharedClient for CoreNodeRouter {
             ),
         );
         if targetNodeId == self.localNodeId {
-            return operit_link::withCoreForceLocal(self.localCore.watch(request)).await;
+            return animabot_link::withCoreForceLocal(self.localCore.watch(request)).await;
         }
         self.watchNode(targetNodeId, request).await
 
@@ -2351,8 +2351,8 @@ impl CoreLinkSharedClient for CoreNodeRouter {
     /// Opens one input stream on the CoreNode selected by generated routing metadata.
     async fn openPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         let context = format!("Space request {}::{} [{}]", request.target, request.methodName, request.requestId.0);
         crate::fault_isolation::link(&context, async {
         self.openPushSession(request).await
@@ -2369,12 +2369,12 @@ impl CoreRouteRuntime for CoreNodeRouter {
     }
     /// Resolves one annotation binding before the wrapper enters a remote route.
     fn shouldRoute(&self, methodName: &str, args: &CoreValue) -> Result<bool, CoreLinkError> {
-        if operit_link::coreForceLocal() {
+        if animabot_link::coreForceLocal() {
             return Ok(false);
         }
         let request = CoreCallRequest::new(
-            operit_link::nextCoreRouteRequestId(methodName),
-            operit_link::CORE_INTERNAL_TARGET,
+            animabot_link::nextCoreRouteRequestId(methodName),
+            animabot_link::CORE_INTERNAL_TARGET,
             methodName,
             args.clone(),
         );
@@ -2400,12 +2400,12 @@ impl CoreRouteRuntime for CoreNodeRouter {
     /// Resolves one annotation watch binding before the wrapper opens a managed route stream.
     #[allow(non_snake_case)]
     fn shouldRouteWatch(&self, methodName: &str, args: &CoreValue) -> Result<bool, CoreLinkError> {
-        if operit_link::coreForceLocal() {
+        if animabot_link::coreForceLocal() {
             return Ok(false);
         }
         let request = CoreCallRequest::new(
-            operit_link::nextCoreRouteRequestId(methodName),
-            operit_link::CORE_INTERNAL_TARGET,
+            animabot_link::nextCoreRouteRequestId(methodName),
+            animabot_link::CORE_INTERNAL_TARGET,
             methodName,
             args.clone(),
         );
@@ -2435,12 +2435,12 @@ impl CoreRouteRuntime for CoreNodeRouter {
         methodName: &str,
         args: &CoreValue,
     ) -> Result<bool, CoreLinkError> {
-        if operit_link::coreForceLocal() {
+        if animabot_link::coreForceLocal() {
             return Ok(false);
         }
         let request = CoreCallRequest::new(
-            operit_link::nextCoreRouteRequestId(methodName),
-            operit_link::CORE_INTERNAL_TARGET,
+            animabot_link::nextCoreRouteRequestId(methodName),
+            animabot_link::CORE_INTERNAL_TARGET,
             methodName,
             args.clone(),
         );
@@ -2549,10 +2549,10 @@ impl crate::PeerRouter::PeerRouter for CoreNodeRouter {
 
     /// Negotiates through the current Space graph before a new physical edge exists.
     async fn requestSpaceConnection(&self, node: &str) -> Result<crate::PeerRouter::SpaceConnectionOffer, CoreLinkError> {
-        let request = CoreCallRequest::new(operit_link::nextCoreRouteRequestId("space-connection"),
+        let request = CoreCallRequest::new(animabot_link::nextCoreRouteRequestId("space-connection"),
             crate::PeerRouter::SPACE_CONNECTION_TARGET, "offer", CoreValue::Null);
         let response = self.callNode(node.into(), request).await;
-        operit_link::fromCoreValue(response.result?).map_err(|e| CoreLinkError::internal(e.to_string()))
+        animabot_link::fromCoreValue(response.result?).map_err(|e| CoreLinkError::internal(e.to_string()))
     }
 
     fn localNodeId(&self) -> String {
@@ -2602,31 +2602,31 @@ mod tests {
         DiscoveredPeer, PairedPeer, PairingPrompt, PeerEndpoint, PeerTransport, PendingPairing,
     };
     use crate::SpaceRuntime::SpaceRuntime;
-    use operit_host_api::HostManager::{
+    use animabot_host_api::HostManager::{
         defaultHostRuntimeTaskSchedulerHost, setDefaultHostRuntimeTaskSchedulerHost,
     };
-    use operit_host_api::{
+    use animabot_host_api::{
         FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
         GrepCodeResult, HostEnvironmentDescriptor, HostError, HostResult, HostRuntimeAsyncTask,
         HostRuntimeTask, HostRuntimeTaskSchedulerHost, HostSecretStore, RuntimeSqliteConnection,
         RuntimeSqliteHost, RuntimeStorageEntry, RuntimeStorageHost,
         };
-    use operit_link::{
+    use animabot_link::{
         CoreEventKind, CorePushRequest, CoreStream, CoreStreamSource, CORE_INTERNAL_TARGET,
     };
-    use operit_model::ChatMessage::ChatMessage;
-    use operit_model::ChatTurnOptions::ChatTurnOptions;
-    use operit_model::InputProcessingState::InputProcessingState;
-    use operit_model::PromptFunctionType::PromptFunctionType;
-    use operit_rslink_runtime::CoreStreamPool;
-    use operit_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
-    use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
-    use operit_runtime::services::core::MessageProcessingDelegate::coreResponseStreamSource;
-    use operit_runtime::services::ChatServiceCore::ChatState;
-    use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
-    use operit_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
-    use operit_model::AiResponseStream::{AiResponseEvent, SharedAiResponseStream};
-    use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
+    use animabot_model::ChatMessage::ChatMessage;
+    use animabot_model::ChatTurnOptions::ChatTurnOptions;
+    use animabot_model::InputProcessingState::InputProcessingState;
+    use animabot_model::PromptFunctionType::PromptFunctionType;
+    use animabot_rslink_runtime::CoreStreamPool;
+    use animabot_runtime::core::chat::ChatRuntimeHolder::ChatRuntimeHolder;
+    use animabot_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+    use animabot_runtime::services::core::MessageProcessingDelegate::coreResponseStreamSource;
+    use animabot_runtime::services::ChatServiceCore::ChatState;
+    use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+    use animabot_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
+    use animabot_model::AiResponseStream::{AiResponseEvent, SharedAiResponseStream};
+    use animabot_util::MarkdownRenderStream::MarkdownStreamEvent;
     use serde::{Deserialize, Serialize};
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::sync::{Mutex as StdMutex, Once, OnceLock};
@@ -2653,7 +2653,7 @@ mod tests {
                 .expect("test clock must be after UNIX_EPOCH")
                 .as_nanos();
             let root = std::env::temp_dir().join(format!(
-                "operit-node-runtime-route-test-{}-{nanos}",
+                "animabot-node-runtime-route-test-{}-{nanos}",
                 std::process::id(),
             ));
             let runtimeRoot = root.join("runtime");
@@ -2675,7 +2675,7 @@ mod tests {
         bytes: Vec<u8>,
     }
 
-    impl operit_host_api::RuntimeStorageWriteSession for TestStorageWriteSession {
+    impl animabot_host_api::RuntimeStorageWriteSession for TestStorageWriteSession {
         fn writeChunk(&mut self, chunk: &[u8]) -> HostResult<()> {
             self.bytes.extend_from_slice(chunk);
             Ok(())
@@ -2689,17 +2689,17 @@ mod tests {
     }
 
     impl RuntimeStorageHost for TestRuntimeStorageHost {
-        fn openWriteSession(&self, path: &str) -> HostResult<Option<Box<dyn operit_host_api::RuntimeStorageWriteSession>>> {
+        fn openWriteSession(&self, path: &str) -> HostResult<Option<Box<dyn animabot_host_api::RuntimeStorageWriteSession>>> {
             Ok(Some(Box::new(TestStorageWriteSession { host: self.clone(), path: path.into(), bytes: Vec::new() })))
         }
-        fn openTransactionDatabase(&self, path: &str) -> operit_host_api::HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> {
-            operit_host_api::RuntimeSqliteHost::openSqliteDatabase(
-                &operit_host_native_storage::NativeRuntimeStorageHost::new(self.runtimeRoot.clone(),self.workspaceRoot.clone()),path)
+        fn openTransactionDatabase(&self, path: &str) -> animabot_host_api::HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> {
+            animabot_host_api::RuntimeSqliteHost::openSqliteDatabase(
+                &animabot_host_native_storage::NativeRuntimeStorageHost::new(self.runtimeRoot.clone(),self.workspaceRoot.clone()),path)
         }
         /// Confirms synchronous in-memory publication without copying or rewriting bytes.
-        fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+        fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
             if !self.exists(path)? {
-                return Err(operit_host_api::HostError::new("runtime storage entry not found"));
+                return Err(animabot_host_api::HostError::new("runtime storage entry not found"));
             }
             Ok(())
         }
@@ -2756,7 +2756,7 @@ mod tests {
         }
 
         /// Atomically publishes one complete in-memory test entry.
-        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+        fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
             self.writeBytes(path, content)
         }
 
@@ -2822,8 +2822,8 @@ mod tests {
     struct TestFileSystemHost;
 
     /// Wraps the route fixture's nonpersistent backend in the production VFS boundary.
-    fn testFileSystem() -> Arc<operit_vfs::VisualFileSystem::VisualFileSystem> {
-        Arc::new(operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(
+    fn testFileSystem() -> Arc<animabot_vfs::VisualFileSystem::VisualFileSystem> {
+        Arc::new(animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(
             Arc::new(TestFileSystemHost), "/runtime".into(), "/workspace".into(),
         ))
     }
@@ -2837,7 +2837,7 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl FileSystemHost for TestFileSystemHost {
         /// Returns the test environment label.
         #[allow(non_snake_case)]
@@ -3026,12 +3026,12 @@ mod tests {
                     let CoreValue::Map(args) = &request.args else {
                         return Err(CoreLinkError::internal("Missing binding arguments"));
                     };
-                    let operation = operit_link::fromCoreValue(
+                    let operation = animabot_link::fromCoreValue(
                         args.get("operation").cloned().ok_or_else(|| CoreLinkError::internal("Missing binding operation"))?,
                     ).map_err(|error| CoreLinkError::internal(error.to_string()))?;
                     self.bindingStore.as_ref().ok_or_else(|| CoreLinkError::internal("Missing binding store"))?
                         .applyImmediateOperation(&operation).map_err(CoreLinkError::internal)?;
-                    operit_link::toCoreValue(serde_json::json!({"applied": true}))
+                    animabot_link::toCoreValue(serde_json::json!({"applied": true}))
                         .map_err(|error| CoreLinkError::internal(error.to_string()))
                 })();
                 return CoreCallResponse { requestId: request.requestId, result };
@@ -3056,8 +3056,8 @@ mod tests {
         /// Opens an input stream through the injected Space test runtime.
         async fn openPush(
             &self,
-            request: operit_link::CorePushRequest,
-        ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+            request: animabot_link::CorePushRequest,
+        ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
             self.spaceRuntime.openPush(request).await
         }
     }
@@ -3130,7 +3130,7 @@ mod tests {
     async fn device_space_watch_tracks_remote_membership_without_reopening() {
         let _globalGuard = routeTestGlobalLock().lock().await;
         use crate::RuntimeRemoteLinkService::RuntimeRemoteLinkService;
-        use operit_store::CoreSpaceStore::CoreSpaceDeviceProfile;
+        use animabot_store::CoreSpaceStore::CoreSpaceDeviceProfile;
         installTestRuntimeScheduler();
         let storage: Arc<dyn RuntimeStorageHost> = Arc::new(TestRuntimeStorageHost::default());
         let store = CoreSpaceStore::new(storage.clone());
@@ -3203,16 +3203,16 @@ mod tests {
         let workspaceRoot = storage
             .workspaceRootDir()
             .expect("test runtime storage host must expose a workspace root");
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(Arc::new(
-            operit_host_native_storage::NativeRuntimeStorageHost::new(runtimeRoot.clone(), workspaceRoot.clone()),
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(Arc::new(
+            animabot_host_native_storage::NativeRuntimeStorageHost::new(runtimeRoot.clone(), workspaceRoot.clone()),
         ));
-        operit_store::RuntimeStorageHost::setDefaultHostSecretStore(Arc::new(
+        animabot_store::RuntimeStorageHost::setDefaultHostSecretStore(Arc::new(
             TestSecretStore::default(),
         ));
 
         let chatRuntimeHolder = Arc::new(tokio::sync::Mutex::new(ChatRuntimeHolder::new(
-            testFileSystem(), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost())));
+            testFileSystem(), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost())));
         let spaceRuntime = Arc::new(SpaceRuntime::new(chatRuntimeHolder.clone()));
         let sharedClient: Arc<dyn CoreLinkSharedClient + Send + Sync> =
             Arc::new(TestSpaceRuntimeSharedClient {
@@ -3282,8 +3282,8 @@ mod tests {
             /// Opens an input on the injected service instead of the application dispatcher.
             async fn openPush(
                 &self,
-                request: operit_link::CorePushRequest,
-            ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+                request: animabot_link::CorePushRequest,
+            ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
                 assert_eq!(request.target, "device");
                 assert_eq!(request.methodName, "input");
                 Ok(Box::new(DeviceInput(self.0.clone())))
@@ -3534,13 +3534,13 @@ mod tests {
             let mut holder = holder.lock().await;
             let manager = &holder.getCore(ChatRuntimeSlot::MAIN).chatHistoryDelegate.chatHistoryManager;
             for id in ["upload-active", "upload-other"] {
-                manager.saveChatHistory(operit_model::ChatEntity::ChatEntity::new(
+                manager.saveChatHistory(animabot_model::ChatEntity::ChatEntity::new(
                     id.into(), id.into(), 0).toChatHistory(Vec::new())).unwrap();
             }
             manager.beginChatExecution("upload-active").unwrap()
         };
         let request = CorePushRequest::new("stalled-chat-upload", CORE_INTERNAL_TARGET, "sendUserMessageStream")
-            .withArgs(operit_link::toCoreValue(serde_json::json!({
+            .withArgs(animabot_link::toCoreValue(serde_json::json!({
                 "promptFunctionType": PromptFunctionType::CHAT, "participantId": null,
                 "chatIdOverride": "upload-active", "expectedByteLength": 3,
                 "proxySenderNameOverride": null, "chatProviderIdOverride": null,
@@ -3559,7 +3559,7 @@ mod tests {
             let core = holder.getCore(ChatRuntimeSlot::MAIN);
             core.switchChatLocal("upload-other".into()).await.unwrap();
             core.chatHistoryDelegate.chatHistoryManager.saveChatHistory(
-                operit_model::ChatEntity::ChatEntity::new("upload-new".into(), "New Chat".into(), 0)
+                animabot_model::ChatEntity::ChatEntity::new("upload-new".into(), "New Chat".into(), 0)
                     .toChatHistory(Vec::new())).unwrap();
             holder.getCore(ChatRuntimeSlot::DETACHED("upload-window".into()))
                 .switchChatLocal("upload-new".into()).await.unwrap();
@@ -3567,7 +3567,7 @@ mod tests {
         for id in ["upload-other", "upload-new", "upload-active"] {
             let response = tokio::time::timeout(Duration::from_secs(2), runtime.callSpace(CoreCallRequest::new(
                 format!("route-{id}"), CORE_INTERNAL_TARGET, "beforeChangeRoute",
-                operit_link::toCoreValue(serde_json::json!({"chatId": id})).unwrap(),
+                animabot_link::toCoreValue(serde_json::json!({"chatId": id})).unwrap(),
             ))).await.expect("another chat's route check must not wait for the upload");
             if id == "upload-active" {
                 assert!(response.result.unwrap_err().message.contains("Conversation is executing"));
@@ -3626,7 +3626,7 @@ mod tests {
                         CoreLinkError::internal("target file write failed")),
                     other => panic!("unexpected readiness method: {other}"),
                 };
-                CoreCallResponse::ok(request.requestId, operit_link::toCoreValue(value).unwrap())
+                CoreCallResponse::ok(request.requestId, animabot_link::toCoreValue(value).unwrap())
             }
             async fn watchSnapshot(&self, _: CoreWatchRequest) -> Result<CoreEvent, CoreLinkError> { unreachable!() }
             async fn watch(&self, _: CoreWatchRequest) -> Result<CoreEventStream, CoreLinkError> { unreachable!() }
@@ -3728,9 +3728,9 @@ mod tests {
             let service = RuntimeRemoteLinkService::newWithRouter((*router.localCore).clone(), router.clone());
 
             // Task handoff still requires the old executor; it cannot silently become a takeover.
-            let context = operit_tools::runtime_support::CoreRouteResumeContext {
+            let context = animabot_tools::runtime_support::CoreRouteResumeContext {
                 runtimeChatHistory: Vec::new(), workspacePath: None,
-                promptFunctionType: operit_model::PromptFunctionType::PromptFunctionType::CHAT,
+                promptFunctionType: animabot_model::PromptFunctionType::PromptFunctionType::CHAT,
                 enableThinking: false, participantId: String::new(), extensionOwner: String::new(),
                 proxySenderName: None, notifyReplyOverride: None,
                 chatProviderIdOverride: None, chatModelIdOverride: None, turnOptions: Default::default(),
@@ -3773,7 +3773,7 @@ mod tests {
             profile.coreVersion = hasCore.then(|| "test-core".into());
             profile.updatedAt += 1;
             router.spaceStore.importDeviceProfiles(vec![profile]).unwrap();
-            router.networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+            router.networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                 nodeId: "capacity-peer".into(), roleId: role.into(),
             }).unwrap();
             let state = runtime.coreNodeRouteState().unwrap();
@@ -3783,9 +3783,9 @@ mod tests {
             if !expected {
                 let service = RuntimeRemoteLinkService::newWithRouter((*router.localCore).clone(), router.clone());
                 let before = router.bindingStore.binding("capacity-chat").unwrap();
-                let context = operit_tools::runtime_support::CoreRouteResumeContext {
+                let context = animabot_tools::runtime_support::CoreRouteResumeContext {
                     runtimeChatHistory: Vec::new(), workspacePath: None,
-                    promptFunctionType: operit_model::PromptFunctionType::PromptFunctionType::CHAT,
+                    promptFunctionType: animabot_model::PromptFunctionType::PromptFunctionType::CHAT,
                     enableThinking: false, participantId: String::new(), extensionOwner: String::new(),
                     proxySenderName: None,
                     notifyReplyOverride: None, chatProviderIdOverride: None, chatModelIdOverride: None,
@@ -3804,11 +3804,11 @@ mod tests {
     }
 
     fn grantTestReplicaRole(control: &NetworkControlStore, node: &str) {
-        control.defineRole(operit_store::NetworkControlStore::NetworkControlRole {
+        control.defineRole(animabot_store::NetworkControlStore::NetworkControlRole {
             roleId: "replica".into(), displayName: "Test replica".into(),
             capabilities: BTreeSet::from(["storage.provide".into()]),
         }).unwrap();
-        control.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+        control.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
             nodeId: node.into(), roleId: "replica".into(),
         }).unwrap();
     }
@@ -3820,7 +3820,7 @@ mod tests {
         installTestRuntimeScheduler();
         let router = testCoreNodeRouter("role-local", "role-peer", "role-binding");
         for role in ["admin", "user", "relay"] {
-            router.networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+            router.networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                 nodeId: "role-peer".into(), roleId: role.into(),
             }).unwrap();
             assert!(router.requirePeerStorageProviders("role-local", "role-peer").is_ok(), "{role}");
@@ -3849,7 +3849,7 @@ mod tests {
             PeerSyncMethod::SyncRequest, PeerSyncMethod::SyncProgress] {
             let mut call = request.clone();
             call.payload = method.request("storage-denied".into(),
-                operit_link::toCoreValue(serde_json::json!({"operations":[]})).unwrap());
+                animabot_link::toCoreValue(serde_json::json!({"operations":[]})).unwrap());
             assert_eq!(router.routedCall("storage-peer".into(), call).await.result.unwrap_err().code,
                 "SPACE_STORAGE_PERMISSION_DENIED");
         }
@@ -3866,13 +3866,13 @@ mod tests {
         // Same-space authority exchange is independent of a storage identity.
         let mut control = request.clone();
         control.payload = CoreCallRequest::new("control-allowed", crate::NodeSpaceService::NODE_SPACE_CONTROL_TARGET,
-            "exchange", operit_link::toCoreValue(Vec::<operit_store::SyncOperationStore::SyncOperation>::new()).unwrap());
+            "exchange", animabot_link::toCoreValue(Vec::<animabot_store::SyncOperationStore::SyncOperation>::new()).unwrap());
         assert!(router.routedCall("storage-peer".into(), control).await.result.is_ok());
         grantTestReplicaRole(&router.networkControlStore, "storage-peer");
         assert!(router.requirePeerStorageProviders("storage-peer", "storage-local").is_ok());
         router.networkControlStore.clearIdentity("storage-peer".into()).unwrap();
         assert!(router.requirePeerStorageProviders("storage-peer", "storage-local").is_ok());
-        router.networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+        router.networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
             nodeId: "storage-peer".into(), roleId: "edge".into(),
         }).unwrap();
         assert_eq!(router.routedCall("storage-peer".into(), request).await.result.unwrap_err().code,
@@ -3901,7 +3901,7 @@ mod tests {
         let mut stream = router.guardPeerSyncPush("stream-peer".into(), "stream-local".into(),
             router.spaceStore.space().unwrap().spaceId, Box::new(CountingSyncPush(count.clone())));
         stream.send(CoreValue::Null).await.unwrap();
-        router.networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+        router.networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
             nodeId: "stream-peer".into(), roleId: "edge".into(),
         }).unwrap();
         assert_eq!(stream.send(CoreValue::Null).await.unwrap_err().code, "SPACE_STORAGE_PERMISSION_DENIED");
@@ -3943,7 +3943,7 @@ mod tests {
         router.networkControlStore.withCurrentSpaceState(|space, state| {
             assert_eq!(space.spaceId, state.spaceId);
             assert!(state.nodeHasCapability("snapshot-peer", "storage.provide", None).unwrap());
-            router.networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+            router.networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                 nodeId: "snapshot-peer".into(), roleId: "edge".into(),
             }).unwrap();
             assert!(state.nodeHasCapability("snapshot-peer", "storage.provide", None).unwrap());
@@ -3961,8 +3961,8 @@ mod tests {
         let worker = crate::SpacePersistenceSyncService::SpacePersistenceSyncService::new(
             router.localCore.clone(), router.clone(), router.spaceStore.clone(),
         );
-        let syncStore = operit_store::SyncOperationStore::SyncOperationStore::new(
-            router.localCore.runtimeStorageHost(), operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH);
+        let syncStore = animabot_store::SyncOperationStore::SyncOperationStore::new(
+            router.localCore.runtimeStorageHost(), animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH);
         let before = syncStore.localClock().unwrap();
         assert!(!worker.storageReplicationAllowed("worker-peer").unwrap());
         worker.synchronizeReachablePeer("worker-peer".into(), 512).await.unwrap();
@@ -4009,9 +4009,9 @@ mod tests {
             .runtimeStorageHost()
             .readBytes("runtime/sync/clocks.json")
             .unwrap();
-        let beforeClock: operit_store::SyncOperationStore::SyncClock =
+        let beforeClock: animabot_store::SyncOperationStore::SyncClock =
             serde_json::from_slice(&before).unwrap();
-        let afterClock: operit_store::SyncOperationStore::SyncClock =
+        let afterClock: animabot_store::SyncOperationStore::SyncClock =
             serde_json::from_slice(&afterGrant).unwrap();
         // Role definition and assignment are two new authoritative commands.
         let mut expected = beforeClock.clone();
@@ -4062,7 +4062,7 @@ mod tests {
             .expect("test network control store must initialize");
         spaceStore.admitRemoteMember(targetNodeId.into(), "Target".into(), "test".into(), "core".into(), "1".into()).unwrap();
         networkControlStore.admitMember(targetNodeId.to_string()).unwrap();
-        networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+        networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
             nodeId: targetNodeId.to_string(), roleId: "edge".into(),
         }).unwrap();
         let bindingStore: Arc<dyn CoreNodeBindingRuntime> = Arc::new(TestBindingRuntime::new(
@@ -4090,7 +4090,7 @@ mod tests {
             "edge-client".into(), "Edge".into(), "test".into(), "edge".into(), "1".into(),
         ).unwrap();
         router.networkControlStore.admitMember("edge-client".into()).unwrap();
-        router.networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+        router.networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
             nodeId: "edge-client".into(), roleId: "relay".into(),
         }).unwrap();
         assert!(!router.networkControlStore.nodeHasCapability("edge-client", "runtime.execute", None).unwrap());
@@ -4174,7 +4174,7 @@ mod tests {
         for member in members.into_iter().filter(|member| member != localNodeId) {
             spaceStore.admitRemoteMember(member.clone(), "Target".into(), "test".into(), "core".into(), "1".into()).unwrap();
             networkControlStore.admitMember(member.clone()).unwrap();
-            networkControlStore.setIdentity(operit_store::NetworkControlStore::NetworkControlIdentityAssignment {
+            networkControlStore.setIdentity(animabot_store::NetworkControlStore::NetworkControlIdentityAssignment {
                 nodeId: member.clone(),
                 roleId: if member == bindingNodeId { "edge".into() } else { "user".into() },
             }).unwrap();
@@ -4271,7 +4271,7 @@ mod tests {
         ) -> HostResult<()> {
             testHostAsyncTaskSender()
                 .send(task)
-                .map_err(|error| operit_host_api::HostError::new(error.to_string()))
+                .map_err(|error| animabot_host_api::HostError::new(error.to_string()))
         }
 
         /// Executes cooperative work on the host-owned asynchronous executor.
@@ -4282,7 +4282,7 @@ mod tests {
         ) -> HostResult<()> {
             testHostAsyncTaskSender()
                 .send(task)
-                .map_err(|error| operit_host_api::HostError::new(error.to_string()))
+                .map_err(|error| animabot_host_api::HostError::new(error.to_string()))
         }
 
         /// Starts one delayed synchronous test task on a native thread.
@@ -4300,7 +4300,7 @@ mod tests {
         }
 
         /// Waits for one host delay on the active Tokio timer.
-        fn waitForHostRuntimeDelay(&self, delayMs: u64) -> operit_host_api::HostRuntimeTurnFuture {
+        fn waitForHostRuntimeDelay(&self, delayMs: u64) -> animabot_host_api::HostRuntimeTurnFuture {
             Box::pin(async move {
                 tokio::time::sleep(Duration::from_millis(delayMs)).await;
                 Ok(())
@@ -4330,7 +4330,7 @@ mod tests {
     impl Drop for InstalledCoreRouteRuntimeGuard {
         /// Removes the process-wide route runtime installed by one test.
         fn drop(&mut self) {
-            operit_link::clearCoreRouteRuntime();
+            animabot_link::clearCoreRouteRuntime();
         }
     }
 
@@ -4339,7 +4339,7 @@ mod tests {
     fn installTestCoreRouteRuntime(
         runtime: Arc<dyn CoreRouteRuntime>,
     ) -> InstalledCoreRouteRuntimeGuard {
-        operit_link::installCoreRouteRuntime(runtime);
+        animabot_link::installCoreRouteRuntime(runtime);
         InstalledCoreRouteRuntimeGuard
     }
 
@@ -4383,7 +4383,7 @@ mod tests {
         #[allow(non_snake_case)]
         fn streamAttachmentAdopter(
             &self,
-        ) -> Arc<dyn Fn(Vec<operit_link::CoreStreamAttachment>) + Send + Sync> {
+        ) -> Arc<dyn Fn(Vec<animabot_link::CoreStreamAttachment>) + Send + Sync> {
             let streamPool = self.streamPool.clone();
             Arc::new(move |attachments| {
                 streamPool.adoptAll(attachments);
@@ -4397,7 +4397,7 @@ mod tests {
             request: CoreWatchRequest,
         ) -> Result<CoreEventStream, CoreLinkError> {
             self.chatFlowOpened.store(true, Ordering::SeqCst);
-            operit_rslink_runtime::core_state_flow_event_stream(
+            animabot_rslink_runtime::core_state_flow_event_stream(
                 self.messages.asStateFlow(),
                 request,
                 self.streamAttachmentAdopter(),
@@ -4455,7 +4455,7 @@ mod tests {
     impl TestRealChatSpaceEndpoint {
         /// Creates a Space endpoint that dispatches through generated ChatServiceCore routes.
         fn new() -> Arc<Self> {
-            let holder = Arc::new(tokio::sync::Mutex::new(ChatRuntimeHolder::new(testFileSystem(), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost())));
+            let holder = Arc::new(tokio::sync::Mutex::new(ChatRuntimeHolder::new(testFileSystem(), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost())));
             let spaceRuntime = Arc::new(SpaceRuntime::new(holder.clone()));
             Arc::new(Self {
                 holder,
@@ -4664,13 +4664,13 @@ mod tests {
                     let protocol = serde_json::json!({"protocol": crate::PeerProtocol::PeerProtocol::current(), "version":1,"nodeId":request.targetNodeId,
                         "endpoint":false,"authorityMode":"localReplay","maxMessageBytes":65536,
                         "snapshotPaging":false,"projectionReference":false});
-                    return CoreCallResponse::ok(request.payload.requestId, operit_link::toCoreValue(protocol).unwrap());
+                    return CoreCallResponse::ok(request.payload.requestId, animabot_link::toCoreValue(protocol).unwrap());
                 }
                 assert_eq!(request.payload.target, crate::NodeSpaceService::NODE_SPACE_CONTROL_TARGET);
                 assert!(matches!(request.payload.methodName.as_str(), "exchange" | "exchangePreferences"), "no business RPC is allowed");
                 self.callCount.fetch_add(1, Ordering::SeqCst);
                 let response = if request.payload.methodName == "exchangePreferences" { request.payload.args.clone() }
-                    else { operit_link::toCoreValue(Vec::<operit_store::SyncOperationStore::SyncOperation>::new()).unwrap() };
+                    else { animabot_link::toCoreValue(Vec::<animabot_store::SyncOperationStore::SyncOperation>::new()).unwrap() };
                 self.methods.lock().unwrap().push(request.payload.methodName);
                 return CoreCallResponse::ok(request.payload.requestId, response);
             }
@@ -5009,7 +5009,7 @@ mod tests {
                                 headerLevel: None,
                                 xml: None,
                             };
-                            let value = operit_link::toCoreValue(event)
+                            let value = animabot_link::toCoreValue(event)
                                 .expect("Markdown stream event must encode");
                             let _ = sender.send(CoreEvent {
                                 requestId: Some(request.requestId.clone()),
@@ -5050,7 +5050,7 @@ mod tests {
                     Box::new(move || {
                         Box::pin(async move {
                             for event in events {
-                                let value = operit_link::toCoreValue(event)
+                                let value = animabot_link::toCoreValue(event)
                                     .expect("structured Markdown stream event must encode");
                                 let _ = sender.send(CoreEvent {
                                     requestId: Some(requestId.clone()),
@@ -5202,7 +5202,7 @@ mod tests {
         );
         let endpoint = TestSpaceEndpoint::new();
         let (segments, mut opened) = tokio::sync::mpsc::unbounded_channel();
-        endpoint.streamPool.adoptAll(vec![operit_link::CoreStreamAttachment {
+        endpoint.streamPool.adoptAll(vec![animabot_link::CoreStreamAttachment {
             streamId: "burst-stream".into(),
             source: Arc::new(CoreStreamSource::new(move |_| {
                 let (sender, receiver) = CoreEventStream::channel();
@@ -5300,7 +5300,7 @@ mod tests {
         let writerThread = std::thread::current().id();
         let started = AtomicBool::new(false);
         let reader = store.clone();
-        let _subscription = operit_store::SyncOperationStore::subscribeSyncMutations(move || {
+        let _subscription = animabot_store::SyncOperationStore::subscribeSyncMutations(move || {
             if std::thread::current().id() != writerThread || started.swap(true, Ordering::SeqCst) {
                 return;
             }
@@ -5373,7 +5373,7 @@ mod tests {
         let endpoint = TestSpaceEndpoint::new();
         let opens = Arc::new(AtomicUsize::new(0));
         let (segments, mut opened) = tokio::sync::mpsc::unbounded_channel();
-        endpoint.streamPool.adoptAll(vec![operit_link::CoreStreamAttachment {
+        endpoint.streamPool.adoptAll(vec![animabot_link::CoreStreamAttachment {
             streamId: streamId.into(),
             source: Arc::new(CoreStreamSource::new({
                 let opens = opens.clone();
@@ -5568,7 +5568,7 @@ mod tests {
             "chatId".to_string(),
             CoreValue::String("chat-a".to_string()),
         )]));
-        let routedFlow = operit_rslink_runtime::core_route_state_flow::<Vec<RoutedChatMessage>>(
+        let routedFlow = animabot_rslink_runtime::core_route_state_flow::<Vec<RoutedChatMessage>>(
             routeRuntime,
             "chatMessagesFlow",
             args,
@@ -5583,7 +5583,7 @@ mod tests {
             .expect("routed message must carry an embedded content stream");
         let localPool = Arc::new(CoreStreamPool::new());
         let (_encoded, attachments) =
-            operit_link::withCoreStreamCaptureSync(|| operit_link::toCoreValue(stream.clone()));
+            animabot_link::withCoreStreamCaptureSync(|| animabot_link::toCoreValue(stream.clone()));
         let attachments = attachments;
         assert_eq!(attachments.len(), 1);
         localPool.adoptAll(attachments);
@@ -5628,7 +5628,7 @@ mod tests {
             "chatId".to_string(),
             CoreValue::String(chatId),
         )]));
-        let routedFlow = operit_rslink_runtime::core_route_state_flow::<Vec<RoutedChatMessage>>(
+        let routedFlow = animabot_rslink_runtime::core_route_state_flow::<Vec<RoutedChatMessage>>(
             routeRuntime,
             "chatMessagesFlow",
             args,
@@ -5646,7 +5646,7 @@ mod tests {
             .expect("routed message must carry an embedded content stream");
         let localPool = Arc::new(CoreStreamPool::new());
         let (_encoded, attachments) =
-            operit_link::withCoreStreamCaptureSync(|| operit_link::toCoreValue(stream.clone()));
+            animabot_link::withCoreStreamCaptureSync(|| animabot_link::toCoreValue(stream.clone()));
         assert_eq!(attachments.len(), 1);
         localPool.adoptAll(attachments);
         let mut openedStream = localPool
@@ -5686,7 +5686,7 @@ mod tests {
             "chatId".to_string(),
             CoreValue::String(chatId.clone()),
         )]));
-        let routedFlow = operit_rslink_runtime::core_route_state_flow::<Vec<ChatMessage>>(
+        let routedFlow = animabot_rslink_runtime::core_route_state_flow::<Vec<ChatMessage>>(
             routeRuntime,
             "chatMessagesFlow",
             args,
@@ -5707,7 +5707,7 @@ mod tests {
             .expect("real routed message must carry an embedded content stream");
         let localPool = Arc::new(CoreStreamPool::new());
         let (_encoded, attachments) =
-            operit_link::withCoreStreamCaptureSync(|| operit_link::toCoreValue(stream.clone()));
+            animabot_link::withCoreStreamCaptureSync(|| animabot_link::toCoreValue(stream.clone()));
         assert_eq!(attachments.len(), 1);
         localPool.adoptAll(attachments);
         let mut openedStream = localPool
@@ -5721,7 +5721,7 @@ mod tests {
         let chunk = receiveEvent(&mut openedStream).await;
         assert_eq!(chunk.kind, CoreEventKind::Changed);
         let event: MarkdownStreamEvent =
-            operit_link::fromCoreValue(chunk.value).expect("Markdown stream event must decode");
+            animabot_link::fromCoreValue(chunk.value).expect("Markdown stream event must decode");
         assert_eq!(event.chatId, chatId);
         assert_eq!(event.eventType, "chunk");
         assert_eq!(event.value, Some("hello from real ChatMessage".to_string()));
@@ -5747,7 +5747,7 @@ mod tests {
             "chatId".to_string(),
             CoreValue::String(chatId.clone()),
         )]));
-        let routedFlow = operit_rslink_runtime::core_route_state_flow::<Vec<ChatMessage>>(
+        let routedFlow = animabot_rslink_runtime::core_route_state_flow::<Vec<ChatMessage>>(
             routeRuntime,
             "chatMessagesFlow",
             args,
@@ -5757,7 +5757,7 @@ mod tests {
         let liveStream = source
             .publishLiveChatMessageStream(&chatId, "chat-message-stream:real-chat-live-route-test")
             .await;
-        liveStream.emit(AiResponseEvent::Text { kind: operit_model::MessagePart::MessagePartKind::Markdown,
+        liveStream.emit(AiResponseEvent::Text { kind: animabot_model::MessagePart::MessagePartKind::Markdown,
             text: "already streaming before joining".to_string() });
         let messages = waitForRoutedChatMessages(&routedFlow).await;
         let stream = messages
@@ -5766,7 +5766,7 @@ mod tests {
             .expect("real routed live message must carry an embedded content stream");
         let localPool = Arc::new(CoreStreamPool::new());
         let (_encoded, attachments) =
-            operit_link::withCoreStreamCaptureSync(|| operit_link::toCoreValue(stream.clone()));
+            animabot_link::withCoreStreamCaptureSync(|| animabot_link::toCoreValue(stream.clone()));
         assert_eq!(attachments.len(), 1);
         localPool.adoptAll(attachments);
         let mut openedStream = localPool
@@ -5780,21 +5780,21 @@ mod tests {
         // Late observers receive the semantic snapshot before live deltas.
         let replay = receiveEvent(&mut openedStream).await;
         assert_eq!(replay.kind, CoreEventKind::Changed);
-        let replayEvent: MarkdownStreamEvent = operit_link::fromCoreValue(replay.value).unwrap();
+        let replayEvent: MarkdownStreamEvent = animabot_link::fromCoreValue(replay.value).unwrap();
         assert_eq!(replayEvent.chatId, "chat-message-stream:real-chat-live-route-test");
         assert_eq!(replayEvent.eventType, "messageEvent");
         let replay: AiResponseEvent = serde_json::from_str(replayEvent.value.as_deref().unwrap()).unwrap();
         assert!(matches!(replay, AiResponseEvent::Part(part) if part.partId == "part-0" && part.content == "already streaming before joining"));
         // Emit only after replay arrived, so this verifies a live subscription,
         // not just buffered chunks collected after an already-completed turn.
-        liveStream.emit(AiResponseEvent::Text { kind: operit_model::MessagePart::MessagePartKind::Markdown,
+        liveStream.emit(AiResponseEvent::Text { kind: animabot_model::MessagePart::MessagePartKind::Markdown,
             text: "hello after live open".to_string() });
         liveStream.close();
         let event: MarkdownStreamEvent = loop {
             let chunk = tokio::time::timeout(Duration::from_secs(5), openedStream.recv())
                 .await.unwrap().unwrap();
             assert_eq!(chunk.kind, CoreEventKind::Changed);
-            let event: MarkdownStreamEvent = operit_link::fromCoreValue(chunk.value).unwrap();
+            let event: MarkdownStreamEvent = animabot_link::fromCoreValue(chunk.value).unwrap();
             if event.eventType == "messageEvent" {
                 break event;
             }
@@ -5804,7 +5804,7 @@ mod tests {
             "chat-message-stream:real-chat-live-route-test"
         );
         assert_eq!(serde_json::from_str::<AiResponseEvent>(event.value.as_deref().unwrap()).unwrap(),
-            AiResponseEvent::TextDelta { partId: "part-0".into(), kind: operit_model::MessagePart::MessagePartKind::Markdown,
+            AiResponseEvent::TextDelta { partId: "part-0".into(), kind: animabot_model::MessagePart::MessagePartKind::Markdown,
                 text: "hello after live open".into() });
         loop {
             let event = receiveEvent(&mut openedStream).await;
@@ -5877,7 +5877,7 @@ mod tests {
             .expect("two-router routed message must carry an embedded content stream");
         let localPool = Arc::new(CoreStreamPool::new());
         let (_encoded, attachments) =
-            operit_link::withCoreStreamCaptureSync(|| operit_link::toCoreValue(stream.clone()));
+            animabot_link::withCoreStreamCaptureSync(|| animabot_link::toCoreValue(stream.clone()));
         assert_eq!(attachments.len(), 1);
         localPool.adoptAll(attachments);
         let mut openedStream = localPool
@@ -5891,7 +5891,7 @@ mod tests {
         let chunk = receiveEvent(&mut openedStream).await;
         assert_eq!(chunk.kind, CoreEventKind::Changed);
         let event: MarkdownStreamEvent =
-            operit_link::fromCoreValue(chunk.value).expect("Markdown stream event must decode");
+            animabot_link::fromCoreValue(chunk.value).expect("Markdown stream event must decode");
         assert_eq!(event.chatId, chatId);
         assert_eq!(event.eventType, "chunk");
         assert_eq!(
@@ -6034,7 +6034,7 @@ mod tests {
             .expect("structured routed message must carry an embedded stream");
         let localPool = Arc::new(CoreStreamPool::new());
         let (_encoded, attachments) =
-            operit_link::withCoreStreamCaptureSync(|| operit_link::toCoreValue(stream.clone()));
+            animabot_link::withCoreStreamCaptureSync(|| animabot_link::toCoreValue(stream.clone()));
         assert_eq!(attachments.len(), 1);
         localPool.adoptAll(attachments);
         let mut openedStream = localPool
@@ -6053,17 +6053,17 @@ mod tests {
             }
             assert_eq!(event.kind, CoreEventKind::Changed);
             receivedEvents.push(
-                operit_link::fromCoreValue::<MarkdownStreamEvent>(event.value)
+                animabot_link::fromCoreValue::<MarkdownStreamEvent>(event.value)
                     .expect("structured Markdown event must decode"),
             );
         }
         let receivedValues = receivedEvents
             .into_iter()
-            .map(|event| operit_link::toCoreValue(event).expect("received event must encode"))
+            .map(|event| animabot_link::toCoreValue(event).expect("received event must encode"))
             .collect::<Vec<_>>();
         let expectedValues = expectedEvents
             .into_iter()
-            .map(|event| operit_link::toCoreValue(event).expect("expected event must encode"))
+            .map(|event| animabot_link::toCoreValue(event).expect("expected event must encode"))
             .collect::<Vec<_>>();
         assert_eq!(receivedValues, expectedValues);
         peerHandle.close();
@@ -6144,7 +6144,7 @@ mod tests {
         installTestRuntimeScheduler();
         let router = testCoreNodeRouterWithoutBinding("core-node-local-without-binding");
         let _routeGuard = installTestCoreRouteRuntime(Arc::new(router));
-        let mut clientHolder = ChatRuntimeHolder::new(testFileSystem(), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
+        let mut clientHolder = ChatRuntimeHolder::new(testFileSystem(), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
         let flow = clientHolder
             .getCore(ChatRuntimeSlot::MAIN)
             .chatMessagesFlow("chat-without-binding-record".to_string())

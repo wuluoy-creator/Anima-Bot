@@ -3,15 +3,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:operit_folder_access/operit_folder_access.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot_folder_access/animabot_folder_access.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 
-import '../../../core/bridge/OperitRuntimeBridge.dart';
+import '../../../core/bridge/AnimaBotRuntimeBridge.dart';
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../core/logging/ClientLogger.dart';
 import '../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../common/contributions/ChatSidebarTabHost.dart';
 import '../../features/chat/viewmodel/ChatSelectionTransition.dart';
 import '../../features/chat/viewmodel/ChatMessageLookupRequests.dart';
@@ -23,9 +23,9 @@ import '../layout/SidebarDockController.dart';
 import '../layout/NavigationLayoutMetrics.dart';
 import '../layout/SidebarDockPreferences.dart';
 import '../screens/ScreenRouteRegistry.dart';
-import '../../theme/OperitTheme.dart';
+import '../../theme/AnimaBotTheme.dart';
 import '../../window/DetachedChatWindowLauncher.dart';
-import '../../window/OperitWindowPlatform.dart';
+import '../../window/AnimaBotWindowPlatform.dart';
 import 'CollapsedDrawerContent.dart';
 import 'ChatHistoryTree.dart';
 import '../../common/components/M3LoadingIndicator.dart';
@@ -74,7 +74,7 @@ class DrawerContent extends StatefulWidget {
   final VoidCallback onConversationActivated;
   final VoidCallback? onCollapseSidebar;
   final ValueChanged<bool>? onPluginDockDragChanged;
-  final OperitRuntimeBridge bridge;
+  final AnimaBotRuntimeBridge bridge;
 
   /// Hides global navigation when hosted beside the fixed desktop rail.
   final bool conversationsOnly;
@@ -282,7 +282,7 @@ class _DrawerContentState extends State<DrawerContent> {
       case _WorkspaceBindingChoice.existing:
         await _showMoveConversationToWorkspaceDialog(history);
       case _WorkspaceBindingChoice.folder:
-        final source = await OperitFolderAccess.pickWorkspaceDirectory();
+        final source = await AnimaBotFolderAccess.pickWorkspaceDirectory();
         if (!mounted || source == null) return;
         await _runGroupMutation(
           () => _chatCoreProxy.bindChatToWorkspace(
@@ -429,7 +429,7 @@ class _DrawerContentState extends State<DrawerContent> {
   ) => DetachedChatWindowLauncher.openChat(
     chatId: history.id,
     title: history.title,
-    themePreferenceSnapshot: OperitTheme.of(context).themePreferenceSnapshot,
+    themePreferenceSnapshot: AnimaBotTheme.of(context).themePreferenceSnapshot,
   );
 
   /// Presents native workspace actions for a canonical conversation row.
@@ -444,7 +444,7 @@ class _DrawerContentState extends State<DrawerContent> {
       builder: (context) {
         return ConversationActionDialog(
           history: history,
-          canOpenInWindow: operitSupportsDesktopMultiWindow,
+          canOpenInWindow: animabotSupportsDesktopMultiWindow,
           canMoveUp: canMoveUp,
           canMoveDown: canMoveDown,
           canMoveToWorkspace: _workspaces.any(
@@ -948,12 +948,12 @@ class _DrawerContentState extends State<DrawerContent> {
     onDelete: () => unawaited(_deleteConversation(history)),
     onSwipeDelete: () => unawaited(_showDeleteConversationDialog(history)),
     onLongPress: () => unawaited(_showConversationActionDialog(history)),
-    canDetach: operitSupportsDesktopMultiWindow,
+    canDetach: animabotSupportsDesktopMultiWindow,
     onDetach: () => unawaited(
       DetachedChatWindowLauncher.openChat(
         chatId: history.id,
         title: history.title,
-        themePreferenceSnapshot: OperitTheme.of(
+        themePreferenceSnapshot: AnimaBotTheme.of(
           context,
         ).themePreferenceSnapshot,
       ).catchError((Object error, StackTrace stackTrace) {
@@ -978,7 +978,7 @@ class _DrawerContentState extends State<DrawerContent> {
         children: <Widget>[
           Expanded(
             child: SidebarInfoCard(
-              brandName: 'Operit',
+              brandName: 'Anima-Bot',
               appearance: widget.appearance,
               trailing: tabs,
             ),
@@ -1156,7 +1156,7 @@ class _DrawerContentState extends State<DrawerContent> {
   /// Keeps global navigation outside plugin content while embedding the real tab host.
   @override
   Widget build(BuildContext context) {
-    final theme = OperitTheme.of(context);
+    final theme = AnimaBotTheme.of(context);
     return Column(
       children: <Widget>[
         Expanded(
@@ -1179,7 +1179,7 @@ class _DrawerContentState extends State<DrawerContent> {
                 ? null
                 : _pluginNavigationContent(),
             onActivateChat: _activateChat,
-            onOpenChatInWindow: operitSupportsDesktopMultiWindow
+            onOpenChatInWindow: animabotSupportsDesktopMultiWindow
                 ? _openConversationInWindow
                 : null,
           ),
@@ -1280,7 +1280,7 @@ class _WorkspaceCreateBar extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: OperitFontWeight.medium,
+                            fontWeight: AnimaBotFontWeight.medium,
                             color: contentColor,
                             letterSpacing: -0.1,
                           ),
@@ -1403,7 +1403,7 @@ class _WorkspaceHeader extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: flat ? appearance.titleColor : appearance.itemColor,
                     fontSize: flat ? 12.5 : null,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                   ),
                 ),
               ),
@@ -1522,7 +1522,7 @@ class _HistoryLimitButton extends StatelessWidget {
             foregroundColor: appearance.itemColor.withValues(alpha: 0.6),
             textStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
               fontSize: 11,
-              fontWeight: OperitFontWeight.regular,
+              fontWeight: AnimaBotFontWeight.regular,
             ),
           ),
           child: Row(
@@ -1561,7 +1561,7 @@ class _HistoryLimitButton extends StatelessWidget {
           alignment: Alignment.centerLeft,
           foregroundColor: appearance.itemColor.withValues(alpha: 0.72),
           textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-            fontWeight: OperitFontWeight.medium,
+            fontWeight: AnimaBotFontWeight.medium,
           ),
         ),
       ),

@@ -8,13 +8,13 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use operit_plugin_sdk::javascript::{
+use animabot_plugin_sdk::javascript::{
     JsDeviceToolAction, JsDeviceToolCall, JsExecutionCompletion, JsToolCallRequest,
     JsToolCallResult, JsToolCallResultData,
 };
 use serde_json::Value;
-use operit_host_api::{FileEntry, HostError, HostOperationFuture, TerminalDirectory};
-use operit_vfs::VfsPath;
+use animabot_host_api::{FileEntry, HostError, HostOperationFuture, TerminalDirectory};
+use animabot_vfs::VfsPath;
 
 use crate::ConversationMarkupManager::ToolResult;
 use crate::ToolExecutionManager::AITool;
@@ -214,13 +214,13 @@ pub fn qualifyRemoteResultPaths(data: &mut ToolResultData, typedPath: &str, node
             entry.files = entry
                 .files
                 .iter()
-                .map(|file| operit_vfs::VfsPath::nodePath(nodePrefix, file))
+                .map(|file| animabot_vfs::VfsPath::nodePath(nodePrefix, file))
                 .collect();
         }
         ToolResultData::GrepResultData(entry) => {
             entry.searchPath = typedPath.to_string();
             for fileMatch in &mut entry.matches {
-                fileMatch.filePath = operit_vfs::VfsPath::nodePath(nodePrefix, &fileMatch.filePath);
+                fileMatch.filePath = animabot_vfs::VfsPath::nodePath(nodePrefix, &fileMatch.filePath);
             }
         }
         _ => {}

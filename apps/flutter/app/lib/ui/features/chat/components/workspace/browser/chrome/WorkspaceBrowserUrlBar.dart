@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../../../../theme/OperitGlassSurface.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../../../../theme/AnimaBotGlassSurface.dart';
 import '../tabs/WorkspaceBrowserTabModels.dart';
 
 class WorkspaceBrowserUrlBar extends StatefulWidget {
@@ -77,9 +77,9 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
     final urlText = tab.url.trim().isEmpty
         ? (tab.title.trim().isEmpty ? 'about:blank' : tab.title)
         : tab.url;
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.5),
-      layer: OperitGlassSurfaceLayer.control,
+      layer: AnimaBotGlassSurfaceLayer.control,
       border: Border(
         bottom: BorderSide(
           color: theme.colorScheme.outlineVariant.withValues(alpha: 0.36),
@@ -145,7 +145,7 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                                       ),
                                     ),
                                     style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: OperitFontWeight.bold,
+                                      fontWeight: AnimaBotFontWeight.bold,
                                     ),
                                   ),
                                 ),
@@ -191,7 +191,7 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
-                                              fontWeight: OperitFontWeight.bold,
+                                              fontWeight: AnimaBotFontWeight.bold,
                                             ),
                                       ),
                                     ),
@@ -286,9 +286,9 @@ class _AddressSurface extends StatelessWidget {
         ),
       );
     }
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: theme.colorScheme.surfaceContainer.withValues(alpha: 0.58),
-      layer: OperitGlassSurfaceLayer.control,
+      layer: AnimaBotGlassSurfaceLayer.control,
       borderRadius: BorderRadius.circular(18),
       border: Border.all(
         color: theme.colorScheme.outlineVariant.withValues(alpha: 0.32),

@@ -1,14 +1,14 @@
 use std::io::Write;
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_scheduler::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_scheduler::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost,
 };
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use serde_json::{json, Value};
 
 const CONTAINER_ID: &str = "io.github.test.cli_container";
@@ -34,7 +34,7 @@ fn package_commands_report_toolpkg_containers_truthfully() {
 /// Imports a real ToolPkg container and checks list/show against its subpackage tools.
 async fn exercise_package_commands() {
     let root = std::env::temp_dir().join(format!(
-        "operit-cli-package-{}-{}",
+        "animabot-cli-package-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -56,9 +56,9 @@ async fn exercise_package_commands() {
     hosts.systemOperationHost = Some(Arc::new(LanguageHost));
     // Process-default registration is first-writer-wins, so this fixture claims the slot
     // explicitly instead of relying on assembly to overwrite it.
-    operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
-    operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
-    let mut app = OperitApplication::newWithContext(hosts);
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
+    animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
+    let mut app = AnimaBotApplication::newWithContext(hosts);
     let package_manager = app.packageManager();
     package_manager.lock().unwrap().claimInitialPackageRegistryLoad().unwrap();
     RuntimePackageManager::reloadRegistry(Arc::clone(&package_manager)).await.unwrap();
@@ -163,7 +163,7 @@ fn container_archive() -> Vec<u8> {
 }
 
 /// Invokes the shared command router and requires an explicit machine-readable result.
-async fn execute(app: &mut OperitApplication, args: &[&str]) -> Result<Value, String> {
+async fn execute(app: &mut AnimaBotApplication, args: &[&str]) -> Result<Value, String> {
     let args = std::iter::once("--json")
         .chain(args.iter().copied())
         .map(str::to_string)
@@ -175,51 +175,51 @@ async fn execute(app: &mut OperitApplication, args: &[&str]) -> Result<Value, St
 struct LanguageHost;
 
 #[allow(unused_variables)]
-#[operit_host_api::async_trait]
-impl operit_host_api::SystemOperationHost for LanguageHost {
-    fn getSystemLanguageCode(&self) -> operit_host_api::HostResult<String> {
+#[animabot_host_api::async_trait]
+impl animabot_host_api::SystemOperationHost for LanguageHost {
+    fn getSystemLanguageCode(&self) -> animabot_host_api::HostResult<String> {
         Ok("en".into())
     }
-    fn sendNotification(&self, request: operit_host_api::SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
+    fn sendNotification(&self, request: animabot_host_api::SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
         panic!("Unexpected host call: sendNotification")
     }
-    async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str) -> operit_host_api::HostResult<operit_host_api::SystemSettingData> {
+    async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str) -> animabot_host_api::HostResult<animabot_host_api::SystemSettingData> {
         panic!("Unexpected host call: modifySystemSetting")
     }
-    async fn getSystemSetting(&self, namespace: &str, setting: &str) -> operit_host_api::HostResult<operit_host_api::SystemSettingData> {
+    async fn getSystemSetting(&self, namespace: &str, setting: &str) -> animabot_host_api::HostResult<animabot_host_api::SystemSettingData> {
         panic!("Unexpected host call: getSystemSetting")
     }
-    async fn installApp(&self, source: &dyn operit_host_api::FileSource, timing: operit_host_api::AppInstallTiming) -> operit_host_api::HostResult<operit_host_api::AppOperationData> {
+    async fn installApp(&self, source: &dyn animabot_host_api::FileSource, timing: animabot_host_api::AppInstallTiming) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> {
         panic!("Unexpected host call: installApp")
     }
-    async fn uninstallApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> {
+    async fn uninstallApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> {
         panic!("Unexpected host call: uninstallApp")
     }
-    async fn listInstalledApps(&self, includeSystemApps: bool) -> operit_host_api::HostResult<operit_host_api::AppListData> {
+    async fn listInstalledApps(&self, includeSystemApps: bool) -> animabot_host_api::HostResult<animabot_host_api::AppListData> {
         panic!("Unexpected host call: listInstalledApps")
     }
-    async fn startApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> {
+    async fn startApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> {
         panic!("Unexpected host call: startApp")
     }
-    async fn stopApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> {
+    async fn stopApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> {
         panic!("Unexpected host call: stopApp")
     }
-    async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> operit_host_api::HostResult<operit_host_api::NotificationData> {
+    async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> animabot_host_api::HostResult<animabot_host_api::NotificationData> {
         panic!("Unexpected host call: getNotifications")
     }
-    async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool) -> operit_host_api::HostResult<operit_host_api::AppUsageTimeResultData> {
+    async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool) -> animabot_host_api::HostResult<animabot_host_api::AppUsageTimeResultData> {
         panic!("Unexpected host call: getAppUsageTime")
     }
-    async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool) -> operit_host_api::HostResult<operit_host_api::LocationData> {
+    async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool) -> animabot_host_api::HostResult<animabot_host_api::LocationData> {
         panic!("Unexpected host call: getDeviceLocation")
     }
-    async fn getDeviceInfo(&self) -> operit_host_api::HostResult<operit_host_api::DeviceInfoData> {
+    async fn getDeviceInfo(&self) -> animabot_host_api::HostResult<animabot_host_api::DeviceInfoData> {
         panic!("Unexpected host call: getDeviceInfo")
     }
-    async fn captureScreenshot(&self) -> operit_host_api::HostResult<String> {
+    async fn captureScreenshot(&self) -> animabot_host_api::HostResult<String> {
         panic!("Unexpected host call: captureScreenshot")
     }
-    async fn recognizeText(&self, imagePath: &dyn operit_host_api::FileSource, language: operit_host_api::OCRLanguage, quality: operit_host_api::OCRQuality) -> operit_host_api::HostResult<String> {
+    async fn recognizeText(&self, imagePath: &dyn animabot_host_api::FileSource, language: animabot_host_api::OCRLanguage, quality: animabot_host_api::OCRQuality) -> animabot_host_api::HostResult<String> {
         panic!("Unexpected host call: recognizeText")
     }
 }

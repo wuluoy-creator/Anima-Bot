@@ -302,8 +302,8 @@
     {
       "name": "import_entries",
       "description": {
-        "zh": "从世界书 JSON 文件或 JSON 内容导入条目。兼容 Operit、SillyTavern lorebook，以及角色卡内嵌 character_book。",
-        "en": "Import entries from a world book JSON file or JSON content. Supports Operit, SillyTavern lorebooks, and embedded character_book formats."
+        "zh": "从世界书 JSON 文件或 JSON 内容导入条目。兼容 Anima-Bot、SillyTavern lorebook，以及角色卡内嵌 character_book。",
+        "en": "Import entries from a world book JSON file or JSON content. Supports Anima-Bot, SillyTavern lorebooks, and embedded character_book formats."
       },
       "parameters": [
         {

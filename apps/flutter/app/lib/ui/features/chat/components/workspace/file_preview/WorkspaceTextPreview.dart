@@ -5,17 +5,17 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../../../../../common/components/RetainedPage.dart';
 import '../../../../../common/markdown/StreamMarkdownRenderer.dart';
 import '../../../../../common/markdown/MarkdownLink.dart';
 import '../../../../../common/markdown/MarkdownFileScope.dart';
 import '../../../../../common/markdown/MarkdownCodeTypeface.dart';
-import '../../../../../theme/OperitGlassSurface.dart';
+import '../../../../../theme/AnimaBotGlassSurface.dart';
 import '../WorkspaceTabModels.dart';
 import 'WorkspaceTextDocument.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorInput.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditor.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorInput.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditor.dart';
 
 /// Edits workspace text through the shared file API without browser chrome.
 class WorkspaceTextPreview extends StatefulWidget {
@@ -336,8 +336,8 @@ class _WorkspaceTextPreviewState extends State<WorkspaceTextPreview> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.standard,
                       textStyle: TextStyle(
-                        fontFamily: operitCodeFontFamilyOf(context),
-                        fontFamilyFallback: operitCodeFontFamilyFallbackOf(
+                        fontFamily: animabotCodeFontFamilyOf(context),
+                        fontFamilyFallback: animabotCodeFontFamilyFallbackOf(
                           context,
                         ),
                         fontSize: 18,
@@ -361,8 +361,8 @@ class _WorkspaceTextPreviewState extends State<WorkspaceTextPreview> {
     final theme = Theme.of(context);
     final style = theme.textTheme.bodyMedium!.copyWith(
       color: theme.colorScheme.onSurface,
-      fontFamily: operitCodeFontFamilyOf(context),
-      fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
+      fontFamily: animabotCodeFontFamilyOf(context),
+      fontFamilyFallback: animabotCodeFontFamilyFallbackOf(context),
       fontSize: 14,
       height: 1.45,
     );
@@ -378,9 +378,9 @@ class _WorkspaceTextPreviewState extends State<WorkspaceTextPreview> {
         const SingleActivator(LogicalKeyboardKey.digit0, control: true): () =>
             _zoomTo(1),
       },
-      child: OperitGlassSurface(
+      child: AnimaBotGlassSurface(
         color: theme.colorScheme.surface,
-        layer: OperitGlassSurfaceLayer.panel,
+        layer: AnimaBotGlassSurfaceLayer.panel,
         transparentAlpha: 0.025,
         child: Column(
           children: <Widget>[
@@ -492,9 +492,9 @@ class WorkspaceTextBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: theme.colorScheme.surface.withValues(alpha: 0.42),
-      layer: OperitGlassSurfaceLayer.panel,
+      layer: AnimaBotGlassSurfaceLayer.panel,
       transparentAlpha: 0.025,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
@@ -502,9 +502,9 @@ class WorkspaceTextBody extends StatelessWidget {
           text,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurface,
-            fontFamily: monospace ? operitCodeFontFamilyOf(context) : null,
+            fontFamily: monospace ? animabotCodeFontFamilyOf(context) : null,
             fontFamilyFallback: monospace
-                ? operitCodeFontFamilyFallbackOf(context)
+                ? animabotCodeFontFamilyFallbackOf(context)
                 : null,
             height: 1.45,
           ),

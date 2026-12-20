@@ -4,13 +4,13 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
     r#"
     (function() {
         var root = globalThis;
-        var expose = root.__operitExpose;
+        var expose = root.__animabotExpose;
         if (typeof expose !== 'function') {
-            throw new Error('__operitExpose is unavailable');
+            throw new Error('__animabotExpose is unavailable');
         }
 
         function currentCallId() {
-            var callId = root.__operitCurrentCallId;
+            var callId = root.__animabotCurrentCallId;
             if (typeof callId !== 'string' || !callId.trim()) {
                 throw new Error('ToolPkg API requires an active execution call id.');
             }
@@ -19,10 +19,10 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
 
         function currentCallState() {
             var callId = currentCallId();
-            if (typeof root.__operitGetCallState !== 'function') {
+            if (typeof root.__animabotGetCallState !== 'function') {
                 throw new Error('ToolPkg API execution state reader is unavailable.');
             }
-            var state = root.__operitGetCallState(callId);
+            var state = root.__animabotGetCallState(callId);
             if (!state || typeof state !== 'object') {
                 throw new Error('ToolPkg API execution state is unavailable for call ' + callId + '.');
             }
@@ -34,7 +34,7 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
             if (!state.params || typeof state.params !== 'object' || Array.isArray(state.params)) {
                 throw new Error('ToolPkg API execution context is missing parameters.');
             }
-            var version = state.params.__operit_toolpkg_api_version;
+            var version = state.params.__animabot_toolpkg_api_version;
             if (typeof version !== 'string' || !version.trim()) {
                 throw new Error('ToolPkg API execution context is missing manifest.api_version.');
             }
@@ -223,7 +223,7 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
         function method() {
             var variants = [];
             var builder = {
-                __operitToolPkgApiMethod: true,
+                __animabotToolPkgApiMethod: true,
                 // Selects versions from this release up to the next major API family.
                 since: function(apiVersion, invoke) {
                     var version = requireVersion(apiVersion, 'API version since');
@@ -291,7 +291,7 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
                 var member = members[memberName];
                 output[memberName] =
                     member &&
-                    member.__operitToolPkgApiMethod === true &&
+                    member.__animabotToolPkgApiMethod === true &&
                     typeof member.build === 'function'
                         ? member.build(normalizedNamespace + '.' + memberName)
                         : member;
@@ -307,21 +307,21 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
             }
             var callId = currentCallId();
             var state = currentCallState();
-            if (state.params.__operit_registration_mode === true) {
+            if (state.params.__animabot_registration_mode === true) {
                 throw new Error('Dependency calls are not allowed during registration.');
             }
             return new Promise(function(resolve, reject) {
-                root.__operitRetainCallReference(callId);
+                root.__animabotRetainCallReference(callId);
                 /** Releases the owner after the public completion's microtask. */
                 function cleanup() {
-                    Promise.resolve().then(function() { root.__operitReleaseCallReference(callId); });
+                    Promise.resolve().then(function() { root.__animabotReleaseCallReference(callId); });
                 }
                 try {
-                    root.__operitNativeCallDependency(
+                    root.__animabotNativeCallDependency(
                         callId, packageName.trim(), methodName.trim(), payload === undefined ? null : payload
                     ).then(function(response) {
                         try {
-                            root.__operitActivateCall(callId);
+                            root.__animabotActivateCall(callId);
                             if (!response || typeof response !== 'object' || typeof response.success !== 'boolean') {
                                 throw new TypeError('Dependency host returned an invalid result envelope');
                             }
@@ -334,7 +334,7 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
                         }
                     }, function(error) {
                         try {
-                            root.__operitActivateCall(callId);
+                            root.__animabotActivateCall(callId);
                             reject(error);
                         } catch (activationError) {
                             reject(activationError);
@@ -349,7 +349,7 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
             });
         }
 
-        expose('__operitToolPkgApi', {
+        expose('__animabotToolPkgApi', {
             callDependency: callDependency,
             currentCallId: currentCallId,
             currentVersion: currentApiVersion,
@@ -364,7 +364,7 @@ pub fn buildToolPkgApiRuntimeScript() -> String {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::buildToolPkgApiRuntimeScript;
-    use operit_host_api::HostJavaScriptRuntime;
+    use animabot_host_api::HostJavaScriptRuntime;
 
     /// Installs the ToolPkg API runtime into a Host test context.
     fn install_runtime(context: &mut dyn HostJavaScriptRuntime) {
@@ -373,14 +373,14 @@ mod tests {
                 .evaluateHostJavaScriptVoid(
                     "test",
                     r#"
-                    globalThis.__operitExpose = function(name, value) {
+                    globalThis.__animabotExpose = function(name, value) {
                         globalThis[name] = value;
                     };
-                    globalThis.__operitCurrentCallId = 'test-call';
-                    globalThis.__operitGetCallState = function() {
+                    globalThis.__animabotCurrentCallId = 'test-call';
+                    globalThis.__animabotGetCallState = function() {
                         return {
                             params: {
-                                __operit_toolpkg_api_version: globalThis.__testToolPkgApiVersion
+                                __animabot_toolpkg_api_version: globalThis.__testToolPkgApiVersion
                             }
                         };
                     };
@@ -404,8 +404,8 @@ mod tests {
                 .evaluateHostJavaScriptVoid(
                     "test",
                     r#"
-                    globalThis.TestApi = __operitToolPkgApi.namespace('Test.Api', {
-                        call: __operitToolPkgApi.method()
+                    globalThis.TestApi = __animabotToolPkgApi.namespace('Test.Api', {
+                        call: __animabotToolPkgApi.method()
                             .range('2.0.0', '2.1.0', function() { return 'v200'; })
                             .range('2.1.0', '2.2.0', function() { return 'v210'; })
                             .since('2.3.0', function() { return 'v230'; })
@@ -457,8 +457,8 @@ mod tests {
                 .evaluateHostJavaScriptVoid(
                     "test",
                     r#"
-                    globalThis.TestApi = __operitToolPkgApi.namespace('Test.Api', {
-                        call: __operitToolPkgApi.method()
+                    globalThis.TestApi = __animabotToolPkgApi.namespace('Test.Api', {
+                        call: __animabotToolPkgApi.method()
                             .range('2.0.0', '2.1.0', function() { return 'v200'; })
                             .since('2.2.0', function() { return 'v220'; })
                     });
@@ -484,8 +484,8 @@ mod tests {
                 .evaluateHostJavaScriptVoid(
                     "test",
                     r#"
-                        __operitToolPkgApi.namespace('Test.Api', {
-                            call: __operitToolPkgApi.method()
+                        __animabotToolPkgApi.namespace('Test.Api', {
+                            call: __animabotToolPkgApi.method()
                                 .range('2.0.0', '2.2.0', function() { return 'v200'; })
                                 .range('2.1.0', '2.3.0', function() { return 'v210'; })
                         });

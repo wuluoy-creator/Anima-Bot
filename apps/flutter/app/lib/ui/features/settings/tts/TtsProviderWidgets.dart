@@ -104,7 +104,7 @@ class _TtsProviderCard extends StatelessWidget {
   final String currentConfigId;
   final VoidCallback onOpen;
 
-  core_proxy.CoreOperitModelTtsConfigTtsConfig? _activeConfig() {
+  core_proxy.CoreAnimabotModelTtsConfigTtsConfig? _activeConfig() {
     for (final config in group.configs) {
       if (config.id == currentConfigId) {
         return config;
@@ -115,7 +115,7 @@ class _TtsProviderCard extends StatelessWidget {
 
   String _subtitleText(
     AppLocalizations l10n,
-    core_proxy.CoreOperitModelTtsConfigTtsConfig? activeConfig,
+    core_proxy.CoreAnimabotModelTtsConfigTtsConfig? activeConfig,
   ) {
     if (activeConfig != null) {
       return _ttsConfigModelVoiceText(activeConfig);
@@ -186,7 +186,7 @@ class _TtsProviderCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -250,7 +250,7 @@ class _TtsProviderCard extends StatelessWidget {
 class _TtsVoiceMeta extends StatelessWidget {
   const _TtsVoiceMeta({required this.config});
 
-  final core_proxy.CoreOperitModelTtsConfigTtsConfig config;
+  final core_proxy.CoreAnimabotModelTtsConfigTtsConfig config;
 
   @override
   Widget build(BuildContext context) {

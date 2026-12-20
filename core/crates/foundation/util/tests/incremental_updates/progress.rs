@@ -1,5 +1,5 @@
 use super::*;
-use operit_util::GithubReleaseUtil::{
+use animabot_util::GithubReleaseUtil::{
     FullUpdateProgressEvent, FullUpdateStage, UpdatePreparationPhase,
 };
 use std::sync::Mutex;

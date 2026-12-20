@@ -4,7 +4,7 @@ import { text } from "./lang.js";
 import type { Rule } from "./model";
 
 const TOGGLE_ID = "ai_chat_presentation.enabled";
-const WAIFU_PACKAGE = "com.operit.waifu";
+const WAIFU_PACKAGE = "com.animabot.waifu";
 const migrations = new Map<string, Promise<Rule>>();
 RuntimeContext.register({ cancelChat, openOriginal, reconnectChat, removeRule, saveRule, snapshot });
 ToolPkg.ipc.on("ai_chat_presentation.publish", publish);
@@ -19,7 +19,7 @@ async function waifuIsActive(chatId: string): Promise<boolean> {
     return state.enabled !== false;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (/(?:ToolPkg container not found|(?:package|extension owner|public API owner) is disabled): com\.operit\.waifu\b/i.test(message)) return false;
+    if (/(?:ToolPkg container not found|(?:package|extension owner|public API owner) is disabled): com\.animabot\.waifu\b/i.test(message)) return false;
     console.error("[ai_chat_presentation.waifu]", error);
     return true;
   }

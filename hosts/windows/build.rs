@@ -8,7 +8,7 @@ fn build_automation(directory: &std::path::Path) {
     println!("cargo:rerun-if-changed=build_automation.ps1");
     let status = std::process::Command::new("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-File", "build_automation.ps1"])
-        .arg(directory.join("operit-ui-automation.exe"))
+        .arg(directory.join("animabot-ui-automation.exe"))
         .status().expect("Could not invoke the Windows .NET Framework compiler");
     assert!(status.success(), "Windows UI automation helper compilation failed");
 }
@@ -21,7 +21,7 @@ fn main() {
     let tool = cc::windows_registry::find_tool(&target, "cl.exe").expect("The Windows video Host requires the MSVC toolchain");
     let directory = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     build_automation(&directory);
-    let executable = directory.join("operit-device-video.exe");
+    let executable = directory.join("animabot-device-video.exe");
     let status = tool.to_command().args(["/nologo", "/std:c++20", "/EHsc", "/O2", "/D_WIN32_WINNT=0x0A00", "/DWINVER=0x0A00"])
         .arg("src/device_video.cpp").arg(format!("/Fo{}", directory.join("device_video.obj").display()))
         .arg(format!("/Fe{}", executable.display())).args(["/link", "windowsapp.lib", "mfplat.lib", "mf.lib", "mfuuid.lib",

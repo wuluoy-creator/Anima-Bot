@@ -9,7 +9,7 @@ class _TtsSectionData {
     required this.providerCatalogEntries,
   });
 
-  final List<core_proxy.CoreOperitModelTtsConfigTtsConfig> configs;
+  final List<core_proxy.CoreAnimabotModelTtsConfigTtsConfig> configs;
   final List<core_proxy.TtsProviderCatalogEntry> providerCatalogEntries;
 }
 
@@ -40,7 +40,7 @@ class _TtsProviderGroup {
   final String title;
   final String providerType;
   final String endpoint;
-  final List<core_proxy.CoreOperitModelTtsConfigTtsConfig> configs;
+  final List<core_proxy.CoreAnimabotModelTtsConfigTtsConfig> configs;
 }
 
 class _TtsProviderTypes {
@@ -101,7 +101,7 @@ bool _ttsProviderCatalogUsesPlaceholder(
 }
 
 bool _ttsConfigUsesPlaceholder(
-  core_proxy.CoreOperitModelTtsConfigTtsConfig config,
+  core_proxy.CoreAnimabotModelTtsConfigTtsConfig config,
   String name,
 ) {
   return _templateHasPlaceholder(config.endpoint, name) ||
@@ -122,15 +122,15 @@ bool _templateHasPlaceholder(String template, String name) {
 }
 
 List<_TtsProviderGroup> _ttsProviderGroups(
-  List<core_proxy.CoreOperitModelTtsConfigTtsConfig> configs,
+  List<core_proxy.CoreAnimabotModelTtsConfigTtsConfig> configs,
 ) {
-  final byKey = <String, List<core_proxy.CoreOperitModelTtsConfigTtsConfig>>{};
+  final byKey = <String, List<core_proxy.CoreAnimabotModelTtsConfigTtsConfig>>{};
   for (final config in configs) {
     final key = _ttsProviderGroupKey(config);
     byKey
         .putIfAbsent(
           key,
-          () => <core_proxy.CoreOperitModelTtsConfigTtsConfig>[],
+          () => <core_proxy.CoreAnimabotModelTtsConfigTtsConfig>[],
         )
         .add(config);
   }
@@ -156,15 +156,15 @@ List<_TtsProviderGroup> _ttsProviderGroups(
 
 /// Keeps local provider groups scoped to one exact model version.
 String _ttsProviderGroupKey(
-  core_proxy.CoreOperitModelTtsConfigTtsConfig config,
+  core_proxy.CoreAnimabotModelTtsConfigTtsConfig config,
 ) {
   final model = _isLocalModelProviderType(config.providerType) ? config.model.trim() : '';
   return '${config.providerType}\u001F${config.endpoint}\u001F${config.name}\u001F$model';
 }
 
 int _compareTtsConfig(
-  core_proxy.CoreOperitModelTtsConfigTtsConfig left,
-  core_proxy.CoreOperitModelTtsConfigTtsConfig right,
+  core_proxy.CoreAnimabotModelTtsConfigTtsConfig left,
+  core_proxy.CoreAnimabotModelTtsConfigTtsConfig right,
 ) {
   return _ttsConfigModelVoiceText(
     left,
@@ -264,7 +264,7 @@ String _formatSttModelDisplay(
 }
 
 String _ttsConfigModelVoiceText(
-  core_proxy.CoreOperitModelTtsConfigTtsConfig config,
+  core_proxy.CoreAnimabotModelTtsConfigTtsConfig config,
 ) {
   final model = config.model.trim();
   final voice = config.voice.trim();
@@ -282,7 +282,7 @@ String _ttsConfigModelVoiceText(
 
 /// Protects the independent current configuration without reverse actor-usage lookup.
 String? _ttsConfigDeleteBlockedReason(
-  core_proxy.CoreOperitModelTtsConfigTtsConfig config,
+  core_proxy.CoreAnimabotModelTtsConfigTtsConfig config,
   String currentConfigId,
   AppLocalizations l10n,
 ) {

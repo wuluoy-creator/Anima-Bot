@@ -13,7 +13,7 @@ mod services {
 /// Keeps compressed owner data in MessagePack's binary type through the response envelope.
 #[test]
 fn owner_video_response_retains_binary_bytes() {
-    use operit_runtime::services::RuntimeHostInteractionService::RuntimeHostInteractionResponse;
+    use animabot_runtime::services::RuntimeHostInteractionService::RuntimeHostInteractionResponse;
     let bytes = vec![0u8, 0, 0, 1, 10, 13, 255, 26];
     let response: RuntimeHostInteractionResponse = serde_json::from_value(serde_json::json!({
         "systemVideoRead": { "data": bytes },

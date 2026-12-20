@@ -1,22 +1,22 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_native_common::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_native_common::{
     NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost, NativeHttpHost,
     NativeRuntimeStorageHost, PosixFileSystemHost,
 };
-use operit_runtime::core::application::OperitApplication::OperitApplication;
-use operit_tools::tools::defaultTool::standard::StandardFileSystemTools::{
+use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+use animabot_tools::tools::defaultTool::standard::StandardFileSystemTools::{
     FileSystemToolExecutor, FileSystemToolOperation,
 };
-use operit_tools::tools::defaultTool::ToolGetter::ToolGetter;
-use operit_tools::ToolExecutionManager::{AITool, AsyncToolExecutor, ToolParameter};
+use animabot_tools::tools::defaultTool::ToolGetter::ToolGetter;
+use animabot_tools::ToolExecutionManager::{AITool, AsyncToolExecutor, ToolParameter};
 
 /// Checks validation and the actual bytes written by the same create_file operation.
 #[tokio::test]
 async fn create_file_accepts_content_alias_and_prefers_nonblank_new() {
     let root = std::env::temp_dir().join(format!(
-        "operit-create-file-{}-{}",
+        "animabot-create-file-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -37,7 +37,7 @@ async fn create_file_accepts_content_alias_and_prefers_nonblank_new() {
         hostRuntimeTaskSchedulerHost: Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new())),
         ..HostManager::default()
     };
-    let application = OperitApplication::newWithContext(hosts.clone());
+    let application = AnimaBotApplication::newWithContext(hosts.clone());
     let executor = FileSystemToolExecutor {
         tools: ToolGetter::getFileSystemTools(
             &hosts,
@@ -56,7 +56,7 @@ async fn create_file_accepts_content_alias_and_prefers_nonblank_new() {
         let name = format!("payload-{index}.txt");
         let mut parameters = vec![ToolParameter {
             name: "path".into(),
-            value: format!("/operitapp/workspaces/project/{name}"),
+            value: format!("/animabot/workspaces/project/{name}"),
         }];
         for (key, value) in [("new", new), ("content", content)] {
             if let Some(value) = value {

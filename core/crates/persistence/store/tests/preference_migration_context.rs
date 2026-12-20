@@ -1,6 +1,6 @@
-use operit_host_api::RuntimeStorageHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::{
+use animabot_host_api::RuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::{
     PreferenceMerge::{applyOperations, PreferenceMergeSchema, PreferenceMergeStore},
     PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore, PreferencesDataStoreError},
     SyncOperationStore::{SyncOperation, SyncOperationSemantics},
@@ -17,9 +17,9 @@ struct Fixture {
 impl Fixture {
     /// Creates isolated storage with the Host scheduler required by production replay.
     fn new() -> Self {
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
-        let root = std::env::temp_dir().join(format!("operit-migration-{}", uuid::Uuid::new_v4()));
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new()));
+        let root = std::env::temp_dir().join(format!("animabot-migration-{}", uuid::Uuid::new_v4()));
         let host = Arc::new(NativeRuntimeStorageHost::new(
             root.join("runtime"),
             root.join("workspaces"),
@@ -182,7 +182,7 @@ fn mixed_format_history_uses_current_edits_in_later_old_transaction_context() {
 fn a_context_sensitive_numeric_projection_uses_the_original_source_state() {
     fn scale(
         _: u32,
-        values: &mut operit_store::PreferencesDataStore::Preferences,
+        values: &mut animabot_store::PreferencesDataStore::Preferences,
     ) -> Result<(), PreferencesDataStoreError> {
         let factor = values
             .get(&stringPreferencesKey("factor"))
@@ -320,7 +320,7 @@ fn an_opaque_migration_skips_missing_source_context_instead_of_using_a_false_pre
     .unwrap_err();
     assert!(error.contains("Missing source baseline"), "{error}");
     assert_eq!(store.syncSnapshot().unwrap().data, baseline.data);
-    let journal = operit_store::SyncOperationStore::SyncOperationStore::new(
+    let journal = animabot_store::SyncOperationStore::SyncOperationStore::new(
         receiver.host.clone(),
         "runtime/sync",
     );

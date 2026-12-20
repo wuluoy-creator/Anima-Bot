@@ -1,8 +1,8 @@
 //! Guards the journal's working set, rather than only the size of its returned page.
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_store::SyncOperationStore::{SyncClock, SyncOperationKnowledge, SyncOperationStore, SyncReceipt, SyncOperation, SyncOperationSemantics};
-use operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
-use operit_store::Transaction::{Backend, Data, Owner, Snapshot, compaction::Initialization, kernel::{Registry, Participant}};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_store::SyncOperationStore::{SyncClock, SyncOperationKnowledge, SyncOperationStore, SyncReceipt, SyncOperation, SyncOperationSemantics};
+use animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
+use animabot_store::Transaction::{Backend, Data, Owner, Snapshot, compaction::Initialization, kernel::{Registry, Participant}};
 use std::collections::{BTreeMap, BTreeSet};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::io::Write;
@@ -50,12 +50,12 @@ static ALLOCATOR: MeasuredAllocator = MeasuredAllocator;
 // This binary intentionally has one test, so measurements do not include other tests.
 #[test]
 fn small_pages_and_metadata_queries_do_not_materialize_or_pin_business_history() {
-    operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
-        operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+    animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(Arc::new(
+        animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
     ));
     token_counter_sync_does_not_retain_growing_replay_history();
     production_sync_memory_budget();
-    let root = std::env::temp_dir().join(format!("operit-journal-memory-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-journal-memory-{}", uuid::Uuid::new_v4()));
     let runtime = root.join("runtime");
     std::fs::create_dir_all(runtime.join("sync/operations")).unwrap();
     std::fs::write(runtime.join("sync/devices.json"), b"[\"probe\"]").unwrap();
@@ -154,10 +154,10 @@ fn small_pages_and_metadata_queries_do_not_materialize_or_pin_business_history()
 
 /// Repeated real counter commits and bidirectional replication must release their replay worksets.
 fn token_counter_sync_does_not_retain_growing_replay_history() {
-    use operit_store::PreferenceMerge::{applyOperations, PreferenceMergeSchema, PreferenceMergeStore};
-    use operit_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
+    use animabot_store::PreferenceMerge::{applyOperations, PreferenceMergeSchema, PreferenceMergeStore};
+    use animabot_store::PreferencesDataStore::{stringPreferencesKey, PreferencesDataStore};
 
-    let root = std::env::temp_dir().join(format!("operit-counter-memory-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-counter-memory-{}", uuid::Uuid::new_v4()));
     let hosts = ["phone", "server"].map(|node| Arc::new(NativeRuntimeStorageHost::new(
         root.join(node).join("runtime"), root.join(node).join("workspaces"))));
     let path = "runtime/config/preferences/api_settings.json";
@@ -173,7 +173,7 @@ fn token_counter_sync_does_not_retain_growing_replay_history() {
             for store in &stores {
                 store.try_edit_result(|values| {
                     for key in &keys { values.incrementInteger(key, 1)?; }
-                    Ok::<_, operit_store::PreferencesDataStore::PreferencesDataStoreError>(())
+                    Ok::<_, animabot_store::PreferencesDataStore::PreferencesDataStoreError>(())
                 }).unwrap();
             }
             if (round + 1) % 8 != 0 { continue; }
@@ -229,10 +229,10 @@ fn snapshot(path: &str, bytes: usize) -> Snapshot {
 
 // One test keeps allocator measurements isolated from other test threads.
 fn production_sync_memory_budget() {
-    let observe = std::env::var_os("OPERIT_SYNC_MEMORY_BASELINE").is_some();
-    let mib = std::env::var("OPERIT_SYNC_PROBE_MIB").ok().and_then(|v| v.parse::<usize>().ok()).unwrap_or(32);
-    let sql_mib=std::env::var("OPERIT_SYNC_SQL_PROBE_MIB").ok().and_then(|v|v.parse::<usize>().ok()).unwrap_or(mib);
-    let root = std::env::temp_dir().join(format!("operit-transaction-memory-{}", uuid::Uuid::new_v4()));
+    let observe = std::env::var_os("ANIMABOT_SYNC_MEMORY_BASELINE").is_some();
+    let mib = std::env::var("ANIMABOT_SYNC_PROBE_MIB").ok().and_then(|v| v.parse::<usize>().ok()).unwrap_or(32);
+    let sql_mib=std::env::var("ANIMABOT_SYNC_SQL_PROBE_MIB").ok().and_then(|v|v.parse::<usize>().ok()).unwrap_or(mib);
+    let root = std::env::temp_dir().join(format!("animabot-transaction-memory-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&root).unwrap();
     let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
     let journal = SyncOperationStore::new(host.clone(), "runtime/sync");
@@ -249,30 +249,30 @@ fn production_sync_memory_budget() {
     let files = RuntimeFileSyncStore::new(host.clone(), "runtime/sync");
     let ((wire, expected), encode_peak) = measured("initialization_export_from_snapshot", || {
         let original = Initialization::from_snapshot(snapshot("runtime/config/preferences/memory.preferences.json", mib * 1024 * 1024)).operation("preferences", false).unwrap();
-        let expected = operit_store::Transaction::digest(&original).unwrap();
+        let expected = animabot_store::Transaction::digest(&original).unwrap();
         (files.prepareTransactionForTransport(original).unwrap(), expected)
     });
     let reference = RuntimeFileSyncStore::requiredBlob(&wire).unwrap().unwrap();
     println!("SYNC_MEMORY initialization blob_bytes={}", reference.size);
     let (restored, decode_peak) = measured("initialization_receive", || files.hydrateTransaction(wire).unwrap());
-    assert_eq!(operit_store::Transaction::digest(&restored).unwrap(), expected);
+    assert_eq!(animabot_store::Transaction::digest(&restored).unwrap(), expected);
     drop(restored);
 
     // Exercise actual SQL installation, rollback, redelivery and CAS, not just transport decoding.
-    let source = operit_store::SqliteStore::SqliteStore::openWithHost(host.clone(), "runtime/source.db").unwrap();
-    let target = operit_store::SqliteStore::SqliteStore::openWithHost(host.clone(), "runtime/target.db").unwrap();
+    let source = animabot_store::SqliteStore::SqliteStore::openWithHost(host.clone(), "runtime/source.db").unwrap();
+    let target = animabot_store::SqliteStore::SqliteStore::openWithHost(host.clone(), "runtime/target.db").unwrap();
     for store in [&source, &target] { store.executeBatch("CREATE TABLE probe(id INTEGER PRIMARY KEY, content TEXT)").unwrap(); }
     source.transaction(|tx| {
-        for row in 0..sql_mib * 256 { tx.execute("INSERT INTO probe VALUES(?1,?2)", vec![operit_host_api::SqliteValue::Integer(row as i64), operit_host_api::SqliteValue::Text("x".repeat(4096))])?; }
+        for row in 0..sql_mib * 256 { tx.execute("INSERT INTO probe VALUES(?1,?2)", vec![animabot_host_api::SqliteValue::Integer(row as i64), animabot_host_api::SqliteValue::Text("x".repeat(4096))])?; }
         Ok(())
     }).unwrap();
-    let dataset = |store| operit_store::Transaction::SqlDataset { store, owner: Owner { backend: Backend::Sql,
-        path: operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: 1, layout: 1 }, node: "probe".into(), tables: &["probe"],
+    let dataset = |store| animabot_store::Transaction::SqlDataset { store, owner: Owner { backend: Backend::Sql,
+        path: animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: 1, layout: 1 }, node: "probe".into(), tables: &["probe"],
         revisions: "SELECT CAST(id AS TEXT),0,'probe',id FROM probe", cleanup: "", migrations: &[], restore_schema: None };
     println!("SYNC_MEMORY sql_fixture_mib={sql_mib}");
     let ((wire, source_digest), snapshot_peak) = measured("sql_initialization_export_from_database", || {
         let source_data = dataset(&source).snapshot().unwrap();
-        let digest = operit_store::Transaction::digest(&source_data.data).unwrap();
+        let digest = animabot_store::Transaction::digest(&source_data.data).unwrap();
         let operation = Initialization::from_snapshot(&source_data).operation("chat", false).unwrap();
         drop(source_data);
         (files.prepareTransactionForTransport(operation).unwrap(), digest)
@@ -282,14 +282,14 @@ fn production_sync_memory_budget() {
     let empty = sql_owner.snapshot().unwrap();
     let (_, apply_peak) = measured("sql_initialization_receive_from_blob", || {
         let sql_op = files.hydrateTransaction(wire).unwrap();
-        assert!(sql_owner.receive_initialization(&sql_op, |_,_| Err(operit_store::SqliteStore::SqliteStoreError::Message("injected rollback".into()))).is_err());
+        assert!(sql_owner.receive_initialization(&sql_op, |_,_| Err(animabot_store::SqliteStore::SqliteStoreError::Message("injected rollback".into()))).is_err());
         assert_eq!(sql_owner.snapshot().unwrap(), empty);
         assert!(sql_owner.receive_initialization(&sql_op, |_,_| Ok(())).unwrap());
         assert!(!sql_owner.receive_initialization(&sql_op, |_,_| Ok(())).unwrap());
     });
     let (_, verify_peak) = measured("sql_initialization_verify_and_stale_cas", || {
         let installed = sql_owner.snapshot().unwrap();
-        assert_eq!(operit_store::Transaction::digest(&installed.data).unwrap(), source_digest);
+        assert_eq!(animabot_store::Transaction::digest(&installed.data).unwrap(), source_digest);
         assert!(!sql_owner.repair(&empty.token().unwrap(), &installed).unwrap());
     });
     drop(empty); drop(source); drop(target);

@@ -5,7 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, TtsPlaybackHost, TtsPlaybackRequest, TtsPlaybackStatus,
     TtsSynthesisHost, TtsSynthesisRequest, TtsSynthesisResponse,
 };
@@ -54,7 +54,7 @@ impl WindowsTtsPlaybackHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl TtsPlaybackHost for WindowsTtsPlaybackHost {
     /// Reports Windows System.Speech availability.
     fn supportsSystemSpeech(&self) -> bool {
@@ -192,13 +192,13 @@ impl TtsPlaybackHost for WindowsTtsPlaybackHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl TtsSynthesisHost for WindowsTtsSynthesisHost {
     /// Exports synthesized audio while keeping temporary native files inside the host.
     async fn synthesizeSpeechBytes(&self, request: TtsSynthesisRequest) -> HostResult<Vec<u8>> {
         let result = self.synthesizeSpeech(request).await?;
-        let bytes = std::fs::read(&result.audioPath).map_err(|error| operit_host_api::HostError::new(error.to_string()))?;
-        std::fs::remove_file(&result.audioPath).map_err(|error| operit_host_api::HostError::new(error.to_string()))?;
+        let bytes = std::fs::read(&result.audioPath).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?;
+        std::fs::remove_file(&result.audioPath).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?;
         Ok(bytes)
     }
 
@@ -376,7 +376,7 @@ fn startWindowsAudio(
     details: &str,
 ) -> HostResult<TtsPlaybackStatus> {
     state.preparing = false;
-    let alias = format!("operit_tts_{}", Uuid::new_v4().simple());
+    let alias = format!("animabot_tts_{}", Uuid::new_v4().simple());
     let escapedPath = match quotedMciPath(&path) {
         Ok(value) => value,
         Err(error) => {
@@ -428,7 +428,7 @@ fn quotedMciPath(path: &str) -> HostResult<String> {
 
 /// Creates a unique path in the Windows TTS temporary directory.
 fn ttsTempPath(extension: &str) -> HostResult<PathBuf> {
-    let dir = std::env::temp_dir().join("operit_tts");
+    let dir = std::env::temp_dir().join("animabot_tts");
     fs::create_dir_all(&dir)
         .map_err(|error| HostError::new(format!("failed to create tts temp dir: {error}")))?;
     Ok(dir.join(format!("{}.{}", Uuid::new_v4(), extension)))

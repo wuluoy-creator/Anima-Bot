@@ -1,7 +1,7 @@
 // ignore_for_file: file_names
 
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// Localizes Core summary events without interpreting unrelated provider text.
 String? chatCompactionMessage(AppLocalizations l10n, Object error) {

@@ -106,7 +106,7 @@ export default function Settings(ctx: ComposeDslContext): ComposeNode {
                     UI.Switch({ checked: memory, onCheckedChange: setMemory }),
                 ]),
                 UI.Text({
-                    text: "总结追加到项目或对话产出目录的 .operit/coding-memory.md。AI 按需搜索，记忆不会自动载入。",
+                    text: "总结追加到项目或对话产出目录的 .animabot/coding-memory.md。AI 按需搜索，记忆不会自动载入。",
                     style: "bodyMedium",
                     color: colors.onSurfaceVariant,
                 }),

@@ -14,7 +14,7 @@ Edge 是拥有自身原生业务的设备能力节点。固件负责硬件运行
 
 | 项目 | 硬件 Edge 节点 | 完整 CoreNode |
 | --- | --- | --- |
-| 应用组成 | 原生设备应用、Edge Services、共享节点服务与 Host | OperitApplication、Core 路由、业务服务与 Host |
+| 应用组成 | 原生设备应用、Edge Services、共享节点服务与 Host | AnimaBotApplication、Core 路由、业务服务与 Host |
 | 设备配置和自身状态 | 设备应用负责，按需持久保存 | 对应业务 owner 负责 |
 | Agent / ToolPkg 执行 | 可实现自身 agent；不承担完整 Core 的 ToolPkg 执行 | 取决于实际服务和当前授权 |
 | 共享业务副本 | 不提供 Core 存储服务 | 双方具备存储授权且实际提供 Core 存储服务时交换 |
@@ -99,7 +99,7 @@ Edge 可以保存身份、密钥、配对、必要的成员/权限/审批状态�
   产品负责让物理帧上限与 runtime 配置一致。
 - Edge Services 和固件拥有设备行为；`EdgePeerRouter` 接入共享 runtime，处理本机
   Target 请求及规定的空间控制入口，不承担完整 Core 的 Binding 分派。
-- `operit-edge-contract` 只共享地址和 DTO；`operit-proxy-edge` 封装类型化调用。
+- `animabot-edge-contract` 只共享地址和 DTO；`animabot-proxy-edge` 封装类型化调用。
 - 固件不运行宿主 ToolPkg。配置 ToolPkg 负责编辑和保存，停止或卸载后不影响已经
   保存的设备行为。需要持续宿主计算时，使用单独的处理插件或已有 Core 服务。
 

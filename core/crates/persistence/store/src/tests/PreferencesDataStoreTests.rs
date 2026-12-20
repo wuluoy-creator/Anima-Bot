@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use operit_host_api::{HostError, HostSecretStore, RuntimeStorageEntry, RuntimeStorageHost};
+use animabot_host_api::{HostError, HostSecretStore, RuntimeStorageEntry, RuntimeStorageHost};
 use serde_json::{json, Value};
 
 use crate::PreferencesEncryption::tests::{
@@ -15,7 +15,7 @@ use crate::PreferencesEncryption::tests::{
 };
 use crate::SyncOperationStore::{SyncClock, SyncOperationStore};
 use crate::CoreNodeIdentityStore::CoreNodeIdentityStore;
-use operit_util::RuntimeStorageLayout::{
+use animabot_util::RuntimeStorageLayout::{
     CONFIG_PREFERENCES_DIR_PATH, GITHUB_AUTH_PREFERENCES_PATH, MODEL_CONFIGS_PREFERENCES_PATH,
     RUNTIME_LINK_ACCESS_IDENTITY_PATH, RUNTIME_SYNC_DIR_PATH,
 };
@@ -208,7 +208,7 @@ impl MemoryStorageHost {
 
 
 impl RuntimeStorageHost for MemoryStorageHost {
-    fn openTransactionDatabase(&self, path: &str) -> operit_host_api::HostResult<Box<dyn operit_host_api::RuntimeSqliteConnection>> {
+    fn openTransactionDatabase(&self, path: &str) -> animabot_host_api::HostResult<Box<dyn animabot_host_api::RuntimeSqliteConnection>> {
         self.journalHost.open(path)
     }
 
@@ -221,7 +221,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         None
     }
 
-    fn readBytes(&self, path: &str) -> operit_host_api::HostResult<Vec<u8>> {
+    fn readBytes(&self, path: &str) -> animabot_host_api::HostResult<Vec<u8>> {
         self.readCount.fetch_add(1, Ordering::SeqCst);
         let files = self
             .files
@@ -241,7 +241,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         path: &str,
         offset: u64,
         length: usize,
-    ) -> operit_host_api::HostResult<Vec<u8>> {
+    ) -> animabot_host_api::HostResult<Vec<u8>> {
         let content = self.readBytes(path)?;
         let start = usize::try_from(offset)
             .map_err(|_| HostError::new("runtime storage offset does not fit usize"))?;
@@ -257,11 +257,11 @@ impl RuntimeStorageHost for MemoryStorageHost {
 
     /// Atomically replaces one in-memory file.
 
-    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytesAtomically(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         self.writeBytes(path, content)
     }
 
-    fn writeBytes(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn writeBytes(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         if self.failedWrites.lock().unwrap().contains(path) {
             return Err(HostError::new("injected atomic write failure"));
         }
@@ -296,7 +296,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
     }
 
     /// Appends bytes to one in-memory preferences storage entry.
-    fn appendBytes(&self, path: &str, content: &[u8]) -> operit_host_api::HostResult<()> {
+    fn appendBytes(&self, path: &str, content: &[u8]) -> animabot_host_api::HostResult<()> {
         if self.failedWrites.lock().unwrap().contains(path) {
             return Err(HostError::new("injected journal write failure"));
         }
@@ -310,14 +310,14 @@ impl RuntimeStorageHost for MemoryStorageHost {
         Ok(())
     }
 
-    fn flushFile(&self, path: &str) -> operit_host_api::HostResult<()> {
+    fn flushFile(&self, path: &str) -> animabot_host_api::HostResult<()> {
         if self.failedFlushes.lock().unwrap().contains(path) {
             return Err(HostError::new("injected journal flush failure"));
         }
         Ok(())
     }
 
-    fn delete(&self, path: &str, _recursive: bool) -> operit_host_api::HostResult<()> {
+    fn delete(&self, path: &str, _recursive: bool) -> animabot_host_api::HostResult<()> {
         let mut files = self
             .files
             .lock()
@@ -326,7 +326,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         Ok(())
     }
 
-    fn exists(&self, path: &str) -> operit_host_api::HostResult<bool> {
+    fn exists(&self, path: &str) -> animabot_host_api::HostResult<bool> {
         let files = self
             .files
             .lock()
@@ -334,7 +334,7 @@ impl RuntimeStorageHost for MemoryStorageHost {
         Ok(files.contains_key(path))
     }
 
-    fn list(&self, prefix: &str) -> operit_host_api::HostResult<Vec<RuntimeStorageEntry>> {
+    fn list(&self, prefix: &str) -> animabot_host_api::HostResult<Vec<RuntimeStorageEntry>> {
         let files = self
             .files
             .lock()
@@ -800,7 +800,7 @@ fn encrypted_store_round_trips_without_plaintext_file() {
         .readBytes(GITHUB_AUTH_PREFERENCES_PATH)
         .expect("encrypted file");
     let storedJson: Value = serde_json::from_slice(&stored).expect("encrypted envelope");
-    assert_eq!(storedJson["format"], "operit.preferences.encrypted");
+    assert_eq!(storedJson["format"], "animabot.preferences.encrypted");
     assert_eq!(storedJson["version"], 1);
     assert_eq!(storedJson["algorithm"], "XChaCha20Poly1305");
     assert_eq!(storedJson["keyId"].is_string(), true);
@@ -856,7 +856,7 @@ fn encrypted_store_migrates_legacy_plaintext_preferences() {
         .expect("migrated encrypted preferences");
     let storedJson: Value =
         serde_json::from_slice(&stored).expect("migrated encrypted preferences envelope");
-    assert_eq!(storedJson["format"], "operit.preferences.encrypted");
+    assert_eq!(storedJson["format"], "animabot.preferences.encrypted");
     assert!(String::from_utf8(stored)
         .expect("migrated encrypted preferences utf8")
         .find("DEEPSEEK")
@@ -913,7 +913,7 @@ fn encrypted_space_store_records_key_operations_without_plaintext_log() {
         serde_json::from_slice(&storedPreferences).expect("encrypted preferences envelope");
     assert_eq!(
         storedPreferencesJson["format"],
-        "operit.preferences.encrypted"
+        "animabot.preferences.encrypted"
     );
     assert!(String::from_utf8(storedPreferences)
         .expect("encrypted preferences utf8")
@@ -928,7 +928,7 @@ fn encrypted_space_store_records_key_operations_without_plaintext_log() {
     let stored = journal.withJournal(|j| j.get(&original.opId)).unwrap().unwrap();
     let operationLog = serde_json::to_string(&stored).unwrap();
     assert!(!operationLog.contains("sk-model-secret"));
-    assert!(operationLog.contains("operit.sync.encrypted_payload"));
+    assert!(operationLog.contains("animabot.sync.encrypted_payload"));
     assert!(host.list(&format!("{RUNTIME_SYNC_DIR_PATH}/operations")).unwrap().is_empty());
 
     let operations = SyncOperationStore::new(host, RUNTIME_SYNC_DIR_PATH)
@@ -1290,7 +1290,7 @@ fn structured_model_sync_after_editing_and_deleting_unused_model() {
 /// Commits independent bindings through the production path despite a malformed model dataset.
 #[test]
 fn preference_sync_keeps_independent_binding_progress_when_model_file_fails() {
-    use operit_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH;
+    use animabot_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH;
     let sourceHost = Arc::new(MemoryStorageHost::default());
     let targetHost = Arc::new(MemoryStorageHost::default());
     let bindingKey = stringPreferencesKey("function_model_binding");
@@ -1346,7 +1346,7 @@ fn preference_sync_keeps_independent_binding_progress_when_model_file_fails() {
         .writeBytes(MODEL_CONFIGS_PREFERENCES_PATH, b"{")
         .unwrap();
     crate::PreferenceMerge::applyOperations(
-        targetHost.clone(), &fixture_merge_schema(&[MODEL_CONFIGS_PREFERENCES_PATH, operit_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH]),
+        targetHost.clone(), &fixture_merge_schema(&[MODEL_CONFIGS_PREFERENCES_PATH, animabot_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH]),
         &[], &operations, |_, _| true,
     ).expect_err("a malformed dataset must report its own failure");
     assert_eq!(targetHost.readBytes(MODEL_CONFIGS_PREFERENCES_PATH).unwrap(), b"{");
@@ -1360,16 +1360,16 @@ fn preference_sync_keeps_independent_binding_progress_when_model_file_fails() {
 /// callback sees a partially published multi-file synchronization batch.
 pub(super) struct ImmediatePreferenceObserverScheduler;
 
-impl operit_host_api::HostRuntimeTaskSchedulerHost for ImmediatePreferenceObserverScheduler {
-    fn monotonicTimeMillis(&self) -> operit_host_api::HostResult<u64> {
+impl animabot_host_api::HostRuntimeTaskSchedulerHost for ImmediatePreferenceObserverScheduler {
+    fn monotonicTimeMillis(&self) -> animabot_host_api::HostResult<u64> {
         Ok(0)
     }
 
     fn scheduleHostRuntimeTask(
         &self,
         _: &str,
-        task: operit_host_api::HostRuntimeTask,
-    ) -> operit_host_api::HostResult<()> {
+        task: animabot_host_api::HostRuntimeTask,
+    ) -> animabot_host_api::HostResult<()> {
         task();
         Ok(())
     }
@@ -1377,8 +1377,8 @@ impl operit_host_api::HostRuntimeTaskSchedulerHost for ImmediatePreferenceObserv
     fn scheduleHostRuntimeAsyncTask(
         &self,
         _: &str,
-        _: operit_host_api::HostRuntimeAsyncTask,
-    ) -> operit_host_api::HostResult<()> {
+        _: animabot_host_api::HostRuntimeAsyncTask,
+    ) -> animabot_host_api::HostResult<()> {
         Err(HostError::new(
             "async tasks are not used by preference observer tests",
         ))
@@ -1387,8 +1387,8 @@ impl operit_host_api::HostRuntimeTaskSchedulerHost for ImmediatePreferenceObserv
     fn scheduleHostRuntimeCooperativeAsyncTask(
         &self,
         _: &str,
-        _: operit_host_api::HostRuntimeAsyncTask,
-    ) -> operit_host_api::HostResult<()> {
+        _: animabot_host_api::HostRuntimeAsyncTask,
+    ) -> animabot_host_api::HostResult<()> {
         Err(HostError::new(
             "cooperative async tasks are not used by preference observer tests",
         ))
@@ -1398,14 +1398,14 @@ impl operit_host_api::HostRuntimeTaskSchedulerHost for ImmediatePreferenceObserv
         &self,
         _: &str,
         _: u64,
-        _: operit_host_api::HostRuntimeTask,
-    ) -> operit_host_api::HostResult<()> {
+        _: animabot_host_api::HostRuntimeTask,
+    ) -> animabot_host_api::HostResult<()> {
         Err(HostError::new(
             "delayed tasks are not used by preference observer tests",
         ))
     }
 
-    fn waitForHostRuntimeDelay(&self, _: u64) -> operit_host_api::HostRuntimeTurnFuture {
+    fn waitForHostRuntimeDelay(&self, _: u64) -> animabot_host_api::HostRuntimeTurnFuture {
         Box::pin(async {
             Err(HostError::new(
                 "timers are not used by preference observer tests",
@@ -1902,10 +1902,10 @@ fn identityHistorySchema() -> crate::PreferenceMerge::PreferenceMergeSchema {
             path: "runtime/config/preferences/identity-history.preferences.json".to_string(),
             encrypted: false,
             open: |storage, path| PreferencesDataStore::newWithStorage(storage, path),
-            merge: operit_host_api::PluginStorage::StoragePreferencesMergeDescriptor {
+            merge: animabot_host_api::PluginStorage::StoragePreferencesMergeDescriptor {
                 version: 1,
                 catalog: Some(
-                    operit_host_api::PluginStorage::StoragePreferencesMergeCatalog {
+                    animabot_host_api::PluginStorage::StoragePreferencesMergeCatalog {
                         key_prefix: "entity_".to_string(),
                         key_suffix: "".to_string(),
                         identity_field: "id".to_string(),
@@ -2186,7 +2186,7 @@ fn offline_old_schema_increment_is_converted_after_a_local_upgrade() {
 #[test]
 fn failed_plugin_dataset_does_not_block_its_reference_target() {
     use crate::PreferenceMerge::*;
-    use operit_host_api::PluginStorage::{
+    use animabot_host_api::PluginStorage::{
         StoragePreferencesMergeKey, StoragePreferencesMergeReference,
     };
     let host = Arc::new(MemoryStorageHost::default());
@@ -2289,7 +2289,7 @@ fn committed_outbox_survives_journal_failure_and_restart() {
     journal_sql(&host,"DROP TRIGGER reject_original");
     // An interrupted file from an older version still carries the now-unused handoff ID.
     let mut legacy_file: Value = serde_json::from_slice(&host.readBytes(path).unwrap()).unwrap();
-    legacy_file["__operit_transaction_commit"]["id"] = json!("old-handoff");
+    legacy_file["__animabot_transaction_commit"]["id"] = json!("old-handoff");
     host.writeBytesAtomically(path, &serde_json::to_vec(&legacy_file).unwrap()).unwrap();
     let restarted_host = Arc::new((*host).clone());
     let restarted = SyncOperationStore::new(restarted_host.clone(),RUNTIME_SYNC_DIR_PATH);
@@ -2411,7 +2411,7 @@ fn local_preference_order_advances_past_remote_logical_time() {
     let host = Arc::new(MemoryStorageHost::default());
     let path = "runtime/config/preferences/logical-clock.preferences.json";
     let mut remote = nativePreferenceOperation(path, vec![("value", json!(1))], 1);
-    let future = operit_host_api::TimeUtils::tryCurrentTimeMillis().unwrap() + 1_000_000;
+    let future = animabot_host_api::TimeUtils::tryCurrentTimeMillis().unwrap() + 1_000_000;
     remote.payload["contractVersion"] = json!(1);
     remote.payload["logicalTime"] = json!(future);
     crate::PreferenceMerge::applyOperations(
@@ -2441,7 +2441,7 @@ fn local_preference_order_advances_past_remote_logical_time() {
 #[test]
 fn failed_alias_owner_does_not_project_uncommitted_identity_decisions() {
     use crate::PreferenceMerge::*;
-    use operit_host_api::PluginStorage::{
+    use animabot_host_api::PluginStorage::{
         StoragePreferencesMergeKey, StoragePreferencesMergeReference,
     };
     let host = Arc::new(MemoryStorageHost::default());
@@ -2579,7 +2579,7 @@ fn stale_history_preserves_local_transactions_in_the_journal_and_outbox() {
 fn dataset_history_filters_encrypted_owners_before_decryption() {
     let host = Arc::new(MemoryStorageHost::default());
     let healthyPath = MODEL_CONFIGS_PREFERENCES_PATH;
-    let brokenPath = operit_util::RuntimeStorageLayout::TTS_CONFIGS_PREFERENCES_PATH;
+    let brokenPath = animabot_util::RuntimeStorageLayout::TTS_CONFIGS_PREFERENCES_PATH;
     for path in [healthyPath, brokenPath] {
         PreferencesDataStore::newEncryptedWithStorage(host.clone(), path)
             .edit(|p| p.set(&stringPreferencesKey("ready"), true)).unwrap();
@@ -2592,7 +2592,7 @@ fn dataset_history_filters_encrypted_owners_before_decryption() {
     encoded["payload"]["envelope"]["keyId"] = json!("old-unavailable-key");
     let damaged = serde_json::to_string(&encoded).unwrap();
     let mut sql = host.openTransactionDatabase(&format!("{RUNTIME_SYNC_DIR_PATH}/transactions.sqlite")).unwrap();
-    sql.execute("UPDATE originals SET original=?1 WHERE id=?2", vec![operit_host_api::SqliteValue::Text(damaged.clone()),operit_host_api::SqliteValue::Text(broken.opId.clone())]).unwrap();
+    sql.execute("UPDATE originals SET original=?1 WHERE id=?2", vec![animabot_host_api::SqliteValue::Text(damaged.clone()),animabot_host_api::SqliteValue::Text(broken.opId.clone())]).unwrap();
 
     let restarted = Arc::new((*host).clone());
     let journal = SyncOperationStore::new(restarted.clone(), RUNTIME_SYNC_DIR_PATH);
@@ -2897,7 +2897,7 @@ fn constrained_typed_replace_preserves_raw_payloads_and_rolls_back_failed_public
     let path = "runtime/raw-replace.json";
     let make = || super::CoreNodeStateStore::newWithStorage(host.clone(), path).withSchema(1, |_, _| Ok(()));
     // Escaped keys, unknown nested fields and number spellings must survive.
-    let original = br#"{"__operit_preferences_schema_version":1,"retained\u0022key":{"unknown":[1e2,{"x":true}]},"request":{"status":"pending"}}"#;
+    let original = br#"{"__animabot_preferences_schema_version":1,"retained\u0022key":{"unknown":[1e2,{"x":true}]},"request":{"status":"pending"}}"#;
     host.writeBytes(path, original).unwrap();
     let snapshot = make().data().unwrap();
     let approved = json!({"status":"approved", "text":"设备\n\""});
@@ -2948,7 +2948,7 @@ fn constrained_typed_replace_keeps_durable_state_when_either_encoding_pass_fails
     }
     let host = Arc::new(MemoryStorageHost { releasePreferencesCache: true, ..Default::default() });
     let path = "runtime/two-pass-replace.json";
-    let original = br#"{"__operit_preferences_schema_version":1,"keep":{"n":1e2},"request":"pending"}"#;
+    let original = br#"{"__animabot_preferences_schema_version":1,"keep":{"n":1e2},"request":"pending"}"#;
     let store = super::CoreNodeStateStore::newWithStorage(host.clone(), path).withSchema(1, |_, _| Ok(()));
     for failAt in [1, 2] {
         host.writeBytes(path, original).unwrap();
@@ -2979,7 +2979,7 @@ fn constrained_typed_replace_migrates_atomically_and_rejects_future_or_corrupt_f
     host.failedWrites.lock().unwrap().clear();
     make().setTypedEntry("request", &"pending").unwrap();
     assert_eq!(make().typedEntry::<bool>("migrated").unwrap(), Some(true));
-    let future = br#"{"__operit_preferences_schema_version":2}"#;
+    let future = br#"{"__animabot_preferences_schema_version":2}"#;
     host.writeBytes(path, future).unwrap();
     assert!(matches!(make().setTypedEntry("request", &true), Err(PreferencesDataStoreError::SchemaVersionTooNew { .. })));
     assert_eq!(host.readBytes(path).unwrap(), future);
@@ -2996,7 +2996,7 @@ fn constrained_whole_replace_preserves_replication_and_atomic_failure_semantics(
     let path = "runtime/compact-whole-replace.json";
     let make = || super::CoreNodeStateStore::newWithStorage(host.clone(), path).withSchema(1, |_, _| Ok(()));
     let original = json!({PREFERENCES_SCHEMA_VERSION_KEY_NAME:1, "old":{"status":"pending"},
-        "__operit_preferences_replication":{"initialized":true,"logicalTime":17,"sequences":{"peer":3}}});
+        "__animabot_preferences_replication":{"initialized":true,"logicalTime":17,"sequences":{"peer":3}}});
     host.writeBytes(path, &serde_json::to_vec(&original).unwrap()).unwrap();
     let before = make().data().unwrap();
     let mut next = Preferences::default();
@@ -3007,7 +3007,7 @@ fn constrained_whole_replace_preserves_replication_and_atomic_failure_semantics(
     host.failedWrites.lock().unwrap().clear();
     make().replace(next.clone()).unwrap();
     let saved: Value = serde_json::from_slice(&host.readBytes(path).unwrap()).unwrap();
-    assert!(saved.get("__operit_preferences_replication").is_none());
+    assert!(saved.get("__animabot_preferences_replication").is_none());
     assert!(saved.get("old").is_none());
     assert_eq!(saved[PREFERENCES_SCHEMA_VERSION_KEY_NAME], 1);
     assert!(make().inner.loadedPreferences().is_none());
@@ -3029,7 +3029,7 @@ fn constrained_secret_whole_replace_writes_plaintext() {
         assert_eq!(make().data().unwrap().get(&stringPreferencesKey("token")), Some(&json!(token)));
         let bytes = host.readBytes(path).unwrap();
         let encoded = std::str::from_utf8(&bytes).unwrap();
-        assert!(!encoded.contains("operit.preferences.encrypted"));
+        assert!(!encoded.contains("animabot.preferences.encrypted"));
         assert!(encoded.contains(token));
     }
 }
@@ -3080,7 +3080,7 @@ fn immutable_record_batch_keeps_schema_migration_atomic_and_rejects_future_versi
     assert_eq!(host.readBytes(path).unwrap(), br#"{"kept":true}"#);
     make().mergeImmutableEntries(&[("new", &true)]).unwrap();
     assert_eq!(make().typedEntry::<bool>("migrated").unwrap(), Some(true));
-    host.writeBytes(path, br#"{"__operit_preferences_schema_version":2}"#).unwrap();
+    host.writeBytes(path, br#"{"__animabot_preferences_schema_version":2}"#).unwrap();
     assert!(matches!(make().mergeImmutableEntries(&[("new", &true)]), Err(PreferencesDataStoreError::SchemaVersionTooNew { .. })));
 }
 
@@ -3116,7 +3116,7 @@ fn encoded_node_snapshot_migrates_old_schema_and_rejects_future_or_corrupt_recor
         .map(|(key, value)| (key, serde_json::from_str::<Value>(value.get()).unwrap())).collect::<BTreeMap<_, _>>()).unwrap();
     assert_eq!(entries["kept"], json!({"unknown":1}));
     assert_eq!(entries["migrated"], json!(true));
-    for invalid in [br#"{"__operit_preferences_schema_version":2}"#.as_slice(), br#"{"broken": [}"#] {
+    for invalid in [br#"{"__animabot_preferences_schema_version":2}"#.as_slice(), br#"{"broken": [}"#] {
         host.writeBytes(path, invalid).unwrap();
         assert!(store.withEncodedEntries(|_| panic!("invalid schema/JSON reached callback")).is_err());
     }
@@ -3185,8 +3185,8 @@ fn encoded_entry_stream_checks_schema_and_whole_json_before_callbacks() {
     let host = Arc::new(MemoryStorageHost { releasePreferencesCache: true, ..Default::default() });
     let path = "runtime/streamed-entries.json";
     let store = super::CoreNodeStateStore::newWithStorage(host.clone(), path).withSchema(2, |_, _| Ok(()));
-    for invalid in [br#"{"entry":true,"__operit_preferences_schema_version":3}"#.as_slice(),
-        br#"{"__operit_preferences_schema_version":2,"entry":true} trailing"#] {
+    for invalid in [br#"{"entry":true,"__animabot_preferences_schema_version":3}"#.as_slice(),
+        br#"{"__animabot_preferences_schema_version":2,"entry":true} trailing"#] {
         host.writeBytes(path, invalid).unwrap();
         let mut calls = 0;
         assert!(store.visitEncodedEntries(|_, _| { calls += 1; Ok(()) }).is_err());
@@ -3312,7 +3312,7 @@ fn preferences_storage_formats_interoperate_in_both_directions() {
                 assert_eq!(host.writeCount(), writes, "reads must not migrate storage");
                 target.edit(|p| p.set(&stringPreferencesKey("updated"), 42)).unwrap();
                 let written: Value = serde_json::from_slice(&host.readBytes(path).unwrap()).unwrap();
-                assert_eq!(written["format"] == "operit.preferences.encrypted", targetEncrypted);
+                assert_eq!(written["format"] == "animabot.preferences.encrypted", targetEncrypted);
                 let reader = CoreNodeSecretStore::newWithStorage(Arc::new((*host).clone()), path);
                 let loaded = reader.data().unwrap();
                 assert_eq!(loaded.get(&stringPreferencesKey("original")), Some(&json!("kept")));
@@ -3335,7 +3335,7 @@ fn preferences_noop_write_also_converts_the_storage_format() {
             if useReplace { target.replace(target.data().unwrap()).unwrap(); }
             else { target.edit(|_| {}).unwrap(); }
             let raw: Value = serde_json::from_slice(&host.readBytes(path).unwrap()).unwrap();
-            assert_eq!(raw["format"] == "operit.preferences.encrypted", !sourceEncrypted);
+            assert_eq!(raw["format"] == "animabot.preferences.encrypted", !sourceEncrypted);
         }
     }
 }
@@ -3401,11 +3401,11 @@ fn preferences_failed_format_conversion_keeps_the_original_record() {
 fn preferences_broken_host_key_never_falls_back_to_an_ordinary_file() {
     struct BrokenSecretStore;
     impl HostSecretStore for BrokenSecretStore {
-        fn readSecret(&self, _: &str) -> operit_host_api::HostResult<Option<Vec<u8>>> {
+        fn readSecret(&self, _: &str) -> animabot_host_api::HostResult<Option<Vec<u8>>> {
             Err(HostError::new("keystore verification failed"))
         }
-        fn writeSecret(&self, _: &str, _: &[u8]) -> operit_host_api::HostResult<()> { panic!("must preserve original key") }
-        fn deleteSecret(&self, _: &str) -> operit_host_api::HostResult<()> { panic!("must preserve original key") }
+        fn writeSecret(&self, _: &str, _: &[u8]) -> animabot_host_api::HostResult<()> { panic!("must preserve original key") }
+        fn deleteSecret(&self, _: &str) -> animabot_host_api::HostResult<()> { panic!("must preserve original key") }
     }
     let host = MemoryStorageHost::default();
     let secrets = MemorySecretStore::default();
@@ -3440,7 +3440,7 @@ fn preferences_synced_files_can_switch_write_formats_and_publish_their_outboxes(
         switched.edit(|p| p.set(&stringPreferencesKey("next"), "updated")).unwrap();
         assert!(journal.publishPreferenceOutboxes().unwrap().is_empty());
         let raw: Value = serde_json::from_slice(&host.readBytes(path).unwrap()).unwrap();
-        assert_eq!(raw["format"] == "operit.preferences.encrypted", !sourceEncrypted);
+        assert_eq!(raw["format"] == "animabot.preferences.encrypted", !sourceEncrypted);
         assert_eq!(journal.preferenceDatasets().unwrap()[path], !sourceEncrypted);
         let history = journal.preferenceHistory().unwrap();
         assert!(firstHistory.iter().all(|operation| history.contains(operation)));

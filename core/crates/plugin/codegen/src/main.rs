@@ -1,7 +1,7 @@
 use std::env;
 use std::path::PathBuf;
 
-use operit_plugin_sdk_codegen::{check_declaration_tree, generate_declaration_tree, generate_js_tools_runtime};
+use animabot_plugin_sdk_codegen::{check_declaration_tree, generate_declaration_tree, generate_js_tools_runtime};
 
 /// Runs declaration generation or consistency checking for the Rust plugin SDK.
 fn main() -> Result<(), Box<dyn std::error::Error>> {

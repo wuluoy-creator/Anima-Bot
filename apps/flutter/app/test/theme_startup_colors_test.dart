@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/common/OperitLogoMark.dart';
-import 'package:operit2/ui/common/RuntimeBootstrapScreen.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit_ui/operit_ui.dart' show ThemeVisualSpecV1;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/common/AnimaBotLogoMark.dart';
+import 'package:animabot/ui/common/RuntimeBootstrapScreen.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot_ui/animabot_ui.dart' show ThemeVisualSpecV1;
 
 /// Verifies that startup keeps application colors before runtime appearance is ready.
 void main() {
@@ -49,7 +49,7 @@ void main() {
             expect(
               scheme.primary,
               isNot(
-                operitColorScheme(
+                animabotColorScheme(
                   brightness,
                   UserPreferencesManager.defaultThemePreferenceSnapshot,
                 ).primary,
@@ -70,7 +70,7 @@ void main() {
     ) async {
       final encoded = await tester.runAsync(
         () => rootBundle.loadString(
-          'packages/operit_ui/assets/fixtures/theme-v1.json',
+          'packages/animabot_ui/assets/fixtures/theme-v1.json',
         ),
       );
       final fixture = jsonDecode(encoded!) as Map<String, dynamic>;
@@ -128,7 +128,7 @@ Future<void> _pumpStartup(
   ThemeMode mode,
 ) async {
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot: snapshot,
       initialThemeMode: mode,
       initialThemeIsReady: false,
@@ -144,7 +144,7 @@ Future<void> _pumpStartup(
 /// Checks visible brand elements against the active application primary color.
 void _expectLogoAndProgress(WidgetTester tester, Color primary) {
   expect(
-    tester.widget<OperitLogoMark>(find.byType(OperitLogoMark)).color,
+    tester.widget<AnimaBotLogoMark>(find.byType(AnimaBotLogoMark)).color,
     primary,
   );
   expect(

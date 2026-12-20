@@ -1,12 +1,12 @@
 //! Extension activation is a consumer of committed data, not part of sync dispatch.
-use operit_host_api::HostManager::HostManager;
-use operit_store::SyncAppliedChanges::{self, SyncAppliedSubscription};
-use operit_store::SyncOperationStore::SyncOperation;
-use operit_tools::tools::mcp::MCPManager::MCPManager;
-use operit_tools::tools::mcp_runtime::plugins::{MCPBridge::MCPBridge, MCPStarter::MCPStarter};
-use operit_tools::tools::mcp_runtime::MCPLocalServer::MCPLocalServer;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_util::AppLogger::AppLogger;
+use animabot_host_api::HostManager::HostManager;
+use animabot_store::SyncAppliedChanges::{self, SyncAppliedSubscription};
+use animabot_store::SyncOperationStore::SyncOperation;
+use animabot_tools::tools::mcp::MCPManager::MCPManager;
+use animabot_tools::tools::mcp_runtime::plugins::{MCPBridge::MCPBridge, MCPStarter::MCPStarter};
+use animabot_tools::tools::mcp_runtime::MCPLocalServer::MCPLocalServer;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_util::AppLogger::AppLogger;
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Copy, Default)]
@@ -65,7 +65,7 @@ pub fn start(host: HostManager, tools: AIToolHandler) -> Option<SyncAppliedSubsc
             .and_then(|scheduler| {
                 scheduler
                     .scheduleHostRuntimeAsyncTask(
-                        "operit-extension-refresh",
+                        "animabot-extension-refresh",
                         Box::new(move || Box::pin(async move { task.run().await })),
                     )
                     .map_err(|e| e.to_string())
@@ -144,9 +144,9 @@ impl Worker {
                 .clone()
                 .ok_or("Runtime storage is missing")?;
             // Compatibility upgrades must finish before scanning the installation directory.
-            operit_store::ExtensionStore::ExtensionStore::new(storage).records("package")?;
+            animabot_store::ExtensionStore::ExtensionStore::new(storage).records("package")?;
             let manager = self.tools.getOrCreatePackageManager();
-            operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager::reloadRegistry(manager).await?;
+            animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager::reloadRegistry(manager).await?;
         }
         if changes.a2a && !changes.packages {
             self.tools.getOrCreatePackageManager().lock().map_err(|e| e.to_string())?.reloadA2APackages();
@@ -169,7 +169,7 @@ impl Worker {
                 .clone()
                 .ok_or("Runtime storage is missing")?;
             let records =
-                operit_store::ExtensionStore::ExtensionStore::new(storage).records("mcp")?;
+                animabot_store::ExtensionStore::ExtensionStore::new(storage).records("mcp")?;
             let starter = MCPStarter::new(self.host.clone());
             for record in records.into_iter().filter(|record| record.scope == "space") {
                 if definitions
@@ -181,7 +181,7 @@ impl Worker {
                 }
             }
         }
-        operit_store::ExtensionStore::notifyCatalogChanged();
+        animabot_store::ExtensionStore::notifyCatalogChanged();
         Ok(())
     }
 }
@@ -189,7 +189,7 @@ impl Worker {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_store::SyncOperationStore::SyncOperationSemantics;
+    use animabot_store::SyncOperationStore::SyncOperationSemantics;
     use serde_json::{json, Value};
 
     fn operation(domain: &str, path: &str) -> SyncOperation {

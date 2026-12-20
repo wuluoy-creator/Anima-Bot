@@ -1,4 +1,4 @@
-use operit_host_api::AtomicCounter::AtomicU64;
+use animabot_host_api::AtomicCounter::AtomicU64;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::Ordering;
 use std::sync::{Mutex, OnceLock};
@@ -132,7 +132,7 @@ impl ImagePoolManager {
     }
 
     /// Retains an already decoded native screen frame without a second lossy encode.
-    pub fn add_surface_frame(frame: &operit_host_api::UiAutomation::UiSurfaceFrame) -> Result<String, String> {
+    pub fn add_surface_frame(frame: &animabot_host_api::UiAutomation::UiSurfaceFrame) -> Result<String, String> {
         if frame.bytes.len() > MAX_SOURCE_BYTES || frame.width == 0 || frame.height == 0 {
             return Err("Invalid surface frame size".into());
         }
@@ -258,7 +258,7 @@ fn decode_image_base64(input: &str) -> Result<Vec<u8>, String> {
 
 /// Allocates a process-unique pool identifier.
 fn new_id() -> String {
-    let millis = operit_host_api::TimeUtils::currentTimeMillisU128();
+    let millis = animabot_host_api::TimeUtils::currentTimeMillisU128();
     let sequence = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     format!("{millis:x}-{sequence:x}")
 }

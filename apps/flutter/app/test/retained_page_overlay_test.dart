@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/common/components/RetainedPage.dart';
+import 'package:animabot/ui/common/components/RetainedPage.dart';
 
 /// Builds a retained page under the live application overlay.
 Widget _app({required bool active, required Widget child}) => MaterialApp(

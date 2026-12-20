@@ -1,7 +1,7 @@
 use super::ModelConfigConnectionTester::ModelConfigConnectionTester;
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_model::ApiKeyInfo::{ApiKeyAvailabilityStatus, ApiKeyInfo};
-use operit_model::ModelConfigData::ResolvedModelConfig;
+use animabot_model::ApiKeyInfo::{ApiKeyAvailabilityStatus, ApiKeyInfo};
+use animabot_model::ModelConfigData::ResolvedModelConfig;
 
 /// Tests one draft pool entry without mutating the saved provider or preferred key.
 pub async fn test_pool_entry(

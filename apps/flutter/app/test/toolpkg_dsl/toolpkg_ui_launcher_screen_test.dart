@@ -1,12 +1,12 @@
 import '../support/compose_session_fixture.dart';
-import 'package:operit2/core/compose/compose_program_buffer.dart';
-import 'package:operit2/core/application/PluginHotReload.dart';
+import 'package:animabot/core/compose/compose_program_buffer.dart';
+import 'package:animabot/core/application/PluginHotReload.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/common/markdown/XmlRenderPluginRegistry.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/common/markdown/XmlRenderPluginRegistry.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -14,25 +14,25 @@ import 'package:flutter/services.dart';
 import 'package:desktop_widgets/desktop_widgets.dart';
 import 'package:floating_windows/floating_windows.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/features/chat/components/MessageContextMenu.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/layout/DrawerMotionScope.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/window/FloatingWindowApp.dart';
-import 'package:operit2/ui/window/MediaStage.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/chat/components/MessageContextMenu.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/layout/DrawerMotionScope.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/window/FloatingWindowApp.dart';
+import 'package:animabot/ui/window/MediaStage.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 /// Verifies plugin rendering and message-menu integration through the Core bridge.
 void main() {
@@ -54,7 +54,7 @@ void main() {
     addTearDown(router.dispose);
     final charactersBridge = _ToolPkgDslTestBridge();
     final memoryBridge = _ToolPkgDslTestBridge();
-    final screens = <String, OperitScreen>{
+    final screens = <String, AnimaBotScreen>{
       'characters': _RetainedPluginScreen('main', charactersBridge),
       'memory': _RetainedPluginScreen('memory', memoryBridge),
       'settings': const _RetainedSettingsScreen(),
@@ -63,7 +63,7 @@ void main() {
     /// Uses the production page cache and drawer motion scope for each selection.
     Future<void> pumpPage() async {
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -322,7 +322,7 @@ void main() {
     final message = core_proxy.ChatMessage.fromJson(rawMessage);
 
     /// Rebuilds the real AI bubble while changing only its available width.
-    Widget screen(double width) => OperitTheme(
+    Widget screen(double width) => AnimaBotTheme(
       initialThemePreferenceSnapshot:
           UserPreferencesManager.defaultThemePreferenceSnapshot,
       initialThemeIsReady: false,
@@ -454,7 +454,7 @@ void main() {
           'toolpkg_xml_render:module_only_toolpkg:dist/ui/silent_badge.ui.js:',
         ),
       );
-      expect(options['__operit_script_screen'], 'dist/ui/silent_badge.ui.js');
+      expect(options['__animabot_script_screen'], 'dist/ui/silent_badge.ui.js');
       expect(options['uiModuleId'], 'xml_render');
       expect(options['moduleSpec'], spec);
       await tester.pumpWidget(const SizedBox());
@@ -492,7 +492,7 @@ void main() {
     final calls = bridge.calls.where((call) => call.methodName == 'render');
     final options = (calls.last.args as Map)['runtimeOptions'] as Map;
     expect(
-      options['__operit_input_state'],
+      options['__animabot_input_state'],
       containsPair('xmlContent', '<demo>one'),
     );
     expect(options.containsKey('state'), isFalse);
@@ -506,7 +506,7 @@ void main() {
     expect(find.text('Counter: 99'), findsNothing);
     final latest = (calls.last.args as Map)['runtimeOptions'] as Map;
     expect(
-      latest['__operit_input_state'],
+      latest['__animabot_input_state'],
       containsPair('xmlContent', '<demo>two</demo>'),
     );
     expect(
@@ -659,7 +659,7 @@ void main() {
       final changes = bridge.calls.where(
         (call) =>
             call.methodName == 'action' &&
-            (call.args as Map)['actionId'] == '__operit_theme_changed',
+            (call.args as Map)['actionId'] == '__animabot_theme_changed',
       );
       expect(changes, isNotEmpty);
       final snapshot = (changes.last.args as Map)['payload'] as Map;
@@ -737,7 +737,7 @@ void main() {
     final changes = bridge.calls
         .where((call) => call.methodName == 'action')
         .map((call) => call.args as Map)
-        .where((args) => args['actionId'] == '__operit_theme_changed')
+        .where((args) => args['actionId'] == '__animabot_theme_changed')
         .map((args) => (args['payload'] as Map)['brightness']);
     expect(changes, ['light', 'dark', 'light']);
     expect(tester.state(launcherFinder), same(launcher));
@@ -757,7 +757,7 @@ void main() {
     );
     expect(
       ((languageRender.args as Map)['runtimeOptions']
-          as Map)['__operit_package_lang'],
+          as Map)['__animabot_package_lang'],
       'fr',
     );
     tester.platformDispatcher.localesTestValue = const [Locale('zh')];
@@ -894,9 +894,9 @@ void main() {
       preferences: preferences.stream,
       languagePreferences: languagePreferences.stream,
     );
-    const route = 'toolpkg:com.operit.voice_call:ui:control';
+    const route = 'toolpkg:com.animabot.voice_call:ui:control';
     final plugin = _pluginRuntime().toJson();
-    plugin['packageName'] = 'com.operit.voice_call';
+    plugin['packageName'] = 'com.animabot.voice_call';
     plugin['uiRoutes'] = [
       for (final item in plugin['uiRoutes'] as List)
         {...(item as Map).cast<String, Object?>(), 'routeId': route},
@@ -1545,7 +1545,7 @@ void main() {
           if (clicked)
             {
               'route':
-                  'toolpkg:com.operit.sidebar_model_sites:ui:model_sites_viewer',
+                  'toolpkg:com.animabot.sidebar_model_sites:ui:model_sites_viewer',
               'args': {'id': 'doubao'},
             },
         ],
@@ -1557,7 +1557,7 @@ void main() {
     await tester.tap(find.text('Open site'));
     await tester.pumpAndSettle();
     expect(navigated, [
-      'toolpkg:com.operit.sidebar_model_sites:ui:model_sites_viewer',
+      'toolpkg:com.animabot.sidebar_model_sites:ui:model_sites_viewer',
     ]);
   });
 
@@ -1567,7 +1567,7 @@ void main() {
     ) async {
       final destination = ValueNotifier<String>('扩展详情');
       addTearDown(destination.dispose);
-      final route = 'toolpkg:com.operit.$bot:ui:settings';
+      final route = 'toolpkg:com.animabot.$bot:ui:settings';
       AppRouterGateway.install(
         handler: (id, _, _) => destination.value = id,
         reset: (_, _, _) {},
@@ -1900,7 +1900,7 @@ void main() {
       final results = <Object?>[];
       final bridge = _ToolPkgDslTestBridge(closeBeforeActionComplete: true);
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -2134,7 +2134,7 @@ void main() {
     );
     final runtimeOptions = renderArgs['runtimeOptions'] as Map<String, Object?>;
     expect(runtimeOptions['uiModuleId'], 'xml_render');
-    expect(runtimeOptions['__operit_script_screen'], 'ui/planask/index.ui.js');
+    expect(runtimeOptions['__animabot_script_screen'], 'ui/planask/index.ui.js');
   });
 
   testWidgets('dispatches compose dsl action and renders returned tree', (
@@ -2287,7 +2287,7 @@ void main() {
     expect(find.text('Visible to the model'), findsOneWidget);
 
     await tester.tap(find.byType(TextField));
-    await tester.enterText(find.byType(TextField), 'operit');
+    await tester.enterText(find.byType(TextField), 'animabot');
     await tester.pumpAndSettle();
 
     final actionCall = bridge.calls.lastWhere(
@@ -2295,13 +2295,13 @@ void main() {
     );
     final args = actionCall.args as Map<String, Object?>;
     expect(args['actionId'], 'alias_change');
-    expect(args['payload'], 'operit');
+    expect(args['payload'], 'animabot');
 
     final field = tester.widget<TextField>(find.byType(TextField));
-    expect(field.controller?.text, 'operit');
+    expect(field.controller?.text, 'animabot');
     expect(field.minLines, 2);
     expect(field.maxLines, 4);
-    expect(field.style?.fontWeight, OperitFontWeight.bold);
+    expect(field.style?.fontWeight, AnimaBotFontWeight.bold);
   });
 
   testWidgets(
@@ -2540,7 +2540,7 @@ void main() {
         (widget) =>
             widget is DefaultTextStyle &&
             widget.style.fontSize == 18 &&
-            widget.style.fontWeight == OperitFontWeight.bold,
+            widget.style.fontWeight == AnimaBotFontWeight.bold,
       ),
       findsOneWidget,
     );
@@ -3065,7 +3065,7 @@ class _RetainedPluginScreen extends ToolPkgComposeDslScreenRoute {
   );
 }
 
-class _RetainedSettingsScreen extends OperitScreen {
+class _RetainedSettingsScreen extends AnimaBotScreen {
   /// Supplies a cached host destination while plugin pages are inactive.
   const _RetainedSettingsScreen()
     : super(routeTypeName: 'Settings', keepAlive: true);
@@ -3103,7 +3103,7 @@ core_proxy.ToolPkgContainerRuntime _pluginRuntime() {
     requires: <core_proxy.ToolPkgManifestRequirement>[],
     dependencyIssues: <core_proxy.ToolPkgDependencyIssue>[],
     manifestExtensions: <String, Object?>{},
-    author: <String>['Operit'],
+    author: <String>['Anima-Bot'],
     mainEntry: 'dist/main.js',
     themes: [],
     license: null,
@@ -3195,7 +3195,7 @@ core_proxy.ToolPkgContainerRuntime _moduleOnlyPluginRuntime() {
     requires: <core_proxy.ToolPkgManifestRequirement>[],
     dependencyIssues: <core_proxy.ToolPkgDependencyIssue>[],
     manifestExtensions: <String, Object?>{},
-    author: <String>['Operit'],
+    author: <String>['Anima-Bot'],
     mainEntry: 'dist/main.js',
     themes: [],
     license: null,
@@ -3291,7 +3291,7 @@ core_proxy.ChatMessage _translationMessage(String sender) {
   );
 }
 
-class _ToolPkgDslTestBridge extends OperitRuntimeBridge {
+class _ToolPkgDslTestBridge extends AnimaBotRuntimeBridge {
   _ToolPkgDslTestBridge({
     String Function(int count)? renderResult,
     this.preferences,

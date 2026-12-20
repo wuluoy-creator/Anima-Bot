@@ -61,17 +61,17 @@ test("graph validation preserves canonical identities and rejects malformed meta
 });
 
 /** Verifies native export/import preserves the complete plugin record while resetting only new identity. */
-test("Operit import and export are pure domain operations with complete binding records", () => {
+test("Anima-Bot import and export are pure domain operations with complete binding records", () => {
   const data = fixture(), record = data.snapshot.cards[1];
   record.ttsConfigId = "tts-one";
   record.sharedMemoryMounts = [{ sharedMemoryId: "shared-main", readable: true, writable: true }];
   record.toolAccessConfig.allowedPackages = ["fixture-package"];
-  const exported = serialization.encodeCharacterExport(record, "operit", data.snapshot.tags);
+  const exported = serialization.encodeCharacterExport(record, "animabot", data.snapshot.tags);
   assert.deepEqual(JSON.parse(exported), record);
-  const plan = serialization.decodeCharacterImport(exported, "operit", data.snapshot.tags);
+  const plan = serialization.decodeCharacterImport(exported, "animabot", data.snapshot.tags);
   assert.deepEqual(plain(plan.card), { ...record, id: "", createdAt: 0, updatedAt: 0 });
   assert.deepEqual(plain(plan.tagChanges), { created: [], updated: [], deleted: [] });
-  assert.throws(() => serialization.decodeCharacterImport("{", "operit", data.snapshot.tags), { name: "SyntaxError" });
+  assert.throws(() => serialization.decodeCharacterImport("{", "animabot", data.snapshot.tags), { name: "SyntaxError" });
 });
 
 /** Verifies imported tag edits remain staged data and never publish mutations during decode. */

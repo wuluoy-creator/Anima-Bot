@@ -1,5 +1,5 @@
 use super::*;
-use operit_util::GithubReleaseUtil::{FullUpdateProgressEvent, ReleaseManifestAsset};
+use animabot_util::GithubReleaseUtil::{FullUpdateProgressEvent, ReleaseManifestAsset};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 
@@ -14,7 +14,7 @@ fn patch(base: &[u8], target: &[u8], padding: usize) -> Vec<u8> {
     let mut gzip = flate2::GzBuilder::new()
         .comment(vec![b'x'; padding])
         .write(Vec::new(), flate2::Compression::default());
-    gzip.write_all(b"O2PATCH1\0").unwrap();
+    gzip.write_all(b"ABPATCH1\0").unwrap();
     gzip.write_all(&(base.len() as u64).to_le_bytes()).unwrap();
     gzip.write_all(&(target.len() as u64).to_le_bytes())
         .unwrap();
@@ -45,7 +45,7 @@ fn network(
         let mut target = base.clone();
         target.extend_from_slice(format!("signed installer version {version}").as_bytes());
         let delta = patch(&base, &target, 0);
-        let asset = format!("operit2-app-android-arm64-v8a-2.0.0-preview.{version}.apk");
+        let asset = format!("animabot-app-android-arm64-v8a-2.0.0-preview.{version}.apk");
         let baseHash = digest(&base);
         let declaration = PackagePatch {
             baseVersion: format!("2.0.0-preview.{}", version - 1),
@@ -123,8 +123,8 @@ fn network(
         bodies.insert(format!("https://api.github.com/repos/wuluoy-creator/Anima-Bot/releases/tags/v{}", manifest.version),
             serde_json::to_vec(&serde_json::json!({
                 "tag_name": format!("v{}", manifest.version), "body": "patches only", "html_url": root,
-                "draft": false, "prerelease": operit_util::GithubReleaseUtil::GithubReleaseUtil::fullUpdateChannelForVersion(&manifest.version).unwrap()
-                    == operit_util::GithubReleaseUtil::FullUpdateChannel::Preview, "assets": assets,
+                "draft": false, "prerelease": animabot_util::GithubReleaseUtil::GithubReleaseUtil::fullUpdateChannelForVersion(&manifest.version).unwrap()
+                    == animabot_util::GithubReleaseUtil::FullUpdateChannel::Preview, "assets": assets,
             })).unwrap());
         bodies.insert(manifestUrl.clone(), metadata);
         bodies.insert(format!("{root}/{}", manifest.patches[0].assetName), bytes);
@@ -160,7 +160,7 @@ fn network(
         .unwrap()
         .writeBytes(
             &format!(
-                "runtime/application_update_bases/operit2-app-android-arm64-v8a.apk/{current}"
+                "runtime/application_update_bases/animabot-app-android-arm64-v8a.apk/{current}"
             ),
             &original,
         )
@@ -176,7 +176,7 @@ fn network(
         .clone()
         .withHttpHost(http.clone())
         .withHostRuntimeTaskSchedulerHost(Arc::new(
-            operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
+            animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new(),
         ));
     (selected.unwrap(), http, current, total)
 }
@@ -234,7 +234,7 @@ async fn adjacent_chain_reconstructs_and_cleans_every_intermediate() {
             .iter()
             .all(|job| uuid::Uuid::parse_str(job.path.rsplit('/').next().unwrap()).is_err()));
         let cached = storage
-            .list("runtime/application_update_bases/operit2-app-android-arm64-v8a.apk")
+            .list("runtime/application_update_bases/animabot-app-android-arm64-v8a.apk")
             .unwrap();
         assert_eq!(cached.len(), 1);
         assert_eq!(cached[0].path, path);
@@ -472,7 +472,7 @@ async fn cancelling_the_second_merge_preserves_incremental_retry() {
     let cancel = control.clone();
     let error = executeUpdate(plan, &fixture.context, control, move |event| {
         if let FullUpdateProgressEvent::StageChanged {
-            stage: operit_util::GithubReleaseUtil::FullUpdateStage::ReconstructingPackage,
+            stage: animabot_util::GithubReleaseUtil::FullUpdateStage::ReconstructingPackage,
             ..
         } = event
         {

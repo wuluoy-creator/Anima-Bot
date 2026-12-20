@@ -1,11 +1,11 @@
 //! Local storage accounting. Only bounded metadata is returned to the settings screen.
 #![allow(non_snake_case)]
 
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_host_api::{HostManager::HostManager, RuntimeStorageHost};
-use operit_store::PreferencesDataStore::StateFlow;
-use operit_util::RuntimeStorageLayout as layout;
-use operit_vfs::FileCache::{walkStorage, FileCache};
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_host_api::{HostManager::HostManager, RuntimeStorageHost};
+use animabot_store::PreferencesDataStore::StateFlow;
+use animabot_util::RuntimeStorageLayout as layout;
+use animabot_vfs::FileCache::{walkStorage, FileCache};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};

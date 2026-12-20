@@ -1,7 +1,7 @@
 //! Owns queued wire bytes without reserving space for expanded Link values.
 use super::error;
-use operit_link::{decodeLink, encodeLink, CoreLinkCodecError, CoreLinkError, CoreRequestId};
-use operit_peer_link::PeerMessage;
+use animabot_link::{decodeLink, encodeLink, CoreLinkCodecError, CoreLinkError, CoreRequestId};
+use animabot_peer_link::PeerMessage;
 use serde::{Deserialize, Serialize};
 use std::marker::PhantomData;
 
@@ -32,10 +32,10 @@ impl<T> EncodedMessage<T> {
 
     /// Reads the declared direction without expanding Watch or Push payloads.
     pub(crate) fn isResponse(&self) -> Result<bool, CoreLinkError> {
-        let body = operit_link::codec::linkMapField(&self.bytes, "body")
+        let body = animabot_link::codec::linkMapField(&self.bytes, "body")
             .map_err(|failure| error(failure.to_string()))?
             .ok_or_else(|| error("Missing Link body"))?;
-        operit_link::codec::linkMapField(body, "result")
+        animabot_link::codec::linkMapField(body, "result")
             .map(|result| result.is_some())
             .map_err(|failure| error(failure.to_string()))
     }
@@ -84,7 +84,7 @@ impl EncodedMessage<PeerMessage> {
         let body = self.field(&self.bytes, "body")?;
         let requestId = decodeLink(self.field(body, "requestId")?)
             .map_err(|failure| error(failure.to_string()))?;
-        let response = operit_link::codec::linkMapField(body, "result")
+        let response = animabot_link::codec::linkMapField(body, "result")
             .map_err(|failure| error(failure.to_string()))?
             .is_some();
         let (control, topology) = if response {
@@ -104,7 +104,7 @@ impl EncodedMessage<PeerMessage> {
 
     /// Requires a declared map field using the shared constant-stack wire scanner.
     fn field<'a>(&self, bytes: &'a [u8], name: &str) -> Result<&'a [u8], CoreLinkError> {
-        operit_link::codec::linkMapField(bytes, name)
+        animabot_link::codec::linkMapField(bytes, name)
             .map_err(|failure| error(failure.to_string()))?
             .ok_or_else(|| error(format!("Missing Link {name}")))
     }

@@ -5,22 +5,22 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/MarkdownFileScope.dart';
-import 'package:operit2/ui/common/markdown/MarkdownImagePreview.dart';
-import 'package:operit2/ui/common/markdown/MarkdownImageRenderer.dart';
-import 'package:operit2/ui/common/markdown/MarkdownRemoteImage.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleSurface.dart';
-import 'package:operit2/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/MarkdownFileScope.dart';
+import 'package:animabot/ui/common/markdown/MarkdownImagePreview.dart';
+import 'package:animabot/ui/common/markdown/MarkdownImageRenderer.dart';
+import 'package:animabot/ui/common/markdown/MarkdownRemoteImage.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleSurface.dart';
+import 'package:animabot/ui/features/chat/components/style/bubble/BubbleUserMessageComposable.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 import 'support/markdown_event_fixture.dart';
 import 'support/semantic_markdown_fixture.dart';
@@ -39,8 +39,8 @@ const _svg =
 void main() {
   for (final source in [
     './diagram.svg',
-    '/operitapp/outputs/diagram.SVG',
-    'core-other:/operitapp/outputs/diagram.svg',
+    '/animabot/outputs/diagram.SVG',
+    'core-other:/animabot/outputs/diagram.svg',
     'https://example.com/diagram.svg?version=2#figure',
     'https://example.com/image/42',
     Uri.dataFromString(
@@ -71,7 +71,7 @@ void main() {
                 child: SizedBox(
                   width: width,
                   child: MarkdownFileScope(
-                    basePath: '/operitapp/outputs',
+                    basePath: '/animabot/outputs',
                     nodeId: null,
                     clients: clients,
                     child: MarkdownImageRenderer(
@@ -152,14 +152,14 @@ void main() {
       tester,
     ) async {
       const source =
-          '图在这里：\n\n![](operit_art.jpg)\n\n绝对路径：\n\n'
-          '![](/operitapp/outputs/2026-11-05_12-34-10-303/operit_art.jpg)\n\n'
-          '![图片说明](./operit_art.png)\n\n后续正文';
-      const base = '/operitapp/outputs/2026-11-05_12-34-10-303';
+          '图在这里：\n\n![](animabot_art.jpg)\n\n绝对路径：\n\n'
+          '![](/animabot/outputs/2026-11-05_12-34-10-303/animabot_art.jpg)\n\n'
+          '![图片说明](./animabot_art.png)\n\n后续正文';
+      const base = '/animabot/outputs/2026-11-05_12-34-10-303';
       final bridge = _ImageBridge();
       final controller = StreamController<Object>.broadcast();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -210,7 +210,7 @@ void main() {
       expect(find.text('图片说明'), findsOneWidget);
       expect(find.textContaining('后续正文', findRichText: true), findsOneWidget);
       expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
-      expect(bridge.sources, containsAll(['operit_art.jpg', 'operit_art.png']));
+      expect(bridge.sources, containsAll(['animabot_art.jpg', 'animabot_art.png']));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
@@ -234,7 +234,7 @@ void main() {
               child: SizedBox(
                 width: width,
                 child: MarkdownFileScope(
-                  basePath: '/operitapp/outputs/layout',
+                  basePath: '/animabot/outputs/layout',
                   nodeId: null,
                   clients: clients,
                   child: MarkdownImageRenderer(
@@ -375,7 +375,7 @@ void main() {
 
   for (final source in [
     'https://example.com/photo.png',
-    '/operitapp/data/photo.png',
+    '/animabot/data/photo.png',
   ]) {
     testWidgets('preview retains the owning runtime for $source', (
       tester,
@@ -559,7 +559,7 @@ Future<void> _pumpBubble(
     contentStream: null,
   );
   await tester.pumpWidget(
-    OperitTheme(
+    AnimaBotTheme(
       initialThemePreferenceSnapshot: snapshot,
       initialThemeIsReady: false,
       unconfiguredChildEnabled: true,
@@ -607,7 +607,7 @@ Future<void> _settleImages(WidgetTester tester) async {
 }
 
 /// Serves image bytes over both runtime contracts used by Markdown images.
-class _ImageBridge extends OperitRuntimeBridge {
+class _ImageBridge extends AnimaBotRuntimeBridge {
   /// Serves the selected format over the same VFS and HTTP proxy contracts.
   _ImageBridge({Uint8List? bytes})
     : bytes = bytes ?? UriData.parse(_url).contentAsBytes();

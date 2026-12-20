@@ -59,10 +59,10 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     final themeSurface = props['themeSurface'];
     if (themeSurface != null) {
       final layer = switch (themeSurface) {
-        'panel' => OperitGlassSurfaceLayer.panel,
-        'card' => OperitGlassSurfaceLayer.card,
-        'control' => OperitGlassSurfaceLayer.control,
-        'sidebarButton' => OperitGlassSurfaceLayer.control,
+        'panel' => AnimaBotGlassSurfaceLayer.panel,
+        'card' => AnimaBotGlassSurfaceLayer.card,
+        'control' => AnimaBotGlassSurfaceLayer.control,
+        'sidebarButton' => AnimaBotGlassSurfaceLayer.control,
         _ => throw FormatException(
           'Unknown theme surface layer: $themeSurface',
         ),
@@ -85,7 +85,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
           child: child,
         );
       }
-      return OperitGlassSurface(
+      return AnimaBotGlassSurface(
         color: color,
         layer: layer,
         borderRadius: radius ?? BorderRadius.zero,

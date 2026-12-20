@@ -1,8 +1,8 @@
-# operit-js-bridge
+# animabot-js-bridge
 
-`operit-js-bridge` owns the concrete JavaScript engine integration for Operit2.
+`animabot-js-bridge` owns the concrete JavaScript engine integration for Anima-Bot.
 Stable JavaScript package APIs, ToolPkg registration APIs, Compose DSL scripts,
-and Rust execution contracts live in `operit-plugin-sdk`.
+and Rust execution contracts live in `animabot-plugin-sdk`.
 
 ## Responsibilities
 
@@ -11,8 +11,8 @@ and Rust execution contracts live in `operit-plugin-sdk`.
 - Enforce request-scoped native JavaScript deadlines, including synchronous script execution.
 - Install SDK-owned JavaScript package, ToolPkg, and Compose DSL definitions.
 - Load engine-specific embedded JavaScript libraries and native bridge scripts.
-- Expose JS execution through traits defined by `operit-plugin-sdk`.
-- Keep JS-engine-specific code out of `operit-runtime` and `operit-tools`.
+- Expose JS execution through traits defined by `animabot-plugin-sdk`.
+- Keep JS-engine-specific code out of `animabot-runtime` and `animabot-tools`.
 
 ## Main Modules
 
@@ -28,10 +28,10 @@ and Rust execution contracts live in `operit-plugin-sdk`.
 
 ## Boundary
 
-This crate implements JS execution. `operit-plugin-sdk` owns the public package
+This crate implements JS execution. `animabot-plugin-sdk` owns the public package
 models, fixed JavaScript APIs, DSL, ToolPkg package services, and execution
-contracts. This crate does not depend on `operit-tools`. The top-level runtime
-injects `HostJsExecutionProvider` into the tool system, while `operit-tools`
+contracts. This crate does not depend on `animabot-tools`. The top-level runtime
+injects `HostJsExecutionProvider` into the tool system, while `animabot-tools`
 implements `JsExecutionHost` with the real tool and package logic.
 
 See `core/CRATE_BOUNDARIES.md` for the full dependency direction.
@@ -74,7 +74,7 @@ main-runtime and registration callers.
 Successful engine preparation, acquisition, resource reads, compilation and IPC calls do not emit
 routine timing logs. Engine preparation failures and IPC failures retain error diagnostics. IPC timing
 is disabled by `TOOLPKG_IPC_TIMING_ENABLED` in `ToolJsRuntime.rs`. Flutter page timing is disabled by
-default and can be enabled explicitly with `--dart-define=OPERIT_PROFILE_PLUGIN_UI=true`.
+default and can be enabled explicitly with `--dart-define=ANIMABOT_PROFILE_PLUGIN_UI=true`.
 
 ## Asynchronous Compose Preparation
 
@@ -103,7 +103,7 @@ Flutter rendering still preserve their own ordering; synchronous JavaScript runn
 affine worker shares that worker's CPU time. Web Hosts retain their existing browser execution
 model; four compiler contexts do not imply four browser worker threads.
 
-Focused validation: `cargo test -p operit-js-bridge JsComposeCompiler` covers cache ownership,
+Focused validation: `cargo test -p animabot-js-bridge JsComposeCompiler` covers cache ownership,
 coalescing, cancellation, dependency scope and blocked-worker isolation; `PreparedEnginePool`
 tests cover the four-engine ready target and shutdown. The JS bridge and Compose session suites
 cover CommonJS loading, source replacement, live state and callback ownership.

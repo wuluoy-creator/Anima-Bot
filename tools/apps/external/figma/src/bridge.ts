@@ -79,7 +79,7 @@ export interface DesignChange {
   indexAfter?: number;
 }
 export interface DesignDocument {
-  format: "operit-design";
+  format: "animabot-design";
   version: 1;
   name: string;
   origin: "theme-studio" | "flutter-runtime" | "figma";
@@ -208,8 +208,8 @@ export function validateDocument(value: unknown): DesignDocument {
   if (!value || typeof value !== "object")
     throw new Error("设计文件必须是对象");
   const doc = value as DesignDocument;
-  if (doc.format !== "operit-design" || doc.version !== 1)
-    throw new Error("不是支持的 Operit 设计文件（需要 version 1）");
+  if (doc.format !== "animabot-design" || doc.version !== 1)
+    throw new Error("不是支持的 Anima-Bot 设计文件（需要 version 1）");
   if (
     typeof doc.name !== "string" ||
     doc.name.length > 512 ||

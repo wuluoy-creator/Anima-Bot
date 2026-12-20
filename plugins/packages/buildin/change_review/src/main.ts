@@ -2,9 +2,9 @@ import summary from './ui/summary.ui.js';
 import workspace from './ui/workspace.ui.js';
 import home from './ui/home.ui.js';
 
-export const SUMMARY_ROUTE = 'toolpkg:com.operit.change_review:ui:summary';
-export const WORKSPACE_ROUTE = 'toolpkg:com.operit.change_review:ui:workspace';
-export const HOME_ROUTE = 'toolpkg:com.operit.change_review:ui:home';
+export const SUMMARY_ROUTE = 'toolpkg:com.animabot.change_review:ui:summary';
+export const WORKSPACE_ROUTE = 'toolpkg:com.animabot.change_review:ui:workspace';
+export const HOME_ROUTE = 'toolpkg:com.animabot.change_review:ui:home';
 
 /** Registers three Compose surfaces under one independently disableable plugin owner. */
 export function registerToolPkg(): boolean {

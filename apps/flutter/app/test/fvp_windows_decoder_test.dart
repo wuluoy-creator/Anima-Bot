@@ -5,14 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fvp/src/fvp_platform_interface.dart';
 import 'package:fvp/src/video_player_mdk.dart';
-import 'package:operit2/ui/theme/ThemeVideoAssetLoader.dart';
-import 'package:operit_ui/operit_ui.dart';
+import 'package:animabot/ui/theme/ThemeVideoAssetLoader.dart';
+import 'package:animabot_ui/animabot_ui.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 /// Exercises the actual decoder with Windows FVP/MDK DLLs on the loader path.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final enabled = Platform.environment['OPERIT_FVP_NATIVE_TEST'] == '1';
+  final enabled = Platform.environment['ANIMABOT_FVP_NATIVE_TEST'] == '1';
   late VideoPlayerPlatform previousPlayer;
   late FvpPlatform previousTextures;
   late MdkVideoPlayerPlatform platform;

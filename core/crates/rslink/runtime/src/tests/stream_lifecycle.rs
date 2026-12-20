@@ -1,5 +1,5 @@
 use super::*;
-use operit_util::stream::HotStream::MutableSharedStreamImpl;
+use animabot_util::stream::HotStream::MutableSharedStreamImpl;
 
 fn request() -> CoreWatchRequest {
     CoreWatchRequest::new("lifecycle", CORE_INTERNAL_TARGET, "values", CoreValue::Null)

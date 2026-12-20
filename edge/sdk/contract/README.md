@@ -1,4 +1,4 @@
-# operit-edge-contract
+# animabot-edge-contract
 
 Shared address contract for Edge Services.
 

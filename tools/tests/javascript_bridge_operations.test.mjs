@@ -36,25 +36,25 @@ function runtime(operations = {}) {
   const registry = installNativeHostBindings(context);
   const builtins = {
     /** Receives the exact execution owner selected by the production call registry. */
-    __operitNativeActivateCall() { return null; },
+    __animabotNativeActivateCall() { return null; },
     /** Reads the exact trusted library requested by its production accessor. */
-    __operitNativeReadBootstrapLibrary: bootstrapLibrarySource,
-    __operitNativePrepareComposeModule: compileComposeModule,
-    __operitNativePrepareJavaScript: prepareTestJavaScript,
-    __operitNativeHashText(value) { return createHash("sha256").update(value).digest("hex"); },
+    __animabotNativeReadBootstrapLibrary: bootstrapLibrarySource,
+    __animabotNativePrepareComposeModule: compileComposeModule,
+    __animabotNativePrepareJavaScript: prepareTestJavaScript,
+    __animabotNativeHashText(value) { return createHash("sha256").update(value).digest("hex"); },
     /** Records plugin logs as structured host requests. */
-    __operitNativeLog() { return null; },
+    __animabotNativeLog() { return null; },
     /** Records execution diagnostics without changing test output. */
-    __operitNativeLogJsExecutionTrace() { return null; },
+    __animabotNativeLogJsExecutionTrace() { return null; },
     /** Records the structured final result before execution cleanup. */
-    __operitNativeSetCallResult(id, value) { outputs.set(id, value); return null; },
+    __animabotNativeSetCallResult(id, value) { outputs.set(id, value); return null; },
     /** Records the structured failure before execution cleanup. */
-    __operitNativeSetCallError(id, value) { failures.set(id, value); return null; },
+    __animabotNativeSetCallError(id, value) { failures.set(id, value); return null; },
     /** Cancels the exact scope owned by the runtime session or timer. */
-    __operitNativeCancelJavaScriptPromises(scope) { registry.cancel(scope); timers.delete(scope); return null; },
+    __animabotNativeCancelJavaScriptPromises(scope) { registry.cancel(scope); timers.delete(scope); return null; },
     /** Accepts the explicit detached-session lifecycle notification. */
-    __operitNativeNotifyDetachedCall(id) {
-      setImmediate(() => context.__operitFinalizeDetachedCall(id));
+    __animabotNativeNotifyDetachedCall(id) {
+      setImmediate(() => context.__animabotFinalizeDetachedCall(id));
       return null;
     },
     ...operations,
@@ -76,7 +76,7 @@ function runtime(operations = {}) {
     ...Array.from(asyncBlock.matchAll(/"([^"]+)"/g), match => match[1]),
     ...Array.from(engine.matchAll(/self\.registerCoreRoute\("([^"]+)"/g), match => match[1]),
   ]);
-  for (const name of [...asyncNames, '__operitNativeCallToolStructured']) {
+  for (const name of [...asyncNames, '__animabotNativeCallToolStructured']) {
     context[name] = registry.binding((id, ...args) => {
       Promise.resolve().then(() => invoke(name, args)).then(
         value => registry.settle(id, value, false),
@@ -85,18 +85,18 @@ function runtime(operations = {}) {
     });
   }
   // The engine registers this lifecycle binding separately from syncNames.
-  context.__operitNativeNotifyDetachedCall = builtins.__operitNativeNotifyDetachedCall;
-  context.__operitNativeCancelJavaScriptPromises = builtins.__operitNativeCancelJavaScriptPromises;
-  context.__operitNativeScheduleJavaScriptTimer = registry.binding((id, delay) => timers.set(id, delay));
-  context.__operitNativeLoadToolPkgWasm = (...args) => invoke('__operitNativeLoadToolPkgWasm', args);
+  context.__animabotNativeNotifyDetachedCall = builtins.__animabotNativeNotifyDetachedCall;
+  context.__animabotNativeCancelJavaScriptPromises = builtins.__animabotNativeCancelJavaScriptPromises;
+  context.__animabotNativeScheduleJavaScriptTimer = registry.binding((id, delay) => timers.set(id, delay));
+  context.__animabotNativeLoadToolPkgWasm = (...args) => invoke('__animabotNativeLoadToolPkgWasm', args);
   installTestJavaScriptCompiler(context);
   vm.runInContext(productionBootstrap(), context, { filename: 'production-bootstrap.js' });
   /** Opens a real execution session for direct public library calls. */
   function openCall(id = 'owner', version = '2.0.0') {
-    context.__operitRegisterCallSession(id, {
-      __operit_toolpkg_api_version: version, toolPkgId: 'fixture', __operit_ui_package_name: 'fixture',
+    context.__animabotRegisterCallSession(id, {
+      __animabot_toolpkg_api_version: version, toolPkgId: 'fixture', __animabot_ui_package_name: 'fixture',
     });
-    context.__operitActivateCall(id);
+    context.__animabotActivateCall(id);
   }
   return { context, calls, outputs, failures, timers, openCall };
 }
@@ -118,22 +118,22 @@ test('production bootstrap exposes public wrappers without the removed global ob
     assert.equal(typeof context[name], 'function');
   }
   for (const name of ['CryptoJS', 'Jimp', 'pako', 'Java', 'Kotlin', 'ToolPkg']) assert.ok(context[name]);
-  assert.equal(typeof context.__operitV1InternalRuntime.create_session, 'function');
+  assert.equal(typeof context.__animabotV1InternalRuntime.create_session, 'function');
   assert.equal(typeof context.Tools.System.terminal.create, 'function');
-  assert.notEqual(context.Tools.System.terminal.create, context.__operitCanonicalTools.System.terminal.create);
+  assert.notEqual(context.Tools.System.terminal.create, context.__animabotCanonicalTools.System.terminal.create);
 });
 
 /** Confirms crypto and compression preserve application strings and throw actual host failures. */
 test('crypto and deflate use direct structured values without error-string guessing', () => {
   const { context, calls } = runtime({
     /** Returns literal application data resembling the retired error-text protocol. */
-    __operitNativeCrypto(algorithm, operation, args) {
+    __animabotNativeCrypto(algorithm, operation, args) {
       assert.equal(algorithm, 'md5'); assert.equal(operation, 'hash');
       assert.deepEqual([...args], ['input']);
       return '{"nativeError":"literal data"}';
     },
     /** Returns decompressed text without a JSON-result envelope. */
-    __operitNativeDecompress(data, algorithm) {
+    __animabotNativeDecompress(data, algorithm) {
       assert.equal(data, 'encoded'); assert.equal(algorithm, 'deflate');
       return '{"nativeError":"decompressed text"}';
     },
@@ -141,10 +141,10 @@ test('crypto and deflate use direct structured values without error-string guess
   vm.runInContext('JSON.parse = JSON.stringify = function() { throw Error("JSON transport used"); };', context);
   assert.equal(vm.runInContext('CryptoJS.MD5("input").toString()', context), '{"nativeError":"literal data"}');
   assert.equal(vm.runInContext('pako.inflate("encoded", {to:"string"})', context), '{"nativeError":"decompressed text"}');
-  assert.equal(calls.filter(call => call.name !== '__operitNativeReadBootstrapLibrary').length, 2);
+  assert.equal(calls.filter(call => call.name !== '__animabotNativeReadBootstrapLibrary').length, 2);
   const failed = runtime({
     /** Rejects invalid cryptographic input instead of returning an empty plaintext. */
-    __operitNativeCrypto() { throw new Error('invalid AES key'); },
+    __animabotNativeCrypto() { throw new Error('invalid AES key'); },
   }).context;
   assert.throws(() => vm.runInContext('CryptoJS.AES.decrypt("bad", "key").toString()', failed), /invalid AES key/);
 });
@@ -155,7 +155,7 @@ test('Jimp retains its owner while pending and releases all references on succes
   const read = new Promise(resolve => { finishRead = resolve; });
   const { context, calls, openCall } = runtime({
     /** Returns an owned image handle or fails the exact submitted image operation. */
-    __operitNativeImageProcessing(operation, args) {
+    __animabotNativeImageProcessing(operation, args) {
       if (operation === 'read') { assert.equal(args[0], 'encoded'); return read; }
       throw new Error('image operation rejected');
     },
@@ -164,30 +164,30 @@ test('Jimp retains its owner while pending and releases all references on succes
   vm.runInContext('JSON.parse = JSON.stringify = function() { throw Error("JSON transport used"); };', context);
   const pending = context.Jimp.read('encoded');
   await flush();
-  assert.ok(context.__operitGetCallState('owner').pendingReferences > 0, 'Pending image work must retain its owner');
+  assert.ok(context.__animabotGetCallState('owner').pendingReferences > 0, 'Pending image work must retain its owner');
   finishRead('image-handle');
   const image = await pending;
   assert.equal(image.id, 'image-handle');
   await flush();
-  assert.equal(context.__operitGetCallState('owner').pendingReferences, 0);
+  assert.equal(context.__animabotGetCallState('owner').pendingReferences, 0);
   await assert.rejects(image.crop(0, 0, 10, 10), /image operation rejected/);
   await flush();
-  assert.equal(context.__operitGetCallState('owner').pendingReferences, 0);
-  assert.equal(calls.filter(call => call.name === '__operitNativeImageProcessing')[1].args[1][0], 'image-handle');
-  assert.equal(Object.keys(context).some(key => /^_jimp_|^__operit_compose_webview_/.test(key)), false);
+  assert.equal(context.__animabotGetCallState('owner').pendingReferences, 0);
+  assert.equal(calls.filter(call => call.name === '__animabotNativeImageProcessing')[1].args[1][0], 'image-handle');
+  assert.equal(Object.keys(context).some(key => /^_jimp_|^__animabot_compose_webview_/.test(key)), false);
 });
 
 /** Confirms resource and WASM wrappers use structured Promise results, including exact host errors. */
 test('ToolPkg resources and WASM pass owned arrays and never treat failures as paths', async () => {
   const { context, openCall } = runtime({
     /** Returns an absolute resource path or rejects a missing resource. */
-    __operitNativeReadToolPkgResource(target, key, output, internal) {
+    __animabotNativeReadToolPkgResource(target, key, output, internal) {
       assert.equal(target, 'fixture'); assert.equal(output, ''); assert.equal(internal, false);
       if (key === 'missing') throw new Error('resource is missing');
       return '/runtime/resources/value.bin';
     },
     /** Supplies real fixture bytes through the engine's current realm-owned WASM binding. */
-    __operitNativeLoadToolPkgWasm(target, module) {
+    __animabotNativeLoadToolPkgWasm(target, module) {
       assert.equal(target, 'fixture'); assert.equal(module, 'math');
       context.fixtureBytes = Array.from(readFileSync(new URL('./fixtures/wasm/memory.wasm', import.meta.url)));
       return vm.runInContext('({bytes: Uint8Array.from(fixtureBytes), metadata: {exports: ["echo_i64"]}})', context);
@@ -199,27 +199,27 @@ test('ToolPkg resources and WASM pass owned arrays and never treat failures as p
   await assert.rejects(context.ToolPkg.readResource('missing'), /resource is missing/);
   assert.equal(await context.ToolPkg.wasm.call('math', 'echo_i64', [{type: 'i64', value: '42'}]), '42');
   await flush();
-  assert.equal(context.__operitGetCallState('owner').pendingReferences, 0);
+  assert.equal(context.__animabotGetCallState('owner').pendingReferences, 0);
 });
 
 /** Registers exact source before entering the production source-ID execution API. */
 function executeScript(context, id, params, script, ...options) {
   const sourceId = createHash('sha256').update(script).digest('hex');
-  context.__operitRegisterScriptSource(sourceId, script);
-  return context.__operitExecuteScriptFunction(id, params, sourceId, ...options);
+  context.__animabotRegisterScriptSource(sourceId, script);
+  return context.__animabotExecuteScriptFunction(id, params, sourceId, ...options);
 }
 
 /** Runs an actual script through the bootstrap lifecycle and receives its final result as structured data. */
 test('script completion uses structured host values with JSON text disabled', async () => {
   const { context, outputs, failures } = runtime();
   vm.runInContext('JSON.parse = JSON.stringify = function() { throw Error("JSON transport used"); };', context);
-  executeScript(context, 'script-owner', {__operit_toolpkg_api_version: '2.0.0'},
+  executeScript(context, 'script-owner', {__animabot_toolpkg_api_version: '2.0.0'},
     'exports.run = function() { return { literal: "{\\\"data\\\":1}", nested: {value: 7} }; };', 'run');
   await flush();
   assert.equal(failures.size, 0);
   assert.equal(outputs.get('script-owner').literal, '{"data":1}');
   assert.equal(outputs.get('script-owner').nested.value, 7);
-  assert.equal(context.__operitGetCallState('script-owner'), null);
+  assert.equal(context.__animabotGetCallState('script-owner'), null);
 });
 
 /** Exercises cancellation through the real bootstrap while a new chat waits for shared cleanup. */
@@ -228,7 +228,7 @@ test('cancelled tool execution releases a waiting chat initializer without reviv
   const firstRead = new Promise(resolve => { finishRead = resolve; });
   const { context, outputs, failures } = runtime({
     /** Suspends the first storage read and serves the next call on the same retained handle. */
-    __operitNativeCallToolStructured(_type, name, parameters) {
+    __animabotNativeCallToolStructured(_type, name, parameters) {
       assert.equal(name, 'storage_request');
       switch (parameters.request.op) {
         case 'open_preferences': return { success: true, data: { op: 'open', handle: 'preferences', path: 'chats.preferences.json' } };
@@ -244,12 +244,12 @@ test('cancelled tool execution releases a waiting chat initializer without reviv
     /** Adapts the fixture tool surface to the production structured tool-call transport. */
     request(request) { return toolCall('storage_request', { request: request }); }
   } };`, context);
-  const params = { __operit_toolpkg_api_version: '2.0.0' };
+  const params = { __animabot_toolpkg_api_version: '2.0.0' };
   executeScript(context, 'weather-owner', params, `
     /** Retains the real preferences facade while its first queued read is suspended. */
     exports.run = async function() {
       globalThis.released = 0;
-      globalThis.store = await __operitPreferencesOpen({ path: 'chats.preferences.json' });
+      globalThis.store = await __animabotPreferencesOpen({ path: 'chats.preferences.json' });
       try {
         await store.data();
         throw new Error('Cancelled operation resumed successfully');
@@ -263,21 +263,21 @@ test('cancelled tool execution releases a waiting chat initializer without reviv
     /** Reads the binding through the same serialized queue using the new chat's own session. */
     exports.run = async function() {
       const binding = await store.data();
-      return { selection: binding.get('selection'), owner: __operitCurrentCallId };
+      return { selection: binding.get('selection'), owner: __animabotCurrentCallId };
     };
   `, 'run');
   await flush();
   assert.equal(outputs.size, 0);
-  context.__operitCancelCallSession('weather-owner');
-  context.__operitNativeCancelJavaScriptPromises('weather-owner');
+  context.__animabotCancelCallSession('weather-owner');
+  context.__animabotNativeCancelJavaScriptPromises('weather-owner');
   await flush();
   assert.equal(context.released, 1);
   assert.deepEqual(structuredClone(outputs.get('new-chat-owner')), { selection: 'card:role', owner: 'new-chat-owner' });
   assert.equal(reads, 2);
   assert.equal(outputs.has('weather-owner'), false);
   assert.equal(failures.size, 0);
-  assert.equal(context.__operitGetCallState('weather-owner'), null);
-  assert.equal(context.__operitGetCallState('new-chat-owner'), null);
+  assert.equal(context.__animabotGetCallState('weather-owner'), null);
+  assert.equal(context.__animabotGetCallState('new-chat-owner'), null);
   finishRead({ success: true, data: { op: 'preferences_data', snapshot: { schemaVersion: 1, values: { selection: 'card:cancelled' } } } });
   await flush();
   assert.equal(context.released, 1);
@@ -287,33 +287,33 @@ test('cancelled tool execution releases a waiting chat initializer without reviv
 /** Checks result conversion failures cannot mark a session completed before reporting the error. */
 test('cyclic script results fail explicitly rather than producing replacement data', async () => {
   const { context, outputs, failures } = runtime({
-    __operitNativeSetCallResult(id, value) {
+    __animabotNativeSetCallResult(id, value) {
       assert.equal(id, 'cycle-owner');
       assert.equal(value.self, value);
       throw new TypeError('Host result contains a cycle');
     },
   });
-  executeScript(context, 'cycle-owner', {__operit_toolpkg_api_version: '2.0.0'},
+  executeScript(context, 'cycle-owner', {__animabot_toolpkg_api_version: '2.0.0'},
     'exports.run = function() { var value = {}; value.self = value; return value; };', 'run');
   await flush();
   assert.equal(outputs.size, 0);
   assert.equal(failures.get('cycle-owner').success, false);
   assert.match(failures.get('cycle-owner').message, /cycle/i);
-  assert.equal(context.__operitGetCallState('cycle-owner'), null);
+  assert.equal(context.__animabotGetCallState('cycle-owner'), null);
 });
 
 /** Checks Java arguments remain arrays and successful application strings are never decoded as envelopes. */
 test('Java wrappers dispatch structured values and do not probe alternative member transports', () => {
   const { context, openCall } = runtime({
     /** Returns the explicit compatibility application-context descriptor. */
-    __operitNativeJavaGetApplicationContext() { return {__javaHandle: 'context', __javaClass: 'android.app.Application'}; },
+    __animabotNativeJavaGetApplicationContext() { return {__javaHandle: 'context', __javaClass: 'android.app.Application'}; },
     /** Preserves literal application text from a Java compatibility method. */
-    __operitNativeJavaCallInstance(handle, method, args) {
+    __animabotNativeJavaCallInstance(handle, method, args) {
       assert.equal(handle, 'context'); assert.equal(method, 'toString'); assert.equal(args.length, 0);
       return '{"success":false,"message":"literal text"}';
     },
     /** Reports a static call failure through the host exception contract. */
-    __operitNativeJavaCallStatic(_class, _method, args) {
+    __animabotNativeJavaCallStatic(_class, _method, args) {
       assert.equal(Array.isArray(args), true); throw new Error('static call is unsupported');
     },
   });
@@ -328,7 +328,7 @@ test('Compose WebView and file picker have no callback-ID or JSON-text bridge', 
   const commands = [];
   const { context, calls, openCall } = runtime({
     /** Accepts a structured suspended command through the host Promise ABI. */
-    __operitNativeComposeWebViewControllerCommandSuspend(payload) {
+    __animabotNativeComposeWebViewControllerCommandSuspend(payload) {
       assert.equal(payload.key, 'web');
       commands.push(payload.command);
       if (payload.command === 'getState') return {success: true, data: {title: 'current'}};
@@ -336,14 +336,14 @@ test('Compose WebView and file picker have no callback-ID or JSON-text bridge', 
       return {success: true, data: '{"literal":true}'};
     },
     /** Returns the file-picker's ordinary structured data contract. */
-    __operitNativeComposeFilePickerCommand(payload) {
+    __animabotNativeComposeFilePickerCommand(payload) {
       assert.equal(payload.executionContextKey, 'ui-owner');
       assert.equal(payload.routeInstanceId, 'route');
       assert.deepEqual(JSON.parse(JSON.stringify(payload.options)), {picker: 'document', allowedMimeTypes: ['image/png']});
       return {cancelled: false, files: [{path:'/picked/value'}]};
     },
     /** Receives UTF-8 exports as structured data through the same scoped host Promise ABI. */
-    __operitNativeComposeFileSaveCommand(payload) {
+    __animabotNativeComposeFileSaveCommand(payload) {
       assert.equal(payload.executionContextKey, 'ui-owner');
       assert.equal(payload.routeInstanceId, 'route');
       assert.deepEqual(JSON.parse(JSON.stringify(payload.options)), { suggestedName: '角色.json', content: '{"name":"角色"}', mimeType: 'application/json', extensions: ['json'] });
@@ -351,7 +351,7 @@ test('Compose WebView and file picker have no callback-ID or JSON-text bridge', 
     },
   });
   openCall('owner', '2.0.1');
-  const compose = context.OperitComposeDslRuntime.createContext({routeInstanceId:'route', executionContextKey:'ui-owner'}).ctx;
+  const compose = context.AnimaBotComposeDslRuntime.createContext({routeInstanceId:'route', executionContextKey:'ui-owner'}).ctx;
   const web = compose.createWebViewController('web');
   await assert.rejects(compose.navigate(''), /route is required/);
   assert.equal(await compose.navigate('settings'), undefined);
@@ -367,10 +367,10 @@ test('Compose WebView and file picker have no callback-ID or JSON-text bridge', 
   assert.equal((await compose.openFilePicker({picker: 'document', allowedMimeTypes: ['image/png']})).files[0].path, '/picked/value');
   assert.equal((await compose.saveFile({ suggestedName: '角色.json', content: '{"name":"角色"}', mimeType: 'application/json', extensions: ['json'] })).path, '/selected/角色.json');
   await flush();
-  assert.equal(context.__operitGetCallState('owner').pendingReferences, 0);
+  assert.equal(context.__animabotGetCallState('owner').pendingReferences, 0);
   for (const version of ['2.0.0', '1.0.1', '1.0.0']) {
     openCall(version, version);
-    const legacyCompose = context.OperitComposeDslRuntime.createContext({routeInstanceId:'route', executionContextKey:version}).ctx;
+    const legacyCompose = context.AnimaBotComposeDslRuntime.createContext({routeInstanceId:'route', executionContextKey:version}).ctx;
     assert.throws(() => legacyCompose.navigate(''), /route is required/);
     const legacy = legacyCompose.createWebViewController('web');
     assert.throws(() => legacy.loadUrl(''), /requires a non-empty url/);
@@ -382,31 +382,31 @@ test('Compose WebView and file picker have no callback-ID or JSON-text bridge', 
     assert.equal(await legacy.evaluateJavascript('1'), '{"literal":true}');
     assert.deepEqual(commands.splice(3), ['loadUrl', 'reload', 'evaluateJavascript']);
   }
-  assert.deepEqual(calls.filter(call => call.name === '__operitNativeLog').map(call => call.args),
+  assert.deepEqual(calls.filter(call => call.name === '__animabotNativeLog').map(call => call.args),
     ['2.0.0', '1.0.1', '1.0.0'].map(version => ['error', version, 'Host refused reload']));
-  assert.equal(Object.keys(context).some(key => /^__operit_compose_webview_/.test(key)), false);
+  assert.equal(Object.keys(context).some(key => /^__animabot_compose_webview_/.test(key)), false);
 });
 
 /** Checks package operations use only their typed host Promise contract rather than trying another entry. */
 test('Compose package management uses required host bindings and preserves exact error semantics', async () => {
   const { context, calls, openCall } = runtime({
     /** Reports the package state as a boolean, not a serialized string. */
-    __operitNativeIsPackageImported(packageName) { assert.equal(packageName, 'fixture'); return true; },
+    __animabotNativeIsPackageImported(packageName) { assert.equal(packageName, 'fixture'); return true; },
     /** Returns literal package-management data without interpreting envelope-looking text. */
-    __operitNativeImportPackage(packageName) { assert.equal(packageName, 'fixture'); return '{"success":false}'; },
+    __animabotNativeImportPackage(packageName) { assert.equal(packageName, 'fixture'); return '{"success":false}'; },
     /** Rejects a denied removal through the single required host transport. */
-    __operitNativeRemovePackage() { throw new Error('package removal denied'); },
+    __animabotNativeRemovePackage() { throw new Error('package removal denied'); },
     /** Rejects a package-list failure rather than producing an empty list. */
-    __operitNativeListImportedPackages() { throw new Error('package enumeration denied'); },
+    __animabotNativeListImportedPackages() { throw new Error('package enumeration denied'); },
     /** Resolves the identity using typed fields and an exact boolean preference. */
-    __operitNativeResolveToolName(packageName, subpackage, name, preferImported) {
+    __animabotNativeResolveToolName(packageName, subpackage, name, preferImported) {
       assert.equal(packageName, 'fixture'); assert.equal(subpackage, '');
       assert.equal(name, 'run'); assert.equal(preferImported, false);
       return 'fixture:run';
     },
   });
   openCall();
-  const compose = context.OperitComposeDslRuntime.createContext({packageName:'fixture'}).ctx;
+  const compose = context.AnimaBotComposeDslRuntime.createContext({packageName:'fixture'}).ctx;
   vm.runInContext('JSON.parse = JSON.stringify = function() { throw Error("JSON transport used"); };', context);
   assert.equal(await compose.isPackageImported('fixture'), true);
   assert.equal(await compose.importPackage('fixture'), '{"success":false}');
@@ -414,8 +414,8 @@ test('Compose package management uses required host bindings and preserves exact
   await assert.rejects(compose.listImportedPackages(), /package enumeration denied/);
   assert.equal(await compose.resolveToolName({toolName:'run', preferImported:false}), 'fixture:run');
   await flush();
-  assert.equal(context.__operitGetCallState('owner').pendingReferences, 0);
-  assert.equal(calls.some(call => call.name === '__operitNativeCallToolStructured'), false);
+  assert.equal(context.__animabotGetCallState('owner').pendingReferences, 0);
+  assert.equal(calls.some(call => call.name === '__animabotNativeCallToolStructured'), false);
 });
 
 /** Checks environment values stay literal and environment objects cross the host boundary directly. */
@@ -423,20 +423,20 @@ test('Compose environment access uses structured values and propagates write fai
   const environment = {};
   const { context, openCall } = runtime({
     /** Receives the explicit owner and original string value. */
-    __operitNativeSetEnv(owner, key, value) {
+    __animabotNativeSetEnv(owner, key, value) {
       assert.equal(owner, 'owner');
       if (key === 'denied') throw new Error('environment write denied');
       environment[key] = value;
     },
     /** Receives the environment object without any JSON text transport. */
-    __operitNativeSetEnvs(owner, values) { assert.equal(owner, 'owner'); Object.assign(environment, values); },
+    __animabotNativeSetEnvs(owner, values) { assert.equal(owner, 'owner'); Object.assign(environment, values); },
   });
   openCall();
-  context.__operit_call_runtime_ref = {
+  context.__animabot_call_runtime_ref = {
     /** Preserves the host environment's literal text. */
     getEnv(key) { return environment[key]; },
   };
-  const compose = context.OperitComposeDslRuntime.createContext({__operit_call_runtime: context.__operit_call_runtime_ref}).ctx;
+  const compose = context.AnimaBotComposeDslRuntime.createContext({__animabot_call_runtime: context.__animabot_call_runtime_ref}).ctx;
   vm.runInContext('JSON.parse = JSON.stringify = function() { throw Error("JSON transport used"); };', context);
   await compose.setEnv('literal', '{"success":false,"data":"application text"}');
   assert.equal(compose.getEnv('literal'), '{"success":false,"data":"application text"}');
@@ -453,14 +453,14 @@ test('module reads preserve empty source and propagate the original resource-own
   ]);
   const successful = runtime({
     /** Implements the selected resource owner's explicit text-or-null contract. */
-    __operitNativeReadToolPkgTextResource(packageName, path) {
+    __animabotNativeReadToolPkgTextResource(packageName, path) {
       assert.equal(packageName, 'fixture');
       return resources.has(path) ? resources.get(path) : null;
     },
   });
   executeScript(successful.context, 'modules', {
-    __operit_toolpkg_api_version:'2.0.0', toolPkgId:'fixture', __operit_ui_package_name:'fixture',
-    __operit_script_screen:'dist/main.js',
+    __animabot_toolpkg_api_version:'2.0.0', toolPkgId:'fixture', __animabot_ui_package_name:'fixture',
+    __animabot_script_screen:'dist/main.js',
   }, 'var empty = require("./empty"); var shared = require("./shared"); exports.run = function() { return {empty:empty.missing===undefined, label:shared.label}; };', 'run');
   await flush();
   assert.equal(successful.failures.size, 0);
@@ -468,11 +468,11 @@ test('module reads preserve empty source and propagate the original resource-own
   assert.equal(successful.outputs.get('modules').label, 'module value');
   const failed = runtime({
     /** Rejects the real owner failure instead of reporting an absent module or empty source. */
-    __operitNativeReadToolPkgTextResource() { throw new Error('resource owner read denied'); },
+    __animabotNativeReadToolPkgTextResource() { throw new Error('resource owner read denied'); },
   });
   executeScript(failed.context, 'failed-modules', {
-    __operit_toolpkg_api_version:'2.0.0', toolPkgId:'fixture', __operit_ui_package_name:'fixture',
-    __operit_script_screen:'dist/main.js',
+    __animabot_toolpkg_api_version:'2.0.0', toolPkgId:'fixture', __animabot_ui_package_name:'fixture',
+    __animabot_script_screen:'dist/main.js',
   }, 'var shared = require("./shared"); exports.run = function() { return shared; };', 'run');
   await flush();
   assert.equal(failed.outputs.size, 0);
@@ -484,17 +484,17 @@ test('page bootstrap owns no compiler and precompiled factories use shared prepa
   let preparations = 0;
   const { context } = runtime({
     /** Uses the production preparation entry for both source and compiled artifacts. */
-    __operitNativePrepareComposeModule(source, identity) { preparations++; return compileComposeModule(source, identity); },
+    __animabotNativePrepareComposeModule(source, identity) { preparations++; return compileComposeModule(source, identity); },
   });
-  assert.equal(vm.runInContext('typeof __operitAcorn + ":" + typeof OperitComposeCompiler', context), 'undefined:undefined');
-  const source = '// @operit-compose-artifact 4\nexports.run = function() { return 7; };';
-  const factory = context.__operitGetFactory('main', 'pkg:artifact', source, true);
+  assert.equal(vm.runInContext('typeof __animabotAcorn + ":" + typeof AnimaBotComposeCompiler', context), 'undefined:undefined');
+  const source = '// @animabot-compose-artifact 4\nexports.run = function() { return 7; };';
+  const factory = context.__animabotGetFactory('main', 'pkg:artifact', source, true);
   const module = { exports: {} };
   factory(module, module.exports, () => { throw Error('Unexpected require'); }, {});
   assert.equal(module.exports.run(), 7);
-  assert.equal(context.__operitGetFactory('main', 'pkg:artifact', source, true), factory);
+  assert.equal(context.__animabotGetFactory('main', 'pkg:artifact', source, true), factory);
   assert.equal(preparations, 1);
-  assert.throws(() => context.__operitGetFactory('main', 'pkg:bad', '// @operit-compose-artifact 999\n', true), /Unsupported Compose artifact/);
+  assert.throws(() => context.__animabotGetFactory('main', 'pkg:bad', '// @animabot-compose-artifact 999\n', true), /Unsupported Compose artifact/);
 });
 
 for (const [folder, bucket, screen, text, state = {}] of [
@@ -521,20 +521,20 @@ for (const [folder, bucket, screen, text, state = {}] of [
       resources.set(modulePath, output);
       return output;
     }
-    const params = { __operit_toolpkg_api_version: '2.0.0', toolPkgId: manifest.toolpkg_id,
-      __operit_ui_package_name: manifest.toolpkg_id, __operit_script_screen: manifest.main };
+    const params = { __animabot_toolpkg_api_version: '2.0.0', toolPkgId: manifest.toolpkg_id,
+      __animabot_ui_package_name: manifest.toolpkg_id, __animabot_script_screen: manifest.main };
     const registration = runtime({
       /** Reads only resources owned by this plugin during actual registration. */
-      __operitNativeReadToolPkgTextResource(owner, modulePath) {
+      __animabotNativeReadToolPkgTextResource(owner, modulePath) {
         assert.equal(owner, manifest.toolpkg_id);
         return resource(modulePath);
       },
     });
-    executeScript(registration.context, 'register-ui', { ...params, __operit_registration_mode: true },
+    executeScript(registration.context, 'register-ui', { ...params, __animabot_registration_mode: true },
       resource(manifest.main), 'registerToolPkg');
     await flush();
     assert.equal(registration.failures.size, 0, JSON.stringify([...registration.failures]));
-    const entries = registration.context.__operitToolPkgRegistrationCapture[bucket].map(JSON.parse);
+    const entries = registration.context.__animabotToolPkgRegistrationCapture[bucket].map(JSON.parse);
     assert.equal(entries.length, 1);
     const entry = entries[0];
     assert.equal(entry.screen, screen);
@@ -544,22 +544,22 @@ for (const [folder, bucket, screen, text, state = {}] of [
     let stream;
     const rendering = runtime({
       /** Loads the real dependency client and model module for the selected UI resource. */
-      __operitNativeReadToolPkgTextResource(owner, modulePath) {
+      __animabotNativeReadToolPkgTextResource(owner, modulePath) {
         assert.equal(owner, manifest.toolpkg_id);
         return resource(modulePath);
       },
       /** Supplies the window capability queried by the launcher effect. */
-      __operitNativeCallToolStructured() { return { supported: true, permissionGranted: true, scope: 'application' }; },
+      __animabotNativeCallToolStructured() { return { supported: true, permissionGranted: true, scope: 'application' }; },
     });
     // The engine installs these structured sinks separately from its ordinary sync bindings.
-    rendering.context.__operitNativeSendStructuredIntermediate = (_id, frame) => {
+    rendering.context.__animabotNativeSendStructuredIntermediate = (_id, frame) => {
       const owned = structuredClone(frame, { transfer: [frame.buffer] });
       stream.accept(readComposeBuffer(owned).phase, owned);
     };
-    rendering.context.__operitNativeSetCallStructuredResult = (id, value) => rendering.outputs.set(id, value);
+    rendering.context.__animabotNativeSetCallStructuredResult = (id, value) => rendering.outputs.set(id, value);
     stream = composeStreamFixture(rendering.context);
-    executeScript(rendering.context, 'render-ui', { ...params, __operit_script_screen: entry.screen, moduleSpec: entry, state },
-      resource(entry.screen), '__operit_render_compose_dsl', true);
+    executeScript(rendering.context, 'render-ui', { ...params, __animabot_script_screen: entry.screen, moduleSpec: entry, state },
+      resource(entry.screen), '__animabot_render_compose_dsl', true);
     await flush();
     assert.equal(rendering.failures.size, 0, JSON.stringify([...rendering.failures]));
     assert.ok(stream.latest, 'The registered entry must publish a complete frame');
@@ -570,6 +570,6 @@ for (const [folder, bucket, screen, text, state = {}] of [
       assert.equal(stage.props.imageUri.__composeUndefined, true);
       assert.equal(stage.props.activeParticipantId.__composeUndefined, true);
     }
-    assert.equal(rendering.context.__operit_compose_entry.__operit_toolpkg_export_name, 'default');
+    assert.equal(rendering.context.__animabot_compose_entry.__animabot_toolpkg_export_name, 'default');
   });
 }

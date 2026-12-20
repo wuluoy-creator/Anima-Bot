@@ -1,11 +1,11 @@
 //! Binary subprocess responses keep compressed video out of JSON and base64.
-use operit_host_api::UiAutomation::{UiVideoFeedback, UiVideoSink};
-use operit_host_api::{HostError, HostResult, HostRuntimeTaskSchedulerHost};
+use animabot_host_api::UiAutomation::{UiVideoFeedback, UiVideoSink};
+use animabot_host_api::{HostError, HostResult, HostRuntimeTaskSchedulerHost};
 use std::io::{BufReader, Write};
 use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
-use operit_host_api::UiVideoWire::{read_response, Response};
+use animabot_host_api::UiVideoWire::{read_response, Response};
 
 /// Retains one exact helper lifetime and its bounded binary response reader.
 pub(super) struct VideoWorker {
@@ -113,7 +113,7 @@ impl VideoWorker {
     pub(super) fn start(&mut self, session_id: &str, sink: UiVideoSink) -> HostResult<()> {
         self.write_request("start_surface_video", serde_json::json!({"session_id":session_id}))?;
         let responses = self.responses.take().ok_or_else(|| HostError::new("Video output is already subscribed"))?;
-        operit_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
+        animabot_host_native_common::NativeHostRuntimeTaskSchedulerHost::new()
             .scheduleHostRuntimeAsyncTask("native-video-output", Box::new(move || Box::pin(async move {
                 while let Ok(response) = responses.recv_async().await {
                     let result = match response {

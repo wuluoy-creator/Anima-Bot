@@ -4,12 +4,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/common/ChatAvatarImage.dart';
-import 'package:operit2/ui/features/packages/screens/ComposeDslImageSource.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/common/ChatAvatarImage.dart';
+import 'package:animabot/ui/features/packages/screens/ComposeDslImageSource.dart';
 
 final _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAANSURBVBhXY2Bg+P8fAAMCAf/Jsq3uAAAAAElFTkSuQmCC',
@@ -20,9 +20,9 @@ void main() {
   testWidgets(
     'custom avatar reads its VFS file and survives message rebuilds',
     (tester) async {
-      const path = '/operitapp/config/plugins/character_cards/avatars/custom.image';
+      const path = '/animabot/config/plugins/character_cards/avatars/custom.image';
       const changedPath =
-          '/operitapp/config/plugins/character_cards/avatars/new.image';
+          '/animabot/config/plugins/character_cards/avatars/new.image';
       final bridge = _AvatarFileBridge(_png);
       final clients = GeneratedCoreProxyClients(bridge);
 
@@ -46,7 +46,7 @@ void main() {
   testWidgets(
     'an updated runtime bridge reads the same avatar in its own store',
     (tester) async {
-      const path = '/operitapp/config/avatars/bridge.image';
+      const path = '/animabot/config/avatars/bridge.image';
       final first = _AvatarFileBridge(_png);
       final second = _AvatarFileBridge(_png);
       await _pumpAvatar(tester, path, GeneratedCoreProxyClients(first));
@@ -83,7 +83,7 @@ void main() {
           width: 40,
           height: 40,
           child: ChatAvatarImage(
-            avatarUri: '/operitapp/config/avatars/animated.image',
+            avatarUri: '/animabot/config/avatars/animated.image',
             fit: BoxFit.cover,
             clients: GeneratedCoreProxyClients(bridge),
           ),
@@ -106,7 +106,7 @@ void main() {
       tester.widget<RawImage>(find.byType(RawImage)).image,
       isNot(same(firstFrame)),
     );
-    expect(bridge.paths, ['/operitapp/config/avatars/animated.image']);
+    expect(bridge.paths, ['/animabot/config/avatars/animated.image']);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -144,7 +144,7 @@ Future<void> _pumpAvatar(
 }
 
 /// Serves avatar bytes through the generated binary file tool contract.
-class _AvatarFileBridge extends OperitRuntimeBridge {
+class _AvatarFileBridge extends AnimaBotRuntimeBridge {
   /// Creates a file service fixture containing one image payload.
   _AvatarFileBridge(this.bytes);
 

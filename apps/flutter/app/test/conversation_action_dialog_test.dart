@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/main/components/DrawerContentDialogs.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/main/components/DrawerContentDialogs.dart';
 
 /// Verifies the chat action menu stays inside a short desktop window.
 void main() {

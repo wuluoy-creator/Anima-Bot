@@ -6,8 +6,8 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 
 /// Observes Android's process-owned browser and embeds its actual WebView.
 class AndroidWebVisitHost extends PlatformWebVisitHost {
-  static const _commands = MethodChannel('operit/webview_visits');
-  static const _events = EventChannel('operit/webview_visit_events');
+  static const _commands = MethodChannel('animabot/webview_visits');
+  static const _events = EventChannel('animabot/webview_visit_events');
 
   /// Receives replayed active tasks and subsequent authoritative updates.
   @override
@@ -34,7 +34,7 @@ class AndroidWebVisitHost extends PlatformWebVisitHost {
   @override
   Widget buildSurface(String requestId) => AndroidView(
     key: ValueKey('host-visit-$requestId'),
-    viewType: 'operit/host_web_visit',
+    viewType: 'animabot/host_web_visit',
     creationParams: requestId,
     creationParamsCodec: const StandardMessageCodec(),
     gestureRecognizers: {

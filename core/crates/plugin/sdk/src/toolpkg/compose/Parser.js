@@ -1,5 +1,5 @@
 /// Keeps the trusted parser source outside the eager page runtime.
-var __operitAcorn = function (readParserSource) {
+var __animabotAcorn = function (readParserSource) {
   var parser = null;
   var initializing = false;
   var failed = false;
@@ -30,4 +30,4 @@ var __operitAcorn = function (readParserSource) {
       return parser.parse(source, options);
     }
   };
-}(__OPERIT_COMPOSE_PARSER_SOURCE__);
+}(__ANIMABOT_COMPOSE_PARSER_SOURCE__);

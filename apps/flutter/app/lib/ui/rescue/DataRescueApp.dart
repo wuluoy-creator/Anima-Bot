@@ -1,5 +1,5 @@
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
 // ignore_for_file: file_names
 
 import 'dart:async';
@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 import '../../core/bridge/PlatformCoreProxy.dart';
 import '../../core/host/FileSaveService.dart';
 
@@ -289,7 +289,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
     await _run(AppLocalizationContext.current.uiDataRescueAppExport, () async {
       Map<String, Object?>? archive;
       final name =
-          'operit-data-rescue-${DateTime.now().toUtc().toIso8601String().replaceAll(':', '-')}.zip';
+          'animabot-data-rescue-${DateTime.now().toUtc().toIso8601String().replaceAll(':', '-')}.zip';
       try {
         final saved = await FileSaveService.saveGeneratedFileWithProgress(
           onChooseDestination: () {
@@ -327,7 +327,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
           name: name,
           acceptedTypeGroups: const [
             XTypeGroup(
-              label: 'Operit data rescue',
+              label: 'Anima-Bot data rescue',
               extensions: ['zip'],
               mimeTypes: ['application/zip'],
             ),
@@ -403,7 +403,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
         }),
         acceptedTypeGroups: const [
           XTypeGroup(
-            label: 'Operit data rescue',
+            label: 'Anima-Bot data rescue',
             extensions: ['zip'],
             mimeTypes: ['application/zip'],
           ),
@@ -547,7 +547,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                   context.l10n.settingsDataBackupSection,
                   style: const TextStyle(
                     fontSize: 26,
-                    fontWeight: OperitFontWeight.bold,
+                    fontWeight: AnimaBotFontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 12),

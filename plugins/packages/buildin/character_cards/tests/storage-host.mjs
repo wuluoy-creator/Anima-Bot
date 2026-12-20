@@ -125,7 +125,7 @@ export function createStorageHost(directory, attempted) {
         /** Preserves the difference between absence and a stored null. */
         contains(key) { return Object.hasOwn(values, key); },
         /** Enumerates application values without exposing native metadata. */
-        entries() { return Object.entries(values).filter(([key]) => !key.startsWith("__operit_")).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, value]) => [key, immutable(structuredClone(value))]); },
+        entries() { return Object.entries(values).filter(([key]) => !key.startsWith("__animabot_")).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, value]) => [key, immutable(structuredClone(value))]); },
       };
       if (mutable) Object.assign(result, {
         /** Records one complete JSON value during the owning callback. */
@@ -149,7 +149,7 @@ export function createStorageHost(directory, attempted) {
       let active = true;
       const preferences = view(values, true, () => active);
       try {
-        const version = Object.hasOwn(values, "__operit_preferences_schema_version") ? values.__operit_preferences_schema_version : 0;
+        const version = Object.hasOwn(values, "__animabot_preferences_schema_version") ? values.__animabot_preferences_schema_version : 0;
         if (declaration !== null) {
           if (version > declaration.version) throw new Error("Preference schema version is newer than the declared schema");
           for (let step = version; step < declaration.version; step += 1) for (const rule of declaration.steps[step]) {
@@ -160,7 +160,7 @@ export function createStorageHost(directory, attempted) {
               preferences.set(rule.key, {...value, [rule.field]: structuredClone(rule.value)});
             }
           }
-          values.__operit_preferences_schema_version = declaration.version;
+          values.__animabot_preferences_schema_version = declaration.version;
         }
         if (callback !== null) await callback(preferences);
       } finally { active = false; }

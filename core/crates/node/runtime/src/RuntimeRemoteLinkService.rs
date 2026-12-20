@@ -1,17 +1,17 @@
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
 use futures_util::{stream, StreamExt};
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_link::protocol::LinkDeviceInfo;
-use operit_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkError, CoreValue, CORE_INTERNAL_TARGET};
-use operit_store::CoreNodeBindingStore::CoreNodeBindingStore;
-use operit_store::CoreSpaceStore::{CoreSpace, CoreSpaceDeviceConnection, CoreSpaceDeviceProfile, CoreSpaceRoutePlan, CoreSpaceStore};
-use operit_store::NetworkControlStore::{
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_link::protocol::LinkDeviceInfo;
+use animabot_link::{fromCoreValue, toCoreValue, CoreCallRequest, CoreLinkError, CoreValue, CORE_INTERNAL_TARGET};
+use animabot_store::CoreNodeBindingStore::CoreNodeBindingStore;
+use animabot_store::CoreSpaceStore::{CoreSpace, CoreSpaceDeviceConnection, CoreSpaceDeviceProfile, CoreSpaceRoutePlan, CoreSpaceStore};
+use animabot_store::NetworkControlStore::{
     NetworkControlAuditRecord, NetworkControlIdentityAssignment, NetworkControlRole,
     NetworkControlState, NetworkControlStore,
 };
-use operit_store::PreferencesDataStore::StateFlow;
-use operit_store::SyncOperationStore::subscribeSyncMutations;
-use operit_tools::runtime_support::CoreRouteResumeContext;
+use animabot_store::PreferencesDataStore::StateFlow;
+use animabot_store::SyncOperationStore::subscribeSyncMutations;
+use animabot_tools::runtime_support::CoreRouteResumeContext;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -249,8 +249,8 @@ impl RuntimeRemoteLinkService {
                 nodeId: info.nodeId.clone(), address: address.clone(),
             }, transport, &invitation.invitationId);
             let result = crate::fault_isolation::link("QR pairing address", async {
-                crate::host_time::timeout(std::time::Duration::from_secs(if transport == operit_peer_link::PeerTransport::Relay { 30 } else { 4 }), attempt).await
-                    .map_err(|_| operit_link::CoreLinkError::new("PAIRING_TIMEOUT", "Connection timed out"))?
+                crate::host_time::timeout(std::time::Duration::from_secs(if transport == animabot_peer_link::PeerTransport::Relay { 30 } else { 4 }), attempt).await
+                    .map_err(|_| animabot_link::CoreLinkError::new("PAIRING_TIMEOUT", "Connection timed out"))?
             }).await;
             match result {
                 Ok(pairing) => {
@@ -259,7 +259,7 @@ impl RuntimeRemoteLinkService {
                     return result;
                 },
                 Err(error) => {
-                    operit_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("pairing.address_failed address={address} error={error}"));
+                    animabot_util::AppLogger::AppLogger::w("RuntimePeerService", &format!("pairing.address_failed address={address} error={error}"));
                     errors.push((address.clone(), error));
                 },
             }
@@ -279,14 +279,14 @@ impl RuntimeRemoteLinkService {
         &self,
         deviceId: String,
         endpoint: String,
-        transport: Option<operit_peer_link::PeerTransport>,
-    ) -> Result<(), operit_link::CoreLinkError> {
-        self.nodeServices().map_err(operit_link::CoreLinkError::internal)?.peers().updatePeerEndpoint(&deviceId, &endpoint, transport)
+        transport: Option<animabot_peer_link::PeerTransport>,
+    ) -> Result<(), animabot_link::CoreLinkError> {
+        self.nodeServices().map_err(animabot_link::CoreLinkError::internal)?.peers().updatePeerEndpoint(&deviceId, &endpoint, transport)
             .await
     }
     /// Creates pending pairing for subsequent code confirmation.
     pub async fn startPairing(&self, nodeId: String, address: String,
-        transport: Option<operit_peer_link::PeerTransport>,
+        transport: Option<animabot_peer_link::PeerTransport>,
     ) -> Result<crate::NodeServices::PendingPairing, CoreLinkError> {
         self.nodeServices().map_err(CoreLinkError::internal)?.peers().startPairing(crate::NodeServices::PeerEndpoint { nodeId, address },
             transport).await
@@ -308,12 +308,12 @@ impl RuntimeRemoteLinkService {
         self.observePeerState(Self::pairingPrompts)
     }
     /// Exposes independent listener capabilities from the injected node peer service.
-    pub fn listenerCapabilities(&self) -> Result<operit_peer_link::PeerListenerCapabilities, String> {
+    pub fn listenerCapabilities(&self) -> Result<animabot_peer_link::PeerListenerCapabilities, String> {
         Ok(self.nodeServices()?.peers().listenerCapabilities())
     }
 
     /// Opens only explicitly requested transports after runtime capability validation.
-    pub async fn startListening(&self, transports: Vec<operit_peer_link::PeerTransport>) -> Result<(), String> {
+    pub async fn startListening(&self, transports: Vec<animabot_peer_link::PeerTransport>) -> Result<(), String> {
         self.nodeServices()?.peers().startListening(&transports).await.map_err(|error| error.to_string())
     }
     pub async fn stopListening(&self) -> Result<(), String> {
@@ -344,7 +344,7 @@ impl RuntimeRemoteLinkService {
 
     fn writeDeviceProfile(&self, info: &LinkDeviceInfo) -> Result<(), String> {
         self.spaceStore.writeLocalDeviceProfile(info.displayName(), info.platform.clone(),
-            info.model.clone(), operit_runtime::CORE_VERSION.to_string(),
+            info.model.clone(), animabot_runtime::CORE_VERSION.to_string(),
             info.pairingIncarnation.clone())?;
         self.spaceStore.writeLocalProtocol(crate::PeerProtocol::VERSION)
     }
@@ -389,7 +389,7 @@ impl RuntimeRemoteLinkService {
         let responses = stream::iter(peers.map(|device| async {
             let peer = &device.deviceId;
             let request = PeerSyncMethod::ObservedSyncProgress.request(
-                operit_link::nextCoreRouteRequestId("observe-space-sync"), CoreValue::Null);
+                animabot_link::nextCoreRouteRequestId("observe-space-sync"), CoreValue::Null);
             let router = &self.nodeRouter;
             let received = tokio::select! {
                 response = router.callNode(peer.clone(), request) => response.result
@@ -455,7 +455,7 @@ impl RuntimeRemoteLinkService {
                         _ = &mut stopped => break,
                         result = defaultHostRuntimeTaskSchedulerHost().waitForHostRuntimeDelay(25) => {
                             if let Err(error) = result {
-                                operit_util::AppLogger::AppLogger::w(
+                                animabot_util::AppLogger::AppLogger::w(
                                     "RuntimeRemoteLinkService", &format!("Space overview delay failed: {error}"));
                                 break;
                             }
@@ -463,7 +463,7 @@ impl RuntimeRemoteLinkService {
                     }
                     match crate::fault_isolation::run("refresh Space overview", || service.deviceSpaceSnapshot()) {
                         Ok(snapshot) => state.set_value(snapshot),
-                        Err(error) => { operit_util::AppLogger::AppLogger::w(
+                        Err(error) => { animabot_util::AppLogger::AppLogger::w(
                             "RuntimeRemoteLinkService", &format!("Space overview refresh failed: {error}")); },
                     }
                 }
@@ -476,7 +476,7 @@ impl RuntimeRemoteLinkService {
     pub fn devicePreferences(&self, nodeId: String) -> Result<BTreeMap<String, serde_json::Value>, String> {
         let space = self.spaceStore.space()?;
         if !space.members.contains(&nodeId) { return Err("Device is not a Space member".into()); }
-        operit_store::DevicePreferencesStore::DevicePreferencesStore::new(self.localRuntime.runtimeStorageHost())
+        animabot_store::DevicePreferencesStore::DevicePreferencesStore::new(self.localRuntime.runtimeStorageHost())
             .read(&space.spaceId, &nodeId).map(|state| state.values())
     }
 
@@ -486,7 +486,7 @@ impl RuntimeRemoteLinkService {
         if !space.members.contains(&nodeId) || self.networkControlStore.nodeIsDisconnected(&nodeId)? {
             return Err("Device is not an active Space member".into());
         }
-        operit_store::DevicePreferencesStore::DevicePreferencesStore::new(self.localRuntime.runtimeStorageHost())
+        animabot_store::DevicePreferencesStore::DevicePreferencesStore::new(self.localRuntime.runtimeStorageHost())
             .set(&space.spaceId, &nodeId, &self.nodeRouter.localNodeId(), &key, value).map(|_| ())
     }
 
@@ -587,7 +587,7 @@ impl RuntimeRemoteLinkService {
         .await
         .is_err()
         {
-            operit_util::AppLogger::AppLogger::w(
+            animabot_util::AppLogger::AppLogger::w(
                 "RuntimeRemoteLinkService",
                 &format!("Removal notice phase exhausted its budget removed={deviceId}"),
             );
@@ -618,7 +618,7 @@ impl RuntimeRemoteLinkService {
         let operations = match self.networkControlStore.currentSpaceOperations() {
             Ok(operations) => operations,
             Err(error) => {
-                operit_util::AppLogger::AppLogger::w(
+                animabot_util::AppLogger::AppLogger::w(
                     "RuntimeRemoteLinkService",
                     &format!("Removal notice skipped removed={removedNodeId} error={error}"),
                 );
@@ -628,7 +628,7 @@ impl RuntimeRemoteLinkService {
         let args = match toCoreValue(operations) {
             Ok(args) => args,
             Err(error) => {
-                operit_util::AppLogger::AppLogger::w(
+                animabot_util::AppLogger::AppLogger::w(
                     "RuntimeRemoteLinkService",
                     &format!("Removal notice encoding failed removed={removedNodeId} error={error}"),
                 );
@@ -661,7 +661,7 @@ impl RuntimeRemoteLinkService {
     /// Delivers one removal notice along the captured first hop.
     async fn deliverRemovalNotice(&self, nodeId: &str, firstHop: &str, args: &CoreValue) {
         let request = CoreCallRequest::new(
-            operit_link::nextCoreRouteRequestId("space-removal-notice"),
+            animabot_link::nextCoreRouteRequestId("space-removal-notice"),
             NODE_SPACE_CONTROL_TARGET,
             "exchange",
             args.clone(),
@@ -672,7 +672,7 @@ impl RuntimeRemoteLinkService {
         match crate::host_time::timeout(REMOVAL_NOTICE_TIMEOUT, delivery).await {
             Ok(response) if response.result.is_ok() => {}
             Ok(response) => {
-                operit_util::AppLogger::AppLogger::w(
+                animabot_util::AppLogger::AppLogger::w(
                     "RuntimeRemoteLinkService",
                     &format!(
                         "Removal notice rejected target={nodeId} hop={firstHop} error={:?}",
@@ -681,7 +681,7 @@ impl RuntimeRemoteLinkService {
                 );
             }
             Err(_) => {
-                operit_util::AppLogger::AppLogger::w(
+                animabot_util::AppLogger::AppLogger::w(
                     "RuntimeRemoteLinkService",
                     &format!("Removal notice timed out target={nodeId} hop={firstHop}"),
                 );
@@ -712,7 +712,7 @@ impl RuntimeRemoteLinkService {
         let controlState = match self.networkControlStore.currentState() {
             Ok(state) => Some(state),
             Err(error) => {
-                operit_util::AppLogger::AppLogger::w("RuntimeRemoteLinkService", &format!("Space {} overview identity labels: {error}", space.spaceId));
+                animabot_util::AppLogger::AppLogger::w("RuntimeRemoteLinkService", &format!("Space {} overview identity labels: {error}", space.spaceId));
                 None
             }
         };
@@ -741,7 +741,7 @@ impl RuntimeRemoteLinkService {
                     None
                 } else {
                     self.nodeRouter.nodeRoutePlan(&deviceId).unwrap_or_else(|error| {
-                        operit_util::AppLogger::AppLogger::w("RuntimeRemoteLinkService", &format!("Space {} device {deviceId} route: {error}", space.spaceId));
+                        animabot_util::AppLogger::AppLogger::w("RuntimeRemoteLinkService", &format!("Space {} device {deviceId} route: {error}", space.spaceId));
                         None
                     })
                 };
@@ -1031,7 +1031,7 @@ impl RuntimeRemoteLinkService {
                     match snapshot(&service) {
                         Ok(value) => state.set_value(value),
                         Err(error) => {
-                            operit_util::AppLogger::AppLogger::w(
+                            animabot_util::AppLogger::AppLogger::w(
                                 "RuntimeRemoteLinkService", &format!("Peer state refresh failed: {error}"));
                         },
                     }
@@ -1152,7 +1152,7 @@ impl RuntimeRemoteLinkService {
         }
 
         let routeChangeStartedAt = currentTimeMillis();
-        operit_util::AppLogger::AppLogger::v_with_level(
+        animabot_util::AppLogger::AppLogger::v_with_level(
             "CoreRouteTrace",
             &format!(
                 "route_change.binding_observed chatId={} local={} currentOwner={} currentGeneration={} target={} elapsedMs={}",
@@ -1163,10 +1163,10 @@ impl RuntimeRemoteLinkService {
                 targetNodeId,
                 currentTimeMillis() - routeChangeStartedAt
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         if currentBinding.nodeId == targetNodeId {
-            operit_util::AppLogger::AppLogger::v_with_level(
+            animabot_util::AppLogger::AppLogger::v_with_level(
                 "CoreRouteTrace",
                 &format!(
                     "route_change.noop chatId={} owner={} generation={} elapsedMs={}",
@@ -1175,12 +1175,12 @@ impl RuntimeRemoteLinkService {
                     currentBinding.generation,
                     currentTimeMillis() - routeChangeStartedAt
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_2,
+                animabot_util::AppLogger::VERBOSE_LEVEL_2,
             );
         }
 
         if offlineTakeover {
-            operit_util::AppLogger::AppLogger::i("CoreRouteTrace", &format!(
+            animabot_util::AppLogger::AppLogger::i("CoreRouteTrace", &format!(
                 "route_change.offline_takeover chatId={chatId} previousOwner={} target={targetNodeId} generation={}",
                 currentBinding.nodeId, currentBinding.generation));
         } else {
@@ -1197,7 +1197,7 @@ impl RuntimeRemoteLinkService {
                 commit.binding.nodeId
             ));
         }
-        operit_util::AppLogger::AppLogger::v_with_level(
+        animabot_util::AppLogger::AppLogger::v_with_level(
             "CoreRouteTrace",
             &format!(
                 "route_change.binding_committed chatId={} fromOwner={} target={} generation={} elapsedMs={}",
@@ -1207,7 +1207,7 @@ impl RuntimeRemoteLinkService {
                 commit.binding.generation,
                 currentTimeMillis() - routeChangeStartedAt
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
 
         self.installRouteBindingOnTarget(&targetNodeId, commit.operation.clone())
@@ -1217,7 +1217,7 @@ impl RuntimeRemoteLinkService {
             return Ok(());
         };
 
-        operit_util::AppLogger::AppLogger::v_with_level(
+        animabot_util::AppLogger::AppLogger::v_with_level(
             "CoreRouteTrace",
             &format!(
                 "route_change.lifecycle.after.start chatId={} target={} generation={} elapsedMs={}",
@@ -1226,7 +1226,7 @@ impl RuntimeRemoteLinkService {
                 commit.binding.generation,
                 currentTimeMillis() - routeChangeStartedAt
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         let lifecycleResult = self
             .callChatCoreLifecycle(
@@ -1236,7 +1236,7 @@ impl RuntimeRemoteLinkService {
                 Some(resumeContext),
             )
             .await;
-        operit_util::AppLogger::AppLogger::v_with_level(
+        animabot_util::AppLogger::AppLogger::v_with_level(
             "CoreRouteTrace",
             &format!(
                 "route_change.lifecycle.after.done target={} generation={} elapsedMs={} result={}",
@@ -1249,7 +1249,7 @@ impl RuntimeRemoteLinkService {
                     "error"
                 }
             ),
-            operit_util::AppLogger::VERBOSE_LEVEL_2,
+            animabot_util::AppLogger::VERBOSE_LEVEL_2,
         );
         lifecycleResult
     }
@@ -1259,7 +1259,7 @@ impl RuntimeRemoteLinkService {
     async fn prepareRouteMetadata(&self, chatId: &str, owner: &str, target: &str) -> Result<(), String> {
         let local = self.nodeRouter.localNodeId();
         let args = serde_json::json!({"chatId":chatId});
-        let mut required: operit_store::SyncOperationStore::SyncReceipt = self.callRouteFileSync(
+        let mut required: animabot_store::SyncOperationStore::SyncReceipt = self.callRouteFileSync(
             &local, PeerSyncMethod::SyncChatFileBoundary, args.clone()).await?;
         // Receive the owner's edits before forwarding them to a remote target.
         let sync = self.persistenceSyncService();
@@ -1277,20 +1277,20 @@ impl RuntimeRemoteLinkService {
             return Err("Core switch aborted: target is missing chat file metadata".into());
         }
         if pending > 0 {
-            operit_util::AppLogger::AppLogger::trace("CoreRouteTrace", &format!(
+            animabot_util::AppLogger::AppLogger::trace("CoreRouteTrace", &format!(
                 "route_change.files_deferred chatId={chatId} target={target} count={pending}"));
         }
         Ok(())
     }
 
     #[allow(non_snake_case)]
-    async fn routeSyncClock(&self, node: &str) -> Result<operit_store::SyncOperationStore::SyncReceipt, String> {
+    async fn routeSyncClock(&self, node: &str) -> Result<animabot_store::SyncOperationStore::SyncReceipt, String> {
         let clock: serde_json::Value = self.callRouteFileSync(node, PeerSyncMethod::SyncClock,
             serde_json::Value::Null).await?;
         if let Some(errors) = clock.get("errors").and_then(serde_json::Value::as_array).filter(|errors| !errors.is_empty()) {
             return Err(format!("Core switch aborted: file synchronization on {node} reported {errors:?}"));
         }
-        let receipt: operit_store::SyncOperationStore::SyncReceipt = serde_json::from_value(clock).map_err(|e|e.to_string())?;
+        let receipt: animabot_store::SyncOperationStore::SyncReceipt = serde_json::from_value(clock).map_err(|e|e.to_string())?;
         receipt.validate()?;
         Ok(receipt)
     }
@@ -1300,7 +1300,7 @@ impl RuntimeRemoteLinkService {
     #[allow(non_snake_case)]
     async fn callRouteFileSync<T: serde::de::DeserializeOwned>(&self, node: &str,
         method: PeerSyncMethod, args: serde_json::Value) -> Result<T, String> {
-        let mut request = method.request(operit_link::nextCoreRouteRequestId("core-route-files"),
+        let mut request = method.request(animabot_link::nextCoreRouteRequestId("core-route-files"),
             toCoreValue(args).map_err(|e|e.to_string())?);
         let response = if node == self.nodeRouter.localNodeId() {
             request.target = self.nodeRouter.targetForSchema("application").ok_or("Application schema missing")?.into();
@@ -1316,13 +1316,13 @@ impl RuntimeRemoteLinkService {
     pub(super) async fn installRouteBindingOnTarget(
         &self,
         targetNodeId: &str,
-        operation: operit_store::SyncOperationStore::SyncOperation,
+        operation: animabot_store::SyncOperationStore::SyncOperation,
     ) -> Result<(), String> {
         if targetNodeId == self.nodeRouter.localNodeId() {
             return Ok(());
         }
         let request = PeerSyncMethod::SyncApplyImmediateBindingOperation.request(
-            operit_link::nextCoreRouteRequestId("core-route-binding-install"),
+            animabot_link::nextCoreRouteRequestId("core-route-binding-install"),
             toCoreValue(serde_json::json!({ "operation": operation }))
                 .map_err(|error| error.to_string())?,
         );
@@ -1557,7 +1557,7 @@ mod device_space_facade_tests {
 
 #[async_trait::async_trait(?Send)]
 impl crate::NodeSpaceService::NodeSpaceContext for RuntimeRemoteLinkService {
-    fn storage(&self) -> Arc<dyn operit_host_api::RuntimeStorageHost> { self.localRuntime.runtimeStorageHost() }
+    fn storage(&self) -> Arc<dyn animabot_host_api::RuntimeStorageHost> { self.localRuntime.runtimeStorageHost() }
     fn spaceStore(&self) -> &CoreSpaceStore { &self.spaceStore }
     fn networkControlStore(&self) -> &NetworkControlStore { &self.networkControlStore }
     fn peers(&self) -> Result<Arc<dyn crate::RuntimePeerService::RuntimePeerService>, String> {
@@ -1565,7 +1565,7 @@ impl crate::NodeSpaceService::NodeSpaceContext for RuntimeRemoteLinkService {
     }
     fn localNodeId(&self) -> String { self.nodeRouter.localNodeId() }
     fn nodeIsReachable(&self, node: &str) -> Result<bool, String> { self.nodeRouter.nodeIsReachable(node) }
-    async fn callNode(&self, node: String, request: CoreCallRequest) -> operit_link::CoreCallResponse {
+    async fn callNode(&self, node: String, request: CoreCallRequest) -> animabot_link::CoreCallResponse {
         let response = self.nodeRouter.callNode(node, request).await;
         if let Err(error) = &response.result {
             crate::SpacePersistenceSyncService::recordSyncTransportError(error);

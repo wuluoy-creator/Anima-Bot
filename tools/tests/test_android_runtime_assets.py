@@ -48,7 +48,7 @@ class AndroidSigningPreflightTests(unittest.TestCase):
             signer = run.call_args
             self.assertEqual(signer.args[0][0], "jarsigner")
             self.assertNotIn("test-key-password", signer.args[0])
-            self.assertEqual(signer.kwargs["env"]["OPERIT_JARSIGNER_KEY_PASSWORD"], "test-key-password")
+            self.assertEqual(signer.kwargs["env"]["ANIMABOT_JARSIGNER_KEY_PASSWORD"], "test-key-password")
 
 
 class AndroidReleaseSignatureTests(unittest.TestCase):
@@ -59,7 +59,7 @@ class AndroidReleaseSignatureTests(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.apk = root / "app-arm64-v8a-release.apk"
         with zipfile.ZipFile(self.apk, "w") as archive:
-            archive.writestr("assets/companions/operit-accessibility.apk", b"companion")
+            archive.writestr("assets/companions/animabot-accessibility.apk", b"companion")
         tool = "apksigner.bat" if os.name == "nt" else "apksigner"
         self.apksigner = root / "build-tools" / "37.0.0" / tool
         self.apksigner.parent.mkdir(parents=True)
@@ -86,7 +86,7 @@ class AndroidReleaseSignatureTests(unittest.TestCase):
                 android_build.verify_android_release_signatures(self.apk, self.expected_signer)
                 commands = [call.args[0] for call in self.run.call_args_list]
                 self.assertEqual([Path(command[-1]).name for command in commands], [
-                    self.apk.name, "operit-accessibility.apk",
+                    self.apk.name, "animabot-accessibility.apk",
                 ])
                 self.assertTrue(all(
                     command[:3] == [str(self.apksigner), "verify", "--print-certs"] for command in commands
@@ -126,7 +126,7 @@ class AndroidReleaseSignatureTests(unittest.TestCase):
             subprocess.CompletedProcess([], 0, stdout=f"V3.0 Signer: certificate SHA-256 digest: {digest}\n")
             for digest in (self.expected_signer, self.other_signer)
         ]
-        with self.assertRaisesRegex(RuntimeError, r"does not match.*operit-accessibility\.apk"):
+        with self.assertRaisesRegex(RuntimeError, r"does not match.*animabot-accessibility\.apk"):
             android_build.verify_android_release_signatures(self.apk, self.expected_signer)
 
     def test_rejects_invalid_signature_even_with_matching_reported_certificate(self):
@@ -169,7 +169,7 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
     def test_rejects_module_apk_as_ordinary_app(self):
         """Prevent the module build from replacing a normal App artifact in the shared build directory."""
         with tempfile.TemporaryDirectory() as directory:
-            apk = self.make_apk(directory, self.runtime_assets() + ["assets/operit-android-module.json"])
+            apk = self.make_apk(directory, self.runtime_assets() + ["assets/animabot-android-module.json"])
             with self.assertRaisesRegex(RuntimeError, "must not contain the module runtime"):
                 android_build.verify_android_runtime_assets(apk, "arm64-v8a")
 
@@ -263,7 +263,7 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
             ):
                 self.assertEqual(android_build.main(), 0)
                 self.assertEqual(publish.call_args.args[0], apk)
-                self.assertIn("--android-project-arg=operitRuntime=app", run.call_args.args[0])
+                self.assertIn("--android-project-arg=animabotRuntime=app", run.call_args.args[0])
 
     # Publishes only the versioned APK and never creates a checksum sidecar.
     def test_publishes_full_release_version_without_checksum(self):
@@ -281,7 +281,7 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
                     with patch.object(release_artifacts, "REPO_ROOT", root):
                         target = android_build.publish_android_apk(apk, root / "dist")
                     self.assertEqual(
-                        target.name, f"operit2-app-android-arm64-v8a-{version}.apk"
+                        target.name, f"animabot-app-android-arm64-v8a-{version}.apk"
                     )
                     self.assertEqual(target.read_bytes(), apk.read_bytes())
                     self.assertFalse(list(target.parent.glob("*.sha256")))

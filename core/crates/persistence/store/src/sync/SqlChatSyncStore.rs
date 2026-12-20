@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::sqliteParams;
 use crate::RuntimeFileSyncStore::RuntimeFileSyncStore;
 use crate::dao::MessagePartDao::{mapMessagePartEntity, partParams};
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 use crate::RuntimeStorePaths::RuntimeStorePaths;
 use crate::SqliteStore::{
     SqliteRow, SqliteRowGet, SqliteStore, SqliteStoreError, SqliteTransaction, SqliteValue,
@@ -18,13 +18,13 @@ use thiserror::Error;
 
 use crate::dao::ChatDao::ChatDao;
 use crate::db::AppDatabase::{AppDatabase, AppDatabaseError};
-use operit_model::ChatEntity::ChatEntity;
-use operit_model::ChatMessage::ENVIRONMENT_EXTENSION;
-use operit_model::ChatMessagePresentation::{ChatMessagePresentation, PRESENTATION_EXTENSION};
-use operit_model::MessageEntity::MessageEntity;
-use operit_model::MessagePart::MessagePartKind;
-use operit_model::MessagePartEntity::MessagePartEntity;
-use operit_model::MessageVariantEntity::MessageVariantEntity;
+use animabot_model::ChatEntity::ChatEntity;
+use animabot_model::ChatMessage::ENVIRONMENT_EXTENSION;
+use animabot_model::ChatMessagePresentation::{ChatMessagePresentation, PRESENTATION_EXTENSION};
+use animabot_model::MessageEntity::MessageEntity;
+use animabot_model::MessagePart::MessagePartKind;
+use animabot_model::MessagePartEntity::MessagePartEntity;
+use animabot_model::MessageVariantEntity::MessageVariantEntity;
 
 /// Sync domain used for SQL-backed chat history operations.
 pub const CHAT_SYNC_DOMAIN: &str = "chat";
@@ -109,16 +109,16 @@ impl SqlChatSyncStore {
         scopes::prepare(database.store())?;
         database.store().executeBatch(crate::Transaction::compaction::SCHEMA)?;
         database.store().transaction(|tx| {
-            if tx.queryOne("SELECT 1 FROM _operit_compaction_progress WHERE version=1",vec![])?.is_none() {
+            if tx.queryOne("SELECT 1 FROM _animabot_compaction_progress WHERE version=1",vec![])?.is_none() {
                 for row in tx.queryRows("SELECT * FROM sync_sql_operations ORDER BY createdAt,originDeviceId,sequence",vec![])? {
                     let operation = mapOperationMetadata(&row)?;
                     if let Ok(payload) = readPayload(&mut |sql,params|tx.queryRows(sql,params),&operation.opId) {
                         compactRecord(tx,&operation,payload,&[])?;
                     }
                 }
-                tx.execute("INSERT INTO _operit_compaction_progress VALUES(1)",vec![])?;
+                tx.execute("INSERT INTO _animabot_compaction_progress VALUES(1)",vec![])?;
             }
-            if tx.queryOne("SELECT 1 FROM _operit_compaction_progress WHERE version=2",vec![])?.is_none() {
+            if tx.queryOne("SELECT 1 FROM _animabot_compaction_progress WHERE version=2",vec![])?.is_none() {
                 // Replay only committed deletion metadata, never the historical message bodies.
                 for row in tx.queryRows("SELECT o.* FROM (SELECT DISTINCT opId FROM sync_sql_deletions) d
                     JOIN sync_sql_operations o ON o.opId=d.opId WHERE o.semantics='transaction'", vec![])? {
@@ -126,7 +126,7 @@ impl SqlChatSyncStore {
                     let deletions = readDeletions(&mut |sql,params|tx.queryRows(sql,params), &operation.opId)?;
                     compactDeletions(tx, &operation, &deletions)?;
                 }
-                tx.execute("INSERT INTO _operit_compaction_progress VALUES(2)",vec![])?;
+                tx.execute("INSERT INTO _animabot_compaction_progress VALUES(2)",vec![])?;
             }
             Ok(())
         })?;
@@ -147,10 +147,10 @@ impl SqlChatSyncStore {
         crate::Transaction::SqlDataset {
             store: &self.store,
             owner: crate::Transaction::Owner { backend: crate::Transaction::Backend::Sql,
-                path: operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: CHAT_SYNC_OPERATION_SCHEMA_VERSION as u32, layout: 1 },
+                path: animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(), format: CHAT_SYNC_OPERATION_SCHEMA_VERSION as u32, layout: 1 },
             node: self.originDeviceId.clone(),
             tables: &["chats", "messages", "message_variants", "message_parts", "sync_sql_versions"],
-            revisions: "SELECT opId,createdAt,originDeviceId,sequence FROM sync_sql_operations UNION SELECT id,business_time,origin,sequence FROM _operit_compacted",
+            revisions: "SELECT opId,createdAt,originDeviceId,sequence FROM sync_sql_operations UNION SELECT id,business_time,origin,sequence FROM _animabot_compacted",
             cleanup: "",
             migrations: &[CHAT_STRUCTURED_PARTS_MIGRATION],
             restore_schema: None,
@@ -190,7 +190,7 @@ impl SqlChatSyncStore {
         let restoration = crate::Transaction::Revision {
             createdAt, originDeviceId: uuid::Uuid::new_v4().to_string(), sequence: 1,
         };
-        self.dataset().rebase(restoration, &["sync_sql_versions", "_operit_compaction_scopes"], |tx| {
+        self.dataset().rebase(restoration, &["sync_sql_versions", "_animabot_compaction_scopes"], |tx| {
             tx.execute("DELETE FROM sync_sql_operations", vec![])?;
             Ok(())
         }).map_err(SqlChatSyncStoreError::Message)?;
@@ -463,7 +463,7 @@ impl SqlChatSyncStore {
     pub fn receipt(&self) -> Result<SyncReceipt, SqlChatSyncStoreError> {
         let mut receipt = SyncReceipt::default();
         self.store.visitRows(
-            "SELECT originDeviceId,sequence FROM sync_sql_operations UNION SELECT origin,sequence FROM _operit_compacted ORDER BY originDeviceId,sequence",
+            "SELECT originDeviceId,sequence FROM sync_sql_operations UNION SELECT origin,sequence FROM _animabot_compacted ORDER BY originDeviceId,sequence",
             Vec::new(), &mut |row| {
                 receipt.observe(&row.valueAt(0)?.asString()?, row.valueAt(1)?.asI64()?);
                 Ok(())
@@ -616,20 +616,20 @@ impl SqlChatSyncStore {
                     {
                         Some(reason) => {
                             if let Some(initialization) = self.dataset().initialization().map_err(SqlChatSyncStoreError::Message)? {
-                                let bytes = self.store.queryOne("SELECT length(CAST(original AS BLOB)) FROM _operit_transaction_initialization WHERE id=1", vec![])
+                                let bytes = self.store.queryOne("SELECT length(CAST(original AS BLOB)) FROM _animabot_transaction_initialization WHERE id=1", vec![])
                                     .map_err(SqlChatSyncStoreError::Store)?.and_then(|row| row.get::<_,i64>(0).ok()).unwrap_or_default();
-                                operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
+                                animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
                                     "sync_checkpoint.export path={} origin={} sequence={sequence} bytes={bytes} reason={}",
-                                    operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH,
+                                    animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH,
                                     origin.trim_start_matches("~init:").get(..12).unwrap_or(origin.trim_start_matches("~init:")),
                                     reason.as_str()));
                                 planned.insert(0,crate::SyncOperationStore::PlannedSyncOperation::ready(initialization));
                                 planned.truncate(limit);
                             }
                         },
-                        None => { operit_util::AppLogger::AppLogger::trace("CoreSyncTrace", &format!(
+                        None => { animabot_util::AppLogger::AppLogger::trace("CoreSyncTrace", &format!(
                             "sync_checkpoint.covered path={} origin={}",
-                            operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH,
+                            animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH,
                             origin.trim_start_matches("~init:"))); },
                     }
                 }
@@ -693,7 +693,7 @@ impl SqlChatSyncStore {
                 if existing != operation.with_payload(serde_json::Value::Null) {
                     return Err(SqliteStoreError::Message("Transaction blob differs from its envelope".into()));
                 }
-                if transaction.queryOne("SELECT 1 FROM _operit_compacted WHERE id=?1 AND fingerprint=?2",
+                if transaction.queryOne("SELECT 1 FROM _animabot_compacted WHERE id=?1 AND fingerprint=?2",
                     sqliteParams![operation.opId, reference.contentHash])?.is_some() { return Ok(false); }
             }
             existing.payload = serde_json::to_value(readPayload(
@@ -997,9 +997,9 @@ mod blob {
         fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
             let mut sequence = serializer.serialize_seq(None)?;
             self.store.visitRows(PART_ROWS_SQL, sqliteParams![self.id], &mut |row| {
-                let part = mapMessagePartEntity(&row).map_err(|error| operit_host_api::HostError::new(error.to_string()))?;
-                let value = serde_json::to_value(part).map_err(|error| operit_host_api::HostError::new(error.to_string()))?;
-                sequence.serialize_element(&CanonicalValue(&value)).map_err(|error| operit_host_api::HostError::new(error.to_string()))
+                let part = mapMessagePartEntity(&row).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?;
+                let value = serde_json::to_value(part).map_err(|error| animabot_host_api::HostError::new(error.to_string()))?;
+                sequence.serialize_element(&CanonicalValue(&value)).map_err(|error| animabot_host_api::HostError::new(error.to_string()))
             }).map_err(S::Error::custom)?;
             sequence.end()
         }
@@ -1024,7 +1024,7 @@ mod blob {
             variantRows: CanonicalValue(&value["variantRows"]),
         });
         let (hash, size) = crate::Transaction::serialized_digest(&wire)?;
-        if store.queryOne("SELECT 1 FROM _operit_compacted WHERE id=?1 AND fingerprint=?2 AND retired=0", sqliteParams![id, hash]).map_err(|error| error.to_string())?.is_none() {
+        if store.queryOne("SELECT 1 FROM _animabot_compacted WHERE id=?1 AND fingerprint=?2 AND retired=0", sqliteParams![id, hash]).map_err(|error| error.to_string())?.is_none() {
             return Err(format!("Chat snapshot changed during export: {id}"));
         }
         operation.payload = if size > 32 * 1024 {
@@ -1121,7 +1121,7 @@ mod blob {
 
 /// Reads restore lineage from the existing initializer metadata.
 fn restorationIn(tx: &mut SqliteTransaction<'_>) -> Result<Option<crate::Transaction::Revision>, SqliteStoreError> {
-    let row = tx.queryOne("SELECT data FROM _operit_initialization_metadata WHERE id=1", vec![])?;
+    let row = tx.queryOne("SELECT data FROM _animabot_initialization_metadata WHERE id=1", vec![])?;
     let Some(row) = row else { return Ok(None); };
     let metadata: serde_json::Value = serde_json::from_str(&row.get::<_, String>(0)?)
         .map_err(|e| SqliteStoreError::Message(e.to_string()))?;
@@ -1606,7 +1606,7 @@ fn requiredVariantIndex(deletion: &ChatSyncDeletion) -> Result<i32, SqliteStoreE
 }
 
 fn currentTimeMillis() -> Result<i64, SqlChatSyncStoreError> {
-    operit_host_api::TimeUtils::tryCurrentTimeMillis().map_err(SqlChatSyncStoreError::Message)
+    animabot_host_api::TimeUtils::tryCurrentTimeMillis().map_err(SqlChatSyncStoreError::Message)
 }
 
 #[cfg(test)]

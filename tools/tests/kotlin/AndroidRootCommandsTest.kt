@@ -1,4 +1,4 @@
-package app.operit.core.tools.system
+package com.animabot.core.tools.system
 
 import java.io.ByteArrayInputStream
 import java.nio.file.Files
@@ -242,7 +242,7 @@ fun main() {
         check(output.stderrText() == "error" && output.exitCode == 7)
     }
     test("timeout destroys a hung process and prevents delayed side effects") {
-        val marker = Files.createTempFile("operit-root-timeout", ".txt")
+        val marker = Files.createTempFile("animabot-root-timeout", ".txt")
         Files.delete(marker)
         try {
             val elapsed = measureTimeMillis {

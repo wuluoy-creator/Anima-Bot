@@ -2,7 +2,7 @@ use crate::package::{
     EnvVar, LocalizedText, PackageTool, PackageToolParameter, ToolPackage, ToolPackageState,
 };
 use crate::toolpkg::ToolPkgProtection;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
 /// Loads and parses standalone JavaScript plugin packages.
 pub struct JsPackageLoader;

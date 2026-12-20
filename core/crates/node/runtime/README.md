@@ -1,4 +1,4 @@
-# operit-node-runtime
+# animabot-node-runtime
 
 The shared node runtime owns routing, pairing, authenticated sessions, Space
 membership and peer connection lifecycle. Device roles must reuse these
@@ -15,7 +15,7 @@ an independent authorization state machine.
 - `peer/space_client.rs`: Space clients bound to the sole authenticated carrier.
 - `peer/availability.rs`: authenticated availability and revocation handling.
 
-Transport I/O belongs to `operit-peer-link` and platform Host implementations.
+Transport I/O belongs to `animabot-peer-link` and platform Host implementations.
 Accepting a socket is not authentication; pairing is not Space admission and
 does not implicitly grant the reverse pairing direction.
 
@@ -70,7 +70,7 @@ resubmitted. All participants must run the updated protocol.
 - `route-catalog`: shared route IDs, binding metadata and permission metadata.
   It does not link the application, tools, providers or persistence stores.
 - `peer-state`: existing identity/credential persistence via the lightweight
-  `operit-store/node-state` feature, without chat DTOs or database backends.
+  `animabot-store/node-state` feature, without chat DTOs or database backends.
 - `peer-runtime`: the shared production pairing, authentication, encrypted sessions
   and listener, without the full application/tool runtime.
 - `full` (default): the current complete node implementation and business adapter.
@@ -94,7 +94,7 @@ session format.
 ## Edge integration
 
 `PeerRouter` is the shared authenticated execution boundary. Full Core adapts
-`CoreNodeRouter`; Edge uses `operit-node-edge::PeerRouter::EdgePeerRouter`, which
+`CoreNodeRouter`; Edge uses `animabot-node-edge::PeerRouter::EdgePeerRouter`, which
 forwards local Target Call, Watch and Push requests to the registered `EdgeNode`
 services. Edge does not copy pairing, authorization, credential formats or wire
 sessions. A paired session may provide an explicitly negotiated, same-Space return
@@ -109,10 +109,10 @@ transport and confirmation-code pairing on the actual target device.
 From the repository root:
 
 ```powershell
-cargo check --manifest-path core/Cargo.toml -p operit-node-runtime --no-default-features --features route-catalog
-cargo test --manifest-path core/Cargo.toml -p operit-node-runtime --no-default-features --features route-catalog --lib
-cargo test --manifest-path core/Cargo.toml -p operit-node-runtime --lib -- --test-threads=1
-cargo check --manifest-path core/Cargo.toml -p operit-proxy-local
+cargo check --manifest-path core/Cargo.toml -p animabot-node-runtime --no-default-features --features route-catalog
+cargo test --manifest-path core/Cargo.toml -p animabot-node-runtime --no-default-features --features route-catalog --lib
+cargo test --manifest-path core/Cargo.toml -p animabot-node-runtime --lib -- --test-threads=1
+cargo check --manifest-path core/Cargo.toml -p animabot-proxy-local
 ```
 
 ## Session and resource boundaries
@@ -165,9 +165,9 @@ Both paths preserve pairing and keep the non-storage Edge out of business replic
 Targeted software regressions for admission and node-local storage:
 
 ```powershell
-cargo test --manifest-path core/Cargo.toml -p operit-node-edge --lib rejoin
-cargo test --manifest-path core/Cargo.toml -p operit-node-edge --lib uncommitted_claim
-cargo test --manifest-path core/Cargo.toml -p operit-store --lib node_local_
+cargo test --manifest-path core/Cargo.toml -p animabot-node-edge --lib rejoin
+cargo test --manifest-path core/Cargo.toml -p animabot-node-edge --lib uncommitted_claim
+cargo test --manifest-path core/Cargo.toml -p animabot-store --lib node_local_
 ```
 
 ## One-sided unpair and pairing replacement

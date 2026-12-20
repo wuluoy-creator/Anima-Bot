@@ -1,12 +1,12 @@
 //! Bridges JavaScript preference callbacks to native JSON transactions and the Space journal.
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::PluginStorage::{
+use animabot_host_api::PluginStorage::{
     StoragePreferencesEdit, StoragePreferencesSnapshot, StorageRequest, StorageResponse,
     StorageValueEntry, StoragePreferencesMergeDescriptor, StoragePreferenceEdit,
 };
-use operit_host_api::RuntimeStorageHost;
-use operit_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
+use animabot_host_api::RuntimeStorageHost;
+use animabot_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 

@@ -6,7 +6,7 @@ This domain includes chat runtime, preferences, workspace, host-facing runtime s
 
 ## Crates
 
-- `application`: current aggregate runtime crate containing `OperitApplication`, chat services, workspace services, provider/tool runtime support, plugin runtime support, and runtime event services.
+- `application`: current aggregate runtime crate containing `AnimaBotApplication`, chat services, workspace services, provider/tool runtime support, plugin runtime support, and runtime event services.
 
 ## Target Split
 

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-pub use operit_plugin_sdk::js_sdk::toolpkg::{
+pub use animabot_plugin_sdk::js_sdk::toolpkg::{
     ToolPkgTextTransformBatch as TextTransformBatch,
     ToolPkgTextTransformProgram as TextTransformProgram,
     ToolPkgTextTransformRule as TextTransformRule,

@@ -26,7 +26,7 @@ function invocation(text, symbol) {
 
 /** Reports only old UI business calls reachable through the named actual chat-screen invocation chain. */
 export function uiProductionViolations() {
-  const violations = [], factory = ui + "/main/screens/OperitScreens.dart";
+  const violations = [], factory = ui + "/main/screens/AnimaBotScreens.dart";
   const sidebar = sidebarViolationsFromSources(source);
   if (invocation(code(factory), "AIChatScreen") === null) return sidebar;
   const chat = ui + "/features/chat", screen = chat + "/screens/AIChatScreen.dart";
@@ -57,7 +57,7 @@ export function uiProductionViolations() {
 }
 
 const sidebarPaths = {
-  main: ui + "/main/screens/OperitMainScreen.dart",
+  main: ui + "/main/screens/AnimaBotMainScreen.dart",
   adaptive: ui + "/main/layout/AdaptiveMainLayout.dart",
   phone: ui + "/main/layout/PhoneLayout.dart",
   tablet: ui + "/main/layout/TabletLayout.dart",
@@ -177,7 +177,7 @@ export function sidebarViolationsFromSources(readSource) {
   let mainBuild, adaptiveBuild, drawerBuild, catalog, content, activation;
   try {
     adaptiveBuild = methodBody(classBody(adaptive.raw, "_AdaptiveMainLayoutState"), "build");
-    mainBuild = methodBody(classBody(main.raw, "_OperitMainScreenState"), "build"); drawerBuild = methodBody(classBody(drawer.raw, "_DrawerContentState"), "build");
+    mainBuild = methodBody(classBody(main.raw, "_AnimaBotMainScreenState"), "build"); drawerBuild = methodBody(classBody(drawer.raw, "_DrawerContentState"), "build");
     catalog = methodBody(host.raw, "_readCatalog"); content = methodBody(host.raw, "_content"); if (/\b_embedded\s*\(/.test(content)) content += methodBody(host.raw, "_embedded"); activation = methodBody(host.raw, "_handleResult");
   } catch (error) {
     violations.push("Sidebar production rendering/catalog method is missing or ambiguous: " + error.message);

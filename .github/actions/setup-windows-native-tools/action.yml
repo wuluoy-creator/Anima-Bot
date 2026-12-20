@@ -34,7 +34,7 @@ runs:
       with:
         path: |
           .ci-tools/emsdk
-          target/operit-build-tools/libclang.runtime.win-x64.21.1.8
+          target/animabot-build-tools/libclang.runtime.win-x64.21.1.8
         key: windows-2025-${{ runner.arch }}-native-tools-emsdk4.0.10-clang21.1.8
 
     - name: Install Emscripten for USearch
@@ -53,7 +53,7 @@ runs:
       shell: pwsh
       run: |
         $version = '21.1.8'
-        $tools = Join-Path $env:GITHUB_WORKSPACE 'target/operit-build-tools'
+        $tools = Join-Path $env:GITHUB_WORKSPACE 'target/animabot-build-tools'
         $package = Join-Path $tools "libclang.runtime.win-x64.$version"
         $native = Join-Path $package 'runtimes/win-x64/native'
         if (-not (Test-Path -LiteralPath (Join-Path $native 'libclang.dll'))) {
@@ -65,4 +65,4 @@ runs:
           throw 'Pinned libclang package did not contain libclang.dll'
         }
         "LIBCLANG_PATH=$native" >> $env:GITHUB_ENV
-        "OPERIT_LIBCLANG_DIR=$native" >> $env:GITHUB_ENV
+        "ANIMABOT_LIBCLANG_DIR=$native" >> $env:GITHUB_ENV

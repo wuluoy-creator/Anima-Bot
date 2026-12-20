@@ -19,7 +19,7 @@ builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 import build_android_module_release as module_release
 import release_artifacts
-MODULE_SHELL = os.environ.get("OPERIT_MODULE_TEST_SHELL", shutil.which("sh"))
+MODULE_SHELL = os.environ.get("ANIMABOT_MODULE_TEST_SHELL", shutil.which("sh"))
 
 
 class ModuleFixture:
@@ -43,18 +43,18 @@ class ModuleFixture:
         rootfs = b"test rootfs payload"
         checksum = hashlib.sha256(rootfs).hexdigest() if valid_checksum else "0" * 64
         with zipfile.ZipFile(self.apk, "w", zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("classes.dex", b"Lapp/operit/ModuleMain;" if with_main else b"Lapp/operit/MainActivity;")
+            archive.writestr("classes.dex", b"Lcom/animabot/ModuleMain;" if with_main else b"Lcom/animabot/MainActivity;")
             if compatible:
                 marker = {**builder.APP_MARKER, "applicationId": application_id}
-                archive.writestr("assets/operit-android-module.json", json.dumps(marker))
-            for name in ["libbash.so", "liboperit_busybox.so", "liboperit_proot.so", "liboperit_loader.so",
-                         "liboperit_local_llm.so", "liboperit_flutter_bridge.so", "libapp.so", "libflutter.so"]:
+                archive.writestr("assets/animabot-android-module.json", json.dumps(marker))
+            for name in ["libbash.so", "libanimabot_busybox.so", "libanimabot_proot.so", "libanimabot_loader.so",
+                         "libanimabot_local_llm.so", "libanimabot_flutter_bridge.so", "libapp.so", "libflutter.so"]:
                 if name == missing_library:
                     continue
                 data = b"invalid ELF" if name == invalid_library else self.elf
-                if name == "liboperit_proot.so":
-                    data += b"--operit-document-fs\0"
-                if name == "liboperit_flutter_bridge.so":
+                if name == "libanimabot_proot.so":
+                    data += b"--animabot-document-fs\0"
+                if name == "libanimabot_flutter_bridge.so":
                     data += b"TEMP_STORE=1\0"
                     if with_jni:
                         data += builder.APP_JNI
@@ -82,12 +82,12 @@ class ModuleApplicationTests(ModuleFixture, unittest.TestCase):
         self.assertEqual(manifest["systemApk"], "/system/app/AnimaBot/AnimaBot.apk")
         for name, checksum in manifest["archiveFiles"].items():
             self.assertEqual(hashlib.sha256((self.output / name).read_bytes()).hexdigest(), checksum)
-        script = (self.output / "bin/operit-host-ctl").read_bytes()
+        script = (self.output / "bin/animabot-host-ctl").read_bytes()
         self.assertNotIn(b"\r", script)
         self.assertNotIn(b"pm install", script)
         self.assertIn(b"/system/bin/app_process", script)
         self.assertIn(b'export SQLITE_TMPDIR="$DATADIR/run"', script)
-        self.assertIn(b"app.operit.ModuleMain", script)
+        self.assertIn(b"com.animabot.ModuleMain", script)
         self.assertIn(b"DATADIR=/data/adb/animabot\n", script)
         self.assertIn(b"/data/adb/animabot/users/0/logs", (self.output / "service.sh").read_bytes())
         self.assertTrue((self.output.parent / "module.verification.json").is_file())
@@ -113,7 +113,7 @@ class ModuleApplicationTests(ModuleFixture, unittest.TestCase):
                 self.assertFalse(self.output.exists())
 
     def test_other_application_ids_cannot_be_packaged_as_module(self):
-        for application_id in ("com.animabot", "app.operit", "app.operit.module"):
+        for application_id in ("com.animabot", "com.animabot.debug", "com.example.module"):
             with self.subTest(application_id=application_id):
                 self.apk_fixture(application_id=application_id)
                 with self.assertRaisesRegex(ValueError, r"com\.animabot\.module"):
@@ -190,7 +190,7 @@ class ModuleReleaseTests(ModuleFixture, unittest.TestCase):
                 self.assertEqual(archive.read(entry), (module / entry.filename).read_bytes())
                 self.assertFalse(entry.filename.startswith("module-arm64-v8a/"))
             self.assertEqual((archive.getinfo("service.sh").external_attr >> 16) & 0o777, 0o755)
-            self.assertEqual((archive.getinfo("bin/operit-host-ctl").external_attr >> 16) & 0o777, 0o755)
+            self.assertEqual((archive.getinfo("bin/animabot-host-ctl").external_attr >> 16) & 0o777, 0o755)
             self.assertEqual((archive.getinfo(builder.APK_ENTRY).external_attr >> 16) & 0o777, 0o644)
         self.assertFalse(list(dist.glob("*.sha256")))
 
@@ -228,12 +228,12 @@ class ModuleReleaseTests(ModuleFixture, unittest.TestCase):
         verify_signature.assert_called_once_with(apk, signer)
         dependencies.assert_called_once_with(enforce_lockfile=True)
         command = run.call_args.args[0]
-        self.assertIn("--android-project-arg=operitRuntime=module", command)
+        self.assertIn("--android-project-arg=animabotRuntime=module", command)
         self.assertEqual(command[command.index("--build-name") + 1], "2.0.0")
         self.assertEqual(command[command.index("--build-number") + 1], "2042")
 
 
-@unittest.skipUnless(MODULE_SHELL, "Set OPERIT_MODULE_TEST_SHELL to execute module installation checks")
+@unittest.skipUnless(MODULE_SHELL, "Set ANIMABOT_MODULE_TEST_SHELL to execute module installation checks")
 class ModuleLifecycleTests(ModuleFixture, unittest.TestCase):
     """Exercise the real scripts against a synthetic module folder and bounded Android doubles."""
 
@@ -255,7 +255,7 @@ class ModuleLifecycleTests(ModuleFixture, unittest.TestCase):
 
     def control(self, command):
         """Run the real controller with strict PackageManager and app_process command doubles."""
-        script = (self.output / "bin/operit-host-ctl").read_text(encoding="utf-8")
+        script = (self.output / "bin/animabot-host-ctl").read_text(encoding="utf-8")
         script = script.replace('MODDIR=$(CDPATH= cd -- "${0%/*}/.." && pwd) || exit 1',
                                 "MODDIR=" + shlex.quote(self.output.as_posix()))
         script = script.replace("DATADIR=/data/adb/animabot", "DATADIR=" + shlex.quote(self.data.as_posix()))
@@ -271,7 +271,7 @@ cmd() {
     printf '%s\\n' "$MOCK_PACKAGE_INFO"
 }
 am() {
-    [ "$*" = 'start --user 0 -n com.animabot.module/app.operit.MainActivity' ] || return 92
+    [ "$*" = 'start --user 0 -n com.animabot.module/com.animabot.MainActivity' ] || return 92
     echo 'Activity launched'
 }
 mock_app_process() {
@@ -330,8 +330,8 @@ unzip() {
         started = self.control("supervise")
         self.assertEqual(started.returncode, 0, started.stderr)
         arguments = self.args_file.read_text().splitlines()
-        self.assertIn("app.operit.ModuleMain", arguments)
-        self.assertEqual(arguments[arguments.index("app.operit.ModuleMain") + 1], self.output.as_posix())
+        self.assertIn("com.animabot.ModuleMain", arguments)
+        self.assertEqual(arguments[arguments.index("com.animabot.ModuleMain") + 1], self.output.as_posix())
         self.assertIn("10234", arguments)
         self.assertIn("CLASSPATH=" + self.output.as_posix() + "/system/app/AnimaBot/AnimaBot.apk", arguments)
         self.assertIn("LD_LIBRARY_PATH=" + self.output.as_posix() + "/system/app/AnimaBot/lib/arm64", arguments)
@@ -358,7 +358,7 @@ unzip() {
 
     def test_main_app_cannot_supply_module_client_uid(self):
         """Refuse to publish module credentials to the ordinary App when the module is absent."""
-        self.environment["MOCK_PACKAGE_INFO"] = "package:com.animabot uid:10567\npackage:app.operit.module uid:10568"
+        self.environment["MOCK_PACKAGE_INFO"] = "package:com.animabot uid:10567\npackage:com.example.module uid:10568"
         started = self.control("supervise")
         self.assertNotEqual(started.returncode, 0)
         self.assertIn("Cannot resolve system client UID", started.stderr)

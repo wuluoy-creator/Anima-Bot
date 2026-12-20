@@ -275,8 +275,8 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
               modifierScope: modifierScope,
             );
       _dispatchOnLoad();
-      return operitDesignBridgeEnabled
-          ? OperitDesignSource(
+      return animabotDesignBridgeEnabled
+          ? AnimaBotDesignSource(
               source: {
                 'kind': 'plugin-compose',
                 'package': webViewHostContext.packageName,
@@ -495,7 +495,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
                         maxLines: 1,
                         style: TextStyle(
                           fontSize: 12.5,
-                          fontWeight: OperitFontWeight.medium,
+                          fontWeight: AnimaBotFontWeight.medium,
                           letterSpacing: -0.1,
                           color: items[index]['danger'] == true
                               ? scheme.error.withValues(alpha: 0.9)

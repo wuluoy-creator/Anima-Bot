@@ -5,36 +5,36 @@ import 'support/compose_session_fixture.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatMessageLookupRequests.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatMessageLookupRequests.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit_ui/operit_ui.dart';
-import 'package:operit2/ui/common/OperitLogoMark.dart';
-import 'package:operit2/core/application/PluginHotReload.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/host/AppToastController.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/contributions/ChatSidebarTabHost.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
-import 'package:operit2/ui/features/chat/components/NewChatIntro.dart';
-import 'package:operit2/ui/main/components/CollapsedDrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerContent.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/TabletLayout.dart';
-import 'package:operit2/ui/main/layout/NavigationSidebarState.dart';
-import 'package:operit2/ui/main/components/NavigationDrawerAppearance.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/window/DesktopWindowChrome.dart';
-import 'package:operit2/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
-import 'package:operit2/data/preferences/AppLanguage.dart';
+import 'package:animabot_ui/animabot_ui.dart';
+import 'package:animabot/ui/common/AnimaBotLogoMark.dart';
+import 'package:animabot/core/application/PluginHotReload.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/host/AppToastController.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/contributions/ChatSidebarTabHost.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/chat/components/NewChatIntro.dart';
+import 'package:animabot/ui/main/components/CollapsedDrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerContent.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/TabletLayout.dart';
+import 'package:animabot/ui/main/layout/NavigationSidebarState.dart';
+import 'package:animabot/ui/main/components/NavigationDrawerAppearance.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/window/DesktopWindowChrome.dart';
+import 'package:animabot/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
+import 'package:animabot/data/preferences/AppLanguage.dart';
 
 const _tabPreference = 'chat_sidebar_tab_v1';
 const _preferenceFile = 'user_preferences.preferences.json';
@@ -180,7 +180,7 @@ void main() {
       expect(originalRect.width, 56);
       expect(find.byType(DrawerContent), findsOneWidget);
       expect(find.byType(BottomSidebarAction), findsNothing);
-      expect(find.text('Operit'), findsOneWidget);
+      expect(find.text('Anima-Bot'), findsOneWidget);
       expect(find.byType(SidebarInfoCard), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.settings_outlined));
@@ -329,14 +329,14 @@ void main() {
             ),
           );
           expect(
-            tester.getCenter(find.byType(OperitLogoMark)).dy,
+            tester.getCenter(find.byType(AnimaBotLogoMark)).dy,
             closeTo(centerY, 0.01),
           );
 
           expanded.value = true;
           await tester.pumpAndSettle();
           expect(
-            tester.getCenter(find.text('Operit')).dy,
+            tester.getCenter(find.text('Anima-Bot')).dy,
             closeTo(centerY, 0.01),
           );
           expect(
@@ -349,7 +349,7 @@ void main() {
           await tester.tap(find.byTooltip('收起会话列表'));
           await tester.pumpAndSettle();
           expect(
-            tester.getCenter(find.byType(OperitLogoMark)).dy,
+            tester.getCenter(find.byType(AnimaBotLogoMark)).dy,
             closeTo(centerY, 0.01),
           );
           expect(tester.getCenter(title).dy, closeTo(centerY, 0.01));
@@ -1806,7 +1806,7 @@ void main() {
       expect(
         laterCommands
             .singleWhere((command) => command.operation == 'render')
-            .runtimeOptions['__operit_update_inputs'],
+            .runtimeOptions['__animabot_update_inputs'],
         isTrue,
       );
     },
@@ -2213,7 +2213,7 @@ Widget _nativeDrawer(
   List<core.ChatHistoryListItem> histories = const [],
   List<NavigationEntrySpec> pluginEntries = const [],
   String? selectedRouteId,
-}) => OperitTheme(
+}) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -2303,7 +2303,7 @@ Widget _host(
   Widget Function(BuildContext, Widget)? workspaceWithTabsBuilder,
   Widget? pluginFooter,
   Future<void> Function(core.ChatHistoryListItem)? onOpenChatInWindow,
-}) => OperitTheme(
+}) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -2431,7 +2431,7 @@ core.ChatHistoryListItem _chat(
 });
 
 /// Exercises generated catalog, preference, watch, and Compose render codecs.
-class _SidebarRegistryBridge extends OperitRuntimeBridge {
+class _SidebarRegistryBridge extends AnimaBotRuntimeBridge {
   /// Requires an explicit registry and canonical chat snapshot for each test.
   _SidebarRegistryBridge({
     required this.entries,
@@ -2732,7 +2732,7 @@ core.ToolPkgContainerRuntime _runtime(String owner) =>
       requires: const [],
       dependencyIssues: const [],
       manifestExtensions: const {},
-      author: const ['Operit'],
+      author: const ['Anima-Bot'],
       mainEntry: 'dist/main.js',
       themes: const [],
       license: null,
@@ -2808,7 +2808,7 @@ core.ChatHistoryListItem _preparationChat(String id) =>
       group: null,
     );
 
-class _PreparationBridge extends OperitRuntimeBridge {
+class _PreparationBridge extends AnimaBotRuntimeBridge {
   final calls = <String>[];
   final responses = <Future<Object?>>[];
   List<String> owners = ['plugin.one'];
@@ -2867,7 +2867,7 @@ Widget _tabletSidebar(
   ValueNotifier<DrawerConversationState> conversations, {
   Widget content = const Text('Desktop content'),
   ValueNotifier<String>? selectedRoute,
-}) => OperitTheme(
+}) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,

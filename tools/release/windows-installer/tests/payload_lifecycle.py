@@ -56,12 +56,12 @@ def package(folder, identity, revision, policy):
         path = release / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(f"payload-{revision}:{name}".encode())
-    binary(release / "operit2.exe", "2.0.0.60", f"exe-{revision}")
+    binary(release / "animabot.exe", "2.0.0.60", f"exe-{revision}")
     binary(release / "fvp.dll", "0.40.0.0", f"fvp-{revision}")
     binary(release / "mdk.dll", "9.0.0.0" if revision == 1 else "8.0.0.0", f"mdk-{revision}")
     shutil.copy2(Path(os.environ["WINDIR"]) / "System32/version.dll", release / "locked-runtime.dll")
     (release / ("retired.txt" if revision == 1 else "added.txt")).write_text(str(revision))
-    registry = f"Software\\Operit\\InstallerLifecycleTests\\{identity}"
+    registry = f"Software\\Anima-Bot\\InstallerLifecycleTests\\{identity}"
     payload = folder / f"Payload-{revision}.wxs"
     installer.write_payload(release, payload)
     tree = ET.parse(payload)
@@ -72,20 +72,20 @@ def package(folder, identity, revision, policy):
     tree.write(payload, encoding="utf-8", xml_declaration=True)
     tree = ET.parse(ROOT / "Package.wxs")
     node = tree.find("w:Package", NS)
-    node.set("Name", f"OperitInstallerLifecycle-{identity}")
+    node.set("Name", f"AnimaBotInstallerLifecycle-{identity}")
     node.set("UpgradeCode", str(identity))
     node.set("ProductCode", str(uuid.uuid4()))
-    node.find(".//w:Directory[@Id='INSTALLFOLDER']", NS).set("Name", f"OperitLifecycle-{identity}")
+    node.find(".//w:Directory[@Id='INSTALLFOLDER']", NS).set("Name", f"AnimaBotLifecycle-{identity}")
     for child in list(node):
         tag = child.tag.split("}")[-1]
-        if tag in ("UI", "Icon") or (tag == "CustomAction" and child.get("Id") != "OperitCloseApplications"):
+        if tag in ("UI", "Icon") or (tag == "CustomAction" and child.get("Id") != "AnimaBotCloseApplications"):
             node.remove(child)
         if tag == "Property" and (child.get("Id") == "ARPPRODUCTICON"
                                    or (not policy and child.get("Id") == "REINSTALLMODE")):
             node.remove(child)
     sequence = node.find("w:InstallExecuteSequence", NS)
     for child in list(sequence):
-        if child.get("Action") != "OperitCloseApplications":
+        if child.get("Action") != "AnimaBotCloseApplications":
             sequence.remove(child)
     for search in node.findall(".//w:RegistrySearch", NS):
         if search.get("Id") == "PreviousInstallFolder":
@@ -107,7 +107,7 @@ def package(folder, identity, revision, policy):
     run(["dotnet", "tool", "run", "wix", "--", "build", authoring, payload,
          "-arch", "x64", "-pdbtype", "none", "-d", f"MsiVersion=1.0.{revision}",
          "-d", f"ReleaseVersion=lifecycle.{revision}", "-d",
-         f"CleanupActions={ROOT / 'build/actions/bin/x64/Release/net472/OperitCleanupActions.CA.dll'}",
+         f"CleanupActions={ROOT / 'build/actions/bin/x64/Release/net472/AnimaBotCleanupActions.CA.dll'}",
          "-out", destination], cwd=ROOT)
     return destination, release
 

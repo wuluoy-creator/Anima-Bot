@@ -18,22 +18,22 @@ test('terminal context follows the current Host and selected profiles without ex
   } } } });
   const { main } = loadSuperAdmin(context);
   const event = { eventPayload: { stage: 'after_compose_system_prompt', promptFunctionType: 'CHAT',
-    metadata: { workspacePath: '/operitapp/workspaces/project' },
+    metadata: { workspacePath: '/animabot/workspaces/project' },
     systemPrompt: 'Coding instructions\n\nHost' } };
   const first = await main.onEnvironmentPrompt(event);
   assert.match(first.systemPrompt, /^Coding instructions\n\nHost\n\n终端：windows · Project Bash .*profileId=bash/);
   assert.match(first.systemPrompt, /`cwd`.*启动前解析.*命令和脚本里不要照抄 VFS 路径.*`\.\/文件名`.*`pwd`.*`pathlib\.Path\.cwd\(\)`/);
-  assert.doesNotMatch(first.systemPrompt, /PRIVATE PATH|PowerShell|operitapp|终端目录映射/);
+  assert.doesNotMatch(first.systemPrompt, /PRIVATE PATH|PowerShell|animabot|终端目录映射/);
   assert.equal(first.preparedHistory, undefined);
   assert.equal(calls, 1);
   info = { platform: 'android', terminal: 'termux', terminalType: 'bash', defaultProfileId: 'termux-bash',
     profiles: [{ id: 'termux-bash', name: 'Termux Bash', terminal: 'termux', terminalType: 'bash', available: true }] };
   event.eventPayload.useEnglish = true;
-  event.eventPayload.metadata = { outputPath: '/operitapp/outputs/family' };
+  event.eventPayload.metadata = { outputPath: '/animabot/outputs/family' };
   const second = await main.onEnvironmentPrompt(event);
   assert.match(second.systemPrompt, /^Coding instructions\n\nHost\n\nTerminal: android · Termux Bash .*profileId=termux-bash/);
   assert.match(second.systemPrompt, /`cwd`.*before launch.*Never copy VFS paths into commands or scripts.*`\.\/file.txt`.*`pwd`.*`pathlib\.Path\.cwd\(\)`/);
-  assert.doesNotMatch(second.systemPrompt, /PowerShell|Other:|\/operitapp\/workspaces/);
+  assert.doesNotMatch(second.systemPrompt, /PowerShell|Other:|\/animabot\/workspaces/);
   assert.doesNotMatch(second.systemPrompt, /windows/);
   assert.equal(second.preparedHistory, undefined);
   assert.equal(event.eventPayload.systemPrompt, 'Coding instructions\n\nHost');

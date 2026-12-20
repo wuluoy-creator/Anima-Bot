@@ -453,7 +453,7 @@ async function handleClick(target: HTMLElement, event: MouseEvent): Promise<void
     case "undo": case "redo": await mutate({ action: d.action }, d.action === "undo" ? "撤销修改" : "重做修改"); break;
     case "new": await mutate({ action: "create", name: "Untitled session" }, "新建空白工程"); break;
     case "import": $<HTMLInputElement>("#import-file").click(); break;
-    case "export-json": { const p = project(); const path = await saveFile(`${p.id}_${p.revision}.operitmusic.json`, new TextEncoder().encode(JSON.stringify(p, null, 2))); notify(`工程已导出：${path}`); break; }
+    case "export-json": { const p = project(); const path = await saveFile(`${p.id}_${p.revision}.animabotmusic.json`, new TextEncoder().encode(JSON.stringify(p, null, 2))); notify(`工程已导出：${path}`); break; }
     case "render": await exportAudio(); break;
     case "settings": showSettings(); break;
     case "save-settings": {
@@ -550,7 +550,7 @@ async function exportAudio(command?: Command): Promise<string> {
   } finally { rendering = false; overlay.remove(); updateTransport(); }
 }
 async function initialize(): Promise<void> {
-  root.innerHTML = '<div class="welcome"><strong>operit / music studio</strong><span>正在唤醒合成器…</span></div>';
+  root.innerHTML = '<div class="welcome"><strong>animabot / music studio</strong><span>正在唤醒合成器…</span></div>';
   try {
     let next: Snapshot | undefined; let lastError: unknown;
     for (let attempt = 0; attempt < 8; attempt++) { try { next = await request({ action: "get" }); break; } catch (e) { lastError = e; await new Promise(resolve => setTimeout(resolve, 400)); } }

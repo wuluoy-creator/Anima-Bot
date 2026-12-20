@@ -1,19 +1,19 @@
 use std::sync::Arc;
 
-use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::{
+use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::{
     HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     HostRuntimeTurnFuture,
 };
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::ChatEntity::ChatEntity;
-use operit_model::ChatMessage::ChatMessage;
-use operit_runtime::services::core::ChatHistoryDelegate::ChatSelectionMode;
-use operit_runtime::services::ChatServiceCore::ChatServiceCore;
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::ChatEntity::ChatEntity;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_runtime::services::core::ChatHistoryDelegate::ChatSelectionMode;
+use animabot_runtime::services::ChatServiceCore::ChatServiceCore;
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
 /// Delivers storage notifications inline without starting plugin work in this retry test.
 struct RetryScheduler;
@@ -47,7 +47,7 @@ impl HostRuntimeTaskSchedulerHost for RetryScheduler {
 /// Retries real history read failures on the same core and clears stale startup selections.
 #[test]
 fn failed_history_initialization_is_retryable_after_storage_recovers() {
-    let root = std::env::temp_dir().join(format!("operit-init-retry-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-init-retry-{}", uuid::Uuid::new_v4()));
     let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")));
     setDefaultHostRuntimeTaskSchedulerHost(Arc::new(RetryScheduler));
     let database = AppDatabase::getDatabaseWithStorage(host.clone(), RuntimeStorePaths::default()).unwrap();

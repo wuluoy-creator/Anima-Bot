@@ -45,28 +45,28 @@ impl GeneratedSpaceRoute {
     /// Returns the binding key carried by one routed request.
     pub fn bindingKey(
         &self,
-        args: &operit_link::CoreValue,
-    ) -> Result<String, operit_link::CoreLinkError> {
-        let operit_link::CoreValue::Map(arguments) = args else {
-            return Err(operit_link::CoreLinkError::new(
+        args: &animabot_link::CoreValue,
+    ) -> Result<String, animabot_link::CoreLinkError> {
+        let animabot_link::CoreValue::Map(arguments) = args else {
+            return Err(animabot_link::CoreLinkError::new(
                 "INVALID_ARGS",
                 "Space route arguments must be a map",
             ));
         };
         let Some(value) = arguments.get(self.bindingArgument) else {
-            return Err(operit_link::CoreLinkError::new(
+            return Err(animabot_link::CoreLinkError::new(
                 "CORE_BINDING_KEY_REQUIRED",
                 "Space route request does not include its binding key",
             ));
         };
-        let operit_link::CoreValue::String(key) = value else {
-            return Err(operit_link::CoreLinkError::new(
+        let animabot_link::CoreValue::String(key) = value else {
+            return Err(animabot_link::CoreLinkError::new(
                 "CORE_BINDING_KEY_INVALID",
                 "Space route binding key must be a string",
             ));
         };
         if key.trim().is_empty() {
-            return Err(operit_link::CoreLinkError::new(
+            return Err(animabot_link::CoreLinkError::new(
                 "CORE_BINDING_KEY_REQUIRED",
                 "Space route binding key must not be empty",
             ));
@@ -76,9 +76,9 @@ impl GeneratedSpaceRoute {
 }
 
 /// Decodes one declared route address while preserving optional local invocation.
-fn resolveRouteArgument(args: &operit_link::CoreValue, name: &str, node: bool)
-    -> Result<GeneratedCoreRoute, operit_link::CoreLinkError> {
-    use operit_link::{CoreValue, CoreLinkError};
+fn resolveRouteArgument(args: &animabot_link::CoreValue, name: &str, node: bool)
+    -> Result<GeneratedCoreRoute, animabot_link::CoreLinkError> {
+    use animabot_link::{CoreValue, CoreLinkError};
     let CoreValue::Map(args) = args else { return Err(CoreLinkError::new("INVALID_ARGS", "Route arguments must be a map")); };
     let missing = if node { "CORE_NODE_ID_REQUIRED" } else { "CORE_BINDING_KEY_REQUIRED" };
     let invalid = if node { "CORE_NODE_ID_INVALID" } else { "CORE_BINDING_KEY_INVALID" };
@@ -155,14 +155,14 @@ mod tests {
         assert_eq!(generated_space_route_for_id(route.routeId, route.methodName), Some(route.clone()));
         assert!(generated_space_route_for_id("0", route.methodName).is_none());
         assert!(generated_space_route_for_id(route.routeId, "notAnExportedMethod").is_none());
-        let request = operit_link::CoreCallRequest::new("space-test", route.routeId, route.methodName, operit_link::CoreValue::emptyMap());
+        let request = animabot_link::CoreCallRequest::new("space-test", route.routeId, route.methodName, animabot_link::CoreValue::emptyMap());
         assert_eq!(generated_space_call_route(&request), Some(route));
     }
 
     /// Resolves an explicit node without creating or looking up a chat binding.
     #[test]
     fn node_addressed_routes_preserve_explicit_target_and_optional_local_call() {
-        use operit_link::{CoreCallRequest, CoreValue};
+        use animabot_link::{CoreCallRequest, CoreValue};
         let route = generated_space_route_for_method("probeProviderQuota").unwrap();
         assert!(route.nodeAddressed);
         assert_eq!(route.bindingArgument, "targetNodeId");
@@ -188,7 +188,7 @@ mod tests {
 
     #[test]
     fn shared_catalog_preserves_binding_validation() {
-        use operit_link::{CoreCallRequest, CoreValue};
+        use animabot_link::{CoreCallRequest, CoreValue};
         let route = generated_space_route_for_method("beforeChangeRoute").unwrap();
         let request =
             |args| CoreCallRequest::new("binding-test", route.routeId, route.methodName, args);

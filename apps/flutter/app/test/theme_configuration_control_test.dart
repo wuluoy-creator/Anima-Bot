@@ -7,23 +7,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/features/settings/appearance/ThemeConfigurationControl.dart';
-import 'package:operit2/ui/features/settings/appearance/ThemeAppearancePreview.dart';
-import 'package:operit2/ui/features/settings/appearance/ChatAppearancePreview.dart';
-import 'package:operit2/ui/features/settings/appearance/AppearanceSettingsPanel.dart';
-import 'package:operit2/ui/features/settings/appearance/ThemeGalleryComponents.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
-import 'package:operit2/ui/common/components/OperitDialog.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit_ui/operit_ui.dart' show ResolvedThemeImage, buildOperitThemeData;
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/features/settings/appearance/ThemeConfigurationControl.dart';
+import 'package:animabot/ui/features/settings/appearance/ThemeAppearancePreview.dart';
+import 'package:animabot/ui/features/settings/appearance/ChatAppearancePreview.dart';
+import 'package:animabot/ui/features/settings/appearance/AppearanceSettingsPanel.dart';
+import 'package:animabot/ui/features/settings/appearance/ThemeGalleryComponents.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
+import 'package:animabot/ui/common/components/AnimaBotDialog.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot_ui/animabot_ui.dart' show ResolvedThemeImage, buildAnimaBotThemeData;
 
 /// Opens creation after scrolling through the library's lazily built cards.
 Future<void> _openCreation(WidgetTester tester) async {
@@ -88,7 +88,7 @@ void main() {
     tester,
   ) async {
     final visual = jsonDecode(
-      await rootBundle.loadString('packages/operit_ui/assets/fixtures/theme-v1.json'),
+      await rootBundle.loadString('packages/animabot_ui/assets/fixtures/theme-v1.json'),
     ) as Map<String, dynamic>;
     final palette = jsonEncode(visual['palette']);
     final bridge = _ThemeBridge()..preferences['theme_palette_json'] = palette;
@@ -166,7 +166,7 @@ void main() {
     final capture = const bool.fromEnvironment('THEME_COLOR_PICKER_CAPTURE');
     if (capture) {
       await (FontLoader('Aptos')..addFont(
-            rootBundle.load('packages/operit_ui/assets/fonts/noto-sans-sc.ttf'),
+            rootBundle.load('packages/animabot_ui/assets/fonts/noto-sans-sc.ttf'),
           ))
           .load();
       await (FontLoader(
@@ -254,7 +254,7 @@ void main() {
         );
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         await File(
-          Platform.environment['OPERIT_THEME_COLOR_PICKER_PNG']!,
+          Platform.environment['ANIMABOT_THEME_COLOR_PICKER_PNG']!,
         ).writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
@@ -881,7 +881,7 @@ void main() {
         ),
       );
       expect(
-        OperitTheme.of(previewContext).themePreferenceSnapshot.themeMode,
+        AnimaBotTheme.of(previewContext).themePreferenceSnapshot.themeMode,
         ThemeMode.dark,
       );
       final renderer = tester.widget<StreamMarkdownRenderer>(
@@ -903,7 +903,7 @@ void main() {
         find.byKey(const ValueKey('theme-preview-dialog-apply')),
         findsOneWidget,
       );
-      expect(find.byType(OperitDialogActionBar), findsNothing);
+      expect(find.byType(AnimaBotDialogActionBar), findsNothing);
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
@@ -925,7 +925,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('theme-preview:day')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(OperitDialogActionBar), findsNothing);
+      expect(find.byType(AnimaBotDialogActionBar), findsNothing);
       expect(
         find.byKey(const ValueKey('theme-preview-dialog-edit')),
         findsNothing,
@@ -949,7 +949,7 @@ void main() {
         ),
       );
       expect(
-        OperitTheme.of(previewContext).themePreferenceSnapshot.themeMode,
+        AnimaBotTheme.of(previewContext).themePreferenceSnapshot.themeMode,
         ThemeMode.dark,
       );
       expect(bridge.configs.first.snapshot['themeMode'], 'light');
@@ -987,7 +987,7 @@ void main() {
     (tester) async {
       final bridge = _ThemeBridge();
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -1347,7 +1347,7 @@ void main() {
     testWidgets('capture the actual monochrome theme editor', (tester) async {
       final font = FontLoader('Aptos')
         ..addFont(
-          rootBundle.load('packages/operit_ui/assets/fonts/noto-sans-sc.ttf'),
+          rootBundle.load('packages/animabot_ui/assets/fonts/noto-sans-sc.ttf'),
         );
       await font.load();
       final icons = FontLoader('MaterialIcons')
@@ -1379,7 +1379,7 @@ void main() {
                   as RenderRepaintBoundary)
               .toImage(pixelRatio: 2);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          final folder = Platform.environment['OPERIT_THEME_RENDER_DIR']!;
+          final folder = Platform.environment['ANIMABOT_THEME_RENDER_DIR']!;
           await Directory(folder).create(recursive: true);
           await File('$folder/monochrome-${mode.name}.png',
           )
@@ -1394,7 +1394,7 @@ void main() {
     ) async {
       final font = FontLoader('Aptos')
         ..addFont(
-          rootBundle.load('packages/operit_ui/assets/fonts/noto-sans-sc.ttf'),
+          rootBundle.load('packages/animabot_ui/assets/fonts/noto-sans-sc.ttf'),
         );
       await font.load();
       final icons = FontLoader('MaterialIcons')
@@ -1477,7 +1477,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       Widget appearance() => RepaintBoundary(
         key: boundary,
-        child: OperitTheme(
+        child: AnimaBotTheme(
           key: ValueKey('render-appearance:${bridge.active}'),
           initialThemePreferenceSnapshot: ThemePreferenceSnapshot.fromJson(
             bridge.configs.first.snapshot,
@@ -1509,8 +1509,8 @@ void main() {
                   .toImage(pixelRatio: 2);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           final folder =
-              Platform.environment['OPERIT_THEME_RENDER_DIR'] ??
-              '/tmp/operit-theme-review';
+              Platform.environment['ANIMABOT_THEME_RENDER_DIR'] ??
+              '/tmp/animabot-theme-review';
           await Directory(folder).create(recursive: true);
           await File(
             '$folder/$name.png',
@@ -1611,7 +1611,7 @@ Future<void> _mount(
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
-      theme: buildOperitThemeData(
+      theme: buildAnimaBotThemeData(
         ColorScheme.fromSeed(seedColor: const Color(0xFFBBDEFB)),
         currentSnapshot ??
             UserPreferencesManager.defaultThemePreferenceSnapshot,
@@ -1657,7 +1657,7 @@ Future<void> _pumpEditor(
   addTearDown(tester.view.resetPhysicalSize);
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  final app = OperitTheme(
+  final app = AnimaBotTheme(
     preferencesManager: UserPreferencesManager(
       clients: GeneratedCoreProxyClients(bridge),
     ),
@@ -1705,7 +1705,7 @@ ScrollableState _listState(WidgetTester tester, String storageId) {
 }
 
 /// Controls only the external theme-owner boundary while the actual widget and codecs execute.
-class _ThemeBridge extends OperitRuntimeBridge {
+class _ThemeBridge extends AnimaBotRuntimeBridge {
   /// Declares the two genuine configuration records supplied to the selector test.
   _ThemeBridge() : configs = [_config('day', 'Day'), _config('night', 'Night')];
 

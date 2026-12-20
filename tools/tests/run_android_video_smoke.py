@@ -32,7 +32,7 @@ def lifecycle(root, sdk):
     compiler = compiler_jars()
     output = root / "core/target/device-surface-codegen/android-video-lifecycle"
     output.mkdir(parents=True, exist_ok=True)
-    production = root / "apps/flutter/app/android/app/src/main/kotlin/app/operit/core/tools/system"
+    production = root / "apps/flutter/app/android/app/src/main/kotlin/com/animabot/core/tools/system"
     platform = sdk / "platforms/android-36/android.jar"
     classes = output / "lifecycle.jar"
     run(["java", "-cp", os.pathsep.join(map(str, compiler)), "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
@@ -43,11 +43,11 @@ def lifecycle(root, sdk):
     dex = output / "lifecycle-dex.jar"
     run([sdk / "build-tools/36.0.0/d8.bat", "--lib", platform, "--min-api", "29",
          "--output", dex, classes, compiler[1], compiler[-2]])
-    remote = "/data/local/tmp/operit-video-lifecycle.jar"
+    remote = "/data/local/tmp/animabot-video-lifecycle.jar"
     run(["adb", "push", dex, remote])
     try:
         result = subprocess.run(["adb", "shell", f"CLASSPATH={remote}", "app_process", "/system/bin",
-                                 "app.operit.core.tools.system.VideoEncoderLifecycleSmoke"],
+                                 "com.animabot.core.tools.system.VideoEncoderLifecycleSmoke"],
                                 capture_output=True, text=True, timeout=90)
         print(result.stdout)
         if result.returncode != 0 or "VIDEO_LIFECYCLE_PASSED:" not in result.stdout:
@@ -57,18 +57,18 @@ def lifecycle(root, sdk):
 
 
 def build(root, sdk):
-    """Compiles only the device fixture and actual production capture classes without replacing Operit."""
+    """Compiles only the device fixture and actual production capture classes without replacing Anima-Bot."""
     compiler = compiler_jars()
     output = root / "core/target/device-surface-codegen/android-video"
     output.mkdir(parents=True, exist_ok=True)
     fixture = root / "tools/tests/fixtures/android_video_smoke"
-    production = root / "apps/flutter/app/android/app/src/main/kotlin/app/operit/core/tools/system"
+    production = root / "apps/flutter/app/android/app/src/main/kotlin/com/animabot/core/tools/system"
     platform = sdk / "platforms/android-36/android.jar"
     tools = sdk / "build-tools/36.0.0"
     classes = output / "video.jar"
     binder_classes = output / "binder-classes"
     binder_classes.mkdir(exist_ok=True)
-    binder_source = root / "apps/flutter/app/build/windowServer/generated/aidl_source_output_dir/debug/out/app/operit/windowserver/IUiServer.java"
+    binder_source = root / "apps/flutter/app/build/windowServer/generated/aidl_source_output_dir/debug/out/com/animabot/windowserver/IUiServer.java"
     run(["javac", "-source", "17", "-target", "17", "-classpath", platform, "-d", binder_classes, binder_source])
     binder_jar = output / "binder.jar"
     with zipfile.ZipFile(binder_jar, "w") as archive:
@@ -99,7 +99,7 @@ def main():
     parser.add_argument("--windows-packets", type=Path)
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    package = "app.operit.videosmoke"
+    package = "com.animabot.videosmoke"
     if arguments.mode == "lifecycle":
         lifecycle(root, arguments.sdk)
     elif arguments.mode == "build":
@@ -119,7 +119,7 @@ def main():
                 parser.error("--windows-packets is required for the Windows-to-Android decoder test")
             run(["adb", "shell", "run-as", package, "sh", "-c", "'cat > files/windows-video.odv'"],
                 input=arguments.windows_packets.read_bytes())
-        run(["adb", "shell", "am", "start", "-n", package + "/app.operit.core.tools.system.VideoSmokeActivity",
+        run(["adb", "shell", "am", "start", "-n", package + "/com.animabot.core.tools.system.VideoSmokeActivity",
              "--es", "mode", arguments.mode])
 
 

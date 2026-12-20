@@ -3,12 +3,12 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use operit_host_api::HostEnvironmentDescriptor;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::ChatTurnOptions::ChatTurnOptions;
-use operit_model::PromptFunctionType::PromptFunctionType;
-use operit_model::ToolPrompt::SystemToolPromptCategory;
-use operit_plugin_sdk::javascript::JsExecutionProvider;
+use animabot_host_api::HostEnvironmentDescriptor;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::ChatTurnOptions::ChatTurnOptions;
+use animabot_model::PromptFunctionType::PromptFunctionType;
+use animabot_model::ToolPrompt::SystemToolPromptCategory;
+use animabot_plugin_sdk::javascript::JsExecutionProvider;
 
 use crate::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 
@@ -55,14 +55,14 @@ pub type CoreRouteChangeHandler = Arc<
 #[derive(Clone, Copy)]
 pub struct RuntimePluginAsset {
     pub name: &'static str,
-    pub source: operit_host_api::BundledAssetSource::BundledAssetSource,
+    pub source: animabot_host_api::BundledAssetSource::BundledAssetSource,
     pub sha256: &'static str,
 }
 
 impl RuntimePluginAsset {
     /// Reads this package through its build-selected storage without retaining an extra copy.
     pub fn readBytes(&self) -> Result<std::borrow::Cow<'static, [u8]>, String> {
-        use operit_host_api::BundledAssetSource::BundledAssetSource;
+        use animabot_host_api::BundledAssetSource::BundledAssetSource;
         use sha2::{Digest, Sha256};
 
         let bytes = self.source.read()?;
@@ -128,7 +128,7 @@ pub struct ChatSequenceFinishResultData {
     pub chatId: String,
     pub status: ChatSequenceStatus,
     pub userMessageTimestamp: Option<i64>,
-    pub assistants: Vec<operit_plugin_sdk::js_sdk::results::ChatCommittedMessage>,
+    pub assistants: Vec<animabot_plugin_sdk::js_sdk::results::ChatCommittedMessage>,
     pub error: Option<String>,
 }
 
@@ -142,7 +142,7 @@ pub struct RuntimeChatSendRequest {
     pub chatId: Option<String>,
     pub message: String,
     pub proxySenderName: Option<String>,
-    pub attachments: Vec<operit_model::AttachmentInfo::AttachmentInfo>,
+    pub attachments: Vec<animabot_model::AttachmentInfo::AttachmentInfo>,
     pub replyToMessageTimestamp: Option<i64>,
     pub turnOptions: ChatTurnOptions,
 }
@@ -153,8 +153,8 @@ pub struct RuntimeChatSendRequest {
 pub struct RuntimeChatCallRequest {
     /// Publishes coalesced visible text only for streaming functional calls.
     pub snapshots: Option<tokio::sync::watch::Sender<Result<String, String>>>,
-    pub functionType: operit_model::FunctionType::FunctionType,
-    pub turns: Vec<operit_model::PromptTurn::PromptTurn>,
+    pub functionType: animabot_model::FunctionType::FunctionType,
+    pub turns: Vec<animabot_model::PromptTurn::PromptTurn>,
     pub recordTokenUsage: bool,
     /// Lets the model think at the level set on it; `false` asks it not to think.
     pub enableThinking: bool,
@@ -281,7 +281,7 @@ impl RuntimeCoreNodeRouteState {
         &'a self,
         text: &'a str,
     ) -> Result<QualifiedVfsResolution<'a>, String> {
-        let Some((prefix, innerPath)) = operit_vfs::VfsPath::splitNodePath(text) else {
+        let Some((prefix, innerPath)) = animabot_vfs::VfsPath::splitNodePath(text) else {
             return Ok(QualifiedVfsResolution::LocalPath(text.trim()));
         };
         match self.resolveNodeReference(prefix) {
@@ -368,7 +368,7 @@ pub trait ToolRuntimeSupport: Send + Sync {
     }
 
     /// Returns the chat repository captured by this runtime owner.
-    fn chatHistoryManager(&self) -> Result<operit_store::repository::ChatHistoryManager::ChatHistoryManager, String> {
+    fn chatHistoryManager(&self) -> Result<animabot_store::repository::ChatHistoryManager::ChatHistoryManager, String> {
         Err("Chat history is unavailable in this runtime".into())
     }
 
@@ -383,12 +383,12 @@ pub trait ToolRuntimeSupport: Send + Sync {
     }
 
     /// Opens one Compose DSL file picker through the UI owner.
-    fn composeFilePickerCommand(&self, _request: operit_host_api::ComposeDslFilePickerRequest) -> ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
+    fn composeFilePickerCommand(&self, _request: animabot_host_api::ComposeDslFilePickerRequest) -> ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
         Box::pin(async { Err("Compose DSL file picker host is unavailable".into()) })
     }
 
     /// Saves a Compose DSL export through the UI owner.
-    fn composeFileSaveCommand(&self, _request: operit_host_api::ComposeDslFileSaveRequest) -> ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
+    fn composeFileSaveCommand(&self, _request: animabot_host_api::ComposeDslFileSaveRequest) -> ToolRuntimeSupportFuture<'_, Result<serde_json::Value, String>> {
         Box::pin(async { Err("Compose DSL file save host is unavailable".into()) })
     }
 
@@ -403,8 +403,8 @@ pub trait ToolRuntimeSupport: Send + Sync {
     /// Closes every device transport held by the specified tool owner.
     fn closeDeviceTransports(&self, owner: &str);
 
-    fn executeDeviceTool(&self, _request: operit_plugin_sdk::javascript::JsToolCallRequest)
-        -> operit_plugin_sdk::javascript::JsExecutionCompletion<operit_plugin_sdk::javascript::JsToolCallResult> {
+    fn executeDeviceTool(&self, _request: animabot_plugin_sdk::javascript::JsToolCallRequest)
+        -> animabot_plugin_sdk::javascript::JsExecutionCompletion<animabot_plugin_sdk::javascript::JsToolCallResult> {
         Box::pin(async { crate::tools::DeviceTools::failure("Device tool routing is not initialized") })
     }
 
@@ -433,40 +433,40 @@ pub trait ToolRuntimeSupport: Send + Sync {
     #[allow(non_snake_case)]
     fn listModelSummaries(
         &self,
-    ) -> Result<Vec<operit_plugin_sdk::js_sdk::models::ModelsSummary>, String>;
+    ) -> Result<Vec<animabot_plugin_sdk::js_sdk::models::ModelsSummary>, String>;
     /// Synthesizes encoded audio through the configured provider on this host.
-    fn synthesizeSpeech(&self, _request: operit_plugin_sdk::js_sdk::tts::TtsSynthesizeRequest)
-        -> futures_util::future::BoxFuture<'_, Result<operit_plugin_sdk::js_sdk::results::TtsSynthesizeResultData, String>> {
+    fn synthesizeSpeech(&self, _request: animabot_plugin_sdk::js_sdk::tts::TtsSynthesizeRequest)
+        -> futures_util::future::BoxFuture<'_, Result<animabot_plugin_sdk::js_sdk::results::TtsSynthesizeResultData, String>> {
         Box::pin(async { Err("Speech synthesis is unavailable on this host".into()) })
     }
     /// Starts configured speech through this runtime's shared playback host.
     #[allow(non_snake_case)]
     fn speakSpeech(
         &self,
-        request: operit_plugin_sdk::js_sdk::tts::TtsSpeakRequest,
+        request: animabot_plugin_sdk::js_sdk::tts::TtsSpeakRequest,
         owner: Option<String>,
-    ) -> futures_util::future::BoxFuture<'_, Result<operit_plugin_sdk::js_sdk::results::TtsSpeakResultData, String>>;
+    ) -> futures_util::future::BoxFuture<'_, Result<animabot_plugin_sdk::js_sdk::results::TtsSpeakResultData, String>>;
     /// Cancels one utterance belonging to the authenticated plugin.
     fn cancelSpeech<'a>(&'a self, _owner: &'a str, _id: &'a str)
         -> futures_util::future::BoxFuture<'a, Result<bool, String>> {
         Box::pin(async { Err("Speech cancellation is unavailable on this host".into()) })
     }
     /// Recognizes supplied audio through the configured provider on this host.
-    fn transcribeSpeech(&self, _request: operit_plugin_sdk::js_sdk::stt::SttTranscribeRequest)
-        -> futures_util::future::BoxFuture<'_, Result<operit_plugin_sdk::js_sdk::results::SttTranscribeResultData, String>> {
+    fn transcribeSpeech(&self, _request: animabot_plugin_sdk::js_sdk::stt::SttTranscribeRequest)
+        -> futures_util::future::BoxFuture<'_, Result<animabot_plugin_sdk::js_sdk::results::SttTranscribeResultData, String>> {
         Box::pin(async { Err("Speech recognition is unavailable on this host".into()) })
     }
     /// Reads complete configured speech records directly from the canonical configuration manager.
     #[allow(non_snake_case)]
     fn listTtsConfigs(
         &self,
-    ) -> Result<Vec<operit_plugin_sdk::js_sdk::tts::TtsConfig>, String>;
+    ) -> Result<Vec<animabot_plugin_sdk::js_sdk::tts::TtsConfig>, String>;
     /// Lists complete independent named appearance snapshots from the ordinary canonical preference manager.
     #[allow(non_snake_case)]
-    fn listThemeConfigs(&self) -> Result<Vec<operit_plugin_sdk::js_sdk::theme::ThemeConfig>, String>;
+    fn listThemeConfigs(&self) -> Result<Vec<animabot_plugin_sdk::js_sdk::theme::ThemeConfig>, String>;
     /// Applies one exact existing named appearance snapshot and its active ID in the canonical transaction.
     #[allow(non_snake_case)]
-    fn applyThemeConfig(&self, id: String) -> Result<operit_plugin_sdk::js_sdk::theme::ThemeConfig, String>;
+    fn applyThemeConfig(&self, id: String) -> Result<animabot_plugin_sdk::js_sdk::theme::ThemeConfig, String>;
     /// Reads the actual current canonical speech ID without resolving any plugin-owned usage.
     #[allow(non_snake_case)]
     fn getCurrentTtsConfigId(&self) -> Result<String, String>;
@@ -481,7 +481,7 @@ pub trait ToolRuntimeSupport: Send + Sync {
         Box<
             dyn Future<
                     Output = Result<
-                        operit_plugin_sdk::js_sdk::catalog::CatalogToolSources,
+                        animabot_plugin_sdk::js_sdk::catalog::CatalogToolSources,
                         String,
                     >,
                 > + Send
@@ -551,7 +551,7 @@ pub trait ToolRuntimeSupport: Send + Sync {
 
     /// Reads execution occupancy and the actual model round from one shared snapshot.
     #[allow(non_snake_case)]
-    fn chatAgentStatus(&self, chatId: &str) -> Result<operit_plugin_sdk::js_sdk::results::AgentStatusResultData, String>;
+    fn chatAgentStatus(&self, chatId: &str) -> Result<animabot_plugin_sdk::js_sdk::results::AgentStatusResultData, String>;
 
     /// Switches the parent-owned main chat runtime to a chat id.
     #[allow(non_snake_case)]
@@ -572,52 +572,52 @@ pub trait ToolRuntimeSupport: Send + Sync {
 
     /// Lists only the authenticated plugin's durable scheduled message receipts.
     fn listScheduledChatMessages<'a>(&'a self, owner: &'a str)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>>;
-    fn deliverPreparedChatMessage<'a>(&'a self, request: operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>>;
-    fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: operit_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduleMessageResultData, String>>;
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>>;
+    fn deliverPreparedChatMessage<'a>(&'a self, request: animabot_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>>;
+    fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: animabot_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatScheduleMessageResultData, String>>;
     fn cancelScheduledChatMessage<'a>(&'a self, owner: &'a str, id: String)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatCancelScheduledMessageResultData, String>>;
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatCancelScheduledMessageResultData, String>>;
 
     /// Reads one authenticated owner's object extension directly from an existing record.
     fn readChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
-    ) -> Result<Option<operit_plugin_sdk::js_sdk::core::JsonObject>, String>;
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+    ) -> Result<Option<animabot_plugin_sdk::js_sdk::core::JsonObject>, String>;
 
     /// Replaces one authenticated owner's object extension directly on an existing record.
     fn writeChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
-        value: operit_plugin_sdk::js_sdk::core::JsonObject,
-    ) -> Result<operit_plugin_sdk::js_sdk::core::JsonObject, String>;
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+        value: animabot_plugin_sdk::js_sdk::core::JsonObject,
+    ) -> Result<animabot_plugin_sdk::js_sdk::core::JsonObject, String>;
 
     /// Deletes one authenticated owner's extension directly from an existing record.
     fn deleteChatExtension(
         &self,
         owner: &str,
-        target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
+        target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget,
     ) -> Result<bool, String>;
 
     /// Admits one authenticated message and returns its bounded semantic observation before generation awaits.
     fn openPluginChatMessage(
-        &self, owner: &str, request: operit_plugin_sdk::js_sdk::chat::ChatSendRequest, observeParts: bool,
-    ) -> Result<operit_plugin_sdk::js_sdk::JsAsyncIterable<operit_plugin_sdk::js_sdk::chat::ChatSendEvent>, String>;
+        &self, owner: &str, request: animabot_plugin_sdk::js_sdk::chat::ChatSendRequest, observeParts: bool,
+    ) -> Result<animabot_plugin_sdk::js_sdk::JsAsyncIterable<animabot_plugin_sdk::js_sdk::chat::ChatSendEvent>, String>;
 
     /// Captures and requests cancellation of this owner's current execution before any asynchronous model access.
     fn requestPluginChatCancellation(
         &self, owner: &str, chatId: &str,
-    ) -> Result<operit_plugin_sdk::js_sdk::chat::ChatCancelResult, String>;
+    ) -> Result<animabot_plugin_sdk::js_sdk::chat::ChatCancelResult, String>;
 
     /// Sends a message through the parent-owned chat runtime.
     #[allow(non_snake_case)]
     fn sendChatMessage<'a>(
         &'a self,
         request: RuntimeChatSendRequest,
-    ) -> ToolRuntimeSupportFuture<'a, Result<operit_plugin_sdk::js_sdk::results::MessageSendResultData, String>>;
+    ) -> ToolRuntimeSupportFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::MessageSendResultData, String>>;
 
     /// Calls a functional model without adding messages to chat history.
     #[allow(non_snake_case)]
@@ -794,24 +794,24 @@ mod tests {
     /// VFS paths and Windows drive syntax keep local semantics.
     #[test]
     fn qualifiedPathSplittingKeepsLocalPathsIntact() {
-        assert_eq!(operit_vfs::VfsPath::splitNodePath("cas:/virtual/nas/data"), Some(("cas", "/virtual/nas/data")));
-        assert_eq!(operit_vfs::VfsPath::splitNodePath("cas://virtual/nas/data"), Some(("cas", "/virtual/nas/data")));
-        assert_eq!(operit_vfs::VfsPath::splitNodePath("cas:C:/Users/report.docx"), Some(("cas", "C:/Users/report.docx")));
-        assert_eq!(operit_vfs::VfsPath::splitNodePath("  cas:x/y "), Some(("cas", "x/y")));
+        assert_eq!(animabot_vfs::VfsPath::splitNodePath("cas:/virtual/nas/data"), Some(("cas", "/virtual/nas/data")));
+        assert_eq!(animabot_vfs::VfsPath::splitNodePath("cas://virtual/nas/data"), Some(("cas", "/virtual/nas/data")));
+        assert_eq!(animabot_vfs::VfsPath::splitNodePath("cas:C:/Users/report.docx"), Some(("cas", "C:/Users/report.docx")));
+        assert_eq!(animabot_vfs::VfsPath::splitNodePath("  cas:x/y "), Some(("cas", "x/y")));
         // Display names may contain spaces; the colon split runs first.
         assert_eq!(
-            operit_vfs::VfsPath::splitNodePath("EliteMini Series:/Users/x"),
+            animabot_vfs::VfsPath::splitNodePath("EliteMini Series:/Users/x"),
             Some(("EliteMini Series", "/Users/x"))
         );
-        for local in ["/operitapp/workspaces/chat-a", "/virtual/linux/home", "", "relative/path"] {
-            assert_eq!(operit_vfs::VfsPath::splitNodePath(local), None, "{local}");
+        for local in ["/animabot/workspaces/chat-a", "/virtual/linux/home", "", "relative/path"] {
+            assert_eq!(animabot_vfs::VfsPath::splitNodePath(local), None, "{local}");
         }
         // Single-letter prefixes reserve the Windows drive syntax.
-        assert_eq!(operit_vfs::VfsPath::splitNodePath("C:/Users"), None);
-        assert_eq!(operit_vfs::VfsPath::splitNodePath("c:data"), None);
+        assert_eq!(animabot_vfs::VfsPath::splitNodePath("C:/Users"), None);
+        assert_eq!(animabot_vfs::VfsPath::splitNodePath("c:data"), None);
         // Prefixes with separators are path text, not node references.
-        assert_eq!(operit_vfs::VfsPath::splitNodePath("/virtual/linux/foo:bar"), None);
-        assert_eq!(operit_vfs::VfsPath::splitNodePath(":no-prefix"), None);
+        assert_eq!(animabot_vfs::VfsPath::splitNodePath("/virtual/linux/foo:bar"), None);
+        assert_eq!(animabot_vfs::VfsPath::splitNodePath(":no-prefix"), None);
     }
 
     /// Qualified paths resolve through the shared node reference stages and
@@ -842,8 +842,8 @@ mod tests {
         }
         // Unqualified input passes through unchanged.
         assert_eq!(
-            state.resolveQualifiedVfsPath("/operitapp/workspaces/chat-a").unwrap(),
-            QualifiedVfsResolution::LocalPath("/operitapp/workspaces/chat-a")
+            state.resolveQualifiedVfsPath("/animabot/workspaces/chat-a").unwrap(),
+            QualifiedVfsResolution::LocalPath("/animabot/workspaces/chat-a")
         );
     }
 

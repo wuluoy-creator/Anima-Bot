@@ -1,5 +1,5 @@
 {
-  "name": "@operit/openui-plugin",
+  "name": "@animabot/openui-plugin",
   "version": "0.1.0",
   "private": true,
   "description": "Optional OpenUI Lang renderer using the complete official component library",

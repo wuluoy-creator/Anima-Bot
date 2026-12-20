@@ -3,7 +3,7 @@ use std::hash::{Hash, Hasher};
 use std::io::Read;
 use std::sync::{Arc, Mutex, RwLock};
 
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use serde_json::Value;
 
 use crate::javascript::{JsExecutionFuture, JsExecutionEngine, ToolPkgExecutionContext, ToolPkgTextResourceHost};
@@ -20,7 +20,7 @@ fn container_activated(runtime: &ToolPkgContainerRuntime, enabled: impl Fn(&str)
 fn dependency_version_matches(requirement: &ToolPkgManifestRequirement, version: &str) -> bool {
     [(requirement.minVersion.as_deref(), true), (requirement.maxVersion.as_deref(), false)]
         .into_iter().all(|(bound, minimum)| bound.is_none_or(|bound|
-            operit_util::GithubReleaseUtil::GithubReleaseUtil::compareVersions(version, bound)
+            animabot_util::GithubReleaseUtil::GithubReleaseUtil::compareVersions(version, bound)
                 .is_ok_and(|order| if minimum { order >= 0 } else { order <= 0 })))
 }
 
@@ -1221,15 +1221,15 @@ impl ToolPkgManager {
             Value::String(runtime.packageName.clone()),
         );
         params.insert(
-            "__operit_toolpkg_api_version".to_string(),
+            "__animabot_toolpkg_api_version".to_string(),
             Value::String(runtime.apiVersion.clone()),
         );
         params.insert(
-            "__operit_ui_package_name".to_string(),
+            "__animabot_ui_package_name".to_string(),
             Value::String(runtime.packageName.clone()),
         );
         params.insert(
-            "__operit_script_screen".to_string(),
+            "__animabot_script_screen".to_string(),
             Value::String(runtime.mainEntry.clone()),
         );
         if let Some(pluginId) = invocation
@@ -1248,7 +1248,7 @@ impl ToolPkgManager {
             .filter(|value| !value.is_empty())
         {
             params.insert(
-                "__operit_package_chat_id".to_string(),
+                "__animabot_package_chat_id".to_string(),
                 Value::String(chatId.to_string()),
             );
         }
@@ -1259,11 +1259,11 @@ impl ToolPkgManager {
             .filter(|value| !value.is_empty())
         {
             params.insert(
-                "__operit_inline_function_name".to_string(),
+                "__animabot_inline_function_name".to_string(),
                 Value::String(invocation.functionName.clone()),
             );
             params.insert(
-                "__operit_inline_function_source".to_string(),
+                "__animabot_inline_function_source".to_string(),
                 Value::String(functionSource.to_string()),
             );
         }
@@ -1274,7 +1274,7 @@ impl ToolPkgManager {
             .filter(|value| !value.is_empty())
         {
             params.insert(
-                "__operit_execution_context_key".to_string(),
+                "__animabot_execution_context_key".to_string(),
                 Value::String(contextKey.to_string()),
             );
         }
@@ -1285,7 +1285,7 @@ impl ToolPkgManager {
             .filter(|value| !value.is_empty())
         {
             params.insert(
-                "__operit_toolpkg_runtime_kind".to_string(),
+                "__animabot_toolpkg_runtime_kind".to_string(),
                 Value::String(runtimeKind.to_ascii_lowercase()),
             );
         }
@@ -1307,7 +1307,7 @@ fn resolveToolPkgExecutionContextKey(
     params: &BTreeMap<String, Value>,
 ) -> String {
     params
-        .get("__operit_execution_context_key")
+        .get("__animabot_execution_context_key")
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|value| !value.is_empty())
@@ -1336,7 +1336,7 @@ fn normalizeToolPkgEntryPath(rawPath: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use operit_host_api::FileSystemHost;
+    use animabot_host_api::FileSystemHost;
     /// Asserts that an immediate mock completion is ready on its first poll.
     fn pollReadyCompletion<T>(mut completion: crate::javascript::JsExecutionCompletion<T>) -> T {
         let mut context = std::task::Context::from_waker(std::task::Waker::noop());
@@ -1353,7 +1353,7 @@ mod tests {
     use super::*;
     use crate::execution_result::JsExecutionResult;
     use crate::javascript::ToolPkgMainRegistrationCapture;
-    use operit_host_api::{
+    use animabot_host_api::{
         FileEntry, FileExistence, FileInfo, FindFilesRequest, GrepCodeRequest, GrepCodeResult,
         HostEnvironmentDescriptor, HostError, HostResult,
     };
@@ -1372,7 +1372,7 @@ mod tests {
         }
     }
 
-    #[operit_host_api::async_trait]
+    #[animabot_host_api::async_trait]
     impl FileSystemHost for TestFileSystemHost {
         /// Returns the test host label.
         fn envLabel(&self) -> &str {
@@ -1577,7 +1577,7 @@ mod tests {
         fn execute_compose_dsl_script_stream_async(
             &self, _script: String, _runtime_options: BTreeMap<String, Value>,
             _env_overrides: BTreeMap<String, String>, _text_resources: Arc<BTreeMap<String, String>>,
-            _on_response: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+            _on_response: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
         ) -> crate::javascript::JsExecutionFuture<JsExecutionResult<Option<Value>>> {
             Box::pin(async { Err(crate::execution_result::JsExecutionError::invalid_request("This recording engine does not execute live Compose sessions")) })
         }
@@ -1589,7 +1589,7 @@ mod tests {
             _payload: Option<Value>,
             _runtime_options: BTreeMap<String, Value>,
             _env_overrides: BTreeMap<String, String>,
-            _on_intermediate_result: Arc<dyn Fn(operit_host_api::HostJavaScriptValue) + Send + Sync>,
+            _on_intermediate_result: Arc<dyn Fn(animabot_host_api::HostJavaScriptValue) + Send + Sync>,
         ) -> crate::javascript::JsExecutionFuture<JsExecutionResult<Option<Value>>> {
             Box::pin(async { Ok(None) })
         }
@@ -1694,7 +1694,7 @@ mod tests {
         let mut manager = ToolPkgManager::new(
             factory.clone(),
             Arc::new(EmptyAssetSource),
-            Arc::new(operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(TestFileSystemHost::default()), "/".into(), "/workspaces".into())),
+            Arc::new(animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(TestFileSystemHost::default()), "/".into(), "/workspaces".into())),
         );
         // Engine ownership checks require genuine registered containers, not
         // fabricated engines for undeclared package IDs.
@@ -2032,7 +2032,7 @@ mod tests {
     #[test]
     fn containerActivationIncludesEnabledSubpackageAndRejectsInactiveOwners() {
         let (mut manager, _) = recordingManager();
-        let owner = "com.operit.daily_life";
+        let owner = "com.animabot.daily_life";
         let child = "daily_life";
         manager.registerToolPkg(ToolPkgLoadResult {
             containerPackage: ToolPackage { name: owner.into(), ..ToolPackage::default() },
@@ -2061,7 +2061,7 @@ mod tests {
         let manager = ToolPkgManager::new(
             factory.clone(),
             Arc::new(SnapshotAssetSource),
-            Arc::new(operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(TestFileSystemHost::default()), "/".into(), "/workspaces".into())),
+            Arc::new(animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(Arc::new(TestFileSystemHost::default()), "/".into(), "/workspaces".into())),
         );
         (manager, factory)
     }
@@ -2615,10 +2615,10 @@ mod tests {
             let new = "exports.read = () => 2;";
             let bytes = if archived { mainScriptArchive(old) } else { old.as_bytes().to_vec() };
             fs.files.lock().unwrap().insert(file.into(), bytes);
-            manager.filesystem = Arc::new(operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(fs.clone(), "/".into(), "/workspaces".into()));
+            manager.filesystem = Arc::new(animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(fs.clone(), "/".into(), "/workspaces".into()));
             let mut runtime = manager.getToolPkgContainerRuntime("package_a").unwrap();
             runtime.sourceType = ToolPkgSourceType::EXTERNAL;
-            runtime.sourcePath = format!("/operitapp/data{source}");
+            runtime.sourcePath = format!("/animabot/data{source}");
             runtime.mainEntry = "main.js".into();
             manager.registerToolPkg(ToolPkgLoadResult {
                 containerPackage: ToolPackage { name: "package_a".into(), ..ToolPackage::default() },
@@ -2649,10 +2649,10 @@ mod tests {
             let fs = Arc::new(TestFileSystemHost::default());
             let file = if source.ends_with(".toolpkg") { source.to_string() } else { format!("{source}/main.js") };
             fs.files.lock().unwrap().insert(file.clone(), b"old-code".to_vec());
-            manager.filesystem = Arc::new(operit_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(fs.clone(), "/".into(), "/workspaces".into()));
+            manager.filesystem = Arc::new(animabot_vfs::VisualFileSystem::VisualFileSystem::builtinOnly(fs.clone(), "/".into(), "/workspaces".into()));
             let mut runtime = manager.getToolPkgContainerRuntime("package_a").unwrap();
             runtime.sourceType = ToolPkgSourceType::EXTERNAL;
-            runtime.sourcePath = format!("/operitapp/data{source}");
+            runtime.sourcePath = format!("/animabot/data{source}");
             manager.registerToolPkg(ToolPkgLoadResult {
                 containerPackage: ToolPackage { name: "package_a".into(), ..ToolPackage::default() },
                 containerRuntime: runtime, ..ToolPkgLoadResult::default()

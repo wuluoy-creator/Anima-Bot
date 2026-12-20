@@ -21,7 +21,7 @@ function fixture() {
     sessions.set(session.sessionId, session);
     return session;
   }
-  context.__operitNativeCallToolStructured = registry.binding((requestId, type, name, parameters) => {
+  context.__animabotNativeCallToolStructured = registry.binding((requestId, type, name, parameters) => {
     assert.equal(type, 'default');
     calls.push({ name, parameters: structuredClone(parameters) });
     let data;

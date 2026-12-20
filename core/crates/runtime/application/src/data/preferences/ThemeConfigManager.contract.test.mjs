@@ -12,12 +12,12 @@ const validator = readFileSync(resolve(here, 'ThemePreferenceSnapshot.rs'), 'utf
 const rustTests = readFileSync(resolve(here, 'ThemeConfigManager.tests.rs'), 'utf8');
 const preferences = readFileSync(resolve(here, 'UserPreferencesManager.rs'), 'utf8');
 const fixture = JSON.parse(readFileSync(resolve(here, 'theme_snapshot_fixture.json'), 'utf8'));
-const dart = readFileSync(resolve(repository, 'apps/flutter/packages/operit_ui/lib/src/model/theme_preference_snapshot.dart'), 'utf8');
+const dart = readFileSync(resolve(repository, 'apps/flutter/packages/animabot_ui/lib/src/model/theme_preference_snapshot.dart'), 'utf8');
 const reader = readFileSync(resolve(repository, 'apps/flutter/app/lib/data/preferences/UserPreferencesManager.dart'), 'utf8');
-const surfaces = readFileSync(resolve(repository, 'apps/flutter/packages/operit_ui/lib/src/model/theme_surface_style.dart'), 'utf8');
+const surfaces = readFileSync(resolve(repository, 'apps/flutter/packages/animabot_ui/lib/src/model/theme_surface_style.dart'), 'utf8');
 const appearanceUi = readFileSync(resolve(repository, 'apps/flutter/app/lib/ui/features/settings/appearance/AppearanceSettingsPanel.dart'), 'utf8');
 const bubbleUi = readFileSync(resolve(repository, 'apps/flutter/app/lib/ui/features/settings/appearance/BubbleImageAdjustEditor.dart'), 'utf8');
-const application = readFileSync(resolve(repository, 'core/crates/runtime/application/src/core/application/OperitApplication.rs'), 'utf8');
+const application = readFileSync(resolve(repository, 'core/crates/runtime/application/src/core/application/AnimaBotApplication.rs'), 'utf8');
 const modules = readFileSync(resolve(here, 'mod.rs'), 'utf8');
 const store = readFileSync(resolve(repository, 'core/crates/persistence/store/src/PreferencesDataStore.rs'), 'utf8');
 const paths = readFileSync(resolve(repository, 'core/crates/foundation/host-contract/src/RuntimeStorageLayout.rs'), 'utf8');
@@ -265,7 +265,7 @@ test('factory and manager use the actual runtime-bound ordinary preference host'
   assert.match(factory, /Ok\(ThemeConfigManager::new\(storageHost\)\)/);
   assert.doesNotMatch(factory, /defaultRuntimeStorageHost|RuntimeStorePaths|UserPreferencesManager::getInstance/);
   assert.match(body(manager, 'new'), /UserPreferencesManager::store\(storageHost\)/);
-  assert.match(body(preferences, 'store'), /PreferencesDataStore::newWithStorage\(storage, OperitPaths::USER_PREFERENCES_PATH\)/);
+  assert.match(body(preferences, 'store'), /PreferencesDataStore::newWithStorage\(storage, AnimaBotPaths::USER_PREFERENCES_PATH\)/);
   assert.match(paths, /USER_PREFERENCES_PATH:\s*&str\s*=\s*"runtime\/config\/preferences\/user_preferences\.preferences\.json"/);
   assert.match(modules, /#\[path = "ThemeConfigManager.rs"\]\s*pub mod ThemeConfigManager/);
   assert.match(modules, /pub use ThemeConfigManager::\*/);

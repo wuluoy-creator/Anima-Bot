@@ -38,12 +38,12 @@
             android:layout_height="wrap_content"
             android:duplicateParentState="true" />
 
-        <!-- Operit: keep the explicit stop action beside the service status. -->
+        <!-- Anima-Bot: keep the explicit stop action beside the service status. -->
         <com.google.android.material.button.MaterialButton
             android:id="@android:id/button1"
             style="@style/CardButton"
             android:layout_marginTop="12dp"
-            android:text="@string/operit_stop_service"
+            android:text="@string/animabot_stop_service"
             android:visibility="gone"
             app:icon="@drawable/ic_server_error_24dp" />
 

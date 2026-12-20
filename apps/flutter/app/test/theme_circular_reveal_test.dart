@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/theme/ThemeCircularRevealHost.dart';
+import 'package:animabot/ui/theme/ThemeCircularRevealHost.dart';
 
 /// Verifies that the sidebar circle continuously reveals the whole screen.
 void main() {

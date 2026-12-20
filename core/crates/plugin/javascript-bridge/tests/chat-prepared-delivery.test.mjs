@@ -4,7 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 function runtime(native) {
   const context = vm.createContext({}), registry = installScopedHostRuntime(context);
-  context.__operitNativeCallToolStructured = registry.binding((id, type, name, parameters) => {
+  context.__animabotNativeCallToolStructured = registry.binding((id, type, name, parameters) => {
     assert.equal(type, 'default');
     try { registry.settle(id, { success: true, data: native(name, JSON.parse(JSON.stringify(parameters))) }); }
     catch (error) { registry.settle(id, String(error), true); }

@@ -12,11 +12,11 @@ function fixture(){
 test('WebView serves only the offline control document and rejects other navigation/resources',async()=>{
   const f=fixture();await f.render().props.onLoad();const view=f.render().children[0];
   assert.equal(view.type,'WebView');assert.equal(view.props.domStorageEnabled,false);
-  assert.deepEqual(view.props.onShouldOverrideUrlLoading({url:'https://maintenance.operit.local/'}),{action:'allow'});
+  assert.deepEqual(view.props.onShouldOverrideUrlLoading({url:'https://maintenance.animabot.local/'}),{action:'allow'});
   assert.deepEqual(view.props.onShouldOverrideUrlLoading({url:'https://example.com/'}),{action:'cancel'});
-  assert.equal(view.props.onInterceptRequest({url:'https://maintenance.operit.local/'}).response.filePath,'/cache/control.html');
+  assert.equal(view.props.onInterceptRequest({url:'https://maintenance.animabot.local/'}).response.filePath,'/cache/control.html');
   assert.deepEqual(view.props.onInterceptRequest({url:'file:///etc/passwd'}),{action:'block'});
-  assert.deepEqual(view.props.onInterceptRequest({url:'https://maintenance.operit.local/extra.js'}),{action:'block'});
+  assert.deepEqual(view.props.onInterceptRequest({url:'https://maintenance.animabot.local/extra.js'}),{action:'block'});
   assert.equal(f.cleanup(),'MaintenanceHost');
 });
 test('host validates the handler envelope and exposes only dashboard operations',async()=>{

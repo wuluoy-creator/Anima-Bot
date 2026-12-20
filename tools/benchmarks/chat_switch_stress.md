@@ -30,29 +30,30 @@ widget; it does not time an automated click in the full application. Findings mu
 be described with those boundaries. Profile runs measure an actual native window;
 headless debug results are diagnostic and are not release-device latency estimates.
 
-From `apps/flutter/app`, with a current release native bridge DLL:
+Prepare the [pinned Flutter SDK](../../BUILDING.md#local-build-tools), then run
+from `apps/flutter/app` with a current release native bridge DLL:
 
 ```powershell
-$env:OPERIT_CHAT_STRESS_LIBRARY = 'ABSOLUTE_PATH_TO_RELEASE_BRIDGE_DLL'
-fvm flutter test test/chat_switch_stress_test.dart --no-pub --reporter expanded
+$env:ANIMABOT_CHAT_STRESS_LIBRARY = 'ABSOLUTE_PATH_TO_RELEASE_BRIDGE_DLL'
+& ./.fvm/flutter_sdk/bin/flutter.bat test test/chat_switch_stress_test.dart --no-pub --reporter expanded
 ```
 
 For the Windows profile runner:
 
 ```powershell
-$env:OPERIT_CHAT_STRESS_OUTPUT = 'ABSOLUTE_OUTPUT_DIRECTORY'
-fvm flutter drive --profile --no-pub -d windows --driver=test_driver/chat_switch_stress_driver.dart --target=integration_test/chat_switch_stress_test.dart --dart-define=OPERIT_CHAT_STRESS_LIBRARY=ABSOLUTE_PATH_TO_RELEASE_BRIDGE_DLL
+$env:ANIMABOT_CHAT_STRESS_OUTPUT = 'ABSOLUTE_OUTPUT_DIRECTORY'
+& ./.fvm/flutter_sdk/bin/flutter.bat drive --profile --no-pub -d windows --driver=test_driver/chat_switch_stress_driver.dart --target=integration_test/chat_switch_stress_test.dart --dart-define=ANIMABOT_CHAT_STRESS_LIBRARY=ABSOLUTE_PATH_TO_RELEASE_BRIDGE_DLL
 ```
 
-Use `--dart-define=OPERIT_CHAT_STRESS_CASE=two-messages` for the two-message case,
+Use `--dart-define=ANIMABOT_CHAT_STRESS_CASE=two-messages` for the two-message case,
 `two-tool-messages` for real file-change contributions, or `small` for the 20-message baseline,
 or choose another exact fixture id from the source. Without an explicitly supplied
 library the ordinary widget test is skipped. The harness saves incremental results
 under `build/chat_switch_stress/latest.json`, and each run keeps its independent
 runtime database and native logs for inspection. The profile driver also exports
-its integration report to `OPERIT_CHAT_STRESS_OUTPUT`.
+its integration report to `ANIMABOT_CHAT_STRESS_OUTPUT`.
 
-Use `--dart-define=OPERIT_CHAT_STRESS_CODING=true` to enable the coding suite in
+Use `--dart-define=ANIMABOT_CHAT_STRESS_CODING=true` to enable the coding suite in
 the isolated fixture, including its suspension of the character-card owner.
 
 The native Windows Host resolves packaged resources next to the executable.
@@ -63,7 +64,7 @@ application uses its normal bundle layout. Preserve the native library and
 packaged assets across baseline/optimized comparisons.
 
 For CPU sampling, launch a single case with `--start-paused --no-dds` and
-`--dart-define=OPERIT_CHAT_STRESS_CPU_PROFILE=true`, then resume its VM isolate
+`--dart-define=ANIMABOT_CHAT_STRESS_CPU_PROFILE=true`, then resume its VM isolate
 through the VM service. The harness exports `cpu-<case>-<repeat>.json` when a VM
 service is enabled. This mode adds profiling overhead and should not replace the
 ordinary before/after timing run. Native events and watch callbacks must be
@@ -84,6 +85,6 @@ and plugin invocation; `stage` identifies the stage reached if a request fails.
 
 The harness also mounts `ChatContextStatsTopBarButton`, including its actual cold
 context estimate and polling. Projection follows the application's default-off
-`OPERIT_CHAT_MESSAGE_PROJECTION` build constant. Pass
-`--dart-define=OPERIT_CHAT_MESSAGE_PROJECTION=true` explicitly when measuring the
+`ANIMABOT_CHAT_MESSAGE_PROJECTION` build constant. Pass
+`--dart-define=ANIMABOT_CHAT_MESSAGE_PROJECTION=true` explicitly when measuring the
 projection-enabled path. Keep that value identical for before/after comparisons.

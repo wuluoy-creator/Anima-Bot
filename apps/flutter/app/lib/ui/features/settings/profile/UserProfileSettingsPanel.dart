@@ -4,15 +4,15 @@ import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/runtime/RuntimeBootstrapManager.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import '../../../theme/OperitGlassSurface.dart';
-import '../../../theme/OperitTheme.dart';
-import '../../../theme/OperitThemeAssets.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import '../../../theme/AnimaBotGlassSurface.dart';
+import '../../../theme/AnimaBotTheme.dart';
+import '../../../theme/AnimaBotThemeAssets.dart';
 import '../../packages/components/StoreVisuals.dart';
 import 'UserProfileSummaryTile.dart';
 
@@ -57,7 +57,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
     final l10n = context.l10n;
     final manager = RuntimeBootstrapManager.instance;
     final activeIdentity = manager.activeIdentity;
-    final avatarUri = OperitTheme.of(
+    final avatarUri = AnimaBotTheme.of(
       context,
     ).themePreferenceSnapshot.customUserAvatarUri;
     final hasAvatar = avatarUri != null && avatarUri.trim().isNotEmpty;
@@ -234,7 +234,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
       if (!mounted) {
         return;
       }
-      await OperitTheme.of(context).saveActiveThemeUserAvatarSettings(
+      await AnimaBotTheme.of(context).saveActiveThemeUserAvatarSettings(
         customUserAvatarUri: imported.storagePath,
       );
       widget.onProfileChanged?.call();
@@ -246,7 +246,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
   /// Clears the configured user avatar while preserving other theme settings.
   Future<void> _clearAvatar() async {
     try {
-      await OperitTheme.of(
+      await AnimaBotTheme.of(
         context,
       ).saveActiveThemeUserAvatarSettings(customUserAvatarUri: '');
       widget.onProfileChanged?.call();
@@ -400,7 +400,7 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return OperitGlassSurface(
+    return AnimaBotGlassSurface(
       color: storeCardColor(scheme),
       borderRadius: storeCardRadius,
       border: Border.all(color: storeCardBorderColor(scheme)),
@@ -450,7 +450,7 @@ class _ProfileRow extends StatelessWidget {
                   Text(
                     title,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: OperitFontWeight.bold,
+                      fontWeight: AnimaBotFontWeight.bold,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

@@ -6,15 +6,15 @@
 //! own locked entry point, after a timestamped backup, verified by a shadow
 //! reconstruction of the control command set.
 
-use operit_util::RuntimeStorageLayout::{RUNTIME_SPACE_CONTROL_PROJECTION_PATH, RUNTIME_SPACE_DOCTOR_COUNTERS_PATH};
+use animabot_util::RuntimeStorageLayout::{RUNTIME_SPACE_CONTROL_PROJECTION_PATH, RUNTIME_SPACE_DOCTOR_COUNTERS_PATH};
 use super::*;
 use crate::PeerStateStore::PeerStateStore;
-use operit_store::NetworkControlStore::{NetworkControlCommandRecord, NETWORK_CONTROL_SYNC_DOMAIN};
-use operit_store::PreferencesDataStore::CoreNodeStateStore;
-use operit_store::SyncOperationStore::{
+use animabot_store::NetworkControlStore::{NetworkControlCommandRecord, NETWORK_CONTROL_SYNC_DOMAIN};
+use animabot_store::PreferencesDataStore::CoreNodeStateStore;
+use animabot_store::SyncOperationStore::{
     OperationLogLineFinding, SyncOperation, SyncOperationStore,
 };
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
@@ -379,11 +379,11 @@ pub fn diagnose(service: &dyn NodeSpaceContext, repair: bool) -> Result<SpaceHea
     }
 
     // D6: dual-copy consistency between journals and the control projection.
-    let projectionStore = operit_store::NetworkControlStore::NetworkControlStore::projectionStore(service.storage());
+    let projectionStore = animabot_store::NetworkControlStore::NetworkControlStore::projectionStore(service.storage());
     let projectionEntries = projectionStore.data().map_err(|error| error.to_string())?.entries();
     let mut projectionOperations = Vec::new();
     for (key, encoded) in &projectionEntries {
-        if key == operit_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME { continue; }
+        if key == animabot_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME { continue; }
         match serde_json::from_value::<SyncOperation>(encoded.clone()) {
             Ok(operation) => projectionOperations.push(operation),
             Err(error) => findings.push(SpaceDoctorFinding {
@@ -498,9 +498,9 @@ fn runRepair(
         let scan = sync.scanOperationLog(&deviceId).map_err(|error| error.to_string())?;
         shadowOperations.extend(scan.operations.iter().cloned());
     }
-    let projectionStore = operit_store::NetworkControlStore::NetworkControlStore::projectionStore(service.storage());
+    let projectionStore = animabot_store::NetworkControlStore::NetworkControlStore::projectionStore(service.storage());
     for (key, encoded) in projectionStore.data().map_err(|error| error.to_string())?.entries() {
-        if key == operit_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME { continue; }
+        if key == animabot_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME { continue; }
         if let Ok(operation) = serde_json::from_value::<SyncOperation>(encoded) {
             shadowOperations.push(operation);
         }

@@ -1,5 +1,5 @@
 use super::*;
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
     HttpDownloadResult, HttpImageDelivery, HttpStreamChunkCallback, HttpStreamClosedCallback,
     HttpStreamHost, HttpStreamOpenedCallback, HttpStreamResponseCallback,
@@ -100,7 +100,7 @@ impl HttpStreamHost for ResponseHost {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for ResponseHost {
     fn imageDelivery(&self) -> HttpImageDelivery {
         HttpImageDelivery::Bytes

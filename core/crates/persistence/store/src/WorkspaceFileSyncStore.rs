@@ -7,9 +7,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use operit_util::FileUtils::FileUtils;
-use operit_host_api::{HostError, HostResult, RuntimeStorageHost};
-use operit_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership, MANAGED_FILE_ROOTS};
+use animabot_util::FileUtils::FileUtils;
+use animabot_host_api::{HostError, HostResult, RuntimeStorageHost};
+use animabot_util::RuntimeStorageLayout::{runtimeStorageOwnership, RuntimeStorageOwnership, MANAGED_FILE_ROOTS};
 use crate::FileSyncPolicy::{FileSyncPolicy, FileReference, POLICY_PATH, REFERENCE_SUFFIX, MAX_POLICY_BYTES, readLimitedForScan, ignored, readIgnoreForScan, isControl};
 use serde::{Deserialize, Serialize};
 
@@ -182,7 +182,7 @@ impl WorkspaceFileSyncStore {
     pub fn prepareDownload(&self, roots: &[String]) -> Result<WorkspaceDownloadSummary, String> {
         let mut summary = self.downloadSummary(roots)?;
         if summary.requiresActivation
-            && summary.downloadBytes < operit_util::RuntimeStorageLayout::CHAT_FILE_SYNC_AUTO_ACTIVATION_BYTES {
+            && summary.downloadBytes < animabot_util::RuntimeStorageLayout::CHAT_FILE_SYNC_AUTO_ACTIVATION_BYTES {
             self.subscribe(roots)?;
             summary.requiresActivation = false;
         }
@@ -375,7 +375,7 @@ impl WorkspaceFileSyncStore {
                 let mut candidates = Inventory::new();
                 self.collect(&entry.path, &entry.path, &policy, &mut rules, &mut candidates, &mut skipped)?;
                 // Locally authored files and existing offline copies retain automatic
-                // sync. Merely preparing .operit/sync.json while reading chat metadata
+                // sync. Merely preparing .animabot/sync.json while reading chat metadata
                 // must never opt a remote workspace into downloading its contents.
                 if !subscriptions.contains(&entry.path)
                     && !state.deferred.range(format!("{}/", entry.path)..).next()
@@ -535,7 +535,7 @@ impl WorkspaceFileSyncStore {
         match result {
             Ok(policy) => Some(policy),
             Err(error) => {
-                operit_util::AppLogger::AppLogger::w("WorkspaceFileSyncStore",
+                animabot_util::AppLogger::AppLogger::w("WorkspaceFileSyncStore",
                     &format!("Skipping workspace sync policy for {path}; retaining prior sync state: {error}"));
                 None
             }
@@ -544,10 +544,10 @@ impl WorkspaceFileSyncStore {
 
     /// Retains prior inventory when access is denied or a file disappears during scanning.
     fn scanRead<T>(&self, result: HostResult<T>, path: &str, skipped: &mut ScanSkips) -> Result<Option<T>, String> {
-        operit_host_api::FileScan::read(result, |error| {
+        animabot_host_api::FileScan::read(result, |error| {
             skipped.unresolved.insert(path.to_string());
             skipped.paths.insert(path.to_string());
-            operit_util::AppLogger::AppLogger::w("WorkspaceFileSyncStore",
+            animabot_util::AppLogger::AppLogger::w("WorkspaceFileSyncStore",
                 &format!("Skipping inaccessible workspace path {path}; retaining prior sync state: {error}"));
         }).map_err(|error| format!("Workspace path {path}: {error}"))
     }
@@ -561,7 +561,7 @@ impl WorkspaceFileSyncStore {
             let bytes = reference.bytes().map_err(HostError::new)?;
             if !missing {
                 let old: FileReference = serde_json::from_slice(&readLimitedForScan(self.host.as_ref(), &sidecar, MAX_POLICY_BYTES)?).map_err(|_| HostError::new(format!("Reference path is occupied: {sidecar}")))?;
-                if old.format != "operit_file_reference" || old.version != 1 || old.path != reference.path { return Err(HostError::new(format!("Reference path is occupied: {sidecar}"))); }
+                if old.format != "animabot_file_reference" || old.version != 1 || old.path != reference.path { return Err(HostError::new(format!("Reference path is occupied: {sidecar}"))); }
             }
             self.host.writeBytesAtomically(&sidecar, &bytes)?;
             return Ok(FileStamp { size: bytes.len() as i64, modifiedAt: Some(self.host.modifiedAt(&sidecar)?) });
@@ -996,7 +996,7 @@ pub fn managedDirectory(path: &str) -> Result<String, String> {
 }
 pub fn managedVfsPath(path: &str) -> Result<String, String> {
     MANAGED_FILE_ROOTS.iter().find_map(|(vfs, storage)| path.strip_prefix(&format!("{storage}/"))
-        .map(|relative| operit_vfs::VfsPath::joinVfsPath(vfs, relative)))
+        .map(|relative| animabot_vfs::VfsPath::joinVfsPath(vfs, relative)))
         .unwrap_or_else(|| Err("Not a managed VFS file".into()))
 }
 

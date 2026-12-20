@@ -1,12 +1,12 @@
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use operit_store::PreferencesDataStore::{
+use animabot_store::PreferencesDataStore::{
     stringPreferencesKey, Flow, PreferencesDataStore, PreferencesDataStoreError,
 };
-use operit_util::OperitPaths;
+use animabot_util::AnimaBotPaths;
 
 pub struct PreferenceStorageManager {
     storageHost: Arc<dyn RuntimeStorageHost>,
@@ -60,7 +60,7 @@ impl PreferenceStorageManager {
         Ok(self
             .openStore(&fileName)?
             .dataFlow()
-            .map(|preferences| preferences.entries().into_iter().filter(|(key, _)| key != operit_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME).collect()))
+            .map(|preferences| preferences.entries().into_iter().filter(|(key, _)| key != animabot_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME).collect()))
     }
 
     /// Writes one value to a named custom preference file.
@@ -131,7 +131,7 @@ impl PreferenceStorageManager {
         let fileName = normalizePreferenceFileName(fileName)?;
         self.openStore(&fileName)?.edit(|preferences| {
             for (key, _) in preferences.entries() {
-                if key == operit_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME { continue; }
+                if key == animabot_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME { continue; }
                 preferences.remove(&stringPreferencesKey(&key));
             }
         })
@@ -148,9 +148,9 @@ fn preferencesDataStore(
     storage: Arc<dyn RuntimeStorageHost>,
     fileName: &str,
 ) -> Result<PreferencesDataStore, PreferencesDataStoreError> {
-    let path = OperitPaths::customPreferenceStoragePath(fileName)
+    let path = AnimaBotPaths::customPreferenceStoragePath(fileName)
         .map_err(PreferencesDataStoreError::Message)?;
-    if path == operit_util::RuntimeStorageLayout::APP_LANGUAGE_PREFERENCES_PATH {
+    if path == animabot_util::RuntimeStorageLayout::APP_LANGUAGE_PREFERENCES_PATH {
         let store =
             super::UserPreferencesManager::UserPreferencesManager::languageStore(storage.clone());
         return Ok((*store).clone());
@@ -177,7 +177,7 @@ fn normalizePreferenceFileName(fileName: &str) -> Result<String, PreferencesData
 /// Validates and normalizes one custom preference key.
 fn normalizePreferenceKey(key: &str) -> Result<String, PreferencesDataStoreError> {
     let key = key.trim();
-    if key == operit_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME {
+    if key == animabot_store::PreferencesDataStore::PREFERENCES_SCHEMA_VERSION_KEY_NAME {
         return Err(PreferencesDataStoreError::Message("The schema version is owned by its preference module".into()));
     }
     if key.is_empty() {

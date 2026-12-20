@@ -1,4 +1,4 @@
-# operit-proxy-bridge
+# animabot-proxy-bridge
 
 Core-app communication bridge components.
 
@@ -12,4 +12,4 @@ Core-app communication bridge components.
 
 - Does not scan proxy roots.
 - Does not generate Rust or Dart code.
-- Does not convert Rust values to Link payloads; conversion lives in `operit-rslink-runtime`.
+- Does not convert Rust values to Link payloads; conversion lives in `animabot-rslink-runtime`.

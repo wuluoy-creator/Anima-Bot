@@ -1,6 +1,6 @@
 import type { AgentStatus } from "../model.js";
 
-export const CONVERSATION_ROUTE = "toolpkg:com.operit.subagents:ui:conversation";
+export const CONVERSATION_ROUTE = "toolpkg:com.animabot.subagents:ui:conversation";
 
 export const statusIcons: Record<AgentStatus, string> = {
   starting: "hourglassEmpty", running: "playArrow", completed: "checkCircle",

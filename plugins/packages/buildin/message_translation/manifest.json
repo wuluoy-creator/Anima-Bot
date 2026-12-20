@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "toolpkg_id": "com.operit.message_translation",
+  "toolpkg_id": "com.animabot.message_translation",
   "version": "0.1.1",
   "api_version": "2.0.0",
   "main": "dist/main.js",

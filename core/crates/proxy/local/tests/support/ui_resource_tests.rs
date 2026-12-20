@@ -1,6 +1,6 @@
 use super::*;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_host_api::{
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_host_api::{
     AppListData, AppOperationData, AppUsageTimeResultData, DeviceInfoData, LocationData,
     NotificationData, OCRLanguage, OCRQuality, SystemNotificationRequest, SystemOperationHost,
     SystemSettingData,
@@ -10,7 +10,7 @@ use operit_host_api::{
 struct TestSystemLocale;
 
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl SystemOperationHost for TestSystemLocale {
     /// Returns the fixed locale used by embedded package registration.
     #[allow(non_snake_case)]
@@ -20,7 +20,7 @@ impl SystemOperationHost for TestSystemLocale {
 
     async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str) -> HostResult<SystemSettingData> { unreachable!() }
     async fn getSystemSetting(&self, namespace: &str, setting: &str) -> HostResult<SystemSettingData> { unreachable!() }
-    async fn installApp(&self, source: &dyn operit_host_api::FileSource, timing: operit_host_api::AppInstallTiming) -> HostResult<AppOperationData> { unreachable!() }
+    async fn installApp(&self, source: &dyn animabot_host_api::FileSource, timing: animabot_host_api::AppInstallTiming) -> HostResult<AppOperationData> { unreachable!() }
     async fn uninstallApp(&self, packageName: &str) -> HostResult<AppOperationData> { unreachable!() }
     async fn listInstalledApps(&self, includeSystemApps: bool) -> HostResult<AppListData> { unreachable!() }
     async fn startApp(&self, packageName: &str) -> HostResult<AppOperationData> { unreachable!() }
@@ -30,10 +30,10 @@ impl SystemOperationHost for TestSystemLocale {
     async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool) -> HostResult<LocationData> { unreachable!() }
     async fn getDeviceInfo(&self) -> HostResult<DeviceInfoData> { unreachable!() }
     async fn captureScreenshot(&self) -> HostResult<String> { unreachable!() }
-    async fn recognizeText(&self, imagePath: &dyn operit_host_api::FileSource, language: OCRLanguage, quality: OCRQuality) -> HostResult<String> { unreachable!() }
+    async fn recognizeText(&self, imagePath: &dyn animabot_host_api::FileSource, language: OCRLanguage, quality: OCRQuality) -> HostResult<String> { unreachable!() }
 
     /// Rejects notifications outside this fixture's scope.
-    fn sendNotification(&self, _: operit_host_api::SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> {
+    fn sendNotification(&self, _: animabot_host_api::SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> {
         panic!("Unexpected host call: sendNotification")
     }
 
@@ -43,14 +43,14 @@ impl SystemOperationHost for TestSystemLocale {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "headless real-package latency probe"]
 async fn package_ui_headless_latency_probe() {
-    use operit_plugin_sdk::toolpkg::ToolPkgPackageService::ToolPkgPackageHost;
+    use animabot_plugin_sdk::toolpkg::ToolPkgPackageService::ToolPkgPackageHost;
     use std::time::Instant;
     let _test_guard = SHARED_CONCURRENCY_TEST_LOCK.lock().await;
     let (storage, app) = package_test_application();
     let packages = app.packageManager();
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
     let proxy = LocalCoreProxy::new(app);
-    let package = "com.operit.character_cards";
+    let package = "com.animabot.character_cards";
     {
         let manager = packages.lock().unwrap();
         println!(
@@ -164,7 +164,7 @@ async fn package_ui_headless_latency_probe() {
     }
 }
 
-use operit_host_api::{
+use animabot_host_api::{
     FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
     GrepCodeResult, HostEnvironmentDescriptor,
 };
@@ -242,7 +242,7 @@ macro_rules! delegate_filesystem {
     };
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl FileSystemHost for GatedFileSystem {
     /// Delegates file sharing to the underlying host.
     async fn shareFile(&self, path: &str, title: &str) -> HostResult<()> {
@@ -297,7 +297,7 @@ fn package_request(method: &str, args: Value) -> CoreCallRequest {
 fn start_package_call(
     proxy: LocalCoreProxy,
     request: CoreCallRequest,
-) -> std::thread::JoinHandle<operit_link::CoreCallResponse> {
+) -> std::thread::JoinHandle<animabot_link::CoreCallResponse> {
     std::thread::spawn(move || {
         tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -330,10 +330,10 @@ async fn blocked_ui_resources_do_not_block_engines_or_resurrect_closed_sessions(
     hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
     configure_package_hosts(&mut hosts);
-    let app = OperitApplication::newWithContext(hosts);
+    let app = AnimaBotApplication::newWithContext(hosts);
     let packages = app.packageManager();
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
-    let package = "com.operit.character_cards";
+    let package = "com.animabot.character_cards";
     let runtime = packages
         .lock()
         .unwrap()
@@ -386,7 +386,7 @@ async fn blocked_ui_resources_do_not_block_engines_or_resurrect_closed_sessions(
     let script: Option<String> = fromCoreValue(result).unwrap();
     let expected = {
         let manager = packages.lock().unwrap();
-        operit_plugin_sdk::toolpkg::ToolPkgPackageService::ToolPkgPackageService::new(&*manager)
+        animabot_plugin_sdk::toolpkg::ToolPkgPackageService::ToolPkgPackageService::new(&*manager)
             .getToolPkgComposeDslScript(package, Some(&module.id))
     };
     assert_eq!(
@@ -498,38 +498,38 @@ async fn blocked_ui_resources_do_not_block_engines_or_resurrect_closed_sessions(
 
 /// Provides the required HTTP capability while rejecting network use in resource tests.
 struct NoNetworkHttpHost;
-#[operit_host_api::async_trait]
-impl operit_host_api::HttpHost for NoNetworkHttpHost {
+#[animabot_host_api::async_trait]
+impl animabot_host_api::HttpHost for NoNetworkHttpHost {
     /// Declares buffered image delivery for tool registration.
-    fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery {
-        operit_host_api::HttpImageDelivery::Bytes
+    fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery {
+        animabot_host_api::HttpImageDelivery::Bytes
     }
     /// Rejects unexpected network requests.
     async fn executeHttpRequest(
         &self,
-        _: operit_host_api::HttpRequestData,
-    ) -> HostResult<operit_host_api::HttpResponseData> {
+        _: animabot_host_api::HttpRequestData,
+    ) -> HostResult<animabot_host_api::HttpResponseData> {
         panic!("headless resource tests must not issue HTTP requests")
     }
     /// Rejects unexpected network downloads.
     fn downloadFiles(
         &self,
-        _: operit_host_api::HttpDownloadRequest,
-        _: operit_host_api::HttpDownloadControl,
-        _: operit_host_api::HttpDownloadProgressCallback,
-    ) -> HostResult<operit_host_api::HttpDownloadResult> {
+        _: animabot_host_api::HttpDownloadRequest,
+        _: animabot_host_api::HttpDownloadControl,
+        _: animabot_host_api::HttpDownloadProgressCallback,
+    ) -> HostResult<animabot_host_api::HttpDownloadResult> {
         panic!("headless resource tests must not download files")
     }
 }
-impl operit_host_api::HttpStreamHost for NoNetworkHttpHost {
+impl animabot_host_api::HttpStreamHost for NoNetworkHttpHost {
     /// Rejects unexpected network streams.
     fn openHttpByteStream(
         &self,
         _: String,
-        _: operit_host_api::HttpRequestData,
-        _: operit_host_api::HttpStreamOpenedCallback,
-        _: operit_host_api::HttpStreamChunkCallback,
-        _: operit_host_api::HttpStreamClosedCallback,
+        _: animabot_host_api::HttpRequestData,
+        _: animabot_host_api::HttpStreamOpenedCallback,
+        _: animabot_host_api::HttpStreamChunkCallback,
+        _: animabot_host_api::HttpStreamClosedCallback,
     ) -> HostResult<()> {
         panic!("headless resource tests must not open HTTP streams")
     }
@@ -540,7 +540,7 @@ impl operit_host_api::HttpStreamHost for NoNetworkHttpHost {
 }
 
 /// Creates real package hosts with isolated storage and explicit registration ownership.
-pub(super) fn package_test_application() -> (Arc<TestRuntimeStorageHost>, OperitApplication) {
+pub(super) fn package_test_application() -> (Arc<TestRuntimeStorageHost>, AnimaBotApplication) {
     let storage = register_test_runtime_roots();
     let mut hosts = HostManager::withFileSystemHost(Arc::new(PosixFileSystemHost::new()));
     hosts.runtimeStorageHost = Some(storage.clone());
@@ -549,7 +549,7 @@ pub(super) fn package_test_application() -> (Arc<TestRuntimeStorageHost>, Operit
     hosts.hostJavaScriptRuntimeHost = Some(Arc::new(NativeHostJavaScriptRuntimeHost::new()));
     hosts.hostRuntimeTaskSchedulerHost = Some(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
     configure_package_hosts(&mut hosts);
-    let app = OperitApplication::newWithContext(hosts);
+    let app = AnimaBotApplication::newWithContext(hosts);
     (storage, app)
 }
 
@@ -560,10 +560,10 @@ pub(super) fn configure_package_hosts(hosts: &mut HostManager) {
 }
 
 /// Sends the real small character-card request through the production IPC dispatcher.
-fn character_preferences_request() -> operit_plugin_sdk::javascript::JsToolPkgIpcRequest {
-    operit_plugin_sdk::javascript::JsToolPkgIpcRequest {
+fn character_preferences_request() -> animabot_plugin_sdk::javascript::JsToolPkgIpcRequest {
+    animabot_plugin_sdk::javascript::JsToolPkgIpcRequest {
         dependency_caller: None,
-        package_target: "com.operit.character_cards".into(),
+        package_target: "com.animabot.character_cards".into(),
         caller_context_key: "ipc-resource-test".into(),
         target_context_key: None,
         target_runtime: Some("main".into()),
@@ -585,7 +585,7 @@ fn public_api_startup_fixture() -> (
 
 /// Covers the discovery and invocation requests issued by chat UI during startup.
 fn public_api_startup_requests() -> Vec<CoreCallRequest> {
-    let package = "com.operit.character_cards";
+    let package = "com.animabot.character_cards";
     let invocation = json!({
         "packageName": package, "methodName": "chat.sidebar.prepare", "payload": {"chats": []},
     });
@@ -629,7 +629,7 @@ async fn public_api_startup_waits_for_canonical_publication() {
         let value: Value = fromCoreValue(response.result.unwrap()).unwrap();
         match index {
             0 => assert!(value.as_array().unwrap().iter().any(|owner|
-                owner["containerPackageName"] == "com.operit.character_cards"
+                owner["containerPackageName"] == "com.animabot.character_cards"
                     && owner["apiName"] == "chat.sidebar.prepare")),
             1 => assert!(value.as_array().unwrap().iter().any(|name| name == "chat.sidebar.prepare")),
             _ => assert_eq!(value["entries"][0]["entryId"], "sidebar-characters"),
@@ -658,14 +658,14 @@ async fn public_api_startup_propagates_failure_to_waiters() {
 /// Preserves a running plugin across canonical installation-setting changes and rescans.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn public_api_and_ipc_preserve_the_engine_after_installation_settings_change() {
-    use operit_store::ExtensionStore::ExtensionStore;
-    use operit_tools::tools::ToolJsRuntime::invokeToolPkgIpc;
+    use animabot_store::ExtensionStore::ExtensionStore;
+    use animabot_tools::tools::ToolJsRuntime::invokeToolPkgIpc;
     let _test_guard = SHARED_CONCURRENCY_TEST_LOCK.lock().await;
     let (storage, app) = package_test_application();
     let packages = app.packageManager();
     let handler = app.aiToolHandler();
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
-    let package = "com.operit.character_cards";
+    let package = "com.animabot.character_cards";
     let context = format!("toolpkg_main:{package}");
     let proxy = LocalCoreProxy::new(app);
     let request = || package_request("invokeToolPkgPublicApi", json!({
@@ -703,7 +703,7 @@ async fn bundled_subpackage_toggle_preserves_explicit_state() {
     let packages = app.packageManager();
     RuntimePackageManager::reloadRegistry(Arc::clone(&packages)).await.unwrap();
     let mut manager = packages.lock().unwrap();
-    let container = "com.operit.plan_mode_bundle";
+    let container = "com.animabot.plan_mode_bundle";
     let child = "plan_mode_tools";
     assert!(manager.isPackageEnabled(child));
     assert!(manager.setToolPkgSubpackageEnabled(child, false), "default-enabled child must accept disablement");

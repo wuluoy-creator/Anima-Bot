@@ -1,14 +1,14 @@
 //! Core-owned device tool routing, deadlines and cancellation.
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_link::{
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_link::{
     fromCoreValue, toCoreValue, CoreCallRequest, CoreEventKind, CoreValue, CoreWatchRequest,
 };
-use operit_node_runtime::CoreNodeRouter::CoreNodeRouter;
-use operit_plugin_sdk::javascript::{
+use animabot_node_runtime::CoreNodeRouter::CoreNodeRouter;
+use animabot_plugin_sdk::javascript::{
     JsDeviceToolAction, JsDeviceToolCall, JsExecutionCompletion, JsToolCallRequest,
     JsToolCallResult, JsToolCallResultData,
 };
-use operit_tools::tools::DeviceTools::{
+use animabot_tools::tools::DeviceTools::{
     failure, DeviceToolRuntime, DEVICE_TOOL_TARGET,
 };
 use std::collections::HashMap;
@@ -94,9 +94,9 @@ impl CoreDeviceToolRuntime {
         }
         if device.action == JsDeviceToolAction::Port {
             let (call, _) =
-                operit_tools::tools::EdgePortTool::prepare_device_port(&device.node_id, &request)?;
+                animabot_tools::tools::EdgePortTool::prepare_device_port(&device.node_id, &request)?;
             let data = self.execute_port(device.node_id.clone(), call).await?;
-            let result = operit_tools::tools::EdgePortTool::port_result(device.node_id, data)?;
+            let result = animabot_tools::tools::EdgePortTool::port_result(device.node_id, data)?;
             return Ok(JsToolCallResult {
                 success: true,
                 data: JsToolCallResultData::Value(
@@ -111,7 +111,7 @@ impl CoreDeviceToolRuntime {
             .ok_or("Owning Core runtime is no longer available")?;
         let catalog = device.action == JsDeviceToolAction::Catalog;
         let watch = CoreWatchRequest {
-            requestId: operit_link::CoreRequestId(operit_link::nextCoreRouteRequestId(
+            requestId: animabot_link::CoreRequestId(animabot_link::nextCoreRouteRequestId(
                 "deviceTool",
             )),
             target: DEVICE_TOOL_TARGET.into(),
@@ -126,7 +126,7 @@ impl CoreDeviceToolRuntime {
             router.openDeviceToolWatch(
                 watch,
                 router.localNodeId(),
-                operit_link::RoutedCoreRequestKind::Target,
+                animabot_link::RoutedCoreRequestKind::Target,
             )
         } else {
             router.watchNode(device.node_id, watch).await
@@ -187,7 +187,7 @@ impl DeviceToolRuntime for CoreDeviceToolRuntime {
             key,
         };
         let runtime = self.clone();
-        let aiCall = operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolInvocationContext()
+        let aiCall = animabot_tools::ToolExecutionManager::ToolExecutionManager::currentToolInvocationContext()
             .is_some_and(|context| context.isAiCall());
         let (mut send, receive) = oneshot::channel();
         let scheduled = self.scheduler.scheduleHostRuntimeAsyncTask(

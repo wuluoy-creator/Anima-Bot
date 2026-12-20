@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart' as core;
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 /// Reads exact production compiler transactions prepared by the Node editor benchmark.
 core.ToolPkgComposeDslTransaction transaction(int length, int tagCount, String name) =>
@@ -25,7 +25,7 @@ Map<String, double> distribution(List<double> samples) {
 
 /// Measures real editor mount and retained input updates in Flutter's rendering pipeline.
 void main() {
-  const enabled = bool.fromEnvironment('OPERIT_CHARACTER_EDITOR_PROBE');
+  const enabled = bool.fromEnvironment('ANIMABOT_CHARACTER_EDITOR_PROBE');
   testWidgets('production character editor input performance', (tester) async {
     tester.view.physicalSize = const Size(1100, 950);
     tester.view.devicePixelRatio = 1;
@@ -44,7 +44,7 @@ void main() {
       final child = buildComposeProgramLayoutForTest(
         update: initial,
         hostContext: ComposeDslWebViewHostContext(
-          packageName: 'com.operit.character_cards',
+          packageName: 'com.animabot.character_cards',
           routeInstanceId: 'editor-probe',
           executionContextKey: 'editor-probe',
           dispatchAction: (id, [payload]) async => null,

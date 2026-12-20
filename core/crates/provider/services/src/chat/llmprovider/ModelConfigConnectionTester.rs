@@ -10,15 +10,15 @@ use crate::chat::llmprovider::AIService::{collect_response_text, AIService, Send
 use crate::chat::llmprovider::StructuredToolCallBridge::StructuredToolCallBridge;
 use crate::chat::llmprovider::ThinkingDialect::RequestThinking;
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_model::ModelConfigData::{ApiProviderType, ModelCapabilities, ResolvedModelConfig};
-use operit_model::ModelParameter::{ModelParameter, ParameterCategory, ParameterValueType};
-use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
-use operit_model::ToolPrompt::{ToolParameterSchema, ToolPrompt};
-use operit_model::AiResponseStream::AiResponseStream;
-use operit_util::ChatMarkupRegex::ChatMarkupRegex;
-use operit_util::ImagePoolManager::ImagePoolManager;
-use operit_util::MediaLinkBuilder::MediaLinkBuilder;
-use operit_util::MediaPoolManager::MediaPoolManager;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelCapabilities, ResolvedModelConfig};
+use animabot_model::ModelParameter::{ModelParameter, ParameterCategory, ParameterValueType};
+use animabot_model::PromptTurn::{PromptTurn, PromptTurnKind};
+use animabot_model::ToolPrompt::{ToolParameterSchema, ToolPrompt};
+use animabot_model::AiResponseStream::AiResponseStream;
+use animabot_util::ChatMarkupRegex::ChatMarkupRegex;
+use animabot_util::ImagePoolManager::ImagePoolManager;
+use animabot_util::MediaLinkBuilder::MediaLinkBuilder;
+use animabot_util::MediaPoolManager::MediaPoolManager;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ModelConnectionTestType {
@@ -319,13 +319,13 @@ impl ModelConfigConnectionTester {
             },
         )
         .await?;
-        let calls: Vec<_> = response.iter().filter(|part| part.kind == operit_model::MessagePart::MessagePartKind::ToolCall).collect();
+        let calls: Vec<_> = response.iter().filter(|part| part.kind == animabot_model::MessagePart::MessagePartKind::ToolCall).collect();
         if calls.len() != 1 || calls[0].toolName.as_deref() != Some("echo") || calls[0].arguments.as_ref().and_then(|arguments| arguments.string("text")) != Some("ping") || calls[0].incomplete {
             return Err("Tool call test failed: expected exactly one completed echo call with text ping.".into());
         }
         let callId = calls[0].toolCallId.clone().ok_or("Tool call test returned no call ID")?;
         history.push(PromptTurn::from_parts(PromptTurnKind::ASSISTANT, response));
-        history.push(PromptTurn::from_parts(PromptTurnKind::TOOL_RESULT, vec![operit_model::MessagePart::MessagePart::toolResult(
+        history.push(PromptTurn::from_parts(PromptTurnKind::TOOL_RESULT, vec![animabot_model::MessagePart::MessagePart::toolResult(
             "echo-result".into(), 0, Some(callId), "echo".into(), "success".into(), "ping".into(),
         )]));
         Self::executeTestRequest(
@@ -357,7 +357,7 @@ impl ModelConfigConnectionTester {
     async fn collectTestResponse(
         service: &mut Box<dyn AIService>,
         mut request: SendMessageRequest,
-    ) -> Result<Vec<operit_model::MessagePart::MessagePart>, String> {
+    ) -> Result<Vec<animabot_model::MessagePart::MessagePart>, String> {
         let stream_error: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
         let error_sink = stream_error.clone();
         request.on_non_fatal_error = Some(Arc::new(move |error| {
@@ -378,8 +378,8 @@ impl ModelConfigConnectionTester {
     }
 
     /// Consumes the complete response before accepting its authoritative terminal state.
-    async fn verifyTestResponse(stream: Box<dyn AiResponseStream>) -> Result<Vec<operit_model::MessagePart::MessagePart>, String> {
-        operit_model::AiResponseStream::collect_response_parts(stream).await
+    async fn verifyTestResponse(stream: Box<dyn AiResponseStream>) -> Result<Vec<animabot_model::MessagePart::MessagePart>, String> {
+        animabot_model::AiResponseStream::collect_response_parts(stream).await
     }
 
     async fn runCase<F, Fut>(

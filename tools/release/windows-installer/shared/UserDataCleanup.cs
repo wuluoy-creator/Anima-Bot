@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-namespace Operit.Installer
+namespace AnimaBot.Installer
 {
     public sealed class CleanupPlan
     {
@@ -20,7 +20,7 @@ namespace Operit.Installer
         public string Describe()
         {
             return "将永久删除以下目录及其全部内容：\n\n" + string.Join("\n", Directories) +
-                "\n\n同时删除 Windows 凭据管理器中的 Operit2: 凭据。\n" +
+                "\n\n同时删除 Windows 凭据管理器中的 Anima-Bot: 凭据。\n" +
                 "包含所有本机身份的聊天、设置、插件、工作区、浏览器数据和运行环境。\n" +
                 "安装版与压缩包版共用这些数据，其他副本也会失去这些本机数据。\n" +
                 "不会向其他设备或云端发送删除指令。请先导出需要保留的数据。";
@@ -48,7 +48,7 @@ namespace Operit.Installer
 
         /// <summary>Accepts explicit known folders so filesystem safety can be verified in isolation.</summary>
         public UserDataCleanup(string roaming, string local, string installFolder, IEnumerable<string> protectedPaths)
-            : this(roaming, local, installFolder, protectedPaths, DeleteCredentials, EnsureOperitStopped) { }
+            : this(roaming, local, installFolder, protectedPaths, DeleteCredentials, EnsureAnimaBotStopped) { }
 
         /// <summary>Injects credential deletion for isolated tests that never touch a real credential store.</summary>
         internal UserDataCleanup(string roaming, string local, string installFolder, IEnumerable<string> protectedPaths,
@@ -68,7 +68,7 @@ namespace Operit.Installer
         /// <summary>Reads the authoritative bootstrap record and validates all roots before any deletion.</summary>
         public CleanupPlan CreatePlan()
         {
-            var appRoot = Path.Combine(roaming, "Operit2");
+            var appRoot = Path.Combine(roaming, "Anima-Bot");
             var bootstrap = Path.Combine(appRoot, "client", "link", "local_runtime_storage.json");
             EnsureNoLinkedAncestor(bootstrap);
             string content = File.Exists(bootstrap) ? File.ReadAllText(bootstrap) : null;
@@ -85,9 +85,9 @@ namespace Operit.Installer
                 }
             }
             roots.Add(appRoot);
-            roots.Add(Path.Combine(local, "app.operit", "Operit2"));
-            roots.Add(Path.Combine(local, "Operit2"));
-            roots.Add(Path.Combine(local, "webview_all_windows", "operit2"));
+            roots.Add(Path.Combine(local, "com.animabot", "Anima-Bot"));
+            roots.Add(Path.Combine(local, "Anima-Bot"));
+            roots.Add(Path.Combine(local, "webview_all_windows", "animabot"));
             var normalized = roots.Select(Normalize).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             foreach (var root in normalized) ValidateRoot(root);
             // Keep the bootstrap record until every other directory has been removed successfully.
@@ -97,7 +97,7 @@ namespace Operit.Installer
             return new CleanupPlan { Directories = ordered, BootstrapPath = bootstrap, BootstrapContent = content };
         }
 
-        /// <summary>Rejects changed configuration, running Operit processes, links in roots, and locked files.</summary>
+        /// <summary>Rejects changed configuration, running Anima-Bot processes, links in roots, and locked files.</summary>
         public void ValidatePlan(CleanupPlan plan)
         {
             var current = CreatePlan();
@@ -122,14 +122,14 @@ namespace Operit.Installer
                 if (Directory.Exists(root)) DeleteTree(root, plan.BootstrapPath);
         }
 
-        /// <summary>Requires every Operit runtime to exit before shared data can be modified.</summary>
-        public static void EnsureOperitStopped()
+        /// <summary>Requires every Anima-Bot runtime to exit before shared data can be modified.</summary>
+        public static void EnsureAnimaBotStopped()
         {
-            var processes = Process.GetProcessesByName("operit2");
+            var processes = Process.GetProcessesByName("animabot");
             try
             {
                 if (processes.Length != 0)
-                    throw new InvalidOperationException("请先退出所有 Operit2 窗口、后台进程及命令行，再继续。 ");
+                    throw new InvalidOperationException("请先退出所有 Anima-Bot 窗口、后台进程及命令行，再继续。 ");
             }
             finally { foreach (var process in processes) process.Dispose(); }
         }
@@ -233,7 +233,7 @@ namespace Operit.Installer
             public string TargetAlias, UserName;
         }
 
-        /// <summary>Enumerates only Operit2 credentials owned by the current Windows user.</summary>
+        /// <summary>Enumerates only Anima-Bot credentials owned by the current Windows user.</summary>
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool CredEnumerate(string filter, uint flags, out uint count, out IntPtr credentials);
 
@@ -248,11 +248,11 @@ namespace Operit.Installer
         /// <summary>Clears app credentials without inspecting or logging their secret values.</summary>
         private static void DeleteCredentials()
         {
-            if (!CredEnumerate("Operit2:*", 0, out var count, out var credentials))
+            if (!CredEnumerate("Anima-Bot:*", 0, out var count, out var credentials))
             {
                 int error = Marshal.GetLastWin32Error();
                 if (error == 1168) return;
-                throw new Win32Exception(error, "无法枚举 Operit2 凭据。");
+                throw new Win32Exception(error, "无法枚举 Anima-Bot 凭据。");
             }
             try
             {
@@ -260,9 +260,9 @@ namespace Operit.Installer
                 {
                     var credential = (Credential)Marshal.PtrToStructure(
                         Marshal.ReadIntPtr(credentials, index * IntPtr.Size), typeof(Credential));
-                    if (credential.Type == 1 && credential.TargetName.StartsWith("Operit2:", StringComparison.Ordinal)
+                    if (credential.Type == 1 && credential.TargetName.StartsWith("Anima-Bot:", StringComparison.Ordinal)
                         && !CredDelete(credential.TargetName, credential.Type, 0))
-                        throw new Win32Exception(Marshal.GetLastWin32Error(), "无法删除 Operit2 凭据。");
+                        throw new Win32Exception(Marshal.GetLastWin32Error(), "无法删除 Anima-Bot 凭据。");
                 }
             }
             finally { CredFree(credentials); }
@@ -271,7 +271,7 @@ namespace Operit.Installer
         /// <summary>Removes shell entries only when their registered target belongs to this app copy.</summary>
         public static void RemoveShellEntries(string folder, string productCode)
         {
-            RemoveShellEntries(folder, productCode, @"Software\Classes\operit2",
+            RemoveShellEntries(folder, productCode, @"Software\Classes\animabot",
                 Environment.GetFolderPath(Environment.SpecialFolder.Programs),
                 Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
         }
@@ -279,22 +279,22 @@ namespace Operit.Installer
         /// <summary>Accepts isolated shell locations for ownership tests without touching real app registrations.</summary>
         internal static void RemoveShellEntries(string folder, string productCode, string protocolKey, string programs, string desktop)
         {
-            var executable = Path.Combine(Normalize(folder), "operit2.exe");
+            var executable = Path.Combine(Normalize(folder), "animabot.exe");
             using (var command = Registry.CurrentUser.OpenSubKey(protocolKey + @"\shell\open\command"))
             {
                 var registered = command?.GetValue(null) as string;
                 if (string.Equals(registered, "\"" + executable + "\" \"%1\"", StringComparison.OrdinalIgnoreCase))
                     Registry.CurrentUser.DeleteSubKeyTree(protocolKey, false);
             }
-            var menu = Path.Combine(programs, "Operit2");
+            var menu = Path.Combine(programs, "Anima-Bot");
             var shellType = Type.GetTypeFromProgID("WScript.Shell", true);
             dynamic shell = Activator.CreateInstance(shellType);
             try
             {
-                foreach (var path in new[] { Path.Combine(menu, "Operit2.lnk"),
-                    Path.Combine(menu, "Operit2 Data Rescue.lnk"), Path.Combine(menu, "Operit2 Data Cleanup.lnk"),
-                    Path.Combine(menu, "Operit2 Uninstall.lnk"),
-                    Path.Combine(desktop, "Operit2.lnk") })
+                foreach (var path in new[] { Path.Combine(menu, "Anima-Bot.lnk"),
+                    Path.Combine(menu, "Anima-Bot Data Rescue.lnk"), Path.Combine(menu, "Anima-Bot Data Cleanup.lnk"),
+                    Path.Combine(menu, "Anima-Bot Uninstall.lnk"),
+                    Path.Combine(desktop, "Anima-Bot.lnk") })
                 {
                     if (!File.Exists(path)) continue;
                     dynamic shortcut = shell.CreateShortcut(path);
@@ -303,7 +303,7 @@ namespace Operit.Installer
                         string target = shortcut.TargetPath;
                         string arguments = shortcut.Arguments;
                         if (string.Equals(target, executable, StringComparison.OrdinalIgnoreCase)
-                            || string.Equals(target, Path.Combine(folder, "Operit2DataCleanup.exe"), StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(target, Path.Combine(folder, "AnimaBotDataCleanup.exe"), StringComparison.OrdinalIgnoreCase)
                             || (string.Equals(target, Path.Combine(Environment.SystemDirectory, "msiexec.exe"), StringComparison.OrdinalIgnoreCase)
                                 && arguments == UninstallArguments(productCode)))
                             File.Delete(path);
@@ -325,18 +325,18 @@ namespace Operit.Installer
         /// <summary>Writes shortcuts to explicit directories for isolated ownership verification.</summary>
         internal static void RegisterShellEntries(string folder, string productCode, string programs, string desktop)
         {
-            var menu = Path.Combine(programs, "Operit2");
+            var menu = Path.Combine(programs, "Anima-Bot");
             Directory.CreateDirectory(menu);
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
             try
             {
-                WriteShortcut(shell, Path.Combine(menu, "Operit2.lnk"), Path.Combine(folder, "operit2.exe"), "", folder);
-                WriteShortcut(shell, Path.Combine(menu, "Operit2 Data Rescue.lnk"), Path.Combine(folder, "operit2.exe"), "--data-rescue", folder);
-                WriteShortcut(shell, Path.Combine(menu, "Operit2 Data Cleanup.lnk"), Path.Combine(folder, "Operit2DataCleanup.exe"), "", folder);
-                WriteShortcut(shell, Path.Combine(menu, "Operit2 Uninstall.lnk"), Path.Combine(Environment.SystemDirectory, "msiexec.exe"),
+                WriteShortcut(shell, Path.Combine(menu, "Anima-Bot.lnk"), Path.Combine(folder, "animabot.exe"), "", folder);
+                WriteShortcut(shell, Path.Combine(menu, "Anima-Bot Data Rescue.lnk"), Path.Combine(folder, "animabot.exe"), "--data-rescue", folder);
+                WriteShortcut(shell, Path.Combine(menu, "Anima-Bot Data Cleanup.lnk"), Path.Combine(folder, "AnimaBotDataCleanup.exe"), "", folder);
+                WriteShortcut(shell, Path.Combine(menu, "Anima-Bot Uninstall.lnk"), Path.Combine(Environment.SystemDirectory, "msiexec.exe"),
                     UninstallArguments(productCode), folder);
-                WriteShortcut(shell, Path.Combine(desktop, "Operit2.lnk"),
-                    Path.Combine(folder, "operit2.exe"), "", folder);
+                WriteShortcut(shell, Path.Combine(desktop, "Anima-Bot.lnk"),
+                    Path.Combine(folder, "animabot.exe"), "", folder);
             }
             finally { Marshal.FinalReleaseComObject(shell); }
         }
@@ -356,7 +356,7 @@ namespace Operit.Installer
                 shortcut.TargetPath = target;
                 shortcut.Arguments = arguments;
                 shortcut.WorkingDirectory = folder;
-                shortcut.IconLocation = Path.Combine(folder, "operit2.exe") + ",0";
+                shortcut.IconLocation = Path.Combine(folder, "animabot.exe") + ",0";
                 shortcut.Save();
             }
             finally { Marshal.FinalReleaseComObject(shortcut); }

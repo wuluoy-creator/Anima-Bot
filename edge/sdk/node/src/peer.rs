@@ -2,10 +2,10 @@
 //! Session encryption and Space authorization remain in the shared runtime.
 use std::sync::Arc;
 
-use operit_host_api::HostManager::HostManager;
-use operit_link::protocol::LinkDeviceInfo;
-use operit_node_runtime::HostRuntimePeerService::{HostRuntimePeerService, PeerRuntimeLimits};
-use operit_node_runtime::PeerRouter::PeerRouter;
+use animabot_host_api::HostManager::HostManager;
+use animabot_link::protocol::LinkDeviceInfo;
+use animabot_node_runtime::HostRuntimePeerService::{HostRuntimePeerService, PeerRuntimeLimits};
+use animabot_node_runtime::PeerRouter::PeerRouter;
 
 /// Creates the Edge receiver using the existing pairing and session engine.
 /// Core and Edge share confirmation codes, encryption and authorization.

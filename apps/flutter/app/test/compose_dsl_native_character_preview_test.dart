@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 import 'compose_dsl_native_character_parity_test.dart' as editor;
 
@@ -22,7 +22,7 @@ Map<String, dynamic> _fixture(String name) {
     if (node['type'] == 'Image') {
       final props = node['props'] as Map<String, dynamic>;
       if (props['path'] != null)
-        props['path'] = '/operitapp/preview/operit-avatar.png';
+        props['path'] = '/animabot/preview/animabot-avatar.png';
     }
     for (final child in node['children'] as List) {
       visit(child as Map<String, dynamic>);
@@ -47,7 +47,7 @@ Finder _readingScrollable() => find
 
 void main() {
   final screenshotDirectory =
-      Platform.environment['OPERIT_PREVIEW_SCREENSHOTS'];
+      Platform.environment['ANIMABOT_PREVIEW_SCREENSHOTS'];
   setUpAll(() async {
     // Render readable Chinese in optional local review captures on macOS.
     if (screenshotDirectory != null) {
@@ -80,11 +80,11 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetPhysicalSize);
         final avatar = File(
-          '../../../plugins/packages/buildin/character_cards/resources/operit-avatar.png',
+          '../../../plugins/packages/buildin/character_cards/resources/animabot-avatar.png',
         ).readAsBytesSync();
         final actions = <String>[];
         final host = ComposeDslWebViewHostContext(
-          packageName: 'com.operit.character_cards',
+          packageName: 'com.animabot.character_cards',
           routeInstanceId: 'preview-$entity',
           executionContextKey: 'preview-$entity',
           dispatchAction: (id, [payload]) async {
@@ -181,7 +181,7 @@ void main() {
     'expanded configuration uses readable names and remains scrollable',
     (tester) async {
       final host = ComposeDslWebViewHostContext(
-        packageName: 'com.operit.character_cards',
+        packageName: 'com.animabot.character_cards',
         routeInstanceId: 'preview-expanded',
         executionContextKey: 'preview-expanded',
         dispatchAction: (id, [payload]) async => null,

@@ -1,24 +1,24 @@
 #![allow(non_snake_case)]
 
 use super::*;
-use operit_host_api::BundledAssetSource::BundledAssetSource;
+use animabot_host_api::BundledAssetSource::BundledAssetSource;
 use crate::runtime_support::*;
 use crate::tools::AIToolHandler::AIToolHandler;
-use operit_host_api::{
+use animabot_host_api::{
     FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
     GrepCodeResult, HostError, HostResult, HostRuntimeAsyncTask, HostRuntimeTask,
     HostRuntimeTaskSchedulerHost, HostRuntimeTurnFuture, HttpHost, HttpImageDelivery, HttpStreamHost,
     RuntimeSqliteConnection, RuntimeSqliteHost, RuntimeStorageEntry, RuntimeStorageHost,
     RuntimeStorageWriteSession,
 };
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_scheduler::{NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost};
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider;
-use operit_model::ToolPrompt::SystemToolPromptCategory;
-use operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
-use operit_store::SyncOperationStore::{SyncClock, SyncOperationStore};
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_scheduler::{NativeHostJavaScriptRuntimeHost, NativeHostRuntimeTaskSchedulerHost};
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_js_bridge::javascript::JsExecutionProvider::HostJsExecutionProvider;
+use animabot_model::ToolPrompt::SystemToolPromptCategory;
+use animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore;
+use animabot_store::SyncOperationStore::{SyncClock, SyncOperationStore};
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
 use serde_json::{json, Value};
 use std::io::Write;
 use std::pin::Pin;
@@ -89,7 +89,7 @@ struct FaultFileSystem {
     failAfterPublication: Mutex<Option<(String, ToolPkgManager, String)>>,
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl FileSystemHost for FaultFileSystem {
     fn envLabel(&self) -> &str { self.inner.envLabel() }
     fn environmentDescriptor(&self) -> HostEnvironmentDescriptor { self.inner.environmentDescriptor() }
@@ -217,23 +217,23 @@ impl TestPackageProvider {
     }
 }
 
-impl operit_plugin_sdk::javascript::JsExecutionProvider for TestPackageProvider {
-    fn create_execution_engine(&self, host: Arc<dyn operit_plugin_sdk::javascript::JsExecutionHost>)
-        -> Result<Arc<dyn operit_plugin_sdk::javascript::JsExecutionEngine>, String> {
+impl animabot_plugin_sdk::javascript::JsExecutionProvider for TestPackageProvider {
+    fn create_execution_engine(&self, host: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionHost>)
+        -> Result<Arc<dyn animabot_plugin_sdk::javascript::JsExecutionEngine>, String> {
         self.inner.create_execution_engine(host)
     }
-    fn create_toolpkg_execution_engine(&self, host: Arc<dyn operit_plugin_sdk::javascript::JsExecutionHost>,
-        context: ToolPkgExecutionContext) -> Result<Arc<dyn operit_plugin_sdk::javascript::JsExecutionEngine>, String> {
+    fn create_toolpkg_execution_engine(&self, host: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionHost>,
+        context: ToolPkgExecutionContext) -> Result<Arc<dyn animabot_plugin_sdk::javascript::JsExecutionEngine>, String> {
         self.inner.create_toolpkg_execution_engine(host, context)
     }
-    fn acquire_toolpkg_execution_engine(&self, host: Arc<dyn operit_plugin_sdk::javascript::JsExecutionHost>,
+    fn acquire_toolpkg_execution_engine(&self, host: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionHost>,
         context: ToolPkgExecutionContext)
-        -> operit_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn operit_plugin_sdk::javascript::JsExecutionEngine>, String>> {
+        -> animabot_plugin_sdk::javascript::JsExecutionFuture<Result<Arc<dyn animabot_plugin_sdk::javascript::JsExecutionEngine>, String>> {
         self.inner.acquire_toolpkg_execution_engine(host, context)
     }
-    fn create_package_executor(&self, runtime: Arc<dyn operit_plugin_sdk::javascript::JsPackageRuntime>,
-        host: Arc<dyn operit_plugin_sdk::javascript::JsExecutionHost>)
-        -> Arc<dyn operit_plugin_sdk::javascript::JsPackageExecutor> {
+    fn create_package_executor(&self, runtime: Arc<dyn animabot_plugin_sdk::javascript::JsPackageRuntime>,
+        host: Arc<dyn animabot_plugin_sdk::javascript::JsExecutionHost>)
+        -> Arc<dyn animabot_plugin_sdk::javascript::JsPackageExecutor> {
         Arc::new(TestRegistrationExecutor {
             inner: self.inner.create_package_executor(runtime, host),
             registrations: self.registrations.clone(), failAt: self.failAt.clone(),
@@ -243,31 +243,31 @@ impl operit_plugin_sdk::javascript::JsExecutionProvider for TestPackageProvider 
 
 /// Injects faults at registration rather than assuming every call creates an engine.
 struct TestRegistrationExecutor {
-    inner: Arc<dyn operit_plugin_sdk::javascript::JsPackageExecutor>,
+    inner: Arc<dyn animabot_plugin_sdk::javascript::JsPackageExecutor>,
     registrations: Arc<AtomicUsize>,
     failAt: Arc<AtomicUsize>,
 }
 
-impl operit_plugin_sdk::javascript::ToolPkgRegistrationExecutor for TestRegistrationExecutor {
+impl animabot_plugin_sdk::javascript::ToolPkgRegistrationExecutor for TestRegistrationExecutor {
     /// Counts actual registrations even when the underlying engine is reused.
     fn register_toolpkg(
         &self, script: &str, function: &str, params: &BTreeMap<String, Value>,
-        resources: Option<Arc<dyn operit_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<operit_plugin_sdk::execution_result::JsExecutionResult<operit_plugin_sdk::javascript::ToolPkgMainRegistrationCapture>> {
+        resources: Option<Arc<dyn animabot_plugin_sdk::javascript::ToolPkgTextResourceHost>>,
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<animabot_plugin_sdk::execution_result::JsExecutionResult<animabot_plugin_sdk::javascript::ToolPkgMainRegistrationCapture>> {
         let call = self.registrations.fetch_add(1, Ordering::SeqCst) + 1;
         if self.failAt.compare_exchange(call, 0, Ordering::SeqCst, Ordering::SeqCst).is_ok() {
-            return Box::pin(async { Err(operit_plugin_sdk::execution_result::JsExecutionError::initialization("injected registration failure")) });
+            return Box::pin(async { Err(animabot_plugin_sdk::execution_result::JsExecutionError::initialization("injected registration failure")) });
         }
         self.inner.register_toolpkg(script, function, params, resources)
     }
 }
 
-impl operit_plugin_sdk::javascript::JsPackageExecutor for TestRegistrationExecutor {
+impl animabot_plugin_sdk::javascript::JsPackageExecutor for TestRegistrationExecutor {
     /// Preserves ordinary package execution through the real executor.
     fn execute_package_tool_streaming(
-        &self, request: &operit_plugin_sdk::javascript::JsPackageToolCallRequest,
+        &self, request: &animabot_plugin_sdk::javascript::JsPackageToolCallRequest,
         output: Option<Arc<dyn Fn(String) + Send + Sync>>,
-    ) -> operit_plugin_sdk::javascript::JsExecutionCompletion<operit_plugin_sdk::javascript::JsPackageToolCallResult> {
+    ) -> animabot_plugin_sdk::javascript::JsExecutionCompletion<animabot_plugin_sdk::javascript::JsPackageToolCallResult> {
         self.inner.execute_package_tool_streaming(request, output)
     }
 }
@@ -293,7 +293,7 @@ impl RecordingScheduler {
 impl HostRuntimeTaskSchedulerHost for RecordingScheduler {
     fn monotonicTimeMillis(&self) -> HostResult<u64> { self.inner.monotonicTimeMillis() }
     fn scheduleHostRuntimeTask(&self, name: &str, task: HostRuntimeTask) -> HostResult<()> {
-        if self.recordNotifications && name == "operit-toolpkg-runtime-change" {
+        if self.recordNotifications && name == "animabot-toolpkg-runtime-change" {
             self.pending.lock().unwrap().push(task);
             Ok(())
         } else { self.inner.scheduleHostRuntimeTask(name, task) }
@@ -334,20 +334,20 @@ impl LocalUpdateFixture {
 
     /// Installs native hosts and scans packages after releasing the canonical manager lock.
     async fn build(builtin: &'static [RuntimePluginAsset], bundled: &'static [RuntimePluginAsset], recordNotifications: bool) -> Self {
-        let root = std::env::temp_dir().join(format!("operit-local-update-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-local-update-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("artifacts")).unwrap();
         let storage = Arc::new(FaultStorage {
             inner: Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces"))),
             faults: Arc::new(Faults::default()), frozen: Default::default(), extensionRecordListings: Default::default(),
         });
-        operit_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
-        operit_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeStorageHost(storage.clone());
+        animabot_store::RuntimeStorageHost::setDefaultRuntimeSqliteHost(storage.clone());
         let scheduler = Arc::new(RecordingScheduler {
             inner: NativeHostRuntimeTaskSchedulerHost::new(), recordNotifications, pending: Default::default(),
         });
         let javascript = Arc::new(NativeHostJavaScriptRuntimeHost::new());
-        operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(scheduler.clone());
-        operit_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(javascript.clone());
+        animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost(scheduler.clone());
+        animabot_host_api::HostManager::setDefaultHostJavaScriptRuntimeHost(javascript.clone());
         let filesystem = Arc::new(FaultFileSystem {
             inner: PosixFileSystemHost::new(), faults: Arc::new(Faults::default()), frozen: Default::default(),
             failAfterPublication: Default::default(),
@@ -406,7 +406,7 @@ impl LocalUpdateFixture {
 
     fn descriptorKey(&self) -> String {
         let record = self.record();
-        operit_store::ExtensionStore::recordPath("package", TEST_ID, &record.scope).unwrap()
+        animabot_store::ExtensionStore::recordPath("package", TEST_ID, &record.scope).unwrap()
     }
 
     fn archiveKey(&self) -> String {
@@ -461,7 +461,7 @@ impl InstallationSnapshot {
         assert_eq!(saved["preference"], "saved preference");
         let record = fixture.record();
         let config = ExtensionStore::configPathForScope(TEST_ID, &record.scope).unwrap();
-        let namespace = operit_util::OperitPaths::pluginConfigDirName("kept.child").unwrap();
+        let namespace = animabot_util::AnimaBotPaths::pluginConfigDirName("kept.child").unwrap();
         let paths = [
             format!("{config}/namespaces/{namespace}/saved.json"),
             format!("{}/legacy.json", config.replacen("/plugins/configs/", "/plugins/data/", 1)),
@@ -618,15 +618,15 @@ impl ToolRuntimeSupport for TestPackageRuntimeSupport {
     fn coreNodeRouteState(&self) -> Result<RuntimeCoreNodeRouteState, String> { panic!("Unexpected runtime service: coreNodeRouteState") }
     fn bindCoreRouteChangeHandler(&self, handler: CoreRouteChangeHandler) -> Result<(), String> { panic!("Unexpected runtime service: bindCoreRouteChangeHandler") }
     fn requestCoreRouteChange<'a>(&'a self, chatId: String, targetNodeId: String, resumeContext: CoreRouteResumeContext) -> ToolRuntimeSupportFuture<'a, Result<(), String>> { panic!("Unexpected runtime service: requestCoreRouteChange") }
-    fn listModelSummaries(&self) -> Result<Vec<operit_plugin_sdk::js_sdk::models::ModelsSummary>, String> { panic!("Unexpected runtime service: listModelSummaries") }
-    fn speakSpeech(&self, _request: operit_plugin_sdk::js_sdk::tts::TtsSpeakRequest, _owner: Option<String>) -> futures_util::future::BoxFuture<'_, Result<operit_plugin_sdk::js_sdk::results::TtsSpeakResultData, String>> { panic!("Unexpected runtime service: speakSpeech") }
-    fn listTtsConfigs(&self) -> Result<Vec<operit_plugin_sdk::js_sdk::tts::TtsConfig>, String> { panic!("Unexpected runtime service: listTtsConfigs") }
-    fn listThemeConfigs(&self) -> Result<Vec<operit_plugin_sdk::js_sdk::theme::ThemeConfig>, String> { panic!("Unexpected runtime service: listThemeConfigs") }
-    fn applyThemeConfig(&self, id: String) -> Result<operit_plugin_sdk::js_sdk::theme::ThemeConfig, String> { panic!("Unexpected runtime service: applyThemeConfig") }
+    fn listModelSummaries(&self) -> Result<Vec<animabot_plugin_sdk::js_sdk::models::ModelsSummary>, String> { panic!("Unexpected runtime service: listModelSummaries") }
+    fn speakSpeech(&self, _request: animabot_plugin_sdk::js_sdk::tts::TtsSpeakRequest, _owner: Option<String>) -> futures_util::future::BoxFuture<'_, Result<animabot_plugin_sdk::js_sdk::results::TtsSpeakResultData, String>> { panic!("Unexpected runtime service: speakSpeech") }
+    fn listTtsConfigs(&self) -> Result<Vec<animabot_plugin_sdk::js_sdk::tts::TtsConfig>, String> { panic!("Unexpected runtime service: listTtsConfigs") }
+    fn listThemeConfigs(&self) -> Result<Vec<animabot_plugin_sdk::js_sdk::theme::ThemeConfig>, String> { panic!("Unexpected runtime service: listThemeConfigs") }
+    fn applyThemeConfig(&self, id: String) -> Result<animabot_plugin_sdk::js_sdk::theme::ThemeConfig, String> { panic!("Unexpected runtime service: applyThemeConfig") }
     fn getCurrentTtsConfigId(&self) -> Result<String, String> { panic!("Unexpected runtime service: getCurrentTtsConfigId") }
     fn setCurrentTtsConfigId(&self, id: String) -> Result<String, String> { panic!("Unexpected runtime service: setCurrentTtsConfigId") }
     fn readToolSourceCatalog<'a>(&'a self)
-        -> Pin<Box<dyn Future<Output = Result<operit_plugin_sdk::js_sdk::catalog::CatalogToolSources, String>> + Send + 'a>> {
+        -> Pin<Box<dyn Future<Output = Result<animabot_plugin_sdk::js_sdk::catalog::CatalogToolSources, String>> + Send + 'a>> {
         panic!("Unexpected runtime service: readToolSourceCatalog")
     }
     fn readEnvironmentVariable(&self, packageName: &str, key: &str) -> Result<Option<String>, String> { panic!("Unexpected runtime service: readEnvironmentVariable") }
@@ -642,77 +642,77 @@ impl ToolRuntimeSupport for TestPackageRuntimeSupport {
     fn generateMcpPluginDescription<'a>(&'a self, pluginName: &'a str, toolDescriptions: &'a [String]) -> ToolRuntimeSupportFuture<'a, Result<String, String>> { panic!("Unexpected runtime service: generateMcpPluginDescription") }
     fn startChatServices(&self) -> Result<(), String> { panic!("Unexpected runtime service: startChatServices") }
     fn stopChatServices(&self) -> Result<(), String> { panic!("Unexpected runtime service: stopChatServices") }
-    fn chatAgentStatus(&self, chatId: &str) -> Result<operit_plugin_sdk::js_sdk::results::AgentStatusResultData, String> { panic!("Unexpected runtime service: chatAgentStatus") }
+    fn chatAgentStatus(&self, chatId: &str) -> Result<animabot_plugin_sdk::js_sdk::results::AgentStatusResultData, String> { panic!("Unexpected runtime service: chatAgentStatus") }
     fn switchMainChat<'a>(&'a self, chatId: &'a str) -> ToolRuntimeSupportFuture<'a, Result<(), String>> { panic!("Unexpected runtime service: switchMainChat") }
     fn createChatRuntime<'a>(&'a self, setAsCurrentChat: bool, sourceChatId: Option<String>, parentChatId: Option<String>, input: Option<serde_json::Value>) -> ToolRuntimeSupportFuture<'a, Result<String, String>> { panic!("Unexpected runtime service: createChatRuntime") }
     fn listScheduledChatMessages<'a>(&'a self, owner: &'a str)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>> { panic!("Unexpected scheduled chat runtime access") }
-    fn deliverPreparedChatMessage<'a>(&'a self, request: operit_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>> { panic!("Unexpected prepared chat runtime access") }
-    fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: operit_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatScheduleMessageResultData, String>> { panic!("Unexpected prepared chat runtime access") }
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatScheduledMessagesResultData, String>> { panic!("Unexpected scheduled chat runtime access") }
+    fn deliverPreparedChatMessage<'a>(&'a self, request: animabot_plugin_sdk::js_sdk::chat::ChatPreparedMessageRequest)
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatPreparedDeliveryResultData, String>> { panic!("Unexpected prepared chat runtime access") }
+    fn scheduleChatMessage<'a>(&'a self, owner: &'a str, request: animabot_plugin_sdk::js_sdk::chat::ChatScheduledMessageRequest)
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatScheduleMessageResultData, String>> { panic!("Unexpected prepared chat runtime access") }
     fn cancelScheduledChatMessage<'a>(&'a self, owner: &'a str, id: String)
-        -> futures_util::future::BoxFuture<'a, Result<operit_plugin_sdk::js_sdk::results::ChatCancelScheduledMessageResultData, String>> { panic!("Unexpected prepared chat runtime access") }
+        -> futures_util::future::BoxFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::ChatCancelScheduledMessageResultData, String>> { panic!("Unexpected prepared chat runtime access") }
 
-    fn readChatExtension(&self, owner: &str, target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget) -> Result<Option<operit_plugin_sdk::js_sdk::core::JsonObject>, String> { panic!("Unexpected runtime service: readChatExtension") }
-    fn writeChatExtension(&self, owner: &str, target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget, value: operit_plugin_sdk::js_sdk::core::JsonObject) -> Result<operit_plugin_sdk::js_sdk::core::JsonObject, String> { panic!("Unexpected runtime service: writeChatExtension") }
-    fn deleteChatExtension(&self, owner: &str, target: &operit_plugin_sdk::js_sdk::chat::ChatExtensionTarget) -> Result<bool, String> { panic!("Unexpected runtime service: deleteChatExtension") }
-    fn openPluginChatMessage(&self, owner: &str, request: operit_plugin_sdk::js_sdk::chat::ChatSendRequest, observeParts: bool) -> Result<operit_plugin_sdk::js_sdk::JsAsyncIterable<operit_plugin_sdk::js_sdk::chat::ChatSendEvent>, String> { panic!("Unexpected runtime service: openPluginChatMessage") }
-    fn requestPluginChatCancellation(&self, owner: &str, chatId: &str) -> Result<operit_plugin_sdk::js_sdk::chat::ChatCancelResult, String> { panic!("Unexpected runtime service: requestPluginChatCancellation") }
-    fn sendChatMessage<'a>(&'a self, request: RuntimeChatSendRequest) -> ToolRuntimeSupportFuture<'a, Result<operit_plugin_sdk::js_sdk::results::MessageSendResultData, String>> { panic!("Unexpected runtime service: sendChatMessage") }
+    fn readChatExtension(&self, owner: &str, target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget) -> Result<Option<animabot_plugin_sdk::js_sdk::core::JsonObject>, String> { panic!("Unexpected runtime service: readChatExtension") }
+    fn writeChatExtension(&self, owner: &str, target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget, value: animabot_plugin_sdk::js_sdk::core::JsonObject) -> Result<animabot_plugin_sdk::js_sdk::core::JsonObject, String> { panic!("Unexpected runtime service: writeChatExtension") }
+    fn deleteChatExtension(&self, owner: &str, target: &animabot_plugin_sdk::js_sdk::chat::ChatExtensionTarget) -> Result<bool, String> { panic!("Unexpected runtime service: deleteChatExtension") }
+    fn openPluginChatMessage(&self, owner: &str, request: animabot_plugin_sdk::js_sdk::chat::ChatSendRequest, observeParts: bool) -> Result<animabot_plugin_sdk::js_sdk::JsAsyncIterable<animabot_plugin_sdk::js_sdk::chat::ChatSendEvent>, String> { panic!("Unexpected runtime service: openPluginChatMessage") }
+    fn requestPluginChatCancellation(&self, owner: &str, chatId: &str) -> Result<animabot_plugin_sdk::js_sdk::chat::ChatCancelResult, String> { panic!("Unexpected runtime service: requestPluginChatCancellation") }
+    fn sendChatMessage<'a>(&'a self, request: RuntimeChatSendRequest) -> ToolRuntimeSupportFuture<'a, Result<animabot_plugin_sdk::js_sdk::results::MessageSendResultData, String>> { panic!("Unexpected runtime service: sendChatMessage") }
     fn callChatModel<'a>(&'a self, request: RuntimeChatCallRequest) -> ToolRuntimeSupportFuture<'a, Result<String, String>> { panic!("Unexpected runtime service: callChatModel") }
 }
 
 struct LanguageHost;
 #[allow(unused_variables)]
-#[operit_host_api::async_trait]
-impl operit_host_api::SystemOperationHost for LanguageHost {
-    fn getSystemLanguageCode(&self) -> operit_host_api::HostResult<String> { Ok("en".into()) }
-    fn sendNotification(&self, request: operit_host_api::SystemNotificationRequest) -> operit_host_api::SystemNotificationFuture<'_> { panic!("Unexpected host call: sendNotification") }
-    async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str,) -> operit_host_api::HostResult<operit_host_api::SystemSettingData> { panic!("Unexpected host call: modifySystemSetting") }
-    async fn getSystemSetting(&self, namespace: &str, setting: &str) -> operit_host_api::HostResult<operit_host_api::SystemSettingData> { panic!("Unexpected host call: getSystemSetting") }
-    async fn installApp(&self, source: &dyn operit_host_api::FileSource, timing: operit_host_api::AppInstallTiming) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { panic!("Unexpected host call: installApp") }
-    async fn uninstallApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { panic!("Unexpected host call: uninstallApp") }
-    async fn listInstalledApps(&self, includeSystemApps: bool) -> operit_host_api::HostResult<operit_host_api::AppListData> { panic!("Unexpected host call: listInstalledApps") }
-    async fn startApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { panic!("Unexpected host call: startApp") }
-    async fn stopApp(&self, packageName: &str) -> operit_host_api::HostResult<operit_host_api::AppOperationData> { panic!("Unexpected host call: stopApp") }
-    async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> operit_host_api::HostResult<operit_host_api::NotificationData> { panic!("Unexpected host call: getNotifications") }
-    async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool,) -> operit_host_api::HostResult<operit_host_api::AppUsageTimeResultData> { panic!("Unexpected host call: getAppUsageTime") }
-    async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool,) -> operit_host_api::HostResult<operit_host_api::LocationData> { panic!("Unexpected host call: getDeviceLocation") }
-    async fn getDeviceInfo(&self) -> operit_host_api::HostResult<operit_host_api::DeviceInfoData> { panic!("Unexpected host call: getDeviceInfo") }
-    async fn captureScreenshot(&self) -> operit_host_api::HostResult<String> { panic!("Unexpected host call: captureScreenshot") }
-    async fn recognizeText(&self, imagePath: &dyn operit_host_api::FileSource, language: operit_host_api::OCRLanguage, quality: operit_host_api::OCRQuality,) -> operit_host_api::HostResult<String> { panic!("Unexpected host call: recognizeText") }
+#[animabot_host_api::async_trait]
+impl animabot_host_api::SystemOperationHost for LanguageHost {
+    fn getSystemLanguageCode(&self) -> animabot_host_api::HostResult<String> { Ok("en".into()) }
+    fn sendNotification(&self, request: animabot_host_api::SystemNotificationRequest) -> animabot_host_api::SystemNotificationFuture<'_> { panic!("Unexpected host call: sendNotification") }
+    async fn modifySystemSetting(&self, namespace: &str, setting: &str, value: &str,) -> animabot_host_api::HostResult<animabot_host_api::SystemSettingData> { panic!("Unexpected host call: modifySystemSetting") }
+    async fn getSystemSetting(&self, namespace: &str, setting: &str) -> animabot_host_api::HostResult<animabot_host_api::SystemSettingData> { panic!("Unexpected host call: getSystemSetting") }
+    async fn installApp(&self, source: &dyn animabot_host_api::FileSource, timing: animabot_host_api::AppInstallTiming) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { panic!("Unexpected host call: installApp") }
+    async fn uninstallApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { panic!("Unexpected host call: uninstallApp") }
+    async fn listInstalledApps(&self, includeSystemApps: bool) -> animabot_host_api::HostResult<animabot_host_api::AppListData> { panic!("Unexpected host call: listInstalledApps") }
+    async fn startApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { panic!("Unexpected host call: startApp") }
+    async fn stopApp(&self, packageName: &str) -> animabot_host_api::HostResult<animabot_host_api::AppOperationData> { panic!("Unexpected host call: stopApp") }
+    async fn getNotifications(&self, limit: i32, includeOngoing: bool) -> animabot_host_api::HostResult<animabot_host_api::NotificationData> { panic!("Unexpected host call: getNotifications") }
+    async fn getAppUsageTime(&self, packageName: &str, sinceHours: i32, limit: i32, includeSystemApps: bool,) -> animabot_host_api::HostResult<animabot_host_api::AppUsageTimeResultData> { panic!("Unexpected host call: getAppUsageTime") }
+    async fn getDeviceLocation(&self, timeout: i32, highAccuracy: bool, includeAddress: bool,) -> animabot_host_api::HostResult<animabot_host_api::LocationData> { panic!("Unexpected host call: getDeviceLocation") }
+    async fn getDeviceInfo(&self) -> animabot_host_api::HostResult<animabot_host_api::DeviceInfoData> { panic!("Unexpected host call: getDeviceInfo") }
+    async fn captureScreenshot(&self) -> animabot_host_api::HostResult<String> { panic!("Unexpected host call: captureScreenshot") }
+    async fn recognizeText(&self, imagePath: &dyn animabot_host_api::FileSource, language: animabot_host_api::OCRLanguage, quality: animabot_host_api::OCRQuality,) -> animabot_host_api::HostResult<String> { panic!("Unexpected host call: recognizeText") }
 }
 
 struct RejectingHttpHost;
 
-impl operit_host_api::HttpStreamHost for RejectingHttpHost {
+impl animabot_host_api::HttpStreamHost for RejectingHttpHost {
     /// Rejects streams unrelated to local transfer endpoints.
     fn openHttpByteStream(
-        &self, _: String, _: operit_host_api::HttpRequestData,
-        _: operit_host_api::HttpStreamOpenedCallback,
-        _: operit_host_api::HttpStreamChunkCallback,
-        _: operit_host_api::HttpStreamClosedCallback,
-    ) -> operit_host_api::HostResult<()> { unreachable!() }
+        &self, _: String, _: animabot_host_api::HttpRequestData,
+        _: animabot_host_api::HttpStreamOpenedCallback,
+        _: animabot_host_api::HttpStreamChunkCallback,
+        _: animabot_host_api::HttpStreamClosedCallback,
+    ) -> animabot_host_api::HostResult<()> { unreachable!() }
 
     /// Rejects stream shutdown without a corresponding transfer HTTP request.
-    fn closeHttpByteStream(&self, _: &str) -> operit_host_api::HostResult<()> { unreachable!() }
+    fn closeHttpByteStream(&self, _: &str) -> animabot_host_api::HostResult<()> { unreachable!() }
 }
 
-#[operit_host_api::async_trait]
-impl operit_host_api::HttpHost for RejectingHttpHost {
+#[animabot_host_api::async_trait]
+impl animabot_host_api::HttpHost for RejectingHttpHost {
     /// Rejects image delivery unrelated to byte transfers.
-    fn imageDelivery(&self) -> operit_host_api::HttpImageDelivery { unreachable!() }
+    fn imageDelivery(&self) -> animabot_host_api::HttpImageDelivery { unreachable!() }
 
     /// Rejects accidental buffered network reads in local transfer tests.
-    async fn executeHttpRequest(&self, _: operit_host_api::HttpRequestData)
-        -> operit_host_api::HostResult<operit_host_api::HttpResponseData> { unreachable!() }
+    async fn executeHttpRequest(&self, _: animabot_host_api::HttpRequestData)
+        -> animabot_host_api::HostResult<animabot_host_api::HttpResponseData> { unreachable!() }
 
     /// Rejects accidental bulk downloads in local transfer tests.
     fn downloadFiles(
-        &self, _: operit_host_api::HttpDownloadRequest, _: operit_host_api::HttpDownloadControl,
-        _: operit_host_api::HttpDownloadProgressCallback,
-    ) -> operit_host_api::HostResult<operit_host_api::HttpDownloadResult> { unreachable!() }
+        &self, _: animabot_host_api::HttpDownloadRequest, _: animabot_host_api::HttpDownloadControl,
+        _: animabot_host_api::HttpDownloadProgressCallback,
+    ) -> animabot_host_api::HostResult<animabot_host_api::HttpDownloadResult> { unreachable!() }
 }
 
 
@@ -882,7 +882,7 @@ async fn registration_load_issues_are_logged_without_relogging_ui_reads() {
     let logs = logged();
     assert!(!logs.is_empty(), "UI load diagnostic was omitted from plugin logs");
     let entry = logs.last().unwrap();
-    assert_eq!(entry.priority, operit_util::AppLogger::ERROR);
+    assert_eq!(entry.priority, animabot_util::AppLogger::ERROR);
     let payload = entry.message.strip_prefix("event=plugin.package.load_issue ").unwrap();
     let fields: Value = serde_json::from_str(payload).unwrap();
     assert_eq!(fields["sourcePath"], issue.sourcePath);
@@ -1063,7 +1063,7 @@ async fn market_and_mismatched_runtime_owners_are_rejected_without_staging() {
         match mismatch {
             "market" => changed.sourceType = ToolPkgSourceType::MARKET,
             "container_name" => changed.packageName = "other.container".into(),
-            "source_path" => changed.sourcePath = "/operitapp/data/extensions/device/packages/other.toolpkg".into(),
+            "source_path" => changed.sourcePath = "/animabot/data/extensions/device/packages/other.toolpkg".into(),
             _ => unreachable!(),
         }
         manager.toolPkgManagerMut().replaceRuntimeMaps(containers, children.clone());
@@ -1146,7 +1146,7 @@ async fn duplicated_scope_records_are_not_merged_or_overwritten() {
     duplicate.scope = "space".into();
     duplicate.sourceName = "shadow.toolpkg".into();
     duplicate.settings["installationScope"] = json!("space");
-    let shadowKey = operit_store::ExtensionStore::recordPath("package", TEST_ID, "space").unwrap();
+    let shadowKey = animabot_store::ExtensionStore::recordPath("package", TEST_ID, "space").unwrap();
     let shadow = serde_json::to_vec(&duplicate).unwrap();
     fixture.storage.writeBytes(&shadowKey, &shadow).unwrap();
     fixture.provider.failRegistration(0);

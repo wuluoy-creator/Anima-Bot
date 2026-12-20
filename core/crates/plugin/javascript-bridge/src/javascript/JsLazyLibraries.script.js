@@ -1,5 +1,5 @@
 /** Installs trusted libraries on first export access within their owning runtime. */
-function __operitInstallBootstrapLibraries(libraries) {
+function __animabotInstallBootstrapLibraries(libraries) {
     libraries.forEach(
     /** Owns one library initialization state without sharing it across runtimes. */
     function (library) {
@@ -15,7 +15,7 @@ function __operitInstallBootstrapLibraries(libraries) {
             if (initializing) throw new Error('Circular bootstrap library access: ' + name);
             initializing = true;
             try {
-                var source = __operitNativeReadBootstrapLibrary(name);
+                var source = __animabotNativeReadBootstrapLibrary(name);
                 (0, eval)(source);
                 exports.forEach(
                 /** Requires all declared exports to be installed before initialization completes. */

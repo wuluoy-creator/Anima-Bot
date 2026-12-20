@@ -54,10 +54,10 @@ public class WebViewUserScriptsTest {
           view, "window.nativeReady=true;", Collections.singleton("*"))).thenReturn(handler);
 
       MethodChannel.Result result = call(registrar.userScripts, "add", "source", "window.nativeReady=true;");
-      verify(result).success("operit-user-script-1");
+      verify(result).success("animabot-user-script-1");
       registrar.userScripts.injectLegacyScripts(view);
       verify(view, never()).evaluateJavascript(anyString(), isNull());
-      call(registrar.userScripts, "remove", "identifier", "operit-user-script-1");
+      call(registrar.userScripts, "remove", "identifier", "animabot-user-script-1");
       verify(handler).remove();
       registrar.userScripts.dispose();
     }
@@ -72,9 +72,9 @@ public class WebViewUserScriptsTest {
       WebView view = mock(WebView.class);
       registrar.getInstanceManager().addDartCreatedInstance(view, 1L);
       verify(call(registrar.userScripts, "add", "source", "window.first=true;"))
-          .success("operit-user-script-1");
+          .success("animabot-user-script-1");
       verify(call(registrar.userScripts, "add", "source", "window.second=true;"))
-          .success("operit-user-script-2");
+          .success("animabot-user-script-2");
       compat.verifyNoInteractions();
       verify(view, never()).evaluateJavascript(anyString(), isNull());
 
@@ -85,7 +85,7 @@ public class WebViewUserScriptsTest {
       assertTrue(captured.getAllValues().get(1).contains("window.second=true;"));
       assertNotEquals(captured.getAllValues().get(0), captured.getAllValues().get(1));
       clearInvocations(view);
-      call(registrar.userScripts, "remove", "identifier", "operit-user-script-1");
+      call(registrar.userScripts, "remove", "identifier", "animabot-user-script-1");
       registrar.userScripts.injectLegacyScripts(view);
       verify(view).evaluateJavascript(eq(captured.getAllValues().get(1)), isNull());
       clearInvocations(view);

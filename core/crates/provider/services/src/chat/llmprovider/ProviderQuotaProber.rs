@@ -2,9 +2,9 @@
 
 use super::ProviderHttp::{self, RequestBuilder};
 use http::header::{HeaderName, HeaderValue, ACCEPT, AUTHORIZATION};
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_model::ModelConfigData::{ApiProviderType, ProviderProfile};
-use operit_model::ProviderQuota::{
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_model::ModelConfigData::{ApiProviderType, ProviderProfile};
+use animabot_model::ProviderQuota::{
     ProviderBalanceProtocol, ProviderQuotaProbeConfig, ProviderQuotaProbeOutcome,
     QuotaAccountKind, QuotaBalanceBreakdown, QuotaProbeStatus, QuotaWindow, QuotaWindowKind,
 };

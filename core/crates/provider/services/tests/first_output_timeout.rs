@@ -2,19 +2,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use operit_providers::{chat, runtime_support};
+use animabot_providers::{chat, runtime_support};
 #[path = "../../tests/ProviderMediaTestSupport.rs"]
 mod runtime_fixture;
 
-use operit_host_api::HostManager::{setDefaultHostRuntimeTaskSchedulerHost, setDefaultHttpHost};
-use operit_host_api::{
+use animabot_host_api::HostManager::{setDefaultHostRuntimeTaskSchedulerHost, setDefaultHttpHost};
+use animabot_host_api::{
     HostError, HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     HostRuntimeTurnFuture, HttpDownloadControl, HttpDownloadProgressCallback, HttpDownloadRequest,
     HttpDownloadResult, HttpHost, HttpImageDelivery, HttpRequestData, HttpResponseData,
     HttpResponseHead, HttpStreamChunkCallback, HttpStreamClosedCallback, HttpStreamHost,
     HttpStreamOpenedCallback, HttpStreamResponseCallback,
 };
-use operit_providers::chat::llmprovider::{
+use animabot_providers::chat::llmprovider::{
     AIService::{collect_response_text, AIService, AiServiceError, SendMessageRequest},
     ClaudeProvider::ClaudeProvider,
     DeepseekProvider::DeepseekProvider,
@@ -163,7 +163,7 @@ impl HttpStreamHost for HttpFixture {
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl HttpHost for HttpFixture {
     /// Declares in-memory image delivery for this network-only fixture.
     fn imageDelivery(&self) -> HttpImageDelivery {
@@ -351,7 +351,7 @@ async fn retries_after_first_output_timeout(
         .unwrap();
     let collect = async {
         let mut text = String::new();
-        output.collect(&mut |event| { if let operit_model::AiResponseStream::AiResponseEvent::Text { text: chunk, .. } = event { text.push_str(&chunk); } }).await;
+        output.collect(&mut |event| { if let animabot_model::AiResponseStream::AiResponseEvent::Text { text: chunk, .. } = event { text.push_str(&chunk); } }).await;
         (text, output.terminal_failure())
     };
     let drive = async {

@@ -3,18 +3,18 @@ mod consistency;
 
 use crate::PeerSync::{PeerSyncMethod, SyncRequest, NODE_SYNC_TARGET};
 use futures_util::{stream, StreamExt};
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::TimeUtils::currentTimeMillis;
-use operit_link::{fromCoreValue, toCoreValue, CoreCallRequest, CorePushRequest, CoreValue};
-use operit_store::CoreSpaceStore::{CoreSpace, CoreSpaceStore};
-use operit_store::NetworkControlStore::NetworkControlStore;
-use operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore;
-use operit_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
-use operit_store::RuntimeFileSyncStore::{RuntimeFileSyncReference, RuntimeFileSyncStore};
-use operit_store::SyncOperationStore::{subscribeSyncMutations, syncMutationRevision, SyncMutationSubscription, SyncOperation, SyncOperationKnowledge};
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::TimeUtils::currentTimeMillis;
+use animabot_link::{fromCoreValue, toCoreValue, CoreCallRequest, CorePushRequest, CoreValue};
+use animabot_store::CoreSpaceStore::{CoreSpace, CoreSpaceStore};
+use animabot_store::NetworkControlStore::NetworkControlStore;
+use animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore;
+use animabot_util::RuntimeStorageLayout::RUNTIME_SYNC_DIR_PATH;
+use animabot_store::RuntimeFileSyncStore::{RuntimeFileSyncReference, RuntimeFileSyncStore};
+use animabot_store::SyncOperationStore::{subscribeSyncMutations, syncMutationRevision, SyncMutationSubscription, SyncOperation, SyncOperationKnowledge};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use operit_store::PreferencesDataStore::StateFlow;
+use animabot_store::PreferencesDataStore::StateFlow;
 use crate::SpaceSyncProgress::{SpaceSyncObservation, SpaceSyncProgress, SyncProgressTracker};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -122,7 +122,7 @@ static SPACE_SYNC_SERVICES: OnceLock<Mutex<BTreeMap<String, Weak<SpacePersistenc
 #[derive(Default)]
 struct SyncFailureContext {
     network: bool,
-    link: Option<operit_link::CoreLinkError>,
+    link: Option<animabot_link::CoreLinkError>,
 }
 
 tokio::task_local! { static SYNC_FAILURE: std::cell::RefCell<SyncFailureContext>; }
@@ -131,7 +131,7 @@ tokio::task_local! { static SYNC_FAILURE: std::cell::RefCell<SyncFailureContext>
 /// Box the operation before capturing it so large sync futures do not multiply
 /// their stack footprint through task-local and caller state machines.
 fn classifySync<T>(operation: impl std::future::Future<Output = Result<T, String>>)
-    -> impl std::future::Future<Output = (Result<T, String>, bool, Option<operit_link::CoreLinkError>)> {
+    -> impl std::future::Future<Output = (Result<T, String>, bool, Option<animabot_link::CoreLinkError>)> {
     let operation = Box::pin(operation);
     SYNC_FAILURE.scope(std::cell::RefCell::new(SyncFailureContext::default()), async move {
         let result = operation.await;
@@ -142,7 +142,7 @@ fn classifySync<T>(operation: impl std::future::Future<Output = Result<T, String
 }
 
 /// Retains transport provenance before the existing application API formats the error.
-fn syncLinkError(error: operit_link::CoreLinkError) -> String {
+fn syncLinkError(error: animabot_link::CoreLinkError) -> String {
     recordSyncTransportError(&error);
     if crate::PeerProtocol::PeerProtocol::rejectsConnection(&error) {
         error.code
@@ -152,7 +152,7 @@ fn syncLinkError(error: operit_link::CoreLinkError) -> String {
 }
 
 /// Marks transport failures before shared Space helpers format a routed response.
-pub(crate) fn recordSyncTransportError(error: &operit_link::CoreLinkError) {
+pub(crate) fn recordSyncTransportError(error: &animabot_link::CoreLinkError) {
     let network = matches!(error.code.as_str(), "CORE_NODE_UNREACHABLE" | "PEER_LINK_CLOSED" | "PEER_RESPONSE_CLOSED"
         | "PEER_SEND_FAILED" | "PEER_CONNECTION_CLOSED" | "PEER_CONNECT_TIMEOUT" | "PEER_HEARTBEAT_TIMEOUT"
         | "PEER_SYNC_NETWORK_FAILED" | "PEER_SECURITY");
@@ -238,7 +238,7 @@ impl SpacePersistenceSyncService {
         let startedAt = currentTimeMillis();
         self.state.nodeRouter.nodeServices()?;
         self.state.spaceStore.initialize()?;
-        operit_util::AppLogger::AppLogger::v(
+        animabot_util::AppLogger::AppLogger::v(
             "SpacePersistenceSyncService",
             &format!(
                 "space store initialize done elapsedMs={}",
@@ -257,7 +257,7 @@ impl SpacePersistenceSyncService {
             };
             let service = SpacePersistenceSyncService { state };
             if let Err(error) = service.scheduleSynchronization("sync_mutation") {
-                operit_util::AppLogger::AppLogger::e(
+                animabot_util::AppLogger::AppLogger::e(
                     "SpacePersistenceSyncService",
                     &format!("Space persistence sync scheduling failed: {error}"),
                 );
@@ -275,10 +275,10 @@ impl SpacePersistenceSyncService {
             ("peer change watcher", self.startPeerChangeWatcher()),
         ] {
             if let Err(error) = result {
-                operit_util::AppLogger::AppLogger::w("SpacePersistenceSyncService", &format!("{context}: {error}"));
+                animabot_util::AppLogger::AppLogger::w("SpacePersistenceSyncService", &format!("{context}: {error}"));
             }
         }
-        operit_util::AppLogger::AppLogger::v(
+        animabot_util::AppLogger::AppLogger::v(
             "SpacePersistenceSyncService",
             &format!(
                 "peer availability watcher started elapsedMs={}",
@@ -291,7 +291,7 @@ impl SpacePersistenceSyncService {
             let _ = self.stop();
             return Err(error);
         }
-        operit_util::AppLogger::AppLogger::v(
+        animabot_util::AppLogger::AppLogger::v(
             "SpacePersistenceSyncService",
             &format!(
                 "space sync scheduling done elapsedMs={}",
@@ -341,11 +341,11 @@ impl SpacePersistenceSyncService {
                     let service = SpacePersistenceSyncService { state };
                     let mut changes = 0;
                     if let Err(error) = crate::fault_isolation::run("workspace file scanner", || service.workspaceFiles().scan().map(|scanned| changes = scanned)) {
-                        operit_util::AppLogger::AppLogger::w("SpacePersistenceSyncService",
+                        animabot_util::AppLogger::AppLogger::w("SpacePersistenceSyncService",
                             &format!("Workspace scan failed; no missing-file deletions published: {error}"));
                     }
                     // Reclamation belongs to background maintenance, never a file commit.
-                    operit_store::SyncOperationStore::SyncOperationStore::new(
+                    animabot_store::SyncOperationStore::SyncOperationStore::new(
                         service.state.localRuntime.runtimeStorageHost(), RUNTIME_SYNC_DIR_PATH,
                     ).collectBlobs(None);
                     // A productive round pulls the scanner back to fast polling;
@@ -390,7 +390,7 @@ impl SpacePersistenceSyncService {
                     let Some(state) = weakState.upgrade() else { break; };
                     if !state.active.load(Ordering::Acquire) { break; }
                     if let Err(error) = (SpacePersistenceSyncService { state }).scheduleSynchronization("peer_connection_changed") {
-                        operit_util::AppLogger::AppLogger::w(
+                        animabot_util::AppLogger::AppLogger::w(
                             "SpacePersistenceSyncService", &format!("Peer change sync scheduling failed: {error}"));
                     }
                 }
@@ -415,7 +415,7 @@ impl SpacePersistenceSyncService {
             let service = crate::RuntimeRemoteLinkService::RuntimeRemoteLinkService::newWithRouter(
                 (*self.state.localRuntime).clone(), self.state.nodeRouter.clone());
             if let Err(error) = service.retireRemovedDevice().await {
-                operit_util::AppLogger::AppLogger::w(
+                animabot_util::AppLogger::AppLogger::w(
                     "SpacePersistenceSyncService",
                     &format!("Removed-device retirement check failed: {error}"),
                 );
@@ -538,7 +538,7 @@ impl SpacePersistenceSyncService {
             return Ok(());
         }
         let startedAt = currentTimeMillis();
-        operit_util::AppLogger::AppLogger::i("SpacePersistenceSyncService", &format!(
+        animabot_util::AppLogger::AppLogger::i("SpacePersistenceSyncService", &format!(
             "sync_pass.start target={targetNodeId} trigger={trigger} limit={limit} queuedMs={}",
             startedAt - requestedAt));
         let space = self.state.spaceStore.space()?;
@@ -563,7 +563,7 @@ impl SpacePersistenceSyncService {
                 self.recordPeerPassCompleted(&targetNodeId, *allowed).await?;
                 let pending = self.state.peerGates.lock().map_err(|error| error.to_string())?
                     .get(&targetNodeId).is_some_and(|gate| gate.pendingWork);
-                operit_util::AppLogger::AppLogger::i("SpacePersistenceSyncService", &format!(
+                animabot_util::AppLogger::AppLogger::i("SpacePersistenceSyncService", &format!(
                     "sync_pass.done target={targetNodeId} trigger={trigger} businessReplication={allowed} pending={pending} elapsedMs={}",
                     currentTimeMillis() - startedAt));
                 if *allowed && pending {
@@ -576,11 +576,11 @@ impl SpacePersistenceSyncService {
                 self.recordPeerFailure(&targetNodeId, networkFailure, error).await;
                 let retryAt = self.state.peerGates.lock().map_err(|error| error.to_string())?
                     .get(&targetNodeId).filter(|gate| gate.consecutiveFailures > 0).map(|gate| gate.nextFullSyncAllowedAt);
-                operit_util::AppLogger::AppLogger::w("SpacePersistenceSyncService", &format!(
+                animabot_util::AppLogger::AppLogger::w("SpacePersistenceSyncService", &format!(
                     "sync_pass.failed target={targetNodeId} trigger={trigger} retryAt={retryAt:?} elapsedMs={} error={error}",
                     currentTimeMillis() - startedAt));
                 let details = linkFailure.and_then(|failure| failure.details)
-                    .and_then(|details| operit_link::fromCoreValue(details).ok());
+                    .and_then(|details| animabot_link::fromCoreValue(details).ok());
                 self.state.progress.finish(&targetNodeId, false, retryAt, Some(error.clone()), details);
             }
         }
@@ -593,7 +593,7 @@ impl SpacePersistenceSyncService {
     /// Exchanges preferences after the business receipts so those receipts cannot acknowledge unsent edits.
     async fn synchronizePeer(&self, targetNodeId: &str, limit: usize, force: bool) -> Result<bool, String> {
         if !self.state.nodeRouter.nodeIsReachable(targetNodeId)? {
-            return Err(syncLinkError(operit_link::CoreLinkError::new("CORE_NODE_UNREACHABLE", format!(
+            return Err(syncLinkError(animabot_link::CoreLinkError::new("CORE_NODE_UNREACHABLE", format!(
                 "synchronization target is not reachable in the current device space: {targetNodeId}"
             ))));
         }
@@ -670,7 +670,7 @@ impl SpacePersistenceSyncService {
         } else { false };
         // Small device-owned preferences are available to every admitted member;
         // their clocks and payloads are separate from business replica clocks.
-        let preferenceStore = operit_store::DevicePreferencesStore::DevicePreferencesStore::new(self.state.localRuntime.runtimeStorageHost());
+        let preferenceStore = animabot_store::DevicePreferencesStore::DevicePreferencesStore::new(self.state.localRuntime.runtimeStorageHost());
         let preferenceScope = self.state.spaceStore.space()?.spaceId;
         // Every member receives its own configuration. Storage providers also
         // exchange the local device's configuration as a backup; lightweight
@@ -685,7 +685,7 @@ impl SpacePersistenceSyncService {
                 crate::NodeSpaceService::NODE_SPACE_CONTROL_TARGET, "exchangePreferences",
                 serde_json::to_value(preferences).map_err(|e| e.to_string())?)?;
             let response = self.state.nodeRouter.callNode(targetNodeId.to_string(), request).await;
-            let preferences: operit_store::DevicePreferencesStore::DevicePreferences = decodeCoreResponse(response.result.map_err(syncLinkError)?)?;
+            let preferences: animabot_store::DevicePreferencesStore::DevicePreferences = decodeCoreResponse(response.result.map_err(syncLinkError)?)?;
             if preferences.spaceId != preferenceScope || preferences.nodeId != preferenceNodeId
                 || self.state.spaceStore.space()?.spaceId != preferenceScope
                 || !control.currentState()?.memberNodeIds.iter().any(|node| node == targetNodeId)
@@ -721,7 +721,7 @@ impl SpacePersistenceSyncService {
 
     /// Publishes local outboxes before comparing the same boundary advertised to peers.
     async fn localStateSummary(&self) -> Result<String, String> {
-        let store = operit_store::SyncOperationStore::SyncOperationStore::new(
+        let store = animabot_store::SyncOperationStore::SyncOperationStore::new(
             self.state.localRuntime.runtimeStorageHost(), RUNTIME_SYNC_DIR_PATH);
         store.publishPreferenceOutboxes().map_err(|e|e.to_string())?;
         let value: Value = self.callLocal("syncClockDigest", serde_json::json!({})).await?;
@@ -809,7 +809,7 @@ impl SpacePersistenceSyncService {
                 }
                 Err(error) => {
                     self.recordPeerFailure(targetNodeId, networkFailure, &error).await;
-                    operit_util::AppLogger::AppLogger::w("SpacePersistenceSyncService", &format!(
+                    animabot_util::AppLogger::AppLogger::w("SpacePersistenceSyncService", &format!(
                         "sync_gate.probe_failed target={targetNodeId} networkFailure={networkFailure} retryDelayMs={} error={error}",
                         if networkFailure { peerFullSyncBackoffMs(gate.consecutiveFailures.saturating_add(1)) } else { 0 }));
                     !networkFailure
@@ -817,7 +817,7 @@ impl SpacePersistenceSyncService {
             }
         };
         if decision {
-            operit_util::AppLogger::AppLogger::i("SpacePersistenceSyncService", &format!(
+            animabot_util::AppLogger::AppLogger::i("SpacePersistenceSyncService", &format!(
                 "sync_gate.required target={targetNodeId} reasons={} failures={} pending={}",
                 reasons.join(","), gate.consecutiveFailures, gate.pendingWork));
         }
@@ -852,8 +852,8 @@ impl SpacePersistenceSyncService {
     }
 
     /// Coalesces an authenticated peer's wakeup on the same pair coordinator and local gate.
-    pub(crate) async fn synchronizeRequestedPeer(&self, target: String, limit: usize, force: bool) -> Result<PeerSyncStatus, operit_link::CoreLinkError> {
-        use operit_link::CoreLinkError;
+    pub(crate) async fn synchronizeRequestedPeer(&self, target: String, limit: usize, force: bool) -> Result<PeerSyncStatus, animabot_link::CoreLinkError> {
+        use animabot_link::CoreLinkError;
         if self.state.nodeRouter.localNodeId() >= target { return Err(CoreLinkError::internal("Synchronization request targets the wrong coordinator")); }
         let result = Box::pin(self.synchronizeReachablePeerForReason(target.clone(), limit,
             if force { "peer_request_force" } else { "peer_request" })).await;
@@ -918,7 +918,7 @@ impl SpacePersistenceSyncService {
                     .or_default()
                     .pendingWork = true;
             }
-            operit_util::AppLogger::AppLogger::w(
+            animabot_util::AppLogger::AppLogger::w(
                 "SpacePersistenceSyncService",
                 &format!(
                     "sync_exchange.partial target={targetNodeId} stage={stage} pending={pending} errors={errors:?}"
@@ -1226,7 +1226,7 @@ impl SpacePersistenceSyncService {
                 Ok((local,_)) => {
                     let ops = attribution.get(&reference.contentHash)
                         .map(|ids| ids.join(",")).unwrap_or_else(|| "receipt".to_string());
-                    operit_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
+                    animabot_util::AppLogger::AppLogger::i("CoreSyncTrace", &format!(
                         "sync_blobs.required target={targetNodeId} hash={} bytes={} holder={} ops={}",
                         reference.contentHash.get(..12).unwrap_or(&reference.contentHash), reference.size, if local {"local"} else {"remote"}, ops));
                     pending.push((reference,local));
@@ -1335,7 +1335,7 @@ impl SpacePersistenceSyncService {
             self.state.progress.fileOffset(targetNodeId, sent.fetch_add(size, Ordering::Relaxed) + size, false);
             return Ok(());
         }
-        let request = CorePushRequest::new(operit_link::nextCoreRouteRequestId("space-persistence-blob"), NODE_SYNC_TARGET, "syncReceiveBlobs")
+        let request = CorePushRequest::new(animabot_link::nextCoreRouteRequestId("space-persistence-blob"), NODE_SYNC_TARGET, "syncReceiveBlobs")
             .withArgs(toCoreValue(json!({"references":references})).map_err(|error| error.to_string())?);
         let mut push = self.state.nodeRouter.openPushNode(targetNodeId.to_string(), request).await
             .map_err(syncLinkError)?;
@@ -1410,17 +1410,17 @@ impl SpacePersistenceSyncService {
                     let synchronizedRevision = syncMutationRevision();
                     let syncStartedAt = currentTimeMillis();
                     let localNodeId = service.state.nodeRouter.localNodeId();
-                    operit_util::AppLogger::AppLogger::v_with_level(
+                    animabot_util::AppLogger::AppLogger::v_with_level(
                         "SpacePersistenceSyncService",
                         &format!(
                             "sync_cycle.start local={} revision={} triggers={}",
                             localNodeId, synchronizedRevision, reasons
                         ),
-                        operit_util::AppLogger::VERBOSE_LEVEL_5,
+                        animabot_util::AppLogger::VERBOSE_LEVEL_5,
                     );
                     match crate::fault_isolation::operation("Space synchronization pass", service.synchronizeCycle(scanWorkspace)).await {
                         Ok(()) => {
-                            operit_util::AppLogger::AppLogger::v_with_level(
+                            animabot_util::AppLogger::AppLogger::v_with_level(
                                 "SpacePersistenceSyncService",
                                 &format!(
                                     "sync_cycle.done local={} revision={} elapsedMs={}",
@@ -1428,11 +1428,11 @@ impl SpacePersistenceSyncService {
                                     synchronizedRevision,
                                     currentTimeMillis() - syncStartedAt
                                 ),
-                                operit_util::AppLogger::VERBOSE_LEVEL_5,
+                                animabot_util::AppLogger::VERBOSE_LEVEL_5,
                             );
                         }
                         Err(error) => {
-                            operit_util::AppLogger::AppLogger::w(
+                            animabot_util::AppLogger::AppLogger::w(
                                 "SpacePersistenceSyncService",
                                 &format!(
                                     "sync_cycle.failed local={} revision={} elapsedMs={} error={}",
@@ -1453,7 +1453,7 @@ impl SpacePersistenceSyncService {
                             || syncMutationRevision() != synchronizedRevision)
                     {
                         if let Err(error) = service.scheduleSynchronization("changes_during_pass") {
-                            operit_util::AppLogger::AppLogger::e(
+                            animabot_util::AppLogger::AppLogger::e(
                                 "SpacePersistenceSyncService",
                                 &format!("Space persistence sync rescheduling failed: {error}"),
                             );
@@ -1499,7 +1499,7 @@ fn persistenceServices() -> &'static Mutex<BTreeMap<String, Weak<SpacePersistenc
 /// Validates receipt intervals after the unified peer protocol has been admitted.
 #[allow(non_snake_case)]
 fn validateSyncReceipt(clock: &Value, side: &str) -> Result<(), String> {
-    let receipt: operit_store::SyncOperationStore::SyncReceipt =
+    let receipt: animabot_store::SyncOperationStore::SyncReceipt =
         serde_json::from_value(clock.clone())
             .map_err(|error| format!("{side} synchronization receipt: {error}"))?;
     receipt
@@ -1524,7 +1524,7 @@ where
     T: DeserializeOwned,
 {
     let request = method.request(
-        operit_link::nextCoreRouteRequestId("space-persistence"),
+        animabot_link::nextCoreRouteRequestId("space-persistence"),
         toCoreValue(args).map_err(|error| error.to_string())?,
     );
     let methodName = request.methodName.clone();
@@ -1582,7 +1582,7 @@ fn pendingOperationIds(report: &Value) -> BTreeSet<String> {
 fn recordSlowSyncCall(target: &str, method: &str, startedAt: i64) {
     let elapsedMs = currentTimeMillis() - startedAt;
     if elapsedMs >= 250 {
-        operit_util::AppLogger::AppLogger::trace("CoreSyncTrace", &format!(
+        animabot_util::AppLogger::AppLogger::trace("CoreSyncTrace", &format!(
             "sync_call.slow target={target} method={method} elapsedMs={elapsedMs}"
         ));
     }
@@ -1604,7 +1604,7 @@ fn serviceCallRequest(
             .ok_or_else(|| format!("unknown Core schema key: {targetPath}"))?
     };
     Ok(CoreCallRequest::new(
-        operit_link::nextCoreRouteRequestId(&format!("space-persistence-{methodName}")),
+        animabot_link::nextCoreRouteRequestId(&format!("space-persistence-{methodName}")),
         target,
         methodName,
         toCoreValue(args).map_err(|error| error.to_string())?,
@@ -1639,8 +1639,8 @@ fn exportedOperations<'a>(operations: &'a [SyncOperation], exported: &BTreeSet<S
 
 /// Merge originals once, preserving the shared identity checks and business order.
 fn mergeSyncOperations(left: Vec<SyncOperation>, right: Vec<SyncOperation>) -> Result<Vec<SyncOperation>, String> {
-    operit_store::Transaction::ordered(left.into_iter().chain(right), |op| &op.opId,
-        operit_store::Transaction::Revision::fromOperation)
+    animabot_store::Transaction::ordered(left.into_iter().chain(right), |op| &op.opId,
+        animabot_store::Transaction::Revision::fromOperation)
 }
 
 /// Encoded MessagePack size of every operation, measured once per page.
@@ -1650,7 +1650,7 @@ fn syncOperationWireSizes(operations: &[SyncOperation]) -> Result<Vec<usize>, St
     operations
         .iter()
         .map(|operation| {
-            operit_link::encodeLink(operation)
+            animabot_link::encodeLink(operation)
                 .map(|bytes| bytes.len())
                 .map_err(|error| error.to_string())
         })
@@ -1779,7 +1779,7 @@ mod page_budget_tests {
         for (code, expected) in [("PEER_SEND_FAILED",true), ("PEER_RESPONSE_CLOSED",true), ("PEER_CONNECTION_CLOSED",true),
             ("PEER_SYNC_NETWORK_FAILED",true), ("PEER_SECURITY",true), ("INTERNAL_ERROR",false), ("PEER_SYNC_CORRECTION_FAILED",false)] {
             let (_, network, _) = classifySync(async {
-                Err::<(),_>(syncLinkError(operit_link::CoreLinkError::new(code,"database is corrupt")))
+                Err::<(),_>(syncLinkError(animabot_link::CoreLinkError::new(code,"database is corrupt")))
             }).await;
             assert_eq!(network,expected,"{code}");
         }
@@ -1793,7 +1793,7 @@ mod page_budget_tests {
             Err::<(), _>(syncLinkError(error))
         }).await;
         assert!(!network);
-        let details: serde_json::Value = operit_link::fromCoreValue(failure.unwrap().details.unwrap()).unwrap();
+        let details: serde_json::Value = animabot_link::fromCoreValue(failure.unwrap().details.unwrap()).unwrap();
         let progress = SyncProgressTracker::default();
         progress.begin("peer", "space");
         progress.reveal("peer");
@@ -1826,7 +1826,7 @@ mod page_budget_tests {
             "errors": ["invalid plugin catalog"],
         });
         assert!(validateSyncReceipt(&clock, "local").is_ok());
-        let durable: operit_store::SyncOperationStore::SyncReceipt = serde_json::from_value(clock).unwrap();
+        let durable: animabot_store::SyncOperationStore::SyncReceipt = serde_json::from_value(clock).unwrap();
         assert_eq!(durable.ranges["core"], vec![[1,7]]);
     }
 
@@ -1972,12 +1972,12 @@ mod page_budget_tests {
     #[test]
     fn blob_chunks_use_existing_binary_wire_and_decode_as_legacy_byte_vectors() {
         let chunk = (0..65536).map(|index| (index % 256) as u8).collect::<Vec<_>>();
-        let encoded = operit_link::encodeLink(operit_link::CoreValue::Bytes(chunk.clone().into())).unwrap();
+        let encoded = animabot_link::encodeLink(animabot_link::CoreValue::Bytes(chunk.clone().into())).unwrap();
         assert!(encoded.len() < chunk.len()+16);
-        let wire: operit_link::CoreValue = operit_link::decodeLink(&encoded).unwrap();
-        assert_eq!(operit_link::fromCoreValue::<Vec<u8>>(wire).unwrap(), chunk);
-        let legacy = operit_link::toCoreValue(&chunk).unwrap();
-        assert_eq!(operit_link::fromCoreValue::<Vec<u8>>(legacy).unwrap(), chunk);
+        let wire: animabot_link::CoreValue = animabot_link::decodeLink(&encoded).unwrap();
+        assert_eq!(animabot_link::fromCoreValue::<Vec<u8>>(wire).unwrap(), chunk);
+        let legacy = animabot_link::toCoreValue(&chunk).unwrap();
+        assert_eq!(animabot_link::fromCoreValue::<Vec<u8>>(legacy).unwrap(), chunk);
     }
 
 }

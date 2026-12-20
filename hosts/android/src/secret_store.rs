@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use jni::objects::{GlobalRef, JByteArray, JObject, JString, JValue};
 use jni::JavaVM;
-use operit_host_api::{HostError, HostResult, HostRuntimeEventSchedule};
+use animabot_host_api::{HostError, HostResult, HostRuntimeEventSchedule};
 
 pub(crate) struct AndroidHostSecretStoreBridge {
     pub(crate) vm: JavaVM,

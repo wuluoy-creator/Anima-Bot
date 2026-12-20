@@ -1,6 +1,6 @@
-# Operit Go 项目
+# Anima-Bot Go 项目
 
-这是一个使用 Operit 创建的 Go 项目。
+这是一个使用 Anima-Bot 创建的 Go 项目。
 
 ## 快速开始
 
@@ -13,13 +13,13 @@
 
 - `main.go` - 主程序入口
 - `go.mod` - Go 模块定义
-- `.operit/config.json` - Operit 工作区配置
+- `.animabot/config.json` - Anima-Bot 工作区配置
 
 ## 自定义
 
 您可以：
 - 添加更多 Go 源文件和包
 - 在 `go.mod` 中管理依赖
-- 在 `.operit/config.json` 中自定义命令
+- 在 `.animabot/config.json` 中自定义命令
 
 Happy Gophering! 🐹

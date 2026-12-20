@@ -3,10 +3,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:webview_all/webview_all.dart';
-import 'package:operit2/core/browser/BrowserSessions.dart';
+import 'package:animabot/core/browser/BrowserSessions.dart';
 import '../logging/ClientLogger.dart';
-import 'package:operit2/core/web_visit/RuntimeWebVisitSession.dart';
-import 'package:operit2/core/web_visit/WebVisitModels.dart';
+import 'package:animabot/core/web_visit/RuntimeWebVisitSession.dart';
+import 'package:animabot/core/web_visit/WebVisitModels.dart';
 import 'RuntimeWebVisitTask.dart';
 import 'HostWebVisitSession.dart';
 

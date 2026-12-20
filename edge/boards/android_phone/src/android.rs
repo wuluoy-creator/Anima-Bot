@@ -48,7 +48,7 @@ fn response(env: &mut JNIEnv, result: Result<Value, String>) -> jstring {
 
 /// Starts one affine Rust executor and returns its actual listener status.
 #[no_mangle]
-pub extern "system" fn Java_com_operit_edgephone_EdgeNative_start(
+pub extern "system" fn Java_com_animabot_edgephone_EdgeNative_start(
     mut env: JNIEnv,
     _: JClass,
     root: JString,
@@ -68,7 +68,7 @@ pub extern "system" fn Java_com_operit_edgephone_EdgeNative_start(
         let (sender, mut requests) = tokio::sync::mpsc::channel::<Request>(4);
         let (ready, started) = mpsc::sync_channel(1);
         let thread = thread::Builder::new()
-            .name("operit-edge-phone".into())
+            .name("animabot-edge-phone".into())
             .spawn(move || {
                 let runtime = match tokio::runtime::Builder::new_current_thread()
                     .enable_all()
@@ -123,7 +123,7 @@ pub extern "system" fn Java_com_operit_edgephone_EdgeNative_start(
 
 /// Serializes local commands on the sole node owner and joins it on explicit stop.
 #[no_mangle]
-pub extern "system" fn Java_com_operit_edgephone_EdgeNative_execute(
+pub extern "system" fn Java_com_animabot_edgephone_EdgeNative_execute(
     mut env: JNIEnv,
     _: JClass,
     input: JString,

@@ -1,16 +1,16 @@
 #![allow(non_snake_case)]
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::{
     FileSource, LocalInferenceHost, LocalSttInferenceHostRequest, LocalTtsInferenceHostRequest,
     RuntimeStorageHost,
 };
-use operit_local_models::LocalEngineManifest::LocalEngineDelivery;
-use operit_local_models::LocalInference::{
+use animabot_local_models::LocalEngineManifest::LocalEngineDelivery;
+use animabot_local_models::LocalInference::{
     LocalModelSelection, LocalSttResponse, LocalTtsResponse,
 };
-use operit_local_models::LocalModelManifest::LocalModelKind;
-use operit_local_models::LocalModelProvider::{LocalModelProvider, ResolvedLocalModelRuntime};
-use operit_vfs::{VfsFile, VisualFileSystem::VisualFileSystem};
+use animabot_local_models::LocalModelManifest::LocalModelKind;
+use animabot_local_models::LocalModelProvider::{LocalModelProvider, ResolvedLocalModelRuntime};
+use animabot_vfs::{VfsFile, VisualFileSystem::VisualFileSystem};
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -129,7 +129,7 @@ impl LocalProviderService {
             .ok_or("Local model driver is missing")?;
         let model = self.filesystem.file(&runtime.modelDirectory)?;
         let engine = self.engine(&runtime)?;
-        let parent = "/operitapp/data/temp/clean_on_exit";
+        let parent = "/animabot/data/temp/clean_on_exit";
         self.filesystem.makeDirectory(parent, true)?;
         let outputPath = format!("{parent}/local-tts-{}.wav", Uuid::new_v4());
         let _pending = self.filesystem.stageCacheFile(&outputPath)?;

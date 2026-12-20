@@ -1,5 +1,5 @@
 /// Builds only the requested list window using the page's existing hook and action ownership.
-var OperitComposeLazy = function () {
+var AnimaBotComposeLazy = function () {
   /// Materializes fixed-extent items without storing nodes or callbacks in a second registry.
   function items(ctx, options, itemBuilder) {
     var key = options.key;
@@ -19,7 +19,7 @@ var OperitComposeLazy = function () {
     stored.current = { firstIndex: first, lastIndex: last, itemCount: count };
     // The engine owns invalidation. Viewport-only actions keep this revision;
     // state, host input, source and ordinary callback changes invalidate it.
-    var revision = OperitComposeReactive.contentRevision(ctx);
+    var revision = AnimaBotComposeReactive.contentRevision(ctx);
     var inputs = ctx.useRef('compose:lazy-inputs:' + key, null);
     if (!inputs.current || inputs.current.revision !== revision ||
         inputs.current.count !== count || inputs.current.extent !== extent || inputs.current.variable !== variable) {
@@ -27,7 +27,7 @@ var OperitComposeLazy = function () {
     }
     var version = inputs.current;
     function materializeItem(index) {
-      return OperitComposeReactive.memoItem(ctx,
+      return AnimaBotComposeReactive.memoItem(ctx,
         'compose:lazy-item:' + key + ':' + index, version,
         function () { return itemBuilder(index); });
     }
@@ -51,7 +51,7 @@ var OperitComposeLazy = function () {
         variableExtent: variable,
         contentRevision: revision,
         /// Invalidates the owning composition after a validated viewport range change.
-        onRangeChanged: OperitComposeActions.viewport(function (range) {
+        onRangeChanged: AnimaBotComposeActions.viewport(function (range) {
           if (!range || !Number.isInteger(range.firstIndex) || !Number.isInteger(range.lastIndex) ||
               range.firstIndex < 0 || range.lastIndex < range.firstIndex) {
             throw new TypeError('Invalid Compose lazy item range');
@@ -60,7 +60,7 @@ var OperitComposeLazy = function () {
           var next = { firstIndex: Math.min(range.firstIndex, liveCount), lastIndex: Math.min(range.lastIndex, liveCount), itemCount: liveCount };
           if (next.firstIndex === stored.current.firstIndex && next.lastIndex === stored.current.lastIndex) return;
           stored.current = next;
-          OperitComposeReactive.invalidateViewport(ctx);
+          AnimaBotComposeReactive.invalidateViewport(ctx);
         })
       }
     };

@@ -24,7 +24,7 @@ impl VfsPath {
 impl VisualFileSystem {
     /// Reports actual storage locations only through the explicit storage management interface.
     pub fn storageLocations(&self) -> Result<Vec<StorageLocation>, String> {
-        [operit_host_contract::RuntimeStorageLayout::VFS_RUNTIME_ROOT, VfsPath::workspaceCollectionPath()]
+        [animabot_host_contract::RuntimeStorageLayout::VFS_RUNTIME_ROOT, VfsPath::workspaceCollectionPath()]
             .into_iter()
             .map(|path| {
                 let resolved = self.resolvePath(path)?;
@@ -46,21 +46,21 @@ mod tests {
     /// Keeps selected shared-storage folders at their actual location instead of plugin storage.
     #[test]
     fn selected_shared_storage_preserves_its_physical_location() {
-        use operit_host_contract::HostFileSystemRoots::HostFileSystemRoots;
+        use animabot_host_contract::HostFileSystemRoots::HostFileSystemRoots;
         for path in [
-            "/sdcard/Download/Operit",
-            "/storage/emulated/0/Download/Operit",
+            "/sdcard/Download/Anima-Bot",
+            "/storage/emulated/0/Download/Anima-Bot",
         ] {
             let selected = VfsPath::storageLocationPath(path);
             let roots = HostFileSystemRoots::current();
             match roots {
-                HostFileSystemRoots::Android => assert_eq!(selected.unwrap(), "/virtual/android/sdcard/Download/Operit"),
+                HostFileSystemRoots::Android => assert_eq!(selected.unwrap(), "/virtual/android/sdcard/Download/Anima-Bot"),
                 HostFileSystemRoots::Windows | HostFileSystemRoots::Unsupported => assert!(selected.is_err()),
             }
         }
         assert_eq!(
-            VfsPath::storageLocationPath("/operitapp/data").unwrap(),
-            "/operitapp/data"
+            VfsPath::storageLocationPath("/animabot/data").unwrap(),
+            "/animabot/data"
         );
         assert!(VfsPath::storageLocationPath("relative-folder").is_err());
     }

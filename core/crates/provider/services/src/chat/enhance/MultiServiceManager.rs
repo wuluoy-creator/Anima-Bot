@@ -32,9 +32,9 @@ use crate::chat::llmprovider::RateLimiterRegistry::RateLimiterRegistry;
 use crate::chat::llmprovider::RequestConcurrencyRegistry::RequestConcurrencyRegistry;
 use crate::chat::llmprovider::ToolPkgJsAiProviderService::ToolPkgJsAiProviderService;
 use crate::runtime_support::ProviderRuntimeContext;
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::{ApiProviderType, ModelCapabilities, ResolvedModelConfig};
-use operit_model::ModelParameter::ModelParameter;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelCapabilities, ResolvedModelConfig};
+use animabot_model::ModelParameter::ModelParameter;
 
 /// Shared, asynchronously locked handle around a concrete model provider service.
 pub type SharedAIServiceHandle = Arc<AsyncMutex<Box<dyn AIService>>>;

@@ -1,7 +1,7 @@
 //! Optional provider adapter. No HTTP client or model runtime is linked here;
 //! the manufacturer supplies its existing streaming HTTP Host.
 use crate::agent::{AgentError, AgentFuture, Backend, Request, Step};
-use operit_host_api::{HttpHost, HttpRequestData};
+use animabot_host_api::{HttpHost, HttpRequestData};
 use serde_json::{json, Value};
 use std::sync::{
     atomic::{AtomicU64, Ordering},

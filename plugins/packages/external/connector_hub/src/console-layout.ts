@@ -7,9 +7,9 @@ const connectorMark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 6
 
 export const platforms = {
   qq: { icon: "Forum", tint: "#1558B5", tile: "#E4EFFF",
-    settings: "toolpkg:com.operit.qqbot_bundle:ui:qqbot_settings" },
+    settings: "toolpkg:com.animabot.qqbot_bundle:ui:qqbot_settings" },
   wechat: { icon: "ChatBubbleOutline", tint: "#146443", tile: "#E2F4EB",
-    settings: "toolpkg:com.operit.wechat_bot:ui:wechat_settings" },
+    settings: "toolpkg:com.animabot.wechat_bot:ui:wechat_settings" },
   feishu: { icon: "Send", tint: "#6242A6", tile: "#EEE6FA", settings: null },
 } satisfies Record<Channel, { icon: string; tint: string; tile: string; settings: string | null }>;
 

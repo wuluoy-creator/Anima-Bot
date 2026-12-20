@@ -1,8 +1,8 @@
-// GENERATED FILE. Source: operit-proxy-scan.
+// GENERATED FILE. Source: animabot-proxy-scan.
 
 import 'dart:typed_data';
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration`.
 class ToolDisplayDeclaration {
   const ToolDisplayDeclaration({
     required this.label,
@@ -11,7 +11,7 @@ class ToolDisplayDeclaration {
     required this.result_renderer,
   });
 
-  /// Decodes `operit_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::js_sdk::tool_display::ToolDisplayDeclaration` from a MessagePack value map.
   factory ToolDisplayDeclaration.fromMessagePackValue(Map<String, Object?> value) => ToolDisplayDeclaration(
     label: (value['label'] as Map).map((key, item) => MapEntry(key as String, item as String)),
     icon: value['icon'] as String,
@@ -39,7 +39,7 @@ enum ToolResultRenderer {
   Text,
   ;
 
-  /// Decodes `operit_plugin_sdk::js_sdk::tool_display::ToolResultRenderer` from its MessagePack scalar value.
+  /// Decodes `animabot_plugin_sdk::js_sdk::tool_display::ToolResultRenderer` from its MessagePack scalar value.
   factory ToolResultRenderer.fromMessagePackValue(Object? value) => switch (value) {
     'directory' => ToolResultRenderer.Directory,
     'fileDiff' => ToolResultRenderer.FileDiff,
@@ -55,7 +55,7 @@ enum ToolResultRenderer {
   };
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::package::EnvVar`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::package::EnvVar`.
 class EnvVar {
   const EnvVar({
     required this.name,
@@ -64,7 +64,7 @@ class EnvVar {
     required this.default_value,
   });
 
-  /// Decodes `operit_plugin_sdk::package::EnvVar` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::package::EnvVar` from a MessagePack value map.
   factory EnvVar.fromMessagePackValue(Map<String, Object?> value) => EnvVar(
     name: value['name'] as String,
     description: LocalizedText.fromMessagePackValue(value['description'] as Map<String, Object?>),
@@ -86,13 +86,13 @@ class EnvVar {
   final String? default_value;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::package::LocalizedText`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::package::LocalizedText`.
 class LocalizedText {
   const LocalizedText({
     required this.values,
   });
 
-  /// Decodes `operit_plugin_sdk::package::LocalizedText` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::package::LocalizedText` from a MessagePack value map.
   factory LocalizedText.fromMessagePackValue(Map<String, Object?> value) => LocalizedText(
     values: (value['values'] as Map).map((key, item) => MapEntry(key as String, item as String)),
   );
@@ -105,7 +105,7 @@ class LocalizedText {
   final Map<String, String> values;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::package::PackageTool`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::package::PackageTool`.
 class PackageTool {
   const PackageTool({
     required this.display,
@@ -116,7 +116,7 @@ class PackageTool {
     required this.advice,
   });
 
-  /// Decodes `operit_plugin_sdk::package::PackageTool` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::package::PackageTool` from a MessagePack value map.
   factory PackageTool.fromMessagePackValue(Map<String, Object?> value) => PackageTool(
     display: value['display'] == null ? null : ToolDisplayDeclaration.fromMessagePackValue(value['display'] as Map<String, Object?>),
     name: value['name'] as String,
@@ -144,7 +144,7 @@ class PackageTool {
   final bool advice;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::package::PackageToolParameter`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::package::PackageToolParameter`.
 class PackageToolParameter {
   const PackageToolParameter({
     required this.name,
@@ -153,7 +153,7 @@ class PackageToolParameter {
     required this.required,
   });
 
-  /// Decodes `operit_plugin_sdk::package::PackageToolParameter` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::package::PackageToolParameter` from a MessagePack value map.
   factory PackageToolParameter.fromMessagePackValue(Map<String, Object?> value) => PackageToolParameter(
     name: value['name'] as String,
     description: LocalizedText.fromMessagePackValue(value['description'] as Map<String, Object?>),
@@ -175,7 +175,7 @@ class PackageToolParameter {
   final bool required;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::package::ToolPackage`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::package::ToolPackage`.
 class ToolPackage {
   const ToolPackage({
     required this.name,
@@ -191,7 +191,7 @@ class ToolPackage {
     required this.author,
   });
 
-  /// Decodes `operit_plugin_sdk::package::ToolPackage` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::package::ToolPackage` from a MessagePack value map.
   factory ToolPackage.fromMessagePackValue(Map<String, Object?> value) => ToolPackage(
     name: value['name'] as String,
     api_version: value['api_version'] as String,
@@ -234,7 +234,7 @@ class ToolPackage {
   final List<String> author;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::package::ToolPackageState`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::package::ToolPackageState`.
 class ToolPackageState {
   const ToolPackageState({
     required this.id,
@@ -244,7 +244,7 @@ class ToolPackageState {
     required this.tools,
   });
 
-  /// Decodes `operit_plugin_sdk::package::ToolPackageState` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::package::ToolPackageState` from a MessagePack value map.
   factory ToolPackageState.fromMessagePackValue(Map<String, Object?> value) => ToolPackageState(
     id: value['id'] as String,
     condition: value['condition'] as String,
@@ -269,7 +269,7 @@ class ToolPackageState {
   final List<PackageTool> tools;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgContainerDetails`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgContainerDetails`.
 class ToolPkgContainerDetails {
   const ToolPkgContainerDetails({
     required this.packageName,
@@ -289,7 +289,7 @@ class ToolPkgContainerDetails {
     required this.workspaceTemplates,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgContainerDetails` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgContainerDetails` from a MessagePack value map.
   factory ToolPkgContainerDetails.fromMessagePackValue(Map<String, Object?> value) => ToolPkgContainerDetails(
     packageName: value['packageName'] as String,
     displayName: value['displayName'] as String,
@@ -344,7 +344,7 @@ class ToolPkgContainerDetails {
   final List<ToolPkgWorkspaceTemplate> workspaceTemplates;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgLogoBytes`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgLogoBytes`.
 class ToolPkgLogoBytes {
   const ToolPkgLogoBytes({
     required this.resourceKey,
@@ -353,7 +353,7 @@ class ToolPkgLogoBytes {
     required this.bytes,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgLogoBytes` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgLogoBytes` from a MessagePack value map.
   factory ToolPkgLogoBytes.fromMessagePackValue(Map<String, Object?> value) => ToolPkgLogoBytes(
     resourceKey: value['resourceKey'] as String,
     mimeType: value['mimeType'] as String,
@@ -375,7 +375,7 @@ class ToolPkgLogoBytes {
   final Uint8List bytes;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgSubpackageInfo`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgSubpackageInfo`.
 class ToolPkgSubpackageInfo {
   const ToolPkgSubpackageInfo({
     required this.packageName,
@@ -387,7 +387,7 @@ class ToolPkgSubpackageInfo {
     required this.enabled,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgSubpackageInfo` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgSubpackageInfo` from a MessagePack value map.
   factory ToolPkgSubpackageInfo.fromMessagePackValue(Map<String, Object?> value) => ToolPkgSubpackageInfo(
     packageName: value['packageName'] as String,
     subpackageId: value['subpackageId'] as String,
@@ -418,7 +418,7 @@ class ToolPkgSubpackageInfo {
   final bool enabled;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgToolboxUiModule`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgToolboxUiModule`.
 class ToolPkgToolboxUiModule {
   const ToolPkgToolboxUiModule({
     required this.containerPackageName,
@@ -433,7 +433,7 @@ class ToolPkgToolboxUiModule {
     required this.keepAlive,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgToolboxUiModule` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgToolboxUiModule` from a MessagePack value map.
   factory ToolPkgToolboxUiModule.fromMessagePackValue(Map<String, Object?> value) => ToolPkgToolboxUiModule(
     containerPackageName: value['containerPackageName'] as String,
     toolPkgId: value['toolPkgId'] as String,
@@ -473,7 +473,7 @@ class ToolPkgToolboxUiModule {
   final bool keepAlive;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgWorkspaceTemplate`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgWorkspaceTemplate`.
 class ToolPkgWorkspaceTemplate {
   const ToolPkgWorkspaceTemplate({
     required this.containerPackageName,
@@ -485,7 +485,7 @@ class ToolPkgWorkspaceTemplate {
     required this.projectType,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgWorkspaceTemplate` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgPackageModels::ToolPkgWorkspaceTemplate` from a MessagePack value map.
   factory ToolPkgWorkspaceTemplate.fromMessagePackValue(Map<String, Object?> value) => ToolPkgWorkspaceTemplate(
     containerPackageName: value['containerPackageName'] as String,
     toolPkgId: value['toolPkgId'] as String,
@@ -516,7 +516,7 @@ class ToolPkgWorkspaceTemplate {
   final String projectType;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderAuthMethod`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderAuthMethod`.
 class ToolPkgAiProviderAuthMethod {
   const ToolPkgAiProviderAuthMethod({
     required this.id,
@@ -528,7 +528,7 @@ class ToolPkgAiProviderAuthMethod {
     required this.refresh,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderAuthMethod` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderAuthMethod` from a MessagePack value map.
   factory ToolPkgAiProviderAuthMethod.fromMessagePackValue(Map<String, Object?> value) => ToolPkgAiProviderAuthMethod(
     id: value['id'] as String,
     kind: value['kind'] as String,
@@ -559,14 +559,14 @@ class ToolPkgAiProviderAuthMethod {
   final ToolPkgAiProviderHandlerRuntime? refresh;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderEndpointOption`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderEndpointOption`.
 class ToolPkgAiProviderEndpointOption {
   const ToolPkgAiProviderEndpointOption({
     required this.endpoint,
     required this.label,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderEndpointOption` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderEndpointOption` from a MessagePack value map.
   factory ToolPkgAiProviderEndpointOption.fromMessagePackValue(Map<String, Object?> value) => ToolPkgAiProviderEndpointOption(
     endpoint: value['endpoint'] as String,
     label: value['label'] as String,
@@ -582,14 +582,14 @@ class ToolPkgAiProviderEndpointOption {
   final String label;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderHandlerRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderHandlerRuntime`.
 class ToolPkgAiProviderHandlerRuntime {
   const ToolPkgAiProviderHandlerRuntime({
     required this.function,
     required this.functionSource,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderHandlerRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderHandlerRuntime` from a MessagePack value map.
   factory ToolPkgAiProviderHandlerRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgAiProviderHandlerRuntime(
     function: value['function'] as String,
     functionSource: value['functionSource'] == null ? null : value['functionSource'] as String,
@@ -605,7 +605,7 @@ class ToolPkgAiProviderHandlerRuntime {
   final String? functionSource;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderRuntime`.
 class ToolPkgAiProviderRuntime {
   const ToolPkgAiProviderRuntime({
     required this.id,
@@ -624,7 +624,7 @@ class ToolPkgAiProviderRuntime {
     required this.checkinHandler,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAiProviderRuntime` from a MessagePack value map.
   factory ToolPkgAiProviderRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgAiProviderRuntime(
     id: value['id'] as String,
     displayName: value['displayName'] as String,
@@ -676,7 +676,7 @@ class ToolPkgAiProviderRuntime {
   final ToolPkgAiProviderHandlerRuntime? checkinHandler;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAppLifecycleHookRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAppLifecycleHookRuntime`.
 class ToolPkgAppLifecycleHookRuntime {
   const ToolPkgAppLifecycleHookRuntime({
     required this.id,
@@ -685,7 +685,7 @@ class ToolPkgAppLifecycleHookRuntime {
     required this.functionSource,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAppLifecycleHookRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgAppLifecycleHookRuntime` from a MessagePack value map.
   factory ToolPkgAppLifecycleHookRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgAppLifecycleHookRuntime(
     id: value['id'] as String,
     event: value['event'] as String,
@@ -707,7 +707,7 @@ class ToolPkgAppLifecycleHookRuntime {
   final String? functionSource;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatComposerSlotRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatComposerSlotRuntime`.
 class ToolPkgChatComposerSlotRuntime {
   const ToolPkgChatComposerSlotRuntime({
     required this.id,
@@ -718,7 +718,7 @@ class ToolPkgChatComposerSlotRuntime {
     required this.keepAlive,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatComposerSlotRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatComposerSlotRuntime` from a MessagePack value map.
   factory ToolPkgChatComposerSlotRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgChatComposerSlotRuntime(
     id: value['id'] as String,
     slot: value['slot'] as String,
@@ -746,7 +746,7 @@ class ToolPkgChatComposerSlotRuntime {
   final bool keepAlive;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuDialogRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuDialogRuntime`.
 class ToolPkgChatMessageMenuDialogRuntime {
   const ToolPkgChatMessageMenuDialogRuntime({
     required this.screen,
@@ -754,7 +754,7 @@ class ToolPkgChatMessageMenuDialogRuntime {
     required this.title,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuDialogRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuDialogRuntime` from a MessagePack value map.
   factory ToolPkgChatMessageMenuDialogRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgChatMessageMenuDialogRuntime(
     screen: value['screen'] as String,
     screenExport: value['screenExport'] == null ? null : value['screenExport'] as String,
@@ -773,7 +773,7 @@ class ToolPkgChatMessageMenuDialogRuntime {
   final LocalizedText title;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuItemRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuItemRuntime`.
 class ToolPkgChatMessageMenuItemRuntime {
   const ToolPkgChatMessageMenuItemRuntime({
     required this.id,
@@ -786,7 +786,7 @@ class ToolPkgChatMessageMenuItemRuntime {
     required this.dialog,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuItemRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgChatMessageMenuItemRuntime` from a MessagePack value map.
   factory ToolPkgChatMessageMenuItemRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgChatMessageMenuItemRuntime(
     id: value['id'] as String,
     title: LocalizedText.fromMessagePackValue(value['title'] as Map<String, Object?>),
@@ -820,7 +820,7 @@ class ToolPkgChatMessageMenuItemRuntime {
   final ToolPkgChatMessageMenuDialogRuntime? dialog;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCommandArgRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCommandArgRuntime`.
 class ToolPkgCommandArgRuntime {
   const ToolPkgCommandArgRuntime({
     required this.name,
@@ -828,7 +828,7 @@ class ToolPkgCommandArgRuntime {
     required this.options,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCommandArgRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCommandArgRuntime` from a MessagePack value map.
   factory ToolPkgCommandArgRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgCommandArgRuntime(
     name: value['name'] as String,
     required: value['required'] as bool,
@@ -847,7 +847,7 @@ class ToolPkgCommandArgRuntime {
   final List<String> options;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime`.
 class ToolPkgContainerRuntime {
   const ToolPkgContainerRuntime({
     required this.packageName,
@@ -910,7 +910,7 @@ class ToolPkgContainerRuntime {
     required this.marketOrigin,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime` from a MessagePack value map.
   factory ToolPkgContainerRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgContainerRuntime(
     packageName: value['packageName'] as String,
     displayName: LocalizedText.fromMessagePackValue(value['displayName'] as Map<String, Object?>),
@@ -1094,7 +1094,7 @@ class ToolPkgContainerRuntime {
   final ToolPkgMarketOrigin? marketOrigin;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCoreCommandRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCoreCommandRuntime`.
 class ToolPkgCoreCommandRuntime {
   const ToolPkgCoreCommandRuntime({
     required this.id,
@@ -1107,7 +1107,7 @@ class ToolPkgCoreCommandRuntime {
     required this.functionSource,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCoreCommandRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgCoreCommandRuntime` from a MessagePack value map.
   factory ToolPkgCoreCommandRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgCoreCommandRuntime(
     id: value['id'] as String,
     name: value['name'] as String,
@@ -1141,7 +1141,7 @@ class ToolPkgCoreCommandRuntime {
   final String? functionSource;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDependencyIssue`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDependencyIssue`.
 class ToolPkgDependencyIssue {
   const ToolPkgDependencyIssue({
     required this.id,
@@ -1152,7 +1152,7 @@ class ToolPkgDependencyIssue {
     required this.enabled,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDependencyIssue` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDependencyIssue` from a MessagePack value map.
   factory ToolPkgDependencyIssue.fromMessagePackValue(Map<String, Object?> value) => ToolPkgDependencyIssue(
     id: value['id'] as String,
     code: value['code'] as String,
@@ -1180,7 +1180,7 @@ class ToolPkgDependencyIssue {
   final bool enabled;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDesktopWidgetRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDesktopWidgetRuntime`.
 class ToolPkgDesktopWidgetRuntime {
   const ToolPkgDesktopWidgetRuntime({
     required this.id,
@@ -1193,7 +1193,7 @@ class ToolPkgDesktopWidgetRuntime {
     required this.order,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDesktopWidgetRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgDesktopWidgetRuntime` from a MessagePack value map.
   factory ToolPkgDesktopWidgetRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgDesktopWidgetRuntime(
     id: value['id'] as String,
     routeId: value['routeId'] as String,
@@ -1227,7 +1227,7 @@ class ToolPkgDesktopWidgetRuntime {
   final int order;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime`.
 class ToolPkgFunctionHookRuntime {
   const ToolPkgFunctionHookRuntime({
     required this.id,
@@ -1235,7 +1235,7 @@ class ToolPkgFunctionHookRuntime {
     required this.functionSource,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime` from a MessagePack value map.
   factory ToolPkgFunctionHookRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgFunctionHookRuntime(
     id: value['id'] as String,
     function: value['function'] as String,
@@ -1254,7 +1254,7 @@ class ToolPkgFunctionHookRuntime {
   final String? functionSource;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgHostEventHookRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgHostEventHookRuntime`.
 class ToolPkgHostEventHookRuntime {
   const ToolPkgHostEventHookRuntime({
     required this.id,
@@ -1265,7 +1265,7 @@ class ToolPkgHostEventHookRuntime {
     required this.enabled,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgHostEventHookRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgHostEventHookRuntime` from a MessagePack value map.
   factory ToolPkgHostEventHookRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgHostEventHookRuntime(
     id: value['id'] as String,
     source: value['source'] as String,
@@ -1293,7 +1293,7 @@ class ToolPkgHostEventHookRuntime {
   final bool enabled;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestRequirement`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestRequirement`.
 class ToolPkgManifestRequirement {
   const ToolPkgManifestRequirement({
     required this.id,
@@ -1302,7 +1302,7 @@ class ToolPkgManifestRequirement {
     required this.maxVersion,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestRequirement` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestRequirement` from a MessagePack value map.
   factory ToolPkgManifestRequirement.fromMessagePackValue(Map<String, Object?> value) => ToolPkgManifestRequirement(
     id: value['id'] as String,
     description: value['description'] as String,
@@ -1324,7 +1324,7 @@ class ToolPkgManifestRequirement {
   final String? maxVersion;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestTheme`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestTheme`.
 class ToolPkgManifestTheme {
   const ToolPkgManifestTheme({
     required this.id,
@@ -1333,7 +1333,7 @@ class ToolPkgManifestTheme {
     required this.files,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestTheme` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgManifestTheme` from a MessagePack value map.
   factory ToolPkgManifestTheme.fromMessagePackValue(Map<String, Object?> value) => ToolPkgManifestTheme(
     id: value['id'] as String,
     path: value['path'] as String,
@@ -1355,7 +1355,7 @@ class ToolPkgManifestTheme {
   final List<ManifestFile> files;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgMarketOrigin`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgMarketOrigin`.
 class ToolPkgMarketOrigin {
   const ToolPkgMarketOrigin({
     required this.market,
@@ -1364,7 +1364,7 @@ class ToolPkgMarketOrigin {
     required this.author,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgMarketOrigin` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgMarketOrigin` from a MessagePack value map.
   factory ToolPkgMarketOrigin.fromMessagePackValue(Map<String, Object?> value) => ToolPkgMarketOrigin(
     market: value['market'] as String,
     toolpkgId: value['toolpkgId'] as String,
@@ -1386,14 +1386,14 @@ class ToolPkgMarketOrigin {
   final List<String> author;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationActionHookRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationActionHookRuntime`.
 class ToolPkgNavigationActionHookRuntime {
   const ToolPkgNavigationActionHookRuntime({
     required this.function,
     required this.functionSource,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationActionHookRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationActionHookRuntime` from a MessagePack value map.
   factory ToolPkgNavigationActionHookRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgNavigationActionHookRuntime(
     function: value['function'] as String,
     functionSource: value['functionSource'] == null ? null : value['functionSource'] as String,
@@ -1409,7 +1409,7 @@ class ToolPkgNavigationActionHookRuntime {
   final String? functionSource;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationEntryRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationEntryRuntime`.
 class ToolPkgNavigationEntryRuntime {
   const ToolPkgNavigationEntryRuntime({
     required this.id,
@@ -1422,7 +1422,7 @@ class ToolPkgNavigationEntryRuntime {
     required this.order,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationEntryRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgNavigationEntryRuntime` from a MessagePack value map.
   factory ToolPkgNavigationEntryRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgNavigationEntryRuntime(
     id: value['id'] as String,
     routeId: value['routeId'] as String,
@@ -1456,7 +1456,7 @@ class ToolPkgNavigationEntryRuntime {
   final int order;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook`.
 class ToolPkgRegisteredFunctionHook {
   const ToolPkgRegisteredFunctionHook({
     required this.id,
@@ -1464,7 +1464,7 @@ class ToolPkgRegisteredFunctionHook {
     required this.functionSource,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredFunctionHook` from a MessagePack value map.
   factory ToolPkgRegisteredFunctionHook.fromMessagePackValue(Map<String, Object?> value) => ToolPkgRegisteredFunctionHook(
     id: value['id'] as String,
     function: value['function'] as String,
@@ -1483,7 +1483,7 @@ class ToolPkgRegisteredFunctionHook {
   final String? functionSource;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredManifestExtension`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredManifestExtension`.
 class ToolPkgRegisteredManifestExtension {
   const ToolPkgRegisteredManifestExtension({
     required this.key,
@@ -1491,7 +1491,7 @@ class ToolPkgRegisteredManifestExtension {
     required this.functionSource,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredManifestExtension` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgRegisteredManifestExtension` from a MessagePack value map.
   factory ToolPkgRegisteredManifestExtension.fromMessagePackValue(Map<String, Object?> value) => ToolPkgRegisteredManifestExtension(
     key: value['key'] as String,
     function: value['function'] as String,
@@ -1510,7 +1510,7 @@ class ToolPkgRegisteredManifestExtension {
   final String? functionSource;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgResourceRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgResourceRuntime`.
 class ToolPkgResourceRuntime {
   const ToolPkgResourceRuntime({
     required this.key,
@@ -1518,7 +1518,7 @@ class ToolPkgResourceRuntime {
     required this.mime,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgResourceRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgResourceRuntime` from a MessagePack value map.
   factory ToolPkgResourceRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgResourceRuntime(
     key: value['key'] as String,
     path: value['path'] as String,
@@ -1543,7 +1543,7 @@ enum ToolPkgSourceType {
   EXTERNAL,
   ;
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType` from its MessagePack scalar value.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSourceType` from its MessagePack scalar value.
   factory ToolPkgSourceType.fromMessagePackValue(Object? value) => switch (value) {
     'ASSET' => ToolPkgSourceType.ASSET,
     'MARKET' => ToolPkgSourceType.MARKET,
@@ -1559,7 +1559,7 @@ enum ToolPkgSourceType {
   };
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime`.
 class ToolPkgSubpackageRuntime {
   const ToolPkgSubpackageRuntime({
     required this.packageName,
@@ -1572,7 +1572,7 @@ class ToolPkgSubpackageRuntime {
     required this.toolCount,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgSubpackageRuntime` from a MessagePack value map.
   factory ToolPkgSubpackageRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgSubpackageRuntime(
     packageName: value['packageName'] as String,
     containerPackageName: value['containerPackageName'] as String,
@@ -1606,7 +1606,7 @@ class ToolPkgSubpackageRuntime {
   final int toolCount;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgTagFunctionHookRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgTagFunctionHookRuntime`.
 class ToolPkgTagFunctionHookRuntime {
   const ToolPkgTagFunctionHookRuntime({
     required this.id,
@@ -1615,7 +1615,7 @@ class ToolPkgTagFunctionHookRuntime {
     required this.functionSource,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgTagFunctionHookRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgTagFunctionHookRuntime` from a MessagePack value map.
   factory ToolPkgTagFunctionHookRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgTagFunctionHookRuntime(
     id: value['id'] as String,
     tag: value['tag'] as String,
@@ -1637,7 +1637,7 @@ class ToolPkgTagFunctionHookRuntime {
   final String? functionSource;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiModuleRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiModuleRuntime`.
 class ToolPkgUiModuleRuntime {
   const ToolPkgUiModuleRuntime({
     required this.id,
@@ -1648,7 +1648,7 @@ class ToolPkgUiModuleRuntime {
     required this.keepAlive,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiModuleRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiModuleRuntime` from a MessagePack value map.
   factory ToolPkgUiModuleRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgUiModuleRuntime(
     id: value['id'] as String,
     runtime: value['runtime'] as String,
@@ -1676,7 +1676,7 @@ class ToolPkgUiModuleRuntime {
   final bool keepAlive;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiRouteRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiRouteRuntime`.
 class ToolPkgUiRouteRuntime {
   const ToolPkgUiRouteRuntime({
     required this.id,
@@ -1688,7 +1688,7 @@ class ToolPkgUiRouteRuntime {
     required this.keepAlive,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiRouteRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgUiRouteRuntime` from a MessagePack value map.
   factory ToolPkgUiRouteRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgUiRouteRuntime(
     id: value['id'] as String,
     routeId: value['routeId'] as String,
@@ -1719,7 +1719,7 @@ class ToolPkgUiRouteRuntime {
   final bool keepAlive;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgWasmModuleRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgWasmModuleRuntime`.
 class ToolPkgWasmModuleRuntime {
   const ToolPkgWasmModuleRuntime({
     required this.id,
@@ -1729,7 +1729,7 @@ class ToolPkgWasmModuleRuntime {
     required this.abi,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgWasmModuleRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgWasmModuleRuntime` from a MessagePack value map.
   factory ToolPkgWasmModuleRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgWasmModuleRuntime(
     id: value['id'] as String,
     path: value['path'] as String,
@@ -1754,7 +1754,7 @@ class ToolPkgWasmModuleRuntime {
   final String abi;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkflowTemplateRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkflowTemplateRuntime`.
 class ToolPkgWorkflowTemplateRuntime {
   const ToolPkgWorkflowTemplateRuntime({
     required this.id,
@@ -1763,7 +1763,7 @@ class ToolPkgWorkflowTemplateRuntime {
     required this.resource_key,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkflowTemplateRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkflowTemplateRuntime` from a MessagePack value map.
   factory ToolPkgWorkflowTemplateRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgWorkflowTemplateRuntime(
     id: value['id'] as String,
     display_name: LocalizedText.fromMessagePackValue(value['display_name'] as Map<String, Object?>),
@@ -1785,7 +1785,7 @@ class ToolPkgWorkflowTemplateRuntime {
   final String resource_key;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkspaceTemplateRuntime`.
+/// Generated SDK model for Rust type `animabot_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkspaceTemplateRuntime`.
 class ToolPkgWorkspaceTemplateRuntime {
   const ToolPkgWorkspaceTemplateRuntime({
     required this.id,
@@ -1795,7 +1795,7 @@ class ToolPkgWorkspaceTemplateRuntime {
     required this.project_type,
   });
 
-  /// Decodes `operit_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkspaceTemplateRuntime` from a MessagePack value map.
+  /// Decodes `animabot_plugin_sdk::toolpkg::ToolPkgTemplateModels::ToolPkgWorkspaceTemplateRuntime` from a MessagePack value map.
   factory ToolPkgWorkspaceTemplateRuntime.fromMessagePackValue(Map<String, Object?> value) => ToolPkgWorkspaceTemplateRuntime(
     id: value['id'] as String,
     display_name: LocalizedText.fromMessagePackValue(value['display_name'] as Map<String, Object?>),
@@ -1820,14 +1820,14 @@ class ToolPkgWorkspaceTemplateRuntime {
   final String project_type;
 }
 
-/// Generated SDK model for Rust type `operit_plugin_theme::ManifestFile`.
+/// Generated SDK model for Rust type `animabot_plugin_theme::ManifestFile`.
 class ManifestFile {
   const ManifestFile({
     required this.path,
     required this.media_type,
   });
 
-  /// Decodes `operit_plugin_theme::ManifestFile` from a MessagePack value map.
+  /// Decodes `animabot_plugin_theme::ManifestFile` from a MessagePack value map.
   factory ManifestFile.fromMessagePackValue(Map<String, Object?> value) => ManifestFile(
     path: value['path'] as String,
     media_type: value['mediaType'] as String,
@@ -1843,7 +1843,7 @@ class ManifestFile {
   final String media_type;
 }
 
-/// Generated SDK model for Rust type `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogCandidate`.
+/// Generated SDK model for Rust type `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogCandidate`.
 class ExtensionCatalogCandidate {
   const ExtensionCatalogCandidate({
     required this.id,
@@ -1858,7 +1858,7 @@ class ExtensionCatalogCandidate {
     required this.subpackage_count,
   });
 
-  /// Decodes `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogCandidate` from a MessagePack value map.
+  /// Decodes `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogCandidate` from a MessagePack value map.
   factory ExtensionCatalogCandidate.fromMessagePackValue(Map<String, Object?> value) => ExtensionCatalogCandidate(
     id: value['id'] as String,
     kind: value['kind'] as String,
@@ -1898,7 +1898,7 @@ class ExtensionCatalogCandidate {
   final int subpackage_count;
 }
 
-/// Generated SDK model for Rust type `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogDiagnostic`.
+/// Generated SDK model for Rust type `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogDiagnostic`.
 class ExtensionCatalogDiagnostic {
   const ExtensionCatalogDiagnostic({
     required this.source_path,
@@ -1910,7 +1910,7 @@ class ExtensionCatalogDiagnostic {
     required this.can_delete,
   });
 
-  /// Decodes `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogDiagnostic` from a MessagePack value map.
+  /// Decodes `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogDiagnostic` from a MessagePack value map.
   factory ExtensionCatalogDiagnostic.fromMessagePackValue(Map<String, Object?> value) => ExtensionCatalogDiagnostic(
     source_path: value['sourcePath'] as String,
     package_id: value['packageId'] == null ? null : value['packageId'] as String,
@@ -1941,7 +1941,7 @@ class ExtensionCatalogDiagnostic {
   final bool can_delete;
 }
 
-/// Generated SDK model for Rust type `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogEntry`.
+/// Generated SDK model for Rust type `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogEntry`.
 class ExtensionCatalogEntry {
   const ExtensionCatalogEntry({
     required this.id,
@@ -1969,7 +1969,7 @@ class ExtensionCatalogEntry {
     required this.dependency_issue_count,
   });
 
-  /// Decodes `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogEntry` from a MessagePack value map.
+  /// Decodes `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogEntry` from a MessagePack value map.
   factory ExtensionCatalogEntry.fromMessagePackValue(Map<String, Object?> value) => ExtensionCatalogEntry(
     id: value['id'] as String,
     kind: value['kind'] as String,
@@ -2048,7 +2048,7 @@ class ExtensionCatalogEntry {
   final int dependency_issue_count;
 }
 
-/// Generated SDK model for Rust type `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogSnapshot`.
+/// Generated SDK model for Rust type `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogSnapshot`.
 class ExtensionCatalogSnapshot {
   const ExtensionCatalogSnapshot({
     required this.revision,
@@ -2057,7 +2057,7 @@ class ExtensionCatalogSnapshot {
     required this.diagnostics,
   });
 
-  /// Decodes `operit_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogSnapshot` from a MessagePack value map.
+  /// Decodes `animabot_runtime::core::application::ExtensionCatalogSupport::ExtensionCatalogSnapshot` from a MessagePack value map.
   factory ExtensionCatalogSnapshot.fromMessagePackValue(Map<String, Object?> value) => ExtensionCatalogSnapshot(
     revision: (value['revision'] as num).toInt(),
     installed: (value['installed'] as List<Object?>).map((item) => ExtensionCatalogEntry.fromMessagePackValue(item as Map<String, Object?>)).toList(growable: false),
@@ -2079,7 +2079,7 @@ class ExtensionCatalogSnapshot {
   final List<ExtensionCatalogDiagnostic> diagnostics;
 }
 
-/// Generated SDK model for Rust type `operit_tools::ConversationMarkupManager::ToolResult`.
+/// Generated SDK model for Rust type `animabot_tools::ConversationMarkupManager::ToolResult`.
 class ToolResult {
   const ToolResult({
     required this.toolName,
@@ -2088,7 +2088,7 @@ class ToolResult {
     required this.error,
   });
 
-  /// Decodes `operit_tools::ConversationMarkupManager::ToolResult` from a MessagePack value map.
+  /// Decodes `animabot_tools::ConversationMarkupManager::ToolResult` from a MessagePack value map.
   factory ToolResult.fromMessagePackValue(Map<String, Object?> value) => ToolResult(
     toolName: value['toolName'] as String,
     success: value['success'] as bool,
@@ -2110,7 +2110,7 @@ class ToolResult {
   final String? error;
 }
 
-/// Generated SDK model for Rust type `operit_tools::tools::PackageLoadingProgress::PluginLoadingItem`.
+/// Generated SDK model for Rust type `animabot_tools::tools::PackageLoadingProgress::PluginLoadingItem`.
 class PluginLoadingItem {
   const PluginLoadingItem({
     required this.id,
@@ -2121,7 +2121,7 @@ class PluginLoadingItem {
     required this.logText,
   });
 
-  /// Decodes `operit_tools::tools::PackageLoadingProgress::PluginLoadingItem` from a MessagePack value map.
+  /// Decodes `animabot_tools::tools::PackageLoadingProgress::PluginLoadingItem` from a MessagePack value map.
   factory PluginLoadingItem.fromMessagePackValue(Map<String, Object?> value) => PluginLoadingItem(
     id: value['id'] as String,
     displayName: value['displayName'] as String,
@@ -2149,7 +2149,7 @@ class PluginLoadingItem {
   final String logText;
 }
 
-/// Generated SDK model for Rust type `operit_tools::tools::PackageLoadingProgress::PluginLoadingProgress`.
+/// Generated SDK model for Rust type `animabot_tools::tools::PackageLoadingProgress::PluginLoadingProgress`.
 class PluginLoadingProgress {
   const PluginLoadingProgress({
     required this.visible,
@@ -2162,7 +2162,7 @@ class PluginLoadingProgress {
     required this.plugins,
   });
 
-  /// Decodes `operit_tools::tools::PackageLoadingProgress::PluginLoadingProgress` from a MessagePack value map.
+  /// Decodes `animabot_tools::tools::PackageLoadingProgress::PluginLoadingProgress` from a MessagePack value map.
   factory PluginLoadingProgress.fromMessagePackValue(Map<String, Object?> value) => PluginLoadingProgress(
     visible: value['visible'] as bool,
     forceExpanded: value['forceExpanded'] as bool,
@@ -2196,7 +2196,7 @@ class PluginLoadingProgress {
   final List<PluginLoadingItem> plugins;
 }
 
-/// Generated SDK model for Rust type `operit_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue`.
+/// Generated SDK model for Rust type `animabot_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue`.
 class ToolPkgLoadIssue {
   const ToolPkgLoadIssue({
     required this.sourcePath,
@@ -2207,7 +2207,7 @@ class ToolPkgLoadIssue {
     required this.packageKind,
   });
 
-  /// Decodes `operit_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue` from a MessagePack value map.
+  /// Decodes `animabot_tools::tools::packTool::RuntimePackageManager::ToolPkgLoadIssue` from a MessagePack value map.
   factory ToolPkgLoadIssue.fromMessagePackValue(Map<String, Object?> value) => ToolPkgLoadIssue(
     sourcePath: value['sourcePath'] as String,
     packageName: value['packageName'] == null ? null : value['packageName'] as String,

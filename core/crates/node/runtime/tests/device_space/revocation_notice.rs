@@ -128,11 +128,11 @@ async fn control_exchange_rejects_relayed_foreign_authority_commands() {
         .currentSpaceOperations()
         .unwrap();
     assert!(!foreignOperations.is_empty());
-    let request = operit_link::CoreCallRequest::new(
+    let request = animabot_link::CoreCallRequest::new(
         "relayed-authority".to_string(),
         crate::NodeSpaceService::NODE_SPACE_CONTROL_TARGET,
         "exchange",
-        operit_link::toCoreValue(foreignOperations).unwrap(),
+        animabot_link::toCoreValue(foreignOperations).unwrap(),
     );
     let error = crate::NodeSpaceService::acceptSpaceControlCall(&observer, &courier, request)
         .expect_err("a member must not introduce another issuer's authority command");

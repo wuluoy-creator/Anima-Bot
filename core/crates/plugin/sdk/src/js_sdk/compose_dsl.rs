@@ -3,7 +3,7 @@ use super::compose_dsl_material3_generated::*;
 use super::toolpkg::ToolPkgJsonValue;
 use super::{JsDate, JsFuture, JsOptional};
 use serde::{Deserialize, Serialize};
-use operit_plugin_sdk_macros::js_declaration;
+use animabot_plugin_sdk_macros::js_declaration;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 /// Options for deriving a theme color token with adjusted opacity.

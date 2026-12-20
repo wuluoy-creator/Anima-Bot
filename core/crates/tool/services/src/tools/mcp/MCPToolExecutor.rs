@@ -3,23 +3,23 @@ use std::collections::BTreeMap;
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use serde_json::{Map, Value};
 
-use operit_host_api::HostManager::HostManager;
-use operit_host_api::TimeUtils::tryCurrentTimeMillisU128;
-use operit_vfs::VfsPath;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_tools::tools::mcp::MCPManager::MCPManager;
-use operit_tools::tools::mcp::MCPToolParameter::MCPToolParameter;
-use operit_tools::tools::ToolExecutionLimits::ToolExecutionLimits;
-use operit_tools::tools::ToolResultDataClasses::stringResultData;
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_host_api::TimeUtils::tryCurrentTimeMillisU128;
+use animabot_vfs::VfsPath;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_tools::tools::mcp::MCPManager::MCPManager;
+use animabot_tools::tools::mcp::MCPToolParameter::MCPToolParameter;
+use animabot_tools::tools::ToolExecutionLimits::ToolExecutionLimits;
+use animabot_tools::tools::ToolResultDataClasses::stringResultData;
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolAccessSpec, ToolBoundary, ToolEffect, AsyncToolExecutor, ToolInvocationFuture,
     ToolRuntimeContext, ToolValidationResult,
 };
-use operit_util::AppLogger::AppLogger;
-use operit_util::ImagePoolManager::ImagePoolManager;
-use operit_util::MediaLinkBuilder::MediaLinkBuilder;
-use operit_util::RuntimeStorageLayout::RUNTIME_CLEAN_ON_EXIT_DIR_PATH;
+use animabot_util::AppLogger::AppLogger;
+use animabot_util::ImagePoolManager::ImagePoolManager;
+use animabot_util::MediaLinkBuilder::MediaLinkBuilder;
+use animabot_util::RuntimeStorageLayout::RUNTIME_CLEAN_ON_EXIT_DIR_PATH;
 
 const TAG: &str = "MCPToolExecutor";
 const REPLACEMENT_CHARACTER: char = '\u{FFFD}';
@@ -324,7 +324,7 @@ impl MCPToolExecutor {
                         .unwrap_or("unknown"),
                     filteredNames.join(", "),
                 ),
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
         }
         result
@@ -513,9 +513,9 @@ mod tests {
     use crate::tools::mcp::MCPManager::MCPManager;
     use crate::ToolExecutionManager::{ToolRuntimeContext};
     use base64::{engine::general_purpose::STANDARD, Engine as _};
-    use operit_host_api::HostManager::HostManager;
-    use operit_tools::tools::ToolExecutionLimits::ToolExecutionLimits;
-    use operit_util::ImagePoolManager::ImagePoolManager;
+    use animabot_host_api::HostManager::HostManager;
+    use animabot_tools::tools::ToolExecutionLimits::ToolExecutionLimits;
+    use animabot_util::ImagePoolManager::ImagePoolManager;
     use serde_json::{json, Value};
     use std::collections::BTreeMap;
     use std::sync::Arc;
@@ -524,9 +524,9 @@ mod tests {
     const ONE_PIXEL_PNG_BASE64: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DQAAAEgQGALFXOsAAAAABJRU5ErkJggg==";
 
     fn executor() -> MCPToolExecutor {
-        let root = std::env::temp_dir().join(format!("operit-mcp-fixture-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-mcp-fixture-{}", uuid::Uuid::new_v4()));
         let host = HostManager::default().withRuntimeStorageHost(Arc::new(
-            operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")),
+            animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")),
         ));
         MCPToolExecutor::new(MCPManager::getInstance(host.clone()), host)
     }
@@ -539,16 +539,16 @@ mod tests {
 
     impl ImageSaveFixture {
         fn new() -> Self {
-            let root = std::env::temp_dir().join(format!("operit-mcp-image-{}", uuid::Uuid::new_v4()));
+            let root = std::env::temp_dir().join(format!("animabot-mcp-image-{}", uuid::Uuid::new_v4()));
             std::fs::create_dir_all(&root).unwrap();
-            let storage = Arc::new(operit_host_native_storage::NativeRuntimeStorageHost::new(
+            let storage = Arc::new(animabot_host_native_storage::NativeRuntimeStorageHost::new(
                 root.join("runtime"),
                 root.join("workspaces"),
             ));
             Self {
                 host: HostManager {
                     runtimeStorageHost: Some(storage),
-                    fileSystemHost: Some(Arc::new(operit_host_native_filesystem::PosixFileSystemHost::new())),
+                    fileSystemHost: Some(Arc::new(animabot_host_native_filesystem::PosixFileSystemHost::new())),
                     ..Default::default()
                 },
                 root,
@@ -560,7 +560,7 @@ mod tests {
                 callerName: None,
                 callerChatId: None,
                 callerParticipantId: None,
-                workspacePath: Some("/operitapp/workspaces/ws1".to_string()),
+                workspacePath: Some("/animabot/workspaces/ws1".to_string()),
                 workspaceFolders: Vec::new(),
 
                 extensionOwner: "test-owner".to_string(),
@@ -571,7 +571,7 @@ mod tests {
         /// Native path of a file persisted under the fixture workspace.
         fn persistedPath(&self, vfsPath: &str) -> std::path::PathBuf {
             let relative = vfsPath
-                .strip_prefix("/operitapp/workspaces/")
+                .strip_prefix("/animabot/workspaces/")
                 .expect("workspace path");
             self.root.join("workspaces").join(relative)
         }
@@ -605,7 +605,7 @@ mod tests {
         let executor = MCPToolExecutor::new(MCPManager::getInstance(fixture.host.clone()), fixture.host.clone());
         let text = "中文😀\n".repeat(2_000) + "remaining tail";
         let vfs = fixture.host.vfs().unwrap();
-        let directory = "/operitapp/data/temp/clean_on_exit";
+        let directory = "/animabot/data/temp/clean_on_exit";
         for _ in 0..2 {
             let output = executor.prepareTextResult(text.clone()).unwrap();
             let (instructions, preview) = output.split_once("\n\n").unwrap();
@@ -630,7 +630,7 @@ mod tests {
         assert!(output.contains("offset=1, limit=200"));
         assert!(output.ends_with(&"😀".repeat(5_000)));
         let vfs = fixture.host.vfs().unwrap();
-        let directory = "/operitapp/data/temp/clean_on_exit";
+        let directory = "/animabot/data/temp/clean_on_exit";
         let entry = vfs.listFiles(directory).unwrap().pop().unwrap();
         assert_eq!(vfs.readFile(&format!("{directory}/{}", entry.name)).unwrap(), text);
     }
@@ -645,7 +645,7 @@ mod tests {
 
         let fixture = ImageSaveFixture::new();
         let executor = MCPToolExecutor::new(MCPManager::getInstance(fixture.host.clone()), fixture.host.clone());
-        fixture.host.vfs().unwrap().writeFile("/operitapp/data/temp", "not a directory", false).unwrap();
+        fixture.host.vfs().unwrap().writeFile("/animabot/data/temp", "not a directory", false).unwrap();
         let error = executor.prepareTextResult("x".repeat(5_001)).unwrap_err();
         assert!(error.contains("full result could not be saved"));
     }
@@ -838,7 +838,7 @@ mod tests {
             .and_then(|rest| rest.split(')').next())
             .unwrap_or_default()
             .to_string();
-        assert!(vfsPath.starts_with("/operitapp/workspaces/ws1/mcp-"), "path: {vfsPath}");
+        assert!(vfsPath.starts_with("/animabot/workspaces/ws1/mcp-"), "path: {vfsPath}");
         assert_eq!(std::path::Path::new(&vfsPath).extension().unwrap(), "png");
         let persisted = std::fs::read(fixture.persistedPath(&vfsPath)).expect("persisted image file");
         assert_eq!(persisted, STANDARD.decode(ONE_PIXEL_PNG_BASE64).unwrap());
@@ -863,7 +863,7 @@ mod tests {
         let result = executor.extractContentItem(&item, &mut 1, Some(&target), 10);
         assert!(!result.contains("<link"), "tag: {result}");
         assert!(
-            result.contains("saved to /operitapp/workspaces/ws1/mcp-"),
+            result.contains("saved to /animabot/workspaces/ws1/mcp-"),
             "tag: {result}"
         );
         assert!(result.contains("call read_file on it to view"), "tag: {result}");

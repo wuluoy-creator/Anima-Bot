@@ -1,7 +1,7 @@
 //! Routes gateway HTTP traffic without moving the conversation or interpreting model output.
-use operit_host_api::{HttpRequestData, HttpResponseHead};
-use operit_link::{CoreCallRequest, CoreStream, CoreValue, CoreWatchRequest};
-use operit_model::ModelConfigData::ApiProviderType;
+use animabot_host_api::{HttpRequestData, HttpResponseHead};
+use animabot_link::{CoreCallRequest, CoreStream, CoreValue, CoreWatchRequest};
+use animabot_model::ModelConfigData::ApiProviderType;
 use serde::{Deserialize, Serialize};
 
 use super::ProviderHttp::Event;
@@ -52,26 +52,26 @@ pub fn call<T: serde::de::DeserializeOwned + Send + 'static>(
 ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, String>> + Send>> {
     let method = method.to_string();
     let (mut sender, receiver) = tokio::sync::oneshot::channel();
-    let scheduled = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+    let scheduled = animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
         .scheduleHostRuntimeAsyncTask(
             "local-gateway-route",
             Box::new(move || {
                 Box::pin(async move {
                     let work = async {
-                        let runtime = operit_link::coreRouteRuntime()
+                        let runtime = animabot_link::coreRouteRuntime()
                             .ok_or("Local gateway requires an active Core route connection")?;
                         let request = CoreCallRequest::new(
-                            operit_link::nextCoreRouteRequestId(&method),
-                            operit_link::CORE_INTERNAL_TARGET,
+                            animabot_link::nextCoreRouteRequestId(&method),
+                            animabot_link::CORE_INTERNAL_TARGET,
                             method,
-                            operit_link::toCoreValue(args).map_err(|error| error.to_string())?,
+                            animabot_link::toCoreValue(args).map_err(|error| error.to_string())?,
                         );
                         let value = runtime
                             .call(request)
                             .await
                             .result
                             .map_err(|error| error.to_string())?;
-                        operit_link::fromCoreValue(value).map_err(|error| error.to_string())
+                        animabot_link::fromCoreValue(value).map_err(|error| error.to_string())
                     };
                     tokio::select! {
                         biased;
@@ -93,14 +93,14 @@ pub(super) async fn forward_response(
     request: HttpRequestData,
     sender: &tokio::sync::mpsc::UnboundedSender<Event>,
 ) -> Result<(), String> {
-    let runtime = operit_link::coreRouteRuntime()
+    let runtime = animabot_link::coreRouteRuntime()
         .ok_or("Local gateway requires an active Core route connection")?;
     forward_with_route(runtime, binding, request, sender).await
 }
 
 /// Opens the gateway on one captured route runtime for the complete response lifetime.
 async fn forward_with_route(
-    runtime: std::sync::Arc<dyn operit_link::CoreRouteRuntime>,
+    runtime: std::sync::Arc<dyn animabot_link::CoreRouteRuntime>,
     binding: String,
     request: HttpRequestData,
     sender: &tokio::sync::mpsc::UnboundedSender<Event>,
@@ -111,13 +111,13 @@ async fn forward_with_route(
         body: request.body,
     };
     let work = async {
-        let args = operit_link::toCoreValue(serde_json::json!({
+        let args = animabot_link::toCoreValue(serde_json::json!({
             "bindingKey": binding, "requestJson": serde_json::to_string(&request).map_err(|error| error.to_string())?,
         })).map_err(|error| error.to_string())?;
         let value = runtime
             .call(CoreCallRequest::new(
-                operit_link::nextCoreRouteRequestId("openLocalGatewayResponse"),
-                operit_link::CORE_INTERNAL_TARGET,
+                animabot_link::nextCoreRouteRequestId("openLocalGatewayResponse"),
+                animabot_link::CORE_INTERNAL_TARGET,
                 "openLocalGatewayResponse",
                 args.clone(),
             ))
@@ -125,13 +125,13 @@ async fn forward_with_route(
             .result
             .map_err(|error| error.to_string())?;
         let descriptor: CoreStream<serde_json::Value> =
-            operit_link::fromCoreValue(value).map_err(|error| error.to_string())?;
+            animabot_link::fromCoreValue(value).map_err(|error| error.to_string())?;
         let mut stream = runtime
             .watch(CoreWatchRequest::new(
-                operit_link::nextCoreRouteRequestId("localGatewayResponse"),
+                animabot_link::nextCoreRouteRequestId("localGatewayResponse"),
                 descriptor.descriptor.target,
                 descriptor.descriptor.propertyName,
-                operit_link::core_route_embedded_stream_open_args(
+                animabot_link::core_route_embedded_stream_open_args(
                     descriptor.descriptor.args,
                     "call",
                     "openLocalGatewayResponse".into(),
@@ -142,11 +142,11 @@ async fn forward_with_route(
             .await
             .map_err(|error| error.to_string())?;
         while let Some(event) = stream.recv().await {
-            if event.kind == operit_link::CoreEventKind::Completed {
+            if event.kind == animabot_link::CoreEventKind::Completed {
                 break;
             }
             let value: GatewayEvent =
-                operit_link::fromCoreValue(event.value).map_err(|error| error.to_string())?;
+                animabot_link::fromCoreValue(event.value).map_err(|error| error.to_string())?;
             let (event, done) = match value {
                 GatewayEvent::Head {
                     url,
@@ -183,13 +183,13 @@ async fn forward_with_route(
 
 /// Converts one protocol lifecycle event to the route's binary-safe value format.
 pub fn event_value(event: GatewayEvent) -> Result<CoreValue, String> {
-    operit_link::toCoreValue(event).map_err(|error| error.to_string())
+    animabot_link::toCoreValue(event).map_err(|error| error.to_string())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_link::{
+    use animabot_link::{
         CoreCallResponse, CoreEvent, CoreEventKind, CoreEventStream, CoreLinkError,
         CoreRouteRuntime, CoreStreamSource,
     };
@@ -235,7 +235,7 @@ mod tests {
                         unreachable!("the route runtime owns the watch")
                     })),
                 );
-                CoreCallResponse::ok(id, operit_link::toCoreValue(descriptor).unwrap())
+                CoreCallResponse::ok(id, animabot_link::toCoreValue(descriptor).unwrap())
             };
             Box::pin(async move { response })
         }
@@ -245,7 +245,7 @@ mod tests {
             &self,
             request: CoreWatchRequest,
         ) -> Pin<Box<dyn Future<Output = Result<CoreEventStream, CoreLinkError>>>> {
-            assert_eq!(request.target, operit_link::CORE_STREAM_TARGET);
+            assert_eq!(request.target, animabot_link::CORE_STREAM_TARGET);
             assert_eq!(request.propertyName, "openCoreStream");
             let CoreValue::Map(arguments) = &request.args else {
                 panic!("gateway stream arguments must be a map");
@@ -257,15 +257,15 @@ mod tests {
             let requests = self.requests.lock().unwrap();
             let source = requests.last().unwrap();
             assert_eq!(
-                arguments.get(operit_link::CORE_ROUTE_STREAM_SOURCE_METHOD_ARGUMENT),
+                arguments.get(animabot_link::CORE_ROUTE_STREAM_SOURCE_METHOD_ARGUMENT),
                 Some(&CoreValue::String(source.methodName.clone())),
             );
             assert_eq!(
-                arguments.get(operit_link::CORE_ROUTE_STREAM_SOURCE_MODE_ARGUMENT),
+                arguments.get(animabot_link::CORE_ROUTE_STREAM_SOURCE_MODE_ARGUMENT),
                 Some(&CoreValue::String("call".into())),
             );
             assert_eq!(
-                arguments.get(operit_link::CORE_ROUTE_STREAM_SOURCE_ARGS_ARGUMENT),
+                arguments.get(animabot_link::CORE_ROUTE_STREAM_SOURCE_ARGS_ARGUMENT),
                 Some(&source.args),
             );
             drop(requests);
@@ -350,7 +350,7 @@ mod tests {
         assert!(route.closed.load(Ordering::SeqCst));
         let requests = route.requests.lock().unwrap();
         assert_eq!(requests[0].methodName, "openLocalGatewayResponse");
-        let args: serde_json::Value = operit_link::fromCoreValue(requests[0].args.clone()).unwrap();
+        let args: serde_json::Value = animabot_link::fromCoreValue(requests[0].args.clone()).unwrap();
         assert_eq!(args["bindingKey"], "computer-gateway");
         let sent: GatewayRequest =
             serde_json::from_str(args["requestJson"].as_str().unwrap()).unwrap();

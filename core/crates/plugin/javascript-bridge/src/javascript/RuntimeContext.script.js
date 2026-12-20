@@ -1,5 +1,5 @@
 var RuntimeContext = (function() {
-    var CONTEXT_RUN_IPC_CHANNEL = 'operit.context.run';
+    var CONTEXT_RUN_IPC_CHANNEL = 'animabot.context.run';
     var contextFunctions = Object.create(null);
     var contextRunnerRegistered = false;
 
@@ -42,16 +42,16 @@ var RuntimeContext = (function() {
         var envBindings = envNames
             .map(function(name) {
                 validateContextEnvName(name);
-                return 'const ' + name + ' = __operitContextEnvs[' + JSON.stringify(name) + '];';
+                return 'const ' + name + ' = __animabotContextEnvs[' + JSON.stringify(name) + '];';
             })
             .join('\n');
         var functionBindings = functionNames
             .map(function(name) {
                 validateContextEnvName(name);
-                return 'const ' + name + ' = __operitContextFunctions[' + JSON.stringify(name) + '];';
+                return 'const ' + name + ' = __animabotContextFunctions[' + JSON.stringify(name) + '];';
             })
             .join('\n');
-        return '(function(__operitContextEnvs, __operitContextFunctions) {\n' +
+        return '(function(__animabotContextEnvs, __animabotContextFunctions) {\n' +
             envBindings +
             '\n' +
             functionBindings +
@@ -85,7 +85,7 @@ var RuntimeContext = (function() {
                 Object.keys(envs),
                 Object.keys(contextFunctions)
             );
-            var createRunner = rootObject().__operitCompileJavaScript('return ' + factorySource + ';')();
+            var createRunner = rootObject().__animabotCompileJavaScript('return ' + factorySource + ';')();
             var runner = createRunner(envs, contextFunctions);
             if (typeof runner !== 'function') {
                 throw new Error('withContext runner source did not evaluate to a function');
@@ -177,11 +177,11 @@ var RuntimeContext = (function() {
     return {
         register: registerContextModule,
         withContext: runWithContext,
-        __operitEnsureContextRunnerRegistered: ensureContextRunnerRegistered
+        __animabotEnsureContextRunnerRegistered: ensureContextRunnerRegistered
     };
 })();
 
 var withContext = RuntimeContext.withContext;
 
-__operitExpose('RuntimeContext', RuntimeContext);
-__operitExpose('withContext', withContext);
+__animabotExpose('RuntimeContext', RuntimeContext);
+__animabotExpose('withContext', withContext);

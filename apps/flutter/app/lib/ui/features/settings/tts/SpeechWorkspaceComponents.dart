@@ -139,7 +139,7 @@ class _SpeechHeaderCapsule extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: OperitFontWeight.medium,
+                fontWeight: AnimaBotFontWeight.medium,
               ),
             ),
           ),
@@ -230,7 +230,7 @@ class _SpeechCapsuleButton extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: foregroundColor,
-                    fontWeight: OperitFontWeight.medium,
+                    fontWeight: AnimaBotFontWeight.medium,
                   ),
                 ),
               ),

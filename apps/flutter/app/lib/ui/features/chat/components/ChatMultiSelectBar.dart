@@ -1,8 +1,8 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot_ui/animabot_ui.dart' show AnimaBotFontWeight;
 
 class ChatMultiSelectBar extends StatelessWidget {
   const ChatMultiSelectBar({
@@ -57,7 +57,7 @@ class ChatMultiSelectBar extends StatelessWidget {
                           ? l10n.chatMultiSelect
                           : l10n.chatSelectionCount(selectedCount),
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: OperitFontWeight.bold,
+                        fontWeight: AnimaBotFontWeight.bold,
                       ),
                     ),
                   ),

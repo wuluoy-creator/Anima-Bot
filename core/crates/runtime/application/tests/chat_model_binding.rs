@@ -1,27 +1,27 @@
 use std::sync::{Arc, Mutex};
 
-use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::{
+use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::{
     HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     HostRuntimeTurnFuture,
 };
-use operit_host_native_filesystem::PosixFileSystemHost;
-use operit_host_native_storage::NativeRuntimeStorageHost;
-use operit_model::ChatEntity::ChatEntity;
-use operit_model::FunctionType::FunctionType;
-use operit_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
-use operit_model::PluginExtensionTarget::PluginExtensionTarget;
-use operit_runtime::data::preferences::FunctionalConfigManager::{
+use animabot_host_native_filesystem::PosixFileSystemHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
+use animabot_model::ChatEntity::ChatEntity;
+use animabot_model::FunctionType::FunctionType;
+use animabot_model::ModelConfigData::{ApiProviderType, ModelProfile, ProviderProfile};
+use animabot_model::PluginExtensionTarget::PluginExtensionTarget;
+use animabot_runtime::data::preferences::FunctionalConfigManager::{
     FunctionModelBinding, FunctionalConfigManager,
 };
-use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
-use operit_runtime::services::core::ChatHistoryDelegate::ChatSelectionMode;
-use operit_runtime::services::ChatServiceCore::ChatServiceCore;
-use operit_store::db::AppDatabase::AppDatabase;
-use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
-use operit_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
-use operit_store::RuntimeStorePaths::RuntimeStorePaths;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
+use animabot_runtime::services::core::ChatHistoryDelegate::ChatSelectionMode;
+use animabot_runtime::services::ChatServiceCore::ChatServiceCore;
+use animabot_store::db::AppDatabase::AppDatabase;
+use animabot_store::repository::ChatHistoryManager::ChatHistoryManager;
+use animabot_store::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
+use animabot_store::RuntimeStorePaths::RuntimeStorePaths;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 
 /// Delivers storage notifications inline while retaining unrelated runtime jobs.
 #[derive(Default)]
@@ -68,7 +68,7 @@ impl HostRuntimeTaskSchedulerHost for SelectionScheduler {
 /// Exercises durable isolation, global updates, exact provider IDs and switching during execution.
 #[test]
 fn conversation_model_selection_uses_sql_and_preserves_unavailable_choices() {
-    let root = std::env::temp_dir().join(format!("operit-chat-model-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-chat-model-{}", uuid::Uuid::new_v4()));
     let host = Arc::new(NativeRuntimeStorageHost::new(
         root.join("runtime"),
         root.join("workspaces"),
@@ -76,14 +76,14 @@ fn conversation_model_selection_uses_sql_and_preserves_unavailable_choices() {
     setDefaultRuntimeStorageHost(host.clone());
     setDefaultRuntimeSqliteHost(host.clone());
     setDefaultHostRuntimeTaskSchedulerHost(Arc::new(SelectionScheduler::default()));
-    let database = AppDatabase::getDatabaseWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
+    let database = AppDatabase::getDatabaseWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), RuntimeStorePaths::default()).unwrap();
     for id in ["chat-a", "chat-b", "chat-c"] {
         database
             .chatDao()
             .insertChat(ChatEntity::new(id.into(), id.into(), 1))
             .unwrap();
     }
-    let models = ModelConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let models = ModelConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     let mut provider = ProviderProfile::new(
         "provider-a".into(),
         "A".into(),
@@ -102,7 +102,7 @@ fn conversation_model_selection_uses_sql_and_preserves_unavailable_choices() {
             &serde_json::to_string(&vec![provider, other.clone()]).unwrap(),
         )
         .unwrap();
-    let functional = FunctionalConfigManager::withStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost());
+    let functional = FunctionalConfigManager::withStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost());
     functional
         .setModelForFunction(
             FunctionType::CHAT,
@@ -113,7 +113,7 @@ fn conversation_model_selection_uses_sql_and_preserves_unavailable_choices() {
     let filesystem = Arc::new(
         VisualFileSystem::fromStorage(Arc::new(PosixFileSystemHost::new()), host).unwrap(),
     );
-    let core = ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, filesystem.clone(), operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
+    let core = ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, filesystem.clone(), animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
     let global = FunctionModelBinding::new("provider-a".into(), "shared-model".into());
     let fixed = FunctionModelBinding::new("provider-b".into(), "shared-model".into());
     assert_eq!(core.chatModelBinding("chat-a".into()).unwrap(), global);
@@ -139,7 +139,7 @@ fn conversation_model_selection_uses_sql_and_preserves_unavailable_choices() {
     assert_eq!(core.chatModelBinding("chat-a".into()).unwrap(), fixed);
     assert_eq!(core.chatModelBinding("chat-b".into()).unwrap(), next);
     assert_eq!(core.chatModelBinding("chat-c".into()).unwrap(), next);
-    let reopened = ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, filesystem, operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
+    let reopened = ChatServiceCore::new(ChatSelectionMode::FOLLOW_GLOBAL, filesystem, animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost());
     assert_eq!(reopened.chatModelBinding("chat-a".into()).unwrap(), fixed);
     assert!(core
         .setChatModelBinding("missing".into(), Some(fixed.clone()))
@@ -165,7 +165,7 @@ fn conversation_model_selection_uses_sql_and_preserves_unavailable_choices() {
         .unwrap();
     assert_eq!(core.chatModelBinding("chat-a".into()).unwrap(), fixed);
     assert!(database.store().beginChatExecution("chat-a").is_err());
-    let history = ChatHistoryManager::getInstanceWithStorage(operit_store::RuntimeStorageHost::defaultRuntimeStorageHost(), operit_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
+    let history = ChatHistoryManager::getInstanceWithStorage(animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost(), animabot_store::RuntimeStorageHost::defaultRuntimeSqliteHost(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
     let target = PluginExtensionTarget::Chat { chatId: "chat-a".into() };
     models.deleteModel("provider-b", "shared-model").unwrap();
     assert_eq!(core.chatModelBinding("chat-a".into()).unwrap(), fixed);
@@ -258,8 +258,8 @@ fn conversation_model_selection_uses_sql_and_preserves_unavailable_choices() {
     assert_eq!(core.chatModelBinding("chat-c".into()).unwrap(), fixed);
 
     // Plugin installation scope must not create a second model-selection store.
-    let storage = operit_store::RuntimeStorageHost::defaultRuntimeStorageHost();
-    let packages = operit_store::ExtensionStore::ExtensionStore::new(storage.clone());
+    let storage = animabot_store::RuntimeStorageHost::defaultRuntimeStorageHost();
+    let packages = animabot_store::ExtensionStore::ExtensionStore::new(storage.clone());
     packages.registerDevice("package", "fixture-provider", "", serde_json::json!({
         "builtin": false, "members": ["fixture-provider"], "enabledNames": [],
         "disabledNames": [], "subpackageStates": {}, "order": 0,
@@ -276,10 +276,10 @@ fn conversation_model_selection_uses_sql_and_preserves_unavailable_choices() {
     assert_eq!(history.readPluginExtension("host.chat.model.selection", &target).unwrap(),
         Some(serde_json::json!({"providerId": "plugin-provider", "modelId": "plugin-model"})));
     functional.setModelForFunction(FunctionType::CHAT, "plugin-provider".into(), "plugin-model".into()).unwrap();
-    let persisted = operit_store::PreferencesDataStore::PreferencesDataStore::newWithStorage(
-        storage.clone(), operit_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH,
+    let persisted = animabot_store::PreferencesDataStore::PreferencesDataStore::newWithStorage(
+        storage.clone(), animabot_util::RuntimeStorageLayout::FUNCTIONAL_CONFIGS_PREFERENCES_PATH,
     ).data().unwrap();
-    assert_eq!(persisted.get(&operit_store::PreferencesDataStore::stringPreferencesKey("function_model_binding"))
+    assert_eq!(persisted.get(&animabot_store::PreferencesDataStore::stringPreferencesKey("function_model_binding"))
         .unwrap()["CHAT"]["providerId"], "plugin-provider");
     assert_eq!(reopened.chatModelBinding("chat-b".into()).unwrap(), plugin_binding);
     for path in ["runtime/state/chat_model_selection.preferences.json",

@@ -145,21 +145,21 @@ mod module_path_tests {
     fn directory_modules_do_not_add_a_mod_segment() {
         let root = Path::new("src");
         for (file, module) in [
-            ("lib.rs", "operit_node_runtime"),
-            ("mod.rs", "operit_node_runtime"),
-            ("example/mod.rs", "operit_node_runtime::example"),
+            ("lib.rs", "animabot_node_runtime"),
+            ("mod.rs", "animabot_node_runtime"),
+            ("example/mod.rs", "animabot_node_runtime::example"),
             (
                 "example/transport/mod.rs",
-                "operit_node_runtime::example::transport",
+                "animabot_node_runtime::example::transport",
             ),
             (
                 "example/transport.rs",
-                "operit_node_runtime::example::transport",
+                "animabot_node_runtime::example::transport",
             ),
-            ("CoreNodeRouter.rs", "operit_node_runtime::CoreNodeRouter"),
+            ("CoreNodeRouter.rs", "animabot_node_runtime::CoreNodeRouter"),
         ] {
             assert_eq!(
-                module_path_for_source_with_crate(root, &root.join(file), "operit_node_runtime"),
+                module_path_for_source_with_crate(root, &root.join(file), "animabot_node_runtime"),
                 module
             );
         }
@@ -173,9 +173,9 @@ mod module_path_tests {
                 root,
                 &root.join("example/mod.rs"),
                 "ExampleService",
-                "operit_node_runtime"
+                "animabot_node_runtime"
             ),
-            "operit_node_runtime::example::ExampleService"
+            "animabot_node_runtime::example::ExampleService"
         );
     }
 }

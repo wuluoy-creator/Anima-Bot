@@ -1,4 +1,4 @@
-// Modified by Operit: bound network I/O and reject oversized ADB frames before allocation.
+// Modified for the embedded runtime: bound network I/O and reject oversized ADB frames before allocation.
 package moe.shizuku.manager.adb
 
 import android.util.Log

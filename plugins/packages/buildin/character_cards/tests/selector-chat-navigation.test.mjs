@@ -56,7 +56,7 @@ test("quick switch without history creates an explicitly bound chat without inhe
   assert.deepEqual(await runtime.binding("created-chat-1"), { version: 1, selection: "card:" + card.id });
   assert.deepEqual(runtime.calls.filter(call => call.method === "createNew").map(call => call.args[0]), [{
     setAsCurrentChat: false, sourceChatId: null,
-    input: { "com.operit.character_cards": { version: 1, selection: "card:" + card.id } },
+    input: { "com.animabot.character_cards": { version: 1, selection: "card:" + card.id } },
   }]);
   await assert.rejects(async () => ui.dispatch(row), /already finished|compose action not found/);
   assert.equal(runtime.calls.filter(call => call.method === "createNew").length, 1);

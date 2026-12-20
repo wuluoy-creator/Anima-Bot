@@ -294,8 +294,8 @@ where
 #[cfg(test)]
 mod tests {
     use super::{FnStream, Stream};
-    use operit_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
-    use operit_host_api::{
+    use animabot_host_api::HostManager::setDefaultHostRuntimeTaskSchedulerHost;
+    use animabot_host_api::{
         HostResult, HostRuntimeAsyncTask, HostRuntimeTask, HostRuntimeTaskSchedulerHost,
     };
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -373,7 +373,7 @@ mod tests {
         fn waitForHostRuntimeDelay(
             &self,
             _delay_ms: u64,
-        ) -> operit_host_api::HostRuntimeTurnFuture {
+        ) -> animabot_host_api::HostRuntimeTurnFuture {
             Box::pin(async { Ok(()) })
         }
     }

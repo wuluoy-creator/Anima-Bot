@@ -1,4 +1,4 @@
-use operit_model::ModelConfigData::ApiProviderType;
+use animabot_model::ModelConfigData::ApiProviderType;
 use url::Url;
 
 pub struct EndpointCompleter;

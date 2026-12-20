@@ -8,21 +8,21 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart' as html_parser;
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorInput.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFilePreviewContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceTextDocument.dart';
-import 'package:operit2/ui/common/components/AdaptiveSidePanel.dart';
-import 'package:operit2/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewServer.dart';
-import 'package:operit2/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewTheme.dart';
-import 'package:operit2/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewWidget.dart';
-import 'package:operit2/ui/main/components/DrawerConversationState.dart';
-import 'package:operit2/ui/main/layout/PhoneLayout.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorInput.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFilePreviewContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceTextDocument.dart';
+import 'package:animabot/ui/common/components/AdaptiveSidePanel.dart';
+import 'package:animabot/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewServer.dart';
+import 'package:animabot/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewTheme.dart';
+import 'package:animabot/ui/features/chat/components/workspace/html_preview/WorkspaceHtmlPreviewWidget.dart';
+import 'package:animabot/ui/main/components/DrawerConversationState.dart';
+import 'package:animabot/ui/main/layout/PhoneLayout.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 import 'package:webview_all/webview_all.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -73,7 +73,7 @@ void main() {
       late StateSetter update;
       final resources = <String>[];
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -192,7 +192,7 @@ void main() {
           Widget screen(
             String path, {
             Brightness brightness = Brightness.light,
-          }) => OperitTheme(
+          }) => AnimaBotTheme(
             initialThemePreferenceSnapshot:
                 UserPreferencesManager.defaultThemePreferenceSnapshot,
             initialThemeIsReady: false,

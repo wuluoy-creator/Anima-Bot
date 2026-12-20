@@ -5,8 +5,8 @@ import { mkdtemp, mkdir, readFile, writeFile, copyFile, stat } from 'node:fs/pro
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const binary = resolve(process.argv[2] ?? 'apps/cli/target/debug/operit2.exe');
-const root = await mkdtemp(join(tmpdir(), 'operit-vfs-cli-'));
+const binary = resolve(process.argv[2] ?? 'apps/cli/target/debug/animabot.exe');
+const root = await mkdtemp(join(tmpdir(), 'animabot-vfs-cli-'));
 const cwd = join(root, '中文 input space');
 await mkdir(cwd, { recursive: true });
 await mkdir(join(root, 'config'));
@@ -14,7 +14,7 @@ await writeFile(join(root, 'config/storage.json'), JSON.stringify({
   runtimeRoot: join(root, 'runtime'), workspaceRoot: join(root, 'workspaces'),
   activeIdentityId: 'vfs-test', identities: [{ id: 'vfs-test', name: 'VFS acceptance', createdAt: 1700000000000 }],
 }));
-const env = { ...process.env, OPERIT_CLI_CONFIG_DIR: join(root, 'config'), OPERIT_CLI_SECRET_STORE: 'file' };
+const env = { ...process.env, ANIMABOT_CLI_CONFIG_DIR: join(root, 'config'), ANIMABOT_CLI_SECRET_STORE: 'file' };
 const results = [];
 
 /** Verifies portable file metadata without interpreting user text or settings display paths. */
@@ -59,7 +59,7 @@ async function tool(label, name, parameters, expectSuccess = true) {
 }
 
 const payload = 'VFS 中文内容 123\nsecond line';
-const virtualRoot = '/operitapp/data/验收 空格';
+const virtualRoot = '/animabot/data/验收 空格';
 const physicalRoot = join(root, 'runtime/identities/vfs-test/验收 空格');
 const server = createServer((request, response) => {
   response.writeHead(200, { 'content-type': 'application/octet-stream' });
@@ -68,9 +68,9 @@ const server = createServer((request, response) => {
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 try {
   const locations = await command('storage virtual roots', ['storage', 'paths']);
-  assert.equal(locations.runtimeRoot, '/operitapp/data');
-  assert.equal(locations.workspaceRoot, '/operitapp/workspaces');
-  const dataLocation = locations.locations.find(item => item.vfsPath === '/operitapp/data');
+  assert.equal(locations.runtimeRoot, '/animabot/data');
+  assert.equal(locations.workspaceRoot, '/animabot/workspaces');
+  const dataLocation = locations.locations.find(item => item.vfsPath === '/animabot/data');
   assert.equal(resolve(dataLocation.displayPath), resolve(root, 'runtime/identities/vfs-test'));
   assert.ok(dataLocation.locationVfsPath.startsWith('/virtual/windows/'));
   await command('local model virtual roots', ['local-models', 'paths']);
@@ -96,13 +96,13 @@ try {
   assert.equal(await readFile(join(cwd, '下载 文件.bin'), 'utf8'), payload);
   await tool('download virtual', 'download_file', { url: `http://127.0.0.1:${server.address().port}/file`, destination: `${virtualRoot}/download.bin` });
   assert.equal(await readFile(join(physicalRoot, 'download.bin'), 'utf8'), payload);
-  await tool('unknown node rejected', 'read_file_full', { path: 'missing-vfs-node:/operitapp/data/a.txt' }, false);
+  await tool('unknown node rejected', 'read_file_full', { path: 'missing-vfs-node:/animabot/data/a.txt' }, false);
   await tool('unresolved relative installer rejected', 'install_app', { path: 'missing-installer.apk' }, false);
   await tool('missing open file rejected', 'open_file', { path: 'missing-open.txt' }, false);
   await tool('missing shared file rejected', 'share_file', { path: 'missing-share.txt' }, false);
   const created = await command('workspace create', ['workspace', 'create', 'vfs-workspace']);
   const workspaceAddress = created.workspace.folders[0].path;
-  const mounted = /^[^:/\\]+:\/(\/operitapp\/workspaces\/[^/]+)$/u.exec(workspaceAddress);
+  const mounted = /^[^:/\\]+:\/(\/animabot\/workspaces\/[^/]+)$/u.exec(workspaceAddress);
   assert.ok(mounted, `Expected a node-qualified default workspace folder: ${workspaceAddress}`);
   const workspacePath = mounted[1];
   await command('workspace resolve', ['workspace', 'resolve-path', workspacePath]);
@@ -126,7 +126,7 @@ try {
   await command('plugin inspect virtual installation', ['plugin', 'show', 'vfs_fixture']);
   await command('plugin catalog reload', ['plugin', 'list']);
   await command('plugin remove', ['plugin', 'delete', 'vfs_fixture']);
-  await tool('skill archive fixture', 'zip_files', { source: '/operitapp/data/extensions/device/skills/vfs-fixture', destination: 'skill.zip' });
+  await tool('skill archive fixture', 'zip_files', { source: '/animabot/data/extensions/device/skills/vfs-fixture', destination: 'skill.zip' });
   await command('skill remove', ['skill', 'delete', 'vfs-fixture']);
   await command('skill import relative archive', ['skill', 'import-zip', 'skill.zip']);
   await command('skill read after archive import', ['skill', 'show', 'vfs-fixture']);
@@ -144,7 +144,7 @@ try {
   await tool('delete relative', 'delete_file', { path: '相对 文件.txt' });
   await tool('delete virtual subtree', 'delete_file', { path: virtualRoot, recursive: true });
   await assert.rejects(stat(physicalRoot), { code: 'ENOENT' });
-  await tool('storage migration marker', 'write_file', { path: '/operitapp/data/migration-marker.txt', content: payload });
+  await tool('storage migration marker', 'write_file', { path: '/animabot/data/migration-marker.txt', content: payload });
   const configBeforeFailure = await readFile(join(root, 'config/storage.json'), 'utf8');
   await command('storage migration rejects an alias of its child', ['storage', 'migrate', '--runtime', `${dataLocation.locationVfsPath}/nested`, '--workspace', join(root, 'unused-workspaces')], false);
   assert.equal(await readFile(join(root, 'config/storage.json'), 'utf8'), configBeforeFailure);
@@ -152,10 +152,10 @@ try {
   const selectedWorkspaces = join(root, 'selected storage/workspaces');
   await command('storage migration to user-selected disk locations', ['storage', 'migrate', '--runtime', selectedRuntime, '--workspace', selectedWorkspaces]);
   const movedLocations = await command('storage locations after restart', ['storage', 'paths']);
-  const movedData = movedLocations.locations.find(item => item.vfsPath === '/operitapp/data');
+  const movedData = movedLocations.locations.find(item => item.vfsPath === '/animabot/data');
   assert.equal(resolve(movedData.displayPath).toLowerCase(), resolve(selectedRuntime, 'identities/vfs-test').toLowerCase());
   assert.equal(await readFile(join(selectedRuntime, 'identities/vfs-test/migration-marker.txt'), 'utf8'), payload);
-  await tool('stable alias after storage relocation', 'read_file_full', { path: '/operitapp/data/migration-marker.txt' });
+  await tool('stable alias after storage relocation', 'read_file_full', { path: '/animabot/data/migration-marker.txt' });
   await tool('new mount location after storage relocation', 'read_file_full', { path: `${movedData.locationVfsPath}/migration-marker.txt` });
   console.log(`Verified ${results.length} commands. Evidence: ${join(root, 'results.json')}`);
 } finally {

@@ -1024,10 +1024,10 @@ mod tests {
     #[test]
     fn image_blocks_preserve_markdown_at_every_stream_split() {
         for image in [
-            "![](operit_art.jpg)",
-            "![](./operit_art.jpg)",
-            "![](/operitapp/outputs/2026-11-05_12-34-10-303/operit_art.jpg)",
-            "![图片说明](operit_art.png)",
+            "![](animabot_art.jpg)",
+            "![](./animabot_art.jpg)",
+            "![](/animabot/outputs/2026-11-05_12-34-10-303/animabot_art.jpg)",
+            "![图片说明](animabot_art.png)",
         ] {
             let source = format!("图在这里：\n\n{image}\n\n后续正文");
             for split in source

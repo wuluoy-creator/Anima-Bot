@@ -40,7 +40,7 @@ impl<'a> AsyncSources<'a> {
         let builder = AstBuilder::new(self.allocator);
         let helper = Expression::new_static_member_expression(
             SPAN,
-            Expression::new_identifier(SPAN, "__operitAsyncHelpers", &builder),
+            Expression::new_identifier(SPAN, "__animabotAsyncHelpers", &builder),
             IdentifierName::new(SPAN, "remember", &builder),
             false,
             &builder,
@@ -71,9 +71,9 @@ impl<'a> VisitMut<'a> for AsyncSources<'a> {
             self.kinds.insert(
                 (function.span.start, function.span.end),
                 if function.generator {
-                    "operit.async.generator"
+                    "animabot.async.generator"
                 } else {
-                    "operit.async.function"
+                    "animabot.async.function"
                 },
             );
         }
@@ -157,7 +157,7 @@ impl<'a> VisitMut<'a> for AsyncHelpers<'a> {
     /// Renames only synthesized helper references, preserving all original identifiers.
     fn visit_identifier_reference(&mut self, identifier: &mut IdentifierReference<'a>) {
         if identifier.span.is_empty() && identifier.name == "babelHelpers" {
-            identifier.name = "__operitAsyncHelpers".into();
+            identifier.name = "__animabotAsyncHelpers".into();
         }
     }
 }
@@ -217,7 +217,7 @@ pub(crate) fn compile(source: &str) -> Result<String, String> {
     options.env.es2017.async_to_generator = true;
     options.env.es2018.async_generator_functions = true;
     options.helper_loader.mode = HelperLoaderMode::External;
-    let transformed = Transformer::new(&allocator, Path::new("operit.js"), &options)
+    let transformed = Transformer::new(&allocator, Path::new("animabot.js"), &options)
         .build_with_scoping(scoping, &mut program);
     if !transformed.diagnostics.is_empty() {
         return Err(format!(
@@ -257,7 +257,7 @@ pub(crate) fn compile(source: &str) -> Result<String, String> {
 /// Reads the compiler's explicit method kind without relying on lowered function prototypes.
 pub(crate) fn method_kind(source: &str) -> Result<&'static str, String> {
     let allocator = Allocator::default();
-    let source = format!("class OperitMethod {{ {source} }}");
+    let source = format!("class AnimaBotMethod {{ {source} }}");
     let parsed = Parser::new(&allocator, &source, SourceType::cjs()).parse();
     if !parsed.diagnostics.is_empty() {
         return Err(format!(
@@ -273,8 +273,8 @@ pub(crate) fn method_kind(source: &str) -> Result<&'static str, String> {
     };
     for directive in method.value.body.iter().flat_map(|body| &body.directives) {
         match directive.expression.value.as_str() {
-            "operit.async.function" => return Ok("function"),
-            "operit.async.generator" => return Ok("generator"),
+            "animabot.async.function" => return Ok("function"),
+            "animabot.async.generator" => return Ok("generator"),
             _ => {}
         }
     }

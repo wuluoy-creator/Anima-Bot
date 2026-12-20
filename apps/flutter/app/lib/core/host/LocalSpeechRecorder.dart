@@ -65,7 +65,7 @@ class _PcmCaptureDiagnostics {
 class LocalSpeechRecorder {
   static const String _logTag = 'LocalSTT';
   static const MethodChannel _windowsAudioInputChannel = MethodChannel(
-    'operit/audio-input',
+    'animabot/audio-input',
   );
   static const int sampleRate = 16000;
   static const int _channelCount = 1;
@@ -213,7 +213,7 @@ class LocalSpeechRecorder {
     final timestamp = DateTime.now().microsecondsSinceEpoch;
     return RecordedAudio(
       bytes: _buildWaveFile(pcmBytes),
-      fileName: 'operit-stt-$timestamp.wav',
+      fileName: 'animabot-stt-$timestamp.wav',
       contentType: 'audio/wav',
     );
   }

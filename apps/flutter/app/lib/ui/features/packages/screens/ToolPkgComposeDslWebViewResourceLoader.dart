@@ -28,7 +28,7 @@ class ComposeDslWebViewResourceLoader {
     if (packageName.trim().isEmpty) {
       throw ArgumentError.value(packageName, 'packageName');
     }
-    if (scheme != 'https' && scheme != 'operit-vfs') {
+    if (scheme != 'https' && scheme != 'animabot-vfs') {
       throw ArgumentError.value(scheme, 'scheme');
     }
   }
@@ -54,13 +54,13 @@ class ComposeDslWebViewResourceLoader {
     final digest = sha256
         .convert(
           utf8.encode(
-            jsonEncode(['operit-webview-v1', packageName, origin.toString()]),
+            jsonEncode(['animabot-webview-v1', packageName, origin.toString()]),
           ),
         )
         .toString();
     // Keep DNS labels below 63 characters, while retaining the full digest.
     final host =
-        'p-${digest.substring(0, 32)}.${digest.substring(32)}.operit.invalid';
+        'p-${digest.substring(0, 32)}.${digest.substring(32)}.animabot.invalid';
     _origins[host] = origin;
     return original.replace(
       scheme: scheme,
@@ -346,7 +346,7 @@ class ComposeDslWebViewResourceLoader {
     if (uri.scheme != 'http' && uri.scheme != 'https') {
       return _empty(404, 'Not Found');
     }
-    if (uri.host.endsWith('.operit.invalid')) return _empty(403, 'Forbidden');
+    if (uri.host.endsWith('.animabot.invalid')) return _empty(403, 'Forbidden');
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 15);
     _clients.add(client);
@@ -412,7 +412,7 @@ class ComposeDslWebViewResourceLoader {
             uri.scheme != 'https') ||
         (uri.scheme == 'file' && (uri.host.isNotEmpty || uri.hasPort)) ||
         (uri.scheme != 'file' &&
-            (uri.host.isEmpty || uri.host.endsWith('.operit.invalid')))) {
+            (uri.host.isEmpty || uri.host.endsWith('.animabot.invalid')))) {
       throw ArgumentError.value(uri, 'url', 'Not a supported resource origin');
     }
     return Uri(

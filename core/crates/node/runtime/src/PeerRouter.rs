@@ -2,7 +2,7 @@
 //! The pairing/session implementation calls this boundary; Core and Edge provide
 //! different local execution backends without duplicating the access protocol.
 use async_trait::async_trait;
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkError,
     CoreLinkPushSession, CorePushRequest, CoreWatchRequest, RoutedCoreRequest,
 };
@@ -39,9 +39,9 @@ pub trait PeerRouter: Send + Sync {
     /// Core's replicated preference backend into the shared session engine.
     #[cfg(feature = "peer-runtime")]
     fn peerConnectionRevoked(
-        &self, storage: std::sync::Arc<dyn operit_host_api::RuntimeStorageHost>, node: &str,
+        &self, storage: std::sync::Arc<dyn animabot_host_api::RuntimeStorageHost>, node: &str,
     ) -> Result<bool, String> {
-        use operit_store::NetworkControlStore::NetworkControlStore;
+        use animabot_store::NetworkControlStore::NetworkControlStore;
         let control = if self.nodeLocalControlProjection() {
             NetworkControlStore::newNodeLocal(storage)
         } else {

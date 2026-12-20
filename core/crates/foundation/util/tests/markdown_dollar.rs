@@ -1,8 +1,8 @@
-use operit_util::MarkdownRenderStream::MarkdownRenderEventStream;
+use animabot_util::MarkdownRenderStream::MarkdownRenderEventStream;
 
 /// Returns inline chunk values with their semantic node types.
 fn inline_chunks(
-    events: &[operit_util::MarkdownRenderStream::MarkdownStreamEvent],
+    events: &[animabot_util::MarkdownRenderStream::MarkdownStreamEvent],
 ) -> Vec<(Option<String>, String)> {
     let mut chunks: Vec<(Option<String>, String)> = Vec::new();
     for event in events
@@ -23,7 +23,7 @@ fn inline_chunks(
 }
 
 /// Parses input chunks through the same public stream API used by chat rendering.
-fn parse_chunks(chunks: &[&str]) -> Vec<operit_util::MarkdownRenderStream::MarkdownStreamEvent> {
+fn parse_chunks(chunks: &[&str]) -> Vec<animabot_util::MarkdownRenderStream::MarkdownStreamEvent> {
     let mut stream = MarkdownRenderEventStream::new("test".to_string());
     let mut events = Vec::new();
     for chunk in chunks {

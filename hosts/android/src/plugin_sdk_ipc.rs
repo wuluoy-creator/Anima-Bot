@@ -2,11 +2,11 @@ use jni::{
     objects::{GlobalRef, JIntArray},
     JavaVM,
 };
-use operit_host_api::{
+use animabot_host_api::{
     HostError, HostResult, PluginSdkIpcEndpoint, PluginSdkIpcHost, PluginSdkIpcSessionCallbacks,
     PluginSdkIpcSessionId, PLUGIN_SDK_IPC_ENDPOINT_NAME,
 };
-use operit_host_native_plugin_sdk_ipc::pipes::PluginSdkPipeSessions;
+use animabot_host_native_plugin_sdk_ipc::pipes::PluginSdkPipeSessions;
 use std::collections::HashMap;
 use std::fs::File;
 use std::os::fd::FromRawFd;
@@ -69,7 +69,7 @@ pub fn acceptAndroidPluginSdkPipes(reader: i32, writer: i32) -> HostResult<()> {
     Ok(())
 }
 
-/// Activates Operit through an empty Activity and obtains sessions through IBinder.
+/// Activates Anima-Bot through an empty Activity and obtains sessions through IBinder.
 #[derive(Default)]
 pub struct AndroidPluginSdkIpcHost {
     sessions: PluginSdkPipeSessions,

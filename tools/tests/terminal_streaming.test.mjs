@@ -7,7 +7,7 @@ const turn = () => new Promise(resolve => setImmediate(resolve));
 function fixture() {
   const context = vm.createContext({});
   const registry = installScopedHostRuntime(context), calls = [];
-  context.__operitNativeCallToolStructured = registry.binding((requestId, type, name, parameters) => calls.push({requestId, type, name, parameters}));
+  context.__animabotNativeCallToolStructured = registry.binding((requestId, type, name, parameters) => calls.push({requestId, type, name, parameters}));
   installGeneratedToolsRuntime(context);
   return {context, calls, run: code => vm.runInContext(code, context),
     settle(index, data) { registry.settle(calls[index].requestId, {success:true, data}, false); }};
@@ -174,7 +174,7 @@ test('callback errors retain their identity even when disposal also fails', asyn
   f.settle(0, {handle:'terminal'}); await turn();
   f.settle(1, {event:{type:'chunk',chunk:'progress'}}); await turn();
   assert.equal(f.calls[2].parameters.observation.op, 'close');
-  f.context.__operitHostPromiseRegistry.settle(f.calls[2].requestId, {success:false,error:'disposal failure'}, false);
+  f.context.__animabotHostPromiseRegistry.settle(f.calls[2].requestId, {success:false,error:'disposal failure'}, false);
   await rejected;
   await turn();
   assert.equal(f.calls.length, 3);

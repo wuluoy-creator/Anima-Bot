@@ -1,18 +1,18 @@
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
-use operit_host_api::HostRuntimeTaskSchedulerHost;
-use operit_model::ChatMessage::ChatMessage;
-use operit_model::MessagePart::MessagePart;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_RESPONSE;
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_model::ChatMessage::ChatMessage;
+use animabot_model::MessagePart::MessagePart;
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_CHAT_RESPONSE;
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgFunctionHookRuntime;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
 use serde::Deserialize;
 use tokio::sync::{oneshot, watch};
 
 use super::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
 
-pub use operit_model::ChatMessagePresentation::{
+pub use animabot_model::ChatMessagePresentation::{
     ChatMessagePresentation as Presentation, PRESENTATION_EXTENSION,
 };
 use std::collections::HashMap;
@@ -82,7 +82,7 @@ impl ToolPkgChatResponseHookBridge {
 
     /// Selects an explicitly activated presenter before publishing the assistant placeholder.
     pub async fn start(
-        handler: &operit_tools::tools::AIToolHandler::AIToolHandler,
+        handler: &animabot_tools::tools::AIToolHandler::AIToolHandler,
         chat_id: String,
         message: Arc<Mutex<ChatMessage>>,
         is_active: Arc<dyn Fn() -> bool + Send + Sync>,

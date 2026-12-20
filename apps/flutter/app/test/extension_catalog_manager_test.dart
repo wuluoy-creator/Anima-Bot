@@ -3,30 +3,30 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/ui/features/packages/components/StoreVisuals.dart';
-import 'package:operit2/ui/features/packages/components/StoreOfficialExtensionRow.dart';
-import 'package:operit2/ui/features/packages/model/ExtensionCatalogController.dart';
-import 'package:operit2/ui/features/packages/model/ToolPkgDependencyGraph.dart';
-import 'package:operit2/ui/features/packages/components/ExtensionAvatar.dart';
-import 'package:operit2/ui/features/packages/components/ToolPkgDependencyTree.dart';
-import 'package:operit2/ui/features/packages/screens/ExtensionsPane.dart';
-import 'package:operit2/ui/features/packages/screens/OfficialExtensionsScreen.dart';
-import 'package:operit2/ui/features/packages/screens/PackageManagerScreen.dart';
-import 'package:operit2/ui/features/packages/screens/ExtensionDetailScreen.dart';
-import 'package:operit2/ui/main/MainLayoutController.dart';
-import 'package:operit2/ui/main/TopBarController.dart';
-import 'package:operit2/ui/main/components/AppContent.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/ui/features/packages/components/StoreVisuals.dart';
+import 'package:animabot/ui/features/packages/components/StoreOfficialExtensionRow.dart';
+import 'package:animabot/ui/features/packages/model/ExtensionCatalogController.dart';
+import 'package:animabot/ui/features/packages/model/ToolPkgDependencyGraph.dart';
+import 'package:animabot/ui/features/packages/components/ExtensionAvatar.dart';
+import 'package:animabot/ui/features/packages/components/ToolPkgDependencyTree.dart';
+import 'package:animabot/ui/features/packages/screens/ExtensionsPane.dart';
+import 'package:animabot/ui/features/packages/screens/OfficialExtensionsScreen.dart';
+import 'package:animabot/ui/features/packages/screens/PackageManagerScreen.dart';
+import 'package:animabot/ui/features/packages/screens/ExtensionDetailScreen.dart';
+import 'package:animabot/ui/main/MainLayoutController.dart';
+import 'package:animabot/ui/main/TopBarController.dart';
+import 'package:animabot/ui/main/components/AppContent.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/navigation/ToolPkgCatalogChangeBus.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -53,7 +53,7 @@ void main() {
                 displayName: 'Official $i',
                 description: 'Offline extension $i',
                 version: '1.0.0',
-                authors: const ['Operit'],
+                authors: const ['Anima-Bot'],
                 category: 'ToolPkg',
                 requiredScope: 'device',
                 toolCount: 1,
@@ -97,7 +97,7 @@ void main() {
           );
           router.navigate(routeId: 'native.official_extensions');
           await tester.pumpWidget(
-            OperitTheme(
+            AnimaBotTheme(
               initialThemePreferenceSnapshot:
                   UserPreferencesManager.defaultThemePreferenceSnapshot,
               initialThemeIsReady: false,
@@ -259,7 +259,7 @@ void main() {
         test('same ID ToolPkg update keeps $installedScope scope '
             '(requireToolPkg: $requireToolPkg)', () async {
           const id = 'local.plugin';
-          const path = '/operitapp/data/downloads/updated.toolpkg';
+          const path = '/animabot/data/downloads/updated.toolpkg';
           final bridge = _CatalogBridge()
             ..fileInstalledEntry = _entry(
               id: id,
@@ -309,7 +309,7 @@ void main() {
     for (final coreScope in <String>['device', 'space']) {
       test('new ToolPkg keeps Core-selected $coreScope scope', () async {
         const id = 'new.plugin';
-        const path = '/operitapp/data/downloads/new.toolpkg';
+        const path = '/animabot/data/downloads/new.toolpkg';
         final bridge = _CatalogBridge()
           ..fileImportedEntry = _entry(
             id: id,
@@ -348,7 +348,7 @@ void main() {
       'failed Core import refreshes the old owner without moving it',
       () async {
         const id = 'local.plugin';
-        const path = '/operitapp/data/downloads/broken.toolpkg';
+        const path = '/animabot/data/downloads/broken.toolpkg';
         final bridge = _CatalogBridge()
           ..fileInstalledEntry = _entry(
             id: id,
@@ -394,7 +394,7 @@ void main() {
     ]) {
       test('.$extension import still applies the requested scope', () async {
         const id = 'local.script';
-        final path = '/operitapp/data/downloads/source.$extension';
+        final path = '/animabot/data/downloads/source.$extension';
         final bridge = _CatalogBridge()
           ..fileImportedEntry = _entry(id: id, kind: 'script', source: 'manual')
           ..fileImportResult = _fileImportResult(
@@ -495,7 +495,7 @@ void main() {
         },
       );
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -723,7 +723,7 @@ void main() {
   testWidgets('dependency notices follow language changes and plugin names', (
     tester,
   ) async {
-    const ownerId = 'com.operit.coding_suite';
+    const ownerId = 'com.animabot.coding_suite';
     final bridge = _CatalogBridge()
       ..runtime = _toolpkgRuntime(
         dependencyIssues: const [
@@ -791,7 +791,7 @@ void main() {
           requires: hasRequired
               ? const [
                   core_proxy.ToolPkgManifestRequirement(
-                    id: 'com.operit.subagents',
+                    id: 'com.animabot.subagents',
                     description: '',
                     minVersion: '0.1.4',
                     maxVersion: null,
@@ -800,13 +800,13 @@ void main() {
               : const [],
           optionalRequires: const [
             core_proxy.ToolPkgManifestRequirement(
-              id: 'com.operit.qqbot_bundle',
+              id: 'com.animabot.qqbot_bundle',
               description: 'QQ 渠道',
               minVersion: '1.1.6',
               maxVersion: '2.0.0',
             ),
             core_proxy.ToolPkgManifestRequirement(
-              id: 'com.operit.wechat_bot',
+              id: 'com.animabot.wechat_bot',
               description: '',
               minVersion: '1.0.7',
               maxVersion: null,
@@ -829,13 +829,13 @@ void main() {
       await tester.ensureVisible(tree);
       expect(find.text('插件依赖'), findsOneWidget);
       expect(find.text('可选 0/2'), findsOneWidget);
-      expect(find.text('com.operit.qqbot_bundle'), findsOneWidget);
+      expect(find.text('com.animabot.qqbot_bundle'), findsOneWidget);
       expect(find.text('≥ 1.1.6 · ≤ 2.0.0'), findsOneWidget);
-      expect(find.text('com.operit.wechat_bot'), findsOneWidget);
+      expect(find.text('com.animabot.wechat_bot'), findsOneWidget);
       expect(find.text('≥ 1.0.7'), findsOneWidget);
       expect(find.text('必需 0/1'), hasRequired ? findsOneWidget : findsNothing);
       if (hasRequired) {
-        expect(find.text('com.operit.subagents'), findsOneWidget);
+        expect(find.text('com.animabot.subagents'), findsOneWidget);
         expect(find.text('≥ 0.1.4'), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
@@ -1041,7 +1041,7 @@ void main() {
         },
       );
       await tester.pumpWidget(
-        OperitTheme(
+        AnimaBotTheme(
           initialThemePreferenceSnapshot:
               UserPreferencesManager.defaultThemePreferenceSnapshot,
           initialThemeIsReady: false,
@@ -1397,7 +1397,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('搜索（Ctrl+F）'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'ＯＦＦＩＣＩＡＬ-ＥＸＴＲＡ operit');
+    await tester.enterText(find.byType(TextField), 'ＯＦＦＩＣＩＡＬ-ＥＸＴＲＡ animabot');
     await tester.pumpAndSettle();
 
     expect(find.text('Demo skill'), findsNothing);
@@ -1502,7 +1502,7 @@ void main() {
   testWidgets('failed local imports can be cleared from diagnostics', (
     tester,
   ) async {
-    const path = '/storage/emulated/0/Download/Apktool-3.0.3-Operit.toolpkg';
+    const path = '/storage/emulated/0/Download/Apktool-3.0.3-Anima-Bot.toolpkg';
     final bridge = _CatalogBridge();
     bridge.diagnostics.add(
       const core_proxy.ExtensionCatalogDiagnostic(
@@ -1636,7 +1636,7 @@ Finder _sectionHeader(String title) => find.byWidgetPredicate(
 Widget _manager(_CatalogBridge bridge, {Widget? child}) {
   final topBar = TopBarController();
   addTearDown(topBar.dispose);
-  return OperitTheme(
+  return AnimaBotTheme(
     initialThemePreferenceSnapshot:
         UserPreferencesManager.defaultThemePreferenceSnapshot,
     initialThemeIsReady: false,
@@ -1677,7 +1677,7 @@ core_proxy.ExtensionCatalogEntry _entry({
     displayName: 'Demo $id',
     description: 'Demo description',
     version: version,
-    authors: const <String>['Operit'],
+    authors: const <String>['Anima-Bot'],
     category: kind,
     scope: scope,
     activationState: enabled ? 'enabled' : 'disabled',
@@ -1710,12 +1710,12 @@ Map<String, Object?> _fileImportResult({
   return <String, Object?>{
     'packageName': id,
     'packageFormat': format,
-    'storedPath': '/operitapp/data/extensions/$scope/packages/$id.$extension',
+    'storedPath': '/animabot/data/extensions/$scope/packages/$id.$extension',
     'sourceNotice': null,
   };
 }
 
-class _CatalogBridge extends OperitRuntimeBridge {
+class _CatalogBridge extends AnimaBotRuntimeBridge {
   core_proxy.ToolPkgContainerRuntime runtime = _toolpkgRuntime();
   final requestedUiModules = <String>[];
   final dependencyRuntimes = <core_proxy.ToolPkgContainerRuntime>[];
@@ -1738,7 +1738,7 @@ class _CatalogBridge extends OperitRuntimeBridge {
       displayName: 'Official Extra',
       description: 'Offline extension',
       version: '1.1.0',
-      authors: <String>['Operit'],
+      authors: <String>['Anima-Bot'],
       category: 'ToolPkg',
       requiredScope: 'device',
       toolCount: 1,
@@ -1997,7 +1997,7 @@ core_proxy.ToolPkgContainerRuntime _toolpkgRuntime({
   optionalRequires: optionalRequires,
   dependencyIssues: dependencyIssues,
   manifestExtensions: {},
-  author: ['Operit'],
+  author: ['Anima-Bot'],
   mainEntry: 'main.js',
   themes: [],
   license: null,
@@ -2046,7 +2046,7 @@ core_proxy.ToolPkgContainerRuntime _toolpkgRuntime({
 );
 
 /// Runs the real package pages inside the retained shell page host.
-class _CatalogScreen extends OperitScreen {
+class _CatalogScreen extends AnimaBotScreen {
   const _CatalogScreen(this.child, {required this.inList})
     : super(routeTypeName: 'Catalog', keepAlive: inList);
 

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../components/ExtensionScopeControls.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 class SkillImportResult {
   const SkillImportResult({required this.message});

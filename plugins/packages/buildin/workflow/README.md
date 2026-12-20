@@ -63,7 +63,7 @@ and independent floating action buttons without shared Hero tags.
 
 - tsc --noEmit -p plugins/packages/external/workflow/tsconfig.json
 - node --test tools/tests/workflow_ui.test.mjs
-- From apps/flutter/app: fvm flutter test --no-pub test/toolpkg_dsl/toolpkg_ui_launcher_screen_test.dart
+- From `apps/flutter/app` on Windows: `& ./.fvm/flutter_sdk/bin/flutter.bat test --no-pub test/toolpkg_dsl/toolpkg_ui_launcher_screen_test.dart`.
 
 The script tests execute the packaged modules and production Compose bridge,
 including cold IPC registration, blank creation, cancelled/confirmed edits,

@@ -2,7 +2,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use operit_host_api::HostRuntimeEventRegistration;
+use animabot_host_api::HostRuntimeEventRegistration;
 use serde_json::Value;
 
 use crate::core::application::ApplicationUpdate::ApplicationUpdateNetwork;
@@ -11,18 +11,18 @@ use crate::plugins::toolpkg::ToolPkgAppLifecycleHookBridge::ToolPkgAppLifecycleH
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
 use crate::plugins::toolpkg::ToolPkgHostEventHookBridge::ToolPkgHostEventHookBridge;
 use crate::plugins::toolpkg::ToolPkgToolPermissionBridge::ToolPkgToolPermissionBridge;
-use operit_host_api::HostManager::HostManager;
-use operit_plugin_sdk::js_sdk::toolpkg::{
+use animabot_host_api::HostManager::HostManager;
+use animabot_plugin_sdk::js_sdk::toolpkg::{
     ToolPkgBroadcastNetworkChangedData, ToolPkgBroadcastNetworkType,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::{
     TOOLPKG_EVENT_ACTIVITY_ON_CREATE, TOOLPKG_EVENT_ACTIVITY_ON_DESTROY,
     TOOLPKG_EVENT_ACTIVITY_ON_PAUSE, TOOLPKG_EVENT_ACTIVITY_ON_RESUME,
     TOOLPKG_EVENT_ACTIVITY_ON_START, TOOLPKG_EVENT_ACTIVITY_ON_STOP,
     TOOLPKG_EVENT_APPLICATION_ON_BACKGROUND, TOOLPKG_EVENT_APPLICATION_ON_FOREGROUND,
     TOOLPKG_EVENT_APPLICATION_ON_LOW_MEMORY, TOOLPKG_EVENT_APPLICATION_ON_TRIM_MEMORY,
 };
-use operit_store::PreferencesDataStore::StateFlow;
+use animabot_store::PreferencesDataStore::StateFlow;
 
 pub struct RuntimeEventIngressService {
     toolpkg_runtime: ToolPkgBridgeRuntime,
@@ -63,7 +63,7 @@ impl RuntimeEventIngressService {
                         let _ = service.ingestEvent(event);
                     }
                     Err(error) => {
-                        operit_util::AppLogger::AppLogger::e(
+                        animabot_util::AppLogger::AppLogger::e(
                             "RuntimeEventIngress",
                             &format!("invalid host runtime event: {error}"),
                         );
@@ -79,7 +79,7 @@ impl RuntimeEventIngressService {
         let payload = match event.hostEventPayload() {
             Ok(payload) => payload,
             Err(error) => {
-                operit_util::AppLogger::AppLogger::e("RuntimeEventIngress", &error);
+                animabot_util::AppLogger::AppLogger::e("RuntimeEventIngress", &error);
                 return serde_json::json!({
                     "ok": false,
                     "error": error,

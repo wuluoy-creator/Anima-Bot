@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
-const android = 'apps/flutter/app/android/app/src/main/kotlin/app/operit/';
+const android = 'apps/flutter/app/android/app/src/main/kotlin/com/animabot/';
 
 /** Reads the production Rust and Android JNI sources for cross-language ABI checks. */
 function source(path) { return readFileSync(new URL(path, root), 'utf8'); }
@@ -23,19 +23,19 @@ test('native bridge exposes the same terminal method and keeps direct process en
   const rust = source('hosts/android/src/terminal_privilege.rs');
   assert.match(rust, /"terminalPrivilegeOperation"/);
   assert.match(source(android + 'AndroidRuntimeHost.kt'), /fun terminalPrivilegeOperation\(request: String\): String = terminalPrivileges.execute\(request\)/);
-  assert.match(source(android + 'OperitRuntimeNative.kt'), /external fun privilegedPtyOperation\(request: String\): String/);
-  assert.match(source('apps/flutter/native/operit-flutter-bridge/src/AndroidJni.rs'), /Java_app_operit_OperitRuntimeNative_privilegedPtyOperation/);
-  assert.match(source('apps/flutter/app/android/app/proguard-rules.pro'), /-keep class app\.operit\.AndroidTerminalProcess/);
+  assert.match(source(android + 'AnimaBotRuntimeNative.kt'), /external fun privilegedPtyOperation\(request: String\): String/);
+  assert.match(source('apps/flutter/native/animabot-flutter-bridge/src/AndroidJni.rs'), /Java_com_animabot_AnimaBotRuntimeNative_privilegedPtyOperation/);
+  assert.match(source('apps/flutter/app/android/app/proguard-rules.pro'), /-keep class com\.animabot\.AndroidTerminalProcess/);
 });
 
 /** Verifies the cross-language bootstrap boundary used by both chroot execution modes. */
 test('chroot enters through the host JNI bootstrap and executes guest code only as the app', () => {
   const bootstrap = source('hosts/android/src/terminal_chroot.sh');
-  assert.match(bootstrap, /exec \/system\/bin\/app_process \/ app\.operit\.AndroidChrootProcess/);
+  assert.match(bootstrap, /exec \/system\/bin\/app_process \/ com\.animabot\.AndroidChrootProcess/);
   assert.doesNotMatch(bootstrap, /exec \/system\/bin\/chroot|\/usr\/bin\/env|\/bin\/bash/);
   assert.match(source(android + 'AndroidChrootProcess.kt'), /external fun enter\(rootfs: String, request: String\)/);
-  assert.match(source('apps/flutter/native/operit-flutter-bridge/src/AndroidJni.rs'), /Java_app_operit_AndroidChrootProcess_enter/);
-  assert.match(source('apps/flutter/app/android/app/proguard-rules.pro'), /-keep class app\.operit\.AndroidChrootProcess/);
+  assert.match(source('apps/flutter/native/animabot-flutter-bridge/src/AndroidJni.rs'), /Java_com_animabot_AndroidChrootProcess_enter/);
+  assert.match(source('apps/flutter/app/android/app/proguard-rules.pro'), /-keep class com\.animabot\.AndroidChrootProcess/);
   const native = source('hosts/android/src/terminal_chroot.rs');
   const enter = native.slice(native.indexOf('pub fn enter('));
   const order = ['libc::chroot(', 'libc::setgroups(', 'libc::setresgid(', 'libc::setresuid(', 'libc::execve('].map(call => enter.indexOf(call));
@@ -64,7 +64,7 @@ test('Shizuku owns the PTY and transports ordinary pipes with the same process l
   assert.match(client, /Binder\.getCallingUid\(\) == launch\.uid/);
   assert.match(client, /pending\.remove\(nonce\)/);
   assert.match(service, /DirectProcessBinder\.publish/);
-  const bootstrap = source('tools/apps/builtin/android-shizuku/src/main/java/app/operit/embeddedshizuku/DirectProcessBinder.java');
+  const bootstrap = source('tools/apps/builtin/android-shizuku/src/main/java/com/animabot/embeddedshizuku/DirectProcessBinder.java');
   assert.match(bootstrap, /ownerUid \/ 100000/);
   assert.match(bootstrap, /packageName \+ "\.shizuku"/);
   assert.match(bootstrap, /"sendTerminalBinder"/);
@@ -97,7 +97,7 @@ test('a root-started Shizuku drops PTY children to the shell identity before exe
   assert.match(drop, /u:r:shell:s0/);
   assert.match(drop, /libc::getuid\(\) != SHELL_UID \|\| libc::getgid\(\) != SHELL_GID/);
   assert.match(drop, /libc::_exit\(126\)/);
-  const fork = terminal.slice(terminal.indexOf('fn forkPtyExecve('), terminal.indexOf('fn operitTermios('));
+  const fork = terminal.slice(terminal.indexOf('fn forkPtyExecve('), terminal.indexOf('fn animabotTermios('));
   assert.match(fork, /command\.dropRootToShell && libc::geteuid\(\) == 0/);
   assert.ok(fork.indexOf('dropRootToShellIdentity()') < fork.indexOf('libc::execve('), 'identity drop must happen before execve');
   const appBuilders = terminal.slice(terminal.indexOf('fn buildAndroidBashPtyCommand('), terminal.indexOf('fn buildAndroidShellPtyCommand('))
@@ -128,11 +128,11 @@ test('one-shot commands and PTYs launch directly without UserService binding', (
   assert.match(commands, /destroy = \{ process\.destroy\(\) \}/);
   assert.match(commands, /when \(val uid = Shizuku\.getUid\(\)\)/);
   assert.match(commands, /2000 -> arrayOf\("\/system\/bin\/sh"/);
-  assert.match(commands, /"app\.operit\.AndroidShellCommand"/);
+  assert.match(commands, /"com\.animabot\.AndroidShellCommand"/);
   assert.match(client, /execAsShell\(arrayOf\("\/system\/bin\/sh", "-c", arguments\[1\]\)\)/);
-  const jni = source('apps/flutter/native/operit-flutter-bridge/src/AndroidJni.rs');
-  assert.match(jni, /Java_app_operit_AndroidShellCommand_execAsShell[\s\S]*?Java_app_operit_uiserver_UiServerMain_restartAsShell\(env, class, arguments\)/);
-  assert.match(source('apps/flutter/app/android/app/proguard-rules.pro'), /-keep class app\.operit\.AndroidShellCommand/);
+  const jni = source('apps/flutter/native/animabot-flutter-bridge/src/AndroidJni.rs');
+  assert.match(jni, /Java_com_animabot_AndroidShellCommand_execAsShell[\s\S]*?Java_com_animabot_uiserver_UiServerMain_restartAsShell\(env, class, arguments\)/);
+  assert.match(source('apps/flutter/app/android/app/proguard-rules.pro'), /-keep class com\.animabot\.AndroidShellCommand/);
   const service = source(android + 'AndroidTerminalProcess.kt');
   assert.match(service, /"start", "exec" ->/);
   assert.match(service, /private fun startExecSession/);
@@ -140,7 +140,7 @@ test('one-shot commands and PTYs launch directly without UserService binding', (
   assert.match(service, /checkNotNull\(session\.descriptor\) \{ "Shizuku exec session has no PTY" \}/);
   assert.match(source(android + 'AndroidRuntimeHost.kt'), /AndroidTerminalPrivileges\.shared\(applicationContext\)/);
   const terminal = source('hosts/android/src/terminal.rs');
-  const exec = terminal.slice(terminal.indexOf('fn forkPipeExecve('), terminal.indexOf('fn operitTermios('));
+  const exec = terminal.slice(terminal.indexOf('fn forkPipeExecve('), terminal.indexOf('fn animabotTermios('));
   assert.doesNotMatch(exec, /forkpty/);
   assert.match(exec, /libc::pipe\(/);
   const dup2 = exec.indexOf('libc::dup2(stdoutPipe[1]');

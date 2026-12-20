@@ -1,13 +1,13 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use operit_host_api::HostManager::{HostManager, setDefaultHostRuntimeTaskSchedulerHost};
-use operit_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost, PosixFileSystemHost};
-use operit_runtime::services::FileSelectionService::FileSelectionService;
-use operit_runtime::services::ChatBackupDirectoryService::ChatBackupDirectoryService;
-use operit_vfs::VfsPath;
-use operit_vfs::VisualFileSystem::VisualFileSystem;
-use operit_util::stream::ReverseStream::ReverseStream;
+use animabot_host_api::HostManager::{HostManager, setDefaultHostRuntimeTaskSchedulerHost};
+use animabot_host_native_common::{NativeHostRuntimeTaskSchedulerHost, NativeRuntimeStorageHost, PosixFileSystemHost};
+use animabot_runtime::services::FileSelectionService::FileSelectionService;
+use animabot_runtime::services::ChatBackupDirectoryService::ChatBackupDirectoryService;
+use animabot_vfs::VfsPath;
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_util::stream::ReverseStream::ReverseStream;
 
 /// Owns an isolated host filesystem used by the picker and the VFS reader.
 struct Fixture {
@@ -23,7 +23,7 @@ impl Fixture {
     fn new() -> Self {
         setDefaultHostRuntimeTaskSchedulerHost(Arc::new(NativeHostRuntimeTaskSchedulerHost::new()));
         let root = std::env::temp_dir().join(format!(
-            "operit-file-selection-{}-{}",
+            "animabot-file-selection-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -71,18 +71,18 @@ fn backup_directory_publication_and_missing_directory_checks() {
     assert_eq!(std::fs::read_dir(&selected).unwrap().count(), 1);
     assert_eq!(std::fs::read_to_string(selected.join("unrelated.txt")).unwrap(), "keep");
     assert!(fixture.backup.checkDirectory(selected.to_string_lossy().into_owned()).is_err());
-    let name = "operit-chats-source-2026-11-19-123.sqlite";
+    let name = "animabot-chats-source-2026-11-19-123.sqlite";
     std::fs::write(selected.join(name), b"incomplete database").unwrap();
     assert!(fixture.backup.createBackup(directory.clone(), name.into()).is_err());
-    let database = operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(fixture.storage.clone(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
-    database.chatDao().insertChat(operit_model::ChatEntity::ChatEntity::new("backup-chat".into(),"Snapshot".into(),1)).unwrap();
-    let valid = "operit-chats-source-2026-11-19-456.sqlite";
+    let database = animabot_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(fixture.storage.clone(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).unwrap();
+    database.chatDao().insertChat(animabot_model::ChatEntity::ChatEntity::new("backup-chat".into(),"Snapshot".into(),1)).unwrap();
+    let valid = "animabot-chats-source-2026-11-19-456.sqlite";
     let info = fixture.backup.createBackup(directory.clone(),valid.into()).unwrap();
     assert_eq!(info.createdAt, 456);
     assert_eq!(fixture.backup.listBackups(directory.clone()).unwrap().len(), 3);
     assert!(std::fs::read(selected.join(valid)).unwrap().starts_with(b"SQLite format 3\0"));
     database.store().execute("UPDATE chats SET title='After backup'", vec![]).unwrap();
-    assert!(fixture.backup.stageBackup(directory.clone(), "operit-chats-missing-789.sqlite".into()).is_err());
+    assert!(fixture.backup.stageBackup(directory.clone(), "animabot-chats-missing-789.sqlite".into()).is_err());
     assert_eq!(database.store().queryScalar::<String>("SELECT title FROM chats", vec![]).unwrap(), "After backup");
     // Listing a plausible filename is not sufficient proof of a usable SQLite backup.
     let invalid = fixture.backup.stageBackup(directory.clone(), name.into()).unwrap();
@@ -92,7 +92,7 @@ fn backup_directory_publication_and_missing_directory_checks() {
     fixture.vfs.writeFile(&empty, "", false).unwrap();
     assert!(fixture.backup.inspectBackup(empty.clone()).is_err());
     fixture.service.deleteFile(empty).unwrap();
-    assert!(fixture.backup.inspectBackup("/operitapp/data/database/operit2.sqlite".into()).is_err());
+    assert!(fixture.backup.inspectBackup("/animabot/data/database/animabot.sqlite".into()).is_err());
     let staged = fixture.backup.stageBackup(directory.clone(), valid.into()).unwrap();
     let mut preview = fixture.backup.inspectBackup(staged.clone()).unwrap();
     assert_eq!((preview.chats, preview.messages), (1, 0));
@@ -107,8 +107,8 @@ fn backup_directory_publication_and_missing_directory_checks() {
     assert_eq!(database.store().queryScalar::<String>("SELECT title FROM chats", vec![]).unwrap(), "After backup");
     // A failure initializing synchronization after the file swap must put the original back.
     let broken = fixture.backup.stageBackup(directory.clone(), valid.into()).unwrap();
-    let key = operit_store::RuntimeStorageHost::runtimeStoragePath(std::path::Path::new(&broken));
-    let mut connection = operit_host_api::RuntimeSqliteHost::openSqliteDatabase(fixture.storage.as_ref(), &key).unwrap();
+    let key = animabot_store::RuntimeStorageHost::runtimeStoragePath(std::path::Path::new(&broken));
+    let mut connection = animabot_host_api::RuntimeSqliteHost::openSqliteDatabase(fixture.storage.as_ref(), &key).unwrap();
     connection.executeBatch("DROP TABLE sync_sql_operations").unwrap();
     drop(connection);
     let preview = fixture.backup.inspectBackup(broken.clone()).unwrap();
@@ -134,12 +134,12 @@ fn backup_directory_publication_and_missing_directory_checks() {
     assert!(!fixture.vfs.fileExists(&picked).unwrap().exists);
     assert!(selected.join(valid).exists());
     assert_eq!(database.store().queryScalar::<String>("SELECT title FROM chats", vec![]).unwrap(), "Snapshot");
-    assert!(operit_store::sync::SqlChatSyncStore::SqlChatSyncStore::newWithStorage(fixture.storage.clone(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), &database).unwrap().restoration().unwrap().is_some());
-    assert_eq!(database.store().queryScalar::<i64>("SELECT count(*) FROM _operit_transaction_initialization", vec![]).unwrap(), 0);
-    let manager = operit_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
-        fixture.storage.clone(), fixture.storage.clone(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+    assert!(animabot_store::sync::SqlChatSyncStore::SqlChatSyncStore::newWithStorage(fixture.storage.clone(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), &database).unwrap().restoration().unwrap().is_some());
+    assert_eq!(database.store().queryScalar::<i64>("SELECT count(*) FROM _animabot_transaction_initialization", vec![]).unwrap(), 0);
+    let manager = animabot_store::repository::ChatHistoryManager::ChatHistoryManager::getInstanceWithStorage(
+        fixture.storage.clone(), fixture.storage.clone(), animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(),
     ).unwrap();
-    database.chatDao().insertChat(operit_model::ChatEntity::ChatEntity::new("after-restore-chat".into(), "Later".into(), 2)).unwrap();
+    database.chatDao().insertChat(animabot_model::ChatEntity::ChatEntity::new("after-restore-chat".into(), "Later".into(), 2)).unwrap();
     manager.setCurrentChatId("after-restore-chat".into()).unwrap();
     restore().unwrap();
     assert!(!manager.chatExists("after-restore-chat".into()).unwrap());
@@ -148,7 +148,7 @@ fn backup_directory_publication_and_missing_directory_checks() {
     restore().unwrap();
     assert_eq!(manager.currentChatIdFlow().unwrap().as_deref(), Some("backup-chat"));
     assert!(fixture.backup.removeBackup(directory.clone(), "unrelated.txt".into()).is_err());
-    assert!(fixture.backup.createBackup(directory.clone(), "operit-chats-../escape.sqlite".into()).is_err());
+    assert!(fixture.backup.createBackup(directory.clone(), "animabot-chats-../escape.sqlite".into()).is_err());
     std::fs::rename(&selected, fixture.root.join("moved-backups")).unwrap();
     assert!(fixture.backup.checkDirectory(directory).is_err());
     assert!(!selected.exists());
@@ -158,12 +158,12 @@ fn backup_directory_publication_and_missing_directory_checks() {
 /// A restored chat can keep its ID and metadata while every open message window changes.
 #[tokio::test]
 async fn restore_refreshes_open_chat_with_unchanged_id() {
-    use operit_host_native_common::NativeHostJavaScriptRuntimeHost;
-    use operit_runtime::core::application::OperitApplication::OperitApplication;
-    use operit_model::ChatMessage::ChatMessage;
+    use animabot_host_native_common::NativeHostJavaScriptRuntimeHost;
+    use animabot_runtime::core::application::AnimaBotApplication::AnimaBotApplication;
+    use animabot_model::ChatMessage::ChatMessage;
 
     let fixture = Fixture::new();
-    let application = OperitApplication::newWithContext(HostManager {
+    let application = AnimaBotApplication::newWithContext(HostManager {
         fileSystemHost: Some(Arc::new(PosixFileSystemHost::new())),
         runtimeStorageHost: Some(fixture.storage.clone()),
         runtimeSqliteHost: Some(fixture.storage.clone()),
@@ -176,7 +176,7 @@ async fn restore_refreshes_open_chat_with_unchanged_id() {
     let directory = fixture.service.mountDirectory(serde_json::json!({
         "namespace": "/virtual/local/folders", "backend": "native", "root": selected, "name": "Backup"
     }).to_string()).unwrap();
-    let name = "operit-chats-previous-123.sqlite";
+    let name = "animabot-chats-previous-123.sqlite";
     let messages = {
         let mut holder = application.chatRuntimeHolder.lock().await;
         let history = &mut holder.coreForTarget("main").unwrap().chatHistoryDelegate;
@@ -222,7 +222,7 @@ async fn selected_json_is_readable_through_vfs_after_stream_commit() {
     );
     sent.unwrap();
     written.unwrap();
-    assert!(path.starts_with("/operitapp/data/temp/clean_on_exit/file_picker/"));
+    assert!(path.starts_with("/animabot/data/temp/clean_on_exit/file_picker/"));
     assert!(path.ends_with("/Reborn2.4.2.json"));
     assert_eq!(fixture.vfs.readFile(&path).unwrap().as_bytes(), content);
     assert_eq!(

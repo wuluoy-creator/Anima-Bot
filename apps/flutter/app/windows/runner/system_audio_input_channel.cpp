@@ -19,7 +19,7 @@
 
 namespace {
 
-constexpr char kSystemAudioInputChannelName[] = "operit/audio-input";
+constexpr char kSystemAudioInputChannelName[] = "animabot/audio-input";
 constexpr char kResolveDefaultCaptureDeviceMethod[] =
     "resolveDefaultCaptureDevice";
 
@@ -171,7 +171,7 @@ void RegisterSystemAudioInputChannel(flutter::FlutterEngine* engine) {
         result->Success(std::move(device));
       });
   g_system_audio_input_channels.push_back(channel);
-  RegisterOperitEngineChannelShutdown(
+  RegisterAnimaBotEngineChannelShutdown(
       engine,
       [channel]() { ShutdownSystemAudioInputChannelInstance(channel); });
 }

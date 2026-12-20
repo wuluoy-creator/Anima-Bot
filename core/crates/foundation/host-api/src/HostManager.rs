@@ -198,10 +198,10 @@ impl HostManager {
         self
     }
     /// Returns this runtime's VFS without exposing path resolution to its consumers.
-    pub fn vfs(&self) -> Result<operit_vfs::VisualFileSystem::VisualFileSystem, String> {
+    pub fn vfs(&self) -> Result<animabot_vfs::VisualFileSystem::VisualFileSystem, String> {
         let storage = self.runtimeStorageHost.clone().ok_or("RuntimeStorageHost is required for VFS")?;
         let backend = self.fileSystemHost.clone().ok_or("FileSystemHost is required for VFS")?;
-        operit_vfs::VisualFileSystem::VisualFileSystem::fromStorage(backend, storage)
+        animabot_vfs::VisualFileSystem::VisualFileSystem::fromStorage(backend, storage)
     }
 
     /// Installs the host-owned service discovery capability.
@@ -694,7 +694,7 @@ impl HostManager {
         self
     }
 
-    /// Adds the Plugin SDK IPC carrier used to admit third-party clients into Operit.
+    /// Adds the Plugin SDK IPC carrier used to admit third-party clients into Anima-Bot.
     #[allow(non_snake_case)]
     pub fn withPluginSdkIpcHost(mut self, pluginSdkIpcHost: Arc<dyn PluginSdkIpcHost>) -> Self {
         self.pluginSdkIpcHost = Some(pluginSdkIpcHost);

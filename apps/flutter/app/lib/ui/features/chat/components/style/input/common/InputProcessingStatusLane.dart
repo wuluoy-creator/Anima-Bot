@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
 import '../../../ChatCompactionMessage.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 
 /// The fixed vertical space reserved at the bottom of the transcript.
 const double inputProcessingStatusLaneHeight = 56;

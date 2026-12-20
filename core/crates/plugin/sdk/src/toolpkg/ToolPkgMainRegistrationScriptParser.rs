@@ -58,27 +58,27 @@ impl ToolPkgMainRegistrationScriptParser {
             Value::String(toolPkgId.to_string()),
         );
         params.insert(
-            "__operit_ui_package_name".to_string(),
+            "__animabot_ui_package_name".to_string(),
             Value::String(toolPkgId.to_string()),
         );
         params.insert(
-            "__operit_plugin_id".to_string(),
+            "__animabot_plugin_id".to_string(),
             Value::String(format!("registerToolPkg:{toolPkgId}")),
         );
-        params.insert("__operit_registration_mode".to_string(), Value::Bool(true));
-        params.insert("__operit_registration_environment_names".to_string(),
+        params.insert("__animabot_registration_mode".to_string(), Value::Bool(true));
+        params.insert("__animabot_registration_environment_names".to_string(),
             Value::Array(environmentNames.iter().cloned().map(Value::String).collect()));
         // The scope is fixed before module evaluation, not looked up through the loading manager.
         params.insert(
-            "__operit_registration_config_scope".to_string(),
+            "__animabot_registration_config_scope".to_string(),
             Value::String(configScope.as_str().to_string()),
         );
         params.insert(
-            "__operit_script_screen".to_string(),
+            "__animabot_script_screen".to_string(),
             Value::String(mainScriptPath.to_string()),
         );
         params.insert(
-            "__operit_toolpkg_api_version".to_string(),
+            "__animabot_toolpkg_api_version".to_string(),
             Value::String(apiVersion.to_string()),
         );
 
@@ -353,10 +353,10 @@ fn parseMarketOrigin(
     let Some(mut origin) = origin else {
         return Ok(None);
     };
-    if origin.market.trim() != "Operit" || origin.toolpkgId.trim() != toolPkgId.trim() {
+    if origin.market.trim() != "Anima-Bot" || origin.toolpkgId.trim() != toolPkgId.trim() {
         return Ok(None);
     }
-    origin.market = "Operit".to_string();
+    origin.market = "Anima-Bot".to_string();
     origin.toolpkgId = toolPkgId.trim().to_string();
     origin.version = origin.version.trim().to_string();
     origin.author = origin

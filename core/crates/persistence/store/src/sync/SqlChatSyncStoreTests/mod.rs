@@ -8,15 +8,15 @@ use crate::db::AppDatabase::DATABASE_VERSION;
 use crate::sqliteParams;
 use crate::RuntimeStorageHost::{setDefaultRuntimeSqliteHost, setDefaultRuntimeStorageHost};
 
-use operit_util::RuntimeStorageLayout::WORKSPACE_DIR_PATH;
+use animabot_util::RuntimeStorageLayout::WORKSPACE_DIR_PATH;
 
-use operit_host_native_storage::NativeRuntimeStorageHost;
+use animabot_host_native_storage::NativeRuntimeStorageHost;
 
 pub(crate) static DATABASE_MUTEX: Mutex<()> = Mutex::new(());
 
 /// Gives each replica its own Host roots while all production paths remain virtual.
 fn testPaths(name: &str) -> RuntimeStorePaths {
-    let root = std::env::temp_dir().join(format!("operit2-sql-sync-{name}-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("animabot-sql-sync-{name}-{}", uuid::Uuid::new_v4()));
     fs::create_dir_all(&root).unwrap();
     let host = Arc::new(NativeRuntimeStorageHost::new(root.join("runtime"), root.join(WORKSPACE_DIR_PATH)));
     setDefaultRuntimeStorageHost(host.clone());
@@ -69,7 +69,7 @@ fn messagePart(chatId: &str, timestamp: i64, content: &str) -> MessagePartEntity
         chatId.to_string(),
         timestamp,
         0,
-        operit_model::MessagePart::MessagePart::markdown(
+        animabot_model::MessagePart::MessagePart::markdown(
             "part-0".to_string(),
             0,
             content.to_string(),
@@ -149,7 +149,7 @@ fn canonical_payload_matches_persisted_outbox_for_shuffled_rows_and_local_ids() 
         insertOperation(tx,&operation,payload.clone())?;
         let stored = readPayload(&mut |sql,params|tx.queryRows(sql,params),&operation.opId)?;
         assert_eq!(payload.canonical(),stored);
-        let row = tx.queryOne("SELECT fingerprint FROM _operit_compacted WHERE id=?1",sqliteParams![operation.opId])?.unwrap();
+        let row = tx.queryOne("SELECT fingerprint FROM _animabot_compacted WHERE id=?1",sqliteParams![operation.opId])?.unwrap();
         assert_eq!(row.get::<_,String>(0)?,crate::Transaction::operation_digest(&operation.with_payload(serde_json::to_value(stored).unwrap())).unwrap());
         Ok(())
     }).unwrap();
@@ -430,7 +430,7 @@ fn chat_deletion_during_snapshot_transfer_preserves_tombstones_and_usage() {
         .operation(CHAT_SYNC_DOMAIN, false).unwrap();
     let usage = UsageStatisticsStore::new(storage.clone(), sqlite.clone());
     let recorded = usage.recordProviderModelRequest("provider-id".into(), "provider:model".into(),
-        operit_model::FunctionType::FunctionType::CHAT, UsageRequestSource::CHAT_RESPONSE,
+        animabot_model::FunctionType::FunctionType::CHAT, UsageRequestSource::CHAT_RESPONSE,
         Some("deleted-chat".into()), 100, 20, 10).unwrap();
     let ledger = usage.getAllTokenUsageRecords().unwrap();
     let before_deletion = target.syncSnapshot().unwrap();
@@ -1049,7 +1049,7 @@ fn migrates_version_23_message_revisions_to_canonical_visible_parts() {
     assert_eq!(parts[0].content, "");
     assert_eq!(
         parts[1].kind,
-        operit_model::MessagePart::MessagePartKind::Thinking
+        animabot_model::MessagePart::MessagePartKind::Thinking
     );
     let previews = database
         .messageDao()
@@ -1272,16 +1272,16 @@ fn deletion_upgrades_existing_coverage_without_reading_bodies() {
     insertChatMessage(&db, "old", 2, "removed");
     source.recordChatSnapshot("old").unwrap();
     // Preserve the exact v1 coverage entries while using production writes to prepare the tombstone.
-    store.executeBatch("ALTER TABLE _operit_compaction_scopes RENAME TO old_scopes;
-        CREATE TABLE _operit_compaction_scopes(scope TEXT,id TEXT,PRIMARY KEY(scope,id));").unwrap();
+    store.executeBatch("ALTER TABLE _animabot_compaction_scopes RENAME TO old_scopes;
+        CREATE TABLE _animabot_compaction_scopes(scope TEXT,id TEXT,PRIMARY KEY(scope,id));").unwrap();
     db.messageDao().deleteMessageByTimestamp("old", 1).unwrap();
     source.recordMessageDeletion("old", 2).unwrap();
-    store.executeBatch("DROP TABLE _operit_compaction_scopes;
-        ALTER TABLE old_scopes RENAME TO _operit_compaction_scopes;
-        DELETE FROM _operit_compaction_progress WHERE version=2;").unwrap();
+    store.executeBatch("DROP TABLE _animabot_compaction_scopes;
+        ALTER TABLE old_scopes RENAME TO _animabot_compaction_scopes;
+        DELETE FROM _animabot_compaction_progress WHERE version=2;").unwrap();
     let reopened = SqlChatSyncStore::newWithStorage(crate::RuntimeStorageHost::defaultRuntimeStorageHost(), paths, &db).unwrap();
     assert_eq!(sqlMessageRowCount(&db), 2, "missing row alone cannot release the batch");
-    assert_eq!(store.queryScalar::<i64>("SELECT COUNT(*) FROM _operit_compaction_scopes", vec![]).unwrap(), 2);
+    assert_eq!(store.queryScalar::<i64>("SELECT COUNT(*) FROM _animabot_compaction_scopes", vec![]).unwrap(), 2);
     reopened.recordMessageDeletion("old", 1).unwrap();
     assert_eq!(sqlMessageRowCount(&db), 0);
 }
@@ -1803,7 +1803,7 @@ fn restored_database_baseline_overrides_peers_and_rejects_old_history() {
     restored.applyOperation(&original).unwrap();
     let old_snapshot = restored.syncSnapshot().unwrap();
     restored.establishRestoreBaseline(None).unwrap();
-    assert_eq!(restored_db.store().queryScalar::<i64>("SELECT count(*) FROM _operit_transaction_initialization", vec![]).unwrap(), 0);
+    assert_eq!(restored_db.store().queryScalar::<i64>("SELECT count(*) FROM _animabot_transaction_initialization", vec![]).unwrap(), 0);
     let baseline = restored.syncSnapshot().unwrap();
     let initializers = restored.operationsSince(&SyncClock::empty(), &[], 100).unwrap();
     assert_eq!(initializers.len(), 1);

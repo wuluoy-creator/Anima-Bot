@@ -8,7 +8,7 @@ pub(crate) fn render_object_call_dispatch(
     let mut output = String::new();
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
     output.push_str(&format!(
-        "async fn generated_dispatch_{}_call(object: &mut {}, request: operit_link::CoreCallRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {{\n",
+        "async fn generated_dispatch_{}_call(object: &mut {}, request: animabot_link::CoreCallRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {{\n",
         object.dispatch_name, object.full_type
     ));
     output.push_str("    let registryKey = request.registryKey();\n");
@@ -21,7 +21,7 @@ pub(crate) fn render_object_call_dispatch(
         output.push_str(&render_async_call_arm(object, method));
     }
     output
-        .push_str("        _ => Err(operit_link::CoreLinkError::methodNotFound(&registryKey)),\n");
+        .push_str("        _ => Err(animabot_link::CoreLinkError::methodNotFound(&registryKey)),\n");
     output.push_str("    }\n}\n");
     for method in object
         .methods
@@ -41,12 +41,12 @@ pub(crate) fn render_object_sync_call_dispatch(
     let mut output = String::new();
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
     output.push_str(&format!(
-        "fn generated_dispatch_{}_call_sync(object: &mut {}, request: operit_link::CoreCallRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {{\n",
+        "fn generated_dispatch_{}_call_sync(object: &mut {}, request: animabot_link::CoreCallRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {{\n",
         object.dispatch_name, object.full_type
     ));
     output.push_str("    let registryKey = request.registryKey();\n");
     output
-        .push_str("    let mut __core_args = operit_rslink_runtime::object_args(request.args)?;\n");
+        .push_str("    let mut __core_args = animabot_rslink_runtime::object_args(request.args)?;\n");
     output.push_str("    match request.methodName.as_str() {\n");
     for method in object
         .methods
@@ -59,7 +59,7 @@ pub(crate) fn render_object_sync_call_dispatch(
         output.push_str("        \"coreProxySchema\" => Ok(generated_core_proxy_schema()),\n");
     }
     output
-        .push_str("        _ => Err(operit_link::CoreLinkError::methodNotFound(&registryKey)),\n");
+        .push_str("        _ => Err(animabot_link::CoreLinkError::methodNotFound(&registryKey)),\n");
     output.push_str("    }\n}\n");
     output
 }
@@ -68,12 +68,12 @@ pub(crate) fn render_object_watch_snapshot_dispatch(object: &SourceObject) -> St
     let mut output = String::new();
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
     output.push_str(&format!(
-        "fn generated_dispatch_{}_watch_snapshot(object: &mut {}, request: &operit_link::CoreWatchRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {{\n",
+        "fn generated_dispatch_{}_watch_snapshot(object: &mut {}, request: &animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {{\n",
         object.dispatch_name, object.full_type
     ));
     output.push_str("    let registryKey = request.registryKey();\n");
     output.push_str(
-        "    let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;\n",
+        "    let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;\n",
     );
     output.push_str("    match request.propertyName.as_str() {\n");
     for method in object.methods.iter().filter(|method| {
@@ -85,7 +85,7 @@ pub(crate) fn render_object_watch_snapshot_dispatch(object: &SourceObject) -> St
     }) {
         output.push_str(&render_watch_snapshot_arm(method, false));
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::watchNotFound(&registryKey)),\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::watchNotFound(&registryKey)),\n");
     output.push_str("    }\n}\n");
     output
 }
@@ -94,12 +94,12 @@ pub(crate) fn render_object_watch_snapshot_async_dispatch(object: &SourceObject)
     let mut output = String::new();
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
     output.push_str(&format!(
-        "async fn generated_dispatch_{}_watch_snapshot_async(object: &mut {}, request: &operit_link::CoreWatchRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {{\n",
+        "async fn generated_dispatch_{}_watch_snapshot_async(object: &mut {}, request: &animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {{\n",
         object.dispatch_name, object.full_type
     ));
     output.push_str("    let registryKey = request.registryKey();\n");
     output.push_str(
-        "    let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;\n",
+        "    let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;\n",
     );
     output.push_str("    match request.propertyName.as_str() {\n");
     for method in object.methods.iter().filter(|method| {
@@ -110,7 +110,7 @@ pub(crate) fn render_object_watch_snapshot_async_dispatch(object: &SourceObject)
     }) {
         output.push_str(&render_watch_snapshot_arm(method, true));
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::watchNotFound(&registryKey)),\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::watchNotFound(&registryKey)),\n");
     output.push_str("    }\n}\n");
     output
 }
@@ -119,12 +119,12 @@ pub(crate) fn render_object_watch_dispatch(object: &SourceObject) -> String {
     let mut output = String::new();
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
     output.push_str(&format!(
-        "fn generated_dispatch_{}_watch(object: &mut {}, request: operit_link::CoreWatchRequest, attachmentAdopter: std::sync::Arc<dyn Fn(Vec<operit_link::CoreStreamAttachment>) + Send + Sync>) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {{\n",
+        "fn generated_dispatch_{}_watch(object: &mut {}, request: animabot_link::CoreWatchRequest, attachmentAdopter: std::sync::Arc<dyn Fn(Vec<animabot_link::CoreStreamAttachment>) + Send + Sync>) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {{\n",
         object.dispatch_name, object.full_type
     ));
     output.push_str("    let registryKey = request.registryKey();\n");
     output.push_str(
-        "    let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;\n",
+        "    let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;\n",
     );
     output.push_str("    match request.propertyName.as_str() {\n");
     for method in object
@@ -134,7 +134,7 @@ pub(crate) fn render_object_watch_dispatch(object: &SourceObject) -> String {
     {
         output.push_str(&render_watch_stream_arm(method, false));
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::watchNotFound(&registryKey)),\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::watchNotFound(&registryKey)),\n");
     output.push_str("    }\n}\n");
     output
 }
@@ -143,12 +143,12 @@ pub(crate) fn render_object_watch_async_dispatch(object: &SourceObject) -> Strin
     let mut output = String::new();
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
     output.push_str(&format!(
-        "async fn generated_dispatch_{}_watch_async(object: &mut {}, request: operit_link::CoreWatchRequest, attachmentAdopter: std::sync::Arc<dyn Fn(Vec<operit_link::CoreStreamAttachment>) + Send + Sync>) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {{\n",
+        "async fn generated_dispatch_{}_watch_async(object: &mut {}, request: animabot_link::CoreWatchRequest, attachmentAdopter: std::sync::Arc<dyn Fn(Vec<animabot_link::CoreStreamAttachment>) + Send + Sync>) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {{\n",
         object.dispatch_name, object.full_type
     ));
     output.push_str("    let registryKey = request.registryKey();\n");
     output.push_str(
-        "    let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;\n",
+        "    let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;\n",
     );
     output.push_str("    match request.propertyName.as_str() {\n");
     for method in object
@@ -158,7 +158,7 @@ pub(crate) fn render_object_watch_async_dispatch(object: &SourceObject) -> Strin
     {
         output.push_str(&render_watch_stream_arm(method, true));
     }
-    output.push_str("        _ => Err(operit_link::CoreLinkError::watchNotFound(&registryKey)),\n");
+    output.push_str("        _ => Err(animabot_link::CoreLinkError::watchNotFound(&registryKey)),\n");
     output.push_str("    }\n}\n");
     output
 }
@@ -195,7 +195,7 @@ fn render_object_path_predicate(object: &SourceObject) -> String {
 
 /// Routes event watches directly and adopts embedded sources for asynchronous StateFlow watches.
 fn render_routed_watch_dispatch(objects: &[SourceObject], snapshot: bool) -> String {
-    let mut output = String::from("    if let Some(runtime) = operit_link::coreRouteRuntime() {\n        if runtime.shouldRouteWatch(&request.propertyName, &request.args)? {\n            match (request.target.as_str(), request.propertyName.as_str()) {\n");
+    let mut output = String::from("    if let Some(runtime) = animabot_link::coreRouteRuntime() {\n        if runtime.shouldRouteWatch(&request.propertyName, &request.args)? {\n            match (request.target.as_str(), request.propertyName.as_str()) {\n");
     for object in objects {
         for method in &object.methods {
             let Some(watch) = method.watch_protocol() else { continue; };
@@ -205,11 +205,11 @@ fn render_routed_watch_dispatch(objects: &[SourceObject], snapshot: bool) -> Str
             let value_type = watch.snapshot_type.as_ref().expect("StateFlow must have a snapshot type");
             output.push_str(&render_cfg_attrs(method));
             output.push_str(&format!(
-                "                ({}, {:?}) => {{\n                    let mut stream = operit_rslink_runtime::core_route_proxy_watch::<{}>(runtime, request, proxy.streamAttachmentAdopter(), {}).await?;\n",
+                "                ({}, {:?}) => {{\n                    let mut stream = animabot_rslink_runtime::core_route_proxy_watch::<{}>(runtime, request, proxy.streamAttachmentAdopter(), {}).await?;\n",
                 format!("{:?}", object.object_id), method.name, value_type, snapshot,
             ));
             if snapshot {
-                output.push_str("                    return stream.recv().await.ok_or_else(|| operit_link::CoreLinkError::new(\"WATCH_STREAM_EMPTY\", \"Routed snapshot stream is empty\"));\n");
+                output.push_str("                    return stream.recv().await.ok_or_else(|| animabot_link::CoreLinkError::new(\"WATCH_STREAM_EMPTY\", \"Routed snapshot stream is empty\"));\n");
             } else {
                 output.push_str("                    return Ok(stream);\n");
             }
@@ -217,9 +217,9 @@ fn render_routed_watch_dispatch(objects: &[SourceObject], snapshot: bool) -> Str
         }
     }
     if snapshot {
-        output.push_str("                _ => return Err(operit_link::CoreLinkError::watchNotFound(&request.registryKey())),\n");
+        output.push_str("                _ => return Err(animabot_link::CoreLinkError::watchNotFound(&request.registryKey())),\n");
     } else {
-        output.push_str("                _ => return runtime.watch(operit_link::CoreWatchRequest { target: operit_link::CORE_INTERNAL_TARGET.to_string(), ..request }).await,\n");
+        output.push_str("                _ => return runtime.watch(animabot_link::CoreWatchRequest { target: animabot_link::CORE_INTERNAL_TARGET.to_string(), ..request }).await,\n");
     }
     output.push_str("            }\n        }\n    }\n");
     output
@@ -229,8 +229,8 @@ fn render_routed_watch_dispatch(objects: &[SourceObject], snapshot: bool) -> Str
 pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
     let mut output = String::new();
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
-    output.push_str("async fn generated_dispatch_core_proxy_call(proxy: &LocalCoreProxy, request: operit_link::CoreCallRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {\n");
-    output.push_str("    if let Some(__core_route_runtime) = operit_link::coreRouteRuntime() {\n        if __core_route_runtime.shouldRoute(&request.methodName, &request.args)? {\n            let request = operit_link::CoreCallRequest { target: operit_link::CORE_INTERNAL_TARGET.to_string(), ..request };\n            return __core_route_runtime.call(request).await.result;\n        }\n    }\n");
+    output.push_str("async fn generated_dispatch_core_proxy_call(proxy: &LocalCoreProxy, request: animabot_link::CoreCallRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {\n");
+    output.push_str("    if let Some(__core_route_runtime) = animabot_link::coreRouteRuntime() {\n        if __core_route_runtime.shouldRoute(&request.methodName, &request.args)? {\n            let request = animabot_link::CoreCallRequest { target: animabot_link::CORE_INTERNAL_TARGET.to_string(), ..request };\n            return __core_route_runtime.call(request).await.result;\n        }\n    }\n");
     output.push_str("    #[cfg(not(target_arch = \"wasm32\"))]\n");
     let application_id = objects
         .iter()
@@ -240,32 +240,32 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
         .clone();
     output.push_str(&format!("    if request.target == {application_id:?} && request.methodName == \"runCoreCommand\" {{\n"));
     output.push_str(
-        "        let mut __core_args = operit_rslink_runtime::object_args(request.args)?;\n",
+        "        let mut __core_args = animabot_rslink_runtime::object_args(request.args)?;\n",
     );
     output.push_str(
-        "        let args: Vec<String> = operit_rslink_runtime::decode_core_arg(&mut __core_args, \"args\")?;\n",
+        "        let args: Vec<String> = animabot_rslink_runtime::decode_core_arg(&mut __core_args, \"args\")?;\n",
     );
     output.push_str("        let application = proxy.application.clone();\n");
     output.push_str(
         "        let (commandSender, commandReceiver) = tokio::sync::oneshot::channel();\n",
     );
     output.push_str(
-        "        operit_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(\n",
+        "        animabot_host_api::HostRuntimeTaskSchedulerHost::scheduleHostRuntimeAsyncTask(\n",
     );
-    output.push_str("            operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(),\n");
+    output.push_str("            animabot_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost().as_ref(),\n");
     output.push_str("            \"core-proxy-command\",\n");
     output.push_str("            Box::new(move || Box::pin(async move {\n");
     output.push_str("                let mut application = application.lock().await.sharedCoreCommandRuntime();\n");
-    output.push_str("                let output = operit_command_core::run_core_command(&mut application, &args).await\n");
-    output.push_str("                    .map_err(operit_link::CoreLinkError::command);\n");
+    output.push_str("                let output = animabot_command_core::run_core_command(&mut application, &args).await\n");
+    output.push_str("                    .map_err(animabot_link::CoreLinkError::command);\n");
     output.push_str("                let _ = commandSender.send(output);\n");
     output.push_str("            })),\n");
     output.push_str("        )\n");
     output.push_str(
-        "        .map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n",
+        "        .map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n",
     );
-    output.push_str("        let output = commandReceiver.await.map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))??;\n");
-    output.push_str("        return operit_rslink_runtime::to_core_value(output);\n");
+    output.push_str("        let output = commandReceiver.await.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))??;\n");
+    output.push_str("        return animabot_rslink_runtime::to_core_value(output);\n");
     output.push_str("    }\n");
     if let Some(application) = objects
         .iter()
@@ -296,7 +296,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
         let owned_pattern = render_owned_call_method_pattern(object);
         if !owned_pattern.is_empty() {
             output.push_str(&format!(
-                "    if generated_object_id_matches_{}(request.target.as_str()) && matches!(request.methodName.as_str(), {}) {{\n        let pending = {{\n            let mut holder = proxy.{holder_field}.lock().await;\n            let object = {holder_lookup}.ok_or_else(|| operit_link::CoreLinkError::methodNotFound(&request.registryKey()))?;\n            generated_dispatch_{}_capture(object, request)?\n        }};\n        return pending.await;\n    }}\n",
+                "    if generated_object_id_matches_{}(request.target.as_str()) && matches!(request.methodName.as_str(), {}) {{\n        let pending = {{\n            let mut holder = proxy.{holder_field}.lock().await;\n            let object = {holder_lookup}.ok_or_else(|| animabot_link::CoreLinkError::methodNotFound(&request.registryKey()))?;\n            generated_dispatch_{}_capture(object, request)?\n        }};\n        return pending.await;\n    }}\n",
                 object.dispatch_name, owned_pattern, object.dispatch_name));
         }
         output.push_str(&format!(
@@ -340,12 +340,12 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
         ));
     }
     output.push_str(
-        "        _ => Err(operit_link::CoreLinkError::methodNotFound(&request.registryKey())),\n",
+        "        _ => Err(animabot_link::CoreLinkError::methodNotFound(&request.registryKey())),\n",
     );
     output.push_str("    }\n}\n\n");
 
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
-    output.push_str("async fn generated_dispatch_core_proxy_watch_snapshot_async(proxy: &LocalCoreProxy, request: operit_link::CoreWatchRequest) -> Result<operit_link::CoreEvent, operit_link::CoreLinkError> {\n");
+    output.push_str("async fn generated_dispatch_core_proxy_watch_snapshot_async(proxy: &LocalCoreProxy, request: animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreEvent, animabot_link::CoreLinkError> {\n");
     output.push_str(&render_routed_watch_dispatch(objects, true));
     for object in objects {
         let Some((holder_field, resolver_method)) = resolved_holder_metadata(&object.access) else {
@@ -358,7 +358,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
             "        ",
         );
         output.push_str(&format!(
-            "    if generated_object_id_matches_{}(request.target.as_str()) {{\n        let propertyName = request.propertyName.clone();\n        let mut holder = proxy.{holder_field}.lock().await;\n        if let Some(object) = {holder_lookup} {{\n            let value = generated_dispatch_{}_watch_snapshot_async(object, &request).await?;\n            return Ok(operit_link::CoreEvent {{ requestId: Some(request.requestId), target: request.target.clone(), propertyName, kind: operit_link::CoreEventKind::Snapshot, value }});\n        }}\n    }}\n",
+            "    if generated_object_id_matches_{}(request.target.as_str()) {{\n        let propertyName = request.propertyName.clone();\n        let mut holder = proxy.{holder_field}.lock().await;\n        if let Some(object) = {holder_lookup} {{\n            let value = generated_dispatch_{}_watch_snapshot_async(object, &request).await?;\n            return Ok(animabot_link::CoreEvent {{ requestId: Some(request.requestId), target: request.target.clone(), propertyName, kind: animabot_link::CoreEventKind::Snapshot, value }});\n        }}\n    }}\n",
             object.dispatch_name,
             object.dispatch_name
         ));
@@ -368,7 +368,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
         .find(|object| object.access == ObjectAccess::Application)
     {
         output.push_str(&format!(
-            "    if request.target == {} {{\n        let propertyName = request.propertyName.clone();\n        let mut application = proxy.application.lock().await;\n        let value = generated_dispatch_{}_watch_snapshot_async(&mut application, &request).await?;\n        return Ok(operit_link::CoreEvent {{ requestId: Some(request.requestId), target: request.target.clone(), propertyName, kind: operit_link::CoreEventKind::Snapshot, value }});\n    }}\n",
+            "    if request.target == {} {{\n        let propertyName = request.propertyName.clone();\n        let mut application = proxy.application.lock().await;\n        let value = generated_dispatch_{}_watch_snapshot_async(&mut application, &request).await?;\n        return Ok(animabot_link::CoreEvent {{ requestId: Some(request.requestId), target: request.target.clone(), propertyName, kind: animabot_link::CoreEventKind::Snapshot, value }});\n    }}\n",
             format!("{:?}", application.object_id), application.dispatch_name
         ));
     }
@@ -376,8 +376,8 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
     output.push_str("}\n\n");
 
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
-    output.push_str("async fn generated_dispatch_core_proxy_watch_async(proxy: &LocalCoreProxy, request: operit_link::CoreWatchRequest) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {\n");
-    output.push_str("    if request.target == operit_link::CORE_STREAM_TARGET {\n        return proxy.openCoreStreamWatch(request);\n    }\n");
+    output.push_str("async fn generated_dispatch_core_proxy_watch_async(proxy: &LocalCoreProxy, request: animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {\n");
+    output.push_str("    if request.target == animabot_link::CORE_STREAM_TARGET {\n        return proxy.openCoreStreamWatch(request);\n    }\n");
     output.push_str("    #[cfg(not(target_arch = \"wasm32\"))]\n");
     output.push_str(&format!("    if request.target == {application_id:?} && request.propertyName == \"runCoreCommandStream\" {{\n        return proxy.openCoreCommandStream(request);\n    }}\n"));
     output.push_str(&render_routed_watch_dispatch(objects, false));
@@ -410,7 +410,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
     output.push_str("}\n\n");
 
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
-    output.push_str("fn generated_dispatch_core_proxy_watch_snapshot(proxy: &LocalCoreProxy, request: operit_link::CoreWatchRequest) -> Result<operit_link::CoreEvent, operit_link::CoreLinkError> {\n");
+    output.push_str("fn generated_dispatch_core_proxy_watch_snapshot(proxy: &LocalCoreProxy, request: animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreEvent, animabot_link::CoreLinkError> {\n");
     for object in objects {
         let Some((holder_field, resolver_method)) = resolved_holder_metadata(&object.access) else {
             continue;
@@ -422,7 +422,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
             "        ",
         );
         output.push_str(&format!(
-            "    if generated_object_id_matches_{}(request.target.as_str()) {{\n        let propertyName = request.propertyName.clone();\n        let mut holder = proxy.{holder_field}.try_lock().map_err(|_| operit_link::CoreLinkError::internal(\"Resolved holder is busy\"))?;\n        if let Some(object) = {holder_lookup} {{\n            let value = generated_dispatch_{}_watch_snapshot(object, &request)?;\n            return Ok(operit_link::CoreEvent {{ requestId: Some(request.requestId), target: request.target.clone(), propertyName, kind: operit_link::CoreEventKind::Snapshot, value }});\n        }}\n    }}\n",
+            "    if generated_object_id_matches_{}(request.target.as_str()) {{\n        let propertyName = request.propertyName.clone();\n        let mut holder = proxy.{holder_field}.try_lock().map_err(|_| animabot_link::CoreLinkError::internal(\"Resolved holder is busy\"))?;\n        if let Some(object) = {holder_lookup} {{\n            let value = generated_dispatch_{}_watch_snapshot(object, &request)?;\n            return Ok(animabot_link::CoreEvent {{ requestId: Some(request.requestId), target: request.target.clone(), propertyName, kind: animabot_link::CoreEventKind::Snapshot, value }});\n        }}\n    }}\n",
             object.dispatch_name,
             object.dispatch_name
         ));
@@ -434,7 +434,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
         .find(|object| object.access == ObjectAccess::Application)
     {
         output.push_str(&format!(
-            "        {} => {{ let mut application = proxy.application.try_lock().map_err(|_| operit_link::CoreLinkError::internal(\"Application is busy\"))?; generated_dispatch_{}_watch_snapshot(&mut application, &request)? }},\n",
+            "        {} => {{ let mut application = proxy.application.try_lock().map_err(|_| animabot_link::CoreLinkError::internal(\"Application is busy\"))?; generated_dispatch_{}_watch_snapshot(&mut application, &request)? }},\n",
             format!("{:?}", application.object_id), application.dispatch_name
         ));
     }
@@ -468,14 +468,14 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
             render_constructed_dispatch(object, DispatchMode::WatchSnapshot)
         ));
     }
-    output.push_str("        _ => return Err(operit_link::CoreLinkError::watchNotFound(&request.registryKey())),\n");
+    output.push_str("        _ => return Err(animabot_link::CoreLinkError::watchNotFound(&request.registryKey())),\n");
     output.push_str("    };\n");
-    output.push_str("    Ok(operit_link::CoreEvent { requestId: Some(request.requestId), target: request.target.clone(), propertyName, kind: operit_link::CoreEventKind::Snapshot, value })\n");
+    output.push_str("    Ok(animabot_link::CoreEvent { requestId: Some(request.requestId), target: request.target.clone(), propertyName, kind: animabot_link::CoreEventKind::Snapshot, value })\n");
     output.push_str("}\n\n");
 
     output.push_str("#[allow(unused_mut, unused_variables)]\n");
-    output.push_str("fn generated_dispatch_core_proxy_watch(proxy: &LocalCoreProxy, request: operit_link::CoreWatchRequest) -> Result<operit_link::CoreEventStream, operit_link::CoreLinkError> {\n    let attachmentAdopter = proxy.streamAttachmentAdopter();\n");
-    output.push_str("    if request.target == operit_link::CORE_STREAM_TARGET {\n        return proxy.openCoreStreamWatch(request);\n    }\n");
+    output.push_str("fn generated_dispatch_core_proxy_watch(proxy: &LocalCoreProxy, request: animabot_link::CoreWatchRequest) -> Result<animabot_link::CoreEventStream, animabot_link::CoreLinkError> {\n    let attachmentAdopter = proxy.streamAttachmentAdopter();\n");
+    output.push_str("    if request.target == animabot_link::CORE_STREAM_TARGET {\n        return proxy.openCoreStreamWatch(request);\n    }\n");
     for object in objects {
         let Some((holder_field, resolver_method)) = resolved_holder_metadata(&object.access) else {
             continue;
@@ -487,7 +487,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
             "        ",
         );
         output.push_str(&format!(
-            "    if generated_object_id_matches_{}(request.target.as_str()) {{\n        let mut holder = proxy.{holder_field}.try_lock().map_err(|_| operit_link::CoreLinkError::internal(\"Resolved holder is busy\"))?;\n        if let Some(object) = {holder_lookup} {{\n            return generated_dispatch_{}_watch(object, request, attachmentAdopter.clone());\n        }}\n    }}\n",
+            "    if generated_object_id_matches_{}(request.target.as_str()) {{\n        let mut holder = proxy.{holder_field}.try_lock().map_err(|_| animabot_link::CoreLinkError::internal(\"Resolved holder is busy\"))?;\n        if let Some(object) = {holder_lookup} {{\n            return generated_dispatch_{}_watch(object, request, attachmentAdopter.clone());\n        }}\n    }}\n",
             object.dispatch_name,
             object.dispatch_name
         ));
@@ -498,7 +498,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
         .find(|object| object.access == ObjectAccess::Application)
     {
         output.push_str(&format!(
-            "        {} => {{ let mut application = proxy.application.try_lock().map_err(|_| operit_link::CoreLinkError::internal(\"Application is busy\"))?; generated_dispatch_{}_watch(&mut application, request, attachmentAdopter.clone()) }},\n",
+            "        {} => {{ let mut application = proxy.application.try_lock().map_err(|_| animabot_link::CoreLinkError::internal(\"Application is busy\"))?; generated_dispatch_{}_watch(&mut application, request, attachmentAdopter.clone()) }},\n",
             format!("{:?}", application.object_id), application.dispatch_name
         ));
     }
@@ -533,7 +533,7 @@ pub(crate) fn render_core_proxy_dispatch(objects: &[SourceObject]) -> String {
         ));
     }
     output.push_str(
-        "        _ => Err(operit_link::CoreLinkError::watchNotFound(&request.registryKey())),\n",
+        "        _ => Err(animabot_link::CoreLinkError::watchNotFound(&request.registryKey())),\n",
     );
     output.push_str("    }\n}\n");
     output
@@ -628,7 +628,7 @@ fn render_object_constructor(object: &SourceObject) -> String {
         }
         ObjectAccess::ResultGetInstanceConstruct => {
             format!(
-                "            let mut object = {}::getInstance().map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n",
+                "            let mut object = {}::getInstance().map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n",
                 object.full_type
             )
         }
@@ -640,7 +640,7 @@ fn render_object_constructor(object: &SourceObject) -> String {
         }
         ObjectAccess::StringNewConstruct => {
             format!(
-                "            let mut __core_constructor_args = operit_rslink_runtime::object_args(request.args.clone())?;\n            let __core_instance_id: String = operit_rslink_runtime::decode_core_arg(&mut __core_constructor_args, \"__core_instance_id\")?;\n            let mut object = {}::new(__core_instance_id);\n",
+                "            let mut __core_constructor_args = animabot_rslink_runtime::object_args(request.args.clone())?;\n            let __core_instance_id: String = animabot_rslink_runtime::decode_core_arg(&mut __core_constructor_args, \"__core_instance_id\")?;\n            let mut object = {}::new(__core_instance_id);\n",
                 object.full_type
             )
         }
@@ -658,13 +658,13 @@ fn render_object_constructor(object: &SourceObject) -> String {
         }
         ObjectAccess::ResultContextGetInstanceConstruct => {
             format!(
-                "            let mut object = {}::getInstance(proxy.hostManager.clone()).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n",
+                "            let mut object = {}::getInstance(proxy.hostManager.clone()).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n",
                 object.full_type
             )
         }
         ObjectAccess::ResultContextRefGetInstanceConstruct => {
             format!(
-                "            let mut object = {}::getInstance(&proxy.hostManager).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n",
+                "            let mut object = {}::getInstance(&proxy.hostManager).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n",
                 object.full_type
             )
         }
@@ -690,17 +690,17 @@ fn render_object_constructor(object: &SourceObject) -> String {
             render_core_node_local_runtime_constructor("object", &object.full_type)
         }
         ObjectAccess::ResultCoreNodeLocalRuntimeConstruct => {
-            format!("            let mut object = {}::new(proxy.coreNodeLocalRuntime()).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n", object.full_type)
+            format!("            let mut object = {}::new(proxy.coreNodeLocalRuntime()).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n", object.full_type)
         }
         ObjectAccess::StorePathsConstruct => {
             format!(
-                "            let mut object = {}::new(operit_store::RuntimeStorePaths::RuntimeStorePaths::default());\n",
+                "            let mut object = {}::new(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default());\n",
                 object.full_type
             )
         }
         ObjectAccess::ResultStorePathsConstruct => {
             format!(
-                "            let mut object = {}::new(operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n",
+                "            let mut object = {}::new(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n",
                 object.full_type
             )
         }
@@ -739,11 +739,11 @@ fn render_factory_object_constructor(
     for (index, _) in factory_arg_types.iter().enumerate() {
         if index == 0 {
             output.push_str(
-                "            let mut __core_constructor_args = operit_rslink_runtime::object_args(request.args.clone())?;\n",
+                "            let mut __core_constructor_args = animabot_rslink_runtime::object_args(request.args.clone())?;\n",
             );
         }
         output.push_str(&format!(
-            "            let __core_factory_arg_{index}: String = operit_rslink_runtime::decode_core_arg(&mut __core_constructor_args, \"__core_factory_arg_{index}\")?;\n"
+            "            let __core_factory_arg_{index}: String = animabot_rslink_runtime::decode_core_arg(&mut __core_constructor_args, \"__core_factory_arg_{index}\")?;\n"
         ));
     }
     if returns_arc_mutex {
@@ -774,7 +774,7 @@ fn render_factory_object_constructor(
     ));
     if returns_result {
         output
-            .push_str(".map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?");
+            .push_str(".map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?");
     }
     output.push('\n');
     output.push_str("            };\n");
@@ -790,13 +790,13 @@ fn render_object_constructor_for_access(
     match access {
         ObjectAccess::RuntimeStorageConstruct | ObjectAccess::StorePathsRuntimeStorageConstruct
         | ObjectAccess::RuntimeStorageSqliteConstruct | ObjectAccess::ResultRuntimeStorageSqlitePathsConstruct => {
-            let storage = "proxy.hostManager.runtimeStorageHost.clone().ok_or_else(|| operit_link::CoreLinkError::internal(\"Runtime storage host is required\"))?";
-            let sqlite = "proxy.hostManager.runtimeSqliteHost.clone().ok_or_else(|| operit_link::CoreLinkError::internal(\"Runtime SQLite host is required\"))?";
+            let storage = "proxy.hostManager.runtimeStorageHost.clone().ok_or_else(|| animabot_link::CoreLinkError::internal(\"Runtime storage host is required\"))?";
+            let sqlite = "proxy.hostManager.runtimeSqliteHost.clone().ok_or_else(|| animabot_link::CoreLinkError::internal(\"Runtime SQLite host is required\"))?";
             let constructor = match access {
                 ObjectAccess::RuntimeStorageConstruct => format!("withStorage({storage})"),
                 ObjectAccess::RuntimeStorageSqliteConstruct => format!("new({storage}, {sqlite})"),
-                ObjectAccess::ResultRuntimeStorageSqlitePathsConstruct => format!("getInstanceWithStorage({storage}, {sqlite}, operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?"),
-                ObjectAccess::StorePathsRuntimeStorageConstruct => format!("newWithStorage(operit_store::RuntimeStorePaths::RuntimeStorePaths::default(), {storage})"),
+                ObjectAccess::ResultRuntimeStorageSqlitePathsConstruct => format!("getInstanceWithStorage({storage}, {sqlite}, animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?"),
+                ObjectAccess::StorePathsRuntimeStorageConstruct => format!("newWithStorage(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default(), {storage})"),
                 _ => unreachable!(),
             };
             format!("            let mut {variable_name} = {full_type}::{constructor};\n")
@@ -812,7 +812,7 @@ fn render_object_constructor_for_access(
         }
         ObjectAccess::ResultGetInstanceConstruct => {
             format!(
-                "            let mut {variable_name} = {full_type}::getInstance().map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n"
+                "            let mut {variable_name} = {full_type}::getInstance().map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n"
             )
         }
         ObjectAccess::NewConstruct => {
@@ -830,12 +830,12 @@ fn render_object_constructor_for_access(
         }
         ObjectAccess::ResultContextGetInstanceConstruct => {
             format!(
-                "            let mut {variable_name} = {full_type}::getInstance(proxy.hostManager.clone()).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n"
+                "            let mut {variable_name} = {full_type}::getInstance(proxy.hostManager.clone()).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n"
             )
         }
         ObjectAccess::ResultContextRefGetInstanceConstruct => {
             format!(
-                "            let mut {variable_name} = {full_type}::getInstance(&proxy.hostManager).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n"
+                "            let mut {variable_name} = {full_type}::getInstance(&proxy.hostManager).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n"
             )
         }
         ObjectAccess::ContextGetInstanceArcMutexConstruct => {
@@ -855,16 +855,16 @@ fn render_object_constructor_for_access(
             render_core_node_local_runtime_constructor(variable_name, full_type)
         }
         ObjectAccess::ResultCoreNodeLocalRuntimeConstruct => {
-            format!("            let mut {variable_name} = {full_type}::new(proxy.coreNodeLocalRuntime()).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n")
+            format!("            let mut {variable_name} = {full_type}::new(proxy.coreNodeLocalRuntime()).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n")
         }
         ObjectAccess::StorePathsConstruct => {
             format!(
-                "            let mut {variable_name} = {full_type}::new(operit_store::RuntimeStorePaths::RuntimeStorePaths::default());\n"
+                "            let mut {variable_name} = {full_type}::new(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default());\n"
             )
         }
         ObjectAccess::ResultStorePathsConstruct => {
             format!(
-                "            let mut {variable_name} = {full_type}::new(operit_store::RuntimeStorePaths::RuntimeStorePaths::default()).map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?;\n"
+                "            let mut {variable_name} = {full_type}::new(animabot_store::RuntimeStorePaths::RuntimeStorePaths::default()).map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?;\n"
             )
         }
         ObjectAccess::StringNewConstruct
@@ -907,7 +907,7 @@ pub(super) fn render_resolved_holder_lookup(
         return format!("holder.{resolver_method}({object_id})");
     }
     format!(
-        "{{\n{indent}    let mut __core_args = operit_rslink_runtime::object_args(request.args.clone())?;\n{indent}    let __core_instance_id: Option<String> = operit_rslink_runtime::decode_core_arg(&mut __core_args, \"__core_instance_id\")?;\n{indent}    match __core_instance_id {{\n{indent}        Some(instance_id) => holder.coreForInstanceId(instance_id),\n{indent}        None => holder.{resolver_method}({object_id}),\n{indent}    }}\n{indent}}}"
+        "{{\n{indent}    let mut __core_args = animabot_rslink_runtime::object_args(request.args.clone())?;\n{indent}    let __core_instance_id: Option<String> = animabot_rslink_runtime::decode_core_arg(&mut __core_args, \"__core_instance_id\")?;\n{indent}    match __core_instance_id {{\n{indent}        Some(instance_id) => holder.coreForInstanceId(instance_id),\n{indent}        None => holder.{resolver_method}({object_id}),\n{indent}    }}\n{indent}}}"
     )
 }
 
@@ -945,7 +945,7 @@ fn render_direct_call_dispatch_expression(
             object.dispatch_name, object_ref, request
         ),
         (false, false) => {
-            format!("Err(operit_link::CoreLinkError::methodNotFound(&{request}.registryKey()))")
+            format!("Err(animabot_link::CoreLinkError::methodNotFound(&{request}.registryKey()))")
         }
     }
 }
@@ -996,7 +996,7 @@ fn render_async_call_helper(
 ) -> String {
     let body = render_call_body(method, error_types, "    ");
     format!(
-        "/// Dispatches generated async call `{}` for `{}`.\n{}#[allow(unused_mut, unused_variables)]\nasync fn generated_dispatch_{}_call_{}(object: &mut {}, request: operit_link::CoreCallRequest) -> Result<operit_link::CoreValue, operit_link::CoreLinkError> {{\n    let mut __core_args = operit_rslink_runtime::object_args(request.args)?;\n{}{}\n}}\n",
+        "/// Dispatches generated async call `{}` for `{}`.\n{}#[allow(unused_mut, unused_variables)]\nasync fn generated_dispatch_{}_call_{}(object: &mut {}, request: animabot_link::CoreCallRequest) -> Result<animabot_link::CoreValue, animabot_link::CoreLinkError> {{\n    let mut __core_args = animabot_rslink_runtime::object_args(request.args)?;\n{}{}\n}}\n",
         method.name,
         object.schema_key,
         render_item_cfg_attrs(method),
@@ -1022,21 +1022,21 @@ pub(crate) fn render_owned_call_dispatch(
         return String::new();
     }
     let mut output = format!(
-        "/// Captures an operation without retaining the receiver or argument borrows.\n#[allow(unused_mut, unused_variables)]\nfn generated_dispatch_{}_capture(object: &mut {}, request: operit_link::CoreCallRequest) -> Result<std::pin::Pin<Box<dyn std::future::Future<Output = Result<operit_link::CoreValue, operit_link::CoreLinkError>> + 'static>>, operit_link::CoreLinkError> {{\n    let registryKey = request.registryKey();\n    match request.methodName.as_str() {{\n",
+        "/// Captures an operation without retaining the receiver or argument borrows.\n#[allow(unused_mut, unused_variables)]\nfn generated_dispatch_{}_capture(object: &mut {}, request: animabot_link::CoreCallRequest) -> Result<std::pin::Pin<Box<dyn std::future::Future<Output = Result<animabot_link::CoreValue, animabot_link::CoreLinkError>> + 'static>>, animabot_link::CoreLinkError> {{\n    let registryKey = request.registryKey();\n    match request.methodName.as_str() {{\n",
         object.dispatch_name, object.full_type);
     for method in methods {
         let conversion = match method.call_protocol().expect("call protocol") {
-            CallProtocol::Unit => "pending.await; Ok(operit_link::CoreValue::Null)".to_string(),
-            CallProtocol::ResultUnit { error_type } => format!("pending.await{}?; Ok(operit_link::CoreValue::Null)", render_call_error_conversion(error_type, error_types)),
+            CallProtocol::Unit => "pending.await; Ok(animabot_link::CoreValue::Null)".to_string(),
+            CallProtocol::ResultUnit { error_type } => format!("pending.await{}?; Ok(animabot_link::CoreValue::Null)", render_call_error_conversion(error_type, error_types)),
             CallProtocol::Value(value_type) => render_core_value_result(value_type, "pending.await"),
             CallProtocol::ResultValue { value_type, error_type } => render_core_value_result(value_type, &format!("pending.await{}?", render_call_error_conversion(error_type, error_types))),
         };
         output.push_str(&render_cfg_attrs(method));
-        output.push_str(&format!("        {:?} => {{\n            let mut __core_args = operit_rslink_runtime::object_args(request.args)?;\n{}            let pending = object.{}({});\n            Ok(Box::pin(async move {{ {} }}))\n        }}\n",
+        output.push_str(&format!("        {:?} => {{\n            let mut __core_args = animabot_rslink_runtime::object_args(request.args)?;\n{}            let pending = object.{}({});\n            Ok(Box::pin(async move {{ {} }}))\n        }}\n",
             method.name, render_arg_decoders_with_indent(method, "            "), method.name, render_arg_call_list(method), conversion));
     }
     output.push_str(
-        "        _ => Err(operit_link::CoreLinkError::methodNotFound(&registryKey)),\n    }\n}\n",
+        "        _ => Err(animabot_link::CoreLinkError::methodNotFound(&registryKey)),\n    }\n}\n",
     );
     output
 }
@@ -1061,7 +1061,7 @@ fn render_call_body(
     let call_args = render_arg_call_list(method);
     match method.call_protocol() {
         Some(CallProtocol::Unit) => format!(
-            "{}{}object.{}({}){};\n{}Ok(operit_link::CoreValue::Null)\n",
+            "{}{}object.{}({}){};\n{}Ok(animabot_link::CoreValue::Null)\n",
             args,
             indent,
             method.name,
@@ -1070,7 +1070,7 @@ fn render_call_body(
             indent
         ),
         Some(CallProtocol::ResultUnit { error_type }) => format!(
-            "{}{}object.{}({}){}{}?;\n{}Ok(operit_link::CoreValue::Null)\n",
+            "{}{}object.{}({}){}{}?;\n{}Ok(animabot_link::CoreValue::Null)\n",
             args,
             indent,
             method.name,
@@ -1117,14 +1117,14 @@ fn render_call_body(
 
 /// Renders a typed runtime value as a native CoreValue result.
 fn render_core_value_result(value_type: &str, value: &str) -> String {
-    if value_type == "operit_link::CoreValue" || value_type == "CoreValue" {
+    if value_type == "animabot_link::CoreValue" || value_type == "CoreValue" {
         format!("Ok({value})")
     } else if value_type == "Vec<u8>" {
-        format!("operit_rslink_runtime::to_core_reply_value(operit_link::CoreBuffer(({value}).into()))")
+        format!("animabot_rslink_runtime::to_core_reply_value(animabot_link::CoreBuffer(({value}).into()))")
     } else if value_type == "Option<Vec<u8>>" {
-        format!("operit_rslink_runtime::to_core_reply_value(({value}).map(|bytes| operit_link::CoreBuffer(bytes.into())))")
+        format!("animabot_rslink_runtime::to_core_reply_value(({value}).map(|bytes| animabot_link::CoreBuffer(bytes.into())))")
     } else {
-        format!("operit_rslink_runtime::to_core_reply_value({value})")
+        format!("animabot_rslink_runtime::to_core_reply_value({value})")
     }
 }
 
@@ -1133,10 +1133,10 @@ fn render_call_error_conversion(
     error_type: &str,
     error_types: &HashMap<String, ErrorTypeDefinition>,
 ) -> String {
-    if matches!(error_type, "CoreLinkError" | "operit_link::CoreLinkError" | "operit_link::protocol::CoreLinkError") {
+    if matches!(error_type, "CoreLinkError" | "animabot_link::CoreLinkError" | "animabot_link::protocol::CoreLinkError") {
         return String::new();
     }
-    format!(".map_err(|error| operit_rslink_runtime::core_call_error(error.to_string(), {}(&error)))",
+    format!(".map_err(|error| animabot_rslink_runtime::core_call_error(error.to_string(), {}(&error)))",
         error_details_converter(error_type, error_types))
 }
 
@@ -1162,19 +1162,19 @@ fn render_watch_snapshot_arm(method: &SourceMethod, async_dispatch: bool) -> Str
     let method_await = watch_await_suffix(method, async_dispatch);
     let value_expr = match watch.stream {
         WatchStreamProtocol::JsonFlow { fallible: true } => format!(
-            "object.{}({}){}.map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?.first().map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?",
+            "object.{}({}){}.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?.first().map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?",
             method.name, call_args, method_await
         ),
         WatchStreamProtocol::JsonFlow { fallible: false } => format!(
-            "object.{}({}){}.first().map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?",
+            "object.{}({}){}.first().map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?",
             method.name, call_args, method_await
         ),
         WatchStreamProtocol::JsonState { fallible: true } => format!(
-            "operit_rslink_runtime::core_state_snapshot(&object.{}({}){}.map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?)",
+            "animabot_rslink_runtime::core_state_snapshot(&object.{}({}){}.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?)",
             method.name, call_args, method_await
         ),
         WatchStreamProtocol::JsonState { fallible: false } => {
-            format!("operit_rslink_runtime::core_state_snapshot(&object.{}({}){})", method.name, call_args, method_await)
+            format!("animabot_rslink_runtime::core_state_snapshot(&object.{}({}){})", method.name, call_args, method_await)
         }
         WatchStreamProtocol::JsonStream => return String::new(),
         WatchStreamProtocol::StringStream => return String::new(),
@@ -1216,14 +1216,14 @@ fn render_json_flow_watch_stream_arm(
     let method_await = watch_await_suffix(method, async_dispatch);
     let flow_expr = if fallible {
         format!(
-            "object.{}({}){}.map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?",
+            "object.{}({}){}.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?",
             method.name, call_args, method_await
         )
     } else {
         format!("object.{}({}){}", method.name, call_args, method_await)
     };
     format!(
-        "        {:?} => {{\n{}            let flow = {};\n            operit_rslink_runtime::core_flow_event_stream(flow, request, attachmentAdopter.clone())\n        }}\n",
+        "        {:?} => {{\n{}            let flow = {};\n            animabot_rslink_runtime::core_flow_event_stream(flow, request, attachmentAdopter.clone())\n        }}\n",
         method.name, args, flow_expr
     )
     .prepend_with(render_cfg_attrs(method))
@@ -1239,14 +1239,14 @@ fn render_json_state_watch_stream_arm(
     let method_await = watch_await_suffix(method, async_dispatch);
     let state_expr = if fallible {
         format!(
-            "object.{}({}){}.map_err(|error| operit_link::CoreLinkError::internal(error.to_string()))?",
+            "object.{}({}){}.map_err(|error| animabot_link::CoreLinkError::internal(error.to_string()))?",
             method.name, call_args, method_await
         )
     } else {
         format!("object.{}({}){}", method.name, call_args, method_await)
     };
     format!(
-        "        {:?} => {{\n{}            let stateFlow = {};\n            operit_rslink_runtime::core_state_flow_event_stream(stateFlow, request, attachmentAdopter.clone())\n        }}\n",
+        "        {:?} => {{\n{}            let stateFlow = {};\n            animabot_rslink_runtime::core_state_flow_event_stream(stateFlow, request, attachmentAdopter.clone())\n        }}\n",
         method.name, args, state_expr
     )
     .prepend_with(render_cfg_attrs(method))
@@ -1257,7 +1257,7 @@ fn render_string_watch_stream_arm(method: &SourceMethod, async_dispatch: bool) -
     let call_args = render_arg_call_list(method);
     let method_await = watch_await_suffix(method, async_dispatch);
     format!(
-        "        {:?} => {{\n{}            let stream = object.{}({}){};\n            Ok(operit_rslink_runtime::core_string_event_stream(stream, request))\n        }}\n",
+        "        {:?} => {{\n{}            let stream = object.{}({}){};\n            Ok(animabot_rslink_runtime::core_string_event_stream(stream, request))\n        }}\n",
         method.name, args, method.name, call_args, method_await
     )
     .prepend_with(render_cfg_attrs(method))
@@ -1268,7 +1268,7 @@ fn render_json_watch_stream_arm(method: &SourceMethod, async_dispatch: bool) -> 
     let call_args = render_arg_call_list(method);
     let method_await = watch_await_suffix(method, async_dispatch);
     format!(
-        "        {:?} => {{\n{}            let stream = object.{}({}){};\n            Ok(operit_rslink_runtime::core_json_event_stream(stream, request))\n        }}\n",
+        "        {:?} => {{\n{}            let stream = object.{}({}){};\n            Ok(animabot_rslink_runtime::core_json_event_stream(stream, request))\n        }}\n",
         method.name, args, method.name, call_args, method_await
     )
     .prepend_with(render_cfg_attrs(method))
@@ -1323,7 +1323,7 @@ fn render_arg_decoders_with_indent(method: &SourceMethod, indent: &str) -> Strin
         .iter()
         .map(|arg| {
             format!(
-                "{indent}let {}: {} = operit_rslink_runtime::decode_core_arg(&mut __core_args, {:?})?;\n",
+                "{indent}let {}: {} = animabot_rslink_runtime::decode_core_arg(&mut __core_args, {:?})?;\n",
                 arg.name,
                 render_arg_decode_type(arg),
                 arg.name
@@ -1408,7 +1408,7 @@ mod owned_json_response_tests {
     /// Both preference constructor forms must bind to the Core handling this request.
     #[test]
     fn storage_constructors_use_the_dispatch_owners_host() {
-        use operit_rslink_codegen::ObjectAccess;
+        use animabot_rslink_codegen::ObjectAccess;
         for access in [ObjectAccess::RuntimeStorageConstruct, ObjectAccess::StorePathsRuntimeStorageConstruct] {
             let generated = super::render_object_constructor_for_access("config", "Config", &access);
             assert!(generated.contains("proxy.hostManager.runtimeStorageHost.clone()"));
@@ -1420,8 +1420,8 @@ mod owned_json_response_tests {
     #[test]
     fn json_response_moves_owned_value_for_direct_and_async_dispatch() {
         assert_eq!(super::render_core_value_result("serde_json::Value", "pending.await?"),
-            "operit_rslink_runtime::to_core_reply_value(pending.await?)");
+            "animabot_rslink_runtime::to_core_reply_value(pending.await?)");
         assert_eq!(super::render_core_value_result("String", "value"),
-            "operit_rslink_runtime::to_core_reply_value(value)");
+            "animabot_rslink_runtime::to_core_reply_value(value)");
     }
 }

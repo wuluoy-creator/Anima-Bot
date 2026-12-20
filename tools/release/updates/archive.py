@@ -33,7 +33,7 @@ def inventory(directory: Path) -> dict:
     version = data["version"]
     if RELEASE_VERSION_PATTERN.fullmatch(version) is None:
         raise ValueError(f"Invalid archived version: {directory}")
-    pattern = rf"operit2-[a-z0-9]+(?:[-_][a-z0-9]+)*-{re.escape(version)}\.(?:apk|hap|zip|tar\.gz|pkg|ipa|msi)"
+    pattern = rf"animabot-[a-z0-9]+(?:[-_][a-z0-9]+)*-{re.escape(version)}\.(?:apk|hap|zip|tar\.gz|pkg|ipa|msi)"
     if not data["packages"] or any(re.fullmatch(pattern, name) is None for name in data["packages"]):
         raise ValueError(f"Invalid archived package names: {directory}")
     actual = {path.name for path in directory.iterdir() if path.name != "packages.json"}

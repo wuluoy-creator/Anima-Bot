@@ -7,7 +7,7 @@ Future<void> main() => integrationDriver(
   writeResponseOnFailure: true,
   responseDataCallback: (data) => writeResponseData(
     data,
-    destinationDirectory: Platform.environment['OPERIT_MARKDOWN_BENCH_OUTPUT'],
+    destinationDirectory: Platform.environment['ANIMABOT_MARKDOWN_BENCH_OUTPUT'],
     testOutputFilename: 'markdown_pipeline',
   ),
 );

@@ -1,4 +1,4 @@
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'dart:convert';
@@ -7,7 +7,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
-import '../../../theme/OperitFormStyles.dart';
+import '../../../theme/AnimaBotFormStyles.dart';
 import '../utils/MCPCommandRunner.dart';
 import '../components/ExtensionScopeControls.dart';
 
@@ -811,10 +811,10 @@ class _FormConfigPane extends StatelessWidget {
             validator: _required,
           ),
           const SizedBox(height: 12),
-          OperitFormStyles.dropdownButtonFormField<String>(
+          AnimaBotFormStyles.dropdownButtonFormField<String>(
             context,
             initialValue: type,
-            style: OperitFormStyles.dropdownTextStyle(context),
+            style: AnimaBotFormStyles.dropdownTextStyle(context),
             decoration: InputDecoration(
               labelText: context.l10n.uiMCPConfigDialogsLabelText2,
             ),

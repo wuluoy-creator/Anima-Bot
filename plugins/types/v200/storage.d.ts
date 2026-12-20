@@ -1,4 +1,4 @@
-// Generated from operit-plugin-sdk Rust declarations.
+// Generated from animabot-plugin-sdk Rust declarations.
 
 import type { StorageChangePage, StorageMergeDescriptor, StoragePreferencesMergeDescriptor, StoragePreferencesMigrationRule, StorageRecordGuard, StorageRequest, StorageTable } from "./storage.generated";
 

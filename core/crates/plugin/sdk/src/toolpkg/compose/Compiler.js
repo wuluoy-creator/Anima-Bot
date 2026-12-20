@@ -1,14 +1,14 @@
 /// Compiles JavaScript UI regions into shared host-executed layout programs.
-var OperitComposeCompiler = function () {
+var AnimaBotComposeCompiler = function () {
   /// Lowers source inputs and validates already lowered artifacts through the same ABI.
   function prepare(source, identity) {
-    var compiled = OperitComposeArtifact.read(source);
-    return compiled === null ? OperitComposeCompiler.compile(source, identity) : compiled;
+    var compiled = AnimaBotComposeArtifact.read(source);
+    return compiled === null ? AnimaBotComposeCompiler.compile(source, identity) : compiled;
   }
   /// Emits ordinary portable JS; no runtime objects, bytecode or user state are captured.
   function artifact(source, identity) {
-    var compiled = OperitComposeArtifact.read(source);
-    return compiled === null ? OperitComposeArtifact.prefix + OperitComposeArtifact.version + '\n' + compile(source, identity) : compiled;
+    var compiled = AnimaBotComposeArtifact.read(source);
+    return compiled === null ? AnimaBotComposeArtifact.prefix + AnimaBotComposeArtifact.version + '\n' + compile(source, identity) : compiled;
   }
   var childNodes = new WeakMap();
   /// Visits direct ESTree child nodes without traversing locations or primitive properties.
@@ -41,15 +41,15 @@ var OperitComposeCompiler = function () {
 
   /// Transforms only parsed UI construction calls and leaves user control flow and side effects intact.
   function compile(source, identity) {
-    var compiled = OperitComposeArtifact.read(source);
+    var compiled = AnimaBotComposeArtifact.read(source);
     if (compiled !== null) return compiled;
-    var ast = __operitAcorn.parse(source, {
+    var ast = __animabotAcorn.parse(source, {
       ecmaVersion: 2022,
       sourceType: 'script',
       allowReturnOutsideFunction: true
     });
     var programs = [];
-    var programPrefix = '__operitUiPrograms_';
+    var programPrefix = '__animabotUiPrograms_';
     while (source.indexOf(programPrefix) !== -1) programPrefix += '_';
     var hash = 2166136261;
     for (var offset = 0; offset < source.length; offset += 1) hash = Math.imul(hash ^ source.charCodeAt(offset), 16777619);
@@ -118,7 +118,7 @@ var OperitComposeCompiler = function () {
         function (element) { return element ? operand(element) : [0, null]; })];
         var operations = modifierOperations(node, context);
         if (operations) {
-          var expression = 'OperitComposeNodes.modifierBase(' + context + '.Modifier)';
+          var expression = 'AnimaBotComposeNodes.modifierBase(' + context + '.Modifier)';
           operations.forEach(
           /// Freezes each fluent receiver at its original call boundary before later arguments run.
           function (operation) {
@@ -206,7 +206,7 @@ var OperitComposeCompiler = function () {
         context: context,
         variables: variables,
         statements: statements,
-        frame: '__operitFrame_' + fn.start
+        frame: '__animabotFrame_' + fn.start
       };
     }
 
@@ -243,7 +243,7 @@ var OperitComposeCompiler = function () {
 
     /// Preserves captured lexical variables while registering their independent refresh functions.
     function emitFrame(fn, plan) {
-      var output = source.slice(fn.start, fn.body.start) + '{\nconst ' + plan.frame + '=OperitComposeReactive.frame(' + plan.context + ',' + JSON.stringify(identity + ':' + fn.start) + ');\n';
+      var output = source.slice(fn.start, fn.body.start) + '{\nconst ' + plan.frame + '=AnimaBotComposeReactive.frame(' + plan.context + ',' + JSON.stringify(identity + ':' + fn.start) + ');\n';
       for (var index = 0; index < plan.statements.length - 1; index += 1) {
         var statement = plan.statements[index];
         if (statement.type === 'FunctionDeclaration') {
@@ -254,11 +254,11 @@ var OperitComposeCompiler = function () {
           if (stateBinding(declaration, plan.context)) {
             var name = declaration.id.elements[0];
             output += 'let ' + source.slice(declaration.id.start, declaration.id.end) + '=' + source.slice(declaration.init.start, declaration.init.end) + ';\n';
-            if (name) output += 'OperitComposeReactive.state(' + plan.frame + ',' + JSON.stringify(name.name) + ',' + source.slice(declaration.init.arguments[0].start, declaration.init.arguments[0].end) + ',(__value)=>{' + name.name + '=__value;});\n';
+            if (name) output += 'AnimaBotComposeReactive.state(' + plan.frame + ',' + JSON.stringify(name.name) + ',' + source.slice(declaration.init.arguments[0].start, declaration.init.arguments[0].end) + ',(__value)=>{' + name.name + '=__value;});\n';
           } else if (declaration.init.type === 'ArrowFunctionExpression' || declaration.init.type === 'FunctionExpression') {
             output += 'const ' + declaration.id.name + '=' + emit(declaration.init) + ';\n';
           } else {
-            output += 'let ' + declaration.id.name + ';OperitComposeReactive.derived(' + plan.frame + ',' + JSON.stringify(declaration.id.name) + ',' + readKeys(declaration.init, plan) + ',()=>(' + emit(declaration.init, plan) + '),(__value)=>{' + declaration.id.name + '=__value;});\n';
+            output += 'let ' + declaration.id.name + ';AnimaBotComposeReactive.derived(' + plan.frame + ',' + JSON.stringify(declaration.id.name) + ',' + readKeys(declaration.init, plan) + ',()=>(' + emit(declaration.init, plan) + '),(__value)=>{' + declaration.id.name + '=__value;});\n';
           }
         }
       }
@@ -288,11 +288,11 @@ var OperitComposeCompiler = function () {
           /// Lowers nested UI without changing the surrounding call contract.
           function (argument) { return emit(argument, plan); }).join(',');
           var dynamic = source.slice(node.callee.start, node.callee.end) + '(' + args + ')';
-          return plan ? 'OperitComposeReactive.expressionDynamic(' + plan.frame + ',' + site + ',' + readKeys(node, plan) + ',()=>(' + dynamic + '))' : dynamic;
+          return plan ? 'AnimaBotComposeReactive.expressionDynamic(' + plan.frame + ',' + site + ',' + readKeys(node, plan) + ',()=>(' + dynamic + '))' : dynamic;
         }
         var region = lowerRegion(node, plan);
-        if (plan) return 'OperitComposeReactive.expressionProgram(' + plan.frame + ',' + site + ',' + readKeys(node, plan) + ',()=>'+ region.values + ',' + region.program + ')';
-        return 'OperitComposeComposition.evaluate(' + context + ',' + site + ',' + region.program + ',' + region.values + ')';
+        if (plan) return 'AnimaBotComposeReactive.expressionProgram(' + plan.frame + ',' + site + ',' + readKeys(node, plan) + ',()=>'+ region.values + ',' + region.program + ')';
+        return 'AnimaBotComposeComposition.evaluate(' + context + ',' + site + ',' + region.program + ',' + region.values + ')';
       }
 
       var cursor = node.start;
@@ -319,6 +319,6 @@ var OperitComposeCompiler = function () {
     compile: compile,
     prepare: prepare,
     artifact: artifact,
-    artifactVersion: OperitComposeArtifact.version
+    artifactVersion: AnimaBotComposeArtifact.version
   };
 }();

@@ -297,7 +297,7 @@
         }
         case "import-card":
         case "import-group":
-          pushDialog({ type: "import", target: action === "import-card" ? "card" : "group", ownerKey: null, format: "operit", strategy: "SKIP", content: "" });
+          pushDialog({ type: "import", target: action === "import-card" ? "card" : "group", ownerKey: null, format: "animabot", strategy: "SKIP", content: "" });
           return;
         case "read-import": {
           const dialog = topDialog("import");
@@ -613,7 +613,7 @@
         }
         case "import-graph": {
           const graph = topDialog("graph");
-          pushDialog({ type: "import", target: "memory", ownerKey: graph.ownerKey, format: "operit", strategy: "SKIP", content: "" });
+          pushDialog({ type: "import", target: "memory", ownerKey: graph.ownerKey, format: "animabot", strategy: "SKIP", content: "" });
           return;
         }
         default:
@@ -1392,7 +1392,7 @@
         break;
       }
       case "import":
-        if (key === "format" && (value === "operit" || value === "tavern")) {
+        if (key === "format" && (value === "animabot" || value === "tavern")) {
           dialog.format = value;
           return;
         }
@@ -1496,9 +1496,9 @@
 
   // web/features/characters/import-export-view.ts
   function importSpec(dialog) {
-    const format = dialog.target === "card" ? selectField("\u89D2\u8272\u683C\u5F0F", "format", dialog.format, [{ id: "operit", label: "Operit JSON" }, { id: "tavern", label: "Tavern JSON" }], false) : "";
+    const format = dialog.target === "card" ? selectField("\u89D2\u8272\u683C\u5F0F", "format", dialog.format, [{ id: "animabot", label: "Anima-Bot JSON" }, { id: "tavern", label: "Tavern JSON" }], false) : "";
     const strategy = dialog.target === "memory" ? selectField("\u76F8\u540C UUID \u8BB0\u5FC6\u5904\u7406", "strategy", dialog.strategy, [{ id: "SKIP", label: "\u8DF3\u8FC7" }, { id: "UPDATE", label: "\u66F4\u65B0" }, { id: "CREATE_NEW", label: "\u521B\u5EFA\u65B0\u8BB0\u5FC6" }], false) : "";
-    return { title: dialog.target === "card" ? "\u5BFC\u5165\u89D2\u8272 JSON" : dialog.target === "memory" ? "\u5BFC\u5165\u8BB0\u5FC6 JSON" : "\u5BFC\u5165\u7FA4\u7EC4 JSON", style: "large", tabs: [], body: format + strategy + field(dialog.target === "memory" ? "\u7C98\u8D34\u8BB0\u5FC6 JSON" : dialog.target === "card" && dialog.format === "tavern" ? "\u7C98\u8D34 Tavern JSON" : "\u7C98\u8D34 Operit JSON", "content", dialog.content, 18) + notice(dialog.target === "memory" ? "\u5BFC\u5165\u5B8C\u6574\u8BB0\u5FC6\u3001\u5173\u7CFB\u3001\u6587\u6863\u5206\u5757\u53CA USER.md\u3002\u5BFC\u5165\u524D\u5EFA\u8BAE\u5148\u5BFC\u51FA\u5907\u4EFD\uFF1B\u53EA\u4FEE\u6539\u5F53\u524D\u8BB0\u5FC6\u5E93\u3002" : "\u89D2\u8272\u5361\u652F\u6301 Operit \u548C Tavern JSON\uFF1B\u7FA4\u7EC4\u4F7F\u7528 Operit JSON\u3002"), footer: button("close-dialog", "\u53D6\u6D88", "") + button("read-import", "\u5BFC\u5165", "", "", "filled") };
+    return { title: dialog.target === "card" ? "\u5BFC\u5165\u89D2\u8272 JSON" : dialog.target === "memory" ? "\u5BFC\u5165\u8BB0\u5FC6 JSON" : "\u5BFC\u5165\u7FA4\u7EC4 JSON", style: "large", tabs: [], body: format + strategy + field(dialog.target === "memory" ? "\u7C98\u8D34\u8BB0\u5FC6 JSON" : dialog.target === "card" && dialog.format === "tavern" ? "\u7C98\u8D34 Tavern JSON" : "\u7C98\u8D34 Anima-Bot JSON", "content", dialog.content, 18) + notice(dialog.target === "memory" ? "\u5BFC\u5165\u5B8C\u6574\u8BB0\u5FC6\u3001\u5173\u7CFB\u3001\u6587\u6863\u5206\u5757\u53CA USER.md\u3002\u5BFC\u5165\u524D\u5EFA\u8BAE\u5148\u5BFC\u51FA\u5907\u4EFD\uFF1B\u53EA\u4FEE\u6539\u5F53\u524D\u8BB0\u5FC6\u5E93\u3002" : "\u89D2\u8272\u5361\u652F\u6301 Anima-Bot \u548C Tavern JSON\uFF1B\u7FA4\u7EC4\u4F7F\u7528 Anima-Bot JSON\u3002"), footer: button("close-dialog", "\u53D6\u6D88", "") + button("read-import", "\u5BFC\u5165", "", "", "filled") };
   }
   function exportSpec(dialog) {
     return { title: "\u5BFC\u51FA JSON", style: "large", tabs: [], body: field("JSON \u5185\u5BB9", "content", dialog.content, 16, true) + notice(dialog.typeName === "memory" ? "\u5305\u542B\u5F53\u524D\u8BB0\u5FC6\u5E93\u7684\u5B8C\u6574\u8BB0\u5F55\u4E0E USER.md\u3002\u70B9\u51FB\u4FDD\u5B58\u6587\u4EF6\u9009\u62E9\u4FDD\u5B58\u4F4D\u7F6E\u3002" : "\u5185\u5BB9\u6765\u81EA\u6240\u9009\u683C\u5F0F\u7684\u771F\u5B9E\u5BFC\u51FA\u63A5\u53E3\u3002\u70B9\u51FB\u4FDD\u5B58\u6587\u4EF6\u9009\u62E9\u4FDD\u5B58\u4F4D\u7F6E\u3002"), footer: button("close-dialog", "\u53D6\u6D88", "") + button("save-export", "\u4FDD\u5B58\u6587\u4EF6", "", "", "filled") };

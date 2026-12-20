@@ -128,20 +128,20 @@ class OkHttpClient {
 
         if (options && typeof options.onIntermediateResult === 'function') {
             params.stream = true;
-            if (typeof globalThis.__operitNativeHttpRequestStructured !== 'function' ||
-                typeof globalThis.__operitRegisterHttpStreamCallback !== 'function' ||
-                typeof globalThis.__operitUnregisterHttpStreamCallback !== 'function' ||
-                typeof globalThis.__operitTakeHttpStreamError !== 'function' ||
-                typeof globalThis.__operitInvokeHostAsync !== 'function') {
+            if (typeof globalThis.__animabotNativeHttpRequestStructured !== 'function' ||
+                typeof globalThis.__animabotRegisterHttpStreamCallback !== 'function' ||
+                typeof globalThis.__animabotUnregisterHttpStreamCallback !== 'function' ||
+                typeof globalThis.__animabotTakeHttpStreamError !== 'function' ||
+                typeof globalThis.__animabotInvokeHostAsync !== 'function') {
                 throw new Error('Required host binding for streaming HTTP is unavailable');
             }
-            const callId = String(globalThis.__operitCurrentCallId);
+            const callId = String(globalThis.__animabotCurrentCallId);
             const streamId = callId + ':http:' + Date.now().toString(36) + ':' +
                 Math.random().toString(36).slice(2);
-            globalThis.__operitRegisterHttpStreamCallback(callId, streamId, options.onIntermediateResult);
+            globalThis.__animabotRegisterHttpStreamCallback(callId, streamId, options.onIntermediateResult);
             try {
-                const response = await globalThis.__operitInvokeHostAsync(
-                    globalThis.__operitNativeHttpRequestStructured,
+                const response = await globalThis.__animabotInvokeHostAsync(
+                    globalThis.__animabotNativeHttpRequestStructured,
                     [streamId, params, callId],
                     function(result) {
                         if (!result || typeof result !== 'object' || typeof result.success !== 'boolean') {
@@ -151,13 +151,13 @@ class OkHttpClient {
                         return result.data;
                     }
                 );
-                const callbackError = globalThis.__operitTakeHttpStreamError(callId, streamId);
+                const callbackError = globalThis.__animabotTakeHttpStreamError(callId, streamId);
                 if (callbackError !== undefined && callbackError !== null) {
                     throw new Error(String(callbackError));
                 }
                 return new Response(response);
             } finally {
-                globalThis.__operitUnregisterHttpStreamCallback(callId, streamId);
+                globalThis.__animabotUnregisterHttpStreamCallback(callId, streamId);
             }
         }
 
@@ -437,7 +437,7 @@ var OkHttp = {
     newBuilder: () => OkHttpClient.newBuilder()
 };
 
-__operitExpose('OkHttpClientBuilder', OkHttpClientBuilder);
-__operitExpose('OkHttpClient', OkHttpClient);
-__operitExpose('RequestBuilder', RequestBuilder);
-__operitExpose('OkHttp', OkHttp);
+__animabotExpose('OkHttpClientBuilder', OkHttpClientBuilder);
+__animabotExpose('OkHttpClient', OkHttpClient);
+__animabotExpose('RequestBuilder', RequestBuilder);
+__animabotExpose('OkHttp', OkHttp);

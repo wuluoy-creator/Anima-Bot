@@ -77,7 +77,7 @@ test("native generation needs no intermediate writes or retained message parts",
 /** Only committed structured tool errors contribute diagnostics. */
 test("terminal capacity diagnostic excludes prose and clears on the next turn", async () => {
   const h = harness(); const agent = await h.spawn();
-  const failure = {...part("capacity", "tool_result", "<error>Host service capacity exhausted: operit-pty-reader</error>"), toolName: "super_admin:bash", attributes: {status: "error"}};
+  const failure = {...part("capacity", "tool_result", "<error>Host service capacity exhausted: animabot-pty-reader</error>"), toolName: "super_admin:bash", attributes: {status: "error"}};
   h.chat.latest(agent.id).parts = [failure];
   h.chat.complete(agent.id);
   const result = await h.request("wait", {agentIds:[agent.id],timeoutMs:1000});

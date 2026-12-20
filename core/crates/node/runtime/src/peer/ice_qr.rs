@@ -2,14 +2,14 @@
 use super::*;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use flate2::{bufread::ZlibDecoder, write::ZlibEncoder, Compression};
-use operit_host_api::IceSession;
+use animabot_host_api::IceSession;
 use std::{
     io::{Read, Write},
     sync::atomic::{AtomicBool, Ordering},
     time::Duration,
 };
 
-const PREFIX: &str = "operit://ice/v1/";
+const PREFIX: &str = "animabot://ice/v1/";
 const MAX_CODE: usize = 1700;
 const MAX_DESCRIPTION: u64 = 16 * 1024;
 const LIFETIME: Duration = Duration::from_secs(180);
@@ -120,7 +120,7 @@ pub(crate) fn inspect(
     code: &str,
     local: &str,
 ) -> Option<Result<PeerConnectionInfo, CoreLinkError>> {
-    code.trim().starts_with("operit://ice/").then(|| {
+    code.trim().starts_with("animabot://ice/").then(|| {
         let signal = decode(code)?;
         if signal.node == local {
             return Err(CoreLinkError::new(
@@ -164,7 +164,7 @@ impl HostRuntimePeerService {
                     )
                     .await?;
                 let sdp = session.localDescription().await?;
-                Ok::<_, operit_host_api::HostError>((session, sdp))
+                Ok::<_, animabot_host_api::HostError>((session, sdp))
             })
             .await
             .and_then(|value| value)

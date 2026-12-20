@@ -7,8 +7,8 @@ export class PluginSdkHost extends EventEmitter {
   /** Owns the worker carrying this session. */
   private constructor(private readonly worker: Worker) { super(); }
 
-  /** Activates Operit and waits for a ready native session. */
-  static connect(nativeLibraryPath = fileURLToPath(new URL('../native/liboperit_plugin_sdk.so', import.meta.url))): Promise<PluginSdkHost> {
+  /** Activates Anima-Bot and waits for a ready native session. */
+  static connect(nativeLibraryPath = fileURLToPath(new URL('../native/libanimabot_plugin_sdk.so', import.meta.url))): Promise<PluginSdkHost> {
     return new Promise((resolve, reject) => {
       const worker = new Worker(new URL('./host_worker.js', import.meta.url), { workerData: { nativeLibraryPath } });
       const host = new PluginSdkHost(worker);

@@ -1,11 +1,11 @@
 //! Prepares the plugin metadata contract shared by snapshot imports and synchronization.
 use std::sync::Arc;
-use operit_host_api::RuntimeStorageHost;
+use animabot_host_api::RuntimeStorageHost;
 
 /// The native importer and unopened-owner synchronization use the exact contract shipped to TS.
 pub(crate) fn prepareMetadata(storage: Arc<dyn RuntimeStorageHost>, path: &str) -> Result<(),String> {
-    use operit_host_api::PluginStorage::{StorageRequest,StorageResponse};
-    let session=operit_store::PluginStorage::PluginStorageSession::default();
+    use animabot_host_api::PluginStorage::{StorageRequest,StorageResponse};
+    let session=animabot_store::PluginStorage::PluginStorageSession::default();
     let StorageResponse::Open(opened)=session.requestPreferences(storage.clone(),StorageRequest::OpenPreferences {
         path:path.into(),merge:None,
     }).map_err(|e|e.to_string())? else { return Err("Unexpected metadata open result".into()); };
@@ -18,7 +18,7 @@ pub(crate) fn prepareMetadata(storage: Arc<dyn RuntimeStorageHost>, path: &str) 
 
 /// Prepares metadata for an existing plugin without reading retired internal character data.
 pub(crate) fn prepare(storage: Arc<dyn RuntimeStorageHost>) -> Result<(), String> {
-    let directory = operit_store::ExtensionStore::ExtensionStore::spaceDataPath(
+    let directory = animabot_store::ExtensionStore::ExtensionStore::spaceDataPath(
         super::CharacterPluginMigration::PLUGIN_ID,
     )?;
     let path = format!("{directory}/meta.preferences.json");

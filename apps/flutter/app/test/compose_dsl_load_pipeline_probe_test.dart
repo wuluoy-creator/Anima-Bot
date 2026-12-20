@@ -7,15 +7,15 @@ import 'package:ffi/ffi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/compose/compose_program_buffer.dart';
-import 'package:operit2/core/bridge/FfiCoreProxy.dart';
-import 'package:operit2/core/bridge/FfiCoreTransport.dart';
-import 'package:operit2/core/bridge/ProxyCoreRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
-import 'package:operit2/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
+import 'package:animabot/core/compose/compose_program_buffer.dart';
+import 'package:animabot/core/bridge/FfiCoreProxy.dart';
+import 'package:animabot/core/bridge/FfiCoreTransport.dart';
+import 'package:animabot/core/bridge/ProxyCoreRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgComposeDslWebView.dart';
+import 'package:animabot/ui/features/packages/screens/ToolPkgUiLauncherScreen.dart';
 
 typedef _CreateNative = Pointer<Void> Function(Pointer<Utf8>, Pointer<Utf8>);
 typedef _Create = Pointer<Void> Function(Pointer<Utf8>, Pointer<Utf8>);
@@ -81,9 +81,9 @@ Map<String, Object?> probeRootProps(ToolPkgComposeDslTransaction envelope) {
 
 /// Measures an explicitly supplied native runtime through production CoreLink and Flutter.
 void main() {
-  const enabled = bool.fromEnvironment('OPERIT_DSL_LOAD_PIPELINE_PROBE');
-  const libraryPath = String.fromEnvironment('OPERIT_DSL_PROBE_LIBRARY');
-  const currentSdk = bool.fromEnvironment('OPERIT_DSL_PROBE_CURRENT_SDK');
+  const enabled = bool.fromEnvironment('ANIMABOT_DSL_LOAD_PIPELINE_PROBE');
+  const libraryPath = String.fromEnvironment('ANIMABOT_DSL_PROBE_LIBRARY');
+  const currentSdk = bool.fromEnvironment('ANIMABOT_DSL_PROBE_CURRENT_SDK');
   testWidgets(
     'native DSL loading through retained Flutter first frame',
     (tester) async {
@@ -98,21 +98,21 @@ void main() {
       final runtimeDirectory = directory.createTempSync('runtime-');
       final library = DynamicLibrary.open(libraryPath);
       final create = library.lookupFunction<_CreateNative, _Create>(
-        'operit_flutter_bridge_create_with_storage_roots',
+        'animabot_flutter_bridge_create_with_storage_roots',
       );
       final connect = library.lookupFunction<_ConnectNative, _Connect>(
-        'operit_flutter_bridge_ffi_connect',
+        'animabot_flutter_bridge_ffi_connect',
       );
       final freeString = library
           .lookupFunction<
             Void Function(Pointer<Utf8>),
             void Function(Pointer<Utf8>)
-          >('operit_flutter_bridge_free_string');
+          >('animabot_flutter_bridge_free_string');
       final destroy = library
           .lookupFunction<
             Void Function(Pointer<Void>),
             void Function(Pointer<Void>)
-          >('operit_flutter_bridge_destroy');
+          >('animabot_flutter_bridge_destroy');
       final runtimePath = '${runtimeDirectory.path}/runtime'.toNativeUtf8();
       final workspacePath = '${runtimeDirectory.path}/workspace'.toNativeUtf8();
       final bootstrapWatch = Stopwatch()..start();
@@ -122,7 +122,7 @@ void main() {
       if (handle == nullptr) {
         final error = library
             .lookupFunction<Pointer<Utf8> Function(), Pointer<Utf8> Function()>(
-              'operit_flutter_bridge_create_error',
+              'animabot_flutter_bridge_create_error',
             )();
         final message = error.toDartString();
         freeString(error);
@@ -134,7 +134,7 @@ void main() {
       addTearDown(transport.close);
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-            const MethodChannel('operit/runtime'),
+            const MethodChannel('animabot/runtime'),
 
             /// Provides the real library's host-owned FFI function table to the production transport.
             (call) async {
@@ -148,7 +148,7 @@ void main() {
       addTearDown(
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
-              const MethodChannel('operit/runtime'),
+              const MethodChannel('animabot/runtime'),
               null,
             ),
       );
@@ -185,13 +185,13 @@ void main() {
             response = Completer();
             await manager.acquireToolPkgExecutionEngine(
               contextKey: contextKey,
-              containerPackageName: 'com.operit.character_cards',
+              containerPackageName: 'com.animabot.character_cards',
             );
             times['acquireEngineMs'] = watch.elapsedMicroseconds / 1000;
             var previous = watch.elapsedMicroseconds / 1000;
             sessionId = await manager.openComposeDslSession(
               contextKey: contextKey,
-              containerPackageName: 'com.operit.character_cards',
+              containerPackageName: 'com.animabot.character_cards',
             );
             subscription = service
                 .updates(sessionId: sessionId)
@@ -300,7 +300,7 @@ void main() {
             await subscription.cancel();
             await manager.releaseToolPkgExecutionEngine(
               contextKey: contextKey,
-              containerPackageName: 'com.operit.character_cards',
+              containerPackageName: 'com.animabot.character_cards',
             );
           });
           expect(tester.takeException(), isNull);

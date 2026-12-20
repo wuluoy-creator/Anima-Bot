@@ -6,36 +6,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart'
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyModels.g.dart'
     as core_proxy;
-import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/markdown/StreamMarkdownRenderer.dart';
-import 'package:operit2/ui/common/markdown/MarkdownLink.dart';
-import 'package:operit2/ui/common/markdown/MarkdownFileScope.dart';
-import 'package:operit2/ui/common/markdown/MarkdownLatexBlock.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFilePreviewContent.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
-import 'package:operit2/ui/features/chat/components/workspace/WorkspaceTabStrip.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceFilePreviewActionBar.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceTextCloseDialog.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceTextDocument.dart';
-import 'package:operit2/ui/features/chat/components/workspace/file_preview/WorkspaceTextPreview.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorInput.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorSurface.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorLineNumbers.dart';
-import 'package:operit2/ui/common/code_editor/CodeEditorZoomTransform.dart';
-import 'package:operit2/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
-import 'package:operit2/ui/main/layout/SidebarDockController.dart';
-import 'package:operit2/ui/theme/OperitTheme.dart';
+import 'package:animabot/data/preferences/UserPreferencesManager.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/markdown/StreamMarkdownRenderer.dart';
+import 'package:animabot/ui/common/markdown/MarkdownLink.dart';
+import 'package:animabot/ui/common/markdown/MarkdownFileScope.dart';
+import 'package:animabot/ui/common/markdown/MarkdownLatexBlock.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFilePreviewContent.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabModels.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceFileOpener.dart';
+import 'package:animabot/ui/features/chat/components/workspace/WorkspaceTabStrip.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceFilePreviewActionBar.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceTextCloseDialog.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceTextDocument.dart';
+import 'package:animabot/ui/features/chat/components/workspace/file_preview/WorkspaceTextPreview.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorInput.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorSurface.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorLineNumbers.dart';
+import 'package:animabot/ui/common/code_editor/CodeEditorZoomTransform.dart';
+import 'package:animabot/ui/common/code_editor/syntax/CodeSyntaxLanguage.dart';
+import 'package:animabot/ui/main/layout/SidebarDockController.dart';
+import 'package:animabot/ui/theme/AnimaBotTheme.dart';
 
 /// Wraps workspace widgets in the application's localized theme scope.
-Widget _app(Widget child) => OperitTheme(
+Widget _app(Widget child) => AnimaBotTheme(
   initialThemePreferenceSnapshot:
       UserPreferencesManager.defaultThemePreferenceSnapshot,
   initialThemeIsReady: false,
@@ -53,7 +53,7 @@ Widget _app(Widget child) => OperitTheme(
 WorkspaceTab _textTab(
   WorkspaceTextDocument document, {
   WorkspaceFilePreviewKind kind = WorkspaceFilePreviewKind.text,
-  String path = '.operit/config.json',
+  String path = '.animabot/config.json',
 }) => WorkspaceTab(
   kind: WorkspaceTabKind.filePreview,
   title: 'config.json',
@@ -488,7 +488,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byTooltip('保存'));
       await tester.pumpAndSettle();
-      expect(writes, [('.operit/config.json', '{"title": "中文修改"}')]);
+      expect(writes, [('.animabot/config.json', '{"title": "中文修改"}')]);
       expect(document.isDirty, isFalse);
       expect(tester.takeException(), isNull);
     },
@@ -1568,7 +1568,7 @@ void main() {
             opened.add(path);
           },
           child: MarkdownFileScope(
-            basePath: '/workspace/.operit/',
+            basePath: '/workspace/.animabot/',
             nodeId: null,
             clients: GeneratedCoreProxyClients(_FileAddressBridge()),
             child: _textPreview(
@@ -2508,12 +2508,12 @@ void main() {
 }
 
 /// Resolves Markdown file addresses through the same Core contract as production.
-class _FileAddressBridge extends OperitRuntimeBridge {
+class _FileAddressBridge extends AnimaBotRuntimeBridge {
   /// Returns the resolved path for the relative link exercised by the preview.
   @override
   Future<Uint8List> callBytes(CoreCallRequest request) async {
     expect(request.methodName, 'resolveFileAddress');
-    expect((request.args as Map)['directory'], '/workspace/.operit/');
+    expect((request.args as Map)['directory'], '/workspace/.animabot/');
     return encodeCoreLink({'Ok': '/workspace/中文 报告.txt'});
   }
 

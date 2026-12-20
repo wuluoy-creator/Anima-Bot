@@ -3,14 +3,14 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkCodec.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
-import 'package:operit2/ui/features/settings/model/ProviderLogo.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkCodec.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/proxy/generated/CoreProxyClients.g.dart';
+import 'package:animabot/ui/features/settings/model/ProviderLogo.dart';
 
 /// Answers a plugin package's manifest logo the way Core does.
-class _LogoBridge extends OperitRuntimeBridge {
+class _LogoBridge extends AnimaBotRuntimeBridge {
   final reads = <String>[];
 
   /// Returns the current Result envelope and the real logo DTO shape.
@@ -73,8 +73,8 @@ void main() {
   }
 
   testWidgets('a plugin provider shows its package logo', (tester) async {
-    final bridge = await pumpLogo(tester, packageName: 'com.operit.workbuddy');
-    expect(bridge.reads, ['com.operit.workbuddy']);
+    final bridge = await pumpLogo(tester, packageName: 'com.animabot.workbuddy');
+    expect(bridge.reads, ['com.animabot.workbuddy']);
     expect(find.byType(SvgPicture), findsOneWidget);
   });
 
@@ -89,8 +89,8 @@ void main() {
 
   test("the provider type id names the package behind a plugin provider", () {
     expect(
-      ProviderLogo.pluginPackageOf('toolpkg:com.operit.workbuddy:workbuddy'),
-      'com.operit.workbuddy',
+      ProviderLogo.pluginPackageOf('toolpkg:com.animabot.workbuddy:workbuddy'),
+      'com.animabot.workbuddy',
     );
     expect(
       ProviderLogo.pluginPackageOf('toolpkg:org.vendor-kits:GLM'),

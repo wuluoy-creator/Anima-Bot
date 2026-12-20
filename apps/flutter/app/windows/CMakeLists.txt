@@ -1,10 +1,10 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
-project(operit2 LANGUAGES CXX)
+project(animabot LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "operit2")
+set(BINARY_NAME "animabot")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -52,40 +52,40 @@ endfunction()
 # Flutter library and tool build rules.
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 if(CMAKE_VS_PLATFORM_NAME STREQUAL "ARM64")
-  set(OPERIT_WINDOWS_RUST_ARCH "aarch64")
+  set(ANIMABOT_WINDOWS_RUST_ARCH "aarch64")
 else()
-  set(OPERIT_WINDOWS_RUST_ARCH "x86_64")
+  set(ANIMABOT_WINDOWS_RUST_ARCH "x86_64")
 endif()
-find_program(OPERIT_CARGO_EXECUTABLE
+find_program(ANIMABOT_CARGO_EXECUTABLE
   NAMES cargo cargo.exe
   HINTS "$ENV{USERPROFILE}/.cargo/bin" "$ENV{CARGO_HOME}/bin"
 )
-if(OPERIT_CARGO_EXECUTABLE)
-  get_filename_component(OPERIT_CARGO_BIN_DIR "${OPERIT_CARGO_EXECUTABLE}" DIRECTORY)
-  get_filename_component(OPERIT_DERIVED_CARGO_HOME "${OPERIT_CARGO_BIN_DIR}" DIRECTORY)
-  get_filename_component(OPERIT_TOOLCHAIN_ROOT "${OPERIT_DERIVED_CARGO_HOME}" DIRECTORY)
+if(ANIMABOT_CARGO_EXECUTABLE)
+  get_filename_component(ANIMABOT_CARGO_BIN_DIR "${ANIMABOT_CARGO_EXECUTABLE}" DIRECTORY)
+  get_filename_component(ANIMABOT_DERIVED_CARGO_HOME "${ANIMABOT_CARGO_BIN_DIR}" DIRECTORY)
+  get_filename_component(ANIMABOT_TOOLCHAIN_ROOT "${ANIMABOT_DERIVED_CARGO_HOME}" DIRECTORY)
   if(DEFINED ENV{CARGO_HOME} AND NOT "$ENV{CARGO_HOME}" STREQUAL "")
-    set(OPERIT_CARGO_HOME "$ENV{CARGO_HOME}")
+    set(ANIMABOT_CARGO_HOME "$ENV{CARGO_HOME}")
   else()
-    set(OPERIT_CARGO_HOME "${OPERIT_DERIVED_CARGO_HOME}")
+    set(ANIMABOT_CARGO_HOME "${ANIMABOT_DERIVED_CARGO_HOME}")
   endif()
   if(DEFINED ENV{RUSTUP_HOME} AND NOT "$ENV{RUSTUP_HOME}" STREQUAL "")
-    set(OPERIT_RUSTUP_HOME "$ENV{RUSTUP_HOME}")
-  elseif(EXISTS "${OPERIT_TOOLCHAIN_ROOT}/rustup")
-    set(OPERIT_RUSTUP_HOME "${OPERIT_TOOLCHAIN_ROOT}/rustup")
-  elseif(EXISTS "${OPERIT_TOOLCHAIN_ROOT}/.rustup")
-    set(OPERIT_RUSTUP_HOME "${OPERIT_TOOLCHAIN_ROOT}/.rustup")
+    set(ANIMABOT_RUSTUP_HOME "$ENV{RUSTUP_HOME}")
+  elseif(EXISTS "${ANIMABOT_TOOLCHAIN_ROOT}/rustup")
+    set(ANIMABOT_RUSTUP_HOME "${ANIMABOT_TOOLCHAIN_ROOT}/rustup")
+  elseif(EXISTS "${ANIMABOT_TOOLCHAIN_ROOT}/.rustup")
+    set(ANIMABOT_RUSTUP_HOME "${ANIMABOT_TOOLCHAIN_ROOT}/.rustup")
   endif()
-  if(OPERIT_CARGO_HOME)
-    list(APPEND FLUTTER_TOOL_ENVIRONMENT "CARGO_HOME=${OPERIT_CARGO_HOME}")
+  if(ANIMABOT_CARGO_HOME)
+    list(APPEND FLUTTER_TOOL_ENVIRONMENT "CARGO_HOME=${ANIMABOT_CARGO_HOME}")
   endif()
-  if(OPERIT_RUSTUP_HOME)
-    list(APPEND FLUTTER_TOOL_ENVIRONMENT "RUSTUP_HOME=${OPERIT_RUSTUP_HOME}")
+  if(ANIMABOT_RUSTUP_HOME)
+    list(APPEND FLUTTER_TOOL_ENVIRONMENT "RUSTUP_HOME=${ANIMABOT_RUSTUP_HOME}")
   endif()
   if(DEFINED ENV{RUSTUP_TOOLCHAIN} AND NOT "$ENV{RUSTUP_TOOLCHAIN}" STREQUAL "")
     list(APPEND FLUTTER_TOOL_ENVIRONMENT "RUSTUP_TOOLCHAIN=$ENV{RUSTUP_TOOLCHAIN}")
   else()
-    list(APPEND FLUTTER_TOOL_ENVIRONMENT "RUSTUP_TOOLCHAIN=stable-${OPERIT_WINDOWS_RUST_ARCH}-pc-windows-msvc")
+    list(APPEND FLUTTER_TOOL_ENVIRONMENT "RUSTUP_TOOLCHAIN=stable-${ANIMABOT_WINDOWS_RUST_ARCH}-pc-windows-msvc")
   endif()
   if(DEFINED ENV{JAVA_HOME} AND NOT "$ENV{JAVA_HOME}" STREQUAL "")
     list(APPEND FLUTTER_TOOL_ENVIRONMENT "JAVA_HOME=$ENV{JAVA_HOME}")
@@ -138,9 +138,9 @@ install(FILES ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS}
 
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "."
   COMPONENT Runtime)
-install(TARGETS operit2-cli operit-core RUNTIME DESTINATION "." COMPONENT Runtime)
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/runner/desktop-cli-launcher/operit2-cli.runtime"
-  "${CMAKE_CURRENT_BINARY_DIR}/runner/desktop-cli-launcher/operit-core.runtime"
+install(TARGETS animabot-cli animabot-core RUNTIME DESTINATION "." COMPONENT Runtime)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/runner/desktop-cli-launcher/animabot-cli.runtime"
+  "${CMAKE_CURRENT_BINARY_DIR}/runner/desktop-cli-launcher/animabot-core.runtime"
   DESTINATION "." COMPONENT Runtime)
 
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
@@ -149,10 +149,10 @@ install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 
-set(OPERIT_FLUTTER_BRIDGE_CRATE "${CMAKE_CURRENT_SOURCE_DIR}/../../native/operit-flutter-bridge")
+set(ANIMABOT_FLUTTER_BRIDGE_CRATE "${CMAKE_CURRENT_SOURCE_DIR}/../../native/animabot-flutter-bridge")
 install(FILES
-  "${OPERIT_FLUTTER_BRIDGE_CRATE}/target/$<IF:$<CONFIG:Debug>,debug,release>/operit_flutter_bridge.dll"
-  "${OPERIT_FLUTTER_BRIDGE_CRATE}/target/$<IF:$<CONFIG:Debug>,debug,release>/operit_local_llm.dll"
+  "${ANIMABOT_FLUTTER_BRIDGE_CRATE}/target/$<IF:$<CONFIG:Debug>,debug,release>/animabot_flutter_bridge.dll"
+  "${ANIMABOT_FLUTTER_BRIDGE_CRATE}/target/$<IF:$<CONFIG:Debug>,debug,release>/animabot_local_llm.dll"
   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 

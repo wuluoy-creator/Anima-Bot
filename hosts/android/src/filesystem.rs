@@ -1,37 +1,37 @@
 use base64::Engine;
-use operit_host_api::FileSystemResource::FileSystemResource;
+use animabot_host_api::FileSystemResource::FileSystemResource;
 use serde_json::{json, Value};
 use std::sync::Arc;
-use operit_host_api::{
+use animabot_host_api::{
     FileEntry, FileExistence, FileInfo, FileSystemHost, FindFilesRequest, GrepCodeRequest,
     GrepCodeResult, HostEnvironmentDescriptor, HostError, HostResult,
 };
 
-type FilePresentation = Arc<dyn for<'a> Fn(&'a str, &'a str, &'a str) -> operit_host_api::HostOperationFuture<'a, ()> + Send + Sync>;
+type FilePresentation = Arc<dyn for<'a> Fn(&'a str, &'a str, &'a str) -> animabot_host_api::HostOperationFuture<'a, ()> + Send + Sync>;
 
 #[derive(Clone, Default)]
 pub struct AndroidFileSystemHost {
-    inner: operit_host_native_common::PosixFileSystemHost,
+    inner: animabot_host_native_common::PosixFileSystemHost,
     presentation: Option<FilePresentation>,
 }
 
 impl AndroidFileSystemHost {
     pub fn new() -> Self {
         Self {
-            inner: operit_host_native_common::PosixFileSystemHost::new(),
+            inner: animabot_host_native_common::PosixFileSystemHost::new(),
             presentation: None,
         }
     }
 
     pub fn withPresentation(presentation: FilePresentation) -> Self {
-        Self { inner: operit_host_native_common::PosixFileSystemHost::new(), presentation: Some(presentation) }
+        Self { inner: animabot_host_native_common::PosixFileSystemHost::new(), presentation: Some(presentation) }
     }
 }
 
-#[operit_host_api::async_trait]
+#[animabot_host_api::async_trait]
 impl FileSystemHost for AndroidFileSystemHost {
     /// Opens an app-owned log file through the native file host.
-    fn openAppendFile(&self, path: &str) -> HostResult<Box<dyn operit_host_api::FileAppendHandle>> {
+    fn openAppendFile(&self, path: &str) -> HostResult<Box<dyn animabot_host_api::FileAppendHandle>> {
         self.inner.openAppendFile(path)
     }
     fn envLabel(&self) -> &str {
@@ -43,12 +43,12 @@ impl FileSystemHost for AndroidFileSystemHost {
         let mut descriptor = HostEnvironmentDescriptor::android();
         #[cfg(target_os = "android")]
         if unsafe { libc::geteuid() } == 0 {
-            descriptor.privilege = operit_host_api::HostPrivilege::AndroidRoot;
-            descriptor.isolation = operit_host_api::HostIsolation::None;
+            descriptor.privilege = animabot_host_api::HostPrivilege::AndroidRoot;
+            descriptor.isolation = animabot_host_api::HostIsolation::None;
             for requirement in &mut descriptor.onboardingRequirements {
                 if matches!(requirement.id.as_str(), "android.fileManagement" | "android.root" | "android.shizuku" | "android.batteryOptimization") {
-                    requirement.status = operit_host_api::HostRequirementStatus::Satisfied;
-                    requirement.action = operit_host_api::HostRequirementAction::None;
+                    requirement.status = animabot_host_api::HostRequirementStatus::Satisfied;
+                    requirement.action = animabot_host_api::HostRequirementAction::None;
                 }
             }
         }

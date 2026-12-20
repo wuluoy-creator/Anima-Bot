@@ -1,15 +1,15 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::{WebVisitHost, WebVisitRequest, WebVisitResult};
-use operit_vfs::VisualFileSystem::VisualFileSystem;
+use animabot_host_api::{WebVisitHost, WebVisitRequest, WebVisitResult};
+use animabot_vfs::VisualFileSystem::VisualFileSystem;
 use url::Url;
 
-use operit_tools::tools::ToolResultDataClasses::{
+use animabot_tools::tools::ToolResultDataClasses::{
     stringResultData, FromHostResult, LinkData, ToolResultData, VisitWebResultData,
 };
-use operit_tools::ConversationMarkupManager::ToolResult;
-use operit_tools::ToolExecutionManager::{
+use animabot_tools::ConversationMarkupManager::ToolResult;
+use animabot_tools::ToolExecutionManager::{
     AITool, ToolAccessSpec, ToolBoundary, ToolEffect, AsyncToolExecutor, ToolInvocationContext, ToolInvocationFuture, ToolValidationResult,
 };
 
@@ -367,7 +367,7 @@ fn writeVisitResultToFile(
     vfs: &VisualFileSystem,
     resultData: &VisitWebResultData,
 ) -> Result<String, String> {
-    const VISIT_OUTPUT_DIRECTORY: &str = "/operitapp/data/temp/visit_web";
+    const VISIT_OUTPUT_DIRECTORY: &str = "/animabot/data/temp/visit_web";
     vfs
         .makeDirectory(VISIT_OUTPUT_DIRECTORY, true)
         .map_err(|error| error.to_string())?;
@@ -388,7 +388,7 @@ fn writeVisitResultToFile(
     let filePath = format!(
         "{VISIT_OUTPUT_DIRECTORY}/visit_web_{}_{}_{}.txt",
         host,
-        operit_host_api::TimeUtils::currentTimeMillis(),
+        animabot_host_api::TimeUtils::currentTimeMillis(),
         &uuid::Uuid::new_v4().to_string()[..8]
     );
     let text = StandardWebVisitTool::buildFullVisitResultText(resultData);
@@ -413,12 +413,12 @@ fn buildInlineContentPreview(fullContent: &str, savedPath: &str) -> String {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod storage_tests {
     use super::*;
-    use operit_host_native_filesystem::PosixFileSystemHost;
-    use operit_vfs::VfsPath;
+    use animabot_host_native_filesystem::PosixFileSystemHost;
+    use animabot_vfs::VfsPath;
 
     #[test]
     fn long_visit_is_saved_through_vfs_and_readable_by_virtual_path() {
-        let root = std::env::temp_dir().join(format!("operit-visit-test-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-visit-test-{}", uuid::Uuid::new_v4()));
 
         let host = Arc::new(PosixFileSystemHost::new());
         let tool = StandardWebVisitTool::new(None, VisualFileSystem::builtinOnly(host.clone(), root.clone(), root.join("workspaces")));
@@ -429,7 +429,7 @@ mod storage_tests {
         });
         let result = tool.persistVisitContentIfNeeded(result).unwrap();
         let path = result.contentSavedTo.unwrap();
-        assert!(path.starts_with("/operitapp/data/temp/visit_web/"));
+        assert!(path.starts_with("/animabot/data/temp/visit_web/"));
         assert!(result.contentTruncated);
         let vfs = VisualFileSystem::builtinOnly(host, root.clone(), root.join("workspaces"));
         assert!(vfs.readFile(&path).unwrap().contains(&content));

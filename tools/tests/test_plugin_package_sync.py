@@ -68,7 +68,7 @@ class PluginPackageSyncTests(unittest.TestCase):
             options = dict(state_key="", label="test", dry_run=False, disabled=False, timeout_seconds=1,
                            vm_service="http://localhost:1/", install=archive)
             for mode in ("legacy", "stale", "ok"):
-                replies = [{"isolates": [{"id": "test"}]}, {"extensionRPCs": ["ext.operit.reloadPlugins"]},
+                replies = [{"isolates": [{"id": "test"}]}, {"extensionRPCs": ["ext.animabot.reloadPlugins"]},
                            {"verifiedToolPkgImport": mode != "legacy"}, {"ok": True},
                            {"ok": True, "sha256": digest if mode == "ok" else "old",
                             "package": "test", "version": "1"}]
@@ -93,7 +93,7 @@ class PluginPackageSyncTests(unittest.TestCase):
                     self.assertEqual(service, "http://127.0.0.1:4321/test/")
                     raise RuntimeError("interrupted")
             self.assertEqual(adb.call_args_list[0].args[0], [
-                "adb", "-s", "phone", "shell", "am", "start", "-W", "-n", "com.animabot.debug/app.operit.MainActivity",
+                "adb", "-s", "phone", "shell", "am", "start", "-W", "-n", "com.animabot.debug/com.animabot.MainActivity",
             ])
             self.assertEqual(adb.call_args_list[1].args[0], ["adb", "-s", "phone", "shell", "pidof", "com.animabot.debug"])
             self.assertEqual(adb.call_args.args[0], ["adb", "-s", "phone", "forward", "--remove", "tcp:4321"])
@@ -340,12 +340,12 @@ class PluginPackageSyncTests(unittest.TestCase):
                 SYNC._validate_plugin_packages(REPO_ROOT, jobs, dry_run=False)
             self.assertEqual(run.call_count, 2)
             command = run.call_args.args[0]
-            self.assertIn("operit-js-bridge", command)
+            self.assertIn("animabot-js-bridge", command)
             self.assertIn("plugin_parse_gate", command)
             self.assertIn("--include-ignored", command)
             environment = run.call_args.kwargs["env"]
             self.assertNotIn("CARGO_BUILD_TARGET", environment)
-            self.assertEqual(json.loads(environment["OPERIT_PLUGIN_PARSE_INPUTS"]),
+            self.assertEqual(json.loads(environment["ANIMABOT_PLUGIN_PARSE_INPUTS"]),
                              {source.name: str(output.resolve()) for source, output in jobs})
 
     # Rebuilds cleaned, partial, or modified outputs while reusing an intact build.
@@ -538,7 +538,7 @@ class PluginPackageSyncTests(unittest.TestCase):
             self.assertEqual(SYNC._plugin_build_environment()["PATH"], os.environ["PATH"])
 
     def test_macos_prebuild_uses_selected_wasm_tools_after_xcode_resets_path(self):
-        with patch.object(SYNC.sys, "platform", "darwin"), patch.object(SYNC.os, "pathsep", ":"), patch.dict(os.environ, {"PATH": "/usr/bin:/bin", "OPERIT_WASM_TOOL_PATH": "/llvm/bin:/lld/bin"}, clear=True):
+        with patch.object(SYNC.sys, "platform", "darwin"), patch.object(SYNC.os, "pathsep", ":"), patch.dict(os.environ, {"PATH": "/usr/bin:/bin", "ANIMABOT_WASM_TOOL_PATH": "/llvm/bin:/lld/bin"}, clear=True):
             self.assertTrue(SYNC._plugin_build_environment()["PATH"].startswith("/llvm/bin:/lld/bin:/usr/bin"))
 
     def test_macos_prebuild_finds_homebrew_llvm_if_override_is_missing(self):

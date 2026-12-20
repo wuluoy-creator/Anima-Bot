@@ -2,22 +2,22 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::HostRuntimeTaskSchedulerHost;
+use animabot_host_api::HostRuntimeTaskSchedulerHost;
 use serde_json::Value;
 
 use crate::core::chat::plugins::MessageProcessingPluginRegistry::{
     MessageProcessingController, MessageProcessingExecution, MessageProcessingHookParams,
 };
 use crate::plugins::toolpkg::ToolPkgHookBridgeSupport::ToolPkgBridgeRuntime;
-use operit_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_MESSAGE_PROCESSING;
-use operit_plugin_sdk::toolpkg::ToolPkgHooks::{
+use animabot_plugin_sdk::toolpkg::ToolPkgCommonPluginConstants::TOOLPKG_EVENT_MESSAGE_PROCESSING;
+use animabot_plugin_sdk::toolpkg::ToolPkgHooks::{
     decodeToolPkgHookResult, ToolPkgMessageProcessingHookRegistration,
 };
-use operit_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
-use operit_tools::tools::AIToolHandler::AIToolHandler;
-use operit_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
-use operit_model::AiResponseStream::{AiResponseEvent, SharedAiResponseStream};
-use operit_util::ChainLogger::{self, PLUGIN_CHAIN};
+use animabot_plugin_sdk::toolpkg::ToolPkgParser::ToolPkgContainerRuntime;
+use animabot_tools::tools::AIToolHandler::AIToolHandler;
+use animabot_tools::tools::packTool::RuntimePackageManager::RuntimePackageManager;
+use animabot_model::AiResponseStream::{AiResponseEvent, SharedAiResponseStream};
+use animabot_util::ChainLogger::{self, PLUGIN_CHAIN};
 
 /// One message-processing state per assembled application runtime, keyed by its tool handler.
 struct MessageProcessingState {
@@ -76,7 +76,7 @@ impl ToolPkgMessageProcessingBridge {
             PLUGIN_CHAIN,
             "plugin.toolpkg.message_processing.sync",
             &[("hookCount", hookCount.to_string())],
-            operit_util::AppLogger::VERBOSE_LEVEL_4,
+            animabot_util::AppLogger::VERBOSE_LEVEL_4,
         );
     }
 
@@ -104,7 +104,7 @@ impl ToolPkgMessageProcessingBridge {
                     ("hookId", hook.pluginId.clone()),
                     ("function", hook.functionName.clone()),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
             let probeDecoded = runMessageProcessingHook(
                 &manager,
@@ -128,14 +128,14 @@ impl ToolPkgMessageProcessingBridge {
                     ("package", hook.containerPackageName.clone()),
                     ("hookId", hook.pluginId.clone()),
                 ],
-                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                animabot_util::AppLogger::VERBOSE_LEVEL_3,
             );
 
             let executionId = format!(
                 "toolpkg-msg:{}:{}:{}",
                 hook.containerPackageName,
                 hook.pluginId,
-                operit_host_api::TimeUtils::currentTimeMillis()
+                animabot_host_api::TimeUtils::currentTimeMillis()
             );
             let mut eventPayload = buildMessageEventPayload(&params, false);
             if let Value::Object(object) = &mut eventPayload {
@@ -160,7 +160,7 @@ impl ToolPkgMessageProcessingBridge {
                     "HostRuntimeTaskSchedulerHost is required for ToolPkg message processing",
                 )
                 .scheduleHostRuntimeAsyncTask(
-                    "operit-toolpkg-message-processing",
+                    "animabot-toolpkg-message-processing",
                     Box::new(move || {
                         Box::pin(async move {
                             if released_for_worker.load(Ordering::Acquire) {
@@ -187,7 +187,7 @@ impl ToolPkgMessageProcessingBridge {
                                     ("hookId", hook_for_worker.pluginId.clone()),
                                     ("executionId", executionIdForWorker.clone()),
                                 ],
-                                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                                animabot_util::AppLogger::VERBOSE_LEVEL_3,
                             );
                             let emittedAny = Arc::new(AtomicBool::new(false));
                             let emittedAnyForIntermediate = emittedAny.clone();
@@ -229,7 +229,7 @@ impl ToolPkgMessageProcessingBridge {
                                     ("executionId", executionIdForWorker.clone()),
                                     ("chunkCount", emittedChunkCount.to_string()),
                                 ],
-                                operit_util::AppLogger::VERBOSE_LEVEL_3,
+                                animabot_util::AppLogger::VERBOSE_LEVEL_3,
                             );
                             stream_for_final.close();
                             releaseMessageProcessingEngine(

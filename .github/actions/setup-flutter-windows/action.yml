@@ -1,9 +1,13 @@
 name: Set up the project Flutter SDK
-description: Bootstrap the pinned FVM release on the Windows build runner.
+description: Validate the Flutter SDK inputs and bootstrap the pinned FVM release on Windows.
 
 runs:
   using: composite
   steps:
+    - name: Validate Flutter SDK inputs
+      shell: pwsh
+      run: python tools/build_scripts/common.py --check-fvm-inputs
+
     - name: Install bootstrap Dart
       uses: dart-lang/setup-dart@v1
       with:

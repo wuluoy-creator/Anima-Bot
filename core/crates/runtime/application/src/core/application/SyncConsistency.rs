@@ -1,15 +1,15 @@
-use super::OperitApplication::{OperitApplication, synchronizationDataset};
+use super::AnimaBotApplication::{AnimaBotApplication, synchronizationDataset};
 use crate::data::preferences::PreferenceSpaceMerge;
-use operit_store::sync::SqlChatSyncStore::{SqlChatSyncStore, CHAT_SYNC_DOMAIN};
-use operit_store::CoreNodeBindingStore::BINDING_SYNC_DOMAIN;
-use operit_store::NetworkControlStore::NETWORK_CONTROL_SYNC_DOMAIN;
-use operit_store::PluginStorage::PLUGIN_STORAGE_SYNC_DOMAIN;
-use operit_store::SyncOperationStore::SyncOperation;
+use animabot_store::sync::SqlChatSyncStore::{SqlChatSyncStore, CHAT_SYNC_DOMAIN};
+use animabot_store::CoreNodeBindingStore::BINDING_SYNC_DOMAIN;
+use animabot_store::NetworkControlStore::NETWORK_CONTROL_SYNC_DOMAIN;
+use animabot_store::PluginStorage::PLUGIN_STORAGE_SYNC_DOMAIN;
+use animabot_store::SyncOperationStore::SyncOperation;
 use std::collections::BTreeMap;
-use operit_store::PreferenceMerge::{self, PreferenceMergeSchema};
-use operit_store::Transaction::{Owner, Snapshot, kernel::{ApplyError, Registry, Participant, Source}};
-use operit_store::RuntimeFileSyncStore::{FileCorrectionReference, FileCoverage};
-use operit_store::PluginStorage;
+use animabot_store::PreferenceMerge::{self, PreferenceMergeSchema};
+use animabot_store::Transaction::{Owner, Snapshot, kernel::{ApplyError, Registry, Participant, Source}};
+use animabot_store::RuntimeFileSyncStore::{FileCorrectionReference, FileCoverage};
+use animabot_store::PluginStorage;
 use serde_json::{json, Value};
 
 /// File contents and their durable replay boundary travel together.
@@ -20,7 +20,7 @@ struct CorrectionFile {
     definition: Option<Value>,
 }
 
-impl OperitApplication {
+impl AnimaBotApplication {
     /// Opens export sources after preference preparation, independently of owner materialization.
     pub(super) fn transactionSourceRegistry(&self) -> Result<Registry<'_>, String> {
         let storage = self.hostManager.runtimeStorageHost.clone().ok_or("Runtime storage is unavailable")?;
@@ -31,10 +31,10 @@ impl OperitApplication {
 
     /// Shares receipt, page export and routing across read and application registries.
     fn registerTransactionSources<'a>(&'a self, registry: &mut Registry<'a>) {
-        registry.domains.extend([CHAT_SYNC_DOMAIN, PLUGIN_STORAGE_SYNC_DOMAIN, operit_store::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN, BINDING_SYNC_DOMAIN, NETWORK_CONTROL_SYNC_DOMAIN, operit_store::repository::UsageStatisticsStore::USAGE_SYNC_DOMAIN].map(str::to_owned));
+        registry.domains.extend([CHAT_SYNC_DOMAIN, PLUGIN_STORAGE_SYNC_DOMAIN, animabot_store::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN, BINDING_SYNC_DOMAIN, NETWORK_CONTROL_SYNC_DOMAIN, animabot_store::repository::UsageStatisticsStore::USAGE_SYNC_DOMAIN].map(str::to_owned));
         registry.locate = Box::new(|op| match op.domain.as_str() {
-            "preferences" => operit_store::PreferencesDataStore::PreferencesSyncedEntry::operationPath(op).map_err(|e|e.to_string()),
-            CHAT_SYNC_DOMAIN => Ok(operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into()),
+            "preferences" => animabot_store::PreferencesDataStore::PreferencesSyncedEntry::operationPath(op).map_err(|e|e.to_string()),
+            CHAT_SYNC_DOMAIN => Ok(animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into()),
             PLUGIN_STORAGE_SYNC_DOMAIN => PluginStorage::syncDatasetPath(op).map_err(|e|e.to_string()),
             _ => Ok(format!("{}:{}",op.domain,synchronizationDataset(op)?)),
         });
@@ -67,19 +67,19 @@ impl OperitApplication {
         let storage = self.hostManager.runtimeStorageHost.clone().ok_or("Runtime storage is unavailable")?;
         // One materialization page supplies each managed-file owner's durable result.
         let mut file_groups = BTreeMap::<String, Vec<&SyncOperation>>::new();
-        for operation in operations.iter().filter(|op| operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(op)) {
+        for operation in operations.iter().filter(|op| animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(op)) {
             file_groups.entry(operation.entityId.clone()).or_default().push(operation);
         }
         let file_batch = std::rc::Rc::new(std::cell::RefCell::new((Some(file_groups.into_values()
-            .filter(|group| group.iter().all(|op| operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::isCompleteState(op)))
-            .filter_map(|group| group.into_iter().max_by_key(|op| operit_store::Transaction::Revision::fromOperation(op)).cloned())
+            .filter(|group| group.iter().all(|op| animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::isCompleteState(op)))
+            .filter_map(|group| group.into_iter().max_by_key(|op| animabot_store::Transaction::Revision::fromOperation(op)).cloned())
             .collect::<Vec<_>>()), BTreeMap::new())));
         let ordinary_files = operations.iter().filter(|operation|
-            operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::isCompleteState(operation)
-                && !operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(operation))
+            animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::isCompleteState(operation)
+                && !animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(operation))
             .fold(BTreeMap::<String, SyncOperation>::new(), |mut files, operation| {
                 let current = files.entry(operation.entityId.clone()).or_insert_with(|| (*operation).clone());
-                if operit_store::Transaction::Revision::fromOperation(operation) > operit_store::Transaction::Revision::fromOperation(current) {
+                if animabot_store::Transaction::Revision::fromOperation(operation) > animabot_store::Transaction::Revision::fromOperation(current) {
                     *current = (*operation).clone();
                 }
                 files
@@ -93,13 +93,13 @@ impl OperitApplication {
         let (prepare,apply,snapshot,manifest,coverage,repair) = (chat.clone(),chat.clone(),chat.clone(),chat.clone(),chat.clone(),chat);
         registry.register(Participant { validate: None,
             content_summary: SqlChatSyncStore::snapshotContentSummary,
-            path: operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(),
+            path: animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into(),
             prepare: Box::new(move || prepare.as_ref().map(|_|()).map_err(|e|ApplyError::Retry(e.clone()))),
             apply: Box::new(move |operations,_| {
                 let store = apply.as_ref().map_err(|e|ApplyError::Retry(e.clone()))?;
                 store.applyOperations(operations).map_err(|error| match error {
-                    operit_store::sync::SqlChatSyncStore::SqlChatSyncStoreError::Store(error) => ApplyError::from(error),
-                    operit_store::sync::SqlChatSyncStore::SqlChatSyncStoreError::Json(_) | operit_store::sync::SqlChatSyncStore::SqlChatSyncStoreError::Message(_) => ApplyError::Capability(error.to_string()),
+                    animabot_store::sync::SqlChatSyncStore::SqlChatSyncStoreError::Store(error) => ApplyError::from(error),
+                    animabot_store::sync::SqlChatSyncStore::SqlChatSyncStoreError::Json(_) | animabot_store::sync::SqlChatSyncStore::SqlChatSyncStoreError::Message(_) => ApplyError::Capability(error.to_string()),
                     _ => ApplyError::Retry(error.to_string()),
                 })?;
                 Ok(BTreeMap::new())
@@ -136,9 +136,9 @@ impl OperitApplication {
         }
         if target.is_some() { return Ok(registry); }
         for operation in operations.iter().filter(|op|!matches!(op.domain.as_str(),"preferences"|CHAT_SYNC_DOMAIN|PLUGIN_STORAGE_SYNC_DOMAIN)) {
-            if operation.domain == operit_store::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN
-                && (operit_util::RuntimeStorageLayout::runtimeStorageOwnership(&operation.entityId) != Ok(operit_util::RuntimeStorageLayout::RuntimeStorageOwnership::Space)
-                    || !operit_util::FileUtils::FileUtils::isPortableFilePath(&operation.entityId)) {
+            if operation.domain == animabot_store::RuntimeFileSyncStore::RUNTIME_FILE_SYNC_DOMAIN
+                && (animabot_util::RuntimeStorageLayout::runtimeStorageOwnership(&operation.entityId) != Ok(animabot_util::RuntimeStorageLayout::RuntimeStorageOwnership::Space)
+                    || !animabot_util::FileUtils::FileUtils::isPortableFilePath(&operation.entityId)) {
                 registry.journal.ignoreFileOperations(&operation.domain, &operation.entityId).map_err(|e|e.to_string())?;
                 continue;
             }
@@ -146,20 +146,20 @@ impl OperitApplication {
             if registry.owners.contains_key(&path) { continue; }
             let file_batch = file_batch.clone();
             let ordinary_batch = ordinary_batch.clone();
-            registry.register(Participant { validate: None, path, prepare: Box::new(||Ok(())), project: None, snapshot: None, manifest: None, definition: None, coverage: Box::new(||Ok(Default::default())), content_summary: operit_store::Transaction::Snapshot::content_summary, repair: None,
+            registry.register(Participant { validate: None, path, prepare: Box::new(||Ok(())), project: None, snapshot: None, manifest: None, definition: None, coverage: Box::new(||Ok(Default::default())), content_summary: animabot_store::Transaction::Snapshot::content_summary, repair: None,
                 apply: Box::new(move |operations,_| (|| {
                     if operations.iter().all(|op| op.domain == NETWORK_CONTROL_SYNC_DOMAIN) {
                         self.runtimeNetworkControlStore()?.applySyncedOperations(operations)?;
                         return Ok(BTreeMap::new());
                     }
                     // Every operation in a file owner replaces the whole file; materialize only the winner.
-                    let winner = operations.iter().max_by_key(|op| operit_store::Transaction::Revision::fromOperation(op));
-                    let complete = operations.iter().all(operit_store::RuntimeFileSyncStore::RuntimeFileSyncStore::isCompleteState);
+                    let winner = operations.iter().max_by_key(|op| animabot_store::Transaction::Revision::fromOperation(op));
+                    let complete = operations.iter().all(animabot_store::RuntimeFileSyncStore::RuntimeFileSyncStore::isCompleteState);
                     for operation in operations.iter().filter(|op| !complete || Some(*op) == winner) {
                         match operation.domain.as_str() {
                             BINDING_SYNC_DOMAIN => self.runtimeBindingStore()?.applySyncedOperation(operation)?,
                             _ => {
-                                if complete && operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(operation) {
+                                if complete && animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(operation) {
                                     let mut batch = file_batch.borrow_mut();
                                     if let Some(files) = batch.0.take() {
                                         batch.1 = match self.runtimeWorkspaceFileSyncStore()?.materializeOutcomes(&files.iter().collect::<Vec<_>>(), false) {
@@ -170,7 +170,7 @@ impl OperitApplication {
                                     batch.1.get(&operation.opId).ok_or("Workspace file batch lost its operation")?.clone()?;
                                     continue;
                                 }
-                                if complete && !operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(operation) {
+                                if complete && !animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(operation) {
                                     let mut batch = ordinary_batch.borrow_mut();
                                     if let Some(files) = batch.0.take() {
                                         batch.1 = match self.runtimeFileSyncStore()?.materializeFiles(&files) {
@@ -183,7 +183,7 @@ impl OperitApplication {
                                 }
                                 let journal = self.runtimeSyncOperationStore()?;
                                 if journal.shouldApplyOperation(operation).map_err(|e|e.to_string())? {
-                                    if operit_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(operation) {
+                                    if animabot_store::WorkspaceFileSyncStore::WorkspaceFileSyncStore::owns(operation) {
                                         self.runtimeWorkspaceFileSyncStore()?.materializeOperation(operation,false)?;
                                     } else { self.applyNonPreferenceSyncOperation(operation)?; }
                                     journal.recordAppliedOperation(operation).map_err(|e|e.to_string())?;
@@ -217,13 +217,13 @@ impl OperitApplication {
         if errors.is_empty() {
             match self.pluginSqliteHost().and_then(|host|PluginStorage::blobDatasetPaths(host).map_err(|e|e.to_string())) {
                 Ok(mut sql) => {
-                    sql.push(operit_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into());
+                    sql.push(animabot_util::RuntimeStorageLayout::SQLITE_DATABASE_PATH.into());
                     journal.collectBlobs(Some(&sql));
                 },
-                Err(error) => { operit_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_blobs.inventory: {error}")); },
+                Err(error) => { animabot_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_blobs.inventory: {error}")); },
             }
         }
-        let result = json!({"manifests":manifests,"pendingOwners":pending,"skipped":skipped,"errors":errors,"boundary":operit_store::Transaction::digest(&receipt)?});
+        let result = json!({"manifests":manifests,"pendingOwners":pending,"skipped":skipped,"errors":errors,"boundary":animabot_store::Transaction::digest(&receipt)?});
         Ok(result)
     }
     /// Captures one CAS-bound file or its coverage through the same owner path.
@@ -237,10 +237,10 @@ impl OperitApplication {
         if coverage_only {
             return serde_json::to_value(self.runtimeFileSyncStore()?.storeJsonBlob(&FileCoverage { owner, covered: snapshot.covered })?).map_err(|e|e.to_string());
         }
-        let content = if owner.backend == operit_store::Transaction::Backend::DataStore {
+        let content = if owner.backend == animabot_store::Transaction::Backend::DataStore {
             let storage = self.hostManager.runtimeStorageHost.clone().ok_or("Runtime storage is unavailable")?;
             let declaration = schema.owner(&owner.path)?.ok_or("Unknown preference file")?;
-            Some(operit_store::Transaction::preference::file_snapshot(&(declaration.open)(storage,&owner.path),token).map_err(|e|e.to_string())?)
+            Some(animabot_store::Transaction::preference::file_snapshot(&(declaration.open)(storage,&owner.path),token).map_err(|e|e.to_string())?)
         } else { None };
         let definition = registry.snapshot_definition(&owner)?;
         serde_json::to_value(self.runtimeFileSyncStore()?.storeJsonBlob(&CorrectionFile { snapshot, content, definition })?).map_err(|e|e.to_string())
@@ -250,7 +250,7 @@ impl OperitApplication {
         let journal = self.runtimeSyncOperationStore()?;
         let _application = journal.lockApplication().map_err(|e|e.to_string())?;
         let files = self.runtimeFileSyncStore()?;
-        let mut source: CorrectionFile = if owner.backend==operit_store::Transaction::Backend::Sql {
+        let mut source: CorrectionFile = if owner.backend==animabot_store::Transaction::Backend::Sql {
             let (mut source,sql)=files.readStagedJson::<CorrectionFile>(&reference.source,&["snapshot"])?;
             source.snapshot.data.sql=Some(sql);
             source
@@ -273,11 +273,11 @@ impl OperitApplication {
         drop(registry);
         // A missing inventory entry is provisioned by the complete file, then committed as a baseline.
         match owner.backend {
-            operit_store::Transaction::Backend::DataStore => {
+            animabot_store::Transaction::Backend::DataStore => {
                 let declaration = schema.owner(&owner.path)?.ok_or("Unknown shared preference file")?;
                 schema.stores.push(declaration);
             },
-            operit_store::Transaction::Backend::Sql => {
+            animabot_store::Transaction::Backend::Sql => {
                 let storage = self.hostManager.runtimeStorageHost.clone().ok_or("Runtime storage is unavailable")?;
                 PluginStorage::provisionSnapshotDatabase(self.pluginSqliteHost()?,storage,&owner.path,
                     source.definition.clone().ok_or("Missing database definition")?).map_err(|e|e.to_string())?;

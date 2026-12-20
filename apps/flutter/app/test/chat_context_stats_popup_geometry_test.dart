@@ -4,15 +4,15 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/bridge/OperitRuntimeBridge.dart';
-import 'package:operit2/core/link/CoreLinkProtocol.dart';
-import 'package:operit2/core/logging/ClientLogger.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
-import 'package:operit2/ui/common/components/AdaptiveSidePanel.dart';
-import 'package:operit2/ui/common/components/OperitModalOverlay.dart';
-import 'package:operit2/ui/features/chat/components/workspace/ChatContextStatsTopBarButton.dart';
-import 'package:operit2/ui/features/chat/components/workspace/context_stats/TopBarDynamicCapsule.dart';
-import 'package:operit2/ui/features/chat/viewmodel/ChatViewModel.dart';
+import 'package:animabot/core/bridge/AnimaBotRuntimeBridge.dart';
+import 'package:animabot/core/link/CoreLinkProtocol.dart';
+import 'package:animabot/core/logging/ClientLogger.dart';
+import 'package:animabot/l10n/generated/app_localizations.dart';
+import 'package:animabot/ui/common/components/AdaptiveSidePanel.dart';
+import 'package:animabot/ui/common/components/AnimaBotModalOverlay.dart';
+import 'package:animabot/ui/features/chat/components/workspace/ChatContextStatsTopBarButton.dart';
+import 'package:animabot/ui/features/chat/components/workspace/context_stats/TopBarDynamicCapsule.dart';
+import 'package:animabot/ui/features/chat/viewmodel/ChatViewModel.dart';
 
 /// Keeps the real context menu inside the primary pane of a split workspace.
 void main() {
@@ -46,7 +46,7 @@ void main() {
     // The modal must hide its anchor and expose its own accessible Close button.
     expect(button, findsNothing);
     final close = find.semantics.byLabel(MaterialLocalizations.of(
-      tester.element(find.byType(OperitModalOverlay)),
+      tester.element(find.byType(AnimaBotModalOverlay)),
     ).closeButtonTooltip);
     expect(close, findsOne);
     tester.semantics.tap(close);
@@ -138,7 +138,7 @@ void main() {
               await tester.pumpAndSettle();
               expect(find.semantics.byLabel('Underlying chat'), findsNothing);
               final closeLabel = MaterialLocalizations.of(
-                tester.element(find.byType(OperitModalOverlay)),
+                tester.element(find.byType(AnimaBotModalOverlay)),
               ).closeButtonTooltip;
               expect(find.semantics.byLabel(closeLabel), findsOneWidget);
               expect(find.semantics.byLabel('上下文占用'), findsOneWidget);
@@ -196,7 +196,7 @@ void main() {
   }
 }
 
-class _PendingStatsBridge extends OperitRuntimeBridge {
+class _PendingStatsBridge extends AnimaBotRuntimeBridge {
   final _pending = Completer<Uint8List>();
 
   /// Leaves statistics pending so geometry does not depend on runtime data.

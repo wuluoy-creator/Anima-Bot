@@ -2,14 +2,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use operit_host_api::{
+use animabot_host_api::{
     HostRuntimeTaskSchedulerHost, HttpHost, HttpRequestData, HttpResponseData, ManagedRuntimeHost,
     ManagedRuntimeProcess, ManagedRuntimeProgram, RuntimeProcessRequest,
 };
 use serde_json::{json, Value};
 use url::Url;
 
-use operit_host_api::HostManager::HostManager;
+use animabot_host_api::HostManager::HostManager;
 use crate::tools::mcp_runtime::MCPLocalServer::RemoteTransport;
 
 #[path = "MCPStreamableHttp.rs"]
@@ -350,7 +350,7 @@ struct MCPBridgeState {
     errors: BTreeMap<String, String>,
 }
 
-type RuntimeBridges = Vec<(std::sync::Weak<dyn operit_host_api::RuntimeStorageHost>, Arc<Mutex<MCPBridgeState>>)>;
+type RuntimeBridges = Vec<(std::sync::Weak<dyn animabot_host_api::RuntimeStorageHost>, Arc<Mutex<MCPBridgeState>>)>;
 static STATES: OnceLock<Mutex<RuntimeBridges>> = OnceLock::new();
 
 impl MCPBridge {
@@ -813,7 +813,7 @@ fn startLocalServiceProcess(
             args: runtime.args,
             cwd: None,
             env: buildRuntimeEnv(service),
-        }, directory.as_ref().map(|file| file as &dyn operit_host_api::FileSource), executable.as_ref().map(|file| file as &dyn operit_host_api::FileSource))
+        }, directory.as_ref().map(|file| file as &dyn animabot_host_api::FileSource), executable.as_ref().map(|file| file as &dyn animabot_host_api::FileSource))
         .map_err(|error| error.to_string())?;
     Ok(ActiveService {
         scheduler,
@@ -979,7 +979,7 @@ async fn initializeRemoteService(
             "params": {
                 "protocolVersion": LATEST_REMOTE_PROTOCOL_VERSION,
                 "capabilities": {},
-                "clientInfo": { "name": "operit2", "version": "1.0.0" }
+                "clientInfo": { "name": "animabot", "version": "1.0.0" }
             }
         }),
         Some(initializeId),
@@ -1056,7 +1056,7 @@ async fn initializeService(
                 "params": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {},
-                    "clientInfo": { "name": "operit2", "version": "1.0.0" }
+                    "clientInfo": { "name": "animabot", "version": "1.0.0" }
                 }
             })
             .to_string(),
@@ -1488,16 +1488,16 @@ fn errorResponse(id: &str, code: i64, message: &str) -> Value {
 #[cfg(test)]
 mod startup_tests {
     /// Creates an explicit owner without opening a database or starting a process.
-    pub(super) fn testOwnerContext() -> operit_host_api::HostManager::HostManager {
-        let root = std::env::temp_dir().join(format!("operit-mcp-bridge-{}", uuid::Uuid::new_v4()));
-        operit_host_api::HostManager::HostManager::new().withRuntimeStorageHost(std::sync::Arc::new(
-            operit_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")),
+    pub(super) fn testOwnerContext() -> animabot_host_api::HostManager::HostManager {
+        let root = std::env::temp_dir().join(format!("animabot-mcp-bridge-{}", uuid::Uuid::new_v4()));
+        animabot_host_api::HostManager::HostManager::new().withRuntimeStorageHost(std::sync::Arc::new(
+            animabot_host_native_storage::NativeRuntimeStorageHost::new(root.join("runtime"), root.join("workspaces")),
         ))
     }
 
     use super::*;
     use crate::tools::mcp_runtime::plugins::MCPBridgeClient::MCPBridgeClient;
-    use operit_host_api::{HostError, HostResult};
+    use animabot_host_api::{HostError, HostResult};
     use std::collections::VecDeque;
 
     struct ScriptedProcess {
@@ -1572,21 +1572,21 @@ mod startup_tests {
         fn scheduleHostRuntimeTask(
             &self,
             _: &str,
-            _: operit_host_api::HostRuntimeTask,
+            _: animabot_host_api::HostRuntimeTask,
         ) -> HostResult<()> {
             unreachable!()
         }
         fn scheduleHostRuntimeAsyncTask(
             &self,
             _: &str,
-            _: operit_host_api::HostRuntimeAsyncTask,
+            _: animabot_host_api::HostRuntimeAsyncTask,
         ) -> HostResult<()> {
             unreachable!()
         }
         fn scheduleHostRuntimeCooperativeAsyncTask(
             &self,
             _: &str,
-            _: operit_host_api::HostRuntimeAsyncTask,
+            _: animabot_host_api::HostRuntimeAsyncTask,
         ) -> HostResult<()> {
             unreachable!()
         }
@@ -1594,11 +1594,11 @@ mod startup_tests {
             &self,
             _: &str,
             _: u64,
-            _: operit_host_api::HostRuntimeTask,
+            _: animabot_host_api::HostRuntimeTask,
         ) -> HostResult<()> {
             unreachable!()
         }
-        fn waitForHostRuntimeDelay(&self, _: u64) -> operit_host_api::HostRuntimeTurnFuture {
+        fn waitForHostRuntimeDelay(&self, _: u64) -> animabot_host_api::HostRuntimeTurnFuture {
             unreachable!()
         }
     }
@@ -1872,7 +1872,7 @@ mod remote_tests;
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 fn testScheduler() -> Arc<dyn HostRuntimeTaskSchedulerHost> {
-    Arc::new(operit_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new())
+    Arc::new(animabot_host_native_scheduler::NativeHostRuntimeTaskSchedulerHost::new())
 }
 
 #[cfg(test)]

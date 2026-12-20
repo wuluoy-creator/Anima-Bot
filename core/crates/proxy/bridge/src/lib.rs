@@ -1,7 +1,7 @@
 #![allow(non_snake_case)]
 
 use async_trait::async_trait;
-use operit_link::{
+use animabot_link::{
     CoreCallRequest, CoreCallResponse, CoreEvent, CoreEventStream, CoreLinkError,
     CoreLinkSharedClient, CoreWatchRequest,
 };
@@ -28,8 +28,8 @@ pub trait LocalApplicationBridgeTarget: Send + Sync {
     /// Opens one application-owned input stream.
     async fn openLocalApplicationPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, CoreLinkError>;
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, CoreLinkError>;
 }
 
 /// Adapts one local application dispatch target into a shared Link client.
@@ -92,8 +92,8 @@ where
     /// Opens an input stream after enforcing the application object boundary.
     async fn openPush(
         &self,
-        request: operit_link::CorePushRequest,
-    ) -> Result<Box<dyn operit_link::CoreLinkPushSession>, operit_link::CoreLinkError> {
+        request: animabot_link::CorePushRequest,
+    ) -> Result<Box<dyn animabot_link::CoreLinkPushSession>, animabot_link::CoreLinkError> {
         if request.target != self.application_object_id {
             return Err(self.targetError(&request.target));
         }

@@ -30,18 +30,18 @@ class SnapshotImportSession {
     );
   }
 
-  /// Reads Operit1 snapshot metadata from the staged archive.
-  Future<core_proxy.Operit1SnapshotPreview> completeOperit1() {
-    return clients.servicesSnapshotImportManager.inspectOperit1Snapshot(
+  /// Reads legacy v1 snapshot metadata from the staged archive.
+  Future<core_proxy.LegacyV1SnapshotPreview> completeLegacyV1() {
+    return clients.servicesSnapshotImportManager.inspectLegacyV1Snapshot(
       archive: archive,
     );
   }
 
-  /// Imports this uploaded Operit1 snapshot into the selected Runtime.
-  Future<core_proxy.Operit1SnapshotImportResult> commitOperit1({
+  /// Imports this uploaded legacy v1 snapshot into the selected Runtime.
+  Future<core_proxy.LegacyV1SnapshotImportResult> commitLegacyV1({
     List<String>? sections,
   }) {
-    return clients.servicesSnapshotImportManager.importOperit1Snapshot(
+    return clients.servicesSnapshotImportManager.importLegacyV1Snapshot(
       archive: archive,
       sections: sections,
     );

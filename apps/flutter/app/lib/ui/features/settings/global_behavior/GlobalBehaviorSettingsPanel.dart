@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/host/HostInteractionProfile.dart';
 import '../../../../data/preferences/UserPreferencesManager.dart';
 import '../../../../data/preferences/VoiceInputPreferences.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
 import '../components/SettingsSatinControls.dart';
 import 'AppLanguageControl.dart';
 

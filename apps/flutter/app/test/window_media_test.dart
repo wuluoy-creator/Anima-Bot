@@ -8,12 +8,12 @@ import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:floating_windows/floating_windows.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/core/host/RuntimeWindowCamera.dart';
-import 'package:operit2/core/host/RuntimeWindowCameraFrameStore.dart';
-import 'package:operit2/core/host/ComposeDslFilePickerStorage.dart';
-import 'package:operit2/ui/window/MediaStage.dart';
-import 'package:operit2/ui/window/MediaParticipantGrid.dart';
-import 'package:operit2/ui/window/FloatingWindowFrame.dart';
+import 'package:animabot/core/host/RuntimeWindowCamera.dart';
+import 'package:animabot/core/host/RuntimeWindowCameraFrameStore.dart';
+import 'package:animabot/core/host/ComposeDslFilePickerStorage.dart';
+import 'package:animabot/ui/window/MediaStage.dart';
+import 'package:animabot/ui/window/MediaParticipantGrid.dart';
+import 'package:animabot/ui/window/FloatingWindowFrame.dart';
 
 void main() {
   for (final count in [1, 2, 3, 4, 5, 7, 9, 10, 16, 17]) {
@@ -558,7 +558,7 @@ class _CameraPlatform extends CameraPlatform {
 }
 
 class _FrameStorage extends Fake implements ComposeDslFilePickerStorage {
-  final path = '/operitapp/data/selected-files/test/camera-frame.jpg';
+  final path = '/animabot/data/selected-files/test/camera-frame.jpg';
   final chunks = <int>[];
   final deleted = <String>[];
   int created = 0;

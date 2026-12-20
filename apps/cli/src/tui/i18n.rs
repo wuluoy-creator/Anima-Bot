@@ -1,5 +1,5 @@
-use operit_host_api::HostManager::HostManager;
-use operit_util::LocaleUtils::{LanguageCodes, LocaleUtils};
+use animabot_host_api::HostManager::HostManager;
+use animabot_util::LocaleUtils::{LanguageCodes, LocaleUtils};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum TuiLanguage {

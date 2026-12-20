@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/l10n/AppLocalization.dart';
-import 'package:operit2/ui/main/navigation/AppNavigationModels.dart';
-import 'package:operit2/ui/main/navigation/AppRouteCatalog.dart';
-import 'package:operit2/ui/main/screens/OperitScreens.dart';
-import 'package:operit2/ui/main/screens/ScreenRouteRegistry.dart';
+import 'package:animabot/l10n/AppLocalization.dart';
+import 'package:animabot/ui/main/navigation/AppNavigationModels.dart';
+import 'package:animabot/ui/main/navigation/AppRouteCatalog.dart';
+import 'package:animabot/ui/main/screens/AnimaBotScreens.dart';
+import 'package:animabot/ui/main/screens/ScreenRouteRegistry.dart';
 
 /// Pins which navigations land on the page already on screen. The shell keeps
 /// that page's top bar and layout attachment, because the page stays current

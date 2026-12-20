@@ -1,11 +1,11 @@
 #![allow(non_snake_case)]
-use operit_host_api::{HostManager::HostManager, RuntimeStorageHost};
-use operit_link::CoreCallRequest;
-use operit_local_models::LocalInference::LocalChatResponse;
-use operit_local_models::LocalModelProvider::LocalModelProvider;
-use operit_model::ModelConfigData::LocalModelRuntimeSettings;
-use operit_store::CoreNodeBindingStore::CoreNodeBindingStore;
-use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
+use animabot_host_api::{HostManager::HostManager, RuntimeStorageHost};
+use animabot_link::CoreCallRequest;
+use animabot_local_models::LocalInference::LocalChatResponse;
+use animabot_local_models::LocalModelProvider::LocalModelProvider;
+use animabot_model::ModelConfigData::LocalModelRuntimeSettings;
+use animabot_store::CoreNodeBindingStore::CoreNodeBindingStore;
+use animabot_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -45,7 +45,7 @@ pub(crate) async fn generateRoutedLocalLlm(
         modelBinding,
         requestJson,
         settingsJson,
-        operit_link::coreRouteRuntime(),
+        animabot_link::coreRouteRuntime(),
     )
     .await
 }
@@ -57,17 +57,17 @@ async fn generateWithRoute(
     modelBinding: String,
     requestJson: String,
     settingsJson: String,
-    route: Option<Arc<dyn operit_link::CoreRouteRuntime>>,
+    route: Option<Arc<dyn animabot_link::CoreRouteRuntime>>,
 ) -> Result<LocalChatResponse, String> {
     let storage = context
         .runtimeStorageHost
         .clone()
         .ok_or("Local inference requires runtime storage")?;
     let request = CoreCallRequest::new(
-        operit_link::nextCoreRouteRequestId("generateLocalLlm"),
-        operit_link::CORE_INTERNAL_TARGET,
+        animabot_link::nextCoreRouteRequestId("generateLocalLlm"),
+        animabot_link::CORE_INTERNAL_TARGET,
         "generateLocalLlm",
-        operit_link::toCoreValue(
+        animabot_link::toCoreValue(
             serde_json::json!({ "bindingKey": bindingKey, "modelBinding": modelBinding,
             "requestJson": requestJson, "settingsJson": settingsJson }),
         )
@@ -78,7 +78,7 @@ async fn generateWithRoute(
             .shouldRoute("generateLocalLlm", &request.args)
             .map_err(|error| error.to_string())?
         {
-            return operit_rslink_runtime::decode_core_call_response::<LocalChatResponse>(
+            return animabot_rslink_runtime::decode_core_call_response::<LocalChatResponse>(
                 runtime.call(request).await,
             )
             .map_err(|error| error.to_string());
@@ -117,14 +117,14 @@ pub(crate) async fn executeLocalLlm(
     let runtime = provider
         .resolve(
             &selection,
-            operit_local_models::LocalModelManifest::LocalModelKind::Chat,
+            animabot_local_models::LocalModelManifest::LocalModelKind::Chat,
         )
         .map_err(|error| error.to_string())?;
     let (engine, relative) = match runtime.model.manifest.driver.as_ref() {
-        Some(operit_local_models::LocalModelManifest::LocalModelDriver::LlamaCpp { model }) => {
+        Some(animabot_local_models::LocalModelManifest::LocalModelDriver::LlamaCpp { model }) => {
             ("llama-cpp", model)
         }
-        Some(operit_local_models::LocalModelManifest::LocalModelDriver::Mnn { config }) => {
+        Some(animabot_local_models::LocalModelManifest::LocalModelDriver::Mnn { config }) => {
             ("mnn", config)
         }
         _ => return Err("Local model has no supported chat driver".into()),
@@ -132,7 +132,7 @@ pub(crate) async fn executeLocalLlm(
     if relative.starts_with(['/', '\\']) || relative.as_bytes().get(1) == Some(&b':') {
         return Err("Local model driver entry must be relative to its model directory".into());
     }
-    let modelPath = operit_vfs::VfsPath::joinVfsPath(&runtime.modelDirectory, relative)?;
+    let modelPath = animabot_vfs::VfsPath::joinVfsPath(&runtime.modelDirectory, relative)?;
     let model = context.vfs()?.file(&modelPath)?;
     let host = context
         .localInferenceHost
@@ -163,8 +163,8 @@ pub(crate) async fn executeLocalLlm(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use operit_host_native_storage::NativeRuntimeStorageHost;
-    use operit_link::{
+    use animabot_host_native_storage::NativeRuntimeStorageHost;
+    use animabot_link::{
         CoreCallResponse, CoreEventStream, CoreLinkError, CoreRouteRuntime, CoreValue,
         CoreWatchRequest,
     };
@@ -183,7 +183,7 @@ mod tests {
             &self,
             request: CoreCallRequest,
         ) -> Pin<Box<dyn Future<Output = CoreCallResponse>>> {
-            let response = CoreCallResponse::ok(request.requestId.clone(), operit_link::toCoreValue(
+            let response = CoreCallResponse::ok(request.requestId.clone(), animabot_link::toCoreValue(
                 serde_json::json!({"text":"remote inference", "metadata":{"inputTokens":3,"outputTokens":2}})).unwrap());
             self.requests.lock().unwrap().push(request);
             Box::pin(async move { response })
@@ -198,7 +198,7 @@ mod tests {
 
     #[tokio::test]
     async fn inference_routes_without_local_weights_or_chat_migration() {
-        let root = std::env::temp_dir().join(format!("operit-llm-route-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("animabot-llm-route-{}", uuid::Uuid::new_v4()));
         let storage: Arc<dyn RuntimeStorageHost> = Arc::new(NativeRuntimeStorageHost::new(
             root.clone(),
             root.join("workspace"),
@@ -218,8 +218,8 @@ mod tests {
         assert_eq!(response.text, "remote inference");
         let requests = route.requests.lock().unwrap();
         assert_eq!(requests.len(), 1);
-        assert_eq!(requests[0].target, operit_link::CORE_INTERNAL_TARGET);
-        let args: Value = operit_link::fromCoreValue(requests[0].args.clone()).unwrap();
+        assert_eq!(requests[0].target, animabot_link::CORE_INTERNAL_TARGET);
+        let args: Value = animabot_link::fromCoreValue(requests[0].args.clone()).unwrap();
         assert_eq!(args["bindingKey"], "remote-model-binding");
         assert_eq!(args["modelBinding"], "qwen@revision");
         assert_eq!(args.as_object().unwrap().len(), 4);
@@ -229,7 +229,7 @@ mod tests {
     #[tokio::test]
     async fn unavailable_remote_inference_never_falls_back_to_this_device() {
         let root =
-            std::env::temp_dir().join(format!("operit-llm-offline-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("animabot-llm-offline-{}", uuid::Uuid::new_v4()));
         let storage: Arc<dyn RuntimeStorageHost> = Arc::new(NativeRuntimeStorageHost::new(
             root.clone(),
             root.join("workspace"),

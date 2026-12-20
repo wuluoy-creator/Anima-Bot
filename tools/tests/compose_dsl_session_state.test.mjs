@@ -15,19 +15,19 @@ function session(source, { forbidCompilation = false, captureLog = null } = {}) 
   let rootId;
   let revision = 0;
   const context = vm.createContext({ console: captureLog ? { ...console, log: captureLog } : console, module: { exports: {} },
-    __operit_call_runtime_ref: {
+    __animabot_call_runtime_ref: {
       /** Receives each commit synchronously before the host polls command completion. */
       sendComposeResponse() { throw new Error("Fixture sink must be attached before execution"); }
     } });
-  context.__operitInvokeHostAsync = async (binding, args, decode) => decode(await binding("fixture", ...args));
+  context.__animabotInvokeHostAsync = async (binding, args, decode) => decode(await binding("fixture", ...args));
   context.exports = context.module.exports;
   vm.runInContext(readFileSync(new URL('vendor/acorn.js', root), 'utf8'), context);
-  context.__operitAcorn = context.module.exports;
+  context.__animabotAcorn = context.module.exports;
   context.module = { exports: {} };
   vm.runInContext(embedded('ToolPkgComposeDslBridge.rs'), context);
   if (forbidCompilation) {
-    context.__operitAcorn.parse = () => { throw Error('Artifact parsed at runtime'); };
-    context.OperitComposeCompiler.compile = () => { throw Error('Artifact lowered at runtime'); };
+    context.__animabotAcorn.parse = () => { throw Error('Artifact parsed at runtime'); };
+    context.AnimaBotComposeCompiler.compile = () => { throw Error('Artifact lowered at runtime'); };
   }
   const fixture = composeStreamFixture(context, { projectTree: false, inspectStorage: false,
     /** Retains every real stream response for storage and revision assertions. */
@@ -42,15 +42,15 @@ function session(source, { forbidCompilation = false, captureLog = null } = {}) 
   let rawAction;
   /** Re-evaluates the wrapper as the host does when a script is loaded again. */
   function install(script) {
-    const compiled = context.OperitComposeCompiler.prepare(script, 'state-lifecycle');
+    const compiled = context.AnimaBotComposeCompiler.prepare(script, 'state-lifecycle');
     vm.runInContext(wrapComposeScript(compiled), context);
-    rawAction = context.__operit_dispatch_compose_dsl_action;
+    rawAction = context.__animabot_dispatch_compose_dsl_action;
     fixture.adapt();
   }
   install(source);
   return { context, events, install,
     /** Renders or updates the explicitly identified retained session. */
-    render(options = {}) { const response = context.__operit_render_compose_dsl({ executionContextKey: 'page-a', ...options }); return response; },
+    render(options = {}) { const response = context.__animabot_render_compose_dsl({ executionContextKey: 'page-a', ...options }); return response; },
     /** Starts a command while leaving its completion unconsumed, as independent Rust tasks can do. */
     beginAction(name, payload) {
       const tree = fixture.nodes.get(rootId);
@@ -59,7 +59,7 @@ function session(source, { forbidCompilation = false, captureLog = null } = {}) 
     /** Invokes the currently mounted action from its last delivered node record. */
     async action(name, payload) {
       const tree = fixture.nodes.get(rootId);
-      const response = await context.__operit_dispatch_compose_dsl_action({ actionId: tree.props[name].__actionId, payload });
+      const response = await context.__animabot_dispatch_compose_dsl_action({ actionId: tree.props[name].__actionId, payload });
       return response;
     },
   };
@@ -179,11 +179,11 @@ test('retained responses never read large state or memo, including intermediate 
   const s = session(screen);
   noSnapshot(s.render({ state: { huge: 'x'.repeat(4 * 1024 * 1024) } }));
   vm.runInContext(`
-    Object.defineProperty(__operit_compose_bundle.stateStore, 'poison', { enumerable: true, get() { throw Error('state exported'); } });
-    Object.defineProperty(__operit_compose_bundle.memoStore, 'poison', { enumerable: true, get() { throw Error('memo exported'); } });
-    __operit_compose_bundle.memoStore.pending = Promise.resolve(1);
-    __operit_compose_bundle.memoStore.callback = () => 2;
-    __operit_compose_bundle.memoStore.cycle = __operit_compose_bundle.memoStore;
+    Object.defineProperty(__animabot_compose_bundle.stateStore, 'poison', { enumerable: true, get() { throw Error('state exported'); } });
+    Object.defineProperty(__animabot_compose_bundle.memoStore, 'poison', { enumerable: true, get() { throw Error('memo exported'); } });
+    __animabot_compose_bundle.memoStore.pending = Promise.resolve(1);
+    __animabot_compose_bundle.memoStore.callback = () => 2;
+    __animabot_compose_bundle.memoStore.cycle = __animabot_compose_bundle.memoStore;
   `, s.context);
   noSnapshot(s.render());
   noSnapshot(await s.action('editAsync', 3));
@@ -193,13 +193,13 @@ test('retained responses never read large state or memo, including intermediate 
 
 test('nested mutations, refs and memo keep object identity through actions and same-context script reload', async () => {
   const s = session(screen); s.render();
-  const bundle = s.context.__operit_compose_bundle;
+  const bundle = s.context.__animabot_compose_bundle;
   const { object, ref, memo } = s.context.captured;
   await s.action('mutate');
   s.install(screen);
   const response = s.render({ state: { count: -1 }, memo: { ref: { current: -1 } } });
   noSnapshot(response);
-  assert.equal(s.context.__operit_compose_bundle, bundle);
+  assert.equal(s.context.__animabot_compose_bundle, bundle);
   assert.equal(s.context.captured.object, object);
   assert.equal(s.context.captured.ref, ref);
   assert.equal(s.context.captured.memo, memo);
@@ -216,7 +216,7 @@ test('compiled state consumers observe explicit host input updates', () => {
     return ctx.UI.Text({ text: label });
   };`);
   s.render();
-  const response = s.render({ __operit_update_inputs: true, __operit_input_state: { label: 'host change' } });
+  const response = s.render({ __animabot_update_inputs: true, __animabot_input_state: { label: 'host change' } });
   assert.ok(response.nodes.some(node => node.props.text === 'host change'));
   noSnapshot(response);
 });
@@ -235,12 +235,12 @@ test('host input updates automatically await the current root lifecycle in the s
   };`);
   s.render();
   assert.equal(s.context.inputCalls.length, 0, 'Initial mounting belongs to onLoad');
-  const response = await s.render({ __operit_update_inputs: true, __operit_input_state: { label: 'new chat' } });
+  const response = await s.render({ __animabot_update_inputs: true, __animabot_input_state: { label: 'new chat' } });
   assert.deepEqual(Array.from(s.context.inputCalls), ['new chat']);
   assert.ok(response.nodes.some(node => node.props.text === 'loaded new chat') ||
     s.events.some(event => event.nodes?.some(node => node.props.text === 'loaded new chat')));
   noSnapshot(response);
-  await s.render({ __operit_update_inputs: true, __operit_input_state: { label: 'second chat' } });
+  await s.render({ __animabot_update_inputs: true, __animabot_input_state: { label: 'second chat' } });
   assert.deepEqual(Array.from(s.context.inputCalls), ['new chat', 'second chat']);
 });
 
@@ -254,9 +254,9 @@ test('input lifecycle failures reject the input command and keep the live contex
     } }, ctx.UI.Text({ text: String(count) }));
   };`);
   s.render();
-  await assert.rejects(Promise.resolve().then(() => s.render({ __operit_update_inputs: true,
-    __operit_input_state: { fail: true } })), /input refresh failed/);
-  const response = await s.render({ __operit_update_inputs: true, __operit_input_state: { fail: false } });
+  await assert.rejects(Promise.resolve().then(() => s.render({ __animabot_update_inputs: true,
+    __animabot_input_state: { fail: true } })), /input refresh failed/);
+  const response = await s.render({ __animabot_update_inputs: true, __animabot_input_state: { fail: false } });
   assert.ok(s.events.some(event => event.nodes?.some(node => node.props.text === '1')));
   noSnapshot(response);
 });
@@ -282,9 +282,9 @@ test('action rejection does not discard live state or prevent the next action', 
 
 test('different execution context and fresh engine do not inherit another page state', async () => {
   const s = session(screen); s.render(); await s.action('edit', 12);
-  const old = s.context.__operit_compose_bundle;
+  const old = s.context.__animabot_compose_bundle;
   assert.equal(s.render({ executionContextKey: 'page-b' }).update.reset, true);
-  assert.notEqual(s.context.__operit_compose_bundle, old);
+  assert.notEqual(s.context.__animabot_compose_bundle, old);
   assert.equal((await s.action('inspect')).actionResult.count, 0);
   const fresh = session(screen); fresh.render();
   assert.equal((await fresh.action('inspect')).actionResult.count, 0);
@@ -305,16 +305,16 @@ test('every DSL command uses only its owned stream and never exports storage', a
   const result = await s.action('edit', 5);
   noSnapshot(result);
   assert.ok(result.update);
-  assert.equal(s.context.__operit_compose_bundle.stateStore.count, 5);
+  assert.equal(s.context.__animabot_compose_bundle.stateStore.count, 5);
 });
 
 test('host input update cannot reuse a different execution context', () => {
   const s = session(screen); s.render();
-  const previous = s.context.__operit_compose_bundle;
-  const response = s.render({ executionContextKey: 'page-b', __operit_update_inputs: true, __operit_input_state: { count: 42 } });
-  assert.notEqual(s.context.__operit_compose_bundle, previous);
+  const previous = s.context.__animabot_compose_bundle;
+  const response = s.render({ executionContextKey: 'page-b', __animabot_update_inputs: true, __animabot_input_state: { count: 42 } });
+  assert.notEqual(s.context.__animabot_compose_bundle, previous);
   assert.equal(response.update.reset, true);
-  assert.equal(s.context.__operit_compose_bundle.stateStore.count, 42);
+  assert.equal(s.context.__animabot_compose_bundle.stateStore.count, 42);
 });
 
 test('same-entry render refreshes environment-dependent compiled expressions', () => {
@@ -324,12 +324,12 @@ test('same-entry render refreshes environment-dependent compiled expressions', (
     return ctx.UI.Text({ text: value, color });
   };`);
   s.render();
-  const bundle = s.context.__operit_compose_bundle;
+  const bundle = s.context.__animabot_compose_bundle;
   bundle.ctx.MaterialTheme.colorScheme.primary = '#ff102030';
   const response = s.render();
-  assert.equal(s.context.__operit_compose_bundle, bundle);
+  assert.equal(s.context.__animabot_compose_bundle, bundle);
   assert.ok(response.nodes.some(node => node.props.color === '#ff102030'));
-  assert.ok(s.context.OperitComposeReactive.metrics(bundle.ctx).rootRuns >= 2);
+  assert.ok(s.context.AnimaBotComposeReactive.metrics(bundle.ctx).rootRuns >= 2);
 });
 
 for (const [name, registry, argumentsSource] of [
@@ -356,7 +356,7 @@ for (const [name, registry, argumentsSource] of [
     const webview = initial.nodes.find(node => node.nodeType === 'WebView');
     const actionId = webview.props.onConsoleMessage.__actionId;
     for (let index = 0; index < 6; index++) {
-      const response = await s.context.__operit_dispatch_compose_dsl_action({
+      const response = await s.context.__animabot_dispatch_compose_dsl_action({
         actionId, payload: { message: index % 2 === 0 ? 'JL_COVER_TAP' : 'JL_COVER_DONE' },
       });
       assert.equal(response.actionResult, Math.floor(index / 2));
@@ -365,10 +365,10 @@ for (const [name, registry, argumentsSource] of [
       assert.equal(current.props.onConsoleMessage.__actionId, actionId);
       assert.equal(response.update.removed.length, 0);
     }
-    assert.equal(s.context.__operit_compose_bundle.stateStore.count, 3);
-    const refreshed = s.render({ __operit_update_inputs: true, __operit_input_state: { count: 9 } });
+    assert.equal(s.context.__animabot_compose_bundle.stateStore.count, 3);
+    const refreshed = s.render({ __animabot_update_inputs: true, __animabot_input_state: { count: 9 } });
     assert.equal(refreshed.nodes.find(node => node.nodeType === 'WebView').props.onConsoleMessage.__actionId, actionId);
-    assert.equal((await s.context.__operit_dispatch_compose_dsl_action({ actionId, payload: { message: 'inspect' } })).actionResult, 9);
+    assert.equal((await s.context.__animabot_dispatch_compose_dsl_action({ actionId, payload: { message: 'inspect' } })).actionResult, 9);
   });
 }
 
@@ -388,9 +388,9 @@ test('dynamic UI occurrences keep independent callbacks across a row reorder', a
   const initial = s.render();
   const ids = initial.nodes.filter(node => node.nodeType === 'Button').map(node => node.props.onClick.__actionId);
   assert.notEqual(ids[0], ids[1]);
-  s.render({ __operit_update_inputs: true, __operit_input_state: { rows: ['second', 'first'] } });
-  assert.equal((await s.context.__operit_dispatch_compose_dsl_action({ actionId: ids[0] })).actionResult, 'second');
-  assert.equal((await s.context.__operit_dispatch_compose_dsl_action({ actionId: ids[1] })).actionResult, 'first');
+  s.render({ __animabot_update_inputs: true, __animabot_input_state: { rows: ['second', 'first'] } });
+  assert.equal((await s.context.__animabot_dispatch_compose_dsl_action({ actionId: ids[0] })).actionResult, 'second');
+  assert.equal((await s.context.__animabot_dispatch_compose_dsl_action({ actionId: ids[1] })).actionResult, 'first');
 });
 
 /** Expires removed dynamic sources so retaining live identities cannot keep detached callbacks callable. */
@@ -411,11 +411,11 @@ test('removed dynamic UI callbacks expire and a returning branch gets a fresh ad
   const expired = webview.props.onConsoleMessage.__actionId;
   const hidden = await s.action('toggle');
   assert.ok(hidden.update.removed.includes(webview.id.split('#')[0]));
-  assert.throws(() => s.context.__operit_dispatch_compose_dsl_action({ actionId: expired }), /compose action not found/);
+  assert.throws(() => s.context.__animabot_dispatch_compose_dsl_action({ actionId: expired }), /compose action not found/);
   const restored = await s.action('toggle');
   const current = restored.nodes.find(node => node.nodeType === 'WebView').props.onConsoleMessage.__actionId;
   assert.notEqual(current, expired);
-  assert.equal((await s.context.__operit_dispatch_compose_dsl_action({ actionId: current })).actionResult, 'live');
+  assert.equal((await s.context.__animabot_dispatch_compose_dsl_action({ actionId: current })).actionResult, 'live');
 });
 
 /** Loads the same controller registration pattern used by the character-card HTML screen. */
@@ -430,10 +430,10 @@ function webViewSession() {
         currentTheme: () => 'dark', request: value => value
       });
       setReady(true);
-    } }, ready ? ctx.UI.WebView({ controller, url: 'https://characters.operit.local/' }) : ctx.UI.Text({text:'loading'}));
+    } }, ready ? ctx.UI.WebView({ controller, url: 'https://characters.animabot.local/' }) : ctx.UI.Text({text:'loading'}));
   };`);
   /** Records the structured Host command without serializing its callback descriptors. */
-  s.context.__operitNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
+  s.context.__animabotNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
     commands.push(command); return {success:true, data:null};
   };
   return {s, commands};
@@ -444,7 +444,7 @@ test('WebView interface action survives onLoad intermediate and final retained c
   const id = commands[0].payload.object.currentTheme.__actionId;
   assert.match(id, /^__action_[0-9]+$/);
   for (let index = 0; index < 5; index++) {
-    const response = await s.context.__operit_dispatch_compose_dsl_action({actionId:id});
+    const response = await s.context.__animabot_dispatch_compose_dsl_action({actionId:id});
     assert.equal(response.actionResult, 'dark'); noSnapshot(response);
   }
 });
@@ -455,13 +455,13 @@ test('WebView interface replacement keeps method IDs and releases removed method
   vm.runInContext("controller.addJavascriptInterface('CharacterMemoryHost', {currentTheme: () => 'light'})", s.context);
   await drainComposeJobs();
   assert.equal(commands[1].payload.object.currentTheme.__actionId, initial.currentTheme.__actionId);
-  assert.equal(s.context.__operit_compose_bundle.invokeAction(initial.currentTheme.__actionId), 'light');
-  assert.throws(() => s.context.__operit_compose_bundle.invokeAction(initial.request.__actionId), /compose action not found/);
+  assert.equal(s.context.__animabot_compose_bundle.invokeAction(initial.currentTheme.__actionId), 'light');
+  assert.throws(() => s.context.__animabot_compose_bundle.invokeAction(initial.request.__actionId), /compose action not found/);
   s.render();
-  assert.equal(s.context.__operit_compose_bundle.invokeAction(initial.currentTheme.__actionId), 'light');
+  assert.equal(s.context.__animabot_compose_bundle.invokeAction(initial.currentTheme.__actionId), 'light');
   s.context.controller.removeJavascriptInterface('CharacterMemoryHost');
   await drainComposeJobs();
-  assert.throws(() => s.context.__operit_compose_bundle.invokeAction(initial.currentTheme.__actionId), /compose action not found/);
+  assert.throws(() => s.context.__animabot_compose_bundle.invokeAction(initial.currentTheme.__actionId), /compose action not found/);
 });
 
 test('packaged character memory graph keeps its load callback after HTML path refresh', async () => {
@@ -475,7 +475,7 @@ test('packaged character memory graph keeps its load callback after HTML path re
     }};
   `);
   /** Captures production interface descriptors crossing the structured Host boundary. */
-  s.context.__operitNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
+  s.context.__animabotNativeComposeWebViewControllerCommandSuspend = async function(_owner, command) {
     commands.push(command); return {success:true, data:null};
   };
   s.context.ToolPkg = {
@@ -484,12 +484,12 @@ test('packaged character memory graph keeps its load callback after HTML path re
   };
   const initial = s.render({theme:{brightness:'dark', colors:{primary:'#ff102030'}}});
   const loader = initial.nodes.find(node => node.props.key === 'memory-graph-loader');
-  const frame = await s.context.__operit_dispatch_compose_dsl_action({actionId: loader.props.onLoad.__actionId});
+  const frame = await s.context.__animabot_dispatch_compose_dsl_action({actionId: loader.props.onLoad.__actionId});
   await drainComposeJobs();
   assert.ok(frame.nodes.some(node => node.nodeType === 'WebView'));
   const methods = commands[0].payload.object;
   for (let index = 0; index < 5; index++) {
-    const response = await s.context.__operit_dispatch_compose_dsl_action({actionId:methods.load.__actionId, payload:[]});
+    const response = await s.context.__animabot_dispatch_compose_dsl_action({actionId:methods.load.__actionId, payload:[]});
     assert.equal(response.actionResult.data.items.length, 0);
     noSnapshot(response);
   }
@@ -499,13 +499,13 @@ test('packaged character memory graph keeps its load callback after HTML path re
 test('Host-rejected interface replacement preserves its last accepted callbacks', async () => {
   const {s, commands} = webViewSession(); s.render(); await s.action('onLoad'); await drainComposeJobs();
   const id = commands[0].payload.object.currentTheme.__actionId;
-  s.context.__operitNativeComposeWebViewControllerCommandSuspend =
+  s.context.__animabotNativeComposeWebViewControllerCommandSuspend =
     /** Rejects the transport call before any interface descriptor is accepted. */
     function() { throw new Error('Host rejected interface command'); };
   await assert.rejects(s.context.controller.addJavascriptInterface('CharacterMemoryHost', {currentTheme: () => 'light'}), /Host rejected interface command/);
-  assert.equal(s.context.__operit_compose_bundle.invokeAction(id), 'dark');
+  assert.equal(s.context.__animabot_compose_bundle.invokeAction(id), 'dark');
   await assert.rejects(s.context.controller.removeJavascriptInterface('CharacterMemoryHost'), /Host rejected interface command/);
-  assert.equal(s.context.__operit_compose_bundle.invokeAction(id), 'dark');
+  assert.equal(s.context.__animabot_compose_bundle.invokeAction(id), 'dark');
 });
 
 
@@ -555,7 +555,7 @@ for (const precompiled of [false, true]) {
     s.render();
     await s.action('edit', 5);
     assert.ok(s.events.some(event => event.nodes?.some(node => node.props.text === 'Count 5')));
-    const result = s.render({ __operit_update_inputs: true, __operit_input_state: { count: 11 } });
+    const result = s.render({ __animabot_update_inputs: true, __animabot_input_state: { count: 11 } });
     assert.ok(result.nodes.some(node => node.props.text === 'Count 11'));
   });
 }
@@ -565,7 +565,7 @@ test('state flush failures reject the owning action without publishing a success
   const s = session(screen);
   s.render();
   const error = new Error('controlled state flush failure');
-  s.context.__operit_compose_bundle.flushStateChanges = () => { throw error; };
+  s.context.__animabot_compose_bundle.flushStateChanges = () => { throw error; };
   const finalBefore = s.events.length;
   await assert.rejects(s.action('edit', 9), /controlled state flush failure/);
   assert.equal(s.events.slice(finalBefore).some(event => Object.hasOwn(event, 'actionResult')), false);
@@ -578,7 +578,7 @@ test('pipeline diagnostics are opt-in and preserve the production retained respo
   const normal = session(source, { captureLog: value => normalLogs.push(value) });
   const profiled = session(source, { captureLog: value => profiledLogs.push(value) });
   const first = normal.render();
-  const second = profiled.render({ __operit_profile_compose_stages: true });
+  const second = profiled.render({ __animabot_profile_compose_stages: true });
   assert.deepEqual(JSON.parse(JSON.stringify(first)), JSON.parse(JSON.stringify(second)));
   assert.equal(normalLogs.filter(line => line.includes('compose_pipeline_stage')).length, 0);
   assert.ok(profiledLogs.some(line => line.includes('stage=js-render-sync')));

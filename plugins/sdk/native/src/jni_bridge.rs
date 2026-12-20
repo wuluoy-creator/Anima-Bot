@@ -13,11 +13,11 @@ fn throw_error(env: &mut JNIEnv) {
 
 /// Creates the built-in platform session for JVM SDK clients.
 #[no_mangle]
-pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_connect(
+pub extern "system" fn Java_animabot_plugin_sdk_AnimaBotPluginSdkHost_connect(
     mut env: JNIEnv,
     _class: JClass,
 ) -> jlong {
-    let handle = operit_sdk_connect();
+    let handle = animabot_sdk_connect();
     if handle == 0 {
         throw_error(&mut env);
     }
@@ -26,7 +26,7 @@ pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_connect(
 
 /// Sends one JVM MessagePack envelope.
 #[no_mangle]
-pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_send(
+pub extern "system" fn Java_animabot_plugin_sdk_AnimaBotPluginSdkHost_send(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -34,7 +34,7 @@ pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_send(
 ) {
     match env.convert_byte_array(bytes) {
         Ok(bytes) => {
-            if unsafe { operit_sdk_send(handle as u64, bytes.as_ptr(), bytes.len()) } != 0 {
+            if unsafe { animabot_sdk_send(handle as u64, bytes.as_ptr(), bytes.len()) } != 0 {
                 throw_error(&mut env);
             }
         }
@@ -46,14 +46,14 @@ pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_send(
 
 /// Waits for a JVM envelope with a bounded wait so close can terminate the reader.
 #[no_mangle]
-pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_next(
+pub extern "system" fn Java_animabot_plugin_sdk_AnimaBotPluginSdkHost_next(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
 ) -> jbyteArray {
     let mut bytes = std::ptr::null_mut();
     let mut length = 0;
-    let status = unsafe { operit_sdk_next(handle as u64, 1000, &mut bytes, &mut length) };
+    let status = unsafe { animabot_sdk_next(handle as u64, 1000, &mut bytes, &mut length) };
     if status < 0 {
         throw_error(&mut env);
         return std::ptr::null_mut();
@@ -63,7 +63,7 @@ pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_next(
     }
     let result = env.byte_array_from_slice(unsafe { std::slice::from_raw_parts(bytes, length) });
     unsafe {
-        operit_sdk_free(bytes, length);
+        animabot_sdk_free(bytes, length);
     }
     match result {
         Ok(array) => array.into_raw(),
@@ -76,19 +76,19 @@ pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_next(
 
 /// Closes the JVM-owned native session.
 #[no_mangle]
-pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_close(
+pub extern "system" fn Java_animabot_plugin_sdk_AnimaBotPluginSdkHost_close(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
 ) {
-    if operit_sdk_close(handle as u64) != 0 {
+    if animabot_sdk_close(handle as u64) != 0 {
         throw_error(&mut env);
     }
 }
 
 /// Installs the SDK's Android Activity and Binder client before connecting.
 #[no_mangle]
-pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_installAndroidClient(
+pub extern "system" fn Java_animabot_plugin_sdk_AnimaBotPluginSdkHost_installAndroidClient(
     mut env: JNIEnv,
     _class: JClass,
     client: JObject,
@@ -98,7 +98,7 @@ pub extern "system" fn Java_operit_plugin_sdk_OperitPluginSdkHost_installAndroid
         .and_then(|vm| env.new_global_ref(client).map(|client| (vm, client)));
     match result {
         Ok((vm, client)) => {
-            if let Err(e) = operit_plugin_sdk_host::registerAndroidClient(vm, client) {
+            if let Err(e) = animabot_plugin_sdk_host::registerAndroidClient(vm, client) {
                 let _ = env.throw_new("java/lang/IllegalStateException", e.to_string());
             }
         }

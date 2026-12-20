@@ -23,7 +23,7 @@ pub struct ChatDisplayMessage {
     pub sender: String,
     pub timestamp: i64,
     pub text: String,
-    pub contentStream: Option<operit_link::CoreStream<ChatDisplayEvent>>,
+    pub contentStream: Option<animabot_link::CoreStream<ChatDisplayEvent>>,
 }
 
 /// Display edits and errors cannot represent calls, arguments, results or tool states.

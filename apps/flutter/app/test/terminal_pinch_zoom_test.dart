@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:operit2/ui/features/chat/components/workspace/terminal/TerminalPinchZoom.dart';
+import 'package:animabot/ui/features/chat/components/workspace/terminal/TerminalPinchZoom.dart';
 
 void main() {
   testWidgets('pinch scales text, clamps size, and resets after cancellation', (tester) async {
