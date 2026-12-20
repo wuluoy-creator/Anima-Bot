@@ -35,7 +35,7 @@ Android 模块入口与 Flutter 客户端共享 `liboperit_flutter_bridge.so`。
 
 ## 发布
 
-App 和全量发布（`tools/release/build_release.py --scope app|full`）以及 GitHub Actions 的 Android Flutter Build 都会同时生成普通 APK 和模块安装 ZIP。模块作为独立发布产物进入版本命名、Actions 收集和发布校验。
+App 和全量发布（`tools/release/build_release.py --scope app|full`）会同时生成普通 APK 和模块安装 ZIP。GitHub Actions 的 Android Flutter Build 默认也是两者都构建，可通过 `products` 选择 `app`（仅普通 APK）、`module`（仅模块 ZIP）或 `all`（两者）。模块作为独立发布产物进入版本命名、Actions 收集和发布校验。
 
 单独构建模块发布产物：
 

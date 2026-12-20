@@ -204,6 +204,30 @@ class ReleaseArtifactTests(unittest.TestCase):
                 name = release_artifacts.release_asset_name(*target)
                 self.assertTrue(any(fnmatch.fnmatchcase(name, pattern) for pattern in re.findall(r"path: tools/release/dist/(\S+)", text)))
 
+    def test_android_workflows_route_selected_products(self):
+        workflows = REPO_ROOT / ".github/workflows"
+        android = (workflows / "android-flutter-build.yml").read_text(encoding="utf-8")
+        aggregate = (workflows / "native-release-build.yml").read_text(encoding="utf-8")
+        dispatch, reusable = android.split("  workflow_call:\n", 1)
+        for workflow, field in ((dispatch, "products"), (aggregate, "android_products")):
+            self.assertRegex(workflow, rf"(?m)^      {field}:\n        description: .+\n"
+                             r"        type: choice\n        default: all\n        options: \[all, app, module\]$")
+        self.assertIn("    inputs:\n      products:\n        type: string\n        default: all\n", reusable)
+        self.assertIn("uses: ./.github/workflows/android-flutter-build.yml\n"
+                      "    with:\n      products: ${{ inputs.android_products }}\n", aggregate)
+
+        positions = []
+        for product, steps in (
+            ("app", ("Build and package Android app", "Upload Android APK")),
+            ("module", ("Build and package Android module", "Upload Android module ZIP")),
+        ):
+            for name in steps:
+                with self.subTest(step=name):
+                    step = f"- name: {name}\n        if: inputs.products == 'all' || inputs.products == '{product}'\n"
+                    self.assertIn(step, android)
+                    positions.append(android.index(step))
+        self.assertEqual(positions, sorted(positions))
+
 
 if __name__ == "__main__":
     unittest.main()

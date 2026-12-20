@@ -6,8 +6,12 @@ Anima-Bot ships an Android app and module, a Windows desktop app, and a Windows 
 
 Run [Android and Windows Release Build](.github/workflows/native-release-build.yml) on the branch or tag you want to build. `platform=all` builds both platforms at the same commit. Select `android` or `windows` to build just one. The same jobs are also available separately as [Android Flutter Build](.github/workflows/android-flutter-build.yml) and [Windows Release Build](.github/workflows/windows-release-build.yml).
 
+Use `android_products` in the joint workflow or `products` in Android Flutter Build to choose `app` (ordinary APK), `module` (module ZIP), or `all` (both, the default).
+
 ```sh
 gh workflow run native-release-build.yml --ref main -f platform=all
+gh workflow run native-release-build.yml --ref main -f platform=android -f android_products=app
+gh workflow run android-flutter-build.yml --ref main -f products=module
 gh workflow run native-release-build.yml --ref main -f platform=windows -f windows_products=cli -f windows_cli_arches=aarch64
 ```
 
@@ -18,7 +22,7 @@ gh workflow run native-release-build.yml --ref main -f platform=windows -f windo
 | Windows App x64 | `operit2-app-windows-x86_64-<version>.msi` |
 | Windows CLI x64 / ARM64 | `operit2-cli-windows-<x86_64 or aarch64>-<version>.zip` |
 
-The Windows inputs select `app`, `cli` or `all`; `host` means x64 on the hosted runner. MSI and selected CLI architectures have independent jobs. CLI builds do not install the Flutter SDK or .NET. Windows sets up the pinned Rust toolchain and plugin build tools before compiling, and uses lockfile-keyed dependency caches. Android builds the terminal runtime on Ubuntu, verifies the native libraries and the root filesystem, transfers them as an intermediate artifact, and rechecks their hashes before packaging on Windows. The ordinary APK is verified and uploaded before the module variant overwrites the shared APK output directory. The runtime artifact is not an installer; final build artifacts are kept for 14 days.
+The Windows inputs select `app`, `cli` or `all`; `host` means x64 on the hosted runner. MSI and selected CLI architectures have independent jobs. CLI builds do not install the Flutter SDK or .NET. Windows sets up the pinned Rust toolchain and plugin build tools before compiling, and uses lockfile-keyed dependency caches. Android builds the terminal runtime on Ubuntu, verifies the native libraries and the root filesystem, transfers them as an intermediate artifact, and rechecks their hashes before packaging on Windows. When building both Android products, the ordinary APK is verified and uploaded before the module variant overwrites the shared APK output directory. The runtime artifact is not an installer; final build artifacts are kept for 14 days.
 
 ### Android signing secrets
 

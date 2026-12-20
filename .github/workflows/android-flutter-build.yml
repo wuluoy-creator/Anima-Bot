@@ -2,7 +2,17 @@ name: Android Flutter Build
 
 on:
   workflow_dispatch:
+    inputs:
+      products:
+        description: Android products to build (app = APK, module = ZIP, all = both)
+        type: choice
+        default: all
+        options: [all, app, module]
   workflow_call:
+    inputs:
+      products:
+        type: string
+        default: all
     secrets:
       ANDROID_RELEASE_KEYSTORE_BASE64:
         required: true
@@ -29,8 +39,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Validate release version and signing configuration
+      - name: Validate Android targets, release version and signing configuration
         env:
+          PRODUCTS: ${{ inputs.products }}
           ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
           ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
           ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
@@ -39,6 +50,8 @@ jobs:
           python tools/release/build_release.py --scope none
           python - <<'PY'
           import base64, binascii, os
+          if os.environ['PRODUCTS'] not in {'all', 'app', 'module'}:
+              raise SystemExit('Unsupported Android build selection: choose all, app, or module')
           keys = ('ANDROID_RELEASE_KEYSTORE_BASE64', 'ANDROID_RELEASE_STORE_PASSWORD',
                   'ANDROID_RELEASE_KEY_ALIAS', 'ANDROID_RELEASE_KEY_PASSWORD')
           missing = [key for key in keys if not os.environ.get(key, '').strip()]
@@ -179,9 +192,11 @@ jobs:
           key: windows-2025-${{ runner.arch }}-android-v8-${{ hashFiles('tools/build_scripts/prepare_android_v8.py', 'tools/build_scripts/v8_prebuilts.json', 'apps/flutter/app/.fvmrc', 'apps/flutter/native/operit-flutter-bridge/Cargo.lock') }}
 
       - name: Build and package Android app
+        if: inputs.products == 'all' || inputs.products == 'app'
         run: python tools/build_scripts/build_flutter_android.py --enforce-lockfile
 
       - name: Upload Android APK
+        if: inputs.products == 'all' || inputs.products == 'app'
         uses: actions/upload-artifact@v4
         with:
           name: operit2-android-${{ github.sha }}
@@ -192,9 +207,11 @@ jobs:
           retention-days: 14
 
       - name: Build and package Android module
+        if: inputs.products == 'all' || inputs.products == 'module'
         run: python tools/build_scripts/build_android_module_release.py --enforce-lockfile
 
       - name: Upload Android module ZIP
+        if: inputs.products == 'all' || inputs.products == 'module'
         uses: actions/upload-artifact@v4
         with:
           name: operit2-android-module-${{ github.sha }}

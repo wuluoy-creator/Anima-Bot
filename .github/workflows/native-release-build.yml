@@ -8,6 +8,11 @@ on:
         type: choice
         default: all
         options: [all, android, windows]
+      android_products:
+        description: Android products to build (app = APK, module = ZIP, all = both)
+        type: choice
+        default: all
+        options: [all, app, module]
       windows_products:
         description: Windows products to build
         type: choice
@@ -26,6 +31,8 @@ jobs:
   android:
     if: inputs.platform != 'windows'
     uses: ./.github/workflows/android-flutter-build.yml
+    with:
+      products: ${{ inputs.android_products }}
     secrets:
       ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
       ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
