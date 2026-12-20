@@ -5207,6 +5207,7 @@
   "uiDataRescueAppShowProgress9": "Применение восстановленных данных",
   "uiDataRescueAppShowProgress10": "Сохранение исходных данных",
   "uiDataRescueAppShowProgress11": "Сохранение резервной копии",
+  "uiDataRescueAppShowProgress12": "Чтение выбранной копии",
   "uiDataRescueAppShowProgress20": "байт",
   "uiDataRescueAppShowProgress21": "файл(ов)",
   "uiDataRescueAppShowProgress22": "элемент(ов)",
@@ -5465,5 +5466,7 @@
   "drawerDragConversation": "Перетащить чат",
   "workspaceUserscriptUnnamed": "Скрипт без названия",
   "hostPermissionWindowsAdminTitle": "Права администратора",
-  "hostPermissionWindowsAdminDescription": "При выдаче разрешения Operit закроется и запустится с правами администратора. При отмене приложение останется открытым."
+  "hostPermissionWindowsAdminDescription": "При выдаче разрешения Operit закроется и запустится с правами администратора. При отмене приложение останется открытым.",
+  "workspaceNewFile": "Новый файл",
+  "workspaceNewFolder": "Новая папка"
 }

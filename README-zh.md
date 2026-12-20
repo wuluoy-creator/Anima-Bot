@@ -10,7 +10,7 @@
 
 Anima-Bot 是基于 [Operit2](https://github.com/AAswordman/Operit2) 开发的独立衍生项目，继承其面向个人用户的开源跨设备 Agent 基础。项目源码见 [Anima-Bot 仓库](https://github.com/wuluoy-creator/Anima-Bot)。
 
-上游由 AAswordman 及 Operit2 贡献者开发，原有版权、署名、许可证及无担保声明予以保留。本分支基于上游提交 `47bbc9c5be94d4f203f6c562247774c9fc2db366`，于 **2026-12-19** 更新了项目品牌、上游与许可声明、Android 安装包名、发布源、用户协议、公告和扩展管理。
+上游由 AAswordman 及 Operit2 贡献者开发，原有版权、署名、许可证及无担保声明予以保留。本分支从上游提交 `47bbc9c5be94d4f203f6c562247774c9fc2db366` 派生，已同步至 `5ef8a4e193f88e6cb2f350b00624f1a45bc1a62c`。本分支于 **2026-12-19** 更新了项目品牌、上游与许可声明、Android 安装包名、发布源、用户协议、公告和扩展管理。
 
 Anima-Bot 构建和发行 Android、Windows 版本。上游源于 Operit 的 Android Agent 实践。概念图和 [Operit2 技术白皮书](docs/Operit2技术白皮书.pdf) 为上游资料，不代表本分支的发行范围。
 

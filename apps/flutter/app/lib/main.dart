@@ -54,6 +54,7 @@ void main(List<String> arguments) async {
             child: DataRescueApp(
               canStopNormalProcess: launch['canStopNormalProcess'] == true,
               canManageFiles: launch['canManageFiles'] == true,
+              canMoveSelectedFile: launch['canMoveSelectedFile'] == true,
             ),
           ),
         );

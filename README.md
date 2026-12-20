@@ -10,7 +10,7 @@
 
 Anima-Bot is an independent derivative of [Operit2](https://github.com/AAswordman/Operit2), building on its open-source, cross-device Agent foundation for personal users. Source code is available in the [Anima-Bot repository](https://github.com/wuluoy-creator/Anima-Bot).
 
-The upstream project was developed by AAswordman and the Operit2 contributors. Existing copyright, attribution, license, and no-warranty notices are retained. This fork is based on upstream commit `47bbc9c5be94d4f203f6c562247774c9fc2db366`; on **2026-12-19**, this fork updated its branding, licensing notices, Android installation IDs, release source, user agreement, announcements, and extension management.
+The upstream project was developed by AAswordman and the Operit2 contributors. Existing copyright, attribution, license, and no-warranty notices are retained. This fork started from upstream commit `47bbc9c5be94d4f203f6c562247774c9fc2db366` and is synced through `5ef8a4e193f88e6cb2f350b00624f1a45bc1a62c`. On **2026-12-19**, this fork updated its branding, licensing notices, Android installation IDs, release source, user agreement, announcements, and extension management.
 
 Anima-Bot builds and releases for Android and Windows. Its upstream project grew out of Operit's Android Agent practice. The concept illustrations and [Operit2 technical whitepaper](docs/Operit2-Technical-Whitepaper.pdf) are upstream materials, not descriptions of this branch's release targets.
 

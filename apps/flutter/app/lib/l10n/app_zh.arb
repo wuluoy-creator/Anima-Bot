@@ -4445,6 +4445,7 @@
   "uiDataRescueAppShowProgress9": "正在应用恢复数据",
   "uiDataRescueAppShowProgress10": "正在保留原有数据",
   "uiDataRescueAppShowProgress11": "正在保存备份文件",
+  "uiDataRescueAppShowProgress12": "正在读取所选备份",
   "uiDataRescueAppShowProgress20": "字节",
   "uiDataRescueAppShowProgress21": "个文件",
   "uiDataRescueAppShowProgress22": "项",
@@ -4703,5 +4704,7 @@
   "drawerDragConversation": "拖动对话",
   "workspaceUserscriptUnnamed": "未命名脚本",
   "hostPermissionWindowsAdminTitle": "管理员权限",
-  "hostPermissionWindowsAdminDescription": "授予后将关闭当前应用，并以管理员身份重新启动；取消授权会保留当前应用。"
+  "hostPermissionWindowsAdminDescription": "授予后将关闭当前应用，并以管理员身份重新启动；取消授权会保留当前应用。",
+  "workspaceNewFile": "新建文件",
+  "workspaceNewFolder": "新建文件夹"
 }

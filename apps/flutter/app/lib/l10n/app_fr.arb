@@ -4537,6 +4537,7 @@
   "uiDataRescueAppShowProgress9": "Application des données restaurées",
   "uiDataRescueAppShowProgress10": "Conservation des données d'origine",
   "uiDataRescueAppShowProgress11": "Enregistrement du fichier de sauvegarde",
+  "uiDataRescueAppShowProgress12": "Lecture de la sauvegarde sélectionnée",
   "uiDataRescueAppShowProgress20": "octets",
   "uiDataRescueAppShowProgress21": "fichiers",
   "uiDataRescueAppShowProgress22": "éléments",
@@ -4795,5 +4796,7 @@
   "drawerDragConversation": "Déplacer la conversation",
   "workspaceUserscriptUnnamed": "Script sans titre",
   "hostPermissionWindowsAdminTitle": "Droits administrateur",
-  "hostPermissionWindowsAdminDescription": "L’autorisation ferme Operit et le redémarre avec les droits administrateur. Si vous annulez, l’application reste ouverte."
+  "hostPermissionWindowsAdminDescription": "L’autorisation ferme Operit et le redémarre avec les droits administrateur. Si vous annulez, l’application reste ouverte.",
+  "workspaceNewFile": "Nouveau fichier",
+  "workspaceNewFolder": "Nouveau dossier"
 }

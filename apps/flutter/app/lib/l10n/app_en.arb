@@ -6251,6 +6251,7 @@
   "uiDataRescueAppShowProgress9": "Applying restored data",
   "uiDataRescueAppShowProgress10": "Preserving existing data",
   "uiDataRescueAppShowProgress11": "Saving backup file",
+  "uiDataRescueAppShowProgress12": "Reading selected backup",
   "uiDataRescueAppShowProgress20": "bytes",
   "uiDataRescueAppShowProgress21": "files",
   "uiDataRescueAppShowProgress22": "items",
@@ -6693,5 +6694,7 @@
   "drawerDragConversation": "Drag conversation",
   "workspaceUserscriptUnnamed": "Untitled script",
   "hostPermissionWindowsAdminTitle": "Administrator privileges",
-  "hostPermissionWindowsAdminDescription": "Granting permission closes Operit and restarts it as administrator. Cancelling keeps the current app open."
+  "hostPermissionWindowsAdminDescription": "Granting permission closes Operit and restarts it as administrator. Cancelling keeps the current app open.",
+  "workspaceNewFile": "New File",
+  "workspaceNewFolder": "New Folder"
 }

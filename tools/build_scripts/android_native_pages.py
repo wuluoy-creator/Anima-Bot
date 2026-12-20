@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify Android PRoot options, 64-bit ELF segments and APK ZIP alignment."""
+"""Verify Android native build options, 64-bit ELF segments and APK ZIP alignment."""
 from __future__ import annotations
 
 import argparse
@@ -16,12 +16,22 @@ PROOT_LIBRARY = "liboperit_proot.so"
 RUNTIME_LIBRARIES = ("libbash.so", "liboperit_busybox.so", "liboperit_loader.so", PROOT_LIBRARY)
 RUNTIME_ROOTFS = "assets/android-runtime/arm64-v8a/rootfs.tar.gz.bin"
 RUNTIME_MANIFEST = "android-runtime.sha256"
+BUILD_OPTIONS = {
+    PROOT_LIBRARY: (b"--operit-document-fs\0", "rebuild PRoot per tools/runtime/android/BUILDING.md"),
+    "liboperit_flutter_bridge.so": (b"TEMP_STORE=1\0", "rebuild SQLite with file-backed temporary storage for VACUUM"),
+}
 
 
-def verify_proot(binary: bytes) -> None:
-    """Require the exact NUL-terminated CLI option used by the Android document bridge."""
-    if b"--operit-document-fs\0" not in binary:
-        raise ValueError("missing --operit-document-fs; rebuild PRoot per tools/runtime/android/BUILDING.md")
+def verify_build_options(source: BinaryIO, name: str) -> None:
+    """Check NUL-terminated build options without buffering the entire bridge library."""
+    marker, action = BUILD_OPTIONS[name]
+    tail = b""
+    while chunk := source.read(1024 * 1024):
+        data = tail + chunk
+        if marker in data:
+            return
+        tail = data[1 - len(marker):]
+    raise ValueError(f"missing {marker[:-1].decode()}; {action}")
 
 
 def verify_elf(source: BinaryIO, size: int, machine: int) -> None:
@@ -70,8 +80,9 @@ def verify_apk(apk: Path) -> int:
             if len(parts) != 3 or parts[0] != "lib" or not parts[2].endswith(".so"):
                 continue
             try:
-                if parts[2] == PROOT_LIBRARY:
-                    verify_proot(archive.read(entry))
+                if parts[2] in BUILD_OPTIONS:
+                    with archive.open(entry) as source:
+                        verify_build_options(source, parts[2])
                 if parts[1] not in ABI_MACHINES:
                     continue
                 count += 1
@@ -100,8 +111,9 @@ def verify_directory(directory: Path) -> int:
     for library in sorted(directory.rglob("*.so")):
         abi = library.parent.name
         try:
-            if library.name == PROOT_LIBRARY:
-                verify_proot(library.read_bytes())
+            if library.name in BUILD_OPTIONS:
+                with library.open("rb") as source:
+                    verify_build_options(source, library.name)
             if abi not in ABI_MACHINES:
                 continue
             count += 1
@@ -129,7 +141,7 @@ def verify_runtime_assets(directory: Path, *, record: bool = False) -> None:
                 verify_elf(source, size, ABI_MACHINES["arm64-v8a"])
                 source.seek(0)
                 if path.name == PROOT_LIBRARY:
-                    verify_proot(source.read())
+                    verify_build_options(source, path.name)
                     source.seek(0)
             digests[relative] = hashlib.file_digest(source, "sha256").hexdigest()
     checksum = (directory / sidecar).read_text(encoding="utf-8").split()
